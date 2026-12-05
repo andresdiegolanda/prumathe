@@ -102,3 +102,10 @@ Un workflow con un error de sintaxis no corre ningún trabajo: GitHub marca cada
 
 Origen: el 19/11/2026, `suites.yml` quedó inválido durante tres pushes: un trabajo definía variables de entorno con el contexto `runner`, que a ese nivel no existe.
 Control: consultar las corridas del workflow después del push que lo cambia.
+
+### Un archivo que viaja entre máquinas se comprueba al llegar
+
+Un archivo que se prepara en una máquina y se aplica en otra puede llegar en una versión anterior si se copia apenas después de reescribirlo. Antes de aplicarlo se compara su tamaño, o su hash, con el del origen; después de aplicarlo se busca el texto final en el archivo que cambió.
+
+Origen: Kafka 1.12.0. Un archivo de reemplazos se reescribió y se copió enseguida; llegó la versión anterior y una escena se publicó más larga que la que se había elegido. El texto era correcto, pero nadie lo había decidido ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: tamaño del archivo en destino contra el origen antes de aplicarlo, y búsqueda del texto final después.

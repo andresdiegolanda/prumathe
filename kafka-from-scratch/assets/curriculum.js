@@ -682,12 +682,12 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Join, leave, reassign', 'Entrar, salir, reasignar'),
-        B('When members join or leave, the group redistributes partitions. A coordinator broker manages group membership. Committed offsets let a new owner resume a partition.', 'Cuando entran o salen miembros, el grupo redistribuye particiones. Un broker coordinador administra los miembros. Los offsets confirmados permiten que el nuevo dueño retome una partición.'),
+        B('When members join or leave, the group redistributes partitions; a coordinator broker manages it. partition.assignment.strategy chooses how: range works topic by topic, round robin deals partitions in turn, sticky keeps existing assignments. Cooperative sticky also lets members keep the partitions that do not move.', 'Cuando entran o salen miembros, el grupo redistribuye particiones; lo administra un broker coordinador. partition.assignment.strategy elige cómo: range va tópico por tópico, round robin reparte por turnos, sticky conserva asignaciones. Cooperative sticky además deja a cada miembro las particiones que no se mueven.'),
         B('Partition ownership can change while the process is alive.', 'La propiedad de una partición puede cambiar aunque el proceso siga vivo.'),
       ),
       F(
         B('Alive is not the same as progressing', 'Estar vivo no es avanzar'),
-        B('Heartbeats show membership liveness. max.poll.interval.ms limits how long a consumer may go between polls. A long processing batch can lose its assignment even if the host is healthy.', 'Los latidos muestran que el miembro sigue presente. max.poll.interval.ms limita el tiempo entre polls. Un lote que tarda demasiado puede perder su asignación aunque la máquina esté sana.'),
+        B('Heartbeats every heartbeat.interval.ms show the member is present; none within session.timeout.ms and the broker removes it. max.poll.interval.ms limits the time between polls: a slow batch loses its assignment. With group.instance.id the member is static: a restart inside the session timeout causes no rebalance.', 'Los latidos (heartbeat.interval.ms) muestran que el miembro sigue presente; sin latidos durante session.timeout.ms, el broker lo saca. max.poll.interval.ms limita el tiempo entre polls: un lote lento pierde su asignación. Con group.instance.id el miembro es estático: un reinicio dentro del session timeout no causa rebalanceo.'),
         B('Bound processing time and handle partition revocation.', 'Limitá el tiempo de procesamiento y manejá la revocación de particiones.'),
       ),
       F(
@@ -1368,7 +1368,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Four pieces, four roles', 'Cuatro piezas, cuatro funciones'),
-        B('A worker is the runtime. A connector defines a data integration. A task performs a portion of the work. A converter translates Connect’s data representation to or from Kafka bytes. A source imports; a sink exports.', 'Un worker es el entorno de ejecución. Un conector define una integración. Una tarea hace parte del trabajo. Un convertidor traduce entre la representación de Connect y los bytes de Kafka. Un source importa; un sink exporta.'),
+        B('A worker is the runtime. A connector defines a data integration. A task performs a portion of the work. A converter translates Connect’s data representation to or from Kafka bytes. A source imports; a sink exports. MirrorMaker 2, which copies topics between clusters, is built on Connect.', 'Un worker es el entorno de ejecución. Un conector define una integración. Una tarea hace parte del trabajo. Un convertidor traduce entre la representación de Connect y los bytes de Kafka. Un source importa; un sink exporta. MirrorMaker 2, que copia tópicos entre clústeres, está hecho sobre Connect.'),
         B('The number of tasks depends on what the connector can split.', 'La cantidad de tareas depende de qué puede dividir el conector.'),
       ),
       F(
@@ -1442,7 +1442,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Capture the database’s log', 'Capturá el log de la base'),
-        B('Change data capture reads committed database changes, often starting with a snapshot then streaming a transaction log. Inserts, updates and deletes are database facts, not automatically well-designed business events.', 'La captura de cambios lee cambios confirmados, a menudo empezando con un snapshot y siguiendo con el log transaccional. Altas, cambios y bajas son hechos de la base, no automáticamente buenos eventos de negocio.'),
+        B('Change data capture usually runs as a source connector in Kafka Connect: it reads committed database changes, a snapshot first and then the transaction log, and writes them to topics. Inserts, updates and deletes are database facts, not automatically well-designed business events.', 'La captura de cambios suele correr como un conector source de Kafka Connect: lee cambios confirmados de la base, primero un snapshot y después el log transaccional, y los escribe en tópicos. Altas, cambios y bajas son hechos de la base, no automáticamente buenos eventos de negocio.'),
         B('CDC is not the same as event sourcing.', 'CDC no es lo mismo que event sourcing.'),
       ),
       F(
@@ -1516,7 +1516,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Describe a topology', 'Describí una topología'),
-        B('A KStream is a sequence of events. A KTable interprets keyed updates as a changing table. A topology connects operators such as filter, map, groupByKey and count. Kafka Streams runs in your Java process.', 'Un KStream es una secuencia de eventos. Una KTable interpreta actualizaciones por clave como una tabla cambiante. Una topología conecta operadores como filter, map, groupByKey y count. Kafka Streams corre en tu proceso Java.'),
+        B('A KStream is a sequence of events; a KTable reads keyed updates as a changing table. A topology connects operators; stateless ones (filter, map, flatMap, selectKey, merge, peek) need no store. A Serde, serializer plus deserializer, tells Streams how to read and write keys and values. It runs in your Java process.', 'Un KStream es una secuencia de eventos; una KTable lee las actualizaciones por clave como una tabla. Una topología conecta operadores; los que no tienen estado (filter, map, flatMap, selectKey, merge, peek) no necesitan store. Un Serde, serializador más deserializador, define cómo se leen y escriben claves y valores. Corre en tu proceso Java.'),
         B('Kafka Streams is not a separate broker service.', 'Kafka Streams no es otro servicio del broker.'),
       ),
       F(
@@ -2329,7 +2329,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Subscribe, then loop', 'Suscribite y entrá al ciclo'),
-        B('subscribe() names the topics and lets the group assign partitions; assign() names partitions yourself, with no balancing. They cannot be mixed. Then the loop: poll() returns at most max.poll.records records, you process them and commit the next position. fetch.min.bytes lets the broker wait to fill a fetch. Rebalance callbacks run inside poll().', 'subscribe() nombra los tópicos y deja que el grupo asigne las particiones; con assign() las elegís vos, sin balanceo. No se pueden mezclar. Después, el ciclo: poll() devuelve como mucho max.poll.records mensajes, los procesás y confirmás la próxima posición. fetch.min.bytes hace que el broker espere para llenar un fetch. Los callbacks de rebalanceo corren dentro de poll().'),
+        B('subscribe() lets the group assign partitions; assign() names them yourself, with no balancing. They cannot be mixed. Then the loop: poll() returns at most max.poll.records records, you process them and commit the next position. fetch.min.bytes lets the broker wait to fill a fetch. Rebalance callbacks run inside poll().', 'subscribe() deja que el grupo asigne las particiones; con assign() las elegís vos, sin balanceo. No se mezclan. Después, el ciclo: poll() devuelve como mucho max.poll.records mensajes, los procesás y confirmás la próxima posición. fetch.min.bytes hace que el broker espere para llenar un fetch. Los callbacks de rebalanceo corren dentro de poll().'),
         B('poll, process, commit: in that order.', 'poll, procesar, confirmar: en ese orden.'),
       ),
       F(
@@ -2481,5 +2481,5 @@ window.KAFKA_COURSE = (() => {
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '1.12.0', kit: '1.11.0', kafka: '4.4.0', date: '2026-12-05', units, lessons, B };
+  return { version: '1.13.0', kit: '1.11.0', kafka: '4.4.0', date: '2026-12-05', units, lessons, B };
 })();

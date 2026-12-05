@@ -4,6 +4,24 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 1.13.0, 5 December 2026 / 1.13.0, 5 de diciembre de 2026
+
+Five scenes of four lessons name what the Kafka Developer outline asks by name. Lesson 09: `partition.assignment.strategy` with its range, round robin, sticky and cooperative sticky assignors in scene 1; `heartbeat.interval.ms`, `session.timeout.ms` and static membership with `group.instance.id` in scene 2. Lesson 19: MirrorMaker 2 as a tool built on Connect. Lesson 20: change data capture as a source connector, a snapshot first and then the log. Lesson 21: the stateless operators by name, and Serdes. Each statement was read in the Kafka 4.4 documentation: the consumer configuration, the Javadoc of `ConsumerPartitionAssignor.RebalanceProtocol`, the Streams DSL guide and the geo-replication guide.
+
+Scene 1 of lesson 32 is shorter. Version 1.12.0 was published with an earlier, longer draft of that scene: the text was correct and the measure of that entry was taken on it, but it was not the text that had been chosen.
+
+The kit does not change, so the Docker suites were not run again. `npm run build` and `npm run check` pass, and the repository visual check passes on this course. Measured in the browser on the five lessons, in two sizes, two skins and two languages: 40 of 120 states scroll inside the explanation panel, against 29 in the published version, with the same maximum of 63 px. On the whole course, 210 of 816 states do, and the maximum is still the 82 px of lesson 25.
+
+Not executed: the Docker suites, for the reason given.
+
+Cinco escenas de cuatro lecciones nombran lo que el temario de Kafka Developer pide por nombre. Lección 09: `partition.assignment.strategy` con sus asignadores range, round robin, sticky y cooperative sticky en la escena 1; `heartbeat.interval.ms`, `session.timeout.ms` y la membresía estática con `group.instance.id` en la escena 2. Lección 19: MirrorMaker 2 como herramienta hecha sobre Connect. Lección 20: la captura de cambios como conector source, primero un snapshot y después el log. Lección 21: los operadores sin estado por nombre, y los Serdes. Cada afirmación se leyó en la documentación de Kafka 4.4: la configuración del consumidor, el Javadoc de `ConsumerPartitionAssignor.RebalanceProtocol`, la guía del DSL de Streams y la de réplica entre clústeres.
+
+La escena 1 de la lección 32 es más corta. La versión 1.12.0 se publicó con un borrador anterior y más largo de esa escena: el texto era correcto y la medida de aquella entrada se tomó sobre él, pero no era el texto que se había elegido.
+
+El kit no cambia, así que las suites Docker no se volvieron a correr. `npm run build` y `npm run check` pasan, y el control visual del repositorio pasa sobre este curso. Medido en el navegador sobre las cinco lecciones, en dos tamaños, dos apariencias y dos idiomas: 40 de 120 estados se desplazan dentro del panel de explicación, contra 29 en la versión publicada, con el mismo máximo de 63 px. En todo el curso son 210 de 816 estados, y el máximo siguen siendo los 82 px de la lección 25.
+
+No ejecutado: las suites Docker, por el motivo dicho.
+
 ## 1.12.0 and kit 1.11.0, 5 December 2026 / 1.12.0 y kit 1.11.0, 5 de diciembre de 2026
 
 Three lessons join the last unit, which is now called Kafka from Java: 31, The producer in Java; 32, The consumer loop in Java; 33, Admin API and command line. They teach what the course ran but never showed: the three ways to use `send()`, the thread a callback runs on, `flush()` and `close()`; `subscribe()` against `assign()`, the single thread of the consumer, `wakeup()`, `commitSync()` against `commitAsync()` and `seek()`; the Kafka scripts for topics, configuration, groups and console clients, and `Admin` for the same work. Each statement was read in the Kafka 4.4 Javadoc of `KafkaProducer`, `KafkaConsumer` and `Admin` and in the operations guide. The course now has 34 lessons, 102 scenes, 155 lab steps and 102 checkpoint questions. The 24 source links answer, and the date of the sources moves to 5 December 2026.
