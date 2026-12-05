@@ -4,6 +4,28 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 1.11.0 and kit 1.10.0, 5 December 2026 / 1.11.0 y kit 1.10.0, 5 de diciembre de 2026
+
+The course and the kit move from Apache Kafka 4.1.2, a line the project has archived, to **4.4.0**, the current one: the `apache/kafka` image of the brokers and of Connect, `kafka-clients` and `kafka-streams` in the lab client, the Connect plugin path and the 17 links to the Kafka documentation, which answer. The Spring application keeps the client that Spring Boot 3.5.16 manages. The upgrade guide of 4.2 to 4.4 was read first: the classic group protocol is still the default and no client default that the lessons quote changed.
+
+On Windows 11 with Docker Desktop 29.1.3, Compose 2.40.3 and Node.js 24.11.0, on a new Compose project with empty volumes: `docker compose build lab`, `docker compose up -d --wait` and the six suites in order, all passed: `core` (86 operations), `failures` (25), `integrations` (50), `spring` (10), `visor` (12) and `kafbat` (9).
+
+One step changed. In lesson 28, `kafka-features.sh upgrade --feature share.version=1` fails on 4.4.0 with "Invalid update version 1 for feature share.version": a new 4.4 cluster starts with `share.version` at level 2, so the request is a downgrade. The step now runs `kafka-features.sh describe` and reads the level, the `integrations` suite checks it, and the lesson says that share groups come enabled. None of the other 139 steps needed a change.
+
+An existing lab was tried too: a cluster created with 4.1.2 and started again with the 4.4.0 image. The three brokers come up healthy and the lab client works, but the cluster keeps `metadata.version` 4.1-IV1 and `share.version` 0, so the kit guide now asks to erase the course data once when coming from an earlier kit. `npm run build` and `npm run check` pass, and the repository visual check passes on this course.
+
+Not executed: Linux and macOS on this version, which the nightly workflow covers for Linux after the push; times per lesson and cluster memory.
+
+El curso y el kit pasan de Apache Kafka 4.1.2, una línea que el proyecto ya archivó, a **4.4.0**, la vigente: la imagen `apache/kafka` de los brokers y de Connect, `kafka-clients` y `kafka-streams` en el cliente del laboratorio, la ruta del plugin de Connect y los 17 enlaces a la documentación de Kafka, que responden. La aplicación de Spring conserva el cliente que administra Spring Boot 3.5.16. Antes se leyó la guía de actualización de 4.2 a 4.4: el protocolo clásico de grupos sigue siendo el valor por defecto y no cambió ningún valor por defecto de cliente que citen las lecciones.
+
+En Windows 11 con Docker Desktop 29.1.3, Compose 2.40.3 y Node.js 24.11.0, sobre un proyecto de Compose nuevo con volúmenes vacíos: `docker compose build lab`, `docker compose up -d --wait` y las seis suites en orden, todas pasaron: `core` (86 operaciones), `failures` (25), `integrations` (50), `spring` (10), `visor` (12) y `kafbat` (9).
+
+Cambió un paso. En la lección 28, `kafka-features.sh upgrade --feature share.version=1` falla en 4.4.0 con "Invalid update version 1 for feature share.version": un clúster nuevo de 4.4 arranca con `share.version` en el nivel 2, así que el pedido es bajar de nivel. El paso ahora corre `kafka-features.sh describe` y lee el nivel, la suite `integrations` lo comprueba, y la lección dice que los share groups vienen activados. Ninguno de los otros 139 pasos necesitó cambios.
+
+También se probó un laboratorio existente: un clúster creado con 4.1.2 y vuelto a levantar con la imagen 4.4.0. Los tres brokers quedan saludables y el cliente del laboratorio funciona, pero el clúster conserva `metadata.version` 4.1-IV1 y `share.version` 0, así que la guía del kit ahora pide borrar los datos del curso una vez cuando se viene de un kit anterior. `npm run build` y `npm run check` pasan, y el control visual del repositorio pasa sobre este curso.
+
+No ejecutado: Linux y macOS sobre esta versión, que en Linux cubre el workflow de noche después del push; tiempos por lección y memoria del clúster.
+
 ## 1.10.0, 5 December 2026 / 1.10.0, 5 de diciembre de 2026
 
 Fifteen scenes in eleven lessons (03, 05, 06, 08, 10, 13, 16, 18, 22, 23 and 24) now name what they used to describe in general terms: serializer and deserializer settings, the two timestamp types, the sticky choice for a null key, compression, the producer buffer, the internal offsets topic, the high watermark, unclean leader election, the default retention, the requirements of idempotence, schema subjects and the schema ID in the message, hopping and session windows, the client side of a secured connection and client metrics by name. No lesson, question or lab step was added or removed.

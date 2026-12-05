@@ -24,7 +24,7 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.serialization.StringDeserializer;
 
-/** The optional single-node clusters: the mirror destination and the share-group preview broker. */
+/** The optional single-node clusters: the mirror destination and the share-group broker. */
 final class Clusters {
   private Clusters() {}
 
@@ -55,7 +55,7 @@ final class Clusters {
   }
 
   /**
-   * Share groups on the preview broker: six records on one partition, the first delivery is
+   * Share groups on their own broker: six records on one partition, the first delivery is
    * released, every later delivery is accepted, and the released record comes back.
    */
   static void share() throws Exception {

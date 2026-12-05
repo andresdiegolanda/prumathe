@@ -48,7 +48,7 @@ else if(suite==='integrations'){
   }
   docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
   lab('prepare',25);lab('seed',25);docker(['--profile','mirror','up','-d','--wait','mirror'],{timeout:180000});try{expect(['mirror'],/SOURCE P0 offset=0 -> TARGET/);lab('mirror');}finally{docker(['--profile','mirror','stop','mirror']);}
-  docker(['--profile','share','up','-d','--wait','share'],{timeout:180000});try{docker(['exec','share','/opt/kafka/bin/kafka-features.sh','--bootstrap-server','share:9092','upgrade','--feature','share.version=1']);expect(['share'],/PASS: released once, accepted all six offsets/);}finally{docker(['--profile','share','stop','share']);}
+  docker(['--profile','share','up','-d','--wait','share'],{timeout:180000});try{docker(['exec','share','/opt/kafka/bin/kafka-features.sh','--bootstrap-server','share:9092','describe'],{match:/share\.version.*FinalizedVersionLevel: 2/});expect(['share'],/PASS: released once, accepted all six offsets/);}finally{docker(['--profile','share','stop','share']);}
 }else if(suite==='spring'){
   docker(['--profile','spring','up','-d','--wait','spring'],{timeout:180000});
   try{

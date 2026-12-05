@@ -1,16 +1,16 @@
 # Spring Boot + Kafka / Spring Boot + Kafka
 
-A complete Java 21 / Spring Boot 3.5.16 application that writes and reads `spring-orders`. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.1.2. Client and broker versions do not have to be identical.
+A complete Java 21 / Spring Boot 3.5.16 application that writes and reads `spring-orders`. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.4.0. Client and broker versions do not have to be identical.
 
 Spring Boot 3.5.16 is the last open-source release of the 3.5 line, whose open-source support ended on 30 June 2026; the current line is Spring Boot 4.x. The example stays on 3.5.16 because that is the version the course validated; everything it uses (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) exists unchanged in Spring Kafka 4, and moving the lesson to Boot 4.x is planned.
 
-Una aplicación completa con Java 21 y Spring Boot 3.5.16 que escribe y lee `spring-orders`. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.1.2. Cliente y broker no necesitan tener la misma versión.
+Una aplicación completa con Java 21 y Spring Boot 3.5.16 que escribe y lee `spring-orders`. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.4.0. Cliente y broker no necesitan tener la misma versión.
 
 Spring Boot 3.5.16 es la última versión open source de la línea 3.5, cuyo soporte open source terminó el 30 de junio de 2026; la línea actual es Spring Boot 4.x. El ejemplo sigue en 3.5.16 porque es la versión que el curso validó; todo lo que usa (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) existe sin cambios en Spring Kafka 4, y pasar la lección a Boot 4.x está planificado.
 
-Course kit 1.9.0; image `kafka-course-spring:1.9.0`.
+Course kit 1.10.0; image `kafka-course-spring:1.10.0`.
 
-Kit del curso 1.9.0; imagen `kafka-course-spring:1.9.0`.
+Kit del curso 1.10.0; imagen `kafka-course-spring:1.10.0`.
 
 ## Run it / Ejecutalo
 

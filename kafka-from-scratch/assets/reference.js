@@ -10,33 +10,33 @@ window.KAFKA_REFERENCE = {
     ],
     quickstart: [
       'Apache Kafka · Quick start',
-      'https://kafka.apache.org/41/getting-started/quickstart/',
+      'https://kafka.apache.org/44/getting-started/quickstart/',
     ],
     concepts: [
       'Apache Kafka · Introduction',
-      'https://kafka.apache.org/41/getting-started/introduction/',
+      'https://kafka.apache.org/44/getting-started/introduction/',
     ],
-    design: ['Apache Kafka · Design', 'https://kafka.apache.org/41/design/design/'],
+    design: ['Apache Kafka · Design', 'https://kafka.apache.org/44/design/design/'],
     producer: [
       'Apache Kafka · Producer configuration',
-      'https://kafka.apache.org/41/configuration/producer-configs/',
+      'https://kafka.apache.org/44/configuration/producer-configs/',
     ],
     consumer: [
       'Apache Kafka · Consumer configuration',
-      'https://kafka.apache.org/41/configuration/consumer-configs/',
+      'https://kafka.apache.org/44/configuration/consumer-configs/',
     ],
     rebalance: [
       'Apache Kafka · Consumer rebalance protocol',
-      'https://kafka.apache.org/41/operations/consumer-rebalance-protocol/',
+      'https://kafka.apache.org/44/operations/consumer-rebalance-protocol/',
     ],
-    kraft: ['Apache Kafka · KRaft', 'https://kafka.apache.org/41/operations/kraft/'],
+    kraft: ['Apache Kafka · KRaft', 'https://kafka.apache.org/44/operations/kraft/'],
     topic: [
       'Apache Kafka · Topic configuration',
-      'https://kafka.apache.org/41/configuration/topic-configs/',
+      'https://kafka.apache.org/44/configuration/topic-configs/',
     ],
     transactions: [
       'Apache Kafka · Producer API',
-      'https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',
+      'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',
     ],
     schema: [
       'Apache Avro · Schema resolution',
@@ -44,7 +44,7 @@ window.KAFKA_REFERENCE = {
     ],
     connect: [
       'Apache Kafka · Connect user guide',
-      'https://kafka.apache.org/41/kafka-connect/user-guide/',
+      'https://kafka.apache.org/44/kafka-connect/user-guide/',
     ],
     cdc: [
       'Debezium · Outbox event router',
@@ -52,32 +52,32 @@ window.KAFKA_REFERENCE = {
     ],
     streams: [
       'Apache Kafka · Streams concepts',
-      'https://kafka.apache.org/41/streams/core-concepts/',
+      'https://kafka.apache.org/44/streams/core-concepts/',
     ],
     windows: [
       'Apache Kafka · Streams DSL',
-      'https://kafka.apache.org/41/streams/developer-guide/dsl-api/',
+      'https://kafka.apache.org/44/streams/developer-guide/dsl-api/',
     ],
     security: [
       'Apache Kafka · Authorization and ACLs',
-      'https://kafka.apache.org/41/security/authorization-and-acls/',
+      'https://kafka.apache.org/44/security/authorization-and-acls/',
     ],
-    monitoring: ['Apache Kafka · Monitoring', 'https://kafka.apache.org/41/operations/monitoring/'],
+    monitoring: ['Apache Kafka · Monitoring', 'https://kafka.apache.org/44/operations/monitoring/'],
     operations: [
       'Apache Kafka · Basic operations',
-      'https://kafka.apache.org/41/operations/basic-kafka-operations/',
+      'https://kafka.apache.org/44/operations/basic-kafka-operations/',
     ],
     mirror: [
       'Apache Kafka · Cross-cluster mirroring',
-      'https://kafka.apache.org/41/operations/geo-replication-cross-cluster-data-mirroring/',
+      'https://kafka.apache.org/44/operations/geo-replication-cross-cluster-data-mirroring/',
     ],
     kafbat: [
       'Kafbat UI · Configuration properties',
       'https://ui.docs.kafbat.io/configuration/misc-configuration-properties',
     ],
     share: [
-      'Apache Kafka · Share consumer API (4.1 preview)',
-      'https://kafka.apache.org/41/javadoc/org/apache/kafka/clients/consumer/KafkaShareConsumer.html',
+      'Apache Kafka · Share consumer API',
+      'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaShareConsumer.html',
     ],
   },
   glossary: [
@@ -399,8 +399,8 @@ window.KAFKA_REFERENCE = {
     [
       'Share group',
       'Share group',
-      'A group using per-record acquisition and acknowledgment; preview in the pinned 4.1 lab, production-ready since Kafka 4.2.',
-      'Un grupo con adquisición y confirmación por mensaje; preview en el laboratorio fijado en 4.1, production-ready desde Kafka 4.2.',
+      'A group using per-record acquisition and acknowledgment; production-ready since Kafka 4.2 and on by default in the pinned 4.4 lab.',
+      'Un grupo con adquisición y confirmación por mensaje; production-ready desde Kafka 4.2 y activado por defecto en el laboratorio fijado en 4.4.',
       28,
     ],
   ],

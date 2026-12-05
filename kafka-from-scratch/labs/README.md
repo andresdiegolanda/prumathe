@@ -1,14 +1,18 @@
 # Docker lab kit / Kit de laboratorio Docker
 
-Run all commands from this folder. The course uses **Apache Kafka 4.1.2**. Do not silently replace the pin with `latest`; share-group behavior and CLI/API defaults are version sensitive.
+Run all commands from this folder. The course uses **Apache Kafka 4.4.0**. Do not silently replace the pin with `latest`; share-group behavior and CLI/API defaults are version sensitive.
 
-Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.1.2**. No cambies silenciosamente la versión por `latest`: el comportamiento de share groups y los valores por defecto dependen de la versión.
+Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. No cambies silenciosamente la versión por `latest`: el comportamiento de share groups y los valores por defecto dependen de la versión.
 
 ## First run / Primera ejecución
 
-Course kit 1.9.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 1.10.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 1.9.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 1.10.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+
+Coming from an earlier kit: the brokers start on the old volumes, but the cluster keeps the feature levels it was created with (`metadata.version` stays at 4.1), and the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue.
+
+Si venís de un kit anterior: los brokers arrancan sobre los volúmenes viejos, pero el clúster conserva los niveles de función con los que se creó (`metadata.version` queda en 4.1), y las lecciones describen un clúster nuevo de 4.4. Borrá los datos del curso una vez, con el comando `down --volumes` del final de esta guía, antes de seguir.
 
 ```sh
 docker compose version
@@ -64,7 +68,7 @@ Las lecciones visibles van de **00 a 30**. Las lecciones 00 y 01 no crean tópic
 | `database` | PostgreSQL transactional outbox with a polling relay / Outbox transaccional con relay por polling | +0.5 GB |
 | `security` | Separate SASL/PLAIN + ACL broker / Broker separado para autenticación y permisos | +1 GB |
 | `mirror` | Independent target cluster and explicit one-shot copy / Clúster de destino y copia de una pasada | +1 GB |
-| `share` | Kafka 4.1 share-group preview experiment (production-ready since Kafka 4.2) / Experimento preview de share groups (production-ready desde Kafka 4.2) | +1 GB |
+| `share` | Share-group experiment on its own broker (production-ready since Kafka 4.2) / Experimento de share groups en su propio broker (production-ready desde Kafka 4.2) | +1 GB |
 | `kafbat` | Kafbat UI team console in read-only mode at http://localhost:18081 (lesson 25) / Consola de equipo Kafbat UI en solo lectura en http://localhost:18081 (lección 25) | +0.4 GB |
 
 Start only the profile the lesson requests, then stop it afterward. In the ACL lab, SASL/PLAIN is deliberately restricted to the internal Docker network with public demo passwords; there is **no TLS**. Production requires encrypted listeners and managed secrets. The mirror exercise is **not MirrorMaker 2**. The outbox exercise is **not Debezium**. The schema exercise uses real Avro compatibility checking without a registry server. These boundaries are also explicit in the lessons.

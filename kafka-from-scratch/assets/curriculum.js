@@ -125,7 +125,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Make the experiment repeatable', 'Hacé que el experimento se pueda repetir'),
-        B('This course uses three combined broker/controller nodes, Kafka 4.1.2 and named volumes. Combined roles keep the lab small; production controllers are usually isolated. All sample data is fictional.', 'El curso usa tres nodos con roles de broker y controlador, Kafka 4.1.2 y volúmenes con nombre. Los roles combinados achican el laboratorio; en producción se suelen separar los controladores. Todos los datos de ejemplo son ficticios.'),
+        B('This course uses three combined broker/controller nodes, Kafka 4.4.0 and named volumes. Combined roles keep the lab small; production controllers are usually isolated. All sample data is fictional.', 'El curso usa tres nodos con roles de broker y controlador, Kafka 4.4.0 y volúmenes con nombre. Los roles combinados achican el laboratorio; en producción se suelen separar los controladores. Todos los datos de ejemplo son ficticios.'),
         B('Browser diagrams simulate. Docker labs run real Kafka.', 'Los diagramas simulan. Los laboratorios de Docker ejecutan Kafka real.'),
       ),
     ],
@@ -161,7 +161,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:1.9.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.9.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:1.10.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.10.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -2026,8 +2026,8 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Respect the version boundary', 'Respetá el límite de versión'),
-        B('In Kafka 4.1, the version this course pins, share groups are a preview that must be enabled; since Kafka 4.2 they are production-ready. Use the separate experimental broker; ordinary course labs use consumer groups.', 'En Kafka 4.1, la versión fijada del curso, los share groups son una función preview que hay que habilitar; desde Kafka 4.2 son production-ready. Usá el broker experimental separado; el resto usa grupos comunes.'),
-        B('A preview invites you to experiment; check the readiness of the version you run before relying on it.', 'Una preview invita a experimentar; verificá la madurez de la versión que usás antes de apoyarte en ella.'),
+        B('Share groups were a preview in Kafka 4.1 and are production-ready since 4.2; a new cluster of the 4.4 this course pins starts with them on. The lab runs them on a separate broker; ordinary course labs use consumer groups.', 'Los share groups fueron una función preview en Kafka 4.1 y son production-ready desde la 4.2; un clúster nuevo de la 4.4 que fija el curso arranca con ellos activados. El laboratorio los corre en un broker separado; el resto usa grupos comunes.'),
+        B('Check what the version you run supports before relying on a feature.', 'Antes de apoyarte en una función, verificá qué soporta la versión que usás.'),
       ),
     ],
     B('Acquire one record, then release it for another worker. Compare with whole-partition assignment.', 'Adquirí un mensaje y liberalo para otro worker. Compará con asignar la partición entera.'),
@@ -2045,25 +2045,25 @@ window.KAFKA_COURSE = (() => {
         B('Accept finishes it, release returns it to the pool, reject keeps it from coming back to that group.', 'Accept lo termina, release lo devuelve al pozo, reject evita que vuelva a ese grupo.'),
       ),
       Q(
-        B('Share groups in this course’s Kafka 4.1 lab are...', 'Los share groups en el laboratorio de Kafka 4.1 de este curso son...'),
-        [B('A preview that must be enabled with share.version=1; production-ready since Kafka 4.2', 'Una preview que hay que habilitar con share.version=1; production-ready desde Kafka 4.2'), B('The default consumption model for every topic', 'El modelo de consumo por defecto para todo tópico'), B('Unavailable in any Kafka 4.x', 'No disponibles en ningún Kafka 4.x')],
+        B('In the Kafka 4.4 this course pins, share groups are...', 'En el Kafka 4.4 que fija este curso, los share groups son...'),
+        [B('Production-ready since Kafka 4.2; a new cluster starts with share.version on', 'Production-ready desde Kafka 4.2; un clúster nuevo arranca con share.version activado'), B('The default consumption model for every topic', 'El modelo de consumo por defecto para todo tópico'), B('Unavailable in any Kafka 4.x', 'No disponibles en ningún Kafka 4.x')],
         0,
-        B('The course pins 4.1.2 deliberately. Check the readiness of the version you run before relying on share groups.', 'El curso fija 4.1.2 a propósito. Verificá la madurez de la versión que usás antes de apoyarte en share groups.'),
+        B('In 4.1 they were a preview that had to be enabled. Check what the version you run supports before relying on share groups.', 'En la 4.1 eran una preview que había que habilitar. Verificá qué soporta la versión que usás antes de apoyarte en share groups.'),
       ),
     ],
     [
       prep(26),
       S(
-        B('Start the experimental broker', 'Arrancá el broker experimental'),
-        B('The optional broker isolates preview configuration from the main course cluster.', 'El broker opcional aísla la configuración preview del clúster principal.'),
+        B('Start the separate broker', 'Arrancá el broker separado'),
+        B('The optional single-node broker keeps this experiment apart from the main course cluster.', 'El broker opcional de un nodo mantiene este experimento aparte del clúster principal.'),
         'docker compose --profile share up -d --wait share',
         B('The share service is healthy.', 'El servicio share está saludable.'),
       ),
       S(
-        B('Enable the feature', 'Habilitá la función'),
-        B('Kafka 4.1 requires share.version=1. The command may report it is already enabled on a repeated lab.', 'Kafka 4.1 requiere share.version=1. Al repetir, el comando puede informar que ya está habilitado.'),
-        'docker compose exec share /opt/kafka/bin/kafka-features.sh --bootstrap-server share:9092 upgrade --feature share.version=1',
-        B('Feature level 1 is enabled.', 'Queda habilitado el nivel 1 de la función.'),
+        B('Check the feature', 'Verificá la función'),
+        B('Share groups depend on the share.version feature. A new Kafka 4.4 cluster starts with it on; in 4.1 it had to be enabled by hand.', 'Los share groups dependen de la función share.version. Un clúster nuevo de Kafka 4.4 arranca con ella activada; en la 4.1 había que habilitarla a mano.'),
+        'docker compose exec share /opt/kafka/bin/kafka-features.sh --bootstrap-server share:9092 describe',
+        B('The share.version line shows FinalizedVersionLevel: 2.', 'La línea de share.version muestra FinalizedVersionLevel: 2.'),
       ),
       S(
         B('Run the shared-consumption experiment', 'Ejecutá el consumo compartido'),
@@ -2072,10 +2072,10 @@ window.KAFKA_COURSE = (() => {
         B('A RELEASE is followed by redelivery and ACCEPT operations. Record acknowledgment is visible.', 'Un RELEASE va seguido de reentrega y operaciones ACCEPT. Se ve la confirmación por mensaje.'),
       ),
       S(
-        B('Stop the preview service', 'Detené el servicio preview'),
+        B('Stop the separate broker', 'Detené el broker separado'),
         B('Keep experiments isolated from later work.', 'Mantené el experimento aislado del trabajo posterior.'),
         'docker compose --profile share stop share',
-        B('The experimental broker stops.', 'El broker experimental se detiene.'),
+        B('The separate broker stops.', 'El broker separado se detiene.'),
       ),
     ],
     'share',
@@ -2253,5 +2253,5 @@ window.KAFKA_COURSE = (() => {
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '1.10.0', kit: '1.9.0', kafka: '4.1.2', date: '2026-10-18', units, lessons, B };
+  return { version: '1.11.0', kit: '1.10.0', kafka: '4.4.0', date: '2026-10-18', units, lessons, B };
 })();

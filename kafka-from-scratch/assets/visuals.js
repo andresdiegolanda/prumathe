@@ -587,8 +587,8 @@ window.KafkaVisuals = (() => {
         423,
         type === 'share'
           ? t(
-              'Preview in the pinned Kafka 4.1.2 lab; production-ready since Kafka 4.2',
-              'Preview en el laboratorio con Kafka 4.1.2; production-ready desde Kafka 4.2',
+              'Production-ready since Kafka 4.2; on in the pinned Kafka 4.4.0 lab',
+              'Production-ready desde Kafka 4.2; activo en el laboratorio con Kafka 4.4.0',
             )
           : t(
               'A second group gets an independent set of assignments.',

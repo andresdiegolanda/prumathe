@@ -11,7 +11,7 @@ Las columnas:
 
 ## En curso
 
-- [ ] **Kafka como base de conceptos para el examen de Kafka Developer**: Tamaño grande, con commit y push autorizados. Hecha la primera etapa: quince escenas nombran lo que el temario pide por nombre. Faltan cuatro escenas más (lecciones 09, 19, 20 y 21), las nueve lecciones nuevas, las cuatro bajas (KRaft, escalado, espejado y share groups; Spring y la consola quedan) y el paso a la última línea de Kafka que no rompe con el temario, con sus suites. El índice y el porqué, en la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md). **Andrés**
+- [ ] **Kafka como base de conceptos para el examen de Kafka Developer**: Tamaño grande, con commit y push autorizados. Hechas dos etapas: quince escenas nombran lo que el temario pide por nombre, y el curso y el kit pasaron a la línea vigente de Kafka, la última que no rompe con el temario, con sus seis suites. Faltan cuatro escenas más (lecciones 09, 19, 20 y 21), las nueve lecciones nuevas y las cuatro bajas (KRaft, escalado, espejado y share groups; Spring y la consola quedan). El índice y el porqué, en la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md). **Andrés**
 
 ## Para empezar
 

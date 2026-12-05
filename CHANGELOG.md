@@ -8,9 +8,11 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 - Revisión de [`kafka-from-scratch/`](kafka-from-scratch/) 1.9.0 contra el temario del examen de Kafka Developer: qué conceptos faltan, cuáles sobran y una propuesta de índice, sin cambios en el curso. [Revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md).
 - Tres aprendizajes de esa revisión y de su primera etapa, en [`metodo/aprendizaje/contenido.md`](metodo/aprendizaje/contenido.md) y [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md): contrastar el índice con el temario que el lector va a rendir, mostrar la API que los comandos ya hechos esconden, y medir antes y después al alargar un texto.
+- Un aprendizaje del cambio de versión, en [`metodo/aprendizaje/versiones-y-fuentes.md`](metodo/aprendizaje/versiones-y-fuentes.md): un paso que habilita una función deja de valer cuando la función viene activada.
 
 ### Cambiado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 1.11.0, kit 1.10.0: el curso y el kit pasan de Apache Kafka 4.1.2, ya archivada, a 4.4.0. Las seis suites pasaron en Windows sobre volúmenes vacíos; cambió un solo paso, el de la lección 28, porque los share groups ahora vienen activados. Quien venga de un kit anterior tiene que borrar los datos del curso una vez. Detalle en [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 1.10.0: quince escenas de once lecciones nombran lo que el temario de Kafka Developer pide por nombre (compresión, buffer del productor, clave nula, tipos de timestamp, tópico de offsets, high watermark, líder unclean, requisitos de la idempotencia, subjects, ventanas hopping y de sesión, cliente seguro, métricas del cliente). Es la primera etapa de la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md); el kit no cambia. Detalle en [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-11-19]

@@ -26,7 +26,7 @@ window.BIG_PICTURE = (() => {
       B('Tags say how to see a stop for yourself: LAB in the Docker lab, MODEL only in the lessons.', 'Las etiquetas dicen cómo ver cada parada por tu cuenta: LABORATORIO en el laboratorio de Docker, MODELO solo en las lecciones.'),
     ],
     tags: {
-      lab: { label: B('Lab', 'Laboratorio'), text: B('You can run it in the Docker lab: three real Kafka 4.1.2 brokers and the course\'s tools.', 'Lo podés ejecutar en el laboratorio de Docker: tres brokers reales de Kafka 4.1.2 y las herramientas del curso.') },
+      lab: { label: B('Lab', 'Laboratorio'), text: B('You can run it in the Docker lab: three real Kafka 4.4.0 brokers and the course\'s tools.', 'Lo podés ejecutar en el laboratorio de Docker: tres brokers reales de Kafka 4.4.0 y las herramientas del curso.') },
       model: { label: B('Model', 'Modelo'), text: B('Explained by the lessons; the lab does not run it as shown.', 'Lo explican las lecciones; el laboratorio no lo ejecuta tal como se muestra.') },
     },
     legend: {

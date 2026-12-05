@@ -5,7 +5,7 @@ name: kafka-from-scratch
 # as its own user. The health check starts a JVM each time, so it runs every 5 s only while the
 # broker is starting (start_interval, Docker Engine 25 or newer) and every 30 s afterwards.
 x-broker: &broker
-  image: apache/kafka:4.1.2
+  image: apache/kafka:4.4.0
   user: "0:0"
   restart: "no"
   healthcheck:
@@ -65,7 +65,7 @@ services:
   lab:
     profiles: [tools]
     build: .
-    image: kafka-course-lab:1.9.0
+    image: kafka-course-lab:1.10.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     stdin_open: true
@@ -76,7 +76,7 @@ services:
   visor:
     profiles: [visor]
     build: .
-    image: kafka-course-lab:1.9.0
+    image: kafka-course-lab:1.10.0
     command: ["visor"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -99,7 +99,7 @@ services:
   spring:
     profiles: [spring]
     build: ./spring
-    image: kafka-course-spring:1.9.0
+    image: kafka-course-spring:1.10.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     ports: ["127.0.0.1:18080:8080"]
@@ -117,7 +117,7 @@ services:
 
   connect:
     profiles: [connect]
-    image: apache/kafka:4.1.2
+    image: apache/kafka:4.4.0
     user: "0:0"
     entrypoint: ["sh", "/course/connect/start.sh"]
     environment:

@@ -53,3 +53,10 @@ La versión del curso cuenta lo que ve quien cursa; la del kit, lo que corre en 
 
 Origen: de la 1.7.0 a la 1.9.0 de Kafka, las etiquetas `kafka-course-lab` y `kafka-course-spring` subieron tres veces sin que cambiara el kit, y cada entrada de VALIDATION tuvo que aclararlo; lo mismo pasó con la etiqueta del visor en Docker y Kubernetes y en LLMs, RAG y MCP ([CHANGELOG](../../CHANGELOG.md), 2026-11-19).
 Control: el `check.mjs` del curso compara las etiquetas de imagen y el README del kit con `kit` de `assets/curriculum.js`. Que el kit no cambie sin subir su versión todavía se revisa a mano (card en el [`tablero.md`](../../tablero.md)).
+
+### Un paso que habilita una función deja de valer cuando la función viene activada
+
+Al subir la versión del producto, los pasos que encienden algo que antes era optativo se corren primero: lo que era habilitar puede volverse un pedido inválido. El paso pasa a mostrar el estado, y la lección dice desde qué versión cambió.
+
+Origen: Kafka 1.11.0. Con Kafka 4.4.0, `kafka-features.sh upgrade --feature share.version=1` falla porque un clúster nuevo ya arranca en el nivel 2 y el pedido es bajar de nivel; fue el único de los 140 pasos que cambió ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite `integrations`, que ahora lee el nivel en vez de pedirlo.
