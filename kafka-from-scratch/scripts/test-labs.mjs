@@ -38,6 +38,8 @@ if(suite==='core'){
       has(tool('kafka-configs.sh','--entity-type','topics','--entity-name','cli-orders','--alter','--add-config','retention.ms=3600000'),/Completed updating config for topic cli-orders/);has(tool('kafka-configs.sh','--entity-type','topics','--entity-name','cli-orders','--describe'),/retention\.ms=3600000/);
     }finally{docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092','--delete','--group','cli-readers'],{allowFailure:true});docker(['exec','kafka1','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka1:9092','--delete','--if-exists','--topic','cli-orders'],{allowFailure:true});}
     await eventually(()=>tool('kafka-topics.sh','--list'),s=>!/cli-orders/.test(s));}
+  lab('prepare',33);{const errs=lab('send-errors',33);for(const p of [/MISSING-TOPIC TimeoutException retriable=true after_ms=5\d{3}\b/,/CLIENT-LIMIT RecordTooLargeException retriable=false[\s\S]*max\.request\.size/,/BROKER-LIMIT RecordTooLargeException retriable=false[\s\S]*max message size the server will accept/,/NORMAL ACK/])if(!p.test(errs))throw new Error('send-errors: missing '+p+' in:\n'+errs);}
+  lab('poison-seed',33);expect(['poison',33],/READ offset=1 value=20[\s\S]*POISON lab33-numbers-0 offset=2 RecordDeserializationException[\s\S]*STUCK offset=2[\s\S]*SKIPPED offset=2[\s\S]*READ offset=3 value=40[\s\S]*DONE read=3 sum=70 skipped=1/);expect(['read-topic','lab33-dlq'],/value=not-a-number[\s\S]*RECORDS 1/);
   lab('seed',27);lab('eos',27,'abort');expect(['read-topic','lab27-output','read_committed'],/RECORDS 0/);lab('eos',27);expect(['eos',27],/NO REMAINING INPUT/);expect(['verify',27],/PASS: six unique/);
 }
 else if(suite==='failures'){
@@ -59,6 +61,20 @@ else if(suite==='integrations'){
       if(n===20){spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm',name],{encoding:'utf8',timeout:10000});docker(['run','-d','--name',name,'lab','streams','20']);await pause(5000);lab('seed',20);await eventually(()=>lab('read-topic','lab20-counts','read_committed'),s=>s.includes('value=4'));}
     }finally{spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm',name],{encoding:'utf8',timeout:10000});}
   }
+  {const logs=n=>{const r=spawnSync('docker',['logs',n],{encoding:'utf8',timeout:20000});return (r.stdout||'')+(r.stderr||'');};const drop=n=>{spawnSync('docker',['stop',n],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm','-f',n],{encoding:'utf8',timeout:20000});};
+    lab('prepare',31);lab('join-seed',31);const joins='kafka-course-qa-joins';
+    try{docker(['run','-d','--name',joins,'lab','joins','31']);await eventually(()=>lab('read-topic','lab31-totals','read_committed'),s=>/RECORDS 4/.test(s)&&/key=c1 value=300/.test(s)&&/key=c3 value=70/.test(s),90000);
+      const joined=lab('read-topic','lab31-enriched','read_committed');if(!/RECORDS 3/.test(joined)||!/Ana ordered 100/.test(joined)||!/Ana ordered 200/.test(joined)||!/Beto ordered 50/.test(joined))throw new Error('Joined orders: '+joined);
+      await eventually(()=>logs(joins),s=>s.includes('QUERY spend-by-customer {c1=300, c2=50, c3=70}'));
+      lab('join-seed',31,'more');await eventually(()=>lab('read-topic','lab31-enriched','read_committed'),s=>/RECORDS 4/.test(s)&&/key=o5 value=Caro ordered 30/.test(s));await eventually(()=>logs(joins),s=>s.includes('QUERY spend-by-customer {c1=300, c2=50, c3=100}'));
+    }finally{drop(joins);}
+    lab('prepare',32);lab('task-seed',32);const a='kafka-course-qa-tasks-a',b='kafka-course-qa-tasks-b';const threads=s=>(s.match(/^THREAD .*$/gm)||[]);
+    try{docker(['run','-d','--name',a,'lab','tasks','32','2']);await eventually(()=>logs(a),s=>{const t=threads(s).slice(-2);return t.length===2&&['0_0','0_1','0_2'].every(x=>t.some(l=>l.split(' standby=')[0].includes(x)));},90000);
+      await eventually(()=>lab('read-topic','lab32-sums','read_committed'),s=>/RECORDS 6/.test(s)&&/key=sensor-0 value=50/.test(s)&&/key=sensor-2 value=90/.test(s));
+      docker(['run','-d','--name',b,'lab','tasks','32','1']);await eventually(()=>logs(b),s=>/^THREAD StreamThread-1 active=\[0_\d\] standby=\[0_\d, 0_\d\]$/m.test(threads(s).slice(-1)[0]||''),120000);
+      lab('put',32,'sensor-0','not-a-number');await eventually(()=>lab('dlq',32),s=>/RECORDS 1/.test(s)&&/DLQ key=sensor-0 value=not-a-number .*SerializationException .*__streams\.errors\.topic=lab32/.test(s));
+      lab('task-seed',32);await eventually(()=>lab('read-topic','lab32-sums','read_committed'),s=>/key=sensor-0 value=100/.test(s)&&/key=sensor-2 value=180/.test(s));
+    }finally{drop(a);drop(b);}}
   docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
   lab('prepare',25);lab('seed',25);docker(['--profile','mirror','up','-d','--wait','mirror'],{timeout:180000});try{expect(['mirror'],/SOURCE P0 offset=0 -> TARGET/);lab('mirror');}finally{docker(['--profile','mirror','stop','mirror']);}
   docker(['--profile','share','up','-d','--wait','share'],{timeout:180000});try{docker(['exec','share','/opt/kafka/bin/kafka-features.sh','--bootstrap-server','share:9092','describe'],{match:/share\.version.*FinalizedVersionLevel: 2/});expect(['share'],/PASS: released once, accepted all six offsets/);}finally{docker(['--profile','share','stop','share']);}

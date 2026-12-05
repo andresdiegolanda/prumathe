@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. N
 
 ## First run / Primera ejecución
 
-Course kit 1.11.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 1.12.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 1.11.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 1.12.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
 Coming from an earlier kit: the brokers start on the old volumes, but the cluster keeps the feature levels it was created with (`metadata.version` stays at 4.1), and the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue.
 
@@ -85,9 +85,9 @@ docker compose exec kafka1 /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-s
 docker compose logs --tail 60 kafka1
 ```
 
-The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Security`, `Clusters`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
+The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
 
-El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Security`, `Clusters`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
+El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
 
 ## Troubleshooting / Si algo falla
 

@@ -13,8 +13,9 @@ import static course.Kafka.topic;
  * Producing} (seed, put, send-modes, benchmark, duplicate, compact-seed, skew, window-seed), {@link
  * Consuming} (read, consume, seek, watch, reset, lag, table, dedup), {@link Transactions}
  * (delivery, transactions, eos, verify), {@link Integrations} (schema, connect-status, outbox,
- * streams, windows), {@link Security} (acl) and {@link Clusters} (mirror, share). {@link Visor}
- * serves the live viewer.
+ * streams, windows), {@link Streaming} (join-seed, joins, task-seed, tasks, dlq), {@link Errors}
+ * (send-errors, poison-seed, poison), {@link Security} (acl) and {@link Clusters} (mirror, share).
+ * {@link Visor} serves the live viewer.
  */
 public final class Lab {
   private Lab() {}
@@ -37,8 +38,9 @@ public final class Lab {
             + " benchmark N LINGER BATCH, compact-seed N, table N, delivery crash|resume,"
             + " duplicate N, dedup N, transactions N, eos N [abort], verify 27,"
             + " schema compatible|incompatible, connect-status, outbox create|crash|relay,"
-            + " streams 20, windows 21, window-seed 21, acl setup|writer|reader, skew N, mirror,"
-            + " share, visor.\n"
+            + " streams 20, windows 21, window-seed 21, join-seed 31 [more], joins 31,"
+            + " task-seed 32, tasks 32 THREADS, dlq 32, send-errors 33, poison-seed 33, poison 33,"
+            + " acl setup|writer|reader, skew N, mirror, share, visor.\n"
             + "Run prepare only after stopping this lesson's consumers. It resets only that"
             + " lesson's topics.");
   }
@@ -81,6 +83,14 @@ public final class Lab {
         case "streams" -> Integrations.streams(number(args), false);
         case "windows" -> Integrations.streams(number(args), true);
         case "window-seed" -> Producing.windowSeed(number(args));
+        case "join-seed" -> Streaming.joinSeed(number(args), arg(args, 2, "").equals("more"));
+        case "joins" -> Streaming.joins(number(args));
+        case "task-seed" -> Streaming.taskSeed(number(args));
+        case "tasks" -> Streaming.tasks(number(args), Integer.parseInt(arg(args, 2, "1")));
+        case "dlq" -> Streaming.dlq(number(args));
+        case "send-errors" -> Errors.sendErrors(number(args));
+        case "poison-seed" -> Errors.poisonSeed(number(args));
+        case "poison" -> Errors.poison(number(args));
         case "acl" -> Security.acl(args[1]);
         case "skew" -> Producing.skew(number(args));
         case "mirror" -> Clusters.mirror();

@@ -74,9 +74,9 @@ Una apariencia es un valor de `html[data-theme]`: `light` (Clásico), `dark`, `r
 
 ## Lab client / Cliente del laboratorio
 
-`labs/src/main/java/course/Lab.java` is only the dispatcher: one `case` per command. Each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Security`, `Clusters`), and `Kafka.java` holds what they share (addresses, client settings, the ACK and record lines). `npm run check` verifies that every command the lessons use has a `case` in `Lab.java`. Keep the output lines (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`) stable: the lessons and `scripts/test-labs.mjs` match them. Format with google-java-format before committing.
+`labs/src/main/java/course/Lab.java` is only the dispatcher: one `case` per command. Each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), and `Kafka.java` holds what they share (addresses, client settings, the ACK and record lines). `npm run check` verifies that every command the lessons use has a `case` in `Lab.java`. Keep the output lines (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`) stable: the lessons and `scripts/test-labs.mjs` match them. Format with google-java-format before committing.
 
-`labs/src/main/java/course/Lab.java` es solo el despachador: un `case` por comando. Cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Security`, `Clusters`), y `Kafka.java` tiene lo que comparten (direcciones, configuración de clientes, las líneas ACK y de mensaje). `npm run check` verifica que todo comando que usan las lecciones tenga un `case` en `Lab.java`. Mantené estables las líneas de salida (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`): las lecciones y `scripts/test-labs.mjs` las buscan. Formateá con google-java-format antes de confirmar.
+`labs/src/main/java/course/Lab.java` es solo el despachador: un `case` por comando. Cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), y `Kafka.java` tiene lo que comparten (direcciones, configuración de clientes, las líneas ACK y de mensaje). `npm run check` verifica que todo comando que usan las lecciones tenga un `case` en `Lab.java`. Mantené estables las líneas de salida (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`): las lecciones y `scripts/test-labs.mjs` las buscan. Formateá con google-java-format antes de confirmar.
 
 ## The live viewer / El visor en vivo
 
@@ -119,7 +119,7 @@ Al actualizar Kafka, revisá defaults, protocolos, share groups, réplicas inter
 `assets/curriculum.js` declares `version` (the course), `kit` (the lab kit), `kafka` and `date`; the interface, the notes and the reference texts read them from there. The kit has its own version since 19 November 2026: it rises only when something under `labs/` changes, so a course release that leaves the kit alone keeps its image tags, and what a suite proved on a kit stays true. `npm run check` verifies that these other places agree, because their tools cannot read `curriculum.js`:
 
 - `package.json` (`version`, the course version);
-- `labs/compose.yaml` (the `apache/kafka` image tag, and the `kafka-course-lab` and `kafka-course-spring` tags, which carry the kit version, for example `kafka-course-lab:1.11.0`; lesson 01 prints that tag);
+- `labs/compose.yaml` (the `apache/kafka` image tag, and the `kafka-course-lab` and `kafka-course-spring` tags, which carry the kit version, for example `kafka-course-lab:1.12.0`; lesson 01 prints that tag);
 - `labs/pom.xml` and `labs/spring/pom.xml` (`version`, the kit version, and the `kafka-clients` and `kafka-streams` versions in the first one);
 - `labs/README.md` and `labs/spring/README.md` (the kit version), and the image tags printed in the lessons;
 - `README.md` and `docs/VALIDATION.md`, by hand.
@@ -127,7 +127,7 @@ Al actualizar Kafka, revisá defaults, protocolos, share groups, réplicas inter
 `assets/curriculum.js` declara `version` (el curso), `kit` (el kit de laboratorio), `kafka` y `date`; la interfaz, los apuntes y los textos de referencia los leen de ahí. El kit tiene su propia versión desde el 19 de noviembre de 2026: sube solo cuando cambia algo de `labs/`, así que una versión del curso que no toca el kit conserva sus etiquetas de imagen, y lo que una suite probó sobre un kit sigue siendo cierto. `npm run check` verifica que estos otros lugares coincidan, porque sus herramientas no pueden leer `curriculum.js`:
 
 - `package.json` (`version`, la versión del curso);
-- `labs/compose.yaml` (la etiqueta de la imagen `apache/kafka`, y las de `kafka-course-lab` y `kafka-course-spring`, que llevan la versión del kit, por ejemplo `kafka-course-lab:1.11.0`; la lección 01 imprime esa etiqueta);
+- `labs/compose.yaml` (la etiqueta de la imagen `apache/kafka`, y las de `kafka-course-lab` y `kafka-course-spring`, que llevan la versión del kit, por ejemplo `kafka-course-lab:1.12.0`; la lección 01 imprime esa etiqueta);
 - `labs/pom.xml` y `labs/spring/pom.xml` (`version`, la versión del kit, y en el primero las versiones de `kafka-clients` y `kafka-streams`);
 - `labs/README.md` y `labs/spring/README.md` (la versión del kit), y las etiquetas de imagen impresas en las lecciones;
 - `README.md` y `docs/VALIDATION.md`, a mano.

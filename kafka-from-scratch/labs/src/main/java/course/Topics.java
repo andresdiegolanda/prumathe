@@ -37,6 +37,8 @@ final class Topics {
       case 23 -> Set.of("ops");
       case 28 -> Set.of("console");
       case 30 -> Set.of("loop");
+      case 31 -> Set.of("course-joins-31");
+      case 32 -> Set.of("course-tasks-32");
       default -> Set.of();
     };
   }
@@ -71,7 +73,9 @@ final class Topics {
                       x.equals(name)
                           || x.startsWith(name + "-")
                           || (n == 20 && x.startsWith("course-count-20-"))
-                          || (n == 21 && x.startsWith("course-window-21-")))
+                          || (n == 21 && x.startsWith("course-window-21-"))
+                          || (n == 31 && x.startsWith("course-joins-31-"))
+                          || (n == 32 && x.startsWith("course-tasks-32-")))
               .toList();
       if (!remove.isEmpty()) {
         a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);
@@ -83,7 +87,7 @@ final class Topics {
           Thread.sleep(250);
         }
       }
-      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29).contains(n) ? 3 : 1;
+      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29, 31, 32).contains(n) ? 3 : 1;
       Map<String, String> config = new HashMap<>();
       config.put("min.insync.replicas", n == 10 ? "3" : "2");
       if (n == 12) {
@@ -122,6 +126,24 @@ final class Topics {
       }
       if (n == 21) {
         ensure(a, "lab21-windows", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      }
+      if (n == 31) {
+        ensure(
+            a,
+            "lab31-customers",
+            1,
+            (short) 3,
+            Map.of("cleanup.policy", "compact", "min.insync.replicas", "2"));
+        ensure(a, "lab31-enriched", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab31-totals", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+      }
+      if (n == 32) {
+        ensure(a, "lab32-sums", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab32-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      }
+      if (n == 33) {
+        ensure(a, "lab33-numbers", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab33-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
       System.out.println(
           "READY "

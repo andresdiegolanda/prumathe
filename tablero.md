@@ -11,7 +11,7 @@ Las columnas:
 
 ## En curso
 
-- [ ] **Kafka como base de conceptos para el examen de Kafka Developer**: Tamaño grande, con commit y push autorizados. Hechas cuatro etapas: veinte escenas nombran lo que el temario pide por nombre; el curso y el kit pasaron a la línea vigente de Kafka, la última que no rompe con el temario, con sus seis suites; y entraron tres de las nueve lecciones nuevas (el productor en Java, el ciclo del consumidor en Java, y Admin API y línea de comandos). Faltan seis lecciones nuevas (errores y reintentos, desplegar un conector, estado y joins en Streams, Streams por dentro, probar sin clúster y desplegar un cliente) y las cuatro bajas (KRaft, escalado, espejado y share groups; Spring y la consola quedan), con el reordenamiento final de las unidades. El índice y el porqué, en la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md). **Andrés**
+- [ ] **Kafka como base de conceptos para el examen de Kafka Developer**: Tamaño grande, con commit y push autorizados. Hechas cinco etapas: veinte escenas nombran lo que el temario pide por nombre; el curso y el kit pasaron a la línea vigente de Kafka, la última que no rompe con el temario, con sus seis suites; y entraron seis de las nueve lecciones nuevas (el productor en Java, el ciclo del consumidor en Java, Admin API y línea de comandos, estado y joins en Streams, Streams por dentro, y errores y reintentos). Faltan tres lecciones nuevas (desplegar un conector, probar sin clúster y desplegar un cliente) y las cuatro bajas (KRaft, escalado, espejado y share groups; Spring y la consola quedan), con el reordenamiento final de las unidades. El índice y el porqué, en la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md). **Andrés**
 
 ## Para empezar
 

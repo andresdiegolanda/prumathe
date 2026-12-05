@@ -238,3 +238,10 @@ La JVM termina cuando terminan sus shutdown hooks, sin esperar al hilo principal
 
 Origen: Kafka, kit 1.11.0. El comando `watch` llamaba a `wakeup()` desde el hook y la JVM salía antes de que el ciclo cerrara el consumidor: el miembro quedaba en el grupo hasta que vencía su sesión. Apareció al escribir el paso que enseña `wakeup()` ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite `core` detiene `watch` con una señal y exige su última línea y el grupo sin miembros enseguida.
+
+### Un dato malo de prueba tiene que ser malo para quien lo lee
+
+Un mensaje pensado para fallar se prueba contra el deserializador que lo va a leer: un texto de cuatro bytes es un Integer válido, y el experimento sigue de largo con un número absurdo. Y cada experimento escribe en su propio tópico: un envío de otro comando en el mismo tópico cambia lo que el siguiente encuentra.
+
+Origen: Kafka, kit 1.12.0. El primer mensaje envenenado de la lección de errores era `oops`: `IntegerDeserializer` lo leyó como 1869574259, y un envío normal del comando anterior había quedado primero en el mismo tópico ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite `core` exige la suma exacta y el offset del mensaje salteado.

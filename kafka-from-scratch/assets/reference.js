@@ -75,6 +75,10 @@ window.KAFKA_REFERENCE = {
       'Kafbat UI · Configuration properties',
       'https://ui.docs.kafbat.io/configuration/misc-configuration-properties',
     ],
+    streamsArch: [
+      'Apache Kafka · Kafka Streams architecture',
+      'https://kafka.apache.org/44/streams/architecture/',
+    ],
     producerApi: [
       'Apache Kafka · KafkaProducer API',
       'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',

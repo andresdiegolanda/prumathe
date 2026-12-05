@@ -161,7 +161,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:1.11.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.11.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:1.12.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.12.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -2480,6 +2480,228 @@ window.KAFKA_COURSE = (() => {
     'operations',
   );
 
+  // 34 State, aggregations and joins
+  add(
+    'streams-state',
+    B('State, aggregations and joins', 'Estado, agregaciones y joins'),
+    B('Reduce many records to one answer. Enrich a stream with a table.', 'Reducí muchos mensajes a una respuesta. Enriquecé un flujo con una tabla.'),
+    'streams',
+    [
+      F(
+        B('Aggregate into a store', 'Agregá en un store'),
+        B('count, reduce and aggregate fold the records of each key into one value kept in a state store. reduce combines values and cannot change their type. aggregate starts from an initializer and may return another type: a Long total from text amounts. The result is a KTable, and its store has a changelog topic.', 'count, reduce y aggregate reducen los mensajes de cada clave a un valor guardado en un state store. reduce combina valores y no puede cambiar su tipo. aggregate arranca de un inicializador y puede devolver otro tipo: un total Long a partir de montos en texto. El resultado es una KTable, y su store tiene un tópico changelog.'),
+        B('Grouping by a new key adds a repartition topic.', 'Agrupar por una clave nueva agrega un tópico de reparticionado.'),
+      ),
+      F(
+        B('Three joins, three rules', 'Tres joins, tres reglas'),
+        B('A stream to stream join is always windowed: two events match when they are close in time. A stream to table join is a lookup that only a stream record triggers. Both need co-partitioned inputs: same partition count, same partitioner. A GlobalKTable keeps the whole topic on every instance, so it needs no co-partitioning.', 'Un join entre flujos siempre lleva ventana: dos eventos coinciden si están cerca en el tiempo. Un join de flujo con tabla es una consulta que solo dispara un mensaje del flujo. Los dos piden entradas co-particionadas: igual cantidad de particiones, igual particionador. Una GlobalKTable tiene todo el tópico en cada instancia y no lo pide.'),
+        B('An update to the table does not emit old join results again.', 'Una actualización de la tabla no vuelve a emitir resultados anteriores del join.'),
+      ),
+      F(
+        B('Ask the application', 'Preguntale a la aplicación'),
+        B('An interactive query reads a state store from your own code, without waiting for an output topic. It is read only. Each instance holds the stores of its own tasks, so with several instances the state is split among them and a query for one key must go to the instance that has it.', 'Una consulta interactiva lee un state store desde tu propio código, sin esperar un tópico de salida. Es de solo lectura. Cada instancia tiene los stores de sus propias tareas: con varias instancias el estado queda repartido y la consulta por una clave tiene que ir a la instancia que la tiene.'),
+        B('A local store answers for its partitions, not for the whole application.', 'Un store local responde por sus particiones, no por toda la aplicación.'),
+      ),
+    ],
+    B('Apply events to a keyed count and rebuild the state from its changelog. A count is the simplest aggregation.', 'Aplicá eventos a un conteo por clave y reconstruí el estado desde su changelog. Un conteo es la agregación más simple.'),
+    [
+      Q(
+        B('Amounts arrive as text and you need a numeric total per customer. Which operator fits?', 'Los montos llegan como texto y necesitás un total numérico por cliente. ¿Qué operador sirve?'),
+        [B('reduce, because it adds values', 'reduce, porque suma valores'), B('aggregate, because its result can have another type', 'aggregate, porque su resultado puede tener otro tipo'), B('filter, because it drops the text', 'filter, porque descarta el texto')],
+        1,
+        B('reduce returns the same type it receives. aggregate starts from an initializer of the type you want.', 'reduce devuelve el mismo tipo que recibe. aggregate arranca de un inicializador del tipo que querés.'),
+      ),
+      Q(
+        B('Orders are joined with a table of customers. A customer changes name. What happens to the orders already joined?', 'Los pedidos se unen con una tabla de clientes. Un cliente cambia de nombre. ¿Qué pasa con los pedidos ya unidos?'),
+        [B('Nothing: only a new order triggers the join', 'Nada: solo un pedido nuevo dispara el join'), B('They are emitted again with the new name', 'Se emiten otra vez con el nombre nuevo'), B('The application stops', 'La aplicación se detiene')],
+        0,
+        B('In a stream to table join the table side only updates the lookup state. Results already written stay as they are.', 'En un join de flujo con tabla, el lado de la tabla solo actualiza el estado de consulta. Los resultados ya escritos quedan como están.'),
+      ),
+      Q(
+        B('Why does a join with a GlobalKTable need no co-partitioning?', '¿Por qué un join con una GlobalKTable no pide co-partición?'),
+        [B('Every instance holds the whole table', 'Cada instancia tiene toda la tabla'), B('Its topic always has one partition', 'Su tópico siempre tiene una partición'), B('The brokers perform the join', 'El join lo hacen los brokers')],
+        0,
+        B('That is also why the lookup key can come from the value. The price: every instance reads and stores the entire topic.', 'Por eso mismo la clave de búsqueda puede salir del valor. El precio: cada instancia lee y guarda todo el tópico.'),
+      ),
+    ],
+    [
+      prep(31),
+      S(
+        B('Seed customers and orders', 'Cargá clientes y pedidos'),
+        B('Two customers go to lab31-customers. Four orders go to lab31 with the value customer:amount. The last order names c3, a customer that does not exist yet.', 'Dos clientes van a lab31-customers. Cuatro pedidos van a lab31 con el valor cliente:monto. El último pedido nombra a c3, un cliente que todavía no existe.'),
+        run('join-seed 31'),
+        B('Six ACK lines.', 'Seis líneas ACK.'),
+      ),
+      S(
+        B('Run the topology', 'Corré la topología'),
+        B('Leave it running in terminal A. Its code is joins() in src/main/java/course/Streaming.java: a join against a GlobalKTable, an aggregate, and a query of its own store every second.', 'Dejala corriendo en la terminal A. El código es joins() en src/main/java/course/Streaming.java: un join contra una GlobalKTable, un aggregate y una consulta a su propio store cada segundo.'),
+        run('joins 31'),
+        B('The topology with its repartition topic, RUNNING, and QUERY spend-by-customer {c1=300, c2=50, c3=70}. Warnings about the new repartition topic may print first.', 'La topología con su tópico de reparticionado, RUNNING y QUERY spend-by-customer {c1=300, c2=50, c3=70}. Antes pueden aparecer avisos por el tópico de reparticionado recién creado.'),
+      ),
+      S(
+        B('Read both outputs', 'Leé las dos salidas'),
+        B('In terminal B, read the joined orders and the totals.', 'En la terminal B, leé los pedidos unidos y los totales.'),
+        run('read-topic lab31-enriched read_committed') + '\n' + run('read-topic lab31-totals read_committed'),
+        B('Three joined orders: the inner join dropped the order of c3. Four totals: c1 appears twice, first 100 and then 300.', 'Tres pedidos unidos: el inner join descartó el pedido de c3. Cuatro totales: c1 aparece dos veces, primero 100 y después 300.'),
+      ),
+      S(
+        B('Update the table, then the stream', 'Actualizá la tabla y después el flujo'),
+        B('Still in terminal B: c3 gets a name and, three seconds later, a new order. Watch terminal A, read the joined orders again and stop terminal A with Ctrl+C.', 'Todavía en la terminal B: c3 recibe un nombre y, tres segundos después, un pedido nuevo. Mirá la terminal A, volvé a leer los pedidos unidos y detené la terminal A con Ctrl+C.'),
+        run('join-seed 31 more') + '\n' + run('read-topic lab31-enriched read_committed'),
+        B('QUERY now shows c3=100. One new joined order, Caro ordered 30; the earlier order of c3 was not joined again.', 'QUERY ahora muestra c3=100. Un pedido unido nuevo, Caro ordered 30; el pedido anterior de c3 no se volvió a unir.'),
+      ),
+    ],
+    'windows',
+  );
+
+  // 35 Streams from the inside
+  add(
+    'streams-internals',
+    B('Streams from the inside', 'Streams por dentro'),
+    B('Tasks, threads, standby copies, and what happens to a bad record.', 'Tareas, hilos, copias standby y qué pasa con un mensaje malo.'),
+    'rebalance',
+    [
+      F(
+        B('Partitions become tasks', 'Las particiones se vuelven tareas'),
+        B('Kafka Streams creates a fixed number of tasks from the input partitions: three partitions, three tasks, named 0_0, 0_1 and 0_2. Each task owns its partitions and its state store. Stream threads execute the tasks; num.stream.threads sets how many per instance. More threads or instances share the same tasks, never create new ones.', 'Kafka Streams crea una cantidad fija de tareas a partir de las particiones de entrada: tres particiones, tres tareas, llamadas 0_0, 0_1 y 0_2. Cada tarea es dueña de sus particiones y de su state store. Los stream threads las ejecutan; num.stream.threads dice cuántos hay por instancia. Más hilos o instancias se reparten las mismas tareas, nunca crean otras.'),
+        B('Partitions set the ceiling of parallelism; threads and instances fill it.', 'Las particiones fijan el techo del paralelismo; hilos e instancias lo ocupan.'),
+      ),
+      F(
+        B('Keep a warm copy', 'Tené una copia lista'),
+        B('When a task moves to another instance, its store is rebuilt there by replaying the changelog topic, and that takes time. With num.standby.replicas the application keeps standby copies of each store on other instances, always up to date. When a task has to move, Streams prefers the instance that holds its standby.', 'Cuando una tarea se muda a otra instancia, su store se reconstruye ahí releyendo el tópico changelog, y eso lleva tiempo. Con num.standby.replicas la aplicación mantiene copias standby de cada store en otras instancias, siempre actualizadas. Cuando una tarea tiene que mudarse, Streams prefiere la instancia que ya tiene su standby.'),
+        B('A standby trades disk and network for a faster recovery.', 'Un standby cambia disco y red por una recuperación más rápida.'),
+      ),
+      F(
+        B('Decide what a bad record does', 'Decidí qué hace un mensaje malo'),
+        B('deserialization.exception.handler receives a record that cannot be read: by default the application stops; LogAndContinueExceptionHandler skips it. processing.exception.handler and production.exception.handler cover your code and the writes. errors.dead.letter.queue.topic.name copies the bad record to a topic.', 'deserialization.exception.handler recibe el mensaje ilegible: por defecto la aplicación se detiene; LogAndContinueExceptionHandler lo saltea. processing.exception.handler y production.exception.handler cubren tu código y las escrituras. errors.dead.letter.queue.topic.name copia el mensaje malo a un tópico.'),
+        B('Skipping is a decision, and the skipped record has to be kept somewhere.', 'Saltear es una decisión, y el mensaje salteado tiene que quedar en algún lado.'),
+      ),
+    ],
+    B('Add or remove a member and watch partitions move. Stream tasks move with their partitions in the same way.', 'Agregá o quitá un miembro y mirá cómo se mueven las particiones. Las tareas de Streams se mueven con sus particiones del mismo modo.'),
+    [
+      Q(
+        B('A Streams application reads one topic with three partitions and runs four instances with one thread each. How many instances process records?', 'Una aplicación Streams lee un tópico con tres particiones y corre cuatro instancias con un hilo cada una. ¿Cuántas instancias procesan mensajes?'),
+        [B('Three: there are only three tasks', 'Tres: hay solo tres tareas'), B('Four: the tasks are split further', 'Cuatro: las tareas se subdividen'), B('One: the others wait as backups', 'Una: las demás esperan como respaldo')],
+        0,
+        B('The input partitions fix the number of tasks. The fourth instance has no active task; it can hold standby copies if they are configured.', 'Las particiones de entrada fijan la cantidad de tareas. La cuarta instancia no tiene tarea activa; puede guardar copias standby si están configuradas.'),
+      ),
+      Q(
+        B('What does num.standby.replicas=1 buy?', '¿Qué se gana con num.standby.replicas=1?'),
+        [B('A faster takeover: another instance already has the store', 'Un relevo más rápido: otra instancia ya tiene el store'), B('Twice the processing capacity', 'El doble de capacidad de procesamiento'), B('A second copy of the input topic', 'Una segunda copia del tópico de entrada')],
+        0,
+        B('Without a standby the new owner has to replay the changelog before it can process.', 'Sin standby, el nuevo dueño tiene que releer el changelog antes de poder procesar.'),
+      ),
+      Q(
+        B('An exception escapes a stream thread. What can the uncaught exception handler choose?', 'Una excepción se escapa de un stream thread. ¿Qué puede elegir el uncaught exception handler?'),
+        [B('Replace the thread, shut down this client or shut down the whole application', 'Reemplazar el hilo, apagar este cliente o apagar toda la aplicación'), B('Only write a log line', 'Solo escribir una línea de log'), B('Send the record back to the broker', 'Devolverle el mensaje al broker')],
+        0,
+        B('The three answers are REPLACE_THREAD, SHUTDOWN_CLIENT and SHUTDOWN_APPLICATION. Replacing the thread retries the same record, so it only helps when the failure is transient.', 'Las tres respuestas son REPLACE_THREAD, SHUTDOWN_CLIENT y SHUTDOWN_APPLICATION. Reemplazar el hilo reintenta el mismo mensaje: solo sirve si la falla es pasajera.'),
+      ),
+    ],
+    [
+      prep(32),
+      S(
+        B('Seed three partitions', 'Cargá tres particiones'),
+        B('Six readings with Long values, two for each partition.', 'Seis lecturas con valores Long, dos por partición.'),
+        run('task-seed 32'),
+        B('Six ACK lines over partitions 0, 1 and 2.', 'Seis líneas ACK repartidas en las particiones 0, 1 y 2.'),
+      ),
+      S(
+        B('One instance, two threads', 'Una instancia, dos hilos'),
+        B('In terminal A, run the application with two stream threads. Its code is tasks() in src/main/java/course/Streaming.java.', 'En la terminal A, corré la aplicación con dos stream threads. El código es tasks() en src/main/java/course/Streaming.java.'),
+        run('tasks 32 2'),
+        B('Two THREAD lines share the tasks 0_0, 0_1 and 0_2. No standby yet: there is no other instance.', 'Dos líneas THREAD se reparten las tareas 0_0, 0_1 y 0_2. Todavía sin standby: no hay otra instancia.'),
+      ),
+      S(
+        B('Add a second instance', 'Sumá una segunda instancia'),
+        B('In terminal B, run the same application with one thread and wait about twenty seconds. Watch both terminals.', 'En la terminal B, corré la misma aplicación con un hilo y esperá unos veinte segundos. Mirá las dos terminales.'),
+        run('tasks 32 1'),
+        B('B first holds only standby tasks while it copies the stores, then becomes active for one task. Each instance keeps standbys of tasks that are active on the other.', 'B primero tiene solo tareas standby mientras copia los stores y después queda activa en una tarea. Cada instancia guarda standbys de tareas que están activas en la otra.'),
+      ),
+      S(
+        B('Send a bad record', 'Mandá un mensaje malo'),
+        B('In terminal C, write a text value where a Long is expected, then read the dead letter topic. When done, stop terminals A and B with Ctrl+C.', 'En la terminal C, escribí un valor de texto donde se espera un Long y después leé el tópico de mensajes muertos. Al terminar, detené las terminales A y B con Ctrl+C.'),
+        run('put 32 sensor-0 not-a-number') + '\n' + run('dlq 32'),
+        B('Both instances keep running. DLQ shows the record with SerializationException and its topic, partition and offset.', 'Las dos instancias siguen corriendo. DLQ muestra el mensaje con SerializationException y su tópico, partición y offset.'),
+      ),
+    ],
+    'streamsArch',
+  );
+
+  // 36 Retry or give up
+  add(
+    'errors-retries',
+    B('Retry or give up', 'Reintentar o rendirse'),
+    B('Some failures pass if you wait. Others never will.', 'Algunas fallas pasan si esperás. Otras no van a pasar nunca.'),
+    'idempotence',
+    [
+      F(
+        B('Transient or permanent', 'Transitoria o permanente'),
+        B('A retriable error may succeed if tried again: a leader election, too few in-sync replicas, a timeout. The producer retries those by itself until delivery.timeout.ms. A non-retriable error cannot improve: a record that is too large, a missing permission, a serialization failure. It reaches your callback at once.', 'Un error reintentable puede salir bien si se prueba otra vez: una elección de líder, pocas réplicas en sincronía, un timeout. El productor los reintenta solo hasta delivery.timeout.ms. Un error no reintentable no puede mejorar: un mensaje demasiado grande, un permiso que falta, una falla de serialización. Llega a tu callback enseguida.'),
+        B('Retrying a permanent error only repeats it.', 'Reintentar un error permanente solo lo repite.'),
+      ),
+      F(
+        B('Too large, in two places', 'Demasiado grande, en dos lugares'),
+        B('Size has two limits. The producer refuses a record over max.request.size before sending anything. The broker refuses a batch over the topic’s max.message.bytes. Both are about one megabyte by default, and both answers are RecordTooLargeException. Raising one without the other only moves the failure.', 'El tamaño tiene dos límites. El productor rechaza un mensaje mayor que max.request.size antes de mandar nada. El broker rechaza un lote mayor que el max.message.bytes del tópico. Los dos rondan un megabyte por defecto, y las dos respuestas son RecordTooLargeException. Subir uno sin el otro solo cambia de lugar la falla.'),
+        B('Look at both limits before raising either.', 'Mirá los dos límites antes de subir cualquiera.'),
+      ),
+      F(
+        B('A record nobody can read', 'Un mensaje que nadie puede leer'),
+        B('If a record cannot be deserialized, poll() throws RecordDeserializationException with the partition and the offset, and the position stays there: every later poll() fails the same way. The consumer has to decide: stop, or seek to the next offset. A skipped record is usually copied to a dead letter topic.', 'Si un mensaje no se puede deserializar, poll() lanza RecordDeserializationException con la partición y el offset, y la posición queda ahí: cada poll() posterior falla igual. El consumidor tiene que decidir: detenerse, o hacer seek al offset siguiente. El mensaje salteado se suele copiar a un tópico de mensajes muertos.'),
+        B('One bad record blocks its partition until you decide.', 'Un mensaje malo bloquea su partición hasta que decidas.'),
+      ),
+    ],
+    B('Switch between a transport retry and a second application send. A transport retry is what the producer does by itself after a transient error.', 'Alterná entre un reintento de transporte y un segundo envío de la aplicación. El reintento de transporte es lo que el productor hace solo ante un error transitorio.'),
+    [
+      Q(
+        B('A send fails with NotEnoughReplicasException. What does the producer do by default?', 'Un envío falla con NotEnoughReplicasException. ¿Qué hace el productor por defecto?'),
+        [B('It retries until delivery.timeout.ms expires', 'Reintenta hasta que vence delivery.timeout.ms'), B('It fails the send at once', 'Falla el envío enseguida'), B('It writes to another topic', 'Escribe en otro tópico')],
+        0,
+        B('It is a retriable error: the replicas may come back. Your callback sees a failure only when the delivery timeout passes. Tune that timeout, not retries.', 'Es un error reintentable: las réplicas pueden volver. Tu callback ve la falla recién cuando pasa el delivery timeout. Ajustá ese tiempo, no retries.'),
+      ),
+      Q(
+        B('A record weighs 2 MB. You raise max.request.size to 3 MB and nothing else. What happens?', 'Un mensaje pesa 2 MB. Subís max.request.size a 3 MB y nada más. ¿Qué pasa?'),
+        [B('The broker refuses it: the topic limit is still about 1 MB', 'El broker lo rechaza: el límite del tópico sigue cerca de 1 MB'), B('It is accepted', 'Se acepta'), B('The producer splits it into two records', 'El productor lo parte en dos mensajes')],
+        0,
+        B('max.message.bytes on the topic is a separate limit. The answer is still RecordTooLargeException, now from the broker.', 'max.message.bytes del tópico es otro límite. La respuesta sigue siendo RecordTooLargeException, ahora desde el broker.'),
+      ),
+      Q(
+        B('poll() throws RecordDeserializationException at offset 7 and the code just calls poll() again. What happens?', 'poll() lanza RecordDeserializationException en el offset 7 y el código simplemente vuelve a llamar a poll(). ¿Qué pasa?'),
+        [B('The same exception, at offset 7, every time', 'La misma excepción, en el offset 7, todas las veces'), B('The consumer skips the record by itself', 'El consumidor saltea el mensaje solo'), B('The broker deletes the record', 'El broker borra el mensaje')],
+        0,
+        B('The position does not move past a record that failed. seek(partition, 8) is the explicit way to continue.', 'La posición no pasa de un mensaje que falló. seek(partición, 8) es la forma explícita de seguir.'),
+      ),
+    ],
+    [
+      prep(33),
+      S(
+        B('Fail three sends', 'Hacé fallar tres envíos'),
+        B('send-errors writes to a topic that does not exist, sends a record over the producer limit and one over the topic limit. Its code is sendErrors() in src/main/java/course/Errors.java.', 'send-errors escribe en un tópico que no existe, manda un mensaje mayor que el límite del productor y otro mayor que el límite del tópico. El código es sendErrors() en src/main/java/course/Errors.java.'),
+        run('send-errors 33'),
+        B('MISSING-TOPIC: TimeoutException, retriable=true, after five seconds of warnings, one per metadata retry. CLIENT-LIMIT and BROKER-LIMIT: RecordTooLargeException, retriable=false, within milliseconds. NORMAL: ACK.', 'MISSING-TOPIC: TimeoutException, retriable=true, después de cinco segundos de avisos, uno por cada reintento de metadata. CLIENT-LIMIT y BROKER-LIMIT: RecordTooLargeException, retriable=false, en milisegundos. NORMAL: ACK.'),
+      ),
+      S(
+        B('Write a record that cannot be read', 'Escribí un mensaje que no se puede leer'),
+        B('Three Integer values go to lab33-numbers and, third in the log, a text.', 'Tres valores Integer van a lab33-numbers y, tercero en el log, un texto.'),
+        run('poison-seed 33'),
+        B('Four ACK lines, offsets 0 to 3.', 'Cuatro líneas ACK, offsets 0 a 3.'),
+      ),
+      S(
+        B('Meet the poison pill', 'Encontrate con el mensaje envenenado'),
+        B('poison reads Integers. At the bad record it shows that the next poll() fails again, copies the raw bytes to lab33-dlq and seeks past it.', 'poison lee Integers. En el mensaje malo muestra que el siguiente poll() vuelve a fallar, copia los bytes crudos a lab33-dlq y hace seek al siguiente.'),
+        run('poison 33'),
+        B('READ 10 and 20, POISON at offset 2, STUCK at the same offset, SKIPPED, READ 40 and DONE read=3 sum=70 skipped=1. The client also logs each failure as ERROR.', 'READ 10 y 20, POISON en el offset 2, STUCK en el mismo offset, SKIPPED, READ 40 y DONE read=3 sum=70 skipped=1. El cliente además registra cada falla como ERROR.'),
+      ),
+      S(
+        B('Read the dead letter topic', 'Leé el tópico de mensajes muertos'),
+        B('The skipped record was kept, and here it is read as text.', 'El mensaje salteado quedó guardado, y acá se lee como texto.'),
+        run('read-topic lab33-dlq'),
+        B('One record with value=not-a-number.', 'Un mensaje con value=not-a-number.'),
+      ),
+    ],
+    'producer',
+  );
+
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '1.13.0', kit: '1.11.0', kafka: '4.4.0', date: '2026-12-05', units, lessons, B };
+  return { version: '1.14.0', kit: '1.12.0', kafka: '4.4.0', date: '2026-12-05', units, lessons, B };
 })();

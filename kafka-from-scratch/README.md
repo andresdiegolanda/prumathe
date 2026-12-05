@@ -6,14 +6,14 @@ Un curso visual independiente en **inglés y español rioplatense**. Abrí `inde
 
 ## What is included / Qué incluye
 
-- 34 individual HTML lessons in 9 ordered units; 102 visual teaching scenes.
+- 37 individual HTML lessons in 9 ordered units; 111 visual teaching scenes.
 - A big picture (button on the home page): every piece of the course on one scene, from the producer to every group that reads, with 11 journeys and 81 stops that a dot follows (publish and read, keys and partitions, groups, offsets, a broker failure, retention, at-least-once, transactions, the outbox, Streams, Connect and mirroring), a card for every area and every piece, and a text version. Each stop names its lesson and, when there is one, the lab command that shows it.
 - A five minute “What Kafka is” page: what it is, where it came from, where it fits and where it does not, with its sources.
 - A discussion per lesson, in the Go deeper tab: threads on GitHub Discussions, loaded only when you open them on the published site; reading is open, posting needs a GitHub account.
 - Interactive SVG models, clickable objects, keyboard navigation and an expandable canvas.
-- 34 Docker activities with 155 individually paginated steps, copyable commands and expected observations.
+- 37 Docker activities with 170 individually paginated steps, copyable commands and expected observations.
 - A live viewer at http://localhost:18090 (lesson 01): brokers, topics, partitions, records and consumer groups drawn as the lessons change them, with what each object is and the commands that act on it. It only reads the cluster.
-- 102 checkpoint questions, three per lesson, each with an explanation; a 46-term visual glossary.
+- 111 checkpoint questions, three per lesson, each with an explanation; a 46-term visual glossary.
 - Four skins: Classic, Dark, Reading (each lesson as one scrolling page with larger type) and Projector (for a classroom screen). The choice is kept on the browser and travels in the page address.
 - A language button that preserves the current lesson, scene, lab step and model state.
 - Local progress: completing a lab is a learner declaration, not automatic Docker detection.
@@ -81,7 +81,7 @@ El [ejemplo completo de Spring Boot](labs/spring/README.md) acompaña la [lecci�
 | 5. Connecting systems / Conectar sistemas | 17 to 20 | Bound transactions; evolve contracts; connect systems; use an outbox / Delimitar transacciones, evolucionar contratos y usar Connect y outbox |
 | 6. Processing and operating / Procesar y operar | 21 to 25 | Restore state, handle late events, enforce ACLs, observe lag and read it in a team console / Restaurar estado, manejar tardíos, aplicar ACL, observar lag y leerlo en una consola de equipo |
 | 7. Reality / La realidad | 26 to 29 | Diagnose skew; compare cluster positions; explore share groups; survive an incident / Diagnosticar desbalance, copiar entre clústeres y resolver una falla |
-| 8. Kafka from Java / Kafka desde Java | 30 to 33 | Publish and consume with Spring; send, poll and commit with the plain Java clients; operate topics and groups with the Kafka scripts and Admin / Publicar y consumir con Spring; enviar, hacer poll y confirmar con los clientes Java; operar tópicos y grupos con los scripts de Kafka y Admin |
+| 8. Kafka from Java / Kafka desde Java | 30 to 36 | Publish and consume with Spring; send, poll and commit with the plain Java clients; operate topics and groups with the Kafka scripts and Admin / Publicar y consumir con Spring; enviar, hacer poll y confirmar con los clientes Java; operar tópicos y grupos con los scripts de Kafka y Admin |
 
 Allow several sessions. Repeat experiments and write down predictions rather than racing through the pages. Completion is not a professional certification.
 
@@ -89,9 +89,9 @@ Reservá varias sesiones. Repetí experimentos y anotá predicciones en vez de c
 
 ## Versions / Versiones
 
-Course 1.13.0, lab kit 1.11.0. The course pins **Apache Kafka 4.4.0** (brokers and clients) and **Spring Boot 3.5.16** on Java 21, and its text describes those versions. Kafka 4.4 is the current line, released on 22 October 2026; share groups are production-ready since 4.2, and lesson 28 says so where it matters. The whole course is reviewed against a newer baseline as a deliberate step, never by changing the pin in silence. Spring Boot 3.5.16 is the last open-source release of the 3.5 line, whose open-source support ended on 30 June 2026; moving the Spring lesson to Boot 4.x is planned. The console of lesson 25, **Kafbat UI v1.5.0** (20 April 2026, the latest release when this version was prepared), is pinned by digest.
+Course 1.14.0, lab kit 1.12.0. The course pins **Apache Kafka 4.4.0** (brokers and clients) and **Spring Boot 3.5.16** on Java 21, and its text describes those versions. Kafka 4.4 is the current line, released on 22 October 2026; share groups are production-ready since 4.2, and lesson 28 says so where it matters. The whole course is reviewed against a newer baseline as a deliberate step, never by changing the pin in silence. Spring Boot 3.5.16 is the last open-source release of the 3.5 line, whose open-source support ended on 30 June 2026; moving the Spring lesson to Boot 4.x is planned. The console of lesson 25, **Kafbat UI v1.5.0** (20 April 2026, the latest release when this version was prepared), is pinned by digest.
 
-Curso 1.13.0, kit de laboratorio 1.11.0. El curso fija **Apache Kafka 4.4.0** (brokers y clientes) y **Spring Boot 3.5.16** sobre Java 21, y su texto describe esas versiones. Kafka 4.4 es la línea actual, publicada el 22 de octubre de 2026; los share groups son production-ready desde la 4.2, y la lección 28 lo dice donde importa. La revisión de todo el curso contra una base más nueva es un paso deliberado, nunca un cambio silencioso de la versión fijada. Spring Boot 3.5.16 es la última versión open source de la línea 3.5, cuyo soporte open source terminó el 30 de junio de 2026; pasar la lección de Spring a Boot 4.x está planificado. La consola de la lección 25, **Kafbat UI v1.5.0** (20 de abril de 2026, la última versión publicada al preparar esta), está fijada por digest.
+Curso 1.14.0, kit de laboratorio 1.12.0. El curso fija **Apache Kafka 4.4.0** (brokers y clientes) y **Spring Boot 3.5.16** sobre Java 21, y su texto describe esas versiones. Kafka 4.4 es la línea actual, publicada el 22 de octubre de 2026; los share groups son production-ready desde la 4.2, y la lección 28 lo dice donde importa. La revisión de todo el curso contra una base más nueva es un paso deliberado, nunca un cambio silencioso de la versión fijada. Spring Boot 3.5.16 es la última versión open source de la línea 3.5, cuyo soporte open source terminó el 30 de junio de 2026; pasar la lección de Spring a Boot 4.x está planificado. La consola de la lección 25, **Kafbat UI v1.5.0** (20 de abril de 2026, la última versión publicada al preparar esta), está fijada por digest.
 
 ## Develop and publish / Editá y publicá
 
