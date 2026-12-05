@@ -123,3 +123,17 @@ Un token, una clave o una cookie se explican diciendo quién los emite, dónde e
 
 Origen: Microsoft Entra 1.2.0, lección 10 y recorridos L, M y N del panorama; cada token, clave y cookie del panorama tiene su lista de dónde está, momento a momento ([CHANGELOG](../../CHANGELOG.md), 2026-11-14).
 Control: `check.mjs` valida cada entrada de esa lista; que cada elemento la tenga se revisa a mano.
+
+### El índice se contrasta con lo que el lector va a rendir, término por término
+
+Si el curso va a servir de base para una certificación, se baja el temario oficial y se cuenta, lección por lección, qué nombres del temario aparecen en el texto. Lo que el temario pide entra; lo que no pide se reduce o sale.
+
+Origen: Kafka 1.9.0. El curso cubría los conceptos pero casi no nombraba configuraciones, excepciones ni herramientas, y una sección entera del examen no tenía lección ([revisión](../../reviews/2026-12-05-kafka-from-scratch-v1.9.0.md)).
+Control: revisión contra el temario, con el conteo de términos por lección.
+
+### Un comando ya hecho enseña el efecto y esconde la API
+
+Cuando todos los pasos del laboratorio llaman a un cliente propio, el lector ve qué pasa pero no qué se escribe. Alguna lección tiene que mostrar el código y las herramientas nativas que ese cliente envuelve.
+
+Origen: Kafka 1.9.0. Sus 140 pasos corren comandos propios; ninguna lección mostraba `ProducerRecord`, `poll()` ni `kafka-topics.sh`, aunque el código del kit los usa ([revisión](../../reviews/2026-12-05-kafka-from-scratch-v1.9.0.md)).
+Control: revisión, contando las herramientas nativas y las clases de la API que nombran las lecciones.

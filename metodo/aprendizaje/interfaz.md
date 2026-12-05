@@ -118,3 +118,10 @@ Las cajas del panorama y de los modelos tienen el ancho que se les dio, y el tex
 
 Origen: el 19/11/2026, el control visual pasó sin problemas en la laptop y encontró 54 en un runner de Linux: textos fuera de su caja en el panorama de Docker y Kubernetes, de Microsoft Entra, de Kafka y de LLMs, RAG y MCP, y en un modelo de la página de presentación de este último.
 Control: `scripts/test-visual.mjs` en el runner de `suites.yml`, que hoy puede fallar sin cortar la corrida hasta que se resuelva su card del [`tablero.md`](../../tablero.md).
+
+### Alargar un texto se mide antes y después
+
+Cuando una escena suma contenido, se mide en el navegador cuántos estados necesitan scroll dentro del panel, contra la versión publicada, y el número queda en VALIDATION.
+
+Origen: Kafka 1.10.0. Quince escenas más largas llevaron de 63 a 90 los estados con scroll propio del panel a 1366x768, y ningún control lo avisaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: pasada de navegador con la medida de antes y la de después.

@@ -11,6 +11,8 @@ Las columnas:
 
 ## En curso
 
+- [ ] **Kafka como base de conceptos para el examen de Kafka Developer**: Tamaño grande, con commit y push autorizados. Hecha la primera etapa: quince escenas nombran lo que el temario pide por nombre. Faltan cuatro escenas más (lecciones 09, 19, 20 y 21), las nueve lecciones nuevas, las cuatro bajas (KRaft, escalado, espejado y share groups; Spring y la consola quedan) y el paso a la última línea de Kafka que no rompe con el temario, con sus suites. El índice y el porqué, en la [revisión](reviews/2026-12-05-kafka-from-scratch-v1.9.0.md). **Andrés**
+
 ## Para empezar
 
 - [ ] **Verificar la entrega del curso de Cloudflare**: el curso ya está en el sitio publicado, su workflow remoto pasó y sus descargas responden como adjunto (comprobado el 19/11); falta mirar portada, panorama y versión, y el resto de las cabeceras. **Andrés**

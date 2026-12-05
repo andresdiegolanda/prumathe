@@ -268,12 +268,12 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('The envelope and the payload', 'El sobre y el contenido'),
-        B('The key often identifies an entity: order-42. The value holds the fact. Kafka stores bytes, not a mandatory JSON structure; a serializer turns application values into those bytes.', 'La clave suele identificar una entidad: order-42. El valor contiene el hecho. Kafka guarda bytes, sin exigir JSON; un serializador convierte los valores de la aplicación en esos bytes.'),
+        B('The key often identifies an entity: order-42. The value holds the fact. Kafka stores bytes, not a mandatory JSON structure. The producer’s key.serializer and value.serializer turn objects into those bytes; the consumer’s deserializers must read the same format.', 'La clave suele identificar una entidad: order-42. El valor contiene el hecho. Kafka guarda bytes, sin exigir JSON. El key.serializer y el value.serializer del productor convierten objetos en esos bytes; los deserializadores del consumidor tienen que leer el mismo formato.'),
         B('A key is not a unique-record constraint.', 'La clave no impone unicidad de mensajes.'),
       ),
       F(
         B('Context travels with the fact', 'El contexto viaja con el hecho'),
-        B('Headers can carry a trace ID or schema version. A timestamp can represent producer creation time or broker append time, depending on topic settings. Event time inside the payload can be different again.', 'Las cabeceras pueden llevar un ID de traza o una versión de esquema. El timestamp puede ser de creación o de ingreso al broker, según la configuración. La hora del hecho dentro del valor puede ser otra.'),
+        B('Headers can carry a trace ID or schema version. The record timestamp is the producer’s creation time (CreateTime, the default) or the broker’s append time (LogAppendTime); the topic setting message.timestamp.type decides. Event time inside the payload can be different again.', 'Las cabeceras pueden llevar un ID de traza o una versión de esquema. El timestamp del mensaje es la hora de creación en el productor (CreateTime, por defecto) o la de ingreso al broker (LogAppendTime); lo decide message.timestamp.type en el tópico. La hora del hecho dentro del valor puede ser otra.'),
         B('Be explicit about which clock a timestamp describes.', 'Aclarale al lector qué reloj representa cada timestamp.'),
       ),
       F(
@@ -409,7 +409,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Choose the ordering boundary', 'Elegí el límite del orden'),
-        B('An order ID groups one order’s events. A store ID groups a whole store, which can overload one partition. A null key follows the client’s partitioning strategy; do not assume round-robin.', 'Un ID de pedido agrupa los eventos de ese pedido. Un ID de local agrupa todo el local y puede sobrecargar una partición. Una clave nula sigue la estrategia del cliente; no supongas round-robin.'),
+        B('An order ID groups one order’s events. A store ID groups a whole store, which can overload one partition. With a null key the producer stays on one partition until about batch.size bytes are produced, then moves to another: load spreads, order does not. partitioner.class sets your own rule.', 'Un ID de pedido agrupa los eventos de ese pedido. Un ID de local agrupa todo el local y puede sobrecargar una partición. Con clave nula el productor se queda en una partición hasta producir cerca de batch.size bytes y pasa a otra: reparte carga, no orden. partitioner.class pone tu propia regla.'),
         B('Choose the smallest entity whose events need ordering.', 'Elegí la entidad más chica cuyos eventos necesiten orden.'),
       ),
       F(
@@ -472,12 +472,12 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Collect a batch', 'Armá un lote'),
-        B('send() typically places a record in the producer’s buffer. The producer batches records by destination partition. batch.size and linger.ms influence how full a batch becomes before it is sent.', 'send() suele dejar el mensaje en el buffer del productor. El productor arma lotes por partición de destino. batch.size y linger.ms influyen en cuánto se llena un lote antes del envío.'),
+        B('send() places a record in the producer’s buffer (buffer.memory); if it is full, send() blocks up to max.block.ms and then fails. The producer batches records by destination partition. batch.size and linger.ms influence how full a batch becomes before it is sent.', 'send() deja el mensaje en el buffer del productor (buffer.memory); si está lleno, send() espera hasta max.block.ms y después falla. El productor arma lotes por partición de destino. batch.size y linger.ms influyen en cuánto se llena un lote antes del envío.'),
         B('Calling send() is not the same as a successful acknowledgment.', 'Llamar a send() no equivale a recibir una confirmación exitosa.'),
       ),
       F(
-        B('Trade latency for efficiency', 'Intercambiá latencia por eficiencia'),
-        B('Larger batches and compression can reduce network and disk work. Waiting to fill batches can add latency. Measure with your event size, key distribution and latency budget.', 'Lotes más grandes y compresión pueden reducir trabajo de red y disco. Esperar para llenar lotes puede agregar latencia. Medí con tu tamaño de evento, distribución de claves y presupuesto de latencia.'),
+        B('Compress the whole batch', 'Comprimí el lote entero'),
+        B('compression.type (none, gzip, snappy, lz4 or zstd) compresses each batch in the producer. The broker stores it compressed and the consumer decompresses it. Fuller batches compress better; waiting to fill them adds latency. Measure with your own events and latency budget.', 'compression.type (none, gzip, snappy, lz4 o zstd) comprime cada lote en el productor. El broker lo guarda comprimido y el consumidor lo descomprime. Los lotes más llenos comprimen mejor; esperar para llenarlos agrega latencia. Medí con tus eventos y tu presupuesto de latencia.'),
         B('Throughput without a latency target is an incomplete result.', 'El throughput sin un objetivo de latencia es un resultado incompleto.'),
       ),
       F(
@@ -608,7 +608,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Track the next record', 'Seguí el próximo mensaje'),
-        B('A consumer’s position is the next offset it will fetch. Its committed offset is the durable bookmark used after a restart. Commit 3 means “resume at 3,” not “record 3 is complete.”', 'La posición es el próximo offset que el consumidor va a buscar. El offset confirmado es el señalador durable para reiniciar. Confirmar 3 significa «retomá en 3», no «el mensaje 3 ya terminó».'),
+        B('A consumer’s position is the next offset it will fetch. Its committed offset is the durable bookmark used after a restart; Kafka keeps it per group and partition in the internal topic __consumer_offsets. Commit 3 means “resume at 3,” not “record 3 is complete.”', 'La posición es el próximo offset que el consumidor va a buscar. El offset confirmado es el señalador durable para reiniciar; Kafka lo guarda por grupo y partición en el tópico interno __consumer_offsets. Confirmar 3 significa «retomá en 3», no «el mensaje 3 ya terminó».'),
         B('After processing offset n, usually commit n + 1.', 'Después de procesar el offset n, normalmente confirmás n + 1.'),
       ),
       F(
@@ -755,12 +755,12 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Track the in-sync replicas', 'Seguí las réplicas sincronizadas'),
-        B('ISR is the set of replicas considered in sync with the leader. A slow or failed follower can leave it. Replica placement and failure domains determine which failures your copies can survive.', 'ISR es el conjunto de réplicas consideradas sincronizadas con el líder. Una seguidora lenta o caída puede salir. La ubicación de las réplicas y los dominios de falla determinan qué caídas soportás.'),
+        B('ISR is the set of replicas in sync with the leader; a slow or failed follower leaves it. A record is committed once every ISR member has it, and consumers only receive committed records: that limit is the high watermark. Where the replicas live decides which failures you survive.', 'ISR es el conjunto de réplicas sincronizadas con el líder; una seguidora lenta o caída sale. Un mensaje queda confirmado cuando lo tienen todas las del ISR, y los consumidores solo reciben mensajes confirmados: ese límite es el high watermark. Dónde están las réplicas decide qué caídas soportás.'),
         B('Three copies on one laptop still share one laptop’s fate.', 'Tres copias en una laptop comparten el destino de esa laptop.'),
       ),
       F(
         B('Promote an eligible replica', 'Promové una réplica elegible'),
-        B('When a leader fails, Kafka can elect another eligible replica. Clients refresh metadata and retry. Availability depends on controller quorum and the remaining eligible replicas, not just on a replica count.', 'Si cae el líder, Kafka puede elegir otra réplica elegible. Los clientes actualizan metadatos y reintentan. La disponibilidad depende del quórum de controladores y las réplicas elegibles restantes, no solo de contar copias.'),
+        B('When a leader fails, the controller elects a new one from the ISR. Clients refresh metadata and retry. If no in-sync replica is left, the partition waits: unclean.leader.election.enable=false, the default, never promotes a replica that fell behind, because that could lose committed records.', 'Si cae el líder, el controlador elige uno nuevo entre las réplicas del ISR. Los clientes actualizan metadatos y reintentan. Si no queda ninguna sincronizada, la partición espera: unclean.leader.election.enable=false, el valor por defecto, nunca promueve una réplica atrasada, porque podría perder mensajes confirmados.'),
         B('Failover is a protocol, not an instantaneous switch.', 'La conmutación es un protocolo, no un cambio instantáneo.'),
       ),
     ],
@@ -970,7 +970,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Budget recovery time', 'Presupuestá tiempo para recuperarte'),
-        B('Retention must cover outage time, detection time and catch-up time, with room for growth. Tiered storage can extend storage options when configured with a compatible remote storage implementation; it is not an automatic backup.', 'La retención tiene que cubrir caída, detección y puesta al día, con margen de crecimiento. El almacenamiento por niveles amplía opciones si se configura una implementación remota compatible; no es un backup automático.'),
+        B('Retention must cover outage time, detection time and catch-up time, with room for growth. By default a topic keeps seven days (retention.ms) and has no size limit (retention.bytes=-1); set both per topic from the outage you plan to survive.', 'La retención tiene que cubrir caída, detección y puesta al día, con margen de crecimiento. Por defecto un tópico guarda siete días (retention.ms) y no tiene límite de tamaño (retention.bytes=-1); fijá los dos por tópico según la caída que planeás soportar.'),
         B('Your recovery plan must finish before the history disappears.', 'La recuperación tiene que terminar antes de que desaparezca la historia.'),
       ),
     ],
@@ -1164,7 +1164,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Make producer retries safe', 'Hacé seguros los reintentos del productor'),
-        B('An idempotent producer uses a producer identity and sequence numbers. Kafka can recognize retrying the same batch and avoid appending it twice within that protocol. It requires compatible acks, retries and in-flight settings.', 'Un productor idempotente usa identidad de productor y números de secuencia. Kafka reconoce el reintento del mismo lote y evita agregarlo dos veces dentro de ese protocolo. Requiere valores compatibles de acks, retries e in-flight.'),
+        B('An idempotent producer uses a producer ID and sequence numbers, so the broker recognizes a retried batch and does not append it twice. enable.idempotence is on by default and needs acks=all, retries above 0 and max.in.flight.requests.per.connection of 5 or less; without it, a retry can reorder records.', 'Un productor idempotente usa un ID de productor y números de secuencia: el broker reconoce el reintento de un lote y no lo agrega dos veces. enable.idempotence viene activado y pide acks=all, retries mayor que 0 y max.in.flight.requests.per.connection de 5 o menos; sin él, un reintento puede desordenar mensajes.'),
         B('Enable idempotence explicitly when teaching or reviewing a configuration.', 'Explicitá la idempotencia al enseñar o revisar una configuración.'),
       ),
       F(
@@ -1300,7 +1300,7 @@ window.KAFKA_COURSE = (() => {
     [
       F(
         B('Separate storage from meaning', 'Separá almacenamiento de significado'),
-        B('Kafka brokers accept bytes; they do not inherently validate your JSON business fields. A schema defines the contract. A registry stores schema versions and checks compatibility according to configured rules.', 'Los brokers aceptan bytes; no validan por sí solos los campos de negocio de tu JSON. Un esquema define el contrato. Un registro guarda versiones y comprueba compatibilidad según reglas configuradas.'),
+        B('Kafka brokers accept bytes; they do not inherently validate your JSON business fields. A schema defines the contract. A registry stores the versions of each schema under a subject, by default named after the topic (orders-value, orders-key), and checks compatibility according to configured rules.', 'Los brokers aceptan bytes; no validan por sí solos los campos de negocio de tu JSON. Un esquema define el contrato. Un registro guarda las versiones de cada esquema bajo un subject, que por defecto lleva el nombre del tópico (orders-value, orders-key), y comprueba compatibilidad según reglas configuradas.'),
         B('A registry is an ecosystem component, not the Kafka broker.', 'Un registro es un componente del ecosistema, no el broker Kafka.'),
       ),
       F(
@@ -1310,7 +1310,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Evolve deliberately', 'Evolucioná a propósito'),
-        B('In Avro, adding a field with a suitable default can let a new reader consume older data. Changing a string field to an incompatible type can fail. Wire framing and schema-ID placement depend on the registry and serializer.', 'En Avro, agregar un campo con un valor por defecto adecuado puede permitir que el lector nuevo lea datos viejos. Cambiar un string a un tipo incompatible puede fallar. El formato y la ubicación del ID dependen del registro y serializador.'),
+        B('In Avro, adding a field with a default lets a new reader consume older data; changing a string field to an incompatible type can fail. A registry-aware serializer writes the schema ID in front of each payload and the deserializer fetches that schema by ID. Avro, Protobuf and JSON Schema work this way.', 'En Avro, agregar un campo con un valor por defecto permite que el lector nuevo lea datos viejos; cambiar un string a un tipo incompatible puede fallar. Un serializador que usa el registro escribe el ID del esquema delante de cada valor y el deserializador busca ese esquema por ID. Avro, Protobuf y JSON Schema funcionan así.'),
         B('A compatible schema change can still change business meaning.', 'Un cambio compatible de esquema igual puede cambiar el significado de negocio.'),
       ),
     ],
@@ -1589,7 +1589,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Give late events a budget', 'Dale un margen a lo tardío'),
-        B('A tumbling window puts records into non-overlapping time buckets. Grace allows out-of-order events until the window closes relative to stream time. After that, a late record is dropped from the aggregation.', 'Una ventana fija pone mensajes en intervalos sin solapamiento. La tolerancia permite desorden hasta que cierre la ventana respecto de la hora del flujo. Después, un mensaje tardío se descarta de la agregación.'),
+        B('A tumbling window is fixed-size with no overlap. Hopping windows are fixed-size and overlap; session windows grow with activity and close after a gap of inactivity. Grace accepts out-of-order events until the window closes in stream time; after that, a late record is dropped from the aggregation.', 'Una ventana fija (tumbling) tiene tamaño fijo y no se solapa. Las hopping tienen tamaño fijo y se solapan; las de sesión crecen con la actividad y cierran tras un intervalo sin eventos. La tolerancia acepta desorden hasta que la ventana cierra según la hora del flujo; después, un mensaje tardío se descarta de la agregación.'),
         B('A longer grace period trades result finality for completeness.', 'Más tolerancia intercambia rapidez del resultado final por completitud.'),
       ),
       F(
@@ -1661,8 +1661,8 @@ window.KAFKA_COURSE = (() => {
         B('Authorization asks “what may you do?”', 'La autorización pregunta «¿qué podés hacer?».'),
       ),
       F(
-        B('Keep the lab boundary explicit', 'Dejá explícito el límite del laboratorio'),
-        B('The main lab uses plaintext on an isolated Docker network and host ports bound to 127.0.0.1. The optional ACL broker uses SASL/PLAIN only on an internal network, with public demo credentials. It teaches authorization, not production security.', 'El laboratorio principal usa plaintext en una red Docker aislada y puertos de host ligados a 127.0.0.1. El broker opcional de ACL usa SASL/PLAIN solo en la red interna, con credenciales públicas de demo. Enseña autorización, no seguridad de producción.'),
+        B('Configure the client to match', 'Configurá el cliente a juego'),
+        B('The client declares its side with security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL. SASL adds sasl.mechanism and credentials; TLS adds a truststore to verify the broker and, for mutual TLS, a keystore. This lab’s ACL broker uses SASL_PLAINTEXT with public demo credentials: no TLS.', 'El cliente declara su lado con security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL. SASL suma sasl.mechanism y credenciales; TLS suma un truststore para verificar al broker y, con TLS mutuo, un keystore. El broker de ACL de este laboratorio usa SASL_PLAINTEXT con credenciales públicas de demo: sin TLS.'),
         B('Production needs TLS, secret management, rotation and audited least privilege.', 'Producción necesita TLS, gestión y rotación de secretos, y mínimo privilegio auditado.'),
       ),
     ],
@@ -1731,7 +1731,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Look at pressure and replication', 'Mirá presión y replicación'),
-        B('Track under-replicated partitions, offline partitions, ISR changes, request latency, disk use and controller health. On clients, inspect errors, retries, buffer pressure, poll time and lag trends.', 'Seguí particiones subreplicadas o sin líder, cambios del ISR, latencia de pedidos, disco y salud de controladores. En clientes, mirá errores, reintentos, presión de buffer, tiempo de poll y tendencias del lag.'),
+        B('Clients expose their metrics over JMX. On a producer, watch record-error-rate, record-retry-rate and request-latency-avg; on a consumer, records-lag-max, rebalance-rate-per-hour and time-between-poll-avg. On brokers, under-replicated and offline partitions tell you whether the copies are healthy.', 'Los clientes exponen sus métricas por JMX. En un productor, mirá record-error-rate, record-retry-rate y request-latency-avg; en un consumidor, records-lag-max, rebalance-rate-per-hour y time-between-poll-avg. En los brokers, las particiones subreplicadas o sin líder dicen si las copias están sanas.'),
         B('A trend plus a symptom is more actionable than one threshold.', 'Una tendencia junto con un síntoma orienta más que un umbral aislado.'),
       ),
       F(
@@ -2253,5 +2253,5 @@ window.KAFKA_COURSE = (() => {
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '1.9.0', kit: '1.9.0', kafka: '4.1.2', date: '2026-10-18', units, lessons, B };
+  return { version: '1.10.0', kit: '1.9.0', kafka: '4.1.2', date: '2026-10-18', units, lessons, B };
 })();
