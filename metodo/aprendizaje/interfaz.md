@@ -125,3 +125,10 @@ Cuando una escena suma contenido, se mide en el navegador cuántos estados neces
 
 Origen: Kafka 1.10.0. Quince escenas más largas llevaron de 63 a 90 los estados con scroll propio del panel a 1366x768, y ningún control lo avisaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: pasada de navegador con la medida de antes y la de después.
+
+### La portada tiene lugar para nueve unidades
+
+La lista de unidades de la portada va centrada en una columna sin scroll. Con diez filas desborda hacia arriba y su encabezado queda montado sobre la barra superior a 1366x768. Una unidad nueva se decide mirando la portada; si no entra, las lecciones se suman a una unidad que ya existe.
+
+Origen: Kafka 1.12.0. Tres lecciones nuevas iban en una décima unidad, el control visual pasó y la captura de la portada mostró el encabezado de la lista sobre la barra; quedaron en la última unidad, que cambió de nombre ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: captura de la portada a 1366x768 cuando cambia la cantidad de unidades; `scripts/test-visual.mjs` no lo detecta.

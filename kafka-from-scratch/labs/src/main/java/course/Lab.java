@@ -10,10 +10,11 @@ import static course.Kafka.topic;
  * BOOTSTRAP_SERVERS is changed.
  *
  * <p>Where to read each experiment: {@link Topics} (prepare, describe, offsets, expand), {@link
- * Producing} (seed, put, benchmark, duplicate, compact-seed, skew, window-seed), {@link Consuming}
- * (read, consume, watch, reset, lag, table, dedup), {@link Transactions} (delivery, transactions,
- * eos, verify), {@link Integrations} (schema, connect-status, outbox, streams, windows), {@link
- * Security} (acl) and {@link Clusters} (mirror, share). {@link Visor} serves the live viewer.
+ * Producing} (seed, put, send-modes, benchmark, duplicate, compact-seed, skew, window-seed), {@link
+ * Consuming} (read, consume, seek, watch, reset, lag, table, dedup), {@link Transactions}
+ * (delivery, transactions, eos, verify), {@link Integrations} (schema, connect-status, outbox,
+ * streams, windows), {@link Security} (acl) and {@link Clusters} (mirror, share). {@link Visor}
+ * serves the live viewer.
  */
 public final class Lab {
   private Lab() {}
@@ -30,8 +31,9 @@ public final class Lab {
     System.out.println(
         "Kafka course lab / Laboratorio Kafka\n"
             + "Commands: cluster, prepare N, seed N, describe N, read N [read_committed],"
-            + " read-topic NAME [isolation], put N KEY VALUE, offsets N, expand N COUNT,"
-            + " consume N GROUP, watch N GROUP, reset N GROUP, lag N GROUP, describe-group GROUP,"
+            + " read-topic NAME [isolation], put N KEY VALUE, send-modes N, offsets N,"
+            + " expand N COUNT, consume N GROUP, seek N OFFSET, watch N GROUP, reset N GROUP,"
+            + " lag N GROUP, describe-group GROUP,"
             + " benchmark N LINGER BATCH, compact-seed N, table N, delivery crash|resume,"
             + " duplicate N, dedup N, transactions N, eos N [abort], verify 27,"
             + " schema compatible|incompatible, connect-status, outbox create|crash|relay,"
@@ -54,9 +56,11 @@ public final class Lab {
             Consuming.readAndPrint(topic(number(args)), arg(args, 2, "read_uncommitted"));
         case "read-topic" -> Consuming.readAndPrint(args[1], arg(args, 2, "read_uncommitted"));
         case "put" -> Producing.put(number(args), args[2], args[3]);
+        case "send-modes" -> Producing.sendModes(number(args));
         case "offsets" -> Consuming.offsets(number(args));
         case "expand" -> Topics.expand(number(args), Integer.parseInt(args[2]));
         case "consume" -> Consuming.consume(number(args), args[2]);
+        case "seek" -> Consuming.seek(number(args), Long.parseLong(args[2]));
         case "watch" -> Consuming.watch(number(args), args[2]);
         case "reset" -> Consuming.reset(number(args), args[2]);
         case "lag" -> Consuming.lag(number(args), args[2]);

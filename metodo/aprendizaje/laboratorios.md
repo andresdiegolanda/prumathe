@@ -231,3 +231,10 @@ En Linux con Docker Engine, un archivo montado llega con su dueño y sus permiso
 
 Origen: el visor de Docker y Kubernetes no pudo leer el `kubeconfig` que kind escribe con permisos 600, en la primera corrida en Linux; su plano Docker, que abre el socket por grupo, sí anduvo ([VALIDATION](../../docker-kubernetes-from-scratch/docs/VALIDATION.md)).
 Control: la suite `visor` en `suites.yml`, que hoy puede fallar sin cortar la corrida hasta que se resuelva su card del [`tablero.md`](../../tablero.md).
+
+### Un shutdown hook espera a que el programa cierre
+
+La JVM termina cuando terminan sus shutdown hooks, sin esperar al hilo principal. Un hook que solo avisa, con una bandera o con `wakeup()`, vuelve enseguida y el programa no llega a cerrar lo que tenía abierto. El hook avisa y después espera al hilo que cierra, con un tope de tiempo.
+
+Origen: Kafka, kit 1.11.0. El comando `watch` llamaba a `wakeup()` desde el hook y la JVM salía antes de que el ciclo cerrara el consumidor: el miembro quedaba en el grupo hasta que vencía su sesión. Apareció al escribir el paso que enseña `wakeup()` ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite `core` detiene `watch` con una señal y exige su última línea y el grupo sin miembros enseguida.

@@ -75,6 +75,14 @@ window.KAFKA_REFERENCE = {
       'Kafbat UI · Configuration properties',
       'https://ui.docs.kafbat.io/configuration/misc-configuration-properties',
     ],
+    producerApi: [
+      'Apache Kafka · KafkaProducer API',
+      'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/producer/KafkaProducer.html',
+    ],
+    consumerApi: [
+      'Apache Kafka · KafkaConsumer API',
+      'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html',
+    ],
     share: [
       'Apache Kafka · Share consumer API',
       'https://kafka.apache.org/44/javadoc/org/apache/kafka/clients/consumer/KafkaShareConsumer.html',

@@ -13,7 +13,7 @@ window.KAFKA_COURSE = (() => {
     B('Connecting systems', 'Conectar sistemas'),
     B('Processing & operating', 'Procesar y operar'),
     B('Designing for reality', 'Diseñar para la realidad'),
-    B('Java with Spring', 'Java con Spring'),
+    B('Kafka from Java', 'Kafka desde Java'),
   ];
   const lessons = [];
   // First lesson of each unit. Unit 6 has five lessons since the console lesson (25) joined it.
@@ -52,7 +52,7 @@ window.KAFKA_COURSE = (() => {
       ),
       F(
         B('Choose a path and prepare your machine', 'Elegí un camino y prepará tu máquina'),
-        B('Follow the full course in order or study by unit. Know the basics? Start at Time & guarantees or Java with Spring. Bring Docker Engine 25 or newer for start_interval health checks, a terminal and free memory for three brokers plus optional services. No host Java or Maven needed; both run in containers.', 'Seguí todo en orden o por unidad. ¿Conocés lo básico? Empezá en Tiempo y garantías o Java con Spring. Necesitás Docker Engine 25 o superior para los health checks con start_interval, una terminal y memoria libre para tres brokers y servicios opcionales. Java y Maven corren en contenedores; no necesitás instalarlos.'),
+        B('Follow the full course in order or study by unit. Know the basics? Start at Time & guarantees or Kafka from Java. Bring Docker Engine 25 or newer for start_interval health checks, a terminal and free memory for three brokers plus optional services. No host Java or Maven needed; both run in containers.', 'Seguí todo en orden o por unidad. ¿Conocés lo básico? Empezá en Tiempo y garantías o Kafka desde Java. Necesitás Docker Engine 25 o superior para los health checks con start_interval, una terminal y memoria libre para tres brokers y servicios opcionales. Java y Maven corren en contenedores; no necesitás instalarlos.'),
         B('Choose your route; every lab starts from the same kit.', 'Elegí tu recorrido; todos los labs parten del mismo kit.'),
       ),
     ],
@@ -161,7 +161,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:1.10.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.10.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:1.11.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:1.11.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -2252,6 +2252,234 @@ window.KAFKA_COURSE = (() => {
     'spring',
   );
 
+  // 31 The producer in Java
+  add(
+    'producer-java',
+    B('The producer in Java', 'El productor en Java'),
+    B('One record, one send, three ways to learn the result.', 'Un mensaje, un envío y tres formas de saber el resultado.'),
+    'producer',
+    [
+      F(
+        B('Configure once, share it', 'Configuralo una vez y compartilo'),
+        B('A KafkaProducer needs bootstrap.servers, key.serializer and value.serializer. It is thread safe: one instance shared by all threads is generally faster than several. A ProducerRecord carries topic and value and, optionally, key, partition, timestamp and headers.', 'Un KafkaProducer necesita bootstrap.servers, key.serializer y value.serializer. Es thread safe: una instancia compartida entre todos los hilos suele ser más rápida que varias. Un ProducerRecord lleva tópico y valor y, si querés, clave, partición, timestamp y headers.'),
+        B('One producer per application, not one per record.', 'Un productor por aplicación, no uno por mensaje.'),
+      ),
+      F(
+        B('Three ways to send', 'Tres formas de enviar'),
+        B('send() adds the record to a buffer and returns a Future at once. Ignore it and your code never learns of a failure. Call get() and the thread blocks until the broker answers. Pass a callback and the answer arrives later on the producer’s I/O thread, so the callback must be fast.', 'send() agrega el mensaje a un buffer y devuelve un Future enseguida. Si lo ignorás, tu código nunca se entera de una falla. Si llamás a get(), el hilo se bloquea hasta que el broker responde. Si pasás un callback, la respuesta llega después en el hilo de I/O del productor: tiene que ser rápido.'),
+        B('Asynchronous by default; synchronous only if you wait.', 'Asincrónico por defecto; sincrónico solo si esperás.'),
+      ),
+      F(
+        B('Read the answer, then close', 'Leé la respuesta y después cerrá'),
+        B('On success you receive RecordMetadata: topic, partition and offset. On failure you receive an exception. flush() blocks until every buffered record has completed. close() also waits for pending sends and frees the buffer and the I/O thread; without it, resources leak and buffered records can be lost.', 'Si sale bien recibís RecordMetadata: tópico, partición y offset. Si falla recibís una excepción. flush() se bloquea hasta que termina todo lo que había en el buffer. close() también espera los envíos pendientes y libera el buffer y el hilo de I/O; sin close() se pierden recursos y pueden perderse mensajes del buffer.'),
+        B('A send ends when its result arrives, not when send() returns.', 'Un envío termina cuando llega su resultado, no cuando send() vuelve.'),
+      ),
+    ],
+    B('Adjust the batch size and watch requests versus records. Every record in the model went through send().', 'Ajustá el tamaño del lote y compará pedidos de red con mensajes. Cada mensaje del modelo pasó por send().'),
+    [
+      Q(
+        B('Your code calls send() and ignores the Future it returns. The broker rejects the record. What does your code see?', 'Tu código llama a send() e ignora el Future que devuelve. El broker rechaza el mensaje. ¿Qué ve tu código?'),
+        [B('Nothing: the failure is only in the Future and the callback', 'Nada: la falla solo está en el Future y en el callback'), B('An exception thrown by the same send() call', 'Una excepción lanzada por esa misma llamada a send()'), B('The producer closes itself', 'El productor se cierra solo')],
+        0,
+        B('send() returned before the broker answered. The result travels in the Future and the callback; ignore both and a failed record goes unnoticed.', 'send() volvió antes de que el broker respondiera. El resultado viaja en el Future y en el callback; si ignorás los dos, un mensaje fallido pasa inadvertido.'),
+      ),
+      Q(
+        B('Where does a send callback run?', '¿Dónde corre el callback de un envío?'),
+        [B('On the thread that called send()', 'En el hilo que llamó a send()'), B('On the producer’s I/O thread', 'En el hilo de I/O del productor'), B('On a broker', 'En un broker')],
+        1,
+        B('The I/O thread runs the callbacks. A slow callback delays the sending of the other records.', 'El hilo de I/O corre los callbacks. Un callback lento demora el envío de los demás mensajes.'),
+      ),
+      Q(
+        B('Four threads need to produce. How many KafkaProducer instances?', 'Cuatro hilos necesitan producir. ¿Cuántas instancias de KafkaProducer?'),
+        [B('Four: one per thread', 'Cuatro: una por hilo'), B('One, shared: the producer is thread safe', 'Una, compartida: el productor es thread safe'), B('Eight: one per thread and per partition', 'Ocho: una por hilo y por partición')],
+        1,
+        B('Sharing one instance across threads is generally faster than having several.', 'Compartir una instancia entre hilos suele ser más rápido que tener varias.'),
+      ),
+    ],
+    [
+      prep(29),
+      S(
+        B('Send three ways', 'Enviá de tres formas'),
+        B('send-modes sends three records: one ignoring the result, one waiting on get() and one with a callback. Its code is sendModes() in src/main/java/course/Producing.java.', 'send-modes manda tres mensajes: uno ignorando el resultado, uno esperando con get() y uno con callback. El código es sendModes() en src/main/java/course/Producing.java.'),
+        run('send-modes 29'),
+        B('SYNC names thread main. ASYNC names kafka-producer-network-thread: the callback ran on the I/O thread, after RETURNED.', 'SYNC nombra el hilo main. ASYNC nombra kafka-producer-network-thread: el callback corrió en el hilo de I/O, después de RETURNED.'),
+      ),
+      S(
+        B('Count what arrived', 'Contá lo que llegó'),
+        B('Read the topic. The record whose result was ignored is there too; the program just never checked.', 'Leé el tópico. El mensaje cuyo resultado se ignoró también está; el programa nunca lo comprobó.'),
+        run('read 29'),
+        B('RECORDS 3, order-1 included.', 'RECORDS 3, con order-1 incluido.'),
+      ),
+      S(
+        B('Send many, wait once', 'Enviá muchos y esperá una vez'),
+        B('benchmark calls send() 2,000 times without waiting, keeps every Future and then waits for all of them: asynchronous sends with every result checked.', 'benchmark llama a send() 2.000 veces sin esperar, guarda cada Future y después los espera a todos: envíos asincrónicos con todos los resultados comprobados.'),
+        run('benchmark 29 20 65536'),
+        B('ACKNOWLEDGED 2000 and record-error-total=0.0.', 'ACKNOWLEDGED 2000 y record-error-total=0.0.'),
+      ),
+    ],
+    'producerApi',
+  );
+
+  // 32 The consumer loop in Java
+  add(
+    'consumer-loop',
+    B('The consumer loop in Java', 'El ciclo del consumidor en Java'),
+    B('Subscribe, poll, process, commit. One thread, back in time.', 'Suscribirse, hacer poll, procesar y confirmar. Un solo hilo, y de vuelta a tiempo.'),
+    'offsets',
+    [
+      F(
+        B('Subscribe, then loop', 'Suscribite y entrá al ciclo'),
+        B('subscribe() names the topics and lets the group assign partitions; assign() names partitions yourself, with no balancing. They cannot be mixed. Then the loop: poll() returns at most max.poll.records records, you process them and commit the next position. fetch.min.bytes lets the broker wait to fill a fetch. Rebalance callbacks run inside poll().', 'subscribe() nombra los tópicos y deja que el grupo asigne las particiones; con assign() las elegís vos, sin balanceo. No se pueden mezclar. Después, el ciclo: poll() devuelve como mucho max.poll.records mensajes, los procesás y confirmás la próxima posición. fetch.min.bytes hace que el broker espere para llenar un fetch. Los callbacks de rebalanceo corren dentro de poll().'),
+        B('poll, process, commit: in that order.', 'poll, procesar, confirmar: en ese orden.'),
+      ),
+      F(
+        B('One thread, back in time', 'Un solo hilo, y de vuelta a tiempo'),
+        B('KafkaConsumer is not thread safe: one thread owns it. Another thread may only call wakeup(), which makes a blocked poll() throw WakeupException so the loop can end and call close(). If poll() is not called again within max.poll.interval.ms, the consumer leaves the group and loses its partitions.', 'KafkaConsumer no es thread safe: lo usa un solo hilo. Otro hilo solo puede llamar a wakeup(), que hace que un poll() bloqueado lance WakeupException para que el ciclo termine y llame a close(). Si poll() no se vuelve a llamar dentro de max.poll.interval.ms, el consumidor sale del grupo y pierde sus particiones.'),
+        B('Slow processing looks like a dead consumer.', 'Un procesamiento lento se ve igual que un consumidor muerto.'),
+      ),
+      F(
+        B('Commit and seek on purpose', 'Confirmá y hacé seek a propósito'),
+        B('commitSync() blocks until the commit succeeds or fails with an unrecoverable error. commitAsync() returns at once; a failure goes to its callback or is discarded. Either way you commit the offset of the next record to read. seek() changes where the next poll() reads from and, by itself, commits nothing.', 'commitSync() se bloquea hasta que el commit sale bien o falla con un error irrecuperable. commitAsync() vuelve enseguida; una falla va a su callback o se descarta. En los dos casos confirmás el offset del próximo mensaje a leer. seek() cambia desde dónde lee el próximo poll() y, por sí solo, no confirma nada.'),
+        B('Synchronous when you must know; asynchronous when the next commit covers it.', 'Sincrónico cuando necesitás saberlo; asincrónico cuando el próximo commit lo cubre.'),
+      ),
+    ],
+    B('Move the position, then commit it. Each move is a poll; the commit is what a restart reads.', 'Mové la posición y después confirmala. Cada movimiento es un poll; el commit es lo que lee un reinicio.'),
+    [
+      Q(
+        B('Two threads call poll() on the same KafkaConsumer. What is true?', 'Dos hilos llaman a poll() sobre el mismo KafkaConsumer. ¿Qué es cierto?'),
+        [B('It is an error: the consumer is not thread safe', 'Es un error: el consumidor no es thread safe'), B('They split the partitions between them', 'Se reparten las particiones entre los dos'), B('Reading becomes twice as fast', 'La lectura se vuelve el doble de rápida')],
+        0,
+        B('One thread owns a consumer. To read in parallel, add consumers to the group. wakeup() is the only call that is safe from another thread.', 'Un consumidor es de un solo hilo. Para leer en paralelo, sumá consumidores al grupo. wakeup() es la única llamada segura desde otro hilo.'),
+      ),
+      Q(
+        B('Processing one batch takes longer than max.poll.interval.ms. What happens?', 'Procesar un lote tarda más que max.poll.interval.ms. ¿Qué pasa?'),
+        [B('Nothing: heartbeats keep the member in the group', 'Nada: los latidos mantienen al miembro en el grupo'), B('The consumer leaves the group and its partitions are reassigned', 'El consumidor sale del grupo y sus particiones se reasignan'), B('The broker deletes the batch', 'El broker borra el lote')],
+        1,
+        B('Heartbeats show the process is alive, not that it advances. Ask for less work per poll with max.poll.records, or allow a longer interval.', 'Los latidos muestran que el proceso vive, no que avanza. Pedí menos trabajo por poll con max.poll.records, o permití un intervalo más largo.'),
+      ),
+      Q(
+        B('What does seek(partition, 0) do to the committed offset of the group?', '¿Qué le hace seek(partición, 0) al offset confirmado del grupo?'),
+        [B('Nothing, until a commit stores a new offset', 'Nada, hasta que un commit guarde un offset nuevo'), B('It sets it to 0 at once', 'Lo pone en 0 enseguida'), B('It deletes it', 'Lo borra')],
+        0,
+        B('seek() only changes the position this consumer will fetch from next. The bookmark is what a commit stores.', 'seek() solo cambia la posición desde la que este consumidor va a leer. El señalador es lo que guarda un commit.'),
+      ),
+    ],
+    [
+      prep(30),
+      S(
+        B('Create a backlog', 'Creá trabajo pendiente'),
+        B('Publish three sample events. The loop you are about to run is consume() in src/main/java/course/Consuming.java.', 'Publicá tres eventos de ejemplo. El ciclo que vas a correr es consume() en src/main/java/course/Consuming.java.'),
+        run('seed 30'),
+        B('Three ACK lines, all in partition 0.', 'Tres líneas ACK, todas en la partición 0.'),
+      ),
+      S(
+        B('Subscribe, poll, commit', 'Suscribite, hacé poll y confirmá'),
+        B('consume subscribes as group loop, polls to the end of the log and calls commitSync(). Run it twice.', 'consume se suscribe como grupo loop, hace poll hasta el final del log y llama a commitSync(). Correlo dos veces.'),
+        run('consume 30 loop') + '\n' + run('consume 30 loop'),
+        B('PROCESSED 3 with committed offset 3, then PROCESSED 0: the second run started at the bookmark.', 'PROCESSED 3 con offset confirmado 3 y después PROCESSED 0: la segunda corrida arrancó en el señalador.'),
+      ),
+      S(
+        B('Assign and seek', 'Asigná y hacé seek'),
+        B('seek uses assign() and seek() instead of subscribe(): it reads partition 0 from offset 1, joins no group and commits nothing. Then look at the lag of loop.', 'seek usa assign() y seek() en vez de subscribe(): lee la partición 0 desde el offset 1, no entra a ningún grupo y no confirma nada. Después mirá el lag de loop.'),
+        run('seek 30 1') + '\n' + run('lag 30 loop'),
+        B('Two records, offsets 1 and 2. The lag of loop is still 0: no bookmark moved.', 'Dos mensajes, offsets 1 y 2. El lag de loop sigue en 0: ningún señalador se movió.'),
+      ),
+      S(
+        B('Stop a loop with wakeup', 'Detené un ciclo con wakeup'),
+        B('watch polls until you stop it. Press Ctrl+C: a shutdown hook calls wakeup(), poll() throws WakeupException, the loop ends and close() leaves the group.', 'watch hace poll hasta que lo detengas. Apretá Ctrl+C: un shutdown hook llama a wakeup(), poll() lanza WakeupException, el ciclo termina y close() sale del grupo.'),
+        run('watch 30 loop'),
+        B('ASSIGNED [lab30-0]. After Ctrl+C: REVOKED [lab30-0] and STOPPED by wakeup().', 'ASSIGNED [lab30-0]. Después de Ctrl+C: REVOKED [lab30-0] y STOPPED by wakeup().'),
+      ),
+    ],
+    'consumerApi',
+  );
+
+  // 33 Admin API and command line
+  const tool = (name, args) => 'docker compose exec kafka1 /opt/kafka/bin/' + name + ' --bootstrap-server kafka1:9092 ' + args;
+  add(
+    'admin-cli',
+    B('Admin API and command line', 'Admin API y línea de comandos'),
+    B('The same cluster operations, from a terminal or from code.', 'Las mismas operaciones del clúster, desde una terminal o desde código.'),
+    'cluster',
+    [
+      F(
+        B('One script per resource', 'Un script por recurso'),
+        B('Kafka ships scripts in its bin folder. kafka-topics.sh creates, describes, alters and deletes topics. kafka-configs.sh reads and changes configuration. kafka-consumer-groups.sh shows lag and resets offsets. kafka-acls.sh manages permissions. All of them take --bootstrap-server to find the cluster.', 'Kafka trae scripts en su carpeta bin. kafka-topics.sh crea, describe, modifica y borra tópicos. kafka-configs.sh lee y cambia configuración. kafka-consumer-groups.sh muestra el lag y reinicia offsets. kafka-acls.sh administra permisos. Todos reciben --bootstrap-server para encontrar el clúster.'),
+        B('The address of one broker is enough to reach the whole cluster.', 'Con la dirección de un broker alcanza para llegar a todo el clúster.'),
+      ),
+      F(
+        B('Console clients for a quick look', 'Clientes de consola para mirar rápido'),
+        B('kafka-console-producer.sh sends each input line as a record. kafka-console-consumer.sh prints what a topic holds: --group names its group and --from-beginning starts at the oldest record when that group has no bookmark. Keys are off by default; parse.key and print.key turn them on.', 'kafka-console-producer.sh manda cada línea de entrada como un mensaje. kafka-console-consumer.sh imprime lo que hay en un tópico: --group le pone nombre a su grupo y --from-beginning arranca en el mensaje más viejo si ese grupo no tiene señalador. Las claves vienen apagadas; parse.key y print.key las activan.'),
+        B('Console clients are for looking and testing, not for running a system.', 'Los clientes de consola son para mirar y probar, no para operar un sistema.'),
+      ),
+      F(
+        B('The same operations from Java', 'Las mismas operaciones desde Java'),
+        B('Admin is the Java client for the same work: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets and more. Each call returns futures. After createTopics succeeds, it may take several seconds until every broker knows the topic. Partitions can be added, never removed.', 'Admin es el cliente Java para el mismo trabajo: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets y más. Cada llamada devuelve futures. Después de que createTopics sale bien, pueden pasar varios segundos hasta que todos los brokers conozcan el tópico. Las particiones se agregan, nunca se quitan.'),
+        B('Scripts for people; Admin for programs.', 'Scripts para personas; Admin para programas.'),
+      ),
+    ],
+    B('Select a node to inspect its role. Every tool in this lesson starts by connecting to one of them.', 'Seleccioná un nodo para ver su función. Todas las herramientas de esta lección empiezan conectándose a uno de ellos.'),
+    [
+      Q(
+        B('kafka-console-consumer.sh with a new group prints nothing, yet the topic has records. Why?', 'kafka-console-consumer.sh con un grupo nuevo no imprime nada, pero el tópico tiene mensajes. ¿Por qué?'),
+        [B('Without --from-beginning it starts at the end and waits for new records', 'Sin --from-beginning arranca al final y espera mensajes nuevos'), B('Console tools cannot read records that have a key', 'Las herramientas de consola no leen mensajes con clave'), B('The topic needs more partitions', 'Al tópico le faltan particiones')],
+        0,
+        B('With no bookmark, the console consumer starts at the latest offset. --from-beginning makes it start at the earliest one.', 'Sin señalador, el consumidor de consola arranca en el último offset. --from-beginning lo hace arrancar en el primero.'),
+      ),
+      Q(
+        B('A topic must go from three partitions to two. What does Kafka offer?', 'Un tópico tiene que pasar de tres particiones a dos. ¿Qué ofrece Kafka?'),
+        [B('An alter command that removes the last partition', 'Un comando alter que quita la última partición'), B('Nothing direct: create a new topic and move the traffic', 'Nada directo: creá un tópico nuevo y pasá el tráfico'), B('It happens by itself when a partition is empty', 'Pasa solo cuando una partición queda vacía')],
+        1,
+        B('The partition count only grows. Fewer partitions means a new topic and a planned migration.', 'La cantidad de particiones solo crece. Menos particiones implica un tópico nuevo y una migración planificada.'),
+      ),
+      Q(
+        B('Admin.createTopics() completed without error. What can you rely on?', 'Admin.createTopics() terminó sin error. ¿Con qué podés contar?'),
+        [B('The topic was created; some brokers may need a few seconds to know it', 'El tópico se creó; algunos brokers pueden tardar unos segundos en conocerlo'), B('Every running producer already has its metadata', 'Todos los productores en ejecución ya tienen su metadata'), B('The topic already holds records', 'El tópico ya tiene mensajes')],
+        0,
+        B('Creation spreads through the cluster. For a moment, listing or describing topics may not show the new one.', 'La creación se propaga por el clúster. Por un momento, listar o describir tópicos puede no mostrar el nuevo.'),
+      ),
+    ],
+    [
+      S(
+        B('Create a topic with the Kafka script', 'Creá un tópico con el script de Kafka'),
+        B('In a terminal, enter the extracted labs folder and start the cluster. This lesson runs Kafka’s own scripts inside broker kafka1 and creates its own topic, cli-orders.', 'En una terminal, entrá a la carpeta labs descomprimida y levantá el clúster. Esta lección corre los scripts de Kafka dentro del broker kafka1 y crea su propio tópico, cli-orders.'),
+        'docker compose up -d --wait\n' + tool('kafka-topics.sh', '--create --if-not-exists --topic cli-orders --partitions 3 --replication-factor 3'),
+        B('Three healthy brokers, then Created topic cli-orders.', 'Tres brokers saludables y después Created topic cli-orders.'),
+      ),
+      S(
+        B('Describe it', 'Describilo'),
+        B('Ask where each partition lives.', 'Preguntá dónde vive cada partición.'),
+        tool('kafka-topics.sh', '--describe --topic cli-orders'),
+        B('PartitionCount: 3, ReplicationFactor: 3, and one line per partition with Leader, Replicas and Isr.', 'PartitionCount: 3, ReplicationFactor: 3 y una línea por partición con Leader, Replicas e Isr.'),
+      ),
+      S(
+        B('Write and read from the console', 'Escribí y leé desde la consola'),
+        B('The console producer receives three lines and splits key from value at the colon. The console consumer reads them as group cli-readers and prints the keys.', 'El productor de consola recibe tres líneas y separa clave y valor en los dos puntos. El consumidor de consola las lee como grupo cli-readers e imprime las claves.'),
+        'docker compose exec -T kafka1 sh -c "printf \'order-1:created\\norder-1:paid\\norder-2:created\\n\' | /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server kafka1:9092 --topic cli-orders --reader-property parse.key=true --reader-property key.separator=:"\n' + tool('kafka-console-consumer.sh', '--topic cli-orders --group cli-readers --from-beginning --max-messages 3 --formatter-property print.key=true'),
+        B('A notice about the group protocol, three lines of key and value, and Processed a total of 3 messages. order-1 keeps its order; the order between partitions is not fixed.', 'Un aviso sobre el protocolo de grupos, tres líneas de clave y valor, y Processed a total of 3 messages. order-1 mantiene su orden; el orden entre particiones no es fijo.'),
+      ),
+      S(
+        B('Inspect the group, then rewind it', 'Mirá el grupo y después rebobinalo'),
+        B('Describe shows bookmark, log end and lag for each partition. The reset moves the bookmarks of the stopped group back to the earliest offset.', 'Describe muestra señalador, final del log y lag de cada partición. El reset lleva los señaladores del grupo detenido al primer offset.'),
+        tool('kafka-consumer-groups.sh', '--describe --group cli-readers') + '\n' + tool('kafka-consumer-groups.sh', '--group cli-readers --topic cli-orders --reset-offsets --to-earliest --execute'),
+        B('No active members and LAG 0 in every row. Then NEW-OFFSET 0 for the three partitions.', 'Sin miembros activos y LAG 0 en todas las filas. Después NEW-OFFSET 0 en las tres particiones.'),
+      ),
+      S(
+        B('Change one topic setting', 'Cambiá una configuración del tópico'),
+        B('Set a retention of one hour on this topic only, then read it back.', 'Poné una retención de una hora solo en este tópico y después leela.'),
+        tool('kafka-configs.sh', '--entity-type topics --entity-name cli-orders --alter --add-config retention.ms=3600000') + '\n' + tool('kafka-configs.sh', '--entity-type topics --entity-name cli-orders --describe'),
+        B('Completed updating config for topic cli-orders, then retention.ms=3600000 among its dynamic configs.', 'Completed updating config for topic cli-orders y después retention.ms=3600000 entre sus configuraciones dinámicas.'),
+      ),
+      S(
+        B('The same from Java, then clean up', 'Lo mismo desde Java, y limpiá'),
+        B('cluster calls Admin.describeCluster(). Its code is in src/main/java/course/Topics.java, next to createTopics and createPartitions. Then delete the group and the topic.', 'cluster llama a Admin.describeCluster(). El código está en src/main/java/course/Topics.java, junto a createTopics y createPartitions. Después borrá el grupo y el tópico.'),
+        run('cluster') + '\n' + tool('kafka-consumer-groups.sh', '--delete --group cli-readers') + '\n' + tool('kafka-topics.sh', '--delete --topic cli-orders'),
+        B('CLUSTER and BROKERS with three nodes. Then the group deletion is reported as successful and the topic delete prints nothing.', 'CLUSTER y BROKERS con tres nodos. Después se informa que el grupo se borró y el borrado del tópico no imprime nada.'),
+      ),
+    ],
+    'operations',
+  );
+
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '1.11.0', kit: '1.10.0', kafka: '4.4.0', date: '2026-10-18', units, lessons, B };
+  return { version: '1.12.0', kit: '1.11.0', kafka: '4.4.0', date: '2026-12-05', units, lessons, B };
 })();

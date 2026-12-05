@@ -36,6 +36,7 @@ final class Topics {
       case 21 -> Set.of("course-window-21");
       case 23 -> Set.of("ops");
       case 28 -> Set.of("console");
+      case 30 -> Set.of("loop");
       default -> Set.of();
     };
   }
@@ -82,7 +83,7 @@ final class Topics {
           Thread.sleep(250);
         }
       }
-      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28).contains(n) ? 3 : 1;
+      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29).contains(n) ? 3 : 1;
       Map<String, String> config = new HashMap<>();
       config.put("min.insync.replicas", n == 10 ? "3" : "2");
       if (n == 12) {

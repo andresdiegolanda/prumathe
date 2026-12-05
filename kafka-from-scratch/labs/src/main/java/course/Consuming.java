@@ -164,16 +164,50 @@ final class Consuming {
     }
   }
 
-  /** A long-running member that prints assignments and records until Ctrl+C. */
+  /**
+   * Reads partition 0 from a chosen offset: assign() instead of subscribe(), then seek(). It joins
+   * no group and commits nothing, so no bookmark moves.
+   */
+  static void seek(int n, long offset) {
+    try (KafkaConsumer<String, String> c =
+        new KafkaConsumer<>(consumerProps(BOOT, "course-inspect", "read_uncommitted"))) {
+      TopicPartition tp = new TopicPartition(topic(n), 0);
+      c.assign(List.of(tp));
+      c.seek(tp, offset);
+      long end = c.endOffsets(List.of(tp), WAIT).get(tp);
+      int count = 0;
+      long deadline = System.nanoTime() + Duration.ofSeconds(45).toNanos();
+      while (c.position(tp) < end && System.nanoTime() < deadline) {
+        for (var r : c.poll(Duration.ofMillis(500))) {
+          print(r);
+          count++;
+        }
+      }
+      System.out.println(
+          "SEEK partition=0 from=" + offset + " records=" + count + " committed=nothing");
+    }
+  }
+
+  /**
+   * A long-running member that prints assignments and records until Ctrl+C. The shutdown hook calls
+   * wakeup(), the only consumer method that is safe from another thread, and waits for the loop to
+   * close the consumer so the member leaves its group before the JVM exits.
+   */
   static void watch(int n, String group) {
     KafkaConsumer<String, String> c =
         new KafkaConsumer<>(consumerProps(BOOT, group, "read_committed"));
     AtomicBoolean closing = new AtomicBoolean();
+    Thread loop = Thread.currentThread();
     Thread hook =
         new Thread(
             () -> {
               closing.set(true);
               c.wakeup();
+              try {
+                loop.join(10_000);
+              } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+              }
             });
     Runtime.getRuntime().addShutdownHook(hook);
     try (c) {
@@ -202,6 +236,7 @@ final class Consuming {
         throw ex;
       }
     }
+    System.out.println("STOPPED by wakeup(): the loop ended and the consumer closed.");
   }
 
   static void describeGroup(String group) throws Exception {

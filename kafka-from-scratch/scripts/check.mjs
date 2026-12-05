@@ -15,9 +15,9 @@ for (const name of ['curriculum', 'visuals', 'reference', 'about', 'forum']) {
 const course = ctx.window.KAFKA_COURSE;
 const visuals = ctx.window.KafkaVisuals;
 const { lessons, units } = course;
-assert.equal(lessons.length, 31);
+assert.equal(lessons.length, 34);
 assert.equal(units.length, 9);
-assert.equal(new Set(lessons.map((x) => x.slug)).size, 31);
+assert.equal(new Set(lessons.map((x) => x.slug)).size, 34);
 
 const supported = new Set([
   'help',
@@ -28,9 +28,11 @@ const supported = new Set([
   'read',
   'read-topic',
   'put',
+  'send-modes',
   'offsets',
   'expand',
   'consume',
+  'seek',
   'watch',
   'reset',
   'lag',
@@ -126,7 +128,7 @@ const unitStarts = [
 ];
 units.forEach((_, unit) => {
   const members = lessons.filter((l) => l.unit === unit);
-  assert.equal(members.length, unit === 0 || unit === 8 ? 1 : unit === 6 ? 5 : 4);
+  assert.equal(members.length, unit === 0 ? 1 : unit === 6 ? 5 : 4);
   assert.equal(members[0].slug, unitStarts[unit]);
 });
 assert.equal(lessons[0].slug, 'before-you-start');
@@ -138,7 +140,7 @@ assert.equal(lessons[25].slug, 'admin-console');
 assert.equal(lessons[30].slug, 'spring-java');
 assert.equal(frames, lessons.length * 3);
 assert.equal(questions, lessons.length * 3);
-assert.equal(steps, 140);
+assert.equal(steps, 155);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)

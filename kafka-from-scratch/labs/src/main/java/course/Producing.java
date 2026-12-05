@@ -52,6 +52,40 @@ final class Producing {
   }
 
   /**
+   * The three ways to use send(): ignore the result, wait for it with get(), or receive it in a
+   * callback. Each line names the thread that learned the result; the callback runs on the
+   * producer's I/O thread.
+   */
+  static void sendModes(int n) throws Exception {
+    try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
+      p.send(new ProducerRecord<>(topic(n), "order-1", "created"));
+      System.out.println("FIRE-AND-FORGET key=order-1 result ignored");
+
+      RecordMetadata m =
+          p.send(new ProducerRecord<>(topic(n), "order-2", "created")).get(25, TimeUnit.SECONDS);
+      System.out.printf(
+          "SYNC key=order-2 partition=%d offset=%d thread=%s%n",
+          m.partition(), m.offset(), Thread.currentThread().getName());
+
+      p.send(
+          new ProducerRecord<>(topic(n), "order-3", "created"),
+          (metadata, error) -> {
+            if (error != null) {
+              System.out.println("ASYNC key=order-3 failed: " + error);
+            } else {
+              System.out.printf(
+                  "ASYNC key=order-3 partition=%d offset=%d thread=%s%n",
+                  metadata.partition(), metadata.offset(), Thread.currentThread().getName());
+            }
+          });
+      System.out.println("RETURNED key=order-3 send() came back without a result");
+      p.flush();
+      System.out.println("FLUSHED every pending send has completed");
+    }
+    System.out.println("CLOSED");
+  }
+
+  /**
    * 2,000 records with the given linger and batch size; prints the producer's own batching metrics.
    */
   static void benchmark(int n, int linger, int size) throws Exception {
