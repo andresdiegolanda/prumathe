@@ -15,9 +15,9 @@ for (const name of ['curriculum', 'visuals', 'reference', 'about', 'forum']) {
 const course = ctx.window.KAFKA_COURSE;
 const visuals = ctx.window.KafkaVisuals;
 const { lessons, units } = course;
-assert.equal(lessons.length, 37);
+assert.equal(lessons.length, 36);
 assert.equal(units.length, 9);
-assert.equal(new Set(lessons.map((x) => x.slug)).size, 37);
+assert.equal(new Set(lessons.map((x) => x.slug)).size, 36);
 
 const supported = new Set([
   'help',
@@ -61,10 +61,6 @@ const supported = new Set([
   'poison-seed',
   'poison',
   'acl',
-  'skew',
-  'mirror',
-  'share',
-  'create-extra',
 ]);
 const DASHES = /[\u2013\u2014]/;
 
@@ -95,6 +91,8 @@ for (const l of lessons) {
   for (const s of l.lab) {
     for (const key of ['title', 'text', 'expected']) bilingual(s[key], l.slug + ' ' + key);
     assert.ok(s.command);
+    // Windows PowerShell rejects a bare argument that begins with @: it has to be quoted.
+    assert.ok(!/(^|\s)@\S/m.test(s.command), l.slug + ' has an unquoted @ argument: ' + s.command);
     for (const cmd of s.command.matchAll(/docker compose run --rm lab ([\w-]+)/g)) {
       assert.ok(supported.has(cmd[1]), 'Unknown lab command ' + cmd[1]);
     }
@@ -132,11 +130,11 @@ for (const l of lessons) {
 
 const unitStarts = [
   'before-you-start', 'start', 'keys-order', 'rebalances', 'retention',
-  'transactions', 'streams', 'scaling', 'spring-java',
+  'schemas', 'streams', 'security', 'capstone',
 ];
 units.forEach((_, unit) => {
   const members = lessons.filter((l) => l.unit === unit);
-  assert.equal(members.length, unit === 0 ? 1 : unit === 6 ? 5 : unit === 8 ? 7 : 4);
+  assert.equal(members.length, [1, 4, 6, 4, 5, 4, 4, 6, 2][unit]);
   assert.equal(members[0].slug, unitStarts[unit]);
 });
 assert.equal(lessons[0].slug, 'before-you-start');
@@ -144,11 +142,11 @@ assert.equal(lessons[0].source, 'docker');
 assert.equal(lessons[0].lab.length, 4);
 assert.ok(lessons[0].lab.every((s) => !s.command.includes('prepare ')));
 assert.equal(lessons[1].slug, 'start');
-assert.equal(lessons[25].slug, 'admin-console');
-assert.equal(lessons[30].slug, 'spring-java');
+assert.equal(lessons[30].slug, 'admin-console');
+assert.equal(lessons[35].slug, 'spring-java');
 assert.equal(frames, lessons.length * 3);
 assert.equal(questions, lessons.length * 3);
-assert.equal(steps, 170);
+assert.equal(steps, 168);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)
@@ -281,13 +279,13 @@ assert.ok(/\n  visor:\n[\s\S]*?image: kafka-course-lab:/.test(compose) && !compo
 assert.ok(java.includes('case "visor" -> Visor.run();'), 'Java dispatcher starts the viewer');
 assert.ok(lessons[1].lab.some((s) => s.command === 'docker compose up -d visor'), 'lesson 01 opens the viewer');
 // The console lesson: Kafbat UI pinned by digest, read-only, published only on 127.0.0.1, started
-// by lesson 25 and stopped by it.
+// by lesson 30 and stopped by it.
 const kafbat = /\n  kafbat:\n([\s\S]*?)(?:\n  [a-z]|\n[a-z]|$)/.exec(compose)?.[1] || '';
 assert.ok(/image: ghcr\.io\/kafbat\/kafka-ui:v[\d.]+@sha256:[0-9a-f]{64}/.test(kafbat), 'kafbat image pinned by digest');
 assert.ok(/KAFKA_CLUSTERS_0_READONLY: "true"/.test(kafbat), 'kafbat is read-only');
 assert.ok(kafbat.includes('ports: ["127.0.0.1:18081:8080"]'), 'kafbat published on 127.0.0.1:18081');
-assert.ok(lessons[25].lab.some((s) => s.command === 'docker compose up -d kafbat'), 'lesson 25 starts the console');
-assert.ok(lessons[25].lab.some((s) => s.command.includes('docker compose stop kafbat')), 'lesson 25 stops the console');
+assert.ok(lessons[30].lab.some((s) => s.command === 'docker compose up -d kafbat'), 'lesson 30 starts the console');
+assert.ok(lessons[30].lab.some((s) => s.command.includes('docker compose stop kafbat')), 'lesson 30 stops the console');
 
 // The big picture: the shared engine validates its data (ids, geometry, both languages, journeys
 // that move only along lines), every lab command it shows is one the lessons give, and the

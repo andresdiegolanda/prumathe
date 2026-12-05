@@ -44,7 +44,7 @@ import org.apache.kafka.streams.state.ReadOnlyKeyValueStore;
 final class Streaming {
   private Streaming() {}
 
-  private static Properties config(String applicationId) {
+  static Properties config(String applicationId) {
     var p = base(BOOT);
     p.put(StreamsConfig.APPLICATION_ID_CONFIG, applicationId);
     p.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);
@@ -127,6 +127,32 @@ final class Streaming {
     if (n != 31) {
       throw new IllegalArgumentException("Use joins 31");
     }
+    var p = config("course-joins-31");
+    p.put("processing.exception.handler.global.enabled", true);
+    run(
+        joinsTopology(),
+        p,
+        () -> {
+          try {
+            ReadOnlyKeyValueStore<String, Long> store =
+                current.store(
+                    StoreQueryParameters.fromNameAndType(
+                        "spend-by-customer", QueryableStoreTypes.keyValueStore()));
+            Map<String, Long> all = new TreeMap<>();
+            try (var it = store.all()) {
+              it.forEachRemaining(kv -> all.put(kv.key, kv.value));
+            }
+            if (!all.isEmpty()) {
+              printOnChange("QUERY spend-by-customer " + all);
+            }
+          } catch (InvalidStateStoreException ex) {
+            // The store is not readable while the application starts or rebalances.
+          }
+        });
+  }
+
+  /** The topology of joins, apart from the running application so a test can drive it. */
+  static Topology joinsTopology() {
     StreamsBuilder b = new StreamsBuilder();
     GlobalKTable<String, String> customers =
         b.globalTable(
@@ -134,7 +160,7 @@ final class Streaming {
             Consumed.with(Serdes.String(), Serdes.String()),
             Materialized.as("customers"));
     KStream<String, String> orders =
-        b.stream(topic(n), Consumed.with(Serdes.String(), Serdes.String()));
+        b.stream(topic(31), Consumed.with(Serdes.String(), Serdes.String()));
     orders
         .join(
             customers,
@@ -154,28 +180,7 @@ final class Streaming {
         .toStream()
         .mapValues(total -> String.valueOf(total))
         .to("lab31-totals", Produced.with(Serdes.String(), Serdes.String()));
-    var p = config("course-joins-31");
-    p.put("processing.exception.handler.global.enabled", true);
-    run(
-        b.build(),
-        p,
-        () -> {
-          try {
-            ReadOnlyKeyValueStore<String, Long> store =
-                current.store(
-                    StoreQueryParameters.fromNameAndType(
-                        "spend-by-customer", QueryableStoreTypes.keyValueStore()));
-            Map<String, Long> all = new TreeMap<>();
-            try (var it = store.all()) {
-              it.forEachRemaining(kv -> all.put(kv.key, kv.value));
-            }
-            if (!all.isEmpty()) {
-              printOnChange("QUERY spend-by-customer " + all);
-            }
-          } catch (InvalidStateStoreException ex) {
-            // The store is not readable while the application starts or rebalances.
-          }
-        });
+    return b.build();
   }
 
   /** Six records with Long values, two per partition, for the tasks experiment. */
@@ -206,27 +211,9 @@ final class Streaming {
     if (n != 32) {
       throw new IllegalArgumentException("Use tasks 32 THREADS");
     }
-    StreamsBuilder b = new StreamsBuilder();
-    b.stream(topic(n), Consumed.with(Serdes.String(), Serdes.Long()))
-        .groupByKey()
-        .reduce(
-            Long::sum,
-            Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as("sum-by-sensor")
-                .withKeySerde(Serdes.String())
-                .withValueSerde(Serdes.Long()))
-        .toStream()
-        .mapValues(total -> String.valueOf(total))
-        .to("lab32-sums", Produced.with(Serdes.String(), Serdes.String()));
-    var p = config("course-tasks-32");
-    p.put(StreamsConfig.NUM_STREAM_THREADS_CONFIG, threads);
-    p.put(StreamsConfig.NUM_STANDBY_REPLICAS_CONFIG, 1);
-    p.put(
-        StreamsConfig.DESERIALIZATION_EXCEPTION_HANDLER_CLASS_CONFIG,
-        LogAndContinueExceptionHandler.class.getName());
-    p.put("errors.dead.letter.queue.topic.name", "lab32-dlq");
     run(
-        b.build(),
-        p,
+        tasksTopology(),
+        tasksConfig(threads),
         () ->
             printOnChange(
                 current.metadataForLocalThreads().stream()
@@ -248,17 +235,46 @@ final class Streaming {
                     .collect(Collectors.joining("\n"))));
   }
 
-  /** The records the tasks experiment skipped, with the reason the handler wrote in the headers. */
+  /** The topology of tasks, apart from the running application so a test can drive it. */
+  static Topology tasksTopology() {
+    StreamsBuilder b = new StreamsBuilder();
+    b.stream(topic(32), Consumed.with(Serdes.String(), Serdes.Long()))
+        .groupByKey()
+        .reduce(
+            Long::sum,
+            Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as("sum-by-sensor")
+                .withKeySerde(Serdes.String())
+                .withValueSerde(Serdes.Long()))
+        .toStream()
+        .mapValues(total -> String.valueOf(total))
+        .to("lab32-sums", Produced.with(Serdes.String(), Serdes.String()));
+    return b.build();
+  }
+
+  /** Threads, one standby copy, and a handler that skips a bad value into lab32-dlq. */
+  static Properties tasksConfig(int threads) {
+    var p = config("course-tasks-32");
+    p.put(StreamsConfig.NUM_STREAM_THREADS_CONFIG, threads);
+    p.put(StreamsConfig.NUM_STANDBY_REPLICAS_CONFIG, 1);
+    p.put(
+        StreamsConfig.DESERIALIZATION_EXCEPTION_HANDLER_CLASS_CONFIG,
+        LogAndContinueExceptionHandler.class.getName());
+    p.put("errors.dead.letter.queue.topic.name", "lab32-dlq");
+    return p;
+  }
+
+  /**
+   * The records a lesson skipped into its dead letter topic, labN-dlq, with what the handler wrote
+   * in the headers about the failure. Messages and stack traces are left out to keep one line.
+   */
   static void dlq(int n) throws Exception {
-    if (n != 32) {
-      throw new IllegalArgumentException("Use dlq 32");
-    }
-    var records = Consuming.read("lab32-dlq", "read_committed");
+    var records = Consuming.read(topic(n) + "-dlq", "read_committed");
     for (var r : records) {
       StringBuilder why = new StringBuilder();
       for (Header h : r.headers()) {
-        if (h.key().endsWith("exception") || h.key().endsWith("topic")
-            || h.key().endsWith("partition") || h.key().endsWith("offset")) {
+        if (h.key().contains(".errors.")
+            && !h.key().endsWith("message")
+            && !h.key().endsWith("stacktrace")) {
           why.append(' ')
               .append(h.key())
               .append('=')

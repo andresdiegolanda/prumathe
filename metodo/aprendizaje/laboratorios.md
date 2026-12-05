@@ -245,3 +245,17 @@ Un mensaje pensado para fallar se prueba contra el deserializador que lo va a le
 
 Origen: Kafka, kit 1.12.0. El primer mensaje envenenado de la lección de errores era `oops`: `IntegerDeserializer` lo leyó como 1869574259, y un envío normal del comando anterior había quedado primero en el mismo tópico ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite `core` exige la suma exacta y el offset del mensaje salteado.
+
+### Un comando se prueba en la terminal que la lección promete
+
+La suite llama a los programas sin pasar por una terminal, así que no ve lo que una terminal hace con el texto del comando. Un argumento que empieza con `@`, como el archivo que `curl` manda con `--data`, es un error de sintaxis en Windows PowerShell si no va entre comillas. Cada comando nuevo se pega una vez en PowerShell y en una terminal de Linux.
+
+Origen: Kafka 2.0.0. Al escribir los pasos de Connect, `--data @/connect/file-source.json` falló en PowerShell; los dos pasos de la lección de Spring que mandan `@/requests/order.json` tenían el mismo problema desde su primera versión y la suite `spring` siempre pasó ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` rechaza un comando de laboratorio con un argumento `@` sin comillas; para lo demás, pegar el comando en PowerShell al escribir el paso.
+
+### Lo que una suite lee puede venir con avisos pegados
+
+La suite junta la salida estándar y la de error de cada comando. Compose escribe sus avisos en la de error, por ejemplo el de contenedores huérfanos cuando el proyecto conserva contenedores de servicios que `compose.yaml` ya no tiene, y el aviso queda pegado al JSON que devolvió el comando. Un dato que la suite necesita se busca dentro del texto; no se asume que el texto es solo el dato.
+
+Origen: Kafka 2.0.0. El kit sacó dos servicios, el proyecto de prueba conservaba sus contenedores, y la suite `integrations` no pudo leer el estado de un conector que estaba RUNNING: falló la suite, no el kit ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite extrae el objeto JSON de la salida; y cuando el kit pierde un servicio, el proyecto de prueba se limpia con `--remove-orphans` antes de correr las suites.

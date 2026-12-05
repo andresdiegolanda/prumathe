@@ -143,8 +143,8 @@ final class Integrations {
   }
 
   /**
-   * A real Kafka Streams topology inside this process: a keyed count (lesson 20) or a windowed
-   * count with grace (lesson 21), with exactly_once_v2 and temporary local state. Runs until
+   * A real Kafka Streams topology inside this process: a keyed count (lab20) or a windowed
+   * count with grace (lab21), with exactly_once_v2 and temporary local state. Runs until
    * Ctrl+C.
    */
   static void streams(int n, boolean windowed) throws Exception {

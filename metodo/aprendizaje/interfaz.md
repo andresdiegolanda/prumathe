@@ -132,3 +132,10 @@ La lista de unidades de la portada va centrada en una columna sin scroll. Con di
 
 Origen: Kafka 1.12.0. Tres lecciones nuevas iban en una décima unidad, el control visual pasó y la captura de la portada mostró el encabezado de la lista sobre la barra; quedaron en la última unidad, que cambió de nombre ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: captura de la portada a 1366x768 cuando cambia la cantidad de unidades; `scripts/test-visual.mjs` no lo detecta.
+
+### Una unidad tiene lugar para ocho lecciones
+
+La barra lateral de una lección lista las lecciones de su unidad sin scroll. A 1366x768 entran ocho; la novena queda cortada por el pie y las siguientes no se ven. A 1280x720 entran seis si los nombres son cortos: cada título de lección o nombre de unidad que pasa a otro renglón cuenta. Las lecciones nuevas se reparten entre unidades antes de publicar, aunque eso obligue a renumerar.
+
+Origen: Kafka 2.0.0. Diez lecciones en la última unidad dejaron dos fuera de la barra; la medida del panel lo mostró como 180 px ocultos en la página. El curso se reordenó en nueve unidades de hasta seis lecciones; con seis, a 1280x720 quedaban ocultos 7 px en una unidad y 14 px en otra, hasta acortar el título de una lección y el nombre de una unidad ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la medida de scroll de la página entera en los dos tamaños, que tiene que dar cero; `scripts/test-visual.mjs` no lo detecta.

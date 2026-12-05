@@ -65,25 +65,49 @@ services:
   lab:
     profiles: [tools]
     build: .
-    image: kafka-course-lab:1.12.0
+    image: kafka-course-lab:2.0.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     stdin_open: true
     init: true
+
+  # The unit tests of the lab client, run with Maven in the build stage of the lab image. They use
+  # MockProducer, MockConsumer and TopologyTestDriver: the container has no network at all.
+  tests:
+    profiles: [tests]
+    build:
+      context: .
+      target: build
+    image: kafka-course-tests:2.0.0
+    entrypoint: ["mvn", "-o", "-B", "test"]
+    network_mode: none
+
+  # The watch command deployed as a service: the same image as lab, configured by its environment,
+  # scaled with --scale, each instance a static member named after its container.
+  worker:
+    profiles: [deploy]
+    image: kafka-course-lab:2.0.0
+    command: ["watch", "35", "workers"]
+    environment:
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      CLIENT_ID: "worker-{host}"
+      GROUP_INSTANCE_ID: "worker-{host}"
+    init: true
+    stop_grace_period: 15s
 
   # The live viewer (lesson 01): http://localhost:18090. Same image as lab; it only reads the
   # cluster. Started by naming it, docker compose up -d visor; stopped with docker compose stop visor.
   visor:
     profiles: [visor]
     build: .
-    image: kafka-course-lab:1.12.0
+    image: kafka-course-lab:2.0.0
     command: ["visor"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     ports: ["127.0.0.1:18090:18090"]
     init: true
 
-  # Kafbat UI (lesson 25): a team console, read-only, at http://localhost:18081. The image is pinned
+  # Kafbat UI (lesson 30): a team console, read-only, at http://localhost:18081. The image is pinned
   # by digest; the read-only setting lives in the console, not in the brokers. Started by naming it,
   # docker compose up -d kafbat; stopped with docker compose stop kafbat.
   kafbat:
@@ -99,7 +123,7 @@ services:
   spring:
     profiles: [spring]
     build: ./spring
-    image: kafka-course-spring:1.12.0
+    image: kafka-course-spring:2.0.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     ports: ["127.0.0.1:18080:8080"]
@@ -111,9 +135,11 @@ services:
       retries: 20
 
   http:
-    profiles: [spring]
+    profiles: [spring, connect]
     image: curlimages/curl:8.12.1
-    volumes: ["./spring/requests:/requests:ro"]
+    volumes:
+      - ./spring/requests:/requests:ro
+      - ./connect/requests:/connect:ro
 
   connect:
     profiles: [connect]
@@ -125,6 +151,19 @@ services:
     volumes:
       - ./connect:/course/connect:ro
       - connect-data:/data
+
+  # A Connect worker in distributed mode: connectors are created, paused and changed through its
+  # REST API, reached from the http service. Nothing is published on the host.
+  workers:
+    profiles: [connect]
+    image: apache/kafka:4.4.0
+    user: "0:0"
+    entrypoint: ["sh", "/course/connect/start-distributed.sh"]
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m"
+    volumes:
+      - ./connect:/course/connect:ro
+      - workers-data:/data
 
   postgres:
     profiles: [database]
@@ -180,48 +219,11 @@ services:
       start_interval: 5s
       retries: 6
 
-  mirror:
-    <<: *broker
-    profiles: [mirror]
-    environment: &single-environment
-      CLUSTER_ID: "TWlycm9yQ291cnNlMDAwMQ"
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@mirror:9093
-      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://mirror:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
-      KAFKA_MIN_INSYNC_REPLICAS: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      KAFKA_HEAP_OPTS: "-Xms128m -Xmx384m"
-      KAFKA_LOG_DIRS: /var/lib/kafka/data
-    volumes: ["mirror-data:/var/lib/kafka/data"]
-
-  share:
-    <<: *broker
-    profiles: [share]
-    environment:
-      <<: *single-environment
-      CLUSTER_ID: "U2hhcmVDb3Vyc2UwMDAwMQ"
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@share:9093
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://share:9092
-      KAFKA_GROUP_COORDINATOR_REBALANCE_PROTOCOLS: classic,consumer,share
-      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
-    volumes: ["share-data:/var/lib/kafka/data"]
-
 volumes:
   kafka1-data:
   kafka2-data:
   kafka3-data:
   connect-data:
+  workers-data:
   postgres-data:
   secure-data:
-  mirror-data:
-  share-data:

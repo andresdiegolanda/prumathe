@@ -68,7 +68,7 @@ final class Transactions {
    */
   static void eos(int n, boolean abort) throws Exception {
     if (n != 16 && n != 27) {
-      throw new IllegalArgumentException("eos supports lessons 16 and 27 only");
+      throw new IllegalArgumentException("eos supports lab16 and lab27 only");
     }
     var props = producerProps(BOOT);
     props.put("transactional.id", "course-eos-" + n);

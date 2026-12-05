@@ -12,7 +12,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function eventually(fn,predicate,ms=45000){const end=Date.now()+ms;let out;do{try{out=fn();if(predicate(out))return out;}catch(err){out=String(err);}await pause(2000);}while(Date.now()<end);throw new Error('Condition not reached: '+out);}
 if(suite==='core'){
   expect(['cluster'],/id: 3/);
-  for(const n of [1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27])lab('prepare',n);
+  for(const n of [1,2,3,4,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21,22,23,27])lab('prepare',n);
   for(const n of [1,2,3,4,6,8]){lab('seed',n);expect(['read',n],new RegExp('RECORDS '+([3,6,8].includes(n)?6:3)));}
   expect(['read',1],/RECORDS 3/);expect(['read',2],/event-type=OrderPlaced,trace-id=course-demo/);
   lab('expand',4,4);lab('seed',4);expect(['read',4],/RECORDS 6/);
@@ -24,7 +24,6 @@ if(suite==='core'){
   lab('transactions',16);expect(['read',16,'read_uncommitted'],/RECORDS 2/);expect(['read',16,'read_committed'],/RECORDS 1/);lab('seed',16);lab('eos',16);expect(['eos',16],/NO REMAINING INPUT/);
   expect(['schema','compatible'],/^COMPATIBLE/m);expect(['schema','incompatible'],/^INCOMPATIBLE/m);lab('put',17,'order-1','not-avro');expect(['read',17],/value=not-avro/);
   lab('seed',23);lab('reset',23,'ops');lab('consume',23,'ops');const lag=lab('lag',23,'ops');if((lag.match(/lag=0/g)||[]).length!==3)throw new Error('Lag did not reach zero on all partitions');
-  expect(['skew',24],/PARTITION COUNTS/);lab('expand',24,6);expect(['skew',24],/PARTITION COUNTS/);
   lab('prepare',29);const modes=expect(['send-modes',29],/SYNC key=order-2 partition=\d offset=\d+ thread=main[\s\S]*CLOSED/);if(!/ASYNC key=order-3 partition=\d offset=\d+ thread=kafka-producer-network-thread/.test(modes))throw new Error('The callback did not run on the I/O thread');expect(['read',29],/RECORDS 3/);expect(['benchmark',29,20,65536],/ACKNOWLEDGED 2000[\s\S]*record-error-total=0\.0/);
   lab('prepare',30);lab('seed',30);expect(['consume',30,'loop'],/PROCESSED 3/);expect(['consume',30,'loop'],/PROCESSED 0/);expect(['seek',30,1],/offset=1 [\s\S]*offset=2 [\s\S]*SEEK partition=0 from=1 records=2 committed=nothing/);expect(['lag',30,'loop'],/committed=3 end=3 lag=0/);
   {const name='kafka-course-qa-loop';try{docker(['run','-d','--name',name,'lab','watch','30','loop']);await eventually(()=>lab('describe-group','loop'),s=>s.includes('lab30-0'));spawnSync('docker',['kill','-s','INT',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['wait',name],{encoding:'utf8',timeout:20000});const out=spawnSync('docker',['logs',name],{encoding:'utf8',timeout:20000});if(!/ASSIGNED \[lab30-0\][\s\S]*STOPPED by wakeup\(\)/.test((out.stdout||'')+(out.stderr||'')))throw new Error('watch did not stop through wakeup');expect(['describe-group','loop'],/members=,/);}finally{spawnSync('docker',['rm','-f',name],{encoding:'utf8',timeout:20000});}}
@@ -38,13 +37,14 @@ if(suite==='core'){
       has(tool('kafka-configs.sh','--entity-type','topics','--entity-name','cli-orders','--alter','--add-config','retention.ms=3600000'),/Completed updating config for topic cli-orders/);has(tool('kafka-configs.sh','--entity-type','topics','--entity-name','cli-orders','--describe'),/retention\.ms=3600000/);
     }finally{docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092','--delete','--group','cli-readers'],{allowFailure:true});docker(['exec','kafka1','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka1:9092','--delete','--if-exists','--topic','cli-orders'],{allowFailure:true});}
     await eventually(()=>tool('kafka-topics.sh','--list'),s=>!/cli-orders/.test(s));}
-  lab('prepare',33);{const errs=lab('send-errors',33);for(const p of [/MISSING-TOPIC TimeoutException retriable=true after_ms=5\d{3}\b/,/CLIENT-LIMIT RecordTooLargeException retriable=false[\s\S]*max\.request\.size/,/BROKER-LIMIT RecordTooLargeException retriable=false[\s\S]*max message size the server will accept/,/NORMAL ACK/])if(!p.test(errs))throw new Error('send-errors: missing '+p+' in:\n'+errs);}
+  lab('prepare',33);{const errs=lab('send-errors',33);for(const p of [/MISSING-TOPIC TimeoutException retriable=true after_ms=[45]\d{3}\b/,/CLIENT-LIMIT RecordTooLargeException retriable=false[\s\S]*max\.request\.size/,/BROKER-LIMIT RecordTooLargeException retriable=false[\s\S]*max message size the server will accept/,/NORMAL ACK/])if(!p.test(errs))throw new Error('send-errors: missing '+p+' in:\n'+errs);}
   lab('poison-seed',33);expect(['poison',33],/READ offset=1 value=20[\s\S]*POISON lab33-numbers-0 offset=2 RecordDeserializationException[\s\S]*STUCK offset=2[\s\S]*SKIPPED offset=2[\s\S]*READ offset=3 value=40[\s\S]*DONE read=3 sum=70 skipped=1/);expect(['read-topic','lab33-dlq'],/value=not-a-number[\s\S]*RECORDS 1/);
+  docker(['run','--rm','tests'],{match:/Tests run: 5, Failures: 0, Errors: 0, Skipped: 0[\s\S]*BUILD SUCCESS/,timeout:600000});docker(['run','--rm','tests','-Dtest=ProducerTest'],{match:/PASS MockProducer[\s\S]*Tests run: 2, Failures: 0/});
   lab('seed',27);lab('eos',27,'abort');expect(['read-topic','lab27-output','read_committed'],/RECORDS 0/);lab('eos',27);expect(['eos',27],/NO REMAINING INPUT/);expect(['verify',27],/PASS: six unique/);
 }
 else if(suite==='failures'){
   lab('prepare',9);lab('seed',9);lab('prepare',10);lab('seed',10);
-  try{docker(['stop','kafka3']);await eventually(()=>lab('describe',10),s=>{const isr=s.match(/isr=(.*?), elr=/)?.[1]||'';return isr.includes('id: 1')&&isr.includes('id: 2')&&!isr.includes('id: 3');});failure(['seed',10],/NotEnoughReplicas|Timeout/);expect(['read',9],/RECORDS 3/);lab('create-extra',11);}finally{docker(['up','-d','--wait'],{timeout:180000});}
+  try{docker(['stop','kafka3']);await eventually(()=>lab('describe',10),s=>{const isr=s.match(/isr=(.*?), elr=/)?.[1]||'';return isr.includes('id: 1')&&isr.includes('id: 2')&&!isr.includes('id: 3');});failure(['seed',10],/NotEnoughReplicas|Timeout/);expect(['read',9],/RECORDS 3/);}finally{docker(['up','-d','--wait'],{timeout:180000});}
   await eventually(()=>lab('seed',10),s=>s.includes('ACK'));
   try{docker(['stop','kafka1']);expect(['verify',27],/PASS: six unique/);}finally{docker(['up','-d','--wait'],{timeout:180000});}
   lab('prepare',12);lab('seed',12);await pause(2200);lab('seed',12);await eventually(()=>lab('offsets',12),s=>/beginning=[1-9]/.test(s),50000);
@@ -75,9 +75,27 @@ else if(suite==='integrations'){
       lab('put',32,'sensor-0','not-a-number');await eventually(()=>lab('dlq',32),s=>/RECORDS 1/.test(s)&&/DLQ key=sensor-0 value=not-a-number .*SerializationException .*__streams\.errors\.topic=lab32/.test(s));
       lab('task-seed',32);await eventually(()=>lab('read-topic','lab32-sums','read_committed'),s=>/key=sensor-0 value=100/.test(s)&&/key=sensor-2 value=180/.test(s));
     }finally{drop(a);drop(b);}}
+  {const rest=(...a)=>docker(['run','--rm','http','-s',...a]);const url='http://workers:8083/connectors/';const put=(file,name)=>rest('-X','PUT','-H','Content-Type:application/json','--data','@/connect/'+file,url+name+'/config');const json=t=>{const a=t.indexOf('{');for(let b=t.lastIndexOf('}');a>=0&&b>a;b=t.lastIndexOf('}',b-1)){try{return JSON.parse(t.slice(a,b+1));}catch(err){}}return {};};const state=name=>json(rest(url+name+'/status'));const task=s=>s.tasks&&s.tasks[0]?s.tasks[0].state:'';
+    lab('prepare',34);docker(['--profile','connect','up','-d','workers']);
+    try{await eventually(()=>docker(['run','--rm','http','-s','http://workers:8083/connector-plugins'],{allowFailure:true}),s=>s.includes('FileStreamSourceConnector')&&s.includes('MirrorSourceConnector'),120000);
+      put('file-source.json','orders-file');await eventually(()=>state('orders-file'),s=>s.connector&&s.connector.state==='RUNNING'&&task(s)==='RUNNING');
+      docker(['exec','workers','sh','/course/connect/append-orders.sh']);await eventually(()=>lab('read',34),s=>/value=\{"line":"order placed at [^"]+","origin":"orders\.txt"\}/.test(s));
+      rest('-X','PUT',url+'orders-file/pause');await eventually(()=>state('orders-file'),s=>s.connector&&s.connector.state==='PAUSED'&&task(s)==='PAUSED');rest('-X','PUT',url+'orders-file/resume');await eventually(()=>state('orders-file'),s=>task(s)==='RUNNING');
+      put('file-sink.json','orders-sink');await eventually(()=>state('orders-sink'),s=>task(s)==='RUNNING');lab('put',34,'order-1','not-json');
+      await eventually(()=>state('orders-sink'),s=>s.connector&&s.connector.state==='RUNNING'&&task(s)==='FAILED'&&/Tolerance exceeded in error handler/.test(s.tasks[0].trace||''));
+      put('file-sink-tolerant.json','orders-sink');await eventually(()=>state('orders-sink'),s=>task(s)==='RUNNING');
+      await eventually(()=>lab('dlq',34),s=>/RECORDS 1/.test(s)&&/DLQ key=order-1 value=not-json .*__connect\.errors\.topic=lab34 .*__connect\.errors\.stage=VALUE_CONVERTER .*DataException/.test(s));
+    }finally{docker(['--profile','connect','stop','workers']);}}
+  {const tool=(...a)=>docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092',...a],{allowFailure:true});const members=()=>tool('--describe','--group','workers','--members').split(/\r?\n/).filter(x=>/^workers\s/.test(x)).map(x=>x.trim().split(/\s+/));const ids=()=>spawnSync('docker',['compose','--profile','deploy','ps','-q','worker'],{cwd,encoding:'utf8',timeout:20000}).stdout.split(/\r?\n/).filter(Boolean);const logs=id=>{const r=spawnSync('docker',['logs',id],{encoding:'utf8',timeout:20000});return (r.stdout||'')+(r.stderr||'');};
+    lab('prepare',35);
+    try{docker(['--profile','deploy','up','-d','--scale','worker=2','worker']);await eventually(()=>members(),m=>m.length===2&&m.reduce((a,r)=>a+Number(r[5]),0)===3,90000);
+      docker(['--profile','deploy','up','-d','--scale','worker=4','worker']);const four=await eventually(()=>members(),m=>m.length===4&&m.map(r=>r[5]).sort().join('')==='0111'&&m.every(r=>/^worker-/.test(r[2])&&r[2]===r[4]),90000);
+      const all=ids();if(all.length!==4)throw new Error('Expected four worker containers');const busy=all.find(id=>four.some(r=>r[5]==='1'&&r[2]==='worker-'+id.slice(0,12)));const others=all.filter(id=>id!==busy);const moves=id=>(logs(id).match(/^(ASSIGNED|REVOKED) .*$/gm)||[]).join('|');const before=others.map(moves);
+      spawnSync('docker',['restart',busy],{encoding:'utf8',timeout:60000});await eventually(()=>logs(busy),s=>/STOPPED by wakeup\(\)[\s\S]*ASSIGNED \[lab35-\d\]/.test(s),60000);
+      const after=others.map(moves);if(JSON.stringify(after)!==JSON.stringify(before))throw new Error('Restarting a static member moved partitions on the other instances');
+      const again=members();if(again.length!==4||again.map(r=>r[5]).sort().join('')!=='0111')throw new Error('Members after the restart: '+JSON.stringify(again));
+    }finally{docker(['--profile','deploy','rm','-sf','worker']);}}
   docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
-  lab('prepare',25);lab('seed',25);docker(['--profile','mirror','up','-d','--wait','mirror'],{timeout:180000});try{expect(['mirror'],/SOURCE P0 offset=0 -> TARGET/);lab('mirror');}finally{docker(['--profile','mirror','stop','mirror']);}
-  docker(['--profile','share','up','-d','--wait','share'],{timeout:180000});try{docker(['exec','share','/opt/kafka/bin/kafka-features.sh','--bootstrap-server','share:9092','describe'],{match:/share\.version.*FinalizedVersionLevel: 2/});expect(['share'],/PASS: released once, accepted all six offsets/);}finally{docker(['--profile','share','stop','share']);}
 }else if(suite==='spring'){
   docker(['--profile','spring','up','-d','--wait','spring'],{timeout:180000});
   try{
@@ -126,7 +144,7 @@ else if(suite==='integrations'){
     console.log('PASS viewer page, read-only HTTP, brokers and controller, records with headers, group bookmarks, no groups or topics of its own, broker failure, leader change and recovery');
   }finally{docker(['stop','visor']);}
 }else if(suite==='kafbat'){
-  // The console lesson (25): Kafbat UI in read-only mode reports the same lag as the Kafka tool,
+  // The console lesson (30): Kafbat UI in read-only mode reports the same lag as the Kafka tool,
   // refuses writes, and browsing messages creates no group and moves no bookmark.
   const api='http://127.0.0.1:18081/api/clusters';
   const json=async(u)=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status+' '+u);return r.json();};

@@ -60,3 +60,10 @@ Al subir la versión del producto, los pasos que encienden algo que antes era op
 
 Origen: Kafka 1.11.0. Con Kafka 4.4.0, `kafka-features.sh upgrade --feature share.version=1` falla porque un clúster nuevo ya arranca en el nivel 2 y el pedido es bajar de nivel; fue el único de los 140 pasos que cambió ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite `integrations`, que ahora lee el nivel en vez de pedirlo.
+
+### Una versión se cambia por su texto completo, no por el número suelto
+
+Al subir una versión se reemplaza el texto que la nombra entero (`kafka-course-lab:1.12.0`, `kit: '1.12.0'`), nunca el número solo: otra dependencia puede tener el mismo número. Después se lee el diff línea por línea.
+
+Origen: Kafka, kit 1.13.0. El kit llegó a 1.12.0, el mismo número que Avro en `labs/pom.xml`; el reemplazo del número suelto subió también Avro. Se vio en el diff antes de construir la imagen.
+Control: el diff de la subida de versión; `npm run check` compara las etiquetas del kit, no las dependencias.

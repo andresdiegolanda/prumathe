@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -35,7 +36,7 @@ import org.apache.kafka.common.errors.WakeupException;
 final class Consuming {
   private Consuming() {}
 
-  private static boolean reached(KafkaConsumer<String, String> c, Map<TopicPartition, Long> ends) {
+  private static boolean reached(Consumer<String, String> c, Map<TopicPartition, Long> ends) {
     return !ends.isEmpty()
         && ends.entrySet().stream().allMatch(e -> c.position(e.getKey()) >= e.getValue());
   }
@@ -43,10 +44,11 @@ final class Consuming {
   /**
    * Reads everything up to the end offsets observed when the consumer first got its assignment.
    * Grouped reads subscribe (the group's bookmark decides where to start); plain reads assign every
-   * partition and start at the beginning without touching any group.
+   * partition and start at the beginning without touching any group. It takes the Consumer
+   * interface, so a test can pass a MockConsumer.
    */
   static List<ConsumerRecord<String, String>> snapshot(
-      KafkaConsumer<String, String> c, String name, boolean grouped) throws Exception {
+      Consumer<String, String> c, String name, boolean grouped) throws Exception {
     if (grouped) {
       c.subscribe(List.of(name));
     } else {

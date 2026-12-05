@@ -138,20 +138,6 @@ final class Producing {
     }
   }
 
-  /** 90 of 100 records share one key; prints how many landed on each partition. */
-  static void skew(int n) throws Exception {
-    try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
-      Map<Integer, Integer> counts = new TreeMap<>();
-      for (int i = 0; i < 100; i++) {
-        var m =
-            p.send(new ProducerRecord<>(topic(n), i < 90 ? "hot-key" : "key-" + i, "event-" + i))
-                .get(25, TimeUnit.SECONDS);
-        counts.merge(m.partition(), 1, Integer::sum);
-      }
-      System.out.println("PARTITION COUNTS " + counts);
-    }
-  }
-
   /**
    * Records with chosen timestamps (t=1s, 12s, 4s, 30s, 2s) on one partition, for the windows
    * lesson.

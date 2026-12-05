@@ -10,9 +10,11 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.TopicPartition;
@@ -36,12 +38,12 @@ final class Kafka {
   private Kafka() {}
 
   /**
-   * Lesson topics are named lab1 to lab33; a lesson that prepares no topic has none. The number is
-   * the topic's, not the displayed lesson's: lab28 belongs to the console lesson (25).
+   * Lesson topics are named lab1 to lab35; a lesson that prepares no topic has none. The number is
+   * the topic's, not the displayed lesson's: lab28 belongs to the console lesson.
    */
   static String topic(int n) {
-    if (n < 1 || n > 33) {
-      throw new IllegalArgumentException("Lesson ID must be 1..33");
+    if (n < 1 || n > 35) {
+      throw new IllegalArgumentException("Lesson ID must be 1..35");
     }
     return "lab" + n;
   }
@@ -83,12 +85,29 @@ final class Kafka {
     p.put("isolation.level", isolation);
     p.put("group.protocol", "classic");
     p.put("max.poll.records", "500");
+    fromEnvironment(p, "CLIENT_ID", "client.id");
+    fromEnvironment(p, "GROUP_INSTANCE_ID", "group.instance.id");
     return p;
   }
 
-  /** Sends one record, waits for the broker result and prints its address. */
+  /**
+   * Deployment settings come from the environment, so one image serves every instance: {host} in
+   * the value becomes the container's host name, which is different for each instance.
+   */
+  private static void fromEnvironment(Properties p, String variable, String setting) {
+    String value = System.getenv(variable);
+    if (value != null && !value.isBlank()) {
+      String host = System.getenv().getOrDefault("HOSTNAME", "local");
+      p.put(setting, value.replace("{host}", host));
+    }
+  }
+
+  /**
+   * Sends one record, waits for the broker result and prints its address. It takes the Producer
+   * interface, so a test can pass a MockProducer.
+   */
   static void send(
-      KafkaProducer<String, String> p,
+      Producer<String, String> p,
       String name,
       Integer partition,
       Long timestamp,
@@ -118,7 +137,7 @@ final class Kafka {
     }
   }
 
-  static List<TopicPartition> partitions(KafkaConsumer<String, String> c, String name) {
+  static List<TopicPartition> partitions(Consumer<String, String> c, String name) {
     return c.partitionsFor(name, WAIT).stream()
         .map(p -> new TopicPartition(name, p.partition()))
         .toList();

@@ -39,6 +39,8 @@ final class Topics {
       case 30 -> Set.of("loop");
       case 31 -> Set.of("course-joins-31");
       case 32 -> Set.of("course-tasks-32");
+      case 34 -> Set.of("connect-orders-sink");
+      case 35 -> Set.of("workers");
       default -> Set.of();
     };
   }
@@ -87,7 +89,7 @@ final class Topics {
           Thread.sleep(250);
         }
       }
-      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29, 31, 32).contains(n) ? 3 : 1;
+      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29, 31, 32, 35).contains(n) ? 3 : 1;
       Map<String, String> config = new HashMap<>();
       config.put("min.insync.replicas", n == 10 ? "3" : "2");
       if (n == 12) {
@@ -145,6 +147,9 @@ final class Topics {
         ensure(a, "lab33-numbers", 1, (short) 3, Map.of("min.insync.replicas", "2"));
         ensure(a, "lab33-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
+      if (n == 34) {
+        ensure(a, "lab34-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      }
       System.out.println(
           "READY "
               + name
@@ -190,17 +195,6 @@ final class Topics {
           .all()
           .get(30, TimeUnit.SECONDS);
       System.out.println("EXPANDED");
-    }
-  }
-
-  /** The KRaft lesson creates a topic while one controller is down. */
-  static void createExtra(int n) throws Exception {
-    if (n != 11) {
-      throw new IllegalArgumentException("Only lab11-extra is supported");
-    }
-    try (Admin a = admin()) {
-      ensure(a, "lab11-extra", 1, (short) 3, Map.of("min.insync.replicas", "2"));
-      System.out.println("CREATED lab11-extra");
     }
   }
 

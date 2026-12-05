@@ -1,18 +1,18 @@
 # Docker lab kit / Kit de laboratorio Docker
 
-Run all commands from this folder. The course uses **Apache Kafka 4.4.0**. Do not silently replace the pin with `latest`; share-group behavior and CLI/API defaults are version sensitive.
+Run all commands from this folder. The course uses **Apache Kafka 4.4.0**. Do not silently replace the pin with `latest`; client defaults and CLI options are version sensitive.
 
-Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. No cambies silenciosamente la versión por `latest`: el comportamiento de share groups y los valores por defecto dependen de la versión.
+Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. No cambies silenciosamente la versión por `latest`: los valores por defecto de los clientes y las opciones de la CLI dependen de la versión.
 
 ## First run / Primera ejecución
 
-Course kit 1.12.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 2.0.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 1.12.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 2.0.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
-Coming from an earlier kit: the brokers start on the old volumes, but the cluster keeps the feature levels it was created with (`metadata.version` stays at 4.1), and the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue.
+Coming from an earlier kit: the brokers start on the old volumes, but the cluster keeps the feature levels it was created with (`metadata.version` stays at 4.1), and the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue. That command does not reach what belonged to the two services this kit no longer has, `mirror` and `share`: if you ran their lessons, add `--remove-orphans` to it and then run `docker volume rm kafka-from-scratch_mirror-data kafka-from-scratch_share-data`.
 
-Si venís de un kit anterior: los brokers arrancan sobre los volúmenes viejos, pero el clúster conserva los niveles de función con los que se creó (`metadata.version` queda en 4.1), y las lecciones describen un clúster nuevo de 4.4. Borrá los datos del curso una vez, con el comando `down --volumes` del final de esta guía, antes de seguir.
+Si venís de un kit anterior: los brokers arrancan sobre los volúmenes viejos, pero el clúster conserva los niveles de función con los que se creó (`metadata.version` queda en 4.1), y las lecciones describen un clúster nuevo de 4.4. Borrá los datos del curso una vez, con el comando `down --volumes` del final de esta guía, antes de seguir. Ese comando no alcanza a lo que era de los dos servicios que este kit ya no tiene, `mirror` y `share`: si corriste sus lecciones, agregale `--remove-orphans` y después corré `docker volume rm kafka-from-scratch_mirror-data kafka-from-scratch_share-data`.
 
 ```sh
 docker compose version
@@ -48,32 +48,32 @@ Abrí http://localhost:18090. El visor es una página que lee el clúster de tre
 
 ## Lesson IDs / IDs de lección
 
-Lesson 30 uses a separate [complete Spring Boot project](spring/README.md), with `KafkaTemplate`, `@KafkaListener` and its own `spring-orders` topic. It does not use the numbered native-client preparation command.
+Lesson 35 uses a separate [complete Spring Boot project](spring/README.md), with `KafkaTemplate`, `@KafkaListener` and its own `spring-orders` topic. It does not use the numbered native-client preparation command.
 
-La lección 30 usa un [proyecto Spring Boot completo](spring/README.md), con `KafkaTemplate`, `@KafkaListener` y su tópico `spring-orders`. No usa el comando numerado de preparación del cliente nativo.
+La lección 35 usa un [proyecto Spring Boot completo](spring/README.md), con `KafkaTemplate`, `@KafkaListener` y su tópico `spring-orders`. No usa el comando numerado de preparación del cliente nativo.
 
-Displayed lessons run from **00 to 30**. Lessons 00 and 01 create no practice topics. The Java client's topic numbers stay unchanged when lessons are inserted: lesson 02 uses `prepare 1` and topic `lab1`; displayed lesson 29 uses `prepare 27`; the console lesson, 25, added later, uses `prepare 28`. Copy the commands printed on the page.
+Displayed lessons run from **00 to 35**. Lessons 00 and 01 create no practice topics. The Java client's topic numbers are not lesson numbers and do not change when lessons move: lesson 02 uses `prepare 1` and topic `lab1`, and the lessons added last use the highest numbers. Copy the commands printed on the page.
 
-Las lecciones visibles van de **00 a 30**. Las lecciones 00 y 01 no crean tópicos de práctica. Los números de tópicos del cliente Java no cambian cuando se insertan lecciones: la lección 02 usa `prepare 1` y `lab1`; la visible 29 usa `prepare 27`; la de la consola, 25, agregada después, usa `prepare 28`. Copiá los comandos de la página.
+Las lecciones visibles van de **00 a 35**. Las lecciones 00 y 01 no crean tópicos de práctica. Los números de tópicos del cliente Java no son números de lección y no cambian cuando las lecciones se mueven: la lección 02 usa `prepare 1` y `lab1`, y las lecciones agregadas al final usan los números más altos. Copiá los comandos de la página.
 
-`prepare N` deletes and recreates only `labN`, its `labN-*` outputs, and that lesson’s Streams internal topics where applicable. It resets the lesson’s known inactive groups and refuses to reset them while active. Stop all `watch`, `streams` and `windows` commands before preparing again. Preparation does not erase optional database volumes, Connect source files, the separate mirror cluster or share-group experiments. Repeating `outbox create` explicitly resets the one demo event’s sent flag.
+`prepare N` deletes and recreates only `labN`, its `labN-*` outputs, and that lesson’s Streams internal topics where applicable. It resets the lesson’s known inactive groups and refuses to reset them while active. Stop all `watch`, `streams` and `windows` commands before preparing again. Preparation does not erase optional database volumes or Connect files. Repeating `outbox create` explicitly resets the one demo event’s sent flag.
 
-`prepare N` borra y recrea solo `labN`, sus salidas `labN-*` y los tópicos internos de Streams de esa lección. Reinicia grupos conocidos inactivos y rechaza hacerlo si siguen activos. Detené `watch`, `streams` y `windows` antes. No borra volúmenes de la base, archivos de Connect, el espejo ni experimentos share. Repetir `outbox create` reinicia explícitamente la marca de envío del único evento de demo.
+`prepare N` borra y recrea solo `labN`, sus salidas `labN-*` y los tópicos internos de Streams de esa lección. Reinicia grupos conocidos inactivos y rechaza hacerlo si siguen activos. Detené `watch`, `streams` y `windows` antes. No borra volúmenes de la base ni archivos de Connect. Repetir `outbox create` reinicia explícitamente la marca de envío del único evento de demo.
 
 ## Optional services / Servicios opcionales
 
 | Profile / Perfil | Purpose / Uso | Memory hint / Memoria orientativa |
 |---|---|---|
-| `connect` | Real standalone FileStreamSource connector / Conector real de archivos | +0.5 GB |
+| `connect` | FileStreamSource in standalone mode, and a distributed worker with its REST API / FileStreamSource en modo standalone, y un worker distribuido con su API REST | +0.5 GB each / cada uno |
 | `database` | PostgreSQL transactional outbox with a polling relay / Outbox transaccional con relay por polling | +0.5 GB |
 | `security` | Separate SASL/PLAIN + ACL broker / Broker separado para autenticación y permisos | +1 GB |
-| `mirror` | Independent target cluster and explicit one-shot copy / Clúster de destino y copia de una pasada | +1 GB |
-| `share` | Share-group experiment on its own broker (production-ready since Kafka 4.2) / Experimento de share groups en su propio broker (production-ready desde Kafka 4.2) | +1 GB |
-| `kafbat` | Kafbat UI team console in read-only mode at http://localhost:18081 (lesson 25) / Consola de equipo Kafbat UI en solo lectura en http://localhost:18081 (lección 25) | +0.4 GB |
+| `kafbat` | Kafbat UI team console in read-only mode at http://localhost:18081 (lesson 30) / Consola de equipo Kafbat UI en solo lectura en http://localhost:18081 (lección 30) | +0.4 GB |
+| `tests` | Unit tests of the lab client, in a container with no network / Tests unitarios del cliente del laboratorio, en un contenedor sin red | Maven, for a few seconds / Maven, unos segundos |
+| `deploy` | The watch command as a service that scales / El comando watch como servicio que escala | one JVM per instance / una JVM por instancia |
 
-Start only the profile the lesson requests, then stop it afterward. In the ACL lab, SASL/PLAIN is deliberately restricted to the internal Docker network with public demo passwords; there is **no TLS**. Production requires encrypted listeners and managed secrets. The mirror exercise is **not MirrorMaker 2**. The outbox exercise is **not Debezium**. The schema exercise uses real Avro compatibility checking without a registry server. These boundaries are also explicit in the lessons.
+Start only the profile the lesson requests, then stop it afterward. In the ACL lab, SASL/PLAIN is deliberately restricted to the internal Docker network with public demo passwords; there is **no TLS**. Production requires encrypted listeners and managed secrets. The outbox exercise is **not Debezium**. The schema exercise uses real Avro compatibility checking without a registry server. These boundaries are also explicit in the lessons.
 
-Levantá solo el perfil que pida la lección y detenelo después. En ACL, SASL/PLAIN queda dentro de la red Docker con contraseñas públicas de demo; **no hay TLS**. Producción necesita listeners cifrados y secretos administrados. La copia entre clústeres **no es MirrorMaker 2**. El outbox **no usa Debezium**. El ejercicio de esquemas usa validación Avro real sin servidor de registro. Las lecciones también explicitan estos límites.
+Levantá solo el perfil que pida la lección y detenelo después. En ACL, SASL/PLAIN queda dentro de la red Docker con contraseñas públicas de demo; **no hay TLS**. Producción necesita listeners cifrados y secretos administrados. El outbox **no usa Debezium**. El ejercicio de esquemas usa validación Avro real sin servidor de registro. Las lecciones también explicitan estos límites.
 
 ## Useful native Kafka commands / Comandos nativos útiles
 
@@ -85,9 +85,9 @@ docker compose exec kafka1 /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-s
 docker compose logs --tail 60 kafka1
 ```
 
-The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
+The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
 
-El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`, `Clusters`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
+El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
 
 ## Troubleshooting / Si algo falla
 
@@ -110,19 +110,19 @@ El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada 
 Stop without deleting data / Detené sin borrar datos:
 
 ```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile mirror --profile share --profile spring stop
+docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring stop
 ```
 
 Remove the course containers and network but keep named volumes / Quitá contenedores y red conservando volúmenes:
 
 ```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile mirror --profile share --profile spring down
+docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring down
 ```
 
 **Only when you want to erase all course data**, including outbox, Connect offsets and optional brokers / **Solo cuando quieras borrar todos los datos del curso**:
 
 ```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile mirror --profile share --profile spring down --volumes
+docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring down --volumes
 ```
 
 Never substitute a system-wide prune command. These commands are scoped to this named Compose project.

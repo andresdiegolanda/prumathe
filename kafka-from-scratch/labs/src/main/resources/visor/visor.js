@@ -10,7 +10,7 @@
 
   // Lesson topic labN -> [lesson number, title EN, title ES]. scripts/check.mjs compares it with
   // the curriculum, so a lesson that changes its topic fails the check until this table follows.
-  const LESSONS = {"1":["02","An event is a fact","Un evento es un hecho"],"2":["03","Inside a record","Adentro de un mensaje"],"3":["04","One topic, many logs","Un tópico, varios logs"],"4":["05","Keys choose a lane","Las claves eligen un carril"],"5":["06","The producer’s waiting room","La sala de espera del productor"],"6":["07","One stream, independent teams","Un flujo, equipos independientes"],"7":["08","A bookmark, not a receipt","Un señalador, no un recibo"],"8":["09","When the team changes","Cuando cambia el equipo"],"9":["10","Copies that follow a leader","Copias que siguen a un líder"],"10":["11","What does “saved” mean?","¿Qué significa «guardado»?"],"11":["12","Who keeps the cluster’s map?","¿Quién guarda el mapa del clúster?"],"12":["13","History has a horizon","La historia tiene un horizonte"],"13":["14","Keep the latest known value","Conservá el último valor conocido"],"14":["15","The crash between two actions","La caída entre dos acciones"],"15":["16","Two different kinds of duplicate","Dos clases distintas de duplicado"],"16":["17","Make the boundary atomic","Hacé atómico el límite"],"17":["18","A contract that can evolve","Un contrato que puede evolucionar"],"18":["19","Move data without a custom loop","Mové datos sin escribir otro loop"],"19":["20","From a database to an event","De una base de datos a un evento"],"20":["21","A stream becomes a table","Un flujo se convierte en tabla"],"21":["22","Which minute does it belong to?","¿A qué minuto pertenece?"],"22":["23","Identity, permission, privacy","Identidad, permiso, privacidad"],"23":["24","Observe the system, not one light","Observá el sistema, no una luz"],"24":["26","Scale the right dimension","Escalá la dimensión correcta"],"25":["27","A second cluster is another system","Un segundo clúster es otro sistema"],"26":["28","When work sharing is the goal","Cuando el objetivo es repartir tareas"],"27":["29","Ship an order. Survive a failure.","Entregá un pedido. Sobreviví a una falla."],"28":["25","Looking is not touching","Mirar no es tocar"],"29":["31","The producer in Java","El productor en Java"],"30":["32","The consumer loop in Java","El ciclo del consumidor en Java"],"31":["34","State, aggregations and joins","Estado, agregaciones y joins"],"32":["35","Streams from the inside","Streams por dentro"],"33":["36","Retry or give up","Reintentar o rendirse"]};
+  const LESSONS = {"1":["02","An event is a fact","Un evento es un hecho"],"2":["03","Inside a record","Adentro de un mensaje"],"3":["04","One topic, many logs","Un tópico, varios logs"],"4":["05","Keys choose a lane","Las claves eligen un carril"],"5":["06","The producer’s waiting room","La sala de espera del productor"],"6":["08","One stream, independent teams","Un flujo, equipos independientes"],"7":["09","A bookmark, not a receipt","Un señalador, no un recibo"],"8":["11","When the team changes","Cuando cambia el equipo"],"9":["12","Copies that follow a leader","Copias que siguen a un líder"],"10":["13","What does “saved” mean?","¿Qué significa «guardado»?"],"12":["15","History has a horizon","La historia tiene un horizonte"],"13":["16","Keep the latest known value","Conservá el último valor conocido"],"14":["17","The crash between two actions","La caída entre dos acciones"],"15":["18","Two different kinds of duplicate","Dos clases distintas de duplicado"],"16":["19","Make the boundary atomic","Hacé atómico el límite"],"17":["20","A contract that can evolve","Un contrato que puede evolucionar"],"18":["21","Move data without a custom loop","Mové datos sin escribir otro loop"],"19":["23","From a database to an event","De una base de datos a un evento"],"20":["24","A stream becomes a table","Un flujo se convierte en tabla"],"21":["26","Which minute does it belong to?","¿A qué minuto pertenece?"],"22":["28","Identity, permission, privacy","Identidad, permiso, privacidad"],"23":["29","Observe the system, not one light","Observá el sistema, no una luz"],"27":["34","Ship an order. Survive a failure.","Entregá un pedido. Sobreviví a una falla."],"28":["30","Looking is not touching","Mirar no es tocar"],"29":["07","The producer in Java","El productor en Java"],"30":["10","The consumer loop","El ciclo del consumidor"],"31":["25","State, aggregations and joins","Estado, agregaciones y joins"],"32":["27","Streams from the inside","Streams por dentro"],"33":["14","Retry or give up","Reintentar o rendirse"],"34":["22","Configure and deploy a connector","Configurá y desplegá un conector"],"35":["33","Deploy a client application","Desplegá una aplicación cliente"]};
 
   const store = {
     get(k) {
@@ -205,8 +205,8 @@
           leads.length ? L('Leader of ', 'Líder de ') + leads.join(', ') + '.' : L('Leader of no lesson partition.', 'No es líder de ninguna partición de lección.'),
         ].filter(Boolean),
         actions: [
-          b.up ? cmd(L('Stop it to see what a failure does (lesson 10):', 'Detenerlo para ver qué pasa cuando falla (lección 10):'), `docker compose stop kafka${b.id}`) : cmd(L('Start it again:', 'Volver a levantarlo:'), 'docker compose up -d --wait'),
-          cmd(L('See who the active controller is (lesson 12):', 'Ver quién es el controlador activo (lección 12):'), `docker compose exec kafka${k} /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server kafka${k}:9092 describe --status`),
+          b.up ? cmd(L('Stop it to see what a failure does (lesson 12):', 'Detenerlo para ver qué pasa cuando falla (lección 12):'), `docker compose stop kafka${b.id}`) : cmd(L('Start it again:', 'Volver a levantarlo:'), 'docker compose up -d --wait'),
+          cmd(L('See who the active controller is:', 'Ver quién es el controlador activo:'), `docker compose exec kafka${k} /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server kafka${k}:9092 describe --status`),
         ],
       };
     }
@@ -218,8 +218,8 @@
       const rf = t.partitions.length ? t.partitions[0].replicas.length : 0;
       const cfg = Object.entries(t.config).map(([k, v]) => `${k} ${v}`).join(' · ');
       const special = {
-        __consumer_offsets: L('Kafka’s internal topic where consumer groups keep their bookmarks (lesson 08).', 'El tópico interno donde Kafka guarda los señaladores de los grupos (lección 08).'),
-        __transaction_state: L('Kafka’s internal topic where the transaction coordinator keeps its state (lesson 17).', 'El tópico interno donde el coordinador de transacciones guarda su estado (lección 17).'),
+        __consumer_offsets: L('Kafka’s internal topic where consumer groups keep their bookmarks (lesson 09).', 'El tópico interno donde Kafka guarda los señaladores de los grupos (lección 09).'),
+        __transaction_state: L('Kafka’s internal topic where the transaction coordinator keeps its state (lesson 19).', 'El tópico interno donde el coordinador de transacciones guarda su estado (lección 19).'),
       };
       const k = upBroker();
       return {
@@ -295,7 +295,7 @@
           now: [L(`In sync: ${list(p.isr)}. Leader: ${p.leader < 0 ? 'none' : 'B' + p.leader}.`, `En sincronía: ${list(p.isr)}. Líder: ${p.leader < 0 ? 'ninguno' : 'B' + p.leader}.`)],
           actions: [
             n ? cmd(L('See leader, replicas and in-sync replicas:', 'Ver líder, réplicas e ISR:'), LAB + 'describe ' + n) : null,
-            p.leader > 0 ? cmd(L('Force a leader change by stopping the leader’s broker (lesson 10):', 'Provocar un cambio de líder apagando el broker del líder (lección 10):'), `docker compose stop kafka${p.leader}`) : null,
+            p.leader > 0 ? cmd(L('Force a leader change by stopping the leader’s broker (lesson 12):', 'Provocar un cambio de líder apagando el broker del líder (lección 12):'), `docker compose stop kafka${p.leader}`) : null,
             cmd(L('Bring back the stopped brokers:', 'Volver a levantar los brokers detenidos:'), 'docker compose up -d --wait'),
           ].filter(Boolean),
         };
@@ -317,13 +317,13 @@
           unread.length ? L('Not yet read by ', 'Todavía no lo leyó ') + unread.join(', ') + '.' : '',
           !gs.length ? L('No group reads this topic.', 'Ningún grupo lee este tópico.') : '',
           r.v === null && /compact/.test(t.config['cleanup.policy'] || '')
-            ? L('Its value is null: it is a tombstone, which tells compaction to remove this key (lesson 14).', 'Su valor es null: es un tombstone, que le indica a la compactación que borre esta clave (lección 14).')
+            ? L('Its value is null: it is a tombstone, which tells compaction to remove this key (lesson 16).', 'Su valor es null: es un tombstone, que le indica a la compactación que borre esta clave (lección 16).')
             : '',
         ].filter(Boolean),
         content: `${L('key', 'clave')}         ${r.k ?? 'null'}\n${L('value', 'valor')}         ${pretty(r.v).replace(/\n/g, '\n              ')}\ntimestamp     ${fmtStamp(r.ts)}\n${L('headers', 'encabezados')}   ${headers}\n${L('size', 'tamaño')}        ${L('key', 'clave')} ${r.kb < 0 ? 'null' : r.kb + ' B'} · ${L('value', 'valor')} ${r.vb < 0 ? 'null' : r.vb + ' B'}`,
         actions: [
           n ? cmd(L('Read it with the rest of the topic:', 'Leerlo junto con el resto del tópico:'), LAB + 'read ' + n) : null,
-          cmd(L('It is not deleted one by one: it leaves through retention (lesson 13) or, in a compacted topic, when a newer record with the same key arrives (lesson 14).', 'No se borra de a uno: sale por retención (lección 13) o, en un tópico compactado, cuando llega otro con la misma clave (lección 14).')),
+          cmd(L('It is not deleted one by one: it leaves through retention (lesson 15) or, in a compacted topic, when a newer record with the same key arrives (lesson 16).', 'No se borra de a uno: sale por retención (lección 15) o, en un tópico compactado, cuando llega otro con la misma clave (lección 16).')),
         ].filter(Boolean),
       };
     }
@@ -339,7 +339,7 @@
         kind: L('BOOKMARK', 'SEÑALADOR'),
         title: L(`${gid} on ${name} / P${p.p}`, `${gid} en ${name} / P${p.p}`),
         what: L(`The next offset group ${gid} will read in P${p.p}. Kafka keeps it in the internal topic __consumer_offsets.`, `El próximo offset que el grupo ${gid} va a leer en P${p.p}. Kafka lo guarda en el tópico interno __consumer_offsets.`),
-        why: L('If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson 08).', 'Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el registro se procesó bien (lección 08).'),
+        why: L('If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson 09).', 'Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el registro se procesó bien (lección 09).'),
         now: [L(`Bookmark ${c}, end ${p.end}, lag ${p.end - c}.`, `Señalador ${c}, fin ${p.end}, lag ${p.end - c}.`)],
         actions: les
           ? [
@@ -360,7 +360,7 @@
         kind: L('CONSUMER GROUP', 'GRUPO DE CONSUMIDORES'),
         title: g.id,
         what: L('A team of consumers that shares out the partitions of the topics it reads: each partition is read by a single member at a time.', 'Un equipo de consumidores que se reparte las particiones de los tópicos que lee: cada partición la lee un solo miembro a la vez.'),
-        why: L('So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson 07).', 'Que cada sistema lea el mismo flujo por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección 07).'),
+        why: L('So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson 08).', 'Que cada sistema lea el mismo flujo por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección 08).'),
         now: [
           `${g.state}: ${stateText(g.state)}.`,
           g.type ? L(`Rebalance protocol: ${g.type.toLowerCase()}.`, `Protocolo de rebalanceo: ${g.type.toLowerCase()}.`) : '',

@@ -1,0 +1,14 @@
+{
+  "connector.class": "FileStreamSource",
+  "tasks.max": "1",
+  "file": "/data/orders.txt",
+  "topic": "lab34",
+  "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+  "value.converter.schemas.enable": "false",
+  "transforms": "wrap,origin",
+  "transforms.wrap.type": "org.apache.kafka.connect.transforms.HoistField$Value",
+  "transforms.wrap.field": "line",
+  "transforms.origin.type": "org.apache.kafka.connect.transforms.InsertField$Value",
+  "transforms.origin.static.field": "origin",
+  "transforms.origin.static.value": "orders.txt"
+}
