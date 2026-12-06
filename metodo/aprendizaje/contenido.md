@@ -18,10 +18,10 @@ Control: `check.mjs` verifica la unidad de cada lección y la numeración genera
 
 ### Lo que identifica una lección va por slug, nunca por posición
 
-Avance guardado, migraciones, unidades, glosario y cualquier tabla que relacione algo con una lección: por slug o con un dato declarado, no calculado por posición. Insertar una lección en el medio mueve todos los números que siguen.
+Avance guardado, migraciones, unidades, glosario y cualquier tabla que relacione algo con una lección: por slug o con un dato declarado, no calculado por posición. Insertar una lección en el medio mueve todos los números que siguen. Vale también para una frase que manda a otra lección: el número sale de una tabla por slug, no se escribe a mano.
 
-Origen: Kafka 1.6.0 insertó la lección 25 y encontró tres cosas atadas a posiciones: las unidades se calculaban de a cuatro, la migración del avance de la 1.1 calculaba el slug por posición (con la inserción habría acreditado lecciones equivocadas) y el glosario y la tabla del visor usaban números ([CHANGELOG](../../CHANGELOG.md), 2026-10-20).
-Control: `check.mjs` verifica el tamaño de cada unidad y compara la tabla del visor con el currículo; después de insertar, revisar los índices del glosario y recorrer las lecciones movidas.
+Origen: Kafka 1.6.0 insertó la lección 25 y encontró tres cosas atadas a posiciones: las unidades se calculaban de a cuatro, la migración del avance de la 1.1 calculaba el slug por posición (con la inserción habría acreditado lecciones equivocadas) y el glosario y la tabla del visor usaban números ([CHANGELOG](../../CHANGELOG.md), 2026-10-20). Kafka 2.0.0 renumeró el curso y una frase del visor siguió mandando a la lección 09 por los rebalanceos, que habían pasado a la 11: el reemplazo buscaba el número entre paréntesis y esa frase lo llevaba después de una coma ([CHANGELOG](../../CHANGELOG.md), 2026-12-06).
+Control: `check.mjs` verifica el tamaño de cada unidad, compara con el currículo la tabla del visor y la de las lecciones que sus frases citan, y falla si una frase del visor nombra una lección por número; después de insertar, revisar los índices del glosario y recorrer las lecciones movidas.
 
 ### Una página "Qué es" de cinco minutos, fuera de la numeración
 

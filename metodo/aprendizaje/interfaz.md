@@ -139,3 +139,24 @@ La barra lateral de una lección lista las lecciones de su unidad sin scroll. A 
 
 Origen: Kafka 2.0.0. Diez lecciones en la última unidad dejaron dos fuera de la barra; la medida del panel lo mostró como 180 px ocultos en la página. El curso se reordenó en nueve unidades de hasta seis lecciones; con seis, a 1280x720 quedaban ocultos 7 px en una unidad y 14 px en otra, hasta acortar el título de una lección y el nombre de una unidad ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la medida de scroll de la página entera en los dos tamaños, que tiene que dar cero; `scripts/test-visual.mjs` no lo detecta.
+
+### Lo que un clic cambia se muestra junto al clic
+
+Un panel de detalle en una columna fija queda lejos de lo seleccionado en una ventana ancha y debajo de todo en una angosta: quien hace clic no ve que algo cambió. El detalle se abre pegado a lo que se tocó, y lo que no cambia entre dos objetos parecidos, la página lo dice.
+
+Origen: Kafka 2.1.0. En el visor, el detalle de una réplica vivía en la columna derecha: en una ventana de 2317 px quedaba a 1650 px de la ficha seleccionada, a 1100 px caía debajo de la lista de tópicos, y entre dos réplicas seguidoras cambiaba una palabra de 129 ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: pasada de navegador que hace clic y mide dónde se abre el detalle, en una ventana ancha, una media y una angosta.
+
+### El curso y su herramienta nombran lo mismo igual, y se enlazan
+
+Quien cursa busca en la herramienta la lección en la que está, no el nombre interno de su práctica. La herramienta lista por lección, en el orden del curso, y la lección abre la herramienta ya parada en lo suyo, con un enlace y no con una frase. Un número suelto al lado de un rótulo se lee como identificador.
+
+Origen: Kafka 2.1.0. El visor listaba `lab1`, `lab2` en grande, por número de práctica y con la lección en letra chica; la lección nombraba su tópico en una línea al pie de cada paso, sin enlace; y la cantidad de pasos junto al nombre de la pestaña del laboratorio se leyó como número de laboratorio. La pestaña quedó como estaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `check.mjs` verifica que el laboratorio enlace al visor con el tópico de la lección; lo demás, revisión de diseño.
+
+### Una prueba sobre una página que se redibuja sola busca y actúa en un solo paso
+
+Si la prueba encuentra un elemento en una llamada y actúa sobre él en la siguiente, la página puede haberse redibujado en el medio: la acción cae sobre un elemento que ya no está en la página y la prueba falla una de cada tantas veces, cada vez con otro error. Cada búsqueda y su acción corren en una sola evaluación, y una pasada nueva se repite varias veces antes de darla por buena.
+
+Origen: Kafka 2.1.0. La pasada de navegador del visor falló dos corridas de siete: una vez una medida dio cero y otra un desplazamiento no quedó donde se lo había puesto. El visor estaba bien; la prueba había tomado el elemento antes de un redibujo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la pasada se corre varias veces seguidas, con el clúster cambiando, antes de registrar su resultado.

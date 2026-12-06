@@ -2,6 +2,20 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-06]
+
+### Agregado
+
+- Cinco aprendizajes del cambio del visor de Kafka, en [`interfaz.md`](metodo/aprendizaje/interfaz.md), [`contenido.md`](metodo/aprendizaje/contenido.md) y [`laboratorios.md`](metodo/aprendizaje/laboratorios.md): lo que un clic cambia se muestra junto al clic, el curso y su herramienta nombran lo mismo igual y se enlazan, una prueba sobre una página que se redibuja sola busca y actúa en un solo paso, una frase que manda a otra lección la nombra por slug, y las suites corren al lado de un laboratorio en uso.
+
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.1.0, kit 2.1.0: el laboratorio de cada lección abre el visor en su tópico, y el visor lista por lección, en el orden del curso. El detalle de un objeto se abre debajo de lo seleccionado, marca lo que vive en el mismo broker y da el tamaño y el atraso de cada copia. Cada partición muestra sus últimos 50 registros en una fila que se desplaza. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/): desde la 2.0.0 el visor mandaba a la lección 09 por los rebalanceos, que es la 11, y su pie y el README del kit nombraban los clústeres de dos lecciones que ya no existen. El visor ahora nombra por slug las lecciones que cita y `npm run check` lo compara con el currículo.
+
 ## [2026-12-05]
 
 ### Agregado

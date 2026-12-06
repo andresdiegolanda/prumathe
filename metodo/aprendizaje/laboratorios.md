@@ -259,3 +259,10 @@ La suite junta la salida estándar y la de error de cada comando. Compose escrib
 
 Origen: Kafka 2.0.0. El kit sacó dos servicios, el proyecto de prueba conservaba sus contenedores, y la suite `integrations` no pudo leer el estado de un conector que estaba RUNNING: falló la suite, no el kit ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite extrae el objeto JSON de la salida; y cuando el kit pierde un servicio, el proyecto de prueba se limpia con `--remove-orphans` antes de correr las suites.
+
+### Las suites corren al lado de un laboratorio en uso, en otro proyecto de Compose
+
+Para no tocar el clúster de quien está cursando, la suite corre en un proyecto de Compose propio (`COMPOSE_PROJECT_NAME`), con un archivo de override sumado con `COMPOSE_FILE` que les saca a los brokers los puertos del host (`ports: !reset []`) y mueve el del visor (`ports: !override ["127.0.0.1:18190:18090"]`); la suite `visor` toma la dirección de `VISOR_URL`. Las imágenes se comparten; los contenedores, los volúmenes y la red, no.
+
+Origen: Kafka 2.1.0. El laboratorio estaba en uso, con sus puertos tomados, y las seis suites y la pasada de navegador del visor corrieron al lado sin detenerlo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `docker ps` antes de levantar el proyecto de prueba, para ver qué puertos están tomados; las suites `spring` y `kafbat` siguen usando 18080 y 18081, que tienen que estar libres.

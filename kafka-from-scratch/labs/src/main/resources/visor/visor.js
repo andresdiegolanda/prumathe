@@ -1,5 +1,5 @@
 /* Live viewer of the course cluster. Asks /api/state every half second and redraws only when the
-   cluster changed or the reader did something. Everything that comes from the cluster (names,
+   cluster changed or the reader did something. ?topic=lab1 in the address opens it on that topic. Everything that comes from the cluster (names,
    keys, values, headers) is escaped before it reaches the page. */
 (() => {
   'use strict';
@@ -11,6 +11,10 @@
   // Lesson topic labN -> [lesson number, title EN, title ES]. scripts/check.mjs compares it with
   // the curriculum, so a lesson that changes its topic fails the check until this table follows.
   const LESSONS = {"1":["02","An event is a fact","Un evento es un hecho"],"2":["03","Inside a record","Adentro de un mensaje"],"3":["04","One topic, many logs","Un tópico, varios logs"],"4":["05","Keys choose a lane","Las claves eligen un carril"],"5":["06","The producer’s waiting room","La sala de espera del productor"],"6":["08","One stream, independent teams","Un flujo, equipos independientes"],"7":["09","A bookmark, not a receipt","Un señalador, no un recibo"],"8":["11","When the team changes","Cuando cambia el equipo"],"9":["12","Copies that follow a leader","Copias que siguen a un líder"],"10":["13","What does “saved” mean?","¿Qué significa «guardado»?"],"12":["15","History has a horizon","La historia tiene un horizonte"],"13":["16","Keep the latest known value","Conservá el último valor conocido"],"14":["17","The crash between two actions","La caída entre dos acciones"],"15":["18","Two different kinds of duplicate","Dos clases distintas de duplicado"],"16":["19","Make the boundary atomic","Hacé atómico el límite"],"17":["20","A contract that can evolve","Un contrato que puede evolucionar"],"18":["21","Move data without a custom loop","Mové datos sin escribir otro loop"],"19":["23","From a database to an event","De una base de datos a un evento"],"20":["24","A stream becomes a table","Un flujo se convierte en tabla"],"21":["26","Which minute does it belong to?","¿A qué minuto pertenece?"],"22":["28","Identity, permission, privacy","Identidad, permiso, privacidad"],"23":["29","Observe the system, not one light","Observá el sistema, no una luz"],"27":["34","Ship an order. Survive a failure.","Entregá un pedido. Sobreviví a una falla."],"28":["30","Looking is not touching","Mirar no es tocar"],"29":["07","The producer in Java","El productor en Java"],"30":["10","The consumer loop","El ciclo del consumidor"],"31":["25","State, aggregations and joins","Estado, agregaciones y joins"],"32":["27","Streams from the inside","Streams por dentro"],"33":["14","Retry or give up","Reintentar o rendirse"],"34":["22","Configure and deploy a connector","Configurá y desplegá un conector"],"35":["33","Deploy a client application","Desplegá una aplicación cliente"]};
+
+  // Lessons the texts of the detail point to, by slug. scripts/check.mjs compares it with the
+  // curriculum too: a lesson that changes its number changes here and not in each sentence.
+  const REFS = {"keys-order":"05","consumer-groups":"08","offsets":"09","rebalances":"11","replication":"12","retention":"15","compaction":"16","transactions":"19"};
 
   const store = {
     get(k) {
@@ -34,10 +38,13 @@
   let version = 0;
   let status = { ok: false, error: 'Starting', readAt: 0, reached: false };
   let paused = false;
-  let pinned = null; // topic chosen by the reader; null follows the activity
+  // Topic chosen by the reader, or asked for in the address (?topic=lab1, the link of a lesson);
+  // null follows the activity.
+  let pinned = /^[\w.-]{1,249}$/.test(query.get('topic') || '') ? query.get('topic') : null;
   let sel = null; // selected object id
   let hover = null; // record id under the pointer or the focus
   let internal = false;
+  const scrolls = new Map(); // "topic:partition" -> where the reader left that row of records
   const seen = new Map(); // record id -> first time it appeared
   let firstLoad = true;
   let lastGood = 0; // time of the last reading in which the cluster answered
@@ -68,11 +75,32 @@
     return 'g' + (h % 6);
   };
   const recId = (t, p, o) => `rec:${t}:${p}:${o}`;
+  // The lesson a topic belongs to: labN itself or one of its companions, like lab31-customers.
+  const ownerOf = (name) => {
+    const m = /^lab(\d+)(?:-.+)?$/.exec(name);
+    return m ? lessonOf('lab' + m[1]) : null;
+  };
   const lessonTopics = () =>
     data.topics
       .filter((t) => lessonOf(t.name))
-      .sort((a, b) => lessonOf(a.name).n - lessonOf(b.name).n);
-  const otherTopics = () => data.topics.filter((t) => !lessonOf(t.name) && (internal || !t.internal));
+      .sort((a, b) => lessonOf(a.name).id.localeCompare(lessonOf(b.name).id));
+  // One entry per lesson that has topics in the cluster, in the order of the course.
+  const lessonGroups = () => {
+    const by = new Map();
+    for (const t of data.topics) {
+      const les = ownerOf(t.name);
+      if (!les) continue;
+      if (!by.has(les.n)) by.set(les.n, { les, main: null, extra: [] });
+      if (lessonOf(t.name)) by.get(les.n).main = t;
+      else by.get(les.n).extra.push(t);
+    }
+    return [...by.values()].sort((a, b) => a.les.id.localeCompare(b.les.id));
+  };
+  const otherTopics = () => data.topics.filter((t) => !ownerOf(t.name) && (internal || !t.internal));
+  const fmtBytes = (n) => {
+    const dec = (x) => x.toFixed(1).replace('.', lang === 'es' ? ',' : '.');
+    return n < 10000 ? n + ' B' : n < 1e6 ? dec(n / 1000) + ' kB' : dec(n / 1e6) + ' MB';
+  };
   const fmtTime = (ms) => new Date(ms).toLocaleTimeString(lang === 'es' ? 'es-AR' : 'en-GB', { hour12: false });
   const fmtStamp = (ms) => {
     const d = new Date(ms);
@@ -140,7 +168,7 @@
           : L(`The active controller moved from broker ${ev.from} to broker ${ev.to}.`, `El controlador activo pasó del broker ${ev.from} al broker ${ev.to}.`);
       case 'topicCreated':
         if (ev.internal) return L(`Kafka created its internal topic ${ev.topic} (${ev.partitions} partitions).`, `Kafka creó su tópico interno ${ev.topic} (${ev.partitions} particiones).`);
-        return L(`${ev.topic} was created: ${ev.partitions} partitions with ${ev.rf} replicas each.`, `Se creó ${ev.topic}: ${ev.partitions} particiones con ${ev.rf} réplicas cada una.`);
+        return L(`${ev.topic} was created: ${ev.partitions} partition${ev.partitions === 1 ? '' : 's'} with ${ev.rf} replica${ev.rf === 1 ? '' : 's'} each.`, `Se creó ${ev.topic}: ${ev.partitions} partici${ev.partitions === 1 ? 'ón' : 'ones'} con ${ev.rf} réplica${ev.rf === 1 ? '' : 's'} cada una.`);
       case 'topicDeleted':
         return L(`${ev.topic} was deleted.`, `Se borró ${ev.topic}.`);
       case 'partitionsAdded':
@@ -192,8 +220,12 @@
     if (kind === 'broker') {
       const b = data.brokers.find((x) => String(x.id) === rest[0]);
       if (!b) return gone;
-      const leads = data.topics.filter((t) => !t.internal).flatMap((t) => t.partitions.filter((p) => p.leader === b.id).map((p) => `${t.name} P${p.p}`));
+      const leads = data.topics.filter((t) => !t.internal).reduce((s, t) => s + t.partitions.filter((p) => p.leader === b.id).length, 0);
       const k = b.up ? b.id : upBroker();
+      const shown = currentTopic();
+      const here = shown && !shown.internal ? shown.partitions.filter((p) => p.replicas.includes(b.id)) : [];
+      const leaderOf = here.filter((p) => p.leader === b.id).map((p) => 'P' + p.p);
+      const followerOf = here.filter((p) => p.leader !== b.id).map((p) => 'P' + p.p + (p.isr.includes(b.id) ? '' : L(' (out of sync)', ' (fuera del ISR)')));
       return {
         kind: 'BROKER',
         title: L('Broker ', 'Broker ') + b.id,
@@ -202,10 +234,18 @@
         now: [
           b.up ? L('Responding.', 'Responde.') : L('Not responding.', 'No responde.'),
           data.controller === b.id ? L('Active controller.', 'Controlador activo.') : '',
-          leads.length ? L('Leader of ', 'Líder de ') + leads.join(', ') + '.' : L('Leader of no lesson partition.', 'No es líder de ninguna partición de lección.'),
+          here.length
+            ? L(
+                `In ${shown.name}, the topic on screen: ${leaderOf.length ? 'leader of ' + leaderOf.join(', ') : 'leader of no partition'}; ${followerOf.length ? 'follower of ' + followerOf.join(', ') : 'follower of none'}. Its replicas are marked in each partition.`,
+                `En ${shown.name}, el tópico en pantalla: ${leaderOf.length ? 'líder de ' + leaderOf.join(', ') : 'no es líder de ninguna partición'}; ${followerOf.length ? 'seguidor de ' + followerOf.join(', ') : 'no es seguidor de ninguna'}. Sus réplicas quedan marcadas en cada partición.`,
+              )
+            : shown && !shown.internal
+              ? L(`It holds no replica of ${shown.name}, the topic on screen.`, `No tiene ninguna réplica de ${shown.name}, el tópico en pantalla.`)
+              : '',
+          L(`In the whole cluster: leader of ${leads} partition${leads === 1 ? '' : 's'}.`, `En todo el clúster: líder de ${leads} partici${leads === 1 ? 'ón' : 'ones'}.`),
         ].filter(Boolean),
         actions: [
-          b.up ? cmd(L('Stop it to see what a failure does (lesson 12):', 'Detenerlo para ver qué pasa cuando falla (lección 12):'), `docker compose stop kafka${b.id}`) : cmd(L('Start it again:', 'Volver a levantarlo:'), 'docker compose up -d --wait'),
+          b.up ? cmd(L(`Stop it to see what a failure does (lesson ${REFS.replication}):`, `Detenerlo para ver qué pasa cuando falla (lección ${REFS.replication}):`), `docker compose stop kafka${b.id}`) : cmd(L('Start it again:', 'Volver a levantarlo:'), 'docker compose up -d --wait'),
           cmd(L('See who the active controller is:', 'Ver quién es el controlador activo:'), `docker compose exec kafka${k} /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server kafka${k}:9092 describe --status`),
         ],
       };
@@ -214,12 +254,13 @@
       const t = topicByName(rest.join(':'));
       if (!t) return gone;
       const les = lessonOf(t.name);
+      const owner = ownerOf(t.name);
       const stored = t.partitions.reduce((s, p) => s + Math.max(0, p.end - p.start), 0);
       const rf = t.partitions.length ? t.partitions[0].replicas.length : 0;
       const cfg = Object.entries(t.config).map(([k, v]) => `${k} ${v}`).join(' · ');
       const special = {
-        __consumer_offsets: L('Kafka’s internal topic where consumer groups keep their bookmarks (lesson 09).', 'El tópico interno donde Kafka guarda los señaladores de los grupos (lección 09).'),
-        __transaction_state: L('Kafka’s internal topic where the transaction coordinator keeps its state (lesson 19).', 'El tópico interno donde el coordinador de transacciones guarda su estado (lección 19).'),
+        __consumer_offsets: L(`Kafka’s internal topic where consumer groups keep their bookmarks (lesson ${REFS.offsets}).`, `El tópico interno donde Kafka guarda los señaladores de los grupos (lección ${REFS.offsets}).`),
+        __transaction_state: L(`Kafka’s internal topic where the transaction coordinator keeps its state (lesson ${REFS.transactions}).`, `El tópico interno donde el coordinador de transacciones guarda su estado (lección ${REFS.transactions}).`),
       };
       const k = upBroker();
       return {
@@ -228,7 +269,11 @@
         what: special[t.name] || L('A name for a stream of events, split into partitions. Each partition is an ordered log that only grows at its end.', 'Un nombre para un flujo de eventos, partido en particiones. Cada partición es un log ordenado al que solo se le agrega al final.'),
         why: L('To keep facts of one kind together so that many readers can read them at their own pace, each group with its own bookmark.', 'Juntar los hechos de un mismo tipo para que muchos lectores los lean a su ritmo, cada grupo con su propio señalador.'),
         now: [
-          les ? L(`Topic of lesson ${les.id}: ${les.title}.`, `Tópico de la lección ${les.id}: ${les.title}.`) : '',
+          les
+            ? L(`Topic of lesson ${les.id}: ${les.title}.`, `Tópico de la lección ${les.id}: ${les.title}.`)
+            : owner
+              ? L(`One more topic of lesson ${owner.id}: ${owner.title}. Its main topic is lab${owner.n}.`, `Otro tópico de la lección ${owner.id}: ${owner.title}. Su tópico principal es lab${owner.n}.`)
+              : '',
           L(`${t.partitions.length} partition${t.partitions.length === 1 ? '' : 's'} · ${rf} replicas each · ${stored} offsets between start and end.`, `${t.partitions.length} partici${t.partitions.length === 1 ? 'ón' : 'ones'} · ${rf} réplicas cada una · ${stored} offsets entre inicio y fin.`),
           cfg,
         ].filter(Boolean),
@@ -237,7 +282,7 @@
               cmd(L('Prepare it from scratch for its lesson (stop that lesson’s consumers first; it touches nothing else):', 'Prepararlo de cero para su lección (pará antes sus consumidores; no toca nada más):'), LAB + 'prepare ' + les.n),
               cmd(L('See partitions, leaders and in-sync replicas:', 'Ver particiones, líderes e ISR:'), LAB + 'describe ' + les.n),
               cmd(L('Read all its records:', 'Leer todos sus registros:'), LAB + 'read ' + les.n),
-              cmd(L('Add a partition. It can only grow, and it changes where new keys go (lesson 05):', 'Agregar una partición. Solo se puede aumentar, y cambia a qué partición va cada clave nueva (lección 05):'), LAB + 'expand ' + les.n + ' ' + (t.partitions.length + 1)),
+              cmd(L(`Add a partition. It can only grow, and it changes where new keys go (lesson ${REFS['keys-order']}):`, `Agregar una partición. Solo se puede aumentar, y cambia a qué partición va cada clave nueva (lección ${REFS['keys-order']}):`), LAB + 'expand ' + les.n + ' ' + (t.partitions.length + 1)),
             ]
           : [cmd(L('Describe it:', 'Describirlo:'), `docker compose exec kafka${k} /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka${k}:9092 --describe --topic ${t.name}`)],
       };
@@ -283,8 +328,13 @@
         const b = Number(rest[2]);
         const leader = p.leader === b;
         const inIsr = p.isr.includes(b);
+        const copies = p.copies || {};
+        const mine = copies[b];
+        const sizes = p.replicas
+          .map((x) => `B${x} ${copies[x] ? fmtBytes(copies[x][0]) : L('no answer', 'sin respuesta')}${x === p.leader ? L(' (leader)', ' (líder)') : ''}`)
+          .join(' · ');
         return {
-          kind: leader ? L('LEADER REPLICA', 'RÉPLICA LÍDER') : L('FOLLOWER REPLICA', 'RÉPLICA SEGUIDORA'),
+          kind: leader ? L('LEADER REPLICA', 'RÉPLICA LÍDER') : inIsr ? L('FOLLOWER REPLICA', 'RÉPLICA SEGUIDORA') : L('REPLICA OUT OF SYNC', 'RÉPLICA FUERA DEL ISR'),
           title: L(`P${p.p} on broker ${b}`, `P${p.p} en el broker ${b}`),
           what: leader
             ? L(`The copy of P${p.p} that takes the writes and serves the reads. The others copy from it.`, `La copia de P${p.p} que recibe las escrituras y atiende las lecturas. Las demás copian de ella.`)
@@ -292,10 +342,27 @@
               ? L(`A copy of P${p.p} that keeps up by reading from the leader. It is in sync (ISR): if the leader fails it can take over without losing acknowledged records.`, `Una copia de P${p.p} que se mantiene al día leyendo del líder. Está en el ISR: si el líder cae, puede reemplazarlo sin perder registros confirmados.`)
               : L(`A copy of P${p.p} that fell behind or whose broker is not responding. It is out of sync: it does not count to acknowledge writes with acks=all.`, `Una copia de P${p.p} que quedó atrasada o cuyo broker no responde. Está fuera del ISR: no cuenta para confirmar escrituras con acks=all.`),
           why: L(`So that an acknowledged record survives a broker failure. With min.insync.replicas ${minIsr}, a write with acks=all needs at least ${minIsr} replicas in sync.`, `Que un registro confirmado sobreviva a la caída de un broker. Con min.insync.replicas ${minIsr}, una escritura con acks=all necesita al menos ${minIsr} réplicas en el ISR.`),
-          now: [L(`In sync: ${list(p.isr)}. Leader: ${p.leader < 0 ? 'none' : 'B' + p.leader}.`, `En sincronía: ${list(p.isr)}. Líder: ${p.leader < 0 ? 'ninguno' : 'B' + p.leader}.`)],
+          now: [
+            mine
+              ? L(
+                  `This copy: ${fmtBytes(mine[0])} of log on the disk of broker ${b}, ${mine[1]} offset${mine[1] === 1 ? '' : 's'} behind the high watermark.`,
+                  `Esta copia: ${fmtBytes(mine[0])} de log en el disco del broker ${b}, ${mine[1]} offset${mine[1] === 1 ? '' : 's'} por detrás del high watermark.`,
+                )
+              : L(`Broker ${b} gives no figures for this copy now.`, `El broker ${b} no informa datos de esta copia ahora.`),
+            L('The copies: ', 'Las copias: ') + sizes + '.',
+            L(`In sync: ${list(p.isr)}. Leader: ${p.leader < 0 ? 'none' : 'B' + p.leader}.`, `En sincronía: ${list(p.isr)}. Líder: ${p.leader < 0 ? 'ninguno' : 'B' + p.leader}.`),
+            L(
+              'The row of records is the partition as its leader serves it. Every copy in sync stores those same records, so the row does not change with the replica you pick; what changes is here.',
+              'La fila de registros es la partición tal como la sirve su líder. Cada copia en sincronía guarda esos mismos registros, así que la fila no cambia con la réplica que elijas; lo que cambia está acá.',
+            ),
+          ],
           actions: [
             n ? cmd(L('See leader, replicas and in-sync replicas:', 'Ver líder, réplicas e ISR:'), LAB + 'describe ' + n) : null,
-            p.leader > 0 ? cmd(L('Force a leader change by stopping the leader’s broker (lesson 12):', 'Provocar un cambio de líder apagando el broker del líder (lección 12):'), `docker compose stop kafka${p.leader}`) : null,
+            leader
+              ? cmd(L(`Force a leader change by stopping the broker of this copy (lesson ${REFS.replication}):`, `Provocar un cambio de líder apagando el broker de esta copia (lección ${REFS.replication}):`), `docker compose stop kafka${b}`)
+              : inIsr
+                ? cmd(L(`Stop the broker of this copy and watch it leave the in-sync replicas (lesson ${REFS.replication}):`, `Apagar el broker de esta copia y ver cómo sale del ISR (lección ${REFS.replication}):`), `docker compose stop kafka${b}`)
+                : null,
             cmd(L('Bring back the stopped brokers:', 'Volver a levantar los brokers detenidos:'), 'docker compose up -d --wait'),
           ].filter(Boolean),
         };
@@ -317,13 +384,13 @@
           unread.length ? L('Not yet read by ', 'Todavía no lo leyó ') + unread.join(', ') + '.' : '',
           !gs.length ? L('No group reads this topic.', 'Ningún grupo lee este tópico.') : '',
           r.v === null && /compact/.test(t.config['cleanup.policy'] || '')
-            ? L('Its value is null: it is a tombstone, which tells compaction to remove this key (lesson 16).', 'Su valor es null: es un tombstone, que le indica a la compactación que borre esta clave (lección 16).')
+            ? L(`Its value is null: it is a tombstone, which tells compaction to remove this key (lesson ${REFS.compaction}).`, `Su valor es null: es un tombstone, que le indica a la compactación que borre esta clave (lección ${REFS.compaction}).`)
             : '',
         ].filter(Boolean),
         content: `${L('key', 'clave')}         ${r.k ?? 'null'}\n${L('value', 'valor')}         ${pretty(r.v).replace(/\n/g, '\n              ')}\ntimestamp     ${fmtStamp(r.ts)}\n${L('headers', 'encabezados')}   ${headers}\n${L('size', 'tamaño')}        ${L('key', 'clave')} ${r.kb < 0 ? 'null' : r.kb + ' B'} · ${L('value', 'valor')} ${r.vb < 0 ? 'null' : r.vb + ' B'}`,
         actions: [
           n ? cmd(L('Read it with the rest of the topic:', 'Leerlo junto con el resto del tópico:'), LAB + 'read ' + n) : null,
-          cmd(L('It is not deleted one by one: it leaves through retention (lesson 15) or, in a compacted topic, when a newer record with the same key arrives (lesson 16).', 'No se borra de a uno: sale por retención (lección 15) o, en un tópico compactado, cuando llega otro con la misma clave (lección 16).')),
+          cmd(L(`It is not deleted one by one: it leaves through retention (lesson ${REFS.retention}) or, in a compacted topic, when a newer record with the same key arrives (lesson ${REFS.compaction}).`, `No se borra de a uno: sale por retención (lección ${REFS.retention}) o, en un tópico compactado, cuando llega otro con la misma clave (lección ${REFS.compaction}).`)),
         ].filter(Boolean),
       };
     }
@@ -339,7 +406,7 @@
         kind: L('BOOKMARK', 'SEÑALADOR'),
         title: L(`${gid} on ${name} / P${p.p}`, `${gid} en ${name} / P${p.p}`),
         what: L(`The next offset group ${gid} will read in P${p.p}. Kafka keeps it in the internal topic __consumer_offsets.`, `El próximo offset que el grupo ${gid} va a leer en P${p.p}. Kafka lo guarda en el tópico interno __consumer_offsets.`),
-        why: L('If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson 09).', 'Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el registro se procesó bien (lección 09).'),
+        why: L(`If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson ${REFS.offsets}).`, `Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el registro se procesó bien (lección ${REFS.offsets}).`),
         now: [L(`Bookmark ${c}, end ${p.end}, lag ${p.end - c}.`, `Señalador ${c}, fin ${p.end}, lag ${p.end - c}.`)],
         actions: les
           ? [
@@ -360,7 +427,7 @@
         kind: L('CONSUMER GROUP', 'GRUPO DE CONSUMIDORES'),
         title: g.id,
         what: L('A team of consumers that shares out the partitions of the topics it reads: each partition is read by a single member at a time.', 'Un equipo de consumidores que se reparte las particiones de los tópicos que lee: cada partición la lee un solo miembro a la vez.'),
-        why: L('So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson 08).', 'Que cada sistema lea el mismo flujo por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección 08).'),
+        why: L(`So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson ${REFS['consumer-groups']}).`, `Que cada sistema lea el mismo flujo por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección ${REFS['consumer-groups']}).`),
         now: [
           `${g.state}: ${stateText(g.state)}.`,
           g.type ? L(`Rebalance protocol: ${g.type.toLowerCase()}.`, `Protocolo de rebalanceo: ${g.type.toLowerCase()}.`) : '',
@@ -368,7 +435,7 @@
         ].filter(Boolean),
         actions: les
           ? [
-              cmd(L('Add a consumer in another terminal (it triggers a rebalance, lesson 09):', 'Sumar un consumidor en otra terminal (dispara un rebalanceo, lección 09):'), LAB + 'watch ' + les.n + ' ' + g.id),
+              cmd(L(`Add a consumer in another terminal (it triggers a rebalance, lesson ${REFS.rebalances}):`, `Sumar un consumidor en otra terminal (dispara un rebalanceo, lección ${REFS.rebalances}):`), LAB + 'watch ' + les.n + ' ' + g.id),
               cmd(L('See members and assignments:', 'Ver miembros y asignaciones:'), LAB + 'describe-group ' + g.id),
               cmd(L('See the lag:', 'Ver el lag:'), LAB + 'lag ' + les.n + ' ' + g.id),
             ]
@@ -409,7 +476,54 @@
     </header>`;
   }
 
+  // The detail opens right under what was clicked: the row of brokers, the head of the topic, a
+  // partition or a group. This says which of those places an object belongs to.
+  const anchorOf = (id) => {
+    const [kind, ...rest] = id.split(':');
+    if (kind === 'broker') return 'brokers';
+    if (kind === 'topic') return 'topic:' + rest.join(':');
+    if (kind === 'group') return 'group:' + rest.join(':');
+    if (kind === 'ptr') return `lane:${rest[1]}:${rest[2]}`;
+    return `lane:${rest[0]}:${rest[1]}`;
+  };
+  // Is the selected object still on the page? Another topic on screen takes its partitions away.
+  const anchored = (id, t) => {
+    const a = anchorOf(id);
+    if (a === 'brokers') return true;
+    if (!t) return false;
+    if (a.startsWith('topic:')) return a === 'topic:' + t.name;
+    if (a.startsWith('group:')) return groupsOf(t.name).some((g) => 'group:' + g.id === a);
+    return a.startsWith(`lane:${t.name}:`);
+  };
+  // The broker marked across the page: the selected one, or the one that holds the selected replica.
+  const markedBroker = () => {
+    if (!sel) return null;
+    const [kind, ...rest] = sel.split(':');
+    return kind === 'broker' ? Number(rest[0]) : kind === 'rep' ? Number(rest[2]) : null;
+  };
+
+  function panel(anchor) {
+    if (!sel || anchorOf(sel) !== anchor) return '';
+    const d = detail(sel);
+    if (!d) return '';
+    return `<section class="detail" id="detail" aria-label="${L('Detail', 'Detalle')}">
+      <div class="detail-head">
+        <div><span class="eyebrow green">${e(d.kind)}</span><h2>${e(d.title)}</h2></div>
+        <button type="button" class="close" data-act="close" aria-label="${L('Close the detail', 'Cerrar el detalle')}">×</button>
+      </div>
+      <div class="blocks">
+        <div class="block"><span class="eyebrow">${L('WHAT IT IS', 'QUÉ ES')}</span><p>${e(d.what)}</p></div>
+        ${d.why ? `<div class="block"><span class="eyebrow">${L('WHAT IT IS FOR', 'PARA QUÉ SIRVE')}</span><p>${e(d.why)}</p></div>` : ''}
+        ${d.now.length ? `<div class="block now"><span class="eyebrow">${L('NOW', 'AHORA')}</span>${d.now.map((x) => `<p>${e(x)}</p>`).join('')}</div>` : ''}
+        ${d.content ? `<div class="block"><span class="eyebrow">${L('CONTENT', 'CONTENIDO')}</span><code>${e(d.content)}</code></div>` : ''}
+        ${d.actions.length ? `<div class="block"><span class="eyebrow">${L('WHAT YOU CAN DO', 'QUÉ PODÉS HACER')}</span>${d.actions.map((a) => `<p>${e(a.text)}</p>${a.cmd ? `<code>${e(a.cmd)}</code>` : ''}`).join('')}<p class="muted small">${L('The viewer runs nothing: run these in your terminal, in the labs folder.', 'El visor no ejecuta nada: corré estos comandos en tu terminal, en la carpeta labs.')}</p></div>` : ''}
+      </div>
+    </section>`;
+  }
+
   function brokers() {
+    const marked = markedBroker();
+    const under = panel('brokers');
     return `<section class="brokers" aria-label="Brokers">${data.brokers
       .map((b) => {
         const leads = data.topics.filter((t) => !t.internal).reduce((s, t) => s + t.partitions.filter((p) => p.leader === b.id).length, 0);
@@ -418,26 +532,38 @@
           : b.up
           ? [data.controller === b.id ? L('active controller', 'controlador activo') : '', L(`leader of ${leads} partition${leads === 1 ? '' : 's'}`, `líder de ${leads} partici${leads === 1 ? 'ón' : 'ones'}`)].filter(Boolean).join(' · ')
           : L('not responding', 'no responde');
-        return `<button type="button" class="broker${!status.ok ? ' stale' : b.up ? '' : ' down'}${ring('broker:' + b.id)}" data-sel="broker:${b.id}"><span class="dot"></span><span><strong>Broker ${b.id}</strong><small>${e(detailText)}</small></span></button>`;
+        return `<button type="button" class="broker${!status.ok ? ' stale' : b.up ? '' : ' down'}${marked === b.id ? ' marked' : ''}${ring('broker:' + b.id)}" data-sel="broker:${b.id}"><span class="dot"></span><span><strong>Broker ${b.id}</strong><small>${e(detailText)}</small></span></button>`;
       })
-      .join('')}</section>`;
+      .join('')}</section>${under ? `<div class="under-brokers">${under}</div>` : ''}`;
   }
 
-  function topicButton(t, current) {
-    const les = lessonOf(t.name);
+  function topicButton(t, current, les, sub) {
+    const on = current && current.name === t.name;
     const stored = t.partitions.reduce((s, p) => s + Math.max(0, p.end - p.start), 0);
-    const meta = [les ? L('lesson ', 'lección ') + les.id : '', `${t.partitions.length} ${L(t.partitions.length === 1 ? 'partition' : 'partitions', t.partitions.length === 1 ? 'partición' : 'particiones')}`, `${stored} offsets`].filter(Boolean).join(' · ');
-    return `<button type="button" class="topic${current && current.name === t.name ? ' current' : ''}" data-topic="${e(t.name)}"${current && current.name === t.name ? ' aria-current="true"' : ''}><strong>${e(t.name)}</strong><small>${e(meta)}</small></button>`;
+    const meta = `${t.partitions.length} ${L(t.partitions.length === 1 ? 'partition' : 'partitions', t.partitions.length === 1 ? 'partición' : 'particiones')} · ${stored} offsets`;
+    const label = les
+      ? `<strong>${les.id} · ${e(les.title)}</strong><small><span class="mono">${e(t.name)}</span> · ${e(meta)}</small>`
+      : `<strong class="mono">${e(t.name)}</strong><small>${e(meta)}</small>`;
+    return `<button type="button" class="topic${les ? ' lesson' : ''}${sub ? ' sub' : ''}${on ? ' current' : ''}" data-topic="${e(t.name)}"${on ? ' aria-current="true"' : ''}>${label}</button>`;
   }
 
+  // The list names each lesson first, in the order of the course, with its topics under it: the
+  // reader looks for the lesson they are in, as in the sidebar of the course.
   function nav(current) {
-    const lt = lessonTopics();
+    const lessons = lessonGroups()
+      .map((g) => {
+        const head = g.main
+          ? topicButton(g.main, current, g.les, false)
+          : `<div class="topic lesson"><strong>${g.les.id} · ${e(g.les.title)}</strong><small>${e(L(`lab${g.les.n} is not in the cluster`, `lab${g.les.n} no está en el clúster`))}</small></div>`;
+        return `<div class="lesson-group">${head}${g.extra.map((t) => topicButton(t, current, null, true)).join('')}</div>`;
+      })
+      .join('');
     const ot = otherTopics();
     return `<nav class="topics" aria-label="${L('Topics', 'Tópicos')}">
-      <span class="eyebrow">${L('TOPICS', 'TÓPICOS')}</span>
+      <span class="eyebrow">${L('LESSONS AND THEIR TOPICS', 'LECCIONES Y SUS TÓPICOS')}</span>
       <button type="button" class="follow${pinned ? '' : ' on'}" data-act="follow" aria-pressed="${!pinned}">${pinned ? L('Follow the activity', 'Seguir la actividad') : L('Following the activity', 'Siguiendo la actividad')}</button>
-      ${lt.map((t) => topicButton(t, current)).join('') || `<p class="muted">${L('No lesson topic yet.', 'Todavía no hay tópicos de lección.')}</p>`}
-      ${ot.length ? `<span class="eyebrow sub">${L('OTHER TOPICS', 'OTROS TÓPICOS')}</span>${ot.map((t) => topicButton(t, current)).join('')}` : ''}
+      ${lessons || `<p class="muted">${L('No lesson topic yet.', 'Todavía no hay tópicos de lección.')}</p>`}
+      ${ot.length ? `<span class="eyebrow sub">${L('OTHER TOPICS', 'OTROS TÓPICOS')}</span>${ot.map((t) => topicButton(t, current, null, false)).join('')}` : ''}
       <label class="check"><input type="checkbox" data-act="internal"${internal ? ' checked' : ''}> ${L('Show internal topics', 'Mostrar tópicos internos')}</label>
     </nav>`;
   }
@@ -457,11 +583,12 @@
       const behind = recs.length && c < recs[0].o;
       markersAt[i].push({ g, c, behind });
     }
+    const marked = markedBroker();
     const replicas = p.replicas
       .map((b) => {
         const cls = p.leader === b ? 'leader' : p.isr.includes(b) ? 'follower' : 'out';
         const label = p.leader === b ? L('Leader on', 'Líder en') : p.isr.includes(b) ? L('In-sync follower on', 'Seguidora en sincronía en') : L('Out-of-sync replica on', 'Réplica fuera del ISR en');
-        return `<button type="button" class="rep ${cls}${ring(`rep:${t.name}:${p.p}:${b}`)}" data-sel="rep:${e(t.name)}:${p.p}:${b}" aria-label="${e(label)} B${b}">B${b}</button>`;
+        return `<button type="button" class="rep ${cls}${marked === b ? ' marked' : ''}${ring(`rep:${t.name}:${p.p}:${b}`)}" data-sel="rep:${e(t.name)}:${p.p}:${b}" aria-label="${e(label)} B${b}">B${b}</button>`;
       })
       .join('');
     const cells = slots
@@ -493,8 +620,8 @@
         <div class="reps">${replicas}</div>
         <small>${e(ends)}</small>
       </div>
-      ${t.internal ? '' : `<div class="track">${cells}</div>`}
-    </div>`;
+      ${t.internal ? '' : `<div class="track" data-track="${e(t.name)}:${p.p}">${cells}</div>`}
+    </div>${panel(`lane:${t.name}:${p.p}`)}`;
   }
 
   // The content of a record under the pointer or the keyboard focus, drawn without redrawing the page.
@@ -513,8 +640,27 @@
     if (!hover) return;
     const b = app.querySelector(`[data-rec="${CSS.escape(hover)}"]`);
     if (!b) return;
-    b.insertAdjacentHTML('afterend', tipHtml(hover));
+    app.insertAdjacentHTML('beforeend', tipHtml(hover));
     b.setAttribute('aria-describedby', 'tip');
+    placeTip();
+  }
+
+  // The tip floats over the page and not inside the row of its record: the row scrolls sideways
+  // and would cut it. It follows its record when something scrolls, and hides if the record leaves
+  // the visible part of the row.
+  function placeTip() {
+    const tip = $('#tip');
+    const b = hover ? app.querySelector(`[data-rec="${CSS.escape(hover)}"]`) : null;
+    if (!tip || !b) return;
+    const r = b.getBoundingClientRect();
+    const row = b.closest('[data-track]').getBoundingClientRect();
+    tip.hidden = r.right < row.left + 8 || r.left > row.right - 8;
+    if (tip.hidden) return;
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    const below = r.bottom + 6;
+    tip.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    tip.style.top = (below + h > innerHeight - 8 && r.top - h - 6 >= 8 ? r.top - h - 6 : below) + 'px';
   }
 
   function banners(t) {
@@ -543,9 +689,15 @@
 
   function main(t) {
     if (!t) {
+      // A topic asked for in the address that is not in the cluster yet: say so and wait for it,
+      // instead of showing another lesson in its place.
+      if (pinned && !topicByName(pinned)) {
+        const les = ownerOf(pinned);
+        return `<main class="main"><div class="empty">${les ? `<span class="eyebrow green">${e(L('LESSON ', 'LECCIÓN ') + les.id + ' · ' + les.title.toUpperCase())}</span>` : ''}<h1>${e(pinned)}${L(' is not in the cluster yet', ' todavía no está en el clúster')}</h1><p>${les ? L('Run the first step of the lab of that lesson and it appears here by itself:', 'Corré el primer paso del laboratorio de esa lección y aparece acá solo:') : L('It appears here by itself when it is created.', 'Aparece acá solo cuando se crea.')}</p>${les ? `<code>${LAB}prepare ${les.n}</code>` : ''}</div>${feed()}</main>`;
+      }
       return `<main class="main"><div class="empty"><h1>${L('No topics yet', 'Todavía no hay tópicos')}</h1><p>${L('Prepare the first lesson topic and it will appear here:', 'Prepará el primer tópico de lección y aparece acá:')}</p><code>${LAB}prepare 1</code></div>${feed()}</main>`;
     }
-    const les = lessonOf(t.name);
+    const les = ownerOf(t.name);
     const stored = t.partitions.reduce((s, p) => s + Math.max(0, p.end - p.start), 0);
     const rf = t.partitions.length ? t.partitions[0].replicas.length : 0;
     const meta = [
@@ -570,7 +722,8 @@
           <span><span class="rec-mini fresh">0</span>${L('just arrived', 'recién llegado')}</span>
         </div>
       </div>
-      <p class="hint">${L('Hover a record to see its content. Click any object to see what it is, what it is for and what you can do with it.', 'Pasá el mouse por un registro para ver su contenido. Hacé clic en cualquier objeto para ver qué es, para qué sirve y qué podés hacer con él.')}</p>
+      <p class="hint">${L(`Hover a record to see its content. Click any object and, right under it, you see what it is, what it is for and what you can do with it. Each partition shows its last ${data.window} records: scroll its row sideways for the older ones.`, `Pasá el mouse por un registro para ver su contenido. Hacé clic en cualquier objeto y, ahí abajo, ves qué es, para qué sirve y qué podés hacer con él. Cada partición muestra sus últimos ${data.window} registros: desplazá su fila hacia el costado para ver los anteriores.`)}</p>
+      ${panel('topic:' + t.name)}
       ${t.partitions.map((p) => lane(t, p)).join('')}
       ${feed()}
     </main>`;
@@ -585,20 +738,6 @@
   }
 
   function aside(t) {
-    const d = detail(sel);
-    const panel = d
-      ? `<section class="detail" aria-label="${L('Detail', 'Detalle')}">
-          <div class="detail-head">
-            <div><span class="eyebrow green">${e(d.kind)}</span><h2>${e(d.title)}</h2></div>
-            <button type="button" class="close" data-act="close" aria-label="${L('Close the detail', 'Cerrar el detalle')}">×</button>
-          </div>
-          <div class="block"><span class="eyebrow">${L('WHAT IT IS', 'QUÉ ES')}</span><p>${e(d.what)}</p></div>
-          ${d.why ? `<div class="block"><span class="eyebrow">${L('WHAT IT IS FOR', 'PARA QUÉ SIRVE')}</span><p>${e(d.why)}</p></div>` : ''}
-          ${d.now.length ? `<div class="block now"><span class="eyebrow">${L('NOW', 'AHORA')}</span>${d.now.map((x) => `<p>${e(x)}</p>`).join('')}</div>` : ''}
-          ${d.content ? `<div class="block"><span class="eyebrow">${L('CONTENT', 'CONTENIDO')}</span><code>${e(d.content)}</code></div>` : ''}
-          ${d.actions.length ? `<div class="block"><span class="eyebrow">${L('WHAT YOU CAN DO', 'QUÉ PODÉS HACER')}</span>${d.actions.map((a) => `<p>${e(a.text)}</p>${a.cmd ? `<code>${e(a.cmd)}</code>` : ''}`).join('')}<p class="muted small">${L('The viewer runs nothing: run these in your terminal, in the labs folder.', 'El visor no ejecuta nada: corré estos comandos en tu terminal, en la carpeta labs.')}</p></div>` : ''}
-        </section>`
-      : `<div class="hintbox">${L('Click a broker, a topic, a partition, a replica, a record or a bookmark to see here what it is, what it is for and what you can do with it.', 'Hacé clic en un broker, un tópico, una partición, una réplica, un registro o un señalador para ver acá qué es, para qué sirve y qué podés hacer con él.')}</div>`;
     const gs = t ? groupsOf(t.name) : [];
     const groups = gs
       .map((g) => {
@@ -626,11 +765,10 @@
           <small>${e(membersText)}</small>
           <div class="gtable" role="table" aria-label="${L('Group offsets', 'Offsets del grupo')}"><span class="h">${L('Partition', 'Partición')}</span><span class="h">${L('Bookmark', 'Señalador')}</span><span class="h">${L('End', 'Fin del log')}</span><span class="h">Lag</span>${rows}</div>
           <strong class="small">${L('Total lag: ', 'Lag total: ')}${total}</strong>
-        </div>`;
+        </div>${panel('group:' + g.id)}`;
       })
       .join('');
-    return `<aside class="side" aria-label="${L('Detail and groups', 'Detalle y grupos')}">
-      ${panel}
+    return `<aside class="side" aria-label="${L('Groups', 'Grupos')}">
       <span class="eyebrow">${t ? L('GROUPS READING ', 'GRUPOS QUE LEEN ') + e(t.name) : L('GROUPS', 'GRUPOS')}</span>
       ${groups || `<div class="hintbox">${t ? L('No group reads this topic.', 'Ningún grupo lee este tópico.') : ''}</div>`}
       <p class="muted small">${L('Lag says how much a group still has to read, not whether what it read was processed well.', 'El lag dice cuánto le falta leer a cada grupo, no si lo que leyó se procesó bien.')}</p>
@@ -639,8 +777,8 @@
 
   function footer() {
     return `<footer class="foot">${L(
-      'The viewer reads the cluster every half second with the Admin API and a consumer without a group. It creates no topics or groups and saves no offsets: what you see in the terminal does not change because it is open. It shows the three-broker course cluster; the separate clusters of the security, mirroring and share group lessons do not appear here.',
-      'El visor lee el clúster cada medio segundo con la Admin API y un consumidor sin grupo. No crea tópicos ni grupos ni guarda offsets: lo que ves en la terminal no cambia por tenerlo abierto. Muestra el clúster de tres brokers del curso; los clústeres aparte de las lecciones de seguridad, replicación entre clústeres y share groups no aparecen acá.',
+      'The viewer reads the cluster every half second with the Admin API and a consumer without a group. It creates no topics or groups and saves no offsets: what you see in the terminal does not change because it is open. It shows the three-broker course cluster; the separate broker of the security lesson does not appear here.',
+      'El visor lee el clúster cada medio segundo con la Admin API y un consumidor sin grupo. No crea tópicos ni grupos ni guarda offsets: lo que ves en la terminal no cambia por tenerlo abierto. Muestra el clúster de tres brokers del curso; el broker aparte de la lección de seguridad no aparece acá.',
     )}</footer>`;
   }
 
@@ -664,6 +802,43 @@
     }
   }
 
+  // Each row of records scrolls sideways. Before a redraw, note where the reader left each one: at
+  // its end, where the new records arrive, or on a given record.
+  function keepScrolls() {
+    for (const row of app.querySelectorAll('[data-track]')) {
+      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 2) {
+        scrolls.delete(row.dataset.track);
+        continue;
+      }
+      const first = [...row.children].find((s) => s.offsetLeft + s.offsetWidth > row.scrollLeft);
+      const rec = first ? first.querySelector('[data-rec]') : null;
+      scrolls.set(row.dataset.track, { rec: rec ? rec.dataset.rec : '', dx: first ? first.offsetLeft - row.scrollLeft : 0 });
+    }
+  }
+
+  function restoreScrolls() {
+    const rows = [...app.querySelectorAll('[data-track]')];
+    for (const key of [...scrolls.keys()]) if (!rows.some((r) => r.dataset.track === key)) scrolls.delete(key);
+    for (const row of rows) {
+      const at = scrolls.get(row.dataset.track);
+      const cell = at && at.rec ? row.querySelector(`[data-rec="${CSS.escape(at.rec)}"]`) : null;
+      row.scrollLeft = cell ? cell.parentElement.offsetLeft - at.dx : at ? 0 : row.scrollWidth;
+    }
+  }
+
+  // The address names the pinned topic, so that a reload opens the same one, and follows the
+  // language when it came in the address, as it does in the link of a lesson.
+  function address() {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (pinned) q.set('topic', pinned);
+      else q.delete('topic');
+      if (q.has('lang')) q.set('lang', lang);
+      const s = q.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    } catch {}
+  }
+
   function draw() {
     document.documentElement.lang = lang;
     document.title = L('Live viewer · Kafka from scratch', 'Visor en vivo · Kafka from scratch');
@@ -672,8 +847,11 @@
       return;
     }
     const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.sel || document.activeElement.dataset.topic || document.activeElement.dataset.act : null;
-    const t = currentTopic();
+    const t = pinned && !topicByName(pinned) ? null : currentTopic();
+    if (sel && !anchored(sel, t)) sel = null;
+    keepScrolls();
     app.innerHTML = header() + brokers() + `<div class="body">${nav(t)}${main(t)}${aside(t)}</div>` + footer();
+    restoreScrolls();
     if (focused) {
       const again = app.querySelector(`[data-sel="${CSS.escape(focused)}"], [data-topic="${CSS.escape(focused)}"], [data-act="${CSS.escape(focused)}"]`);
       if (again) again.focus({ preventScroll: true });
@@ -703,16 +881,22 @@
       } else if (a === 'follow') pinned = null;
       else if (a === 'internal') internal = el.checked;
       else if (a === 'close') sel = null;
+      address();
       render();
       return;
     }
     if (el.dataset.topic) {
       pinned = el.dataset.topic;
-      sel = 'topic:' + el.dataset.topic;
-    } else {
-      sel = el.dataset.sel;
+      sel = null;
+      address();
+      render();
+      return;
     }
+    sel = el.dataset.sel;
     render();
+    // The detail opened under what was clicked: bring it into view if it fell outside the window.
+    const d = $('#detail');
+    if (d) d.scrollIntoView({ block: 'nearest' });
   });
   const enter = (ev) => {
     if (rendering) return;
@@ -734,6 +918,8 @@
   app.addEventListener('focusin', enter);
   app.addEventListener('mouseout', leave);
   app.addEventListener('focusout', leave);
+  document.addEventListener('scroll', () => hover && placeTip(), true);
+  window.addEventListener('resize', () => hover && placeTip());
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && (sel || hover)) {
       sel = null;

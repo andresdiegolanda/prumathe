@@ -481,11 +481,26 @@ header {
 }
 .frame-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px 12px;
   color: var(--green);
   font: 0.625rem var(--mono);
   letter-spacing: 1px;
+}
+/* From a lesson to its topic in the live viewer of the lab. */
+.visor-link {
+  gap: 4px;
+  padding: 4px 10px;
+  font: 0.6875rem/1.4 var(--sans);
+  letter-spacing: 0;
+  color: var(--green);
+  border-color: var(--green);
+}
+.document .visor-link {
+  font-size: 0.875rem;
+  vertical-align: baseline;
 }
 .frame-label .steps {
   display: flex;

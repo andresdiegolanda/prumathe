@@ -274,6 +274,17 @@ for (const l of lessons)
     if (m) expectedTable[m[1]] = [String(l.id).padStart(2, '0'), l.title.en, l.title.es];
   }
 assert.deepEqual(visorTable, expectedTable, 'visor.js LESSONS disagrees with the curriculum');
+// The lessons its texts point to are named by slug in one table, never by number in a sentence.
+const visorRefs = JSON.parse(visorJs.match(/const REFS = (\{.*?\});/)[1]);
+for (const [slug, id] of Object.entries(visorRefs)) {
+  const l = lessons.find((x) => x.slug === slug);
+  assert.ok(l && String(l.id).padStart(2, '0') === id, 'visor.js REFS disagrees with the curriculum on ' + slug);
+}
+assert.ok(!/(?:lesson|lección) \d\d/.test(visorJs.replace(/const LESSONS = .*/, '')), 'visor.js names a lesson by number in a sentence');
+// The lab of a lesson links to the viewer on its own topic, and the viewer opens on the topic of its address.
+const appJs = fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8');
+assert.ok(appJs.includes('href="http://localhost:18090/?topic=${topic}&amp;lang=${lang}"'), 'the lab links to the viewer on the topic of the lesson');
+assert.ok(visorJs.includes("query.get('topic')"), 'the viewer opens on the topic of its address');
 assert.ok(/\n  visor:\n[\s\S]*?ports: \["127\.0\.0\.1:18090:18090"\]/.test(compose), 'compose.yaml visor service');
 assert.ok(/\n  visor:\n[\s\S]*?image: kafka-course-lab:/.test(compose) && !compose.match(/kafka-course-lab:[\d.]+/g).some((x) => x !== 'kafka-course-lab:' + course.kit), 'visor image tag disagrees with the kit version in curriculum.js');
 assert.ok(java.includes('case "visor" -> Visor.run();'), 'Java dispatcher starts the viewer');

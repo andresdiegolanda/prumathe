@@ -32,6 +32,7 @@ import org.apache.kafka.clients.admin.ListConsumerGroupOffsetsSpec;
 import org.apache.kafka.clients.admin.ListGroupsOptions;
 import org.apache.kafka.clients.admin.ListOffsetsResult;
 import org.apache.kafka.clients.admin.ListTopicsOptions;
+import org.apache.kafka.clients.admin.LogDirDescription;
 import org.apache.kafka.clients.admin.MemberDescription;
 import org.apache.kafka.clients.admin.OffsetSpec;
 import org.apache.kafka.clients.admin.TopicDescription;
@@ -54,11 +55,12 @@ import org.apache.kafka.common.serialization.ByteArrayDeserializer;
  */
 final class ClusterWatch implements AutoCloseable {
   /** Records kept per partition: the last ones before the end of the log. */
-  static final int WINDOW = 7;
+  static final int WINDOW = 50;
 
   private static final int MAX_EVENTS = 60;
   private static final int MAX_TEXT = 4000;
   private static final long CONFIG_EVERY_MS = 5000;
+  private static final long COPIES_EVERY_MS = 1000;
   private static final List<String> CONFIG_KEYS =
       List.of("cleanup.policy", "retention.ms", "min.insync.replicas");
 
@@ -71,6 +73,8 @@ final class ClusterWatch implements AutoCloseable {
   private final Map<String, Map<String, String>> configs = new HashMap<>();
   private final Deque<String> events = new ArrayDeque<>();
   private long lastConfigRead;
+  private long lastCopiesRead;
+  private Map<TopicPartition, Map<Integer, long[]>> copies = new HashMap<>();
   private long eventSeq;
   private Snapshot previous;
 
@@ -117,6 +121,7 @@ final class ClusterWatch implements AutoCloseable {
       Map<String, TopicDescription> described =
           names.isEmpty() ? Map.of() : admin.describeTopics(names).allTopicNames().get(4, TimeUnit.SECONDS);
       readTopics(s, new TreeMap<>(described), now);
+      readCopies(s, now);
       readGroups(s);
       s.ok = true;
     } catch (Exception e) {
@@ -193,6 +198,54 @@ final class ClusterWatch implements AutoCloseable {
     if (newTopic || now - lastConfigRead > CONFIG_EVERY_MS) {
       readConfigs(s.topics.keySet());
       lastConfigRead = now;
+    }
+  }
+
+  /**
+   * What each broker keeps of each partition: the bytes of its log and how far its end is from the
+   * high watermark. Only the brokers that answer are asked; a copy on a broker that does not answer
+   * gets no figures. A failure here never fails the reading.
+   */
+  private void readCopies(Snapshot s, long now) {
+    if (now - lastCopiesRead >= COPIES_EVERY_MS && !s.up.isEmpty()) {
+      Map<TopicPartition, Map<Integer, long[]>> fresh = new HashMap<>();
+      try {
+        for (var e : admin.describeLogDirs(s.up).descriptions().entrySet()) {
+          try {
+            for (LogDirDescription dir : e.getValue().get(2, TimeUnit.SECONDS).values()) {
+              for (var r : dir.replicaInfos().entrySet()) {
+                if (!r.getValue().isFuture()) {
+                  fresh
+                      .computeIfAbsent(r.getKey(), k -> new TreeMap<>())
+                      .put(e.getKey(), new long[] {r.getValue().size(), r.getValue().offsetLag()});
+                }
+              }
+            }
+          } catch (Exception x) {
+            // This broker did not answer in time: its copies keep no figures in this reading.
+          }
+        }
+        copies = fresh;
+        lastCopiesRead = now;
+      } catch (Exception x) {
+        // Keep the last figures.
+      }
+    }
+    for (Topic t : s.topics.values()) {
+      if (t.internal) {
+        continue;
+      }
+      for (Part p : t.parts) {
+        Map<Integer, long[]> known = copies.get(new TopicPartition(t.name, p.id));
+        if (known == null) {
+          continue;
+        }
+        for (int b : p.replicas) {
+          if (s.up.contains(b) && known.containsKey(b)) {
+            p.copies.put(b, known.get(b));
+          }
+        }
+      }
     }
   }
 
@@ -505,6 +558,8 @@ final class ClusterWatch implements AutoCloseable {
     long end = -1;
     final List<Integer> replicas = new ArrayList<>();
     final List<Integer> isr = new ArrayList<>();
+    /** Broker id to {bytes of this copy, offsets behind the high watermark}. */
+    final Map<Integer, long[]> copies = new TreeMap<>();
 
     Part(int id) {
       this.id = id;
@@ -606,7 +661,14 @@ final class ClusterWatch implements AutoCloseable {
               .append(",\"isr\":").append(ints(p.isr))
               .append(",\"start\":").append(p.start)
               .append(",\"end\":").append(p.end)
-              .append(",\"records\":[");
+              .append(",\"copies\":{");
+          boolean fc = true;
+          for (var c : p.copies.entrySet()) {
+            j.append(fc ? "" : ",").append('"').append(c.getKey()).append("\":[")
+                .append(c.getValue()[0]).append(',').append(c.getValue()[1]).append(']');
+            fc = false;
+          }
+          j.append("},\"records\":[");
           boolean f3 = true;
           for (Rec r : records.getOrDefault(new TopicPartition(t.name, p.id), List.of())) {
             j.append(f3 ? "" : ",").append("{\"o\":").append(r.offset)

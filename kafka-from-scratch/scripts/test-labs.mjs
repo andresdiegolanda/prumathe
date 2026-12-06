@@ -90,9 +90,12 @@ else if(suite==='integrations'){
     lab('prepare',35);
     try{docker(['--profile','deploy','up','-d','--scale','worker=2','worker']);await eventually(()=>members(),m=>m.length===2&&m.reduce((a,r)=>a+Number(r[5]),0)===3,90000);
       docker(['--profile','deploy','up','-d','--scale','worker=4','worker']);const four=await eventually(()=>members(),m=>m.length===4&&m.map(r=>r[5]).sort().join('')==='0111'&&m.every(r=>/^worker-/.test(r[2])&&r[2]===r[4]),90000);
-      const all=ids();if(all.length!==4)throw new Error('Expected four worker containers');const busy=all.find(id=>four.some(r=>r[5]==='1'&&r[2]==='worker-'+id.slice(0,12)));const others=all.filter(id=>id!==busy);const moves=id=>(logs(id).match(/^(ASSIGNED|REVOKED) .*$/gm)||[]).join('|');const before=others.map(moves);
+      const all=ids();if(all.length!==4)throw new Error('Expected four worker containers');const busy=all.find(id=>four.some(r=>r[5]==='1'&&r[2]==='worker-'+id.slice(0,12)));const others=all.filter(id=>id!==busy);const moves=id=>(logs(id).match(/^(ASSIGNED|REVOKED) .*$/gm)||[]).join('|');
+      // The lines of the scale-up can still be arriving: the comparison starts when two readings, four seconds apart, agree.
+      for(let last='',i=0;i<15;i++){const now=all.map(moves).join('#');if(now===last)break;last=now;await pause(4000);}
+      const before=others.map(moves);
       spawnSync('docker',['restart',busy],{encoding:'utf8',timeout:60000});await eventually(()=>logs(busy),s=>/STOPPED by wakeup\(\)[\s\S]*ASSIGNED \[lab35-\d\]/.test(s),60000);
-      const after=others.map(moves);if(JSON.stringify(after)!==JSON.stringify(before))throw new Error('Restarting a static member moved partitions on the other instances');
+      const after=others.map(moves);if(JSON.stringify(after)!==JSON.stringify(before))throw new Error('Restarting a static member moved partitions on the other instances: '+JSON.stringify({before,after}));
       const again=members();if(again.length!==4||again.map(r=>r[5]).sort().join('')!=='0111')throw new Error('Members after the restart: '+JSON.stringify(again));
     }finally{docker(['--profile','deploy','rm','-sf','worker']);}}
   docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
@@ -120,16 +123,21 @@ else if(suite==='integrations'){
   }finally{docker(['--profile','spring','stop','spring']);}
 }else if(suite==='visor'){
   // The live viewer: it serves its page, only reads, follows records and bookmarks, and shows a broker failure.
-  const state=async()=>{const r=await fetch('http://127.0.0.1:18090/api/state');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
+  // VISOR_URL points the suite at a viewer on another port, for a test project beside a lab in use.
+  const VISOR=process.env.VISOR_URL||'http://127.0.0.1:18090';
+  const state=async()=>{const r=await fetch(VISOR+'/api/state');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
   async function until(predicate,ms=60000){const end=Date.now()+ms;let s;do{try{s=await state();if(predicate(s))return s;}catch(err){s=String(err);}await pause(1000);}while(Date.now()<end);throw new Error('Viewer condition not reached: '+JSON.stringify(s).slice(0,600));}
   const topic=(s,name)=>s.topics.find(x=>x.name===name);
   docker(['up','-d','visor'],{timeout:600000});
   try{
     await until(s=>s.ok&&s.brokers.filter(b=>b.up).length===3&&s.controller>0);
-    const page=await (await fetch('http://127.0.0.1:18090/')).text();if(!page.includes('visor.js'))throw new Error('Viewer page missing');
-    if((await fetch('http://127.0.0.1:18090/api/state',{method:'POST'})).status!==405)throw new Error('Viewer accepted a POST');
+    const page=await (await fetch(VISOR+'/')).text();if(!page.includes('visor.js'))throw new Error('Viewer page missing');
+    if((await fetch(VISOR+'/api/state',{method:'POST'})).status!==405)throw new Error('Viewer accepted a POST');
     lab('prepare',6);lab('seed',6);
     await until(s=>{const t=topic(s,'lab6');return t&&t.partitions.length===3&&t.partitions.every(p=>p.end===2&&p.records.length===2&&p.records[0].h.length===2);});
+    await until(s=>topic(s,'lab6').partitions.every(p=>p.replicas.every(b=>p.copies[b]&&p.copies[b][0]>0&&p.copies[b][1]===0)));
+    lab('prepare',5);expect(['benchmark',5,0,1024],/ACKNOWLEDGED 2000/);
+    await until(s=>{const p=topic(s,'lab5').partitions[0];return s.window===50&&p.end===2000&&p.records.length===50&&p.records[0].o===1950&&p.records[49].o===1999;});
     expect(['consume',6,'kitchen'],/PROCESSED 6/);
     await until(s=>{const g=s.groups.find(x=>x.id==='kitchen');return g&&g.offsets.length===3&&g.offsets.every(o=>o[2]===2)&&s.events.some(e=>e.code==='commit'&&e.group==='kitchen');});
     const groups=docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092','--list']);if(/visor/i.test(groups))throw new Error('The viewer created a consumer group');
@@ -137,11 +145,11 @@ else if(suite==='integrations'){
     lab('prepare',9);lab('seed',9);
     try{docker(['stop','kafka1']);
       await until(s=>!s.brokers.find(b=>b.id===1).up&&s.events.some(e=>e.code==='brokerDown'&&e.broker===1));
-      await until(s=>{const p=topic(s,'lab9').partitions[0];return p.leader>1&&!p.isr.includes(1);});
+      await until(s=>{const p=topic(s,'lab9').partitions[0];return p.leader>1&&!p.isr.includes(1)&&!p.copies[1]&&p.copies[p.leader]&&p.copies[p.leader][0]>0;});
       expect(['read',9],/RECORDS 3/);
     }finally{docker(['up','-d','--wait'],{timeout:180000});}
     await until(s=>s.brokers.every(b=>b.up)&&topic(s,'lab9').partitions[0].isr.length===3,120000);
-    console.log('PASS viewer page, read-only HTTP, brokers and controller, records with headers, group bookmarks, no groups or topics of its own, broker failure, leader change and recovery');
+    console.log('PASS viewer page, read-only HTTP, brokers and controller, records with headers, the size and lag of each copy, the last fifty records, group bookmarks, no groups or topics of its own, broker failure, leader change and recovery');
   }finally{docker(['stop','visor']);}
 }else if(suite==='kafbat'){
   // The console lesson (30): Kafbat UI in read-only mode reports the same lag as the Kafka tool,
