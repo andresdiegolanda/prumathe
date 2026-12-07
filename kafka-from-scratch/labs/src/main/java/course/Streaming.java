@@ -39,7 +39,7 @@ import org.apache.kafka.streams.state.ReadOnlyKeyValueStore;
 
 /**
  * Kafka Streams experiments beyond a count: an aggregation and a join against a global table
- * (lab31), and tasks, threads, standby copies and a skipped bad record (lab32).
+ * (lab25), and tasks, threads, standby copies and a skipped bad record (lab27).
  */
 final class Streaming {
   private Streaming() {}
@@ -98,18 +98,18 @@ final class Streaming {
    * time synchronization with the stream, so the pause lets the table update arrive first.
    */
   static void joinSeed(int n, boolean more) throws Exception {
-    if (n != 31) {
-      throw new IllegalArgumentException("Use join-seed 31 [more]");
+    if (n != 25) {
+      throw new IllegalArgumentException("Use join-seed 25 [more]");
     }
     try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
       if (more) {
-        send(p, "lab31-customers", null, null, "c3", "Caro");
+        send(p, "lab25-customers", null, null, "c3", "Caro");
         Thread.sleep(3000);
         send(p, topic(n), null, null, "o5", "c3:30");
         return;
       }
-      send(p, "lab31-customers", null, null, "c1", "Ana");
-      send(p, "lab31-customers", null, null, "c2", "Beto");
+      send(p, "lab25-customers", null, null, "c1", "Ana");
+      send(p, "lab25-customers", null, null, "c2", "Beto");
       send(p, topic(n), null, null, "o1", "c1:100");
       send(p, topic(n), null, null, "o2", "c2:50");
       send(p, topic(n), null, null, "o3", "c1:200");
@@ -124,10 +124,10 @@ final class Streaming {
    * amounts into a Long. Every second the application reads its own store: an interactive query.
    */
   static void joins(int n) throws Exception {
-    if (n != 31) {
-      throw new IllegalArgumentException("Use joins 31");
+    if (n != 25) {
+      throw new IllegalArgumentException("Use joins 25");
     }
-    var p = config("course-joins-31");
+    var p = config("course-joins-25");
     p.put("processing.exception.handler.global.enabled", true);
     run(
         joinsTopology(),
@@ -156,17 +156,17 @@ final class Streaming {
     StreamsBuilder b = new StreamsBuilder();
     GlobalKTable<String, String> customers =
         b.globalTable(
-            "lab31-customers",
+            "lab25-customers",
             Consumed.with(Serdes.String(), Serdes.String()),
             Materialized.as("customers"));
     KStream<String, String> orders =
-        b.stream(topic(31), Consumed.with(Serdes.String(), Serdes.String()));
+        b.stream(topic(25), Consumed.with(Serdes.String(), Serdes.String()));
     orders
         .join(
             customers,
             (orderId, value) -> value.split(":")[0],
             (value, name) -> name + " ordered " + value.split(":")[1])
-        .to("lab31-enriched", Produced.with(Serdes.String(), Serdes.String()));
+        .to("lab25-enriched", Produced.with(Serdes.String(), Serdes.String()));
     orders
         .groupBy(
             (orderId, value) -> value.split(":")[0],
@@ -179,14 +179,14 @@ final class Streaming {
                 .withValueSerde(Serdes.Long()))
         .toStream()
         .mapValues(total -> String.valueOf(total))
-        .to("lab31-totals", Produced.with(Serdes.String(), Serdes.String()));
+        .to("lab25-totals", Produced.with(Serdes.String(), Serdes.String()));
     return b.build();
   }
 
   /** Six records with Long values, two per partition, for the tasks experiment. */
   static void taskSeed(int n) throws Exception {
-    if (n != 32) {
-      throw new IllegalArgumentException("Use task-seed 32");
+    if (n != 27) {
+      throw new IllegalArgumentException("Use task-seed 27");
     }
     var props = producerProps(BOOT);
     props.put("value.serializer", "org.apache.kafka.common.serialization.LongSerializer");
@@ -205,11 +205,11 @@ final class Streaming {
   /**
    * A sum per key over a three-partition topic: three tasks, shared by the given number of stream
    * threads, with one standby copy of each store when another instance runs. Values must be Long;
-   * a record that is not is skipped and copied to lab32-dlq by the built-in handler.
+   * a record that is not is skipped and copied to lab27-dlq by the built-in handler.
    */
   static void tasks(int n, int threads) throws Exception {
-    if (n != 32) {
-      throw new IllegalArgumentException("Use tasks 32 THREADS");
+    if (n != 27) {
+      throw new IllegalArgumentException("Use tasks 27 THREADS");
     }
     run(
         tasksTopology(),
@@ -238,7 +238,7 @@ final class Streaming {
   /** The topology of tasks, apart from the running application so a test can drive it. */
   static Topology tasksTopology() {
     StreamsBuilder b = new StreamsBuilder();
-    b.stream(topic(32), Consumed.with(Serdes.String(), Serdes.Long()))
+    b.stream(topic(27), Consumed.with(Serdes.String(), Serdes.Long()))
         .groupByKey()
         .reduce(
             Long::sum,
@@ -247,19 +247,19 @@ final class Streaming {
                 .withValueSerde(Serdes.Long()))
         .toStream()
         .mapValues(total -> String.valueOf(total))
-        .to("lab32-sums", Produced.with(Serdes.String(), Serdes.String()));
+        .to("lab27-sums", Produced.with(Serdes.String(), Serdes.String()));
     return b.build();
   }
 
-  /** Threads, one standby copy, and a handler that skips a bad value into lab32-dlq. */
+  /** Threads, one standby copy, and a handler that skips a bad value into lab27-dlq. */
   static Properties tasksConfig(int threads) {
-    var p = config("course-tasks-32");
+    var p = config("course-tasks-27");
     p.put(StreamsConfig.NUM_STREAM_THREADS_CONFIG, threads);
     p.put(StreamsConfig.NUM_STANDBY_REPLICAS_CONFIG, 1);
     p.put(
         StreamsConfig.DESERIALIZATION_EXCEPTION_HANDLER_CLASS_CONFIG,
         LogAndContinueExceptionHandler.class.getName());
-    p.put("errors.dead.letter.queue.topic.name", "lab32-dlq");
+    p.put("errors.dead.letter.queue.topic.name", "lab27-dlq");
     return p;
   }
 

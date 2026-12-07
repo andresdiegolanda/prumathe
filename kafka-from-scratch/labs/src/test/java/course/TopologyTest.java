@@ -20,12 +20,12 @@ class TopologyTest {
     try (TopologyTestDriver driver =
         new TopologyTestDriver(Streaming.joinsTopology(), Streaming.config("test-joins"))) {
       TestInputTopic<String, String> customers =
-          driver.createInputTopic("lab31-customers", new StringSerializer(), new StringSerializer());
+          driver.createInputTopic("lab25-customers", new StringSerializer(), new StringSerializer());
       TestInputTopic<String, String> orders =
-          driver.createInputTopic("lab31", new StringSerializer(), new StringSerializer());
+          driver.createInputTopic("lab25", new StringSerializer(), new StringSerializer());
       TestOutputTopic<String, String> enriched =
           driver.createOutputTopic(
-              "lab31-enriched", new StringDeserializer(), new StringDeserializer());
+              "lab25-enriched", new StringDeserializer(), new StringDeserializer());
 
       customers.pipeInput("c1", "Ana");
       orders.pipeInput("o1", "c1:100");
@@ -46,7 +46,7 @@ class TopologyTest {
   }
 
   /**
-   * The driver shows the skip. It does not show the copy in lab32-dlq: for that the lesson runs the
+   * The driver shows the skip. It does not show the copy in lab27-dlq: for that the lesson runs the
    * same topology on the cluster.
    */
   @Test
@@ -54,11 +54,11 @@ class TopologyTest {
     try (TopologyTestDriver driver =
         new TopologyTestDriver(Streaming.tasksTopology(), Streaming.tasksConfig(1))) {
       TestInputTopic<String, Long> readings =
-          driver.createInputTopic("lab32", new StringSerializer(), new LongSerializer());
+          driver.createInputTopic("lab27", new StringSerializer(), new LongSerializer());
       TestInputTopic<String, String> text =
-          driver.createInputTopic("lab32", new StringSerializer(), new StringSerializer());
+          driver.createInputTopic("lab27", new StringSerializer(), new StringSerializer());
       TestOutputTopic<String, String> sums =
-          driver.createOutputTopic("lab32-sums", new StringDeserializer(), new StringDeserializer());
+          driver.createOutputTopic("lab27-sums", new StringDeserializer(), new StringDeserializer());
 
       readings.pipeInput("sensor-0", 10L);
       text.pipeInput("sensor-0", "not-a-number");

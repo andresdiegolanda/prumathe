@@ -38,12 +38,11 @@ final class Kafka {
   private Kafka() {}
 
   /**
-   * Lesson topics are named lab1 to lab35; a lesson that prepares no topic has none. The number is
-   * the topic's, not the displayed lesson's: lab28 belongs to the console lesson.
+   * Lesson topics are named lab0 to lab35, and the number is the lesson's: lesson 30 uses lab30.
    */
   static String topic(int n) {
-    if (n < 1 || n > 35) {
-      throw new IllegalArgumentException("Lesson ID must be 1..35");
+    if (n < 0 || n > 35) {
+      throw new IllegalArgumentException("Lesson number must be 0..35");
     }
     return "lab" + n;
   }

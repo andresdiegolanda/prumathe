@@ -9,7 +9,7 @@ import org.springframework.kafka.listener.CommonContainerStoppingErrorHandler;
 
 @Configuration
 public class KafkaConfig {
-    public static final String ORDERS = "spring-orders";
+    public static final String ORDERS = "lab35";
 
     @Bean
     NewTopic ordersTopic() {

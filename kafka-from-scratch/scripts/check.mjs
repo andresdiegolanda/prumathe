@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'visuals', 'reference', 'figures', 'glossary', 'about', 'forum']) {
+for (const name of ['curriculum', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -89,8 +89,21 @@ for (const l of lessons) {
     frames++;
   }
   for (const s of l.lab) {
-    for (const key of ['title', 'text', 'expected']) bilingual(s[key], l.slug + ' ' + key);
+    for (const key of ['title', 'text']) bilingual(s[key], l.slug + ' ' + key);
+    assert.ok(s.observe.length > 0 && s.observe[0].where === 'terminal', l.slug + ' observes nothing in the terminal');
+    for (const o of s.observe) {
+      assert.ok(['terminal', 'visor', 'console'].includes(o.where), l.slug + ' observes in an unknown place');
+      bilingual(o, l.slug + ' observe ' + o.where);
+    }
     assert.ok(s.command);
+    // Every line of the command is explained part by part, with its drawing.
+    const lines = s.command.split('\n').filter((x) => x.trim());
+    const explained = ctx.window.KAFKA_COMMANDS.explainCommand(s.command);
+    assert.equal(explained.length, lines.length, l.slug + ' has a command line without its explanation');
+    for (const x of explained) {
+      for (const p of x.parts) bilingual(p.about, l.slug + ' part ' + p.text);
+      for (const lang of ['en', 'es']) assert.ok(x.figure[lang].includes('<svg') && !/undefined|NaN/.test(x.figure[lang]), l.slug + ' drawing of ' + x.line);
+    }
     // Windows PowerShell rejects a bare argument that begins with @: it has to be quoted.
     assert.ok(!/(^|\s)@\S/m.test(s.command), l.slug + ' has an unquoted @ argument: ' + s.command);
     for (const cmd of s.command.matchAll(/docker compose run --rm lab ([\w-]+)/g)) {
@@ -128,6 +141,18 @@ for (const l of lessons) {
   assert.ok(page.includes('data-lesson="' + l.id + '"'), l.slug + ' incorrect page index');
 }
 
+// The animation of every model: at least three moments, each with its text in both languages and
+// nothing undefined in what it moves or draws.
+for (const type of new Set(lessons.map((l) => l.visual)))
+  for (const theme of visuals.themes) {
+    const en = visuals.animation(type, {}, 'en', theme), es = visuals.animation(type, {}, 'es', theme);
+    assert.ok(en.length >= 3 && en.length === es.length, `the animation of ${type} needs at least three moments in both languages`);
+    en.forEach((m, i) => {
+      bilingual({ en: m.text, es: es[i].text }, `animation ${type} moment ${i + 1}`);
+      assert.ok(!/undefined|NaN/.test(JSON.stringify(m)), `animation ${type} moment ${i + 1} (${theme})`);
+    });
+  }
+
 const unitStarts = [
   'before-you-start', 'start', 'keys-order', 'rebalances', 'retention',
   'schemas', 'streams', 'security', 'capstone',
@@ -139,14 +164,23 @@ units.forEach((_, unit) => {
 });
 assert.equal(lessons[0].slug, 'before-you-start');
 assert.equal(lessons[0].source, 'docker');
-assert.equal(lessons[0].lab.length, 4);
-assert.ok(lessons[0].lab.every((s) => !s.command.includes('prepare ')));
+assert.equal(lessons[0].lab.length, 5);
+// Lesson N uses lab N: it prepares labN, every numbered lab command it gives carries N, and every
+// topic named labN in its commands is one of its own.
+const unnumbered = new Set(['help', 'cluster', 'read-topic', 'describe-group', 'delivery', 'schema', 'connect-status', 'outbox', 'acl']);
+for (const l of lessons) {
+  const commands = l.lab.map((s) => s.command).join('\n');
+  assert.ok(commands.includes('docker compose run --rm lab prepare ' + l.id + '\n') || commands.endsWith('docker compose run --rm lab prepare ' + l.id), `lesson ${l.id} does not prepare lab${l.id}`);
+  for (const [, cmd, n] of commands.matchAll(/docker compose run --rm lab ([\w-]+) (\d+)/g))
+    if (!unnumbered.has(cmd)) assert.equal(Number(n), l.id, `lesson ${l.id} runs ${cmd} ${n}`);
+  for (const [, n] of commands.matchAll(/\blab(\d+)\b/g)) assert.equal(Number(n), l.id, `lesson ${l.id} names lab${n}`);
+}
 assert.equal(lessons[1].slug, 'start');
 assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
 assert.equal(frames, lessons.length * 3);
 assert.equal(questions, lessons.length * 3);
-assert.equal(steps, 168);
+assert.equal(steps, 171);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)
@@ -248,7 +282,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'visuals.js', 'reference.js', 'figures.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }

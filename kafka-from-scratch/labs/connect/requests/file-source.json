@@ -2,7 +2,7 @@
   "connector.class": "FileStreamSource",
   "tasks.max": "1",
   "file": "/data/orders.txt",
-  "topic": "lab34",
+  "topic": "lab22",
   "value.converter": "org.apache.kafka.connect.json.JsonConverter",
   "value.converter.schemas.enable": "false",
   "transforms": "wrap,origin",

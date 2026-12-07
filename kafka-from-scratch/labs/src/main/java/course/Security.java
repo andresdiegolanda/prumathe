@@ -54,17 +54,17 @@ final class Security {
   static void acl(String mode) throws Exception {
     if (mode.equals("setup")) {
       try (Admin a = Admin.create(secured("admin"))) {
-        ensure(a, "lab22-secured", 1, (short) 1, Map.of());
+        ensure(a, "lab28-secured", 1, (short) 1, Map.of());
         a.createAcls(
                 List.of(
-                    allow("writer", ResourceType.TOPIC, "lab22-secured", AclOperation.WRITE),
+                    allow("writer", ResourceType.TOPIC, "lab28-secured", AclOperation.WRITE),
                     allow(
                         "writer",
                         ResourceType.CLUSTER,
                         "kafka-cluster",
                         AclOperation.IDEMPOTENT_WRITE),
-                    allow("reader", ResourceType.TOPIC, "lab22-secured", AclOperation.READ),
-                    allow("reader", ResourceType.GROUP, "lab22-readers", AclOperation.READ)))
+                    allow("reader", ResourceType.TOPIC, "lab28-secured", AclOperation.READ),
+                    allow("reader", ResourceType.GROUP, "lab28-readers", AclOperation.READ)))
             .all()
             .get(30, TimeUnit.SECONDS);
         System.out.println("Created writer WRITE and reader READ ACLs.");
@@ -79,7 +79,7 @@ final class Security {
       // TopicAuthorizationException, which is the point of the lesson.
       p.put("enable.idempotence", "false");
       try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
-        send(producer, "lab22-secured", null, null, "order-42", "ACL test");
+        send(producer, "lab28-secured", null, null, "order-42", "ACL test");
       }
     } else {
       throw new IllegalArgumentException("acl setup|writer|reader");

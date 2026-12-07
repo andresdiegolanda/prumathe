@@ -19,15 +19,15 @@ import org.apache.kafka.common.errors.RecordDeserializationException;
 import org.apache.kafka.common.errors.RetriableException;
 
 /**
- * Failures on purpose (lab33): sends the producer retries and sends it refuses at once, and a
+ * Failures on purpose (lab14): sends the producer retries and sends it refuses at once, and a
  * record the consumer cannot deserialize.
  */
 final class Errors {
   private Errors() {}
 
   private static void check(int n) {
-    if (n != 33) {
-      throw new IllegalArgumentException("Use send-errors 33, poison-seed 33 or poison 33");
+    if (n != 14) {
+      throw new IllegalArgumentException("Use send-errors 14, poison-seed 14 or poison 14");
     }
   }
 
@@ -72,7 +72,7 @@ final class Errors {
     }
   }
 
-  /** Three Integers in lab33-numbers and, third in the log, a text that is not an Integer. */
+  /** Three Integers in lab14-numbers and, third in the log, a text that is not an Integer. */
   static void poisonSeed(int n) throws Exception {
     check(n);
     var numbers = producerProps(BOOT);

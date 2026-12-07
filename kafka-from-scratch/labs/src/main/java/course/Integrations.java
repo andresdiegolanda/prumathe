@@ -122,7 +122,7 @@ final class Integrations {
                         + " event_id")) {
           int count = 0;
           while (rows.next()) {
-            send(p, "lab19", null, null, rows.getString(2), rows.getString(3));
+            send(p, "lab23", null, null, rows.getString(2), rows.getString(3));
             count++;
             if (mode.equals("crash")) {
               throw new IllegalStateException(
@@ -143,13 +143,13 @@ final class Integrations {
   }
 
   /**
-   * A real Kafka Streams topology inside this process: a keyed count (lab20) or a windowed
-   * count with grace (lab21), with exactly_once_v2 and temporary local state. Runs until
+   * A real Kafka Streams topology inside this process: a keyed count (lab24) or a windowed
+   * count with grace (lab26), with exactly_once_v2 and temporary local state. Runs until
    * Ctrl+C.
    */
   static void streams(int n, boolean windowed) throws Exception {
-    if (n != (windowed ? 21 : 20)) {
-      throw new IllegalArgumentException("Use streams 20 or windows 21");
+    if (n != (windowed ? 26 : 24)) {
+      throw new IllegalArgumentException("Use streams 24 or windows 26");
     }
     StreamsBuilder b = new StreamsBuilder();
     KStream<String, String> input =
@@ -165,19 +165,19 @@ final class Integrations {
                   KeyValue.pair(
                       w.key() + "@[" + w.window().start() + "," + w.window().end() + ")",
                       String.valueOf(value)))
-          .to("lab21-windows", Produced.with(Serdes.String(), Serdes.String()));
+          .to("lab26-windows", Produced.with(Serdes.String(), Serdes.String()));
     } else {
       input
           .groupByKey()
           .count(Materialized.as("order-counts"))
           .toStream()
           .mapValues(value -> String.valueOf(value))
-          .to("lab20-counts", Produced.with(Serdes.String(), Serdes.String()));
+          .to("lab24-counts", Produced.with(Serdes.String(), Serdes.String()));
     }
     var topology = b.build();
     System.out.println(topology.describe());
     var p = base(BOOT);
-    p.put(StreamsConfig.APPLICATION_ID_CONFIG, windowed ? "course-window-21" : "course-count-20");
+    p.put(StreamsConfig.APPLICATION_ID_CONFIG, windowed ? "course-window-26" : "course-count-24");
     p.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());
     p.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());
     p.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);

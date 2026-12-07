@@ -179,3 +179,10 @@ Los pasos de una lupa que abre un recorrido usan los números y la historia de e
 
 Origen: Kafka 2.5.0. En el primer dibujo de la replicación, una seguidora se atrasaba y salía del ISR antes de que cayera el líder, y el ISR quedaba en una réplica, mientras el recorrido de un broker que cae dice que baja a dos; los pasos se reordenaron. El paso del commit decía que un coordinador nuevo termina un commit ya preparado, y KIP-98 no lo dice: salió ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la pasada de navegador abre cada lupa desde las paradas que la nombran; que cuente lo mismo que su recorrido, y que cada dato tenga fuente, es revisión.
+
+### El número que ve quien cursa es el mismo en todos lados
+
+La lección, su laboratorio, su tópico y sus comandos llevan el mismo número. Un desfase, como la lección 3 con el laboratorio 2, obliga a traducir en cada paso y confunde aunque esté documentado; se evita con un laboratorio trivial en las lecciones que no tenían uno, y una renumeración sube la versión mayor del kit.
+
+Origen: Kafka 2.6.0 y kit 3.0.0. Desde la 1.6.0 una lección insertada tomaba el siguiente tópico libre: ninguna lección usaba el número de su laboratorio, y cinco no tenían uno numerado ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` exige que la lección N prepare labN, que cada comando numerado lleve N y que cada tópico labN que nombra sea suyo.

@@ -23,14 +23,31 @@ window.KAFKA_COURSE = (() => {
     lessons.push({ id: lessons.length, unit: unitOf(lessons.length), slug, title, intro, visual, frames, experiment, quiz, lab, source });
   const F = (title, text, rule) => ({ title, text, rule });
   const Q = (question, options, correct, explanation) => ({ question, options, correct, explanation });
-  const S = (title, text, command, expected) => ({ title, text, command, expected });
+  // A lab step: what to do, the command, and what to observe after it, in each place it shows: the
+  // terminal (T), the live viewer (V) or the console of lesson 30 (W). A bare B is the terminal.
+  const T = (en, es) => ({ where: 'terminal', en, es });
+  const V = (en, es) => ({ where: 'visor', en, es });
+  const W = (en, es) => ({ where: 'console', en, es });
+  const S = (title, text, command, ...observe) => ({ title, text, command, observe: observe.map((o) => (o.where ? o : T(o.en, o.es))) });
   const run = (s) => 'docker compose run --rm lab ' + s;
+  // What prepare N leaves in the viewer: labN with its partitions, and the topics that go with it.
+  const THREE = [4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35];
+  const WITH = { 14: ['lab14-numbers', 'lab14-dlq'], 17: ['lab17-effects'], 19: ['lab19-output'], 22: ['lab22-dlq'], 24: ['lab24-counts'], 25: ['lab25-customers', 'lab25-enriched', 'lab25-totals'], 26: ['lab26-windows'], 27: ['lab27-sums', 'lab27-dlq'], 34: ['lab34-output'] };
+  const prepared = (n) => {
+    const p = THREE.includes(n) ? 3 : 1, id = String(n).padStart(2, '0'), w = WITH[n] || [];
+    const more = (and) => w.slice(0, -1).join(', ') + (w.length > 1 ? and : '') + w.slice(-1);
+    return V(
+      `Under lesson ${id}, lab${n} with ${p === 1 ? 'one partition' : p + ' partitions'}, each with its leader and three replicas in the ISR, and no records yet${w.length ? `; under it, ${more(' and ')}` : ''}.`,
+      `Bajo la lección ${id}, lab${n} con ${p === 1 ? 'una partición' : p + ' particiones'}, cada una con su líder y tres réplicas en el ISR, y todavía sin mensajes${w.length ? `; debajo, ${more(' y ')}` : ''}.`,
+    );
+  };
   const prep = (n) =>
     S(
       B('Prepare this lab', 'Prepará este laboratorio'),
       B('In a terminal, enter the extracted labs folder. Start the cluster, then prepare this lesson’s own topics. Preparation deletes only this lesson’s previous practice topics.', 'En una terminal, entrá a la carpeta labs descomprimida. Levantá el clúster y prepará los tópicos de esta lección. La preparación borra únicamente los tópicos de práctica de esta lección.'),
       'docker compose up -d --wait\n' + run('prepare ' + n),
       B('Three healthy brokers and READY. Run lesson 00 first if the lab image has not been built.', 'Tres brokers saludables y READY. Hacé primero la lección 00 si todavía no construiste la imagen del laboratorio.'),
+      prepared(n),
     );
   const tool = (name, args) => 'docker compose exec kafka1 /opt/kafka/bin/' + name + ' --bootstrap-server kafka1:9092 ' + args;
   const http = (args) => 'docker compose run --rm http -s ' + args;
@@ -71,7 +88,7 @@ window.KAFKA_COURSE = (() => {
         B('Which topics does a lab preparation step delete?', '¿Qué tópicos borra el paso de preparación de un lab?'),
         [B('All topics in the course cluster', 'Todos los tópicos del clúster del curso'), B('Only that lesson’s practice topics', 'Solo los tópicos de práctica de esa lección'), B('Only topics that no consumer has read yet', 'Solo los tópicos que ningún consumidor leyó todavía')],
         1,
-        B('Preparation resets that lesson’s practice topics and known inactive groups; stop its consumers first. It does not clear the whole cluster. Lesson 00 has no preparation step because it creates no topics.', 'La preparación reinicia los tópicos de práctica y grupos inactivos conocidos de esa lección; detené antes sus consumidores. No vacía el clúster entero. La lección 00 no tiene preparación porque no crea tópicos.'),
+        B('Preparation resets that lesson’s practice topics and known inactive groups; stop its consumers first. It does not clear the whole cluster. Lesson 00 prepares lab0, its own topic, to show how every lesson starts.', 'La preparación reinicia los tópicos de práctica y grupos inactivos conocidos de esa lección; detené antes sus consumidores. No vacía el clúster entero. La lección 00 prepara lab0, su propio tópico, para mostrar cómo empieza cada lección.'),
       ),
       Q(
         B('Where is progress stored, and what does marking a lab done mean?', '¿Dónde se guarda el avance y qué significa marcar un lab como hecho?'),
@@ -104,6 +121,12 @@ window.KAFKA_COURSE = (() => {
         B('Run the supplied client’s help command. On first use, Compose builds the missing lab image from the included Dockerfile; that downloads build dependencies. Java and Maven stay in containers. This command lists the experiments without creating topics.', 'Ejecutá la ayuda del cliente incluido. En el primer uso, Compose construye la imagen lab faltante con el Dockerfile incluido; eso descarga dependencias de compilación. Java y Maven quedan en contenedores. Este comando enumera los experimentos sin crear tópicos.'),
         run('help'),
         B('“Kafka course lab / Laboratorio Kafka” and a “Commands:” list including cluster, prepare N and seed N. Help checks the client starts; it does not test a broker connection.', '«Kafka course lab / Laboratorio Kafka» y una lista «Commands:» con cluster, prepare N y seed N. La ayuda comprueba que el cliente arranca; no prueba una conexión al broker.'),
+      ),
+      S(
+        B('Prepare this lesson’s topic', 'Prepará el tópico de esta lección'),
+        B('Every lesson starts by preparing its own topic, labN, where N is the number of the lesson; its other commands carry the same N. This lesson’s topic is lab0. Preparation deletes and creates again only the topics of its lesson.', 'Cada lección empieza preparando su propio tópico, labN, donde N es el número de la lección; sus otros comandos llevan el mismo N. El tópico de esta lección es lab0. La preparación borra y vuelve a crear solo los tópicos de su lección.'),
+        run('prepare 0'),
+        B('READY lab0 partitions=1 replicas=3, and that only this lesson’s Kafka data was reset. This command does reach the brokers.', 'READY lab0 partitions=1 replicas=3, y que solo se reiniciaron los datos de Kafka de esta lección. Este comando sí llega a los brokers.'),
       ),
     ],
     'docker',
@@ -164,7 +187,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:2.1.1 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:2.1.1. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.0.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.0.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -182,13 +205,40 @@ window.KAFKA_COURSE = (() => {
         B('Open the live viewer', 'Abrí el visor en vivo'),
         B('The viewer is a page that reads the cluster every half second and draws brokers, topics, partitions, records and groups as the lessons change them. It only reads: the lab commands print the same with it open. Leave it open in a browser tab for the rest of the course.', 'El visor es una página que lee el clúster cada medio segundo y dibuja brokers, tópicos, particiones, registros y grupos a medida que las lecciones los cambian. Solo lee: los comandos del lab imprimen lo mismo con el visor abierto. Dejalo abierto en una pestaña durante el resto del curso.'),
         'docker compose up -d visor',
-        B('Open http://localhost:18090: three brokers, the active controller and no lesson topic yet. Port 18090 must be free.', 'Abrí http://localhost:18090: tres brokers, el controlador activo y todavía ningún tópico de lección. El puerto 18090 tiene que estar libre.'),
+        T(
+          'Compose starts the container of the viewer in the background and gives the terminal back. Port 18090 must be free.',
+          'Compose arranca el contenedor del visor en segundo plano y te devuelve la terminal. El puerto 18090 tiene que estar libre.',
+        ),
+        V(
+          'Open http://localhost:18090: three brokers, the active controller and, if you did lesson 00, lab0 under lesson 00.',
+          'Abrí http://localhost:18090: tres brokers, el controlador activo y, si hiciste la lección 00, lab0 bajo la lección 00.',
+        ),
+      ),
+      S(
+        B('Prepare this lesson’s topic', 'Prepará el tópico de esta lección'),
+        B('With the viewer open, prepare lab1, the topic of this lesson, and watch it appear.', 'Con el visor abierto, prepará lab1, el tópico de esta lección, y miralo aparecer.'),
+        run('prepare 1'),
+        T(
+          'READY lab1 partitions=1 replicas=3, and that only the Kafka data of this lesson was reset.',
+          'READY lab1 partitions=1 replicas=3, y que solo se reiniciaron los datos de Kafka de esta lección.',
+        ),
+        V(
+          'lab1 appears under lesson 01, with one partition, its leader and three replicas in the ISR; the feed says that lab1 was created.',
+          'lab1 aparece bajo la lección 01, con una partición, su líder y tres réplicas en el ISR; el registro dice que se creó lab1.',
+        ),
       ),
       S(
         B('Pause safely', 'Pausá sin perder datos'),
         B('Stop when you finish; volumes keep the data. Start again with up -d --wait. Use down --volumes only when you deliberately want to erase all course data.', 'Al terminar, detené los servicios; los volúmenes conservan los datos. Volvé con up -d --wait. Usá down --volumes solo cuando quieras borrar todos los datos del curso.'),
         'docker compose stop\ndocker compose up -d --wait',
-        B('The same cluster returns. While it is stopped the viewer says the cluster does not answer, then draws it again. Keep both running for the next lesson; docker compose stop visor closes the viewer.', 'Vuelve el mismo clúster. Mientras está detenido, el visor dice que el clúster no responde y después lo vuelve a dibujar. Dejá los dos funcionando para la siguiente lección; docker compose stop visor cierra el visor.'),
+        T(
+          'Compose stops kafka1, kafka2 and kafka3, then starts them and waits until they are healthy: the same cluster returns, with its data. Keep it and the viewer running for the next lesson; docker compose stop visor closes the viewer.',
+          'Compose detiene kafka1, kafka2 y kafka3, después los arranca y espera a que estén saludables: vuelve el mismo clúster, con sus datos. Dejalo funcionando con el visor para la próxima lección; docker compose stop visor cierra el visor.',
+        ),
+        V(
+          'While the brokers are stopped, the viewer says that the cluster does not answer; when they are back, it draws them again, with lab1. If it still says so a minute later, restart it with docker compose restart visor: the brokers can come back on other addresses of the Docker network.',
+          'Mientras los brokers están detenidos, el visor dice que el clúster no responde; cuando vuelven, los dibuja de nuevo, con lab1. Si un minuto después lo sigue diciendo, reinicialo con docker compose restart visor: los brokers pueden volver con otras direcciones de la red de Docker.',
+        ),
       ),
     ],
     'quickstart',
@@ -239,24 +289,42 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(1),
+      prep(2),
       S(
         B('Append three facts', 'Agregá tres hechos'),
         B('Produce three fictional café orders with stable keys.', 'Publicá tres pedidos ficticios del café con claves estables.'),
-        run('seed 1'),
-        B('Three acknowledged records, with partition and offset.', 'Tres mensajes confirmados, con partición y offset.'),
+        run('seed 2'),
+        T(
+          'Three ACK lines, all in partition 0, with offsets 0, 1 and 2 and the keys order-1, order-2 and order-1.',
+          'Tres líneas ACK, todas en la partición 0, con los offsets 0, 1 y 2 y las claves order-1, order-2 y order-1.',
+        ),
+        V(
+          'lab2 now holds three records in P0, offsets 0 to 2, and the feed says that lab2 received them. Hover a record to see its key and value.',
+          'lab2 ahora tiene tres mensajes en P0, offsets 0 a 2, y el registro dice que lab2 los recibió. Pasá el mouse por un mensaje para ver su clave y su valor.',
+        ),
       ),
       S(
         B('Read the log', 'Leé el log'),
         B('This reader directly assigns partitions and starts at the earliest retained offset. It does not store a group checkpoint.', 'Este lector se asigna las particiones y empieza en el primer offset retenido. No guarda un checkpoint de grupo.'),
-        run('read 1'),
-        B('Three records appear.', 'Aparecen tres mensajes.'),
+        run('read 2'),
+        T(
+          'One line per record, with partition, offset, timestamp, key, value and headers, and RECORDS 3 at the end.',
+          'Una línea por mensaje, con partición, offset, timestamp, clave, valor y encabezados, y RECORDS 3 al final.',
+        ),
+        V(
+          'Nothing changes: read takes the partitions itself and joins no group, so no group appears and no bookmark is saved.',
+          'No cambia nada: read toma las particiones por su cuenta y no entra en ningún grupo, así que no aparece ningún grupo ni se guarda ningún señalador.',
+        ),
       ),
       S(
         B('Read it again', 'Volvé a leerlo'),
         B('Run the identical command. Compare the offsets.', 'Ejecutá el mismo comando. Compará los offsets.'),
-        run('read 1'),
+        run('read 2'),
         B('The same records and offsets. Reading did not delete anything.', 'Los mismos mensajes y offsets. Leer no borró nada.'),
+        V(
+          'lab2 still has the same three records, offsets 0 to 2: reading took nothing away.',
+          'lab2 sigue con los mismos tres mensajes, offsets 0 a 2: leer no se llevó nada.',
+        ),
       ),
     ],
     'design',
@@ -307,24 +375,45 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(2),
+      prep(3),
       S(
         B('Send an envelope', 'Mandá un sobre'),
         B('The sample producer attaches event-type and trace-id headers.', 'El productor de ejemplo agrega cabeceras event-type y trace-id.'),
-        run('seed 2'),
-        B('Three records acknowledged.', 'Tres mensajes confirmados.'),
+        run('seed 3'),
+        T(
+          'Three ACK lines, in partition 0, offsets 0 to 2.',
+          'Tres líneas ACK, en la partición 0, offsets 0 a 2.',
+        ),
+        V(
+          'lab3 receives three records in P0, offsets 0 to 2.',
+          'lab3 recibe tres mensajes en P0, offsets 0 a 2.',
+        ),
       ),
       S(
         B('Inspect every field', 'Inspeccioná cada campo'),
         B('Read the key, value, headers, timestamp, partition and offset together.', 'Leé juntos clave, valor, cabeceras, timestamp, partición y offset.'),
-        run('read 2'),
-        B('Headers are printed separately from the JSON value.', 'Las cabeceras aparecen separadas del valor JSON.'),
+        run('read 3'),
+        T(
+          'Each record prints its key, its JSON value and, apart, its headers: event-type=OrderPlaced and trace-id=course-demo.',
+          'Cada mensaje imprime su clave, su valor JSON y, aparte, sus encabezados: event-type=OrderPlaced y trace-id=course-demo.',
+        ),
+        V(
+          'Hover a record of lab3: the viewer shows its key, value, timestamp and headers, the same fields the terminal printed.',
+          'Pasá el mouse por un mensaje de lab3: el visor muestra su clave, su valor, su timestamp y sus encabezados, los mismos campos que imprimió la terminal.',
+        ),
       ),
       S(
         B('Repeat the business key', 'Repetí la clave de negocio'),
         B('Produce the same sample again, then read.', 'Publicá otra vez la misma muestra y leé.'),
-        run('seed 2') + '\n' + run('read 2'),
-        B('Six records. Repeated keys did not overwrite earlier records.', 'Seis mensajes. Repetir claves no sobrescribió los anteriores.'),
+        run('seed 3') + '\n' + run('read 3'),
+        T(
+          'Three more ACK lines, offsets 3 to 5, then RECORDS 6: the repeated keys did not overwrite the earlier records.',
+          'Tres líneas ACK más, offsets 3 a 5, y después RECORDS 6: las claves repetidas no pisaron los mensajes anteriores.',
+        ),
+        V(
+          'lab3 grows to six records in P0, offsets 0 to 5: order-1 appears four times, each with its own offset.',
+          'lab3 crece a seis mensajes en P0, offsets 0 a 5: order-1 aparece cuatro veces, cada una con su propio offset.',
+        ),
       ),
     ],
     'concepts',
@@ -375,24 +464,39 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(3),
+      prep(4),
       S(
         B('Inspect the topic', 'Inspeccioná el tópico'),
         B('Preparation created a topic with three partitions and three replicas per partition.', 'La preparación creó un tópico con tres particiones y tres réplicas por partición.'),
-        run('describe 3'),
+        run('describe 4'),
         B('Partitions 0, 1 and 2, each with a leader and an ISR list.', 'Particiones 0, 1 y 2, cada una con líder y lista de ISR.'),
+        V(
+          'The same in the viewer: lab4 has P0, P1 and P2, each with its leader and three replicas in the ISR, and the leaders are spread over the brokers. Click a partition for the detail.',
+          'Lo mismo en el visor: lab4 tiene P0, P1 y P2, cada una con su líder y tres réplicas en el ISR, y los líderes están repartidos entre los brokers. Hacé clic en una partición para ver el detalle.',
+        ),
       ),
       S(
         B('Write to all lanes', 'Escribí en todos los carriles'),
         B('This lesson deliberately chooses each partition to make the addresses obvious.', 'Esta lección elige cada partición explícitamente para que se vean las direcciones.'),
-        run('seed 3'),
-        B('Records acknowledged in all three partitions.', 'Mensajes confirmados en las tres particiones.'),
+        run('seed 4'),
+        T(
+          'Six ACK lines: offsets 0 and 1 in each of the partitions 0, 1 and 2.',
+          'Seis líneas ACK: los offsets 0 y 1 en cada una de las particiones 0, 1 y 2.',
+        ),
+        V(
+          'Two records in each partition of lab4: P0, P1 and P2 each hold their own offsets 0 and 1.',
+          'Dos mensajes en cada partición de lab4: P0, P1 y P2 tienen cada una sus propios offsets 0 y 1.',
+        ),
       ),
       S(
         B('Compare addresses', 'Compará las direcciones'),
         B('Read and group the output mentally by partition.', 'Leé y agrupá mentalmente la salida por partición.'),
-        run('read 3'),
+        run('read 4'),
         B('Offset 0 occurs in three partitions. The display order is not a total event order.', 'El offset 0 aparece en tres particiones. El orden de la pantalla no es un orden total de eventos.'),
+        V(
+          'Nothing changes: still two records per partition, each partition counting its offsets from 0.',
+          'No cambia nada: siguen dos mensajes por partición, y cada partición cuenta sus offsets desde 0.',
+        ),
       ),
     ],
     'design',
@@ -443,24 +547,42 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(4),
+      prep(5),
       S(
         B('Observe key routing', 'Observá el ruteo por clave'),
         B('The default Java partitioner routes repeated order keys.', 'El particionador Java por defecto distribuye claves de pedido repetidas.'),
-        run('seed 4') + '\n' + run('read 4'),
-        B('Repeated keys share a partition.', 'Las claves repetidas comparten partición.'),
+        run('seed 5') + '\n' + run('read 5'),
+        T(
+          'The two order-1 records go to the same partition, and order-2 to another; read lists them partition by partition, and RECORDS 3.',
+          'Los dos mensajes order-1 van a la misma partición, y order-2 a otra; read los lista partición por partición, y RECORDS 3.',
+        ),
+        V(
+          'lab5: P1 holds the two order-1 records and P0 the order-2 record; P2 stays empty.',
+          'lab5: P1 tiene los dos mensajes order-1 y P0 el mensaje order-2; P2 queda vacía.',
+        ),
       ),
       S(
         B('Add a partition', 'Agregá una partición'),
         B('Increase this lesson topic from three to four partitions.', 'Aumentá de tres a cuatro las particiones del tópico de esta lección.'),
-        run('expand 4 4'),
-        B('PartitionCount is now 4.', 'PartitionCount ahora es 4.'),
+        run('expand 5 4'),
+        T(
+          'EXPANDED: the topic now has 4 partitions.',
+          'EXPANDED: el tópico ahora tiene 4 particiones.',
+        ),
+        V(
+          'lab5 now has four partitions: the new P3 is empty, and the feed says that lab5 went from 3 to 4 partitions.',
+          'lab5 ahora tiene cuatro particiones: la nueva P3 está vacía, y el registro dice que lab5 pasó de 3 a 4 particiones.',
+        ),
       ),
       S(
         B('Send the same keys again', 'Mandá las mismas claves otra vez'),
         B('Compare new and earlier records; some keys may move.', 'Compará los mensajes nuevos con los anteriores; algunas claves pueden cambiar de partición.'),
-        run('seed 4') + '\n' + run('read 4'),
+        run('seed 5') + '\n' + run('read 5'),
         B('Earlier records remain where they were. The partitioner has not migrated them.', 'Los mensajes anteriores siguen donde estaban. El particionador no los migró.'),
+        V(
+          'With four partitions the same keys go elsewhere: the new order-1 records land in P2 and order-2 in P3, while the old ones stay in P1 and P0.',
+          'Con cuatro particiones las mismas claves van a otro lado: los nuevos order-1 caen en P2 y order-2 en P3, mientras los viejos quedan en P1 y P0.',
+        ),
       ),
     ],
     'producer',
@@ -511,24 +633,42 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(5),
+      prep(6),
       S(
         B('Measure small batches', 'Medí lotes chicos'),
         B('Send 2,000 synthetic records with linger 0 and small batches.', 'Mandá 2.000 mensajes sintéticos con linger 0 y lotes chicos.'),
-        run('benchmark 5 0 1024'),
-        B('Elapsed time and producer metrics. Save the result.', 'Tiempo transcurrido y métricas del productor. Guardá el resultado.'),
+        run('benchmark 6 0 1024'),
+        T(
+          'ACKNOWLEDGED 2000 with the elapsed milliseconds, then metrics of the producer: a small batch-size-avg and a few records per request. Save the result.',
+          'ACKNOWLEDGED 2000 con los milisegundos que tardó, y después métricas del productor: un batch-size-avg chico y pocos mensajes por pedido. Guardá el resultado.',
+        ),
+        V(
+          'lab6 receives 2000 records in its only partition; the viewer keeps the last fifty.',
+          'lab6 recibe 2000 mensajes en su única partición; el visor muestra los últimos cincuenta.',
+        ),
       ),
       S(
         B('Allow batching', 'Permití armar lotes'),
         B('Send the same workload with a short linger and larger batch size.', 'Mandá la misma carga con una espera corta y lotes más grandes.'),
-        run('benchmark 5 20 65536'),
+        run('benchmark 6 20 65536'),
         B('Compare batch-size-avg and records-per-request-avg. Results depend on your machine.', 'Compará batch-size-avg y records-per-request-avg. Los resultados dependen de tu máquina.'),
+        V(
+          'Another 2000 records: P0 of lab6 now ends at offset 4000.',
+          'Otros 2000 mensajes: la P0 de lab6 ahora termina en el offset 4000.',
+        ),
       ),
       S(
         B('Account for all records', 'Contá todos los mensajes'),
         B('Inspect end offsets after both runs. A benchmark that loses records is misleading.', 'Inspeccioná los offsets finales tras las dos corridas. Un benchmark que pierde mensajes engaña.'),
-        run('offsets 5'),
-        B('The sum of end offsets is 4,000 on the freshly prepared topic.', 'En el tópico recién preparado, la suma de offsets finales es 4.000.'),
+        run('offsets 6'),
+        T(
+          'P0 beginning=0 end=4000: all 4000 records of the two runs, on the freshly prepared topic.',
+          'P0 beginning=0 end=4000: los 4000 mensajes de las dos corridas, en el tópico recién preparado.',
+        ),
+        V(
+          'lab6 shows P0 from 0 to 4000, the same numbers that offsets printed.',
+          'lab6 muestra P0 de 0 a 4000, los mismos números que imprimió offsets.',
+        ),
       ),
     ],
     'producer',
@@ -579,24 +719,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(29),
+      prep(7),
       S(
         B('Send three ways', 'Enviá de tres formas'),
         B('send-modes sends three records: one ignoring the result, one waiting on get() and one with a callback. Its code is sendModes() in src/main/java/course/Producing.java.', 'send-modes manda tres mensajes: uno ignorando el resultado, uno esperando con get() y uno con callback. El código es sendModes() en src/main/java/course/Producing.java.'),
-        run('send-modes 29'),
+        run('send-modes 7'),
         B('SYNC names thread main. ASYNC names kafka-producer-network-thread: the callback ran on the I/O thread, after RETURNED.', 'SYNC nombra el hilo main. ASYNC nombra kafka-producer-network-thread: el callback corrió en el hilo de I/O, después de RETURNED.'),
+        V(
+          'lab7 receives three records: order-2 and order-3 in P0, and in P1 order-1, the fire-and-forget send, which arrived too.',
+          'lab7 recibe tres mensajes: order-2 y order-3 en P0, y en P1 order-1, el envío sin esperar, que también llegó.',
+        ),
       ),
       S(
         B('Count what arrived', 'Contá lo que llegó'),
         B('Read the topic. The record whose result was ignored is there too; the program just never checked.', 'Leé el tópico. El mensaje cuyo resultado se ignoró también está; el programa nunca lo comprobó.'),
-        run('read 29'),
+        run('read 7'),
         B('RECORDS 3, order-1 included.', 'RECORDS 3, con order-1 incluido.'),
+        V(
+          'Nothing changes: the same three records, order-1 in P1.',
+          'No cambia nada: los mismos tres mensajes, order-1 en P1.',
+        ),
       ),
       S(
         B('Send many, wait once', 'Enviá muchos y esperá una vez'),
         B('benchmark calls send() 2,000 times without waiting, keeps every Future and then waits for all of them: asynchronous sends with every result checked.', 'benchmark llama a send() 2.000 veces sin esperar, guarda cada Future y después los espera a todos: envíos asincrónicos con todos los resultados comprobados.'),
-        run('benchmark 29 20 65536'),
+        run('benchmark 7 20 65536'),
         B('ACKNOWLEDGED 2000 and record-error-total=0.0.', 'ACKNOWLEDGED 2000 y record-error-total=0.0.'),
+        V(
+          'lab7 receives 2000 more records, spread over P0, P1 and P2 by their keys; the viewer keeps the last fifty of each partition.',
+          'lab7 recibe 2000 mensajes más, repartidos entre P0, P1 y P2 según sus claves; el visor muestra los últimos cincuenta de cada partición.',
+        ),
       ),
     ],
     'producerApi',
@@ -647,24 +799,39 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(6),
+      prep(8),
       S(
         B('Populate the lanes', 'Cargá los carriles'),
         B('Create sample events on all three partitions.', 'Creá eventos de ejemplo en las tres particiones.'),
-        run('seed 6'),
-        B('Six events across three partitions.', 'Seis eventos en tres particiones.'),
+        run('seed 8'),
+        T(
+          'Six ACK lines: offsets 0 and 1 in each of the partitions 0, 1 and 2.',
+          'Seis líneas ACK: los offsets 0 y 1 en cada una de las particiones 0, 1 y 2.',
+        ),
+        V(
+          'Two records in each partition of lab8.',
+          'Dos mensajes en cada partición de lab8.',
+        ),
       ),
       S(
         B('Start team A', 'Arrancá el equipo A'),
         B('Keep this terminal running. Open a second terminal in the same labs folder and run the same command. Watch the assignment messages. Stop both with Ctrl+C when done.', 'Dejá esta terminal funcionando. Abrí otra en la misma carpeta labs y ejecutá el mismo comando. Mirá las asignaciones. Al terminar, detené ambas con Ctrl+C.'),
-        run('watch 6 kitchen'),
+        run('watch 8 kitchen'),
         B('The two members divide the three partitions after a rebalance.', 'Los dos miembros se reparten las tres particiones después del rebalanceo.'),
+        V(
+          'The group kitchen appears. With one member it owns P0, P1 and P2; when the second terminal joins, the feed says that the partitions were shared out again among 2 consumers. kitchen saves its bookmark at 2 in each partition it read.',
+          'Aparece el grupo kitchen. Con un miembro tiene P0, P1 y P2; cuando entra la segunda terminal, el registro dice que se volvieron a repartir las particiones entre 2 consumidores. kitchen guarda su señalador en 2 en cada partición que leyó.',
+        ),
       ),
       S(
         B('Start an independent team', 'Arrancá un equipo independiente'),
         B('In a third terminal use a different group ID. Stop it with Ctrl+C after observing records.', 'En una tercera terminal usá otro ID de grupo. Detenelo con Ctrl+C después de ver los mensajes.'),
-        run('watch 6 billing'),
+        run('watch 8 billing'),
         B('Billing reads every partition independently of kitchen.', 'Billing lee todas las particiones independientemente de kitchen.'),
+        V(
+          'The group billing appears beside kitchen, with its own assignment of P0, P1 and P2 and its own bookmarks, also at 2. Nothing of kitchen changes.',
+          'Aparece el grupo billing al lado de kitchen, con su propia asignación de P0, P1 y P2 y sus propios señaladores, también en 2. Nada de kitchen cambia.',
+        ),
       ),
     ],
     'consumer',
@@ -715,30 +882,55 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(7),
+      prep(9),
       S(
         B('Create a backlog', 'Creá trabajo pendiente'),
         B('Publish the sample events.', 'Publicá los eventos de ejemplo.'),
-        run('seed 7'),
-        B('Three records in one partition.', 'Tres mensajes en una partición.'),
+        run('seed 9'),
+        T(
+          'Three ACK lines in partition 0, offsets 0 to 2.',
+          'Tres líneas ACK en la partición 0, offsets 0 a 2.',
+        ),
+        V(
+          'lab9 receives three records in P0, offsets 0 to 2.',
+          'lab9 recibe tres mensajes en P0, offsets 0 a 2.',
+        ),
       ),
       S(
         B('Process and commit', 'Procesá y confirmá'),
         B('The client processes a bounded batch and synchronously commits its next position.', 'El cliente procesa un lote acotado y confirma sincrónicamente su próxima posición.'),
-        run('consume 7 bookmarks'),
-        B('Three records; committed next offset 3.', 'Tres mensajes; próximo offset confirmado: 3.'),
+        run('consume 9 bookmarks'),
+        T(
+          'The three records, then PROCESSED 3 and the committed next position: offset 3.',
+          'Los tres mensajes, y después PROCESSED 3 y la próxima posición confirmada: el offset 3.',
+        ),
+        V(
+          'The group bookmarks appears, and the feed says that it saved its bookmark in lab9: P0 → 3. The consumer already left, so the group shows no members.',
+          'Aparece el grupo bookmarks, y el registro dice que guardó su señalador en lab9: P0 → 3. El consumidor ya se fue, así que el grupo no muestra miembros.',
+        ),
       ),
       S(
         B('Restart the same group', 'Reiniciá el mismo grupo'),
         B('Run again and inspect lag.', 'Ejecutá otra vez e inspeccioná el lag.'),
-        run('consume 7 bookmarks') + '\n' + run('lag 7 bookmarks'),
+        run('consume 9 bookmarks') + '\n' + run('lag 9 bookmarks'),
         B('No old records; lag 0. earliest did not override the commit.', 'No relee mensajes anteriores; lag 0. earliest no reemplazó el commit.'),
+        V(
+          'The bookmark of bookmarks stays at 3, with lag 0; the feed shows the member coming and going, and no new bookmark.',
+          'El señalador de bookmarks queda en 3, con lag 0; el registro muestra al miembro que entra y sale, y ningún señalador nuevo.',
+        ),
       ),
       S(
         B('Replay deliberately', 'Releé a propósito'),
         B('The group must be stopped. Reset only this lab group, then read again.', 'El grupo tiene que estar detenido. Reiniciá solo este grupo de laboratorio y volvé a leer.'),
-        run('reset 7 bookmarks') + '\n' + run('consume 7 bookmarks'),
-        B('The same three records are processed again.', 'Se procesan otra vez los mismos tres mensajes.'),
+        run('reset 9 bookmarks') + '\n' + run('consume 9 bookmarks'),
+        T(
+          'RESET bookmarks with offset 0, then the same three records and PROCESSED 3.',
+          'RESET bookmarks con el offset 0, y después los mismos tres mensajes y PROCESSED 3.',
+        ),
+        V(
+          'The feed shows the bookmark of bookmarks going from 3 to 0 and, after the new run, from 0 back to 3.',
+          'El registro muestra el señalador de bookmarks pasando de 3 a 0 y, después de la nueva corrida, de 0 otra vez a 3.',
+        ),
       ),
     ],
     'consumer',
@@ -789,30 +981,46 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(30),
+      prep(10),
       S(
         B('Create a backlog', 'Creá trabajo pendiente'),
         B('Publish three sample events. The loop you are about to run is consume() in src/main/java/course/Consuming.java.', 'Publicá tres eventos de ejemplo. El ciclo que vas a correr es consume() en src/main/java/course/Consuming.java.'),
-        run('seed 30'),
+        run('seed 10'),
         B('Three ACK lines, all in partition 0.', 'Tres líneas ACK, todas en la partición 0.'),
+        V(
+          'lab10 receives three records in P0, offsets 0 to 2.',
+          'lab10 recibe tres mensajes en P0, offsets 0 a 2.',
+        ),
       ),
       S(
         B('Subscribe, poll, commit', 'Suscribite, hacé poll y confirmá'),
         B('consume subscribes as group loop, polls to the end of the log and calls commitSync(). Run it twice.', 'consume se suscribe como grupo loop, hace poll hasta el final del log y llama a commitSync(). Correlo dos veces.'),
-        run('consume 30 loop') + '\n' + run('consume 30 loop'),
+        run('consume 10 loop') + '\n' + run('consume 10 loop'),
         B('PROCESSED 3 with committed offset 3, then PROCESSED 0: the second run started at the bookmark.', 'PROCESSED 3 con offset confirmado 3 y después PROCESSED 0: la segunda corrida arrancó en el señalador.'),
+        V(
+          'The group loop saves its bookmark in lab10: P0 → 3. The second run commits nothing new.',
+          'El grupo loop guarda su señalador en lab10: P0 → 3. La segunda corrida no confirma nada nuevo.',
+        ),
       ),
       S(
         B('Assign and seek', 'Asigná y hacé seek'),
         B('seek uses assign() and seek() instead of subscribe(): it reads partition 0 from offset 1, joins no group and commits nothing. Then look at the lag of loop.', 'seek usa assign() y seek() en vez de subscribe(): lee la partición 0 desde el offset 1, no entra a ningún grupo y no confirma nada. Después mirá el lag de loop.'),
-        run('seek 30 1') + '\n' + run('lag 30 loop'),
+        run('seek 10 1') + '\n' + run('lag 10 loop'),
         B('Two records, offsets 1 and 2. The lag of loop is still 0: no bookmark moved.', 'Dos mensajes, offsets 1 y 2. El lag de loop sigue en 0: ningún señalador se movió.'),
+        V(
+          'Nothing changes: seek joins no group, and the bookmark of loop stays at 3.',
+          'No cambia nada: seek no entra en ningún grupo, y el señalador de loop queda en 3.',
+        ),
       ),
       S(
         B('Stop a loop with wakeup', 'Detené un ciclo con wakeup'),
         B('watch polls until you stop it. Press Ctrl+C: a shutdown hook calls wakeup(), poll() throws WakeupException, the loop ends and close() leaves the group.', 'watch hace poll hasta que lo detengas. Apretá Ctrl+C: un shutdown hook llama a wakeup(), poll() lanza WakeupException, el ciclo termina y close() sale del grupo.'),
-        run('watch 30 loop'),
-        B('ASSIGNED [lab30-0]. After Ctrl+C: REVOKED [lab30-0] and STOPPED by wakeup().', 'ASSIGNED [lab30-0]. Después de Ctrl+C: REVOKED [lab30-0] y STOPPED by wakeup().'),
+        run('watch 10 loop'),
+        B('ASSIGNED [lab10-0]. After Ctrl+C: REVOKED [lab10-0] and STOPPED by wakeup().', 'ASSIGNED [lab10-0]. Después de Ctrl+C: REVOKED [lab10-0] y STOPPED by wakeup().'),
+        V(
+          'loop has one member while watch runs. After Ctrl+C the feed says that loop has no consumers left and that its bookmarks stay saved.',
+          'loop tiene un miembro mientras corre watch. Después de Ctrl+C el registro dice que loop se quedó sin consumidores y que sus señaladores siguen guardados.',
+        ),
       ),
     ],
     'consumerApi',
@@ -863,24 +1071,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(8),
+      prep(11),
       S(
         B('Start member one', 'Arrancá el primer miembro'),
         B('Leave it running in terminal A.', 'Dejalo funcionando en la terminal A.'),
-        run('watch 8 team'),
+        run('watch 11 team'),
         B('One member is assigned all three partitions.', 'Un miembro recibe las tres particiones.'),
+        V(
+          'The group team appears with one member, which owns P0, P1 and P2 of lab11.',
+          'Aparece el grupo team con un miembro, que tiene P0, P1 y P2 de lab11.',
+        ),
       ),
       S(
         B('Add member two', 'Agregá el segundo miembro'),
         B('In terminal B run the same command. In terminal C produce sample events.', 'En la terminal B ejecutá el mismo comando. En la C publicá eventos de ejemplo.'),
-        run('watch 8 team') + '\n' + '# Terminal C' + '\n' + run('seed 8'),
+        run('watch 11 team') + '\n' + '# Terminal C' + '\n' + run('seed 11'),
         B('Assignment callbacks report redistribution; events are divided between the members.', 'Los callbacks informan la redistribución; los miembros se reparten los eventos.'),
+        V(
+          'When B joins, the feed shows team going to PreparingRebalance and back to Stable, now shared out among 2 consumers. The six records arrive, two per partition, and team saves its bookmark at 2 in each partition.',
+          'Cuando entra B, el registro muestra a team pasando a PreparingRebalance y volviendo a Stable, ahora repartido entre 2 consumidores. Llegan los seis mensajes, dos por partición, y team guarda su señalador en 2 en cada partición.',
+        ),
       ),
       S(
         B('Remove a member', 'Quitá un miembro'),
         B('Press Ctrl+C in terminal B. Observe A, then stop A too.', 'Presioná Ctrl+C en B. Observá A y después detené A también.'),
         run('describe-group team'),
         B('A eventually owns all three partitions again. The group command reports membership while A is running.', 'A vuelve a tener las tres particiones. El comando informa los miembros mientras A sigue funcionando.'),
+        V(
+          'When B stops, the feed says that the partitions of team were shared out again among 1 consumer. When A stops too, team has no consumers left, and its bookmarks stay saved.',
+          'Cuando se detiene B, el registro dice que las particiones de team se volvieron a repartir entre 1 consumidor. Cuando se detiene también A, team se queda sin consumidores, y sus señaladores siguen guardados.',
+        ),
       ),
     ],
     'rebalance',
@@ -931,24 +1151,42 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(9),
+      prep(12),
       S(
         B('Locate the leader', 'Ubicá al líder'),
         B('This lab assigns the single partition replicas in order 1,2,3. Check the actual leader before the failure.', 'El laboratorio asigna las réplicas de la única partición en orden 1,2,3. Verificá el líder real antes de la falla.'),
-        run('seed 9') + '\n' + run('describe 9'),
-        B('Three replicas and three ISR members before failure.', 'Tres réplicas y tres miembros del ISR antes de la falla.'),
+        run('seed 12') + '\n' + run('describe 12'),
+        T(
+          'Three ACK lines, then the partition with leader kafka1 (id: 1), replicas 1, 2 and 3, and all three in the ISR.',
+          'Tres líneas ACK, y después la partición con líder kafka1 (id: 1), réplicas 1, 2 y 3, y las tres en el ISR.',
+        ),
+        V(
+          'lab12 receives three records in P0; its leader is broker 1, and the three replicas are in the ISR.',
+          'lab12 recibe tres mensajes en P0; su líder es el broker 1, y las tres réplicas están en el ISR.',
+        ),
       ),
       S(
         B('Stop broker 1', 'Detené el broker 1'),
         B('Stop only this course service. The remaining two controllers still form a majority.', 'Detené solo este servicio del curso. Los otros dos controladores conservan la mayoría.'),
-        'docker compose stop kafka1' + '\n' + run('describe 9'),
-        B('If 1 was leader, a surviving broker becomes leader. ISR eventually shrinks.', 'Si 1 era líder, lo reemplaza un broker sobreviviente. El ISR se achica después de detectar la falla.'),
+        'docker compose stop kafka1' + '\n' + run('describe 12'),
+        T(
+          'A surviving broker is now the leader, and the ISR shrinks to the two that are running. While it looks for the stopped broker, the client can print a warning with UnknownHostException; that is expected.',
+          'Ahora el líder es un broker que sigue vivo, y el ISR se achica a los dos que están corriendo. Mientras busca al broker detenido, el cliente puede imprimir una advertencia con UnknownHostException; es lo esperado.',
+        ),
+        V(
+          'The feed says that the leader of lab12 P0 moved from B1 to another broker and that the ISR lost broker 1; the same happens to every partition that kafka1 led. Soon broker 1 is drawn as stopped.',
+          'El registro dice que el líder de lab12 P0 pasó de B1 a otro broker y que el ISR perdió al broker 1; lo mismo pasa con cada partición que lideraba kafka1. Enseguida el broker 1 aparece detenido.',
+        ),
       ),
       S(
         B('Read, then restore', 'Leé y recuperá'),
         B('Use the surviving brokers to read, then bring the original node back.', 'Leé mediante los brokers sobrevivientes y después recuperá el nodo original.'),
-        run('read 9') + '\n' + 'docker compose up -d --wait' + '\n' + run('describe 9'),
+        run('read 12') + '\n' + 'docker compose up -d --wait' + '\n' + run('describe 12'),
         B('Records remain readable. After catch-up, ISR contains all three again.', 'Los mensajes se pueden leer. Después de ponerse al día, el ISR vuelve a tener tres miembros.'),
+        V(
+          'The three records are still in lab12. When kafka1 is back, the feed shows broker 1 back in the ISR of each partition; the leader stays, for now, on the broker it moved to.',
+          'Los tres mensajes siguen en lab12. Cuando vuelve kafka1, el registro muestra al broker 1 de nuevo en el ISR de cada partición; el líder se queda, por ahora, en el broker al que pasó.',
+        ),
       ),
     ],
     'design',
@@ -999,30 +1237,55 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(10),
+      prep(13),
       S(
         B('Write with all replicas', 'Escribí con todas las réplicas'),
         B('The topic requires min ISR 3 to demonstrate a failure while keeping controller quorum.', 'El tópico exige ISR mínimo 3 para mostrar una falla sin perder el quórum de controladores.'),
-        run('seed 10'),
-        B('The write succeeds with three ISR members.', 'La escritura funciona con tres miembros del ISR.'),
+        run('seed 13'),
+        T(
+          'Three ACK lines: with three replicas in the ISR, the write meets min.insync.replicas=3.',
+          'Tres líneas ACK: con tres réplicas en el ISR, la escritura cumple min.insync.replicas=3.',
+        ),
+        V(
+          'lab13 receives three records in P0; the ISR has the three brokers.',
+          'lab13 recibe tres mensajes en P0; el ISR tiene los tres brokers.',
+        ),
       ),
       S(
         B('Lose one replica', 'Perdé una réplica'),
         B('Stop kafka3. Wait until describe shows only two ISR members.', 'Detené kafka3. Esperá hasta que describe muestre solo dos miembros en el ISR.'),
-        'docker compose stop kafka3' + '\n' + run('describe 10'),
-        B('Two live ISR members; the configured minimum remains 3.', 'Dos miembros vivos en el ISR; el mínimo configurado sigue en 3.'),
+        'docker compose stop kafka3' + '\n' + run('describe 13'),
+        T(
+          'Two replicas in the ISR, while min.insync.replicas stays at 3. While it looks for the stopped broker, the client can print a warning with UnknownHostException; that is expected.',
+          'Dos réplicas en el ISR, mientras min.insync.replicas sigue en 3. Mientras busca al broker detenido, el cliente puede imprimir una advertencia con UnknownHostException; es lo esperado.',
+        ),
+        V(
+          'The feed says that the ISR of lab13 P0 lost broker 3, and soon broker 3 is drawn as stopped.',
+          'El registro dice que el ISR de lab13 P0 perdió al broker 3, y enseguida el broker 3 aparece detenido.',
+        ),
       ),
       S(
         B('Observe the refusal', 'Observá el rechazo'),
         B('This failure is intentional. The client uses a bounded delivery timeout.', 'Esta falla es intencional. El cliente tiene un timeout de entrega acotado.'),
-        run('seed 10'),
+        run('seed 13'),
         B('A NotEnoughReplicas error or delivery timeout, not a successful acknowledgment.', 'Un error NotEnoughReplicas o un timeout de entrega, sin confirmación exitosa.'),
+        V(
+          'No record arrives: P0 of lab13 still ends at offset 3.',
+          'No llega ningún mensaje: la P0 de lab13 sigue terminando en el offset 3.',
+        ),
       ),
       S(
         B('Restore the contract', 'Recuperá las condiciones'),
         B('Bring the third replica back and retry once all three are in ISR.', 'Recuperá la tercera réplica y reintentá cuando las tres estén en el ISR.'),
-        'docker compose up -d --wait' + '\n' + run('describe 10') + '\n' + run('seed 10'),
-        B('Writes succeed again.', 'Las escrituras vuelven a funcionar.'),
+        'docker compose up -d --wait' + '\n' + run('describe 13') + '\n' + run('seed 13'),
+        T(
+          'Once kafka3 is back in the ISR, three ACK lines, offsets 3 to 5: writes succeed again.',
+          'Cuando kafka3 vuelve al ISR, tres líneas ACK, offsets 3 a 5: las escrituras vuelven a funcionar.',
+        ),
+        V(
+          'Broker 3 comes back, the feed shows it back in the ISR, and lab13 receives three records, offsets 3 to 5.',
+          'Vuelve el broker 3, el registro lo muestra de nuevo en el ISR, y lab13 recibe tres mensajes, offsets 3 a 5.',
+        ),
       ),
     ],
     'producer',
@@ -1073,30 +1336,46 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(33),
+      prep(14),
       S(
         B('Fail three sends', 'Hacé fallar tres envíos'),
         B('send-errors writes to a topic that does not exist, sends a record over the producer limit and one over the topic limit. Its code is sendErrors() in src/main/java/course/Errors.java.', 'send-errors escribe en un tópico que no existe, manda un mensaje mayor que el límite del productor y otro mayor que el límite del tópico. El código es sendErrors() en src/main/java/course/Errors.java.'),
-        run('send-errors 33'),
+        run('send-errors 14'),
         B('MISSING-TOPIC: TimeoutException, retriable=true, after five seconds of warnings, one per metadata retry. CLIENT-LIMIT and BROKER-LIMIT: RecordTooLargeException, retriable=false, within milliseconds. NORMAL: ACK.', 'MISSING-TOPIC: TimeoutException, retriable=true, después de cinco segundos de avisos, uno por cada reintento de metadata. CLIENT-LIMIT y BROKER-LIMIT: RecordTooLargeException, retriable=false, en milisegundos. NORMAL: ACK.'),
+        V(
+          'Only the NORMAL send arrives: lab14 receives one record. lab14-missing never appears, because this cluster does not create topics by itself.',
+          'Solo llega el envío NORMAL: lab14 recibe un mensaje. lab14-missing nunca aparece, porque este clúster no crea tópicos por su cuenta.',
+        ),
       ),
       S(
         B('Write a record that cannot be read', 'Escribí un mensaje que no se puede leer'),
-        B('Three Integer values go to lab33-numbers and, third in the log, a text.', 'Tres valores Integer van a lab33-numbers y, tercero en el log, un texto.'),
-        run('poison-seed 33'),
+        B('Three Integer values go to lab14-numbers and, third in the log, a text.', 'Tres valores Integer van a lab14-numbers y, tercero en el log, un texto.'),
+        run('poison-seed 14'),
         B('Four ACK lines, offsets 0 to 3.', 'Cuatro líneas ACK, offsets 0 a 3.'),
+        V(
+          'lab14-numbers receives four records, offsets 0 to 3; hover offset 2 to see its value, not-a-number.',
+          'lab14-numbers recibe cuatro mensajes, offsets 0 a 3; pasá el mouse por el offset 2 para ver su valor, not-a-number.',
+        ),
       ),
       S(
         B('Meet the poison pill', 'Encontrate con el mensaje envenenado'),
-        B('poison reads Integers. At the bad record it shows that the next poll() fails again, copies the raw bytes to lab33-dlq and seeks past it.', 'poison lee Integers. En el mensaje malo muestra que el siguiente poll() vuelve a fallar, copia los bytes crudos a lab33-dlq y hace seek al siguiente.'),
-        run('poison 33'),
+        B('poison reads Integers. At the bad record it shows that the next poll() fails again, copies the raw bytes to lab14-dlq and seeks past it.', 'poison lee Integers. En el mensaje malo muestra que el siguiente poll() vuelve a fallar, copia los bytes crudos a lab14-dlq y hace seek al siguiente.'),
+        run('poison 14'),
         B('READ 10 and 20, POISON at offset 2, STUCK at the same offset, SKIPPED, READ 40 and DONE read=3 sum=70 skipped=1. The client also logs each failure as ERROR.', 'READ 10 y 20, POISON en el offset 2, STUCK en el mismo offset, SKIPPED, READ 40 y DONE read=3 sum=70 skipped=1. El cliente además registra cada falla como ERROR.'),
+        V(
+          'lab14-dlq receives one record: the copy of the one that could not be read.',
+          'lab14-dlq recibe un mensaje: la copia del que no se pudo leer.',
+        ),
       ),
       S(
         B('Read the dead letter topic', 'Leé el tópico de mensajes muertos'),
         B('The skipped record was kept, and here it is read as text.', 'El mensaje salteado quedó guardado, y acá se lee como texto.'),
-        run('read-topic lab33-dlq'),
+        run('read-topic lab14-dlq'),
         B('One record with value=not-a-number.', 'Un mensaje con value=not-a-number.'),
+        V(
+          'Nothing changes: lab14-dlq keeps its one record.',
+          'No cambia nada: lab14-dlq conserva su único mensaje.',
+        ),
       ),
     ],
     'producer',
@@ -1147,24 +1426,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(12),
+      prep(15),
       S(
         B('Create short-lived history', 'Creá historia de vida corta'),
         B('The topic uses retention.ms=10000 and segment.ms=1000. The lab broker checks retention every 5 seconds.', 'El tópico usa retention.ms=10000 y segment.ms=1000. El broker del laboratorio revisa la retención cada 5 segundos.'),
-        run('seed 12') + '\n' + run('offsets 12'),
+        run('seed 15') + '\n' + run('offsets 15'),
         B('Beginning 0, end 3 on a fresh topic.', 'Inicio 0, fin 3 en un tópico nuevo.'),
+        V(
+          'lab15 receives three records in P0, offsets 0 to 2.',
+          'lab15 recibe tres mensajes en P0, offsets 0 a 2.',
+        ),
       ),
       S(
         B('Roll the segment', 'Rotá el segmento'),
         B('Wait at least 2 seconds, then append again so the previous segment can close.', 'Esperá al menos 2 segundos y publicá otra vez para que pueda cerrarse el segmento anterior.'),
-        run('seed 12'),
+        run('seed 15'),
         B('New records have higher offsets.', 'Los mensajes nuevos tienen offsets mayores.'),
+        V(
+          'Three more records arrive, offsets 3 to 5.',
+          'Llegan tres mensajes más, offsets 3 a 5.',
+        ),
       ),
       S(
         B('Observe cleanup', 'Observá la limpieza'),
         B('Wait 20 to 40 seconds and inspect. Cleanup is asynchronous; repeat if the beginning has not advanced.', 'Esperá entre 20 y 40 segundos e inspeccioná. La limpieza es asíncrona; repetí si el inicio todavía no avanzó.'),
-        run('offsets 12') + '\n' + run('read 12'),
+        run('offsets 15') + '\n' + run('read 15'),
         B('The beginning eventually moves above zero. No offset renumbering occurs.', 'El inicio termina avanzando más allá de cero. No se renumeran offsets.'),
+        V(
+          'After a while the feed says that the beginning of lab15 P0 moved from 0 to 3: the first segment was deleted whole. The records that remain keep their offsets. Later the beginning can move again, as each closed segment expires.',
+          'Al rato el registro dice que el comienzo de lab15 P0 pasó de 0 a 3: el primer segmento se borró entero. Los mensajes que quedan conservan sus offsets. Después el comienzo puede volver a moverse, a medida que vence cada segmento cerrado.',
+        ),
       ),
     ],
     'topic',
@@ -1215,24 +1506,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(13),
+      prep(16),
       S(
         B('Write a changing table', 'Escribí una tabla que cambia'),
         B('Write A=10, B=20, A=30, then a tombstone for B.', 'Escribí A=10, B=20, A=30 y después un tombstone para B.'),
-        run('compact-seed 13'),
+        run('compact-seed 16'),
         B('Four ACK lines. The last one is the tombstone for B: its value is null, which read prints as <null> in the next steps.', 'Cuatro líneas ACK. La última es el tombstone de B: su valor es nulo, y read lo muestra como <null> en los pasos siguientes.'),
+        V(
+          'lab16 receives four records, offsets 0 to 3, with keys A, B, A and B. Hover offset 3: key B and value null, the tombstone.',
+          'lab16 recibe cuatro mensajes, offsets 0 a 3, con claves A, B, A y B. Pasá el mouse por el offset 3: clave B y valor null, la lápida.',
+        ),
       ),
       S(
         B('Rebuild the table', 'Reconstruí la tabla'),
         B('Apply all retained records in order to an in-memory map.', 'Aplicá todos los mensajes retenidos en orden a un mapa en memoria.'),
-        run('table 13'),
+        run('table 16'),
         B('A=30; B is absent, even before the cleaner runs.', 'A=30; B no está, incluso antes de que corra la limpieza.'),
+        V(
+          'Nothing changes: rebuilding the table only reads, and lab16 still ends at offset 4.',
+          'No cambia nada: reconstruir la tabla solo lee, y lab16 sigue terminando en el offset 4.',
+        ),
       ),
       S(
         B('Observe asynchronous cleanup', 'Observá la limpieza asíncrona'),
         B('After 2 seconds, append another A value to roll the segment. Inspect again after 30 to 60 seconds. Cleaner timing is not a correctness condition.', 'Después de 2 segundos, agregá otro valor de A para rotar el segmento. Inspeccioná tras 30 a 60 segundos. El momento de la limpieza no define la corrección.'),
-        run('put 13 A 40') + '\n' + run('read 13'),
+        run('put 16 A 40') + '\n' + run('read 16'),
         B('Older versions may disappear after cleaning. Surviving offsets are unchanged. The reconstructed table still has the latest A.', 'Las versiones viejas pueden desaparecer tras la limpieza. Los offsets restantes no cambian. La tabla sigue teniendo el último A.'),
+        V(
+          'lab16 receives one more record, key A at offset 4. Compaction does not move the beginning of the partition: P0 still starts at 0, even after the cleaner removes older versions.',
+          'lab16 recibe un mensaje más, clave A en el offset 4. La compactación no mueve el comienzo de la partición: P0 sigue empezando en 0, aunque el limpiador borre versiones viejas.',
+        ),
       ),
     ],
     'design',
@@ -1283,24 +1586,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(14),
+      prep(17),
       S(
         B('Publish the input', 'Publicá la entrada'),
         B('Each event has an event ID to make duplicates recognizable.', 'Cada evento tiene un ID para poder reconocer duplicados.'),
-        run('seed 14'),
+        run('seed 17'),
         B('Three input events.', 'Tres eventos de entrada.'),
+        V(
+          'lab17 receives three records in P0, offsets 0 to 2.',
+          'lab17 recibe tres mensajes en P0, offsets 0 a 2.',
+        ),
       ),
       S(
         B('Fail after the effect', 'Fallá después del efecto'),
         B('The client writes the first result to a separate effects topic, then exits without committing the input. A nonzero exit is intentional.', 'El cliente escribe el primer resultado en otro tópico de efectos y sale sin confirmar la entrada. La salida con error es intencional.'),
         run('delivery crash'),
         B('EFFECT WRITTEN, followed by an intentional failure.', 'EFFECT WRITTEN, seguido de una falla intencional.'),
+        V(
+          'The group delivery-demo appears with one member, and lab17-effects receives one record. When the client fails, delivery-demo is left with no consumers and without a bookmark in lab17.',
+          'Aparece el grupo delivery-demo con un miembro, y lab17-effects recibe un mensaje. Cuando el cliente falla, delivery-demo se queda sin consumidores y sin señalador en lab17.',
+        ),
       ),
       S(
         B('Restart and inspect', 'Reiniciá e inspeccioná'),
         B('Run without the injected crash, then read the output.', 'Ejecutá sin la caída inyectada y leé la salida.'),
-        run('delivery resume') + '\n' + run('read-topic lab14-effects'),
+        run('delivery resume') + '\n' + run('read-topic lab17-effects'),
         B('The first event ID appears twice. At-least-once delivery needs duplicate handling.', 'El primer ID de evento aparece dos veces. La entrega al menos una vez necesita manejar duplicados.'),
+        V(
+          'delivery-demo comes back with one member, lab17-effects receives three more records, four in all, with order-1 at offsets 0 and 1, and the group saves its bookmark at 3 in lab17 before it is left with no consumers.',
+          'delivery-demo vuelve con un miembro, lab17-effects recibe tres mensajes más, cuatro en total, con order-1 en los offsets 0 y 1, y el grupo guarda su señalador en 3 en lab17 antes de quedarse sin consumidores.',
+        ),
       ),
     ],
     'design',
@@ -1351,24 +1666,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(15),
+      prep(18),
       S(
         B('Send the same event twice', 'Mandá el mismo evento dos veces'),
         B('The sample uses enable.idempotence=true and two separate send calls.', 'La muestra usa enable.idempotence=true y dos llamadas separadas a send.'),
-        run('duplicate 15'),
+        run('duplicate 18'),
         B('Two acknowledgments with different offsets.', 'Dos confirmaciones con offsets distintos.'),
+        V(
+          'lab18 receives two records, offsets 0 and 1, both with key order-42.',
+          'lab18 recibe dos mensajes, offsets 0 y 1, los dos con clave order-42.',
+        ),
       ),
       S(
         B('Read the evidence', 'Leé la evidencia'),
         B('Inspect both records and their identical event ID.', 'Inspeccioná ambos mensajes y su ID de evento idéntico.'),
-        run('read 15'),
+        run('read 18'),
         B('Two copies of the same business event.', 'Dos copias del mismo evento de negocio.'),
+        V(
+          'Hover the two records: the same key, order-42, and the same value, event-E42, at different offsets.',
+          'Pasá el mouse por los dos mensajes: la misma clave, order-42, y el mismo valor, event-E42, en offsets distintos.',
+        ),
       ),
       S(
         B('Demonstrate application deduplication', 'Probá deduplicar en la aplicación'),
         B('The client builds a transient set of event IDs. This illustrates the decision; it is not a durable sink implementation.', 'El cliente arma un set transitorio de IDs. Ilustra la decisión; no implementa un destino durable.'),
-        run('dedup 15'),
+        run('dedup 18'),
         B('One APPLY and one SKIP. Explain why production needs atomic persistent storage.', 'Un APPLY y un SKIP. Explicá por qué producción necesita almacenamiento persistente y atómico.'),
+        V(
+          'Nothing changes: the deduplication happens in the memory of the client.',
+          'No cambia nada: la deduplicación pasa en la memoria del cliente.',
+        ),
       ),
     ],
     'producer',
@@ -1419,24 +1746,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(16),
+      prep(19),
       S(
         B('Commit and abort', 'Confirmá y abortá'),
         B('One transaction writes COMMITTED, another writes ABORTED then aborts.', 'Una transacción escribe COMMITTED; otra escribe ABORTED y aborta.'),
-        run('transactions 16'),
+        run('transactions 19'),
         B('Both writes reach the log; only one transaction commits.', 'Las dos escrituras llegan al log; solo una transacción confirma.'),
+        V(
+          'lab19 receives two records, offsets 0 and 2, and P0 ends at 4: each transaction also wrote a control record, at 1 and at 3.',
+          'lab19 recibe dos mensajes, offsets 0 y 2, y P0 termina en 4: cada transacción escribió además un mensaje de control, en 1 y en 3.',
+        ),
       ),
       S(
         B('Compare isolation', 'Compará el aislamiento'),
         B('Read first without transaction filtering, then with read_committed.', 'Leé primero sin filtrar transacciones y después con read_committed.'),
-        run('read 16 read_uncommitted') + '\n' + run('read 16 read_committed'),
+        run('read 19 read_uncommitted') + '\n' + run('read 19 read_committed'),
         B('Uncommitted sees both values. Committed sees only COMMITTED. Offsets may have gaps from control records.', 'Uncommitted ve ambos valores. Committed solo ve COMMITTED. Puede haber huecos de offsets por mensajes de control.'),
+        V(
+          'Nothing changes: reading, with either isolation level, does not write.',
+          'No cambia nada: leer, con cualquiera de los dos niveles de aislamiento, no escribe.',
+        ),
       ),
       S(
         B('Process atomically', 'Procesá atómicamente'),
         B('Seed the input, then run the transactional processor twice. It commits its output and input offsets together.', 'Cargá la entrada y ejecutá dos veces el procesador transaccional. Confirma la salida y los offsets de entrada juntos.'),
-        run('seed 16') + '\n' + run('eos 16') + '\n' + run('eos 16'),
+        run('seed 19') + '\n' + run('eos 19') + '\n' + run('eos 19'),
         B('The second run emits no new output for already committed input. Inspect the source to see sendOffsetsToTransaction.', 'La segunda corrida no genera salida nueva para entradas ya confirmadas. Mirá sendOffsetsToTransaction en el código.'),
+        V(
+          'lab19 receives three records, offsets 4 to 6. The group eos-19 appears with one member, lab19-output receives four records, offsets 0 to 3, and eos-19 saves its bookmark at 7 in lab19, in the same transaction. The second run adds nothing to lab19-output.',
+          'lab19 recibe tres mensajes, offsets 4 a 6. Aparece el grupo eos-19 con un miembro, lab19-output recibe cuatro mensajes, offsets 0 a 3, y eos-19 guarda su señalador en 7 en lab19, en la misma transacción. La segunda corrida no agrega nada a lab19-output.',
+        ),
       ),
     ],
     'transactions',
@@ -1487,24 +1826,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(17),
+      prep(20),
       S(
         B('Check the compatible change', 'Verificá el cambio compatible'),
         B('The client tests an Avro v2 reader with a new currency field and default against v1 writer data. Schemas ship with the source.', 'El cliente compara un lector Avro v2 que agrega currency con valor por defecto contra datos del escritor v1. Los esquemas vienen en el código.'),
         run('schema compatible'),
         B('COMPATIBLE. This is the same underlying reader/writer compatibility idea a registry enforces.', 'COMPATIBLE. Es la misma idea de compatibilidad entre lector y escritor que aplica un registro.'),
+        V(
+          'Nothing changes: the check runs in the client, without the cluster.',
+          'No cambia nada: la verificación corre en el cliente, sin el clúster.',
+        ),
       ),
       S(
         B('Break the contract', 'Rompé el contrato'),
         B('Change the amount field from string to an incompatible record type in the supplied example.', 'El ejemplo cambia amount de string a un tipo record incompatible.'),
         run('schema incompatible'),
         B('INCOMPATIBLE with a type mismatch explanation.', 'INCOMPATIBLE con una explicación de incompatibilidad de tipos.'),
+        V(
+          'Nothing changes either: the incompatible schema never reaches Kafka.',
+          'Tampoco cambia nada: el esquema incompatible nunca llega a Kafka.',
+        ),
       ),
       S(
         B('Prove the broker is not the validator', 'Probá que el broker no valida'),
         B('Produce arbitrary bytes as a string into the lesson topic. This deliberately bypasses an Avro serializer.', 'Publicá bytes arbitrarios como texto en el tópico. Esto evita deliberadamente el serializador Avro.'),
-        run('put 17 order-1 not-avro') + '\n' + run('read 17'),
+        run('put 20 order-1 not-avro') + '\n' + run('read 20'),
         B('Kafka stores the value. Contract enforcement belongs in serializers, consumers and your governance.', 'Kafka guarda el valor. El contrato se hace cumplir en serializadores, consumidores y tus controles.'),
+        V(
+          'lab20 receives one record; hover it to see its value, not-avro, stored as it came.',
+          'lab20 recibe un mensaje; pasá el mouse para ver su valor, not-avro, guardado como llegó.',
+        ),
       ),
     ],
     'schema',
@@ -1555,23 +1906,31 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(18),
+      prep(21),
       S(
         B('Start a file source', 'Arrancá un origen de archivo'),
         B('The optional service runs the official Kafka file connector. Its sample file and offsets live on a dedicated volume.', 'El servicio opcional ejecuta el conector oficial de archivos. El archivo de muestra y sus posiciones viven en un volumen propio.'),
         'docker compose --profile connect up -d connect',
         B('A standalone Connect worker starts on internal port 8083.', 'Arranca un worker Connect standalone en el puerto interno 8083.'),
+        V(
+          'Nothing changes yet in lab21: the worker starts, but has not read a line.',
+          'Todavía no cambia nada en lab21: el worker arranca, pero no leyó ninguna línea.',
+        ),
       ),
       S(
         B('Append a line', 'Agregá una línea'),
         B('The helper appends to the connector’s source file inside the container.', 'El ayudante agrega una línea al archivo de origen dentro del contenedor.'),
         'docker compose exec connect sh /course/connect/append.sh',
-        B('A new line is added to the file. The connector publishes it into lab18.', 'Se agrega una línea al archivo. El conector la publica en lab18.'),
+        B('A new line is added to the file. The connector publishes it into lab21.', 'Se agrega una línea al archivo. El conector la publica en lab21.'),
+        V(
+          'lab21 receives one record, with no key: the connector published the line.',
+          'lab21 recibe un mensaje, sin clave: el conector publicó la línea.',
+        ),
       ),
       S(
         B('Inspect task and data', 'Inspeccioná tarea y datos'),
         B('Read the Connect REST status from the client, then read Kafka.', 'Consultá el estado REST de Connect desde el cliente y después leé Kafka.'),
-        run('connect-status') + '\n' + run('read 18'),
+        run('connect-status') + '\n' + run('read 21'),
         B('Connector and task state plus the file line in Kafka. If startup is slow, repeat after a few seconds.', 'Estado de conector y tarea, más la línea en Kafka. Si demora en arrancar, repetí después de unos segundos.'),
       ),
       S(
@@ -1579,6 +1938,10 @@ window.KAFKA_COURSE = (() => {
         B('Release memory before continuing. Its offset file remains in the volume.', 'Liberá memoria antes de seguir. El archivo de posiciones queda en el volumen.'),
         'docker compose --profile connect stop connect',
         B('Connect stops; Kafka stays up.', 'Connect se detiene; Kafka sigue funcionando.'),
+        V(
+          'The three brokers stay up, and lab21 keeps its record.',
+          'Los tres brokers siguen arriba, y lab21 conserva su mensaje.',
+        ),
       ),
     ],
     'connect',
@@ -1629,42 +1992,66 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(34),
+      prep(22),
       S(
         B('Start a distributed worker', 'Levantá un worker distribuido'),
         B('Start the worker and ask its REST API which plugins it has. The request retries while the worker starts.', 'Levantá el worker y preguntale a su API REST qué plugins tiene. El pedido reintenta mientras el worker arranca.'),
         'docker compose --profile connect up -d workers\n' + http('--retry 20 --retry-connrefused --retry-delay 3 http://workers:8083/connector-plugins'),
         B('A JSON list with FileStreamSourceConnector, FileStreamSinkConnector and the three MirrorMaker connectors.', 'Una lista JSON con FileStreamSourceConnector, FileStreamSinkConnector y los tres conectores de MirrorMaker.'),
+        V(
+          'The worker keeps its state in Kafka: course-connect-status receives records.',
+          'El worker guarda su estado en Kafka: course-connect-status recibe mensajes.',
+        ),
       ),
       S(
         B('Create a connector over REST', 'Creá un conector por REST'),
         B('PUT sends connect/requests/file-source.json as the configuration of orders-file: a file source with two transforms. Then ask for its status.', 'PUT manda connect/requests/file-source.json como configuración de orders-file: un origen de archivo con dos transforms. Después pedí su estado.'),
         putJson('file-source.json', 'orders-file') + '\n' + http('http://workers:8083/connectors/orders-file/status'),
         B('The stored configuration, then state RUNNING for the connector and for task 0. Repeat the status call if the task is not listed yet.', 'La configuración guardada y después estado RUNNING para el conector y para la tarea 0. Repetí el pedido de estado si la tarea todavía no aparece.'),
+        V(
+          'course-connect-configs receives the configuration of orders-file, and course-connect-status its state.',
+          'course-connect-configs recibe la configuración de orders-file, y course-connect-status su estado.',
+        ),
       ),
       S(
         B('Send a line through the transforms', 'Mandá una línea por las transforms'),
         B('Append a line to the file the connector watches, then read the topic.', 'Agregá una línea al archivo que mira el conector y después leé el tópico.'),
-        'docker compose exec workers sh /course/connect/append-orders.sh\n' + run('read 34'),
+        'docker compose exec workers sh /course/connect/append-orders.sh\n' + run('read 22'),
         B('A record whose value is JSON with line and origin: the work of the two transforms and the JSON converter.', 'Un mensaje cuyo valor es JSON con line y origin: el trabajo de las dos transforms y del converter JSON.'),
+        V(
+          'lab22 receives one record, with no key; hover it to see its value, JSON with line and origin.',
+          'lab22 recibe un mensaje, sin clave; pasá el mouse para ver su valor, un JSON con line y origin.',
+        ),
       ),
       S(
         B('Pause and resume', 'Pausá y reanudá'),
         B('Pause the connector, look at its status and resume it.', 'Pausá el conector, mirá su estado y reanudalo.'),
         http('-X PUT http://workers:8083/connectors/orders-file/pause') + '\n' + http('http://workers:8083/connectors/orders-file/status') + '\n' + http('-X PUT http://workers:8083/connectors/orders-file/resume'),
         B('Pause and resume print nothing. Between them the status says PAUSED for the connector and its task.', 'Pausar y reanudar no imprimen nada. Entre los dos, el estado dice PAUSED para el conector y su tarea.'),
+        V(
+          'course-connect-status receives the change to PAUSED and back to RUNNING; lab22 does not change.',
+          'course-connect-status recibe el cambio a PAUSED y de vuelta a RUNNING; lab22 no cambia.',
+        ),
       ),
       S(
         B('Break a sink with one record', 'Rompé un sink con un mensaje'),
         B('Create a sink that expects JSON and tolerates no errors. Then write a value that is not JSON and ask for the status after a few seconds.', 'Creá un sink que espera JSON y no tolera errores. Después escribí un valor que no es JSON y pedí el estado a los pocos segundos.'),
-        putJson('file-sink.json', 'orders-sink') + '\n' + run('put 34 order-1 not-json') + '\n' + http('http://workers:8083/connectors/orders-sink/status'),
+        putJson('file-sink.json', 'orders-sink') + '\n' + run('put 22 order-1 not-json') + '\n' + http('http://workers:8083/connectors/orders-sink/status'),
         B('The connector says RUNNING and its task 0 says FAILED, with a trace that starts with Tolerance exceeded in error handler.', 'El conector dice RUNNING y su tarea 0 dice FAILED, con una traza que empieza con Tolerance exceeded in error handler.'),
+        V(
+          'lab22 receives not-json at offset 1. The group connect-orders-sink, of the sink, appears with one member; when its task fails it has no members, and its bookmark stays at 1.',
+          'lab22 recibe not-json en el offset 1. Aparece el grupo connect-orders-sink, del sink, con un miembro; cuando su tarea falla se queda sin miembros, y su señalador sigue en 1.',
+        ),
       ),
       S(
         B('Tolerate, and keep the record', 'Tolerá, y guardá el mensaje'),
         B('Update the sink with errors.tolerance=all and a dead letter topic; the new configuration restarts its task. Read the dead letter topic and stop the worker.', 'Actualizá el sink con errors.tolerance=all y un tópico de mensajes muertos; la configuración nueva reinicia su tarea. Leé el tópico de mensajes muertos y detené el worker.'),
-        putJson('file-sink-tolerant.json', 'orders-sink') + '\n' + run('dlq 34') + '\n' + 'docker compose --profile connect stop workers',
+        putJson('file-sink-tolerant.json', 'orders-sink') + '\n' + run('dlq 22') + '\n' + 'docker compose --profile connect stop workers',
         B('DLQ shows value=not-json with its topic, partition, offset, the stage VALUE_CONVERTER and DataException. Run dlq again if it prints RECORDS 0.', 'DLQ muestra value=not-json con su tópico, partición, offset, la etapa VALUE_CONVERTER y DataException. Corré dlq otra vez si imprime RECORDS 0.'),
+        V(
+          'connect-orders-sink comes back with one member and moves its bookmark to 2, and lab22-dlq receives the record not-json. When the workers stop, the group has no members.',
+          'connect-orders-sink vuelve con un miembro y mueve su señalador a 2, y lab22-dlq recibe el mensaje not-json. Cuando se detienen los workers, el grupo se queda sin miembros.',
+        ),
       ),
     ],
     'connect',
@@ -1715,30 +2102,46 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(19),
+      prep(23),
       S(
         B('Start PostgreSQL', 'Arrancá PostgreSQL'),
         B('The optional database has sample-only credentials and no published host port.', 'La base opcional usa credenciales de ejemplo y no publica un puerto hacia tu computadora.'),
         'docker compose --profile database up -d --wait postgres',
         B('PostgreSQL becomes healthy.', 'PostgreSQL queda saludable.'),
+        V(
+          'Nothing changes: PostgreSQL is not part of the cluster.',
+          'No cambia nada: PostgreSQL no es parte del clúster.',
+        ),
       ),
       S(
         B('Commit the order and outbox', 'Confirmá pedido y outbox'),
         B('The Java client uses one database transaction. Kafka is not called in this step.', 'El cliente Java usa una transacción de base. Este paso no llama a Kafka.'),
         run('outbox create'),
         B('One order and one event row commit together. A repeated run uses the same stable demo ID safely.', 'Se confirman juntos un pedido y una fila de evento. Repetir usa de forma segura el mismo ID de demo.'),
+        V(
+          'Nothing changes in lab23: the order and its event are in PostgreSQL, not yet in Kafka.',
+          'No cambia nada en lab23: el pedido y su evento están en PostgreSQL, todavía no en Kafka.',
+        ),
       ),
       S(
         B('Publish, then crash', 'Publicá y caé'),
         B('The relay writes to Kafka and fails before marking the row sent. The nonzero exit is intentional.', 'El relay escribe en Kafka y falla antes de marcar la fila como enviada. La salida con error es intencional.'),
         run('outbox crash'),
         B('The event is in Kafka and still pending in the outbox.', 'El evento está en Kafka y sigue pendiente en el outbox.'),
+        V(
+          'lab23 receives one record, key order-42, although the outbox row is still pending.',
+          'lab23 recibe un mensaje, clave order-42, aunque la fila del outbox sigue pendiente.',
+        ),
       ),
       S(
         B('Retry and inspect', 'Reintentá e inspeccioná'),
         B('Retry the relay and inspect stable event IDs. Stop PostgreSQL when done.', 'Reintentá el relay e inspeccioná los IDs estables. Al terminar, detené PostgreSQL.'),
-        run('outbox relay') + '\n' + run('read 19') + '\n' + 'docker compose --profile database stop postgres',
+        run('outbox relay') + '\n' + run('read 23') + '\n' + 'docker compose --profile database stop postgres',
         B('Two copies can share one event ID. Explain how an idempotent sink would apply it once.', 'Dos copias pueden compartir un ID. Explicá cómo un destino idempotente lo aplicaría una vez.'),
+        V(
+          'lab23 receives the same event again, at offset 1; hover both records: the same eventId, outbox-E42.',
+          'lab23 recibe otra vez el mismo evento, en el offset 1; pasá el mouse por los dos mensajes: el mismo eventId, outbox-E42.',
+        ),
       ),
     ],
     'cdc',
@@ -1789,24 +2192,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(20),
+      prep(24),
       S(
         B('Run the topology', 'Ejecutá la topología'),
-        B('Keep the process in terminal A. It counts events per key and writes updates to lab20-counts.', 'Dejá el proceso en la terminal A. Cuenta eventos por clave y escribe actualizaciones en lab20-counts.'),
-        run('streams 20'),
+        B('Keep the process in terminal A. It counts events per key and writes updates to lab24-counts.', 'Dejá el proceso en la terminal A. Cuenta eventos por clave y escribe actualizaciones en lab24-counts.'),
+        run('streams 24'),
         B('Topology description and eventually RUNNING.', 'Descripción de topología y, después, RUNNING.'),
+        V(
+          'The group course-count-24 appears with one member, and a new topic, course-count-24-order-counts-changelog: the changelog of the store.',
+          'Aparece el grupo course-count-24 con un miembro, y un tópico nuevo, course-count-24-order-counts-changelog: el changelog del store.',
+        ),
       ),
       S(
         B('Feed and inspect', 'Alimentá e inspeccioná'),
         B('In terminal B publish orders and read the output. Cache is disabled for visible updates.', 'En B publicá pedidos y leé la salida. La caché está desactivada para que se vean las actualizaciones.'),
-        run('seed 20') + '\n' + run('read-topic lab20-counts read_committed'),
+        run('seed 24') + '\n' + run('read-topic lab24-counts read_committed'),
         B('Counts increase for repeated keys. Stop A with Ctrl+C.', 'Los conteos aumentan para claves repetidas. Detené A con Ctrl+C.'),
+        V(
+          'lab24 receives three records, and lab24-counts three counts; hover them: order-1 with 1, order-2 with 1 and order-1 with 2. The changelog receives the same three, and course-count-24 saves its bookmark at 3.',
+          'lab24 recibe tres mensajes, y lab24-counts tres conteos; pasá el mouse: order-1 con 1, order-2 con 1 y order-1 con 2. El changelog recibe los mismos tres, y course-count-24 guarda su señalador en 3.',
+        ),
       ),
       S(
         B('Restore in a fresh container', 'Restaurá en un contenedor nuevo'),
         B('Run the topology again. Its temporary local state is gone, but its Kafka changelog remains. Then seed again from B.', 'Ejecutá otra vez la topología. Su estado local temporal ya no está, pero el changelog sigue en Kafka. Después volvé a publicar desde B.'),
-        run('streams 20'),
+        run('streams 24'),
         B('Counts continue after restoration instead of restarting at zero. Stop the process when done.', 'Los conteos continúan tras restaurar, sin empezar de cero. Al terminar, detené el proceso.'),
+        V(
+          'When the new container starts, the feed shows course-count-24 rebalancing and back to Stable. After the seed from B, lab24-counts receives three more counts, which continue: order-1 with 3, order-2 with 2 and order-1 with 4.',
+          'Cuando arranca el contenedor nuevo, el registro muestra a course-count-24 rebalanceando y de vuelta en Stable. Después de publicar desde B, lab24-counts recibe tres conteos más, que continúan: order-1 con 3, order-2 con 2 y order-1 con 4.',
+        ),
       ),
     ],
     'streams',
@@ -1857,30 +2272,45 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(31),
+      prep(25),
       S(
         B('Seed customers and orders', 'Cargá clientes y pedidos'),
-        B('Two customers go to lab31-customers. Four orders go to lab31 with the value customer:amount. The last order names c3, a customer that does not exist yet.', 'Dos clientes van a lab31-customers. Cuatro pedidos van a lab31 con el valor cliente:monto. El último pedido nombra a c3, un cliente que todavía no existe.'),
-        run('join-seed 31'),
+        B('Two customers go to lab25-customers. Four orders go to lab25 with the value customer:amount. The last order names c3, a customer that does not exist yet.', 'Dos clientes van a lab25-customers. Cuatro pedidos van a lab25 con el valor cliente:monto. El último pedido nombra a c3, un cliente que todavía no existe.'),
+        run('join-seed 25'),
         B('Six ACK lines.', 'Seis líneas ACK.'),
+        V(
+          'lab25-customers receives two records, c1 and c2, and lab25 four orders, spread over its three partitions by key.',
+          'lab25-customers recibe dos mensajes, c1 y c2, y lab25 cuatro pedidos, repartidos por clave en sus tres particiones.',
+        ),
       ),
       S(
         B('Run the topology', 'Corré la topología'),
         B('Leave it running in terminal A. Its code is joins() in src/main/java/course/Streaming.java: a join against a GlobalKTable, an aggregate, and a query of its own store every second.', 'Dejala corriendo en la terminal A. El código es joins() en src/main/java/course/Streaming.java: un join contra una GlobalKTable, un aggregate y una consulta a su propio store cada segundo.'),
-        run('joins 31'),
+        run('joins 25'),
         B('The topology with its repartition topic, RUNNING, and QUERY spend-by-customer {c1=300, c2=50, c3=70}. Warnings about the new repartition topic may print first.', 'La topología con su tópico de reparticionado, RUNNING y QUERY spend-by-customer {c1=300, c2=50, c3=70}. Antes pueden aparecer avisos por el tópico de reparticionado recién creado.'),
+        V(
+          'The group course-joins-25 appears with one member, and two new topics: course-joins-25-by-customer-repartition and course-joins-25-spend-by-customer-changelog. lab25-enriched receives three records and lab25-totals four, and course-joins-25 saves its bookmarks in lab25.',
+          'Aparece el grupo course-joins-25 con un miembro, y dos tópicos nuevos: course-joins-25-by-customer-repartition y course-joins-25-spend-by-customer-changelog. lab25-enriched recibe tres mensajes y lab25-totals cuatro, y course-joins-25 guarda sus señaladores en lab25.',
+        ),
       ),
       S(
         B('Read both outputs', 'Leé las dos salidas'),
         B('In terminal B, read the joined orders and the totals.', 'En la terminal B, leé los pedidos unidos y los totales.'),
-        run('read-topic lab31-enriched read_committed') + '\n' + run('read-topic lab31-totals read_committed'),
-        B('Three joined orders: the inner join dropped the order of c3. Four totals: c1 appears twice, first 100 and then 300.', 'Tres pedidos unidos: el inner join descartó el pedido de c3. Cuatro totales: c1 aparece dos veces, primero 100 y después 300.'),
+        run('read-topic lab25-enriched read_committed') + '\n' + run('read-topic lab25-totals read_committed'),
+        T(
+          'Three joined orders: the inner join dropped the order of c3. Four totals: c1 appears twice, first with the total of the order that was processed first, 100 or 200, and then 300.',
+          'Tres pedidos unidos: el inner join descartó el pedido de c3. Cuatro totales: c1 aparece dos veces, primero con el total del pedido que se procesó primero, 100 o 200, y después 300.',
+        ),
       ),
       S(
         B('Update the table, then the stream', 'Actualizá la tabla y después el flujo'),
         B('Still in terminal B: c3 gets a name and, three seconds later, a new order. Watch terminal A, read the joined orders again and stop terminal A with Ctrl+C.', 'Todavía en la terminal B: c3 recibe un nombre y, tres segundos después, un pedido nuevo. Mirá la terminal A, volvé a leer los pedidos unidos y detené la terminal A con Ctrl+C.'),
-        run('join-seed 31 more') + '\n' + run('read-topic lab31-enriched read_committed'),
+        run('join-seed 25 more') + '\n' + run('read-topic lab25-enriched read_committed'),
         B('QUERY now shows c3=100. One new joined order, Caro ordered 30; the earlier order of c3 was not joined again.', 'QUERY ahora muestra c3=100. Un pedido unido nuevo, Caro ordered 30; el pedido anterior de c3 no se volvió a unir.'),
+        V(
+          'lab25-customers receives c3 and lab25 the order o5; lab25-enriched receives one record, Caro ordered 30, and lab25-totals the new total of c3.',
+          'lab25-customers recibe c3 y lab25 el pedido o5; lab25-enriched recibe un mensaje, Caro ordered 30, y lab25-totals el total nuevo de c3.',
+        ),
       ),
     ],
     'windows',
@@ -1931,23 +2361,31 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(21),
+      prep(26),
       S(
         B('Start a windowed count', 'Arrancá un conteo por ventana'),
         B('In terminal A, run a real Streams topology with 10-second windows and 5-second grace.', 'En A ejecutá una topología Streams real con ventanas de 10 segundos y tolerancia de 5.'),
-        run('windows 21'),
+        run('windows 26'),
         B('The topology becomes RUNNING.', 'La topología queda RUNNING.'),
+        V(
+          'The group course-window-26 appears with one member, and a new topic, course-window-26-window-counts-changelog.',
+          'Aparece el grupo course-window-26 con un miembro, y un tópico nuevo, course-window-26-window-counts-changelog.',
+        ),
       ),
       S(
         B('Send controlled timestamps', 'Mandá timestamps controlados'),
         B('In terminal B send records in the order t=1s, 12s, 4s, 30s, 2s, all on the same partition.', 'En B mandá mensajes en orden t=1s, 12s, 4s, 30s, 2s, todos en la misma partición.'),
-        run('window-seed 21'),
+        run('window-seed 26'),
         B('t=4s can still update [0,10). After t=30s, t=2s is too late.', 't=4s todavía puede actualizar [0,10). Después de t=30s, t=2s llega demasiado tarde.'),
+        V(
+          'lab26 receives five records, and lab26-windows four counts; hover their keys: A with the start and the end of its window. The last record, too late, adds no count.',
+          'lab26 recibe cinco mensajes, y lab26-windows cuatro conteos; pasá el mouse por sus claves: A con el comienzo y el fin de su ventana. El último mensaje, que llegó tarde, no suma ningún conteo.',
+        ),
       ),
       S(
         B('Inspect the window', 'Inspeccioná la ventana'),
         B('Read the windowed output. Updates are intermediate results, not only final results. Stop A when done.', 'Leé la salida por ventana. Las actualizaciones son resultados intermedios, no solo finales. Al terminar, detené A.'),
-        run('read-topic lab21-windows read_committed'),
+        run('read-topic lab26-windows read_committed'),
         B('The first window reaches count 2; the final too-late event does not make it 3.', 'La primera ventana llega a 2; el último evento tardío no la lleva a 3.'),
       ),
     ],
@@ -1999,30 +2437,46 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(32),
+      prep(27),
       S(
         B('Seed three partitions', 'Cargá tres particiones'),
         B('Six readings with Long values, two for each partition.', 'Seis lecturas con valores Long, dos por partición.'),
-        run('task-seed 32'),
+        run('task-seed 27'),
         B('Six ACK lines over partitions 0, 1 and 2.', 'Seis líneas ACK repartidas en las particiones 0, 1 y 2.'),
+        V(
+          'lab27 receives six records, two in each partition.',
+          'lab27 recibe seis mensajes, dos en cada partición.',
+        ),
       ),
       S(
         B('One instance, two threads', 'Una instancia, dos hilos'),
         B('In terminal A, run the application with two stream threads. Its code is tasks() in src/main/java/course/Streaming.java.', 'En la terminal A, corré la aplicación con dos stream threads. El código es tasks() en src/main/java/course/Streaming.java.'),
-        run('tasks 32 2'),
+        run('tasks 27 2'),
         B('Two THREAD lines share the tasks 0_0, 0_1 and 0_2. No standby yet: there is no other instance.', 'Dos líneas THREAD se reparten las tareas 0_0, 0_1 y 0_2. Todavía sin standby: no hay otra instancia.'),
+        V(
+          'The group course-tasks-27 appears with two members, one per thread, and a new topic, course-tasks-27-sum-by-sensor-changelog; lab27-sums receives the sums.',
+          'Aparece el grupo course-tasks-27 con dos miembros, uno por hilo, y un tópico nuevo, course-tasks-27-sum-by-sensor-changelog; lab27-sums recibe las sumas.',
+        ),
       ),
       S(
         B('Add a second instance', 'Sumá una segunda instancia'),
         B('In terminal B, run the same application with one thread and wait about twenty seconds. Watch both terminals.', 'En la terminal B, corré la misma aplicación con un hilo y esperá unos veinte segundos. Mirá las dos terminales.'),
-        run('tasks 32 1'),
+        run('tasks 27 1'),
         B('B first holds only standby tasks while it copies the stores, then becomes active for one task. Each instance keeps standbys of tasks that are active on the other.', 'B primero tiene solo tareas standby mientras copia los stores y después queda activa en una tarea. Cada instancia guarda standbys de tareas que están activas en la otra.'),
+        V(
+          'course-tasks-27 rebalances and comes back to Stable with three members: the two threads of A and the one of B.',
+          'course-tasks-27 rebalancea y vuelve a Stable con tres miembros: los dos hilos de A y el de B.',
+        ),
       ),
       S(
         B('Send a bad record', 'Mandá un mensaje malo'),
         B('In terminal C, write a text value where a Long is expected, then read the dead letter topic. When done, stop terminals A and B with Ctrl+C.', 'En la terminal C, escribí un valor de texto donde se espera un Long y después leé el tópico de mensajes muertos. Al terminar, detené las terminales A y B con Ctrl+C.'),
-        run('put 32 sensor-0 not-a-number') + '\n' + run('dlq 32'),
+        run('put 27 sensor-0 not-a-number') + '\n' + run('dlq 27'),
         B('Both instances keep running. DLQ shows the record with SerializationException and its topic, partition and offset.', 'Las dos instancias siguen corriendo. DLQ muestra el mensaje con SerializationException y su tópico, partición y offset.'),
+        V(
+          'lab27 receives not-a-number in P0, lab27-dlq receives its copy, and course-tasks-27 moves its bookmark in P0 to 3: the bad record was skipped. lab27-sums does not change.',
+          'lab27 recibe not-a-number en P0, lab27-dlq recibe su copia, y course-tasks-27 mueve su señalador en P0 a 3: el mensaje malo se salteó. lab27-sums no cambia.',
+        ),
       ),
     ],
     'streamsArch',
@@ -2073,12 +2527,16 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(22),
+      prep(28),
       S(
         B('Start the ACL sandbox', 'Arrancá el entorno de ACL'),
         B('This is a separate single-node broker with no host port. Demo credentials are intentionally public.', 'Es otro broker de un solo nodo, sin puerto publicado. Las credenciales de demo son públicas a propósito.'),
         'docker compose --profile security up -d --wait secure',
         B('The secure service is healthy. It uses authentication plus ACLs, without TLS in this isolated demo.', 'El servicio secure está saludable. Usa autenticación y ACL, sin TLS en esta demo aislada.'),
+        V(
+          'Nothing changes: the sandbox is a separate broker, which the viewer does not read.',
+          'No cambia nada: el sandbox es un broker aparte, que el visor no lee.',
+        ),
       ),
       S(
         B('Apply least privilege', 'Aplicá mínimo privilegio'),
@@ -2091,6 +2549,10 @@ window.KAFKA_COURSE = (() => {
         B('Try one write as each principal. A denied write is the expected result. The client disables producer idempotence for this test on purpose: an idempotent producer first requests a producer id, and that request is authorized by IDEMPOTENT_WRITE on the cluster or WRITE on some topic, so the reader would fail earlier with ClusterAuthorizationException instead of reaching the topic permission check.', 'Probá una escritura con cada principal. El rechazo de una es el resultado esperado. El cliente desactiva la idempotencia del productor en esta prueba a propósito: un productor idempotente primero pide un id de productor, y ese pedido se autoriza con IDEMPOTENT_WRITE sobre el clúster o WRITE sobre algún tópico, así que el lector fallaría antes con ClusterAuthorizationException en vez de llegar al control de permisos del tópico.'),
         run('acl writer') + '\n' + run('acl reader'),
         B('Writer succeeds. Reader gets TopicAuthorizationException. Valid credentials do not imply write permission.', 'Writer puede escribir. Reader recibe TopicAuthorizationException. Credenciales válidas no implican permiso de escritura.'),
+        V(
+          'Nothing changes either: lab28-secured lives in the sandbox, not in this cluster, and lab28 stays empty.',
+          'Tampoco cambia nada: lab28-secured vive en el sandbox, no en este clúster, y lab28 sigue vacío.',
+        ),
       ),
       S(
         B('Stop the sandbox', 'Detené el entorno'),
@@ -2147,24 +2609,36 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(23),
+      prep(29),
       S(
         B('Create observable work', 'Creá trabajo observable'),
         B('Publish the sample and register a group bookmark at the beginning.', 'Publicá la muestra y registrá el señalador del grupo al inicio.'),
-        run('seed 23') + '\n' + run('reset 23 ops'),
+        run('seed 29') + '\n' + run('reset 29 ops'),
         B('The group begins behind the log end.', 'El grupo queda detrás del final del log.'),
+        V(
+          'lab29 receives three records, order-1 twice in the same partition, and the group ops appears with no members and its bookmarks at 0 in the three partitions.',
+          'lab29 recibe tres mensajes, order-1 dos veces en la misma partición, y aparece el grupo ops sin miembros y con sus señaladores en 0 en las tres particiones.',
+        ),
       ),
       S(
         B('Read the backlog', 'Leé el trabajo pendiente'),
         B('Compare each partition’s committed position, end and lag.', 'Compará por partición posición confirmada, fin y lag.'),
-        run('lag 23 ops'),
+        run('lag 29 ops'),
         B('A positive lag indicates unread positions. It does not measure elapsed seconds.', 'Un lag positivo indica posiciones pendientes. No mide segundos transcurridos.'),
+        V(
+          'Nothing changes: the lag is the distance between the bookmark of ops and the end of each partition, both drawn already.',
+          'No cambia nada: el lag es la distancia entre el señalador de ops y el final de cada partición, los dos ya dibujados.',
+        ),
       ),
       S(
         B('Drain and verify', 'Vaciá el pendiente y verificá'),
         B('Process the input, then inspect the metrics again.', 'Procesá la entrada y volvé a inspeccionar las métricas.'),
-        run('consume 23 ops') + '\n' + run('lag 23 ops'),
+        run('consume 29 ops') + '\n' + run('lag 29 ops'),
         B('Lag reaches zero. Check actual printed events as well as the numeric result.', 'El lag llega a cero. Verificá los eventos impresos además del número.'),
+        V(
+          'ops appears with one member and, when it finishes, moves each bookmark to the end of its partition.',
+          'ops aparece con un miembro y, cuando termina, mueve cada señalador al final de su partición.',
+        ),
       ),
       S(
         B('Look at broker logs', 'Mirá los logs del broker'),
@@ -2214,37 +2688,70 @@ window.KAFKA_COURSE = (() => {
         B('Lag is counted per partition, in offsets. The total is a sum, and neither tool measures time.', 'El lag se cuenta por partición y en offsets. El total es una suma, y ninguna de las dos mide tiempo.'),
       ),
       Q(
-        B('You browse the messages of lab28 in the console. What happens to the committed offsets of the group console?', 'Mirás los mensajes de lab28 en la consola. ¿Qué pasa con los offsets confirmados del grupo console?'),
+        B('You browse the messages of lab30 in the console. What happens to the committed offsets of the group console?', 'Mirás los mensajes de lab30 en la consola. ¿Qué pasa con los offsets confirmados del grupo console?'),
         [B('They move to the end, because the console read the messages', 'Avanzan al final, porque la consola leyó los mensajes'), B('They go back to the beginning', 'Vuelven al principio'), B('They stay the same: browsing joins no group and commits nothing', 'Quedan iguales: mirar no se une a ningún grupo ni confirma nada')],
         2,
         B('Only a member of a group commits that group’s offsets. Reading to inspect is not consuming on behalf of a team.', 'Solo un miembro del grupo confirma sus offsets. Leer para inspeccionar no es consumir en nombre de un equipo.'),
       ),
     ],
     [
-      prep(28),
+      prep(30),
       S(
         B('Leave a group behind', 'Dejá un grupo atrasado'),
         B('Publish six records, two per partition, and place the bookmark of the group console at the beginning without consuming anything.', 'Publicá seis registros, dos por partición, y poné el señalador del grupo console al principio sin consumir nada.'),
-        run('seed 28') + '\n' + run('reset 28 console'),
+        run('seed 30') + '\n' + run('reset 30 console'),
         B('Six ACK lines across partitions 0, 1 and 2, then RESET console with offset 0 on each partition.', 'Seis líneas ACK en las particiones 0, 1 y 2, y después RESET console con offset 0 en cada partición.'),
+        V(
+          'lab30 receives six records, two per partition, and the group console appears with no members and its bookmarks at 0.',
+          'lab30 recibe seis mensajes, dos por partición, y aparece el grupo console sin miembros y con sus señaladores en 0.',
+        ),
       ),
       S(
         B('Open the console in read-only mode', 'Abrí la consola en solo lectura'),
         B('Start Kafbat UI, an optional service of this kit, and open http://localhost:18081. The first start downloads its image.', 'Levantá Kafbat UI, un servicio opcional de este kit, y abrí http://localhost:18081. El primer arranque descarga su imagen.'),
         'docker compose up -d kafbat',
-        B('The cluster course is online with three brokers. In Topics there is no button to add a topic and Delete selected topics is disabled; in lab28, Produce Message is disabled. The console is read-only.', 'El clúster course aparece en línea con tres brokers. En Topics no está el botón para agregar un tópico y Delete selected topics está deshabilitado; en lab28, Produce Message también. La consola está en solo lectura.'),
+        T(
+          'Compose starts the kafbat container; the first time, it downloads its image first.',
+          'Compose levanta el contenedor kafbat; la primera vez, antes descarga su imagen.',
+        ),
+        W(
+          'The cluster course is online with three brokers. In Topics there is no button to add a topic and Delete selected topics is disabled; in lab30, Produce Message is disabled. The console is read-only.',
+          'El clúster course aparece en línea con tres brokers. En Topics no está el botón para agregar un tópico y Delete selected topics está deshabilitado; en lab30, Produce Message también. La consola está en solo lectura.',
+        ),
       ),
       S(
         B('Compare the lag through two windows', 'Compará el lag por dos ventanas'),
-        B('In the console, open Consumers, then console, and expand lab28. Then ask the broker with the Kafka command-line tool.', 'En la consola, abrí Consumers, después console, y desplegá lab28. Después preguntale al broker con la herramienta de línea de comandos de Kafka.'),
+        B('In the console, open Consumers, then console, and expand lab30. Then ask the broker with the Kafka command-line tool.', 'En la consola, abrí Consumers, después console, y desplegá lab30. Después preguntale al broker con la herramienta de línea de comandos de Kafka.'),
         'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group console',
-        B('The console shows the group EMPTY with total lag 6. The tool says the group has no active members and shows LAG 2 on partitions 0, 1 and 2, with CURRENT-OFFSET 0 and LOG-END-OFFSET 2.', 'La consola muestra el grupo EMPTY con lag total 6. La herramienta dice que el grupo no tiene miembros activos y muestra LAG 2 en las particiones 0, 1 y 2, con CURRENT-OFFSET 0 y LOG-END-OFFSET 2.'),
+        T(
+          'The tool says the group has no active members and shows LAG 2 on partitions 0, 1 and 2, with CURRENT-OFFSET 0 and LOG-END-OFFSET 2.',
+          'La herramienta dice que el grupo no tiene miembros activos y muestra LAG 2 en las particiones 0, 1 y 2, con CURRENT-OFFSET 0 y LOG-END-OFFSET 2.',
+        ),
+        V(
+          'The viewer agrees: console has no members, and in each partition its bookmark is at 0 and the end at 2.',
+          'El visor coincide: console no tiene miembros, y en cada partición su señalador está en 0 y el final en 2.',
+        ),
+        W(
+          'The console shows the group console EMPTY, with total lag 6.',
+          'La consola muestra el grupo console en EMPTY, con lag total 6.',
+        ),
       ),
       S(
         B('Look, then check that nothing changed', 'Mirá y comprobá que nada cambió'),
-        B('In the console, open Topics, then lab28, then Messages, and read the six records. Then list the groups and stop the console.', 'En la consola, abrí Topics, después lab28 y después Messages, y leé los seis registros. Después listá los grupos y detené la consola.'),
+        B('In the console, open Topics, then lab30, then Messages, and read the six records. Then list the groups and stop the console.', 'En la consola, abrí Topics, después lab30 y después Messages, y leé los seis registros. Después listá los grupos y detené la consola.'),
         'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --list\ndocker compose stop kafbat',
-        B('The list shows console and the groups of other lessons; the console added none. Browsing is not consuming: no group moved.', 'La lista muestra console y los grupos de otras lecciones; la consola no agregó ninguno. Mirar no es consumir: ningún grupo avanzó.'),
+        T(
+          'The list shows console and the groups of other lessons; the console added none.',
+          'La lista muestra console y los grupos de otras lecciones; la consola no agregó ninguno.',
+        ),
+        V(
+          'No group moved: console keeps its bookmarks at 0 while you browse.',
+          'Ningún grupo avanzó: console conserva sus señaladores en 0 mientras mirás.',
+        ),
+        W(
+          'lab30 shows its six records: reading them in the console does not consume them.',
+          'lab30 muestra sus seis mensajes: leerlos en la consola no los consume.',
+        ),
       ),
     ],
     'kafbat',
@@ -2297,39 +2804,59 @@ window.KAFKA_COURSE = (() => {
     [
       S(
         B('Create a topic with the Kafka script', 'Creá un tópico con el script de Kafka'),
-        B('In a terminal, enter the extracted labs folder and start the cluster. This lesson runs Kafka’s own scripts inside broker kafka1 and creates its own topic, cli-orders.', 'En una terminal, entrá a la carpeta labs descomprimida y levantá el clúster. Esta lección corre los scripts de Kafka dentro del broker kafka1 y crea su propio tópico, cli-orders.'),
-        'docker compose up -d --wait\n' + tool('kafka-topics.sh', '--create --if-not-exists --topic cli-orders --partitions 3 --replication-factor 3'),
-        B('Three healthy brokers, then Created topic cli-orders.', 'Tres brokers saludables y después Created topic cli-orders.'),
+        B('In a terminal, enter the extracted labs folder and start the cluster. This lesson runs Kafka’s own scripts inside broker kafka1 and creates its own topic, lab31, with them; prepare 31 only deletes the lab31 and the group cli-readers of an earlier run.', 'En una terminal, entrá a la carpeta labs descomprimida y levantá el clúster. Esta lección corre los scripts de Kafka dentro del broker kafka1 y crea con ellos su propio tópico, lab31; prepare 31 solo borra el lab31 y el grupo cli-readers de una corrida anterior.'),
+        'docker compose up -d --wait\n' + run('prepare 31') + '\n' + tool('kafka-topics.sh', '--create --if-not-exists --topic lab31 --partitions 3 --replication-factor 3'),
+        B('Three healthy brokers, READY lab31 does not exist now, then Created topic lab31.', 'Tres brokers saludables, READY lab31 does not exist now y después Created topic lab31.'),
+        V(
+          'lab31 appears under lesson 31, with three partitions, each with its leader and three replicas in the ISR. If it was there from an earlier run, it disappears first.',
+          'lab31 aparece bajo la lección 31, con tres particiones, cada una con su líder y tres réplicas en el ISR. Si estaba de una corrida anterior, primero desaparece.',
+        ),
       ),
       S(
         B('Describe it', 'Describilo'),
         B('Ask where each partition lives.', 'Preguntá dónde vive cada partición.'),
-        tool('kafka-topics.sh', '--describe --topic cli-orders'),
+        tool('kafka-topics.sh', '--describe --topic lab31'),
         B('PartitionCount: 3, ReplicationFactor: 3, and one line per partition with Leader, Replicas and Isr.', 'PartitionCount: 3, ReplicationFactor: 3 y una línea por partición con Leader, Replicas e Isr.'),
+        V(
+          'The viewer draws the same leaders and replicas that the description lists.',
+          'El visor dibuja los mismos líderes y réplicas que lista la descripción.',
+        ),
       ),
       S(
         B('Write and read from the console', 'Escribí y leé desde la consola'),
         B('The console producer receives three lines and splits key from value at the colon. The console consumer reads them as group cli-readers and prints the keys.', 'El productor de consola recibe tres líneas y separa clave y valor en los dos puntos. El consumidor de consola las lee como grupo cli-readers e imprime las claves.'),
-        'docker compose exec -T kafka1 sh -c "printf \'order-1:created\\norder-1:paid\\norder-2:created\\n\' | /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server kafka1:9092 --topic cli-orders --reader-property parse.key=true --reader-property key.separator=:"\n' + tool('kafka-console-consumer.sh', '--topic cli-orders --group cli-readers --from-beginning --max-messages 3 --formatter-property print.key=true'),
+        'docker compose exec -T kafka1 sh -c "printf \'order-1:created\\norder-1:paid\\norder-2:created\\n\' | /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server kafka1:9092 --topic lab31 --reader-property parse.key=true --reader-property key.separator=:"\n' + tool('kafka-console-consumer.sh', '--topic lab31 --group cli-readers --from-beginning --max-messages 3 --formatter-property print.key=true'),
         B('A notice about the group protocol, three lines of key and value, and Processed a total of 3 messages. order-1 keeps its order; the order between partitions is not fixed.', 'Un aviso sobre el protocolo de grupos, tres líneas de clave y valor, y Processed a total of 3 messages. order-1 mantiene su orden; el orden entre particiones no es fijo.'),
+        V(
+          'lab31 receives three records, the two of order-1 in the same partition, and the group cli-readers appears with no members and its bookmarks at the end of each partition.',
+          'lab31 recibe tres mensajes, los dos de order-1 en la misma partición, y aparece el grupo cli-readers sin miembros y con sus señaladores al final de cada partición.',
+        ),
       ),
       S(
         B('Inspect the group, then rewind it', 'Mirá el grupo y después rebobinalo'),
         B('Describe shows bookmark, log end and lag for each partition. The reset moves the bookmarks of the stopped group back to the earliest offset.', 'Describe muestra señalador, final del log y lag de cada partición. El reset lleva los señaladores del grupo detenido al primer offset.'),
-        tool('kafka-consumer-groups.sh', '--describe --group cli-readers') + '\n' + tool('kafka-consumer-groups.sh', '--group cli-readers --topic cli-orders --reset-offsets --to-earliest --execute'),
+        tool('kafka-consumer-groups.sh', '--describe --group cli-readers') + '\n' + tool('kafka-consumer-groups.sh', '--group cli-readers --topic lab31 --reset-offsets --to-earliest --execute'),
         B('No active members and LAG 0 in every row. Then NEW-OFFSET 0 for the three partitions.', 'Sin miembros activos y LAG 0 en todas las filas. Después NEW-OFFSET 0 en las tres particiones.'),
+        V(
+          'The bookmarks of cli-readers go back to 0 in the three partitions.',
+          'Los señaladores de cli-readers vuelven a 0 en las tres particiones.',
+        ),
       ),
       S(
         B('Change one topic setting', 'Cambiá una configuración del tópico'),
         B('Set a retention of one hour on this topic only, then read it back.', 'Poné una retención de una hora solo en este tópico y después leela.'),
-        tool('kafka-configs.sh', '--entity-type topics --entity-name cli-orders --alter --add-config retention.ms=3600000') + '\n' + tool('kafka-configs.sh', '--entity-type topics --entity-name cli-orders --describe'),
-        B('Completed updating config for topic cli-orders, then retention.ms=3600000 among its dynamic configs.', 'Completed updating config for topic cli-orders y después retention.ms=3600000 entre sus configuraciones dinámicas.'),
+        tool('kafka-configs.sh', '--entity-type topics --entity-name lab31 --alter --add-config retention.ms=3600000') + '\n' + tool('kafka-configs.sh', '--entity-type topics --entity-name lab31 --describe'),
+        B('Completed updating config for topic lab31, then retention.ms=3600000 among its dynamic configs.', 'Completed updating config for topic lab31 y después retention.ms=3600000 entre sus configuraciones dinámicas.'),
       ),
       S(
         B('The same from Java, then clean up', 'Lo mismo desde Java, y limpiá'),
         B('cluster calls Admin.describeCluster(). Its code is in src/main/java/course/Topics.java, next to createTopics and createPartitions. Then delete the group and the topic.', 'cluster llama a Admin.describeCluster(). El código está en src/main/java/course/Topics.java, junto a createTopics y createPartitions. Después borrá el grupo y el tópico.'),
-        run('cluster') + '\n' + tool('kafka-consumer-groups.sh', '--delete --group cli-readers') + '\n' + tool('kafka-topics.sh', '--delete --topic cli-orders'),
+        run('cluster') + '\n' + tool('kafka-consumer-groups.sh', '--delete --group cli-readers') + '\n' + tool('kafka-topics.sh', '--delete --topic lab31'),
         B('CLUSTER and BROKERS with three nodes. Then the group deletion is reported as successful and the topic delete prints nothing.', 'CLUSTER y BROKERS con tres nodos. Después se informa que el grupo se borró y el borrado del tópico no imprime nada.'),
+        V(
+          'cli-readers and lab31 disappear from the viewer.',
+          'cli-readers y lab31 desaparecen del visor.',
+        ),
       ),
     ],
     'operations',
@@ -2385,6 +2912,10 @@ window.KAFKA_COURSE = (() => {
         B('In a terminal, enter the extracted labs folder. The tests service runs Maven in a container that has no network; the cluster can even be stopped. The first run builds its image.', 'En una terminal, entrá a la carpeta labs descomprimida. El servicio tests corre Maven en un contenedor sin red; el clúster puede incluso estar detenido. La primera corrida construye su imagen.'),
         'docker compose run --rm tests',
         B('Six PASS lines, Tests run: 5, Failures: 0 and BUILD SUCCESS.', 'Seis líneas PASS, Tests run: 5, Failures: 0 y BUILD SUCCESS.'),
+        V(
+          'Nothing changes: the tests run with no broker.',
+          'No cambia nada: los tests corren sin broker.',
+        ),
       ),
       S(
         B('Read the producer tests', 'Leé los tests del productor'),
@@ -2403,6 +2934,16 @@ window.KAFKA_COURSE = (() => {
         B('Open TopologyTest.java: the two topologies of the Streams lessons, fed record by record, with the store read at the end.', 'Abrí TopologyTest.java: las dos topologías de las lecciones de Streams, alimentadas mensaje por mensaje, con el store leído al final.'),
         'docker compose run --rm tests -Dtest=TopologyTest',
         B('Three PASS lines: the join, the store and the skipped record.', 'Tres líneas PASS: el join, el store y el mensaje salteado.'),
+      ),
+      S(
+        B('Send with the tested code to the cluster', 'Enviá al clúster con el código probado'),
+        B('ProducerTest checked Kafka.send() against a MockProducer. seed calls the same method against the three brokers: start the cluster, prepare lab32, write three records and read them back.', 'ProducerTest comprobó Kafka.send() contra un MockProducer. seed llama al mismo método contra los tres brokers: levantá el clúster, prepará lab32, escribí tres mensajes y volvé a leerlos.'),
+        'docker compose up -d --wait\n' + run('prepare 32') + '\n' + run('seed 32') + '\n' + run('read 32'),
+        B('READY lab32, three ACK lines like the one the test printed, now with a broker behind them, and RECORDS 3.', 'READY lab32, tres líneas ACK como la que imprimió el test, ahora con un broker detrás, y RECORDS 3.'),
+        V(
+          'lab32 appears under lesson 32 and receives three records, offsets 0 to 2.',
+          'lab32 aparece bajo la lección 32 y recibe tres mensajes, offsets 0 a 2.',
+        ),
       ),
     ],
     'testing',
@@ -2453,30 +2994,46 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(35),
+      prep(33),
       S(
         B('Deploy two instances', 'Desplegá dos instancias'),
         B('The worker service is the lab image running watch, configured only by its environment in compose.yaml. Start two instances and read their logs.', 'El servicio worker es la imagen del laboratorio corriendo watch, configurada solo por su entorno en compose.yaml. Levantá dos instancias y leé sus logs.'),
         'docker compose --profile deploy up -d --scale worker=2 worker\ndocker compose --profile deploy logs worker',
-        B('Between the two they are ASSIGNED the three partitions of lab35. The first one printed REVOKED when the second arrived.', 'Entre las dos tienen ASSIGNED las tres particiones de lab35. La primera imprimió REVOKED cuando llegó la segunda.'),
+        B('Between the two they are ASSIGNED the three partitions of lab33. The first one printed REVOKED when the second arrived.', 'Entre las dos tienen ASSIGNED las tres particiones de lab33. La primera imprimió REVOKED cuando llegó la segunda.'),
+        V(
+          'The group workers appears with one member, then rebalances and comes back to Stable with two, which share out the three partitions of lab33.',
+          'Aparece el grupo workers con un miembro, después rebalancea y vuelve a Stable con dos, que se reparten las tres particiones de lab33.',
+        ),
       ),
       S(
         B('Scale past the partitions', 'Escalá más allá de las particiones'),
         B('Go to four instances and list the members of the group with the Kafka script.', 'Pasá a cuatro instancias y listá los miembros del grupo con el script de Kafka.'),
         'docker compose --profile deploy up -d --scale worker=4 worker\n' + tool('kafka-consumer-groups.sh', '--describe --group workers --members'),
         B('Four members, each with its own GROUP-INSTANCE-ID and CLIENT-ID. Three have one partition and one has none. Repeat the listing if the group is still rebalancing.', 'Cuatro miembros, cada uno con su GROUP-INSTANCE-ID y su CLIENT-ID. Tres tienen una partición y uno no tiene ninguna. Repetí el listado si el grupo todavía está rebalanceando.'),
+        V(
+          'workers rebalances again and comes back to Stable with four members; one of them has no partition.',
+          'workers vuelve a rebalancear y regresa a Stable con cuatro miembros; uno de ellos no tiene partición.',
+        ),
       ),
       S(
         B('Restart one instance', 'Reiniciá una instancia'),
         B('Restart the first container and read the last lines of every instance. The members are static, so the group waits for it.', 'Reiniciá el primer contenedor y leé las últimas líneas de todas las instancias. Los miembros son estáticos: el grupo lo espera.'),
         'docker restart kafka-from-scratch-worker-1\ndocker compose --profile deploy logs --tail 4 worker',
         B('worker-1 prints STOPPED by wakeup() and then ASSIGNED with exactly what it had before, one partition or none. The other instances print nothing new: there was no rebalance.', 'worker-1 imprime STOPPED by wakeup() y después ASSIGNED con exactamente lo que tenía antes, una partición o ninguna. Las otras instancias no imprimen nada nuevo: no hubo rebalanceo.'),
+        V(
+          'workers keeps its four members and does not go through PreparingRebalance: the restarted instance comes back with its static membership before its session expires.',
+          'workers conserva sus cuatro miembros y no pasa por PreparingRebalance: la instancia reiniciada vuelve con su pertenencia estática antes de que venza su sesión.',
+        ),
       ),
       S(
         B('Remove the deployment', 'Quitá el despliegue'),
         B('Stop and remove the four instances. Static members stay listed until their session expires, about 45 seconds.', 'Detené y quitá las cuatro instancias. Los miembros estáticos siguen listados hasta que vence su sesión, unos 45 segundos.'),
         'docker compose --profile deploy rm -sf worker',
         B('Four containers removed.', 'Cuatro contenedores quitados.'),
+        V(
+          'At first nothing changes: a static member leaves without notice, so workers keeps its members until their sessions expire; then it has no members.',
+          'Al principio no cambia nada: un miembro estático se va sin avisar, así que workers conserva sus miembros hasta que vencen sus sesiones; después se queda sin miembros.',
+        ),
       ),
     ],
     'consumer',
@@ -2527,35 +3084,54 @@ window.KAFKA_COURSE = (() => {
       ),
     ],
     [
-      prep(27),
+      prep(34),
       S(
         B('Publish a known workload', 'Publicá una carga conocida'),
         B('Send six orders with stable event IDs. Record the expected total before running the processor.', 'Mandá seis pedidos con IDs estables. Anotá el total esperado antes de correr el procesador.'),
-        run('seed 27'),
+        run('seed 34'),
         B('Six acknowledged input records.', 'Seis mensajes de entrada confirmados.'),
+        V(
+          'lab34 receives six records, two in each partition.',
+          'lab34 recibe seis mensajes, dos en cada partición.',
+        ),
       ),
       S(
         B('Abort after producing output', 'Abortá después de producir salida'),
         B('The processor writes inside a transaction, then aborts without committing input offsets.', 'El procesador escribe dentro de una transacción y aborta sin confirmar offsets de entrada.'),
-        run('eos 27 abort') + '\n' + run('read-topic lab27-output read_committed'),
+        run('eos 34 abort') + '\n' + run('read-topic lab34-output read_committed'),
         B('Zero committed output records from the aborted run.', 'Cero mensajes de salida confirmados de la corrida abortada.'),
+        V(
+          'The group eos-34 appears with one member, and lab34-output receives six records that the viewer draws although the transaction was aborted: it reads without isolation. eos-34 saves no bookmark in lab34.',
+          'Aparece el grupo eos-34 con un miembro, y lab34-output recibe seis mensajes que el visor dibuja aunque la transacción se abortó: lee sin aislamiento. eos-34 no guarda ningún señalador en lab34.',
+        ),
       ),
       S(
         B('Recover and repeat', 'Recuperá y repetí'),
         B('Run normally twice. The second run should find no remaining input.', 'Ejecutá normalmente dos veces. La segunda no debería encontrar entrada pendiente.'),
-        run('eos 27') + '\n' + run('eos 27') + '\n' + run('verify 27'),
+        run('eos 34') + '\n' + run('eos 34') + '\n' + run('verify 34'),
         B('PASS: six unique committed outputs and zero lag.', 'PASS: seis salidas únicas confirmadas y lag cero.'),
+        V(
+          'eos-34 comes back, lab34-output receives six more records, and eos-34 saves its bookmarks at 2 in each partition of lab34, in the same transaction. The second run adds nothing.',
+          'eos-34 vuelve, lab34-output recibe seis mensajes más, y eos-34 guarda sus señaladores en 2 en cada partición de lab34, en la misma transacción. La segunda corrida no agrega nada.',
+        ),
       ),
       S(
         B('Lose one broker', 'Perdé un broker'),
         B('Stop kafka1 and verify through the surviving brokers. Then restore it.', 'Detené kafka1 y verificá desde los sobrevivientes. Después recuperalo.'),
-        'docker compose stop kafka1' + '\n' + run('verify 27') + '\n' + 'docker compose up -d --wait',
-        B('The same six committed outputs remain readable. All services are restored afterward.', 'Las mismas seis salidas confirmadas siguen legibles. Después quedan recuperados todos los servicios.'),
+        'docker compose stop kafka1' + '\n' + run('verify 34') + '\n' + 'docker compose up -d --wait',
+        T(
+          'While it looks for the stopped broker, the client prints warnings with UnknownHostException; then the same PASS: the six committed outputs remain readable. All services are restored afterward.',
+          'Mientras busca al broker detenido, el cliente imprime advertencias con UnknownHostException; después, el mismo PASS: las seis salidas confirmadas se siguen leyendo. Al final se restauran todos los servicios.',
+        ),
+        V(
+          'Broker 1 is drawn as stopped, and the partitions it led get a new leader. When it is back, the feed shows it back in the ISR of each partition.',
+          'El broker 1 aparece detenido, y las particiones que lideraba pasan a otro líder. Cuando vuelve, el registro lo muestra de nuevo en el ISR de cada partición.',
+        ),
       ),
       S(
         B('Defend the design', 'Defendé el diseño'),
         B('Explain: why this key, why three replicas, why min ISR 2, why read_committed, what happens if the kitchen API times out, and what evidence would trigger an alert. Mark the lab complete only after you can explain each.', 'Explicá: por qué esa clave, tres réplicas, ISR mínimo 2 y read_committed; qué pasa si la API de cocina da timeout; qué evidencia dispara una alerta. Marcá el laboratorio completo solo cuando puedas explicar cada punto.'),
-        run('describe 27') + '\n' + run('lag 27 eos-27'),
+        run('describe 34') + '\n' + run('lag 34 eos-34'),
         B('Your explanation connects configuration, observed evidence and the limits of the guarantee.', 'Tu explicación conecta configuración, evidencia observada y límites de la garantía.'),
       ),
     ],
@@ -2609,15 +3185,23 @@ window.KAFKA_COURSE = (() => {
     [
       S(
         B('Build and start the example', 'Construí y arrancá el ejemplo'),
-        B('Finish lesson 00 first. From labs, build the included Spring Boot 3.5.16 / Java 21 project and start it beside the cluster. Its NewTopic bean creates spring-orders. Repeating this step keeps existing events and group progress.', 'Hacé primero la lección 00. Desde labs, construí el proyecto incluido de Spring Boot 3.5.16 / Java 21 y levantalo junto al clúster. El bean NewTopic crea spring-orders. Repetir este paso conserva eventos y avance del grupo.'),
-        'docker compose up -d --wait\ndocker compose --profile spring up -d --build --wait spring',
-        B('spring is healthy. HTTP is available at localhost:18080; Docker clients use spring:8080.', 'spring está saludable. HTTP está en localhost:18080; los clientes Docker usan spring:8080.'),
+        B('Finish lesson 00 first. From labs, prepare lab35, the topic of this lesson, with the three partitions that the project’s NewTopic bean declares; prepare also clears the group spring-kitchen of an earlier run, and refuses while the app is running. Then build the included Spring Boot 3.5.16 / Java 21 project and start it beside the cluster.', 'Hacé primero la lección 00. Desde labs, prepará lab35, el tópico de esta lección, con las tres particiones que declara el bean NewTopic del proyecto; prepare además limpia el grupo spring-kitchen de una corrida anterior, y se niega mientras la app está corriendo. Después construí el proyecto incluido de Spring Boot 3.5.16 / Java 21 y levantalo junto al clúster.'),
+        'docker compose up -d --wait\n' + run('prepare 35') + '\ndocker compose --profile spring up -d --build --wait spring',
+        B('READY lab35 partitions=3 replicas=3, then spring is healthy. HTTP is available at localhost:18080; Docker clients use spring:8080.', 'READY lab35 partitions=3 replicas=3 y después spring está saludable. HTTP está en localhost:18080; los clientes Docker usan spring:8080.'),
+        V(
+          'lab35 appears under lesson 35 with three partitions, and the group spring-kitchen appears with one member: the listener of the application, which takes the three partitions.',
+          'lab35 aparece bajo la lección 35 con tres particiones, y aparece el grupo spring-kitchen con un miembro: el listener de la aplicación, que toma las tres particiones.',
+        ),
       ),
       S(
         B('Publish a JSON event', 'Publicá un evento JSON'),
         B('The included request file avoids shell-specific quoting. The path supplies the key order-42. Open spring/src/main/java/course/spring/OrderProducer.java to follow KafkaTemplate.send.', 'El archivo de pedido incluido evita problemas de comillas entre terminales. La ruta aporta la clave order-42. Abrí spring/src/main/java/course/spring/OrderProducer.java para seguir KafkaTemplate.send.'),
         'docker compose run --rm http --fail-with-body -i -X POST http://spring:8080/orders/order-42 -H Content-Type:application/json --data-binary "@/requests/order.json"',
-        B('HTTP 202 and JSON with topic spring-orders, partition, offset and eventId evt-spring-42.', 'HTTP 202 y JSON con topic spring-orders, partition, offset y eventId evt-spring-42.'),
+        B('HTTP 202 and JSON with topic lab35, partition, offset and eventId evt-spring-42.', 'HTTP 202 y JSON con topic lab35, partition, offset y eventId evt-spring-42.'),
+        V(
+          'lab35 receives one record, key order-42, and spring-kitchen saves its bookmark at 1 in that partition.',
+          'lab35 recibe un mensaje, clave order-42, y spring-kitchen guarda su señalador en 1 en esa partición.',
+        ),
       ),
       S(
         B('Observe the listener', 'Observá el listener'),
@@ -2630,29 +3214,45 @@ window.KAFKA_COURSE = (() => {
         B('Submit the same event again. Idempotent production handles transport retries; it does not deduplicate two HTTP requests. Compare offsets in the observation list.', 'Mandá el mismo evento otra vez. La producción idempotente maneja reintentos de transporte; no deduplica dos pedidos HTTP. Compará los offsets de la lista.'),
         'docker compose run --rm http --fail-with-body -X POST http://spring:8080/orders/order-42 -H Content-Type:application/json --data-binary "@/requests/order.json"\ndocker compose run --rm http --fail-with-body http://spring:8080/received',
         B('After the listener catches up, two entries share the event ID and key but have different offsets.', 'Cuando el listener se pone al día, dos entradas comparten ID y clave pero tienen offsets distintos.'),
+        V(
+          'lab35 receives the same event again, in the same partition at the next offset, and spring-kitchen moves its bookmark to 2.',
+          'lab35 recibe otra vez el mismo evento, en la misma partición y en el offset siguiente, y spring-kitchen mueve su señalador a 2.',
+        ),
       ),
       S(
         B('Inspect committed progress', 'Inspeccioná el avance confirmado'),
         B('Wait until the populated partition has lag zero before the next step. Inspect application.yml: group-id, auto-offset-reset, enable-auto-commit and ack-mode.', 'Esperá lag cero en la partición con datos antes del siguiente paso. Mirá application.yml: group-id, auto-offset-reset, enable-auto-commit y ack-mode.'),
         'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --group spring-kitchen --describe',
         B('The populated partition has LAG 0. Empty partitions can show “-” (no committed offset). CURRENT-OFFSET is the next record to consume.', 'La partición con datos tiene LAG 0. Las vacías pueden mostrar «-» (sin offset confirmado). CURRENT-OFFSET es el próximo mensaje a consumir.'),
+        V(
+          'The viewer agrees: spring-kitchen has its bookmark at the end of the partition with records, and none in the other two.',
+          'El visor coincide: spring-kitchen tiene su señalador al final de la partición con mensajes, y ninguno en las otras dos.',
+        ),
       ),
       S(
         B('Restart the application', 'Reiniciá la aplicación'),
         B('The in-memory observation list clears, but the group’s committed offsets stay in Kafka. earliest does not rewind a group that already has valid offsets.', 'La lista en memoria se vacía, pero los offsets del grupo quedan en Kafka. earliest no rebobina un grupo que ya tiene offsets válidos.'),
         'docker compose restart spring\ndocker compose --profile spring up -d --wait spring\ndocker compose run --rm http --fail-with-body http://spring:8080/received',
         B('The list is [] after the restart: previously committed records are not replayed. Publish a new event to see the listener resume.', 'La lista queda []: los mensajes ya confirmados no se releen. Publicá un evento nuevo para ver que el listener sigue activo.'),
+        V(
+          'spring-kitchen is left with no members while the application restarts, and comes back with one; its bookmarks do not move.',
+          'spring-kitchen se queda sin miembros mientras la aplicación se reinicia, y vuelve con uno; sus señaladores no se mueven.',
+        ),
       ),
       S(
         B('Stop and read the source', 'Detené y recorré el código'),
         B('Stop the application when done. The complete project and a bilingual source walkthrough are in labs/spring/README.md. Design durable business deduplication before adding payments or another external effect.', 'Al terminar, detené la aplicación. El proyecto completo y el recorrido bilingüe del código están en labs/spring/README.md. Diseñá deduplicación durable antes de agregar pagos u otro efecto externo.'),
         'docker compose --profile spring stop spring',
         B('The app stops; topic data and committed group offsets remain in the course broker volumes.', 'La app se detiene; los datos del tópico y offsets confirmados quedan en los volúmenes del curso.'),
+        V(
+          'spring-kitchen is left with no members, and keeps its bookmark.',
+          'spring-kitchen se queda sin miembros, y conserva su señalador.',
+        ),
       ),
     ],
     'spring',
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.5.0', kit: '2.1.1', kafka: '4.4.0', date: '2026-12-07', units, lessons, B };
+  return { version: '2.6.0', kit: '3.0.0', kafka: '4.4.0', date: '2026-12-07', units, lessons, B };
 })();

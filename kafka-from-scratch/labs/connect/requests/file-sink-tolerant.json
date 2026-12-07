@@ -1,12 +1,12 @@
 {
   "connector.class": "FileStreamSink",
   "tasks.max": "1",
-  "topics": "lab34",
+  "topics": "lab22",
   "file": "/data/sink.txt",
   "value.converter": "org.apache.kafka.connect.json.JsonConverter",
   "value.converter.schemas.enable": "false",
   "errors.tolerance": "all",
-  "errors.deadletterqueue.topic.name": "lab34-dlq",
+  "errors.deadletterqueue.topic.name": "lab22-dlq",
   "errors.deadletterqueue.topic.replication.factor": "3",
   "errors.deadletterqueue.context.headers.enable": "true"
 }

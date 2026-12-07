@@ -1,25 +1,26 @@
 # Spring Boot + Kafka / Spring Boot + Kafka
 
-A complete Java 21 / Spring Boot 3.5.16 application that writes and reads `spring-orders`. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.4.0. Client and broker versions do not have to be identical.
+A complete Java 21 / Spring Boot 3.5.16 application that writes and reads `lab35`, the topic of lesson 35. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.4.0. Client and broker versions do not have to be identical.
 
 Spring Boot 3.5.16 is the last open-source release of the 3.5 line, whose open-source support ended on 30 June 2026; the current line is Spring Boot 4.x. The example stays on 3.5.16 because that is the version the course validated; everything it uses (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) exists unchanged in Spring Kafka 4, and moving the lesson to Boot 4.x is planned.
 
-Una aplicación completa con Java 21 y Spring Boot 3.5.16 que escribe y lee `spring-orders`. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.4.0. Cliente y broker no necesitan tener la misma versión.
+Una aplicación completa con Java 21 y Spring Boot 3.5.16 que escribe y lee `lab35`, el tópico de la lección 35. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.4.0. Cliente y broker no necesitan tener la misma versión.
 
 Spring Boot 3.5.16 es la última versión open source de la línea 3.5, cuyo soporte open source terminó el 30 de junio de 2026; la línea actual es Spring Boot 4.x. El ejemplo sigue en 3.5.16 porque es la versión que el curso validó; todo lo que usa (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) existe sin cambios en Spring Kafka 4, y pasar la lección a Boot 4.x está planificado.
 
-Course kit 2.1.1; image `kafka-course-spring:2.1.1`.
+Course kit 3.0.0; image `kafka-course-spring:3.0.0`.
 
-Kit del curso 2.1.1; imagen `kafka-course-spring:2.1.1`.
+Kit del curso 3.0.0; imagen `kafka-course-spring:3.0.0`.
 
 ## Run it / Ejecutalo
 
-Run these commands from the parent `labs` folder, after lesson 00. Port 18080 must be free. The application creates its topic automatically through the `NewTopic` bean; it preserves existing messages and group offsets on later starts.
+Run these commands from the parent `labs` folder, after lesson 00. Port 18080 must be free. `prepare 35` creates `lab35` with the three partitions that the `NewTopic` bean declares and clears the group `spring-kitchen` of an earlier run; it refuses while the application is running. Without it, the bean creates the topic when the application starts. Later starts keep existing messages and group offsets.
 
-Ejecutá desde la carpeta padre `labs`, después de la lección 00. El puerto 18080 tiene que estar libre. La aplicación crea el tópico mediante el bean `NewTopic`; en los siguientes arranques conserva mensajes y offsets existentes.
+Ejecutá desde la carpeta padre `labs`, después de la lección 00. El puerto 18080 tiene que estar libre. `prepare 35` crea `lab35` con las tres particiones que declara el bean `NewTopic` y limpia el grupo `spring-kitchen` de una corrida anterior; se niega mientras la aplicación está corriendo. Sin él, el bean crea el tópico cuando arranca la aplicación. Los arranques siguientes conservan mensajes y offsets existentes.
 
 ```sh
 docker compose up -d --wait
+docker compose run --rm lab prepare 35
 docker compose --profile spring up -d --build --wait spring
 docker compose run --rm http --fail-with-body -i -X POST http://spring:8080/orders/order-42 -H Content-Type:application/json --data-binary @/requests/order.json
 docker compose run --rm http --fail-with-body http://spring:8080/received
@@ -96,7 +97,7 @@ docker compose --profile spring stop spring
 To deliberately replay, stop the application first and reset only its inactive group. This reprocesses retained messages; it does not undo effects. / Para reprocesar a propósito, detené primero la aplicación y reiniciá solo su grupo inactivo. Esto relee mensajes retenidos; no deshace efectos.
 
 ```sh
-docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --group spring-kitchen --topic spring-orders --reset-offsets --to-earliest --execute
+docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --group spring-kitchen --topic lab35 --reset-offsets --to-earliest --execute
 docker compose --profile spring up -d --wait spring
 ```
 

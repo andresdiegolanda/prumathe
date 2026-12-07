@@ -266,3 +266,24 @@ Para no tocar el clúster de quien está cursando, la suite corre en un proyecto
 
 Origen: Kafka 2.1.0. El laboratorio estaba en uso, con sus puertos tomados, y las seis suites y la pasada de navegador del visor corrieron al lado sin detenerlo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: `docker ps` antes de levantar el proyecto de prueba, para ver qué puertos están tomados; las suites `spring` y `kafbat` siguen usando 18080 y 18081, que tienen que estar libres.
+
+### Cada observación dice dónde se mira
+
+Lo que hay que observar en un paso nombra su lugar, la salida en la terminal, el visor en vivo o la consola, y qué se ve en cada uno. «Tres mensajes» sin lugar no dice si hay que leer la salida del comando o mirar el dibujo.
+
+Origen: Kafka 2.6.0. Lo que se ve en el visor se escribió después de correr cada paso de las 36 lecciones contra un clúster y leer lo que el visor registró ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` exige que cada observación tenga su lugar y que la primera sea la terminal; que el texto coincida con lo que muestra el visor lo comprueba esa corrida paso a paso.
+
+### Cada comando se explica parte por parte
+
+Una línea como `docker compose run --rm lab read 1` no se entiende sin saber qué es cada parte: Compose, `run`, `--rm`, el servicio, el comando del cliente y su número. Cada línea de un laboratorio se explica debajo de él, con un dibujo de lo que conecta: la terminal, Compose, el contenedor y el clúster.
+
+Origen: Kafka 2.6.0 ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` falla si una línea de un laboratorio no tiene explicación o dibujo.
+
+### Un stop de todos los brokers puede cambiarles la dirección
+
+Después de detener todos los brokers y volver a levantarlos, Docker puede darles otras direcciones IP, y un cliente que quedó corriendo, como el visor, sigue buscando las anteriores. La lección que hace ese stop dice cómo reiniciar el visor.
+
+Origen: Kafka 2.6.0, en la corrida paso a paso: después del stop completo de la lección 01, el visor quedó en TimeoutException hasta reiniciarlo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: ninguno automático; una card del [tablero](../../tablero.md) pide que el visor se recupere solo.

@@ -1,0 +1,431 @@
+/* What each part of a lab command does, and a drawing of what the command connects: your terminal,
+   Docker Compose, the container that runs it and the cluster. explain(line) reads one line of a
+   lab step. The texts follow compose.yaml, the lab client in labs/src/main/java/course/ and the
+   references of Docker Compose, curl and the Kafka scripts; the drawings use assets/figures.js. */
+window.KAFKA_COMMANDS = (() => {
+  const B = (en, es) => ({ en, es });
+  const F = window.KAFKA_FIGURES;
+
+  // Words split as a shell would, keeping quoted text together.
+  const words = (line) => line.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+  const unquote = (w) => w.replace(/^["']|["']$/g, '');
+
+  // ------------------------------------------------------------------ Docker and Compose
+
+  const COMPOSE = B(
+    'Docker Compose. It reads compose.yaml, in this folder, and acts on the services it declares, all in one project, kafka-from-scratch, with its own network and volumes.',
+    'Docker Compose. Lee compose.yaml, en esta carpeta, y actúa sobre los servicios que declara, todos en un proyecto, kafka-from-scratch, con su propia red y sus volúmenes.',
+  );
+  const VERBS = {
+    run: B('Starts a new container of the service to run one command; the container ends when the command ends. It does not publish the ports of the service.', 'Arranca un contenedor nuevo del servicio para ejecutar un comando; el contenedor termina cuando termina el comando. No publica los puertos del servicio.'),
+    exec: B('Runs a command inside the container of the service that is already running, without starting another one.', 'Ejecuta un comando adentro del contenedor del servicio que ya está corriendo, sin arrancar otro.'),
+    up: B('Creates and starts the containers of the services named, or, with none named, of the services outside a profile: the three brokers. A container that is running and did not change stays as it is; one whose configuration or image changed is created again, with its volumes.', 'Crea y arranca los contenedores de los servicios que se nombran o, si no se nombra ninguno, de los servicios que no están en un perfil: los tres brokers. Un contenedor que está corriendo y no cambió queda como está; uno cuya configuración o imagen cambió se vuelve a crear, con sus volúmenes.'),
+    stop: B('Stops the containers without removing them: their volumes keep the data, and up starts them again. With no service named, it stops the brokers; the viewer, in a profile of its own, keeps running.', 'Detiene los contenedores sin borrarlos: sus volúmenes conservan los datos, y up los vuelve a arrancar. Si no se nombra ningún servicio, detiene los brokers; el visor, que está en un perfil propio, sigue corriendo.'),
+    restart: B('Restarts the containers of the service.', 'Reinicia los contenedores del servicio.'),
+    logs: B('Shows what the containers of the service wrote to their output.', 'Muestra lo que los contenedores del servicio escribieron en su salida.'),
+    build: B('Builds the image of the service from its Dockerfile.', 'Construye la imagen del servicio con su Dockerfile.'),
+    rm: B('Removes the containers of the service.', 'Borra los contenedores del servicio.'),
+    version: B('Prints the version of Docker Compose.', 'Imprime la versión de Docker Compose.'),
+  };
+  const SERVICES = {
+    lab: B('The service lab: a container of the image kafka-course-lab, the Java client of the course, which finds the brokers at kafka1:9092, kafka2:9092 and kafka3:9092.', 'El servicio lab: un contenedor de la imagen kafka-course-lab, el cliente Java del curso, que encuentra a los brokers en kafka1:9092, kafka2:9092 y kafka3:9092.'),
+    kafka1: B('kafka1, one of the three Kafka nodes, broker and controller, with its data in the volume kafka1-data.', 'kafka1, uno de los tres nodos de Kafka, broker y controlador, con sus datos en el volumen kafka1-data.'),
+    kafka2: B('kafka2, one of the three Kafka nodes, with its data in the volume kafka2-data.', 'kafka2, uno de los tres nodos de Kafka, con sus datos en el volumen kafka2-data.'),
+    kafka3: B('kafka3, one of the three Kafka nodes, with its data in the volume kafka3-data.', 'kafka3, uno de los tres nodos de Kafka, con sus datos en el volumen kafka3-data.'),
+    tests: B('The service tests: Maven running the unit tests of the lab client, in a container with no network at all: it cannot reach the cluster.', 'El servicio tests: Maven corriendo los tests unitarios del cliente del laboratorio, en un contenedor sin ninguna red: no puede llegar al clúster.'),
+    http: B('The service http: curl in a container on the network of the project, so it reaches spring:8080 and workers:8083 by name. The request files are mounted at /requests and /connect.', 'El servicio http: curl en un contenedor de la red del proyecto, así que llega a spring:8080 y a workers:8083 por nombre. Los archivos de pedido están montados en /requests y /connect.'),
+    visor: B('The service visor: the lab image running the live viewer, published at http://localhost:18090. It only reads the cluster.', 'El servicio visor: la imagen del laboratorio corriendo el visor en vivo, publicado en http://localhost:18090. Solo lee el clúster.'),
+    kafbat: B('The service kafbat: Kafbat UI, a team console in read-only mode, published at http://localhost:18081.', 'El servicio kafbat: Kafbat UI, una consola de equipo en modo de solo lectura, publicada en http://localhost:18081.'),
+    spring: B('The service spring: the Spring Boot app of the course, at http://localhost:18080 from your computer and at spring:8080 inside the network.', 'El servicio spring: la app Spring Boot del curso, en http://localhost:18080 desde tu computadora y en spring:8080 adentro de la red.'),
+    connect: B('The service connect: a Kafka Connect worker in standalone mode, with a connector that reads a file.', 'El servicio connect: un worker de Kafka Connect en modo standalone, con un conector que lee un archivo.'),
+    workers: B('The service workers: a Kafka Connect worker in distributed mode, managed through its REST API at workers:8083.', 'El servicio workers: un worker de Kafka Connect en modo distribuido, que se maneja con su API REST en workers:8083.'),
+    postgres: B('The service postgres: the PostgreSQL database of the outbox.', 'El servicio postgres: la base PostgreSQL del outbox.'),
+    secure: B('The service secure: a separate one-node broker with SASL/PLAIN and ACLs, apart from the cluster of the course.', 'El servicio secure: un broker aparte, de un solo nodo, con SASL/PLAIN y ACL, separado del clúster del curso.'),
+    worker: B('The service worker: the lab image running watch 33 workers, one consumer of the group workers per instance.', 'El servicio worker: la imagen del laboratorio corriendo watch 33 workers, un consumidor del grupo workers por instancia.'),
+  };
+  const PROFILES = {
+    spring: 'spring', connect: 'connect', database: 'postgres', deploy: 'worker', security: 'secure',
+  };
+  const flag = {
+    '--rm': B('Removes the container when the command ends, so no stopped container is left behind.', 'Borra el contenedor cuando termina el comando, así no queda ningún contenedor detenido.'),
+    '-d@run': B('Runs the container in the background and prints its ID: the terminal stays free.', 'Corre el contenedor en segundo plano e imprime su ID: la terminal queda libre.'),
+    '-d@up': B('Detached: starts the containers in the background and gives the terminal back.', 'En segundo plano: arranca los contenedores y te devuelve la terminal.'),
+    '--wait': B('Waits until the services are running or, when they have a health check, healthy. The brokers pass theirs when kafka-topics.sh gets an answer.', 'Espera a que los servicios estén corriendo o, si tienen un health check, saludables. Los brokers pasan el suyo cuando kafka-topics.sh recibe una respuesta.'),
+    '--build': B('Builds the image again before starting, so a change in its source is included.', 'Vuelve a construir la imagen antes de arrancar, así entra cualquier cambio en su código.'),
+    '-T': B('Allocates no terminal (TTY) inside the container: the command reads the text that comes through the pipe.', 'No asigna una terminal (TTY) adentro del contenedor: el comando lee el texto que llega por el pipe.'),
+    '-sf': B('-s stops the containers first if they are running; -f removes them without asking.', '-s detiene primero los contenedores si están corriendo; -f los borra sin preguntar.'),
+  };
+
+  // ------------------------------------------------------------------ the lab client
+
+  const COMPANIONS = { 14: ', lab14-numbers and lab14-dlq', 17: ' and lab17-effects', 19: ' and lab19-output', 22: ' and lab22-dlq', 24: ' and lab24-counts', 25: ', lab25-customers, lab25-enriched and lab25-totals', 26: ' and lab26-windows', 27: ', lab27-sums and lab27-dlq', 34: ' and lab34-output' };
+  const number = (n) => B(`The number of this lesson: the command works on lab${n}${COMPANIONS[n] || ''}.`, `El número de esta lección: el comando trabaja sobre lab${n}${(COMPANIONS[n] || '').replace(' and ', ' y ').replace(', and ', ' y ')}.`);
+  const EXPLICIT = [4, 8, 11, 30, 34];
+  const group = (g) => B(`The consumer group ${g}: its bookmarks, the committed offsets, are saved in Kafka.`, `El grupo de consumidores ${g}: sus señaladores, los offsets confirmados, se guardan en Kafka.`);
+  const ISOLATION = {
+    read_committed: B('read_committed: it reads only records of committed transactions.', 'read_committed: lee solo mensajes de transacciones confirmadas.'),
+    read_uncommitted: B('read_uncommitted: the default; it also reads records of open or aborted transactions.', 'read_uncommitted: el valor por defecto; lee también mensajes de transacciones abiertas o abortadas.'),
+  };
+  // Each command of the client: what it does, and what each argument after it means.
+  const LAB = {
+    help: () => [B('help: lists the commands of the client. It does not connect to Kafka.', 'help: lista los comandos del cliente. No se conecta a Kafka.')],
+    cluster: () => [B('cluster: asks the brokers for the ID of the cluster and the list of its brokers, with Admin.describeCluster().', 'cluster: les pide a los brokers el ID del clúster y la lista de sus brokers, con Admin.describeCluster().')],
+    prepare: ([n]) => [
+      Number(n) === 31
+        ? B('prepare: deletes lab31 and the group cli-readers if they exist, and creates nothing: this lesson creates its topic with kafka-topics.sh.', 'prepare: borra lab31 y el grupo cli-readers si existen, y no crea nada: esta lección crea su tópico con kafka-topics.sh.')
+        : B('prepare: deletes and creates again the topics of the lesson, with the configuration the lesson needs, and deletes the idle groups the lesson uses. It refuses while one of those groups has members.', 'prepare: borra y vuelve a crear los tópicos de la lección, con la configuración que la lección necesita, y borra los grupos inactivos que la lección usa. Se niega mientras alguno de esos grupos tenga miembros.'),
+      number(n),
+    ],
+    seed: ([n]) => [
+      EXPLICIT.includes(Number(n))
+        ? B('seed: writes six fictional café orders, two to each partition, choosing the partition of each one, and prints an ACK line per record with its partition and offset.', 'seed: escribe seis pedidos ficticios del café, dos en cada partición, eligiendo la partición de cada uno, e imprime una línea ACK por mensaje con su partición y su offset.')
+        : B('seed: writes three fictional café orders with the keys order-1, order-2 and order-1, lets the partitioner place them by key, and prints an ACK line per record with its partition and offset.', 'seed: escribe tres pedidos ficticios del café con las claves order-1, order-2 y order-1, deja que el particionador los ubique por clave, e imprime una línea ACK por mensaje con su partición y su offset.'),
+      number(n),
+    ],
+    read: ([n, iso]) => [B('read: reads the topic from the first retained offset up to the end it saw when it started, taking every partition itself, and prints each record; it joins no group, so it saves no bookmark.', 'read: lee el tópico desde el primer offset retenido hasta el final que vio al empezar, tomando todas las particiones, e imprime cada mensaje; no entra en ningún grupo, así que no guarda ningún señalador.'), number(n), ...(iso ? [ISOLATION[iso]] : [])],
+    'read-topic': ([name, iso]) => [B('read-topic: the same as read, for a topic named in full.', 'read-topic: lo mismo que read, para un tópico nombrado completo.'), B(`${name}: the topic to read, one of this lesson.`, `${name}: el tópico que se lee, uno de esta lección.`), ...(iso ? [ISOLATION[iso]] : [])],
+    describe: ([n]) => [B('describe: prints each partition with its leader, its replicas and its in-sync replicas (ISR), and four settings of the topic: min.insync.replicas, cleanup.policy, retention.ms and segment.ms.', 'describe: imprime cada partición con su líder, sus réplicas y sus réplicas sincronizadas (ISR), y cuatro configuraciones del tópico: min.insync.replicas, cleanup.policy, retention.ms y segment.ms.'), number(n)],
+    put: ([n, k, v]) => [B('put: writes one record with the key and the value that follow.', 'put: escribe un mensaje con la clave y el valor que siguen.'), number(n), B(`${k}: the key of the record.`, `${k}: la clave del mensaje.`), B(`${v}: its value.`, `${v}: su valor.`)],
+    'send-modes': ([n]) => [B('send-modes: sends with the three ways of using send(): without waiting, waiting with get(), and with a callback. Each line names the thread that learned the result.', 'send-modes: envía con las tres formas de usar send(): sin esperar, esperando con get() y con un callback. Cada línea nombra el hilo que se enteró del resultado.'), number(n)],
+    offsets: ([n]) => [B('offsets: prints, for each partition, its first retained offset (beginning) and its end offset (end).', 'offsets: imprime, para cada partición, su primer offset retenido (beginning) y su offset final (end).'), number(n)],
+    expand: ([n, c]) => [B('expand: raises the number of partitions of the topic. A topic can only gain partitions.', 'expand: sube la cantidad de particiones del tópico. Un tópico solo puede ganar particiones.'), number(n), B(`${c}: the new number of partitions.`, `${c}: la nueva cantidad de particiones.`)],
+    consume: ([n, g]) => [B('consume: reads as a member of the group, processes what the group has not seen yet and commits the next positions.', 'consume: lee como miembro del grupo, procesa lo que el grupo todavía no vio y confirma las posiciones siguientes.'), number(n), group(g)],
+    seek: ([n, o]) => [B('seek: reads partition 0 from the offset that follows, with assign() and seek(). It joins no group, so no bookmark moves.', 'seek: lee la partición 0 desde el offset que sigue, con assign() y seek(). No entra en ningún grupo, así que ningún señalador se mueve.'), number(n), B(`${o}: the offset to start from.`, `${o}: el offset desde el que empieza.`)],
+    watch: ([n, g]) => [B('watch: stays as a member of the group and prints its assignments and its records until you press Ctrl+C.', 'watch: queda como miembro del grupo e imprime sus asignaciones y sus mensajes hasta que apretás Ctrl+C.'), number(n), group(g)],
+    reset: ([n, g]) => [B('reset: moves the bookmarks of the idle group back to the beginning of each partition.', 'reset: lleva los señaladores del grupo inactivo al principio de cada partición.'), number(n), group(g)],
+    lag: ([n, g]) => [B('lag: prints, for each partition, the position the group committed, the end offset and the difference between them, the lag.', 'lag: imprime, para cada partición, la posición que confirmó el grupo, el offset final y la diferencia entre los dos, el lag.'), number(n), group(g)],
+    'describe-group': ([g]) => [B('describe-group: prints the state of the group, its members and the partitions of each one.', 'describe-group: imprime el estado del grupo, sus miembros y las particiones de cada uno.'), group(g)],
+    benchmark: ([n, l, s]) => [B('benchmark: writes 2,000 records with the linger.ms and the batch.size that follow, and prints the batching metrics of the producer.', 'benchmark: escribe 2000 mensajes con el linger.ms y el batch.size que siguen, e imprime las métricas de lotes del productor.'), number(n), B(`${l}: linger.ms, the milliseconds the producer may wait to fill a batch.`, `${l}: linger.ms, los milisegundos que el productor puede esperar para llenar un lote.`), B(`${s}: batch.size, the most bytes of one batch for one partition.`, `${s}: batch.size, la mayor cantidad de bytes de un lote para una partición.`)],
+    'compact-seed': ([n]) => [B('compact-seed: writes a table that changes: A=10, B=20, A=30, and a tombstone for B, a record with a null value.', 'compact-seed: escribe una tabla que cambia: A=10, B=20, A=30, y un tombstone para B, un mensaje con valor null.'), number(n)],
+    table: ([n]) => [B('table: rebuilds the table from the log: the latest value of each key, without the keys that a tombstone removed.', 'table: reconstruye la tabla desde el log: el último valor de cada clave, sin las claves que borró un tombstone.'), number(n)],
+    delivery: ([m]) => [m === 'crash'
+      ? B('delivery crash: writes an effect to lab17-effects for the first input record and exits on purpose before it commits any input offset.', 'delivery crash: escribe un efecto en lab17-effects para el primer mensaje de entrada y termina a propósito antes de confirmar ningún offset de entrada.')
+      : B('delivery resume: processes the input again from the last committed offsets, writing one effect per record, and commits.', 'delivery resume: vuelve a procesar la entrada desde los últimos offsets confirmados, escribiendo un efecto por mensaje, y confirma.')],
+    duplicate: ([n]) => [B('duplicate: two separate sends of the same key and value: two records.', 'duplicate: dos envíos separados de la misma clave y el mismo valor: dos mensajes.'), number(n)],
+    dedup: ([n]) => [B('dedup: reads the topic and applies each event ID once, keeping the IDs seen in memory: a copy already applied prints SKIP.', 'dedup: lee el tópico y aplica cada ID de evento una sola vez, guardando en memoria los ID vistos: una copia ya aplicada imprime SKIP.'), number(n)],
+    transactions: ([n]) => [B('transactions: one transaction that commits and one that is written to the log and then aborted.', 'transactions: una transacción que se confirma y otra que se escribe en el log y después se aborta.'), number(n)],
+    eos: ([n, a]) => [B('eos: read-process-write in a transaction: the output records and the next input offsets commit together.', 'eos: leer, procesar y escribir en una transacción: los mensajes de salida y los offsets de entrada siguientes se confirman juntos.'), number(n), ...(a === 'abort' ? [B('abort: aborts that transaction instead: outputs and offsets are discarded together.', 'abort: en cambio aborta esa transacción: salidas y offsets se descartan juntos.')] : [])],
+    verify: ([n]) => [B('verify: checks the result of the capstone: six inputs, one committed output per input, and no lag left for the group.', 'verify: comprueba el resultado del cierre: seis entradas, una salida confirmada por entrada y ningún lag pendiente para el grupo.'), number(n)],
+    schema: ([m]) => [B(`schema ${m}: checks a reader schema against a writer schema with Avro’s own compatibility checker; no registry server is involved.`, `schema ${m}: compara un esquema de lectura con uno de escritura con el verificador de compatibilidad de Avro; no participa ningún servidor de registro.`)],
+    'connect-status': () => [B('connect-status: asks the REST API of the standalone Connect worker for the state of its connector and its task.', 'connect-status: le pregunta a la API REST del worker standalone de Connect el estado de su conector y de su tarea.')],
+    outbox: ([m]) => [({
+      create: B('outbox create: writes the order row and its outbox row in one database transaction.', 'outbox create: escribe la fila del pedido y su fila de outbox en una sola transacción de la base.'),
+      crash: B('outbox crash: publishes the pending rows to lab23 and fails on purpose before marking them as sent.', 'outbox crash: publica las filas pendientes en lab23 y falla a propósito antes de marcarlas como enviadas.'),
+      relay: B('outbox relay: publishes the pending rows to lab23 and marks them as sent.', 'outbox relay: publica las filas pendientes en lab23 y las marca como enviadas.'),
+    })[m]],
+    streams: ([n]) => [B('streams: runs a Kafka Streams topology inside the container, a count per key written to lab24-counts, until you press Ctrl+C.', 'streams: corre una topología de Kafka Streams adentro del contenedor, una cuenta por clave que escribe en lab24-counts, hasta que apretás Ctrl+C.'), number(n)],
+    windows: ([n]) => [B('windows: the same with windows of 10 seconds and a grace of 5 seconds, written to lab26-windows, until you press Ctrl+C.', 'windows: lo mismo con ventanas de 10 segundos y una tolerancia de 5 segundos, escrito en lab26-windows, hasta que apretás Ctrl+C.'), number(n)],
+    'window-seed': ([n]) => [B('window-seed: writes records with chosen timestamps, at 1, 12, 4, 30 and 2 seconds, to one partition.', 'window-seed: escribe mensajes con timestamps elegidos, a los 1, 12, 4, 30 y 2 segundos, en una partición.'), number(n)],
+    'join-seed': ([n, more]) => [B('join-seed: writes two customers to lab25-customers and four orders to lab25; the last order names a customer that does not exist yet.', 'join-seed: escribe dos clientes en lab25-customers y cuatro pedidos en lab25; el último pedido nombra a un cliente que todavía no existe.'), number(n), ...(more ? [B('more: gives that customer a name and, three seconds later, sends a new order of it.', 'more: le pone nombre a ese cliente y, tres segundos después, envía un pedido nuevo suyo.')] : [])],
+    joins: ([n]) => [B('joins: runs the topology that joins each order with the name of its customer from a GlobalKTable and adds up the amounts of each customer, until you press Ctrl+C.', 'joins: corre la topología que une cada pedido con el nombre de su cliente desde una GlobalKTable y suma los montos de cada cliente, hasta que apretás Ctrl+C.'), number(n)],
+    'task-seed': ([n]) => [B('task-seed: writes six records with Long values, two to each partition.', 'task-seed: escribe seis mensajes con valores Long, dos en cada partición.'), number(n)],
+    tasks: ([n, t]) => [B('tasks: runs a sum per key over the three partitions, three tasks shared by the stream threads of this instance, until you press Ctrl+C.', 'tasks: corre una suma por clave sobre las tres particiones, tres tareas repartidas entre los hilos de esta instancia, hasta que apretás Ctrl+C.'), number(n), B(`${t}: the number of stream threads of this instance.`, `${t}: la cantidad de hilos de esta instancia.`)],
+    dlq: ([n]) => [B('dlq: reads the dead letter topic of the lesson and prints each record that was skipped, with what its headers say about the failure.', 'dlq: lee el tópico de mensajes muertos de la lección e imprime cada mensaje salteado, con lo que sus encabezados dicen de la falla.'), number(n)],
+    'send-errors': ([n]) => [B('send-errors: three sends that fail on purpose, to a topic that does not exist and with records too large for the client and for the broker, and one that works.', 'send-errors: tres envíos que fallan a propósito, a un tópico que no existe y con mensajes demasiado grandes para el cliente y para el broker, y uno que funciona.'), number(n)],
+    'poison-seed': ([n]) => [B('poison-seed: writes three Integers to lab14-numbers and, third in the log, a text that is not an Integer.', 'poison-seed: escribe tres Integer en lab14-numbers y, tercero en el log, un texto que no es un Integer.'), number(n)],
+    poison: ([n]) => [B('poison: reads Integers from lab14-numbers; at the record it cannot read it shows the failure, copies its bytes to lab14-dlq and seeks past it.', 'poison: lee Integer de lab14-numbers; en el mensaje que no puede leer muestra la falla, copia sus bytes a lab14-dlq y salta más allá con seek.'), number(n)],
+    acl: ([m]) => [({
+      setup: B('acl setup: the admin creates lab28-secured on the broker secure and gives WRITE to the principal writer and READ to reader.', 'acl setup: el admin crea lab28-secured en el broker secure y le da WRITE al principal writer y READ a reader.'),
+      writer: B('acl writer: one write to lab28-secured as writer, which has WRITE.', 'acl writer: una escritura en lab28-secured como writer, que tiene WRITE.'),
+      reader: B('acl reader: one write as reader, which has no WRITE: the broker denies it.', 'acl reader: una escritura como reader, que no tiene WRITE: el broker la rechaza.'),
+    })[m]],
+  };
+
+  // ------------------------------------------------------------------ Kafka scripts and curl
+
+  const SCRIPTS = {
+    'kafka-topics.sh': B('kafka-topics.sh, the script of Kafka that creates, describes, lists and deletes topics. It comes inside the broker image.', 'kafka-topics.sh, el script de Kafka que crea, describe, lista y borra tópicos. Viene adentro de la imagen del broker.'),
+    'kafka-console-producer.sh': B('kafka-console-producer.sh, the script that writes one record for each line it reads.', 'kafka-console-producer.sh, el script que escribe un mensaje por cada línea que lee.'),
+    'kafka-console-consumer.sh': B('kafka-console-consumer.sh, the script that reads records and prints them.', 'kafka-console-consumer.sh, el script que lee mensajes y los imprime.'),
+    'kafka-consumer-groups.sh': B('kafka-consumer-groups.sh, the script that lists, describes, resets and deletes consumer groups.', 'kafka-consumer-groups.sh, el script que lista, describe, reinicia y borra grupos de consumidores.'),
+    'kafka-configs.sh': B('kafka-configs.sh, the script that reads and changes the configuration of a topic, a broker or a client.', 'kafka-configs.sh, el script que lee y cambia la configuración de un tópico, un broker o un cliente.'),
+  };
+  const OPTIONS = {
+    '--bootstrap-server': (v) => B(`${v}: the address where the script finds the cluster, kafka1 on the network of the project.`, `${v}: la dirección donde el script encuentra el clúster, kafka1 en la red del proyecto.`),
+    '--create': () => B('Creates the topic.', 'Crea el tópico.'),
+    '--if-not-exists': () => B('Does nothing, without an error, if the topic already exists.', 'No hace nada, sin error, si el tópico ya existe.'),
+    '--topic': (v) => B(`The topic: ${v}.`, `El tópico: ${v}.`),
+    '--partitions': (v) => B(`${v} partitions.`, `${v} particiones.`),
+    '--replication-factor': (v) => B(`${v} copies of each partition, on different brokers.`, `${v} copias de cada partición, en brokers distintos.`),
+    '--describe': () => B('Describes it.', 'Lo describe.'),
+    '--delete': () => B('Deletes it.', 'Lo borra.'),
+    '--list': () => B('Lists them.', 'Los lista.'),
+    '--group': (v) => B(`The consumer group ${v}.`, `El grupo de consumidores ${v}.`),
+    '--from-beginning': () => B('Starts at the first retained offset when the group has no bookmark yet.', 'Empieza en el primer offset retenido cuando el grupo todavía no tiene señalador.'),
+    '--max-messages': (v) => B(`Stops after ${v} records.`, `Termina después de ${v} mensajes.`),
+    '--formatter-property': (v) => B(`${v}: also prints the key of each record.`, `${v}: imprime también la clave de cada mensaje.`),
+    '--reader-property': (v) => (v.startsWith('parse.key') ? B(`${v}: each line carries a key.`, `${v}: cada línea trae una clave.`) : B(`${v} makes the colon separate the key from the value.`, `${v} hace que los dos puntos separen la clave del valor.`)),
+    '--reset-offsets': () => B('Moves the bookmarks of the group, which must have no members.', 'Mueve los señaladores del grupo, que no tiene que tener miembros.'),
+    '--to-earliest': () => B('To the first retained offset of each partition.', 'Al primer offset retenido de cada partición.'),
+    '--execute': () => B('Applies the change; without it, the script only shows what it would do.', 'Aplica el cambio; sin esto, el script solo muestra lo que haría.'),
+    '--entity-type': (v) => B(`The kind of thing to configure: ${v}.`, `El tipo de cosa que se configura: ${v}.`),
+    '--entity-name': (v) => B(`Its name: ${v}.`, `Su nombre: ${v}.`),
+    '--alter': () => B('Changes the configuration.', 'Cambia la configuración.'),
+    '--add-config': (v) => B(`Sets ${v} on this topic only.`, `Define ${v} solo en este tópico.`),
+    '--members': () => B('Lists the members of the group with their partitions.', 'Lista los miembros del grupo con sus particiones.'),
+  };
+  const CURL = {
+    '--fail-with-body': () => B('Ends with an error when the HTTP status is 400 or more, and still prints the body of the answer.', 'Termina con error cuando el estado HTTP es 400 o más, y aun así imprime el cuerpo de la respuesta.'),
+    '-i': () => B('Also prints the status line and the headers of the answer.', 'Imprime también la línea de estado y los encabezados de la respuesta.'),
+    '-s': () => B('Silent: no progress meter.', 'Silencioso: sin la barra de progreso.'),
+    '-X': (v) => B(`The HTTP method: ${v}.`, `El método HTTP: ${v}.`),
+    '-H': (v) => B(`Sends the header ${v}.`, `Envía el encabezado ${v}.`),
+    '--data-binary': (v) => B(`Sends the file ${unquote(v).slice(1)} as the body of the request, exactly as it is. The @ means "the content of this file".`, `Envía el archivo ${unquote(v).slice(1)} como cuerpo del pedido, tal como está. La @ quiere decir «el contenido de este archivo».`),
+    '--data': (v) => B(`Sends the file ${unquote(v).slice(1)} as the body of the request. The @ means "the content of this file".`, `Envía el archivo ${unquote(v).slice(1)} como cuerpo del pedido. La @ quiere decir «el contenido de este archivo».`),
+    '--retry': (v) => B(`Tries again up to ${v} times if the request fails.`, `Vuelve a intentar hasta ${v} veces si el pedido falla.`),
+    '--retry-connrefused': () => B('Also tries again when the connection is refused, while the worker is still starting.', 'También vuelve a intentar cuando se rechaza la conexión, mientras el worker todavía arranca.'),
+    '--retry-delay': (v) => B(`Waits ${v} seconds between tries.`, `Espera ${v} segundos entre intentos.`),
+  };
+  const url = (u) => {
+    const m = /^http:\/\/(\w+):(\d+)(\/.*)$/.exec(u);
+    if (!m) return B(`The address: ${u}.`, `La dirección: ${u}.`);
+    const [, host, port, p] = m;
+    const what = host === 'spring'
+      ? (p === '/received' ? B('the list of what the listener received', 'la lista de lo que recibió el listener') : B(`the endpoint that publishes an order; ${p.split('/').pop()} is its key`, `el endpoint que publica un pedido; ${p.split('/').pop()} es su clave`))
+      : p.endsWith('/config') ? B(`the configuration of the connector ${p.split('/')[2]}; PUT creates it or changes it`, `la configuración del conector ${p.split('/')[2]}; PUT lo crea o lo cambia`)
+        : p.endsWith('/status') ? B(`the state of the connector ${p.split('/')[2]} and its task`, `el estado del conector ${p.split('/')[2]} y de su tarea`)
+          : p.endsWith('/pause') || p.endsWith('/resume') ? B(`${p.endsWith('/pause') ? 'pauses' : 'resumes'} the connector ${p.split('/')[2]}`, `${p.endsWith('/pause') ? 'pausa' : 'reanuda'} el conector ${p.split('/')[2]}`)
+            : B('the list of connector plugins that the worker has', 'la lista de plugins de conectores que tiene el worker');
+    return B(`${u}: the service ${host}, port ${port}, inside the network; ${p} is ${what.en}.`, `${u}: el servicio ${host}, puerto ${port}, adentro de la red; ${p} es ${what.es}.`);
+  };
+
+  // ------------------------------------------------------------------ reading a line
+
+  // Options that take the next word as their value.
+  const WITH_VALUE = new Set(['--bootstrap-server', '--topic', '--partitions', '--replication-factor', '--group', '--max-messages', '--formatter-property', '--reader-property', '--entity-type', '--entity-name', '--add-config', '-X', '-H', '--data-binary', '--data', '--retry', '--retry-delay']);
+  const pairs = (ws, dict) => {
+    const out = [];
+    for (let i = 0; i < ws.length; i++) {
+      const w = ws[i];
+      if (WITH_VALUE.has(w) && dict[w]) {
+        out.push({ text: w + ' ' + ws[i + 1], about: dict[w](ws[i + 1]) });
+        i++;
+      } else if (dict[w]) out.push({ text: w, about: dict[w]() });
+      else if (/^https?:/.test(w)) out.push({ text: w, about: url(w) });
+      else out.push({ text: w, about: B('An argument of the command.', 'Un argumento del comando.') });
+    }
+    return out;
+  };
+
+  function explain(line) {
+    const text = line.trim();
+    if (!text) return null;
+    if (text.startsWith('#')) {
+      const who = text.replace(/^#\s*/, '');
+      return { line: text, scene: { kind: 'note' }, parts: [{ text, about: B(`A comment, not a command: what follows runs in another terminal, ${who.replace(/^Terminal /, 'terminal ')}, while the first one keeps running.`, `Un comentario, no un comando: lo que sigue se ejecuta en otra terminal, ${who.replace(/^Terminal /, 'la terminal ')}, mientras la primera sigue corriendo.`) }] };
+    }
+    if (text === 'cd labs') return { line: text, scene: { kind: 'local' }, parts: [{ text: 'cd labs', about: B('Moves your terminal into the folder labs, where compose.yaml is. Every other command of the course runs from there.', 'Lleva tu terminal a la carpeta labs, donde está compose.yaml. Todos los demás comandos del curso se ejecutan desde ahí.') }] };
+    const ws = words(text);
+    if (ws[0] !== 'docker') return null;
+    if (ws[1] === 'version') return { line: text, scene: { kind: 'local' }, parts: [{ text: 'docker version', about: B('Prints the version of the Docker client and, under Server, of the Docker Engine it talks to. Without Server, Docker is not running.', 'Imprime la versión del cliente de Docker y, debajo de Server, la del Docker Engine con el que habla. Sin Server, Docker no está funcionando.') }] };
+    if (ws[1] === 'restart') return { line: text, scene: { kind: 'restart', service: 'worker', docker: true }, parts: [{ text: 'docker restart', about: B('Restarts one container, named in full: Docker stops it and starts it again.', 'Reinicia un contenedor, nombrado completo: Docker lo detiene y lo vuelve a arrancar.') }, { text: ws[2], about: B(`${ws[2]}: the name Compose gave to one instance of the service worker: project, service and number.`, `${ws[2]}: el nombre que Compose le dio a una instancia del servicio worker: proyecto, servicio y número.`) }] };
+    if (ws[1] !== 'compose') return null;
+    const parts = [{ text: 'docker compose', about: COMPOSE }];
+    let i = 2;
+    while (ws[i] === '--profile') {
+      const p = ws[i + 1];
+      parts.push({ text: '--profile ' + p, about: B(`Enables the profile ${p}: the services in it, like ${PROFILES[p] || p}, are left out until the profile is enabled or the service is named.`, `Habilita el perfil ${p}: sus servicios, como ${PROFILES[p] || p}, quedan afuera hasta que se habilita el perfil o se nombra el servicio.`) });
+      i += 2;
+    }
+    const verb = ws[i++];
+    if (verb === 'version') return { line: text, scene: { kind: 'local' }, parts: [{ text: 'docker compose version', about: VERBS.version }] };
+    parts.push({ text: verb, about: VERBS[verb] || B('A command of Docker Compose.', 'Un comando de Docker Compose.') });
+    const flags = [];
+    let name = '';
+    for (; i < ws.length && ws[i].startsWith('-'); i++) {
+      const f = ws[i];
+      if (f === '--name') {
+        name = ws[++i];
+        parts.push({ text: '--name ' + name, about: B(`Names the container ${name}, to stop it or read its logs later.`, `Le pone ${name} de nombre al contenedor, para detenerlo o leer sus logs después.`) });
+      } else if (f === '--scale') {
+        const v = ws[++i];
+        parts.push({ text: '--scale ' + v, about: B(`Runs ${v.split('=')[1]} instances of the service ${v.split('=')[0]}.`, `Corre ${v.split('=')[1]} instancias del servicio ${v.split('=')[0]}.`) });
+      } else if (f === '--tail') {
+        const v = ws[++i];
+        parts.push({ text: '--tail ' + v, about: B(`Shows only the last ${v} lines of each container.`, `Muestra solo las últimas ${v} líneas de cada contenedor.`) });
+      } else parts.push({ text: f, about: flag[f + '@' + verb] || flag[f] || B('An option of the command.', 'Una opción del comando.') });
+      flags.push(f);
+    }
+    const service = ws[i] && SERVICES[ws[i]] ? ws[i++] : '';
+    if (service) parts.push({ text: service, about: SERVICES[service] });
+    const rest = ws.slice(i);
+    const scene = { kind: verb, service, rm: flags.includes('--rm'), detached: flags.includes('-d'), wait: flags.includes('--wait'), name };
+    if (verb === 'run' && (service === 'lab' || (name && rest[0] && LAB[rest[0]]))) {
+      const cmd = rest[0];
+      const args = rest.slice(1);
+      const texts = LAB[cmd] ? LAB[cmd](args) : [B('A command of the lab client.', 'Un comando del cliente del laboratorio.')];
+      parts.push({ text: cmd, about: texts[0] });
+      args.forEach((a, k) => { if (texts[k + 1]) parts.push({ text: a, about: texts[k + 1] }); });
+      scene.program = rest.join(' ');
+      scene.topic = /^\d+$/.test(args[0] || '') ? 'lab' + args[0] : (args[0] || '').startsWith('lab') ? args[0] : '';
+      scene.secure = cmd === 'acl';
+      scene.connect = cmd === 'connect-status';
+      scene.postgres = cmd === 'outbox';
+      scene.local = cmd === 'help' || cmd === 'schema';
+    } else if (verb === 'run' && service === 'tests') {
+      rest.forEach((a) => parts.push({ text: a, about: B(`A Maven option: run only the test class ${a.split('=')[1]}.`, `Una opción de Maven: corré solo la clase de test ${a.split('=')[1]}.`) }));
+      scene.program = rest.length ? rest.join(' ') : 'mvn test';
+    } else if (verb === 'run' && service === 'http') {
+      parts.push(...pairs(rest, CURL));
+      scene.target = (rest.find((x) => /^http:/.test(x)) || '').replace(/^http:\/\/(\w+:\d+).*/, '$1');
+      scene.program = 'curl';
+    } else if (verb === 'exec' && rest[0] && rest[0].startsWith('/opt/kafka/bin/')) {
+      const script = rest[0].split('/').pop();
+      parts.push({ text: rest[0], about: SCRIPTS[script] || B('A script of Kafka.', 'Un script de Kafka.') });
+      parts.push(...pairs(rest.slice(1), OPTIONS));
+      scene.program = script;
+      scene.topic = (rest[rest.indexOf('--topic') + 1] || rest[rest.indexOf('--entity-name') + 1] || '');
+    } else if (verb === 'exec' && rest[0] === 'sh' && rest[1] === '-c') {
+      const inner = unquote(rest[2]);
+      const [left, right] = inner.split(' | ');
+      parts.push({ text: 'sh -c', about: B('Runs the text in quotes with the shell of the container: what is left of the pipe | writes, and what is right of it reads.', 'Ejecuta el texto entre comillas con la shell del contenedor: lo que está a la izquierda del pipe | escribe, y lo que está a la derecha lee.') });
+      parts.push({ text: left, about: B(`printf writes ${left.split('\\n').length - 1} lines, one record each, with the key before the colon.`, `printf escribe ${left.split('\\n').length - 1} líneas, un mensaje cada una, con la clave antes de los dos puntos.`) });
+      const rw = words(right);
+      parts.push({ text: rw[0], about: SCRIPTS[rw[0].split('/').pop()] });
+      parts.push(...pairs(rw.slice(1), OPTIONS));
+      scene.program = 'kafka-console-producer.sh';
+      scene.topic = rw[rw.indexOf('--topic') + 1];
+    } else if (verb === 'exec' && rest[0] === 'sh') {
+      const file = rest[1].split('/').pop();
+      parts.push({ text: rest.join(' '), about: file === 'append.sh'
+        ? B('Runs the script append.sh inside connect: it adds one line to /data/input.txt, the file that the source connector reads and sends to lab21.', 'Ejecuta el script append.sh adentro de connect: agrega una línea a /data/input.txt, el archivo que el conector de origen lee y envía a lab21.')
+        : B('Runs the script append-orders.sh inside workers: it adds one line to /data/orders.txt, the file that the connector orders-file reads and sends to lab22.', 'Ejecuta el script append-orders.sh adentro de workers: agrega una línea a /data/orders.txt, el archivo que el conector orders-file lee y envía a lab22.') });
+      scene.program = file;
+      scene.topic = file === 'append.sh' ? 'lab21' : 'lab22';
+    } else {
+      rest.forEach((a) => parts.push({ text: a, about: SERVICES[a] || B('An argument of the command.', 'Un argumento del comando.') }));
+      if (!service && rest[0] && SERVICES[rest[0]]) scene.service = rest[0];
+    }
+    return { line: text, scene, parts };
+  }
+
+  // ------------------------------------------------------------------ the drawing
+
+  // Four columns, left to right: your terminal, Docker Compose, the container that runs the command
+  // and the cluster. Each kind of command fills them in its own way. 480 wide: the width of the
+  // lab column, so the text is drawn at its own size.
+  function figure(scene, line) {
+    const W = 480, H = 132;
+    const short = (s, max) => (s.length > max ? s.slice(0, max - 1) + '…' : s);
+    const draw = (t) => {
+      const s = [];
+      const CX = 204, CW = 142, KX = 356, KW = 118;
+      const mid = KX + KW / 2;
+      const term = () => s.push(F.box(6, 40, 80, 48, [t('Your', 'Tu'), t('terminal', 'terminal')]));
+      const compose = (sub) => s.push(F.box(100, 40, 92, 48, [scene.docker ? 'Docker' : 'Docker Compose', [sub, 'gl-s gl-m']]));
+      const container = (lines, cls) => s.push(F.box(CX, 30, CW, 68, lines, cls));
+      const under = (text, cls = 'gl-s') => s.push(F.label(mid, 128, text, cls, 'middle'));
+      const side = (lines, cls) => s.push(F.box(KX, 40, KW, 48, lines, cls));
+      const cluster = (state = [], cls = '') => {
+        s.push(F.box(KX, 14, KW, 100, [], 'gl-frame'));
+        s.push(F.label(mid, 28, t('cluster', 'clúster'), 'gl-s', 'middle'));
+        ['kafka1', 'kafka2', 'kafka3'].forEach((b, k) => s.push(F.box(KX + 12, 36 + k * 25, KW - 24, 20, [[b, 'gl-m']], state[k] || cls)));
+      };
+      const k = scene.kind;
+      if (k === 'note') {
+        s.push(F.box(6, 40, 150, 48, [t('Terminal A', 'Terminal A'), [t('keeps running', 'sigue corriendo'), 'gl-s']]));
+        s.push(F.box(176, 40, 150, 48, [t('Terminal C', 'Terminal C'), [t('runs what follows', 'ejecuta lo que sigue'), 'gl-s']], 'gl-hot'));
+        s.push(F.label(340, 68, t('both in the folder labs', 'las dos en la carpeta labs'), 'gl-s'));
+        return F.svg(W, H, s.join(''));
+      }
+      if (k === 'local') {
+        term();
+        s.push(F.arrow(86, 64, 120, 64));
+        s.push(F.box(120, 40, 160, 48, ['Docker Engine', [t('answers on this machine', 'responde en esta máquina'), 'gl-s']]));
+        s.push(F.label(296, 68, t('no container, no Kafka', 'ningún contenedor, nada de Kafka'), 'gl-s'));
+        return F.svg(W, H, s.join(''));
+      }
+      term();
+      s.push(F.arrow(86, 64, 100, 64));
+      const toCluster = (cls = '') => s.push(F.arrow(CX + CW, 64, KX + 12, 64, cls));
+      const toSide = (cls = '') => s.push(F.arrow(CX + CW, 64, KX, 64, cls));
+      if (k === 'run') {
+        compose(scene.rm ? 'run --rm' : scene.detached ? 'run -d' : 'run');
+        s.push(F.arrow(192, 64, CX, 64));
+        container([[t('new container', 'contenedor nuevo'), 'gl-s'], [scene.service || 'lab', 'gl-b gl-m'], [short(scene.program || '', 25), 'gl-s gl-m'], [scene.rm ? t('removed at the end', 'se borra al final') : t('stays until stopped', 'queda hasta que lo detenés'), 'gl-s']], scene.rm ? 'gl-next' : 'gl-hot');
+        if (scene.service === 'tests') {
+          cluster([], 'gl-dim');
+          s.push(F.label(351, 68, '✕', 'gl-x', 'middle'));
+          under(t('no network', 'sin red'));
+        } else if (scene.service === 'http') {
+          toSide();
+          side([[scene.target || 'spring:8080', 'gl-b gl-m'], [t('by name, in the network', 'por nombre, en la red'), 'gl-s']], 'gl-hot');
+        } else if (scene.local) {
+          cluster([], 'gl-dim');
+          under(t('not contacted', 'no se contacta'));
+        } else if (scene.secure) {
+          toSide('gl-warn');
+          side([['secure:9092', 'gl-b gl-m'], [t('the separate broker', 'el broker aparte'), 'gl-s']], 'gl-warn');
+        } else if (scene.connect || scene.postgres) {
+          toSide();
+          side([[scene.connect ? 'connect:8083' : 'postgres:5432', 'gl-b gl-m'], [scene.connect ? t('REST API of Connect', 'API REST de Connect') : t('then lab23', 'después lab23'), 'gl-s']], 'gl-hot');
+        } else {
+          toCluster();
+          cluster();
+          under(scene.topic ? t(`topic ${scene.topic}`, `tópico ${scene.topic}`) : 'kafka1:9092', 'gl-s gl-m');
+        }
+      } else if (k === 'exec') {
+        compose('exec');
+        s.push(F.arrow(192, 64, CX, 64));
+        const svc = scene.service || 'kafka1';
+        container([[t('running container', 'contenedor que ya corre'), 'gl-s'], [svc, 'gl-b gl-m'], [short(scene.program || '', 25), 'gl-s gl-m']], 'gl-hot');
+        toCluster();
+        cluster(svc === 'kafka1' ? ['gl-key'] : []);
+        under(scene.topic ? t(`topic ${scene.topic}`, `tópico ${scene.topic}`) : 'kafka1:9092', 'gl-s gl-m');
+      } else if (k === 'up') {
+        compose(['up', scene.detached ? '-d' : '', scene.wait ? '--wait' : ''].filter(Boolean).join(' '));
+        if (!scene.service) {
+          s.push(F.arrow(192, 64, KX + 12, 64));
+          s.push(F.label(280, 56, t('creates and starts', 'crea y arranca'), 'gl-s', 'middle'));
+          if (scene.wait) s.push(F.label(280, 82, t('waits until healthy', 'espera que estén saludables'), 'gl-s', 'middle'));
+          cluster(['gl-hot', 'gl-hot', 'gl-hot']);
+          under(t('data in its volumes', 'datos en sus volúmenes'));
+        } else {
+          s.push(F.arrow(192, 64, CX, 64));
+          const port = { visor: 'localhost:18090', kafbat: 'localhost:18081', spring: 'localhost:18080' }[scene.service];
+          container([[t('starts', 'arranca'), 'gl-s'], [scene.service, 'gl-b gl-m'], [port || t('in the background', 'en segundo plano'), 'gl-s gl-m'], [t('stays until stopped', 'queda hasta que lo detenés'), 'gl-s']], 'gl-hot');
+          toCluster('gl-plain');
+          cluster();
+          under(port ? t('open it in your browser', 'abrilo en tu navegador') : t('it talks to the cluster', 'habla con el clúster'));
+        }
+      } else if (k === 'stop' || k === 'restart' || k === 'rm') {
+        compose(k === 'rm' ? 'rm -sf' : k);
+        const svc = scene.service;
+        if (/^kafka[123]$/.test(svc) || !svc) {
+          s.push(F.arrow(192, 64, KX + 12, 64, 'gl-warn'));
+          s.push(F.label(280, 56, k === 'stop' ? t('stops', 'detiene') : t('restarts', 'reinicia'), 'gl-s', 'middle'));
+          const n = svc ? Number(svc.slice(-1)) - 1 : -1;
+          cluster([0, 1, 2].map((x) => (n < 0 || x === n ? 'gl-gone' : '')));
+          under(t('volumes keep the data', 'los volúmenes quedan'));
+        } else {
+          s.push(F.arrow(192, 64, CX, 64, 'gl-warn'));
+          container([[svc, 'gl-b gl-m'], [k === 'stop' ? t('stopped, not removed', 'detenido, no borrado') : k === 'rm' ? t('stopped and removed', 'detenido y borrado') : t('stopped and started again', 'detenido y vuelto a arrancar'), 'gl-s']], k === 'restart' ? 'gl-hot' : 'gl-gone');
+          cluster();
+        }
+      } else if (k === 'logs') {
+        compose('logs');
+        container([[scene.service, 'gl-b gl-m'], [t('what it printed', 'lo que imprimió'), 'gl-s']], 'gl-hot');
+        s.push(F.arrow(CX, 64, 192, 64));
+        cluster();
+      } else if (k === 'build') {
+        compose('build');
+        s.push(F.arrow(192, 64, CX, 64));
+        container([['Dockerfile', 'gl-m'], [t('compiles with Maven', 'compila con Maven'), 'gl-s'], [t('inside a container', 'adentro de un contenedor'), 'gl-s']], '');
+        toSide();
+        side([[t('image', 'imagen'), 'gl-s'], ['kafka-course-lab', 'gl-b gl-m']], 'gl-hot');
+      } else {
+        compose(k);
+        cluster();
+      }
+      return F.svg(W, H, s.join(''));
+    };
+    return { en: draw((en) => en), es: draw((en, es) => es) };
+  }
+
+  // Every line of a step, read and drawn.
+  function explainCommand(command) {
+    return command.split('\n').map(explain).filter(Boolean).map((x) => ({ ...x, figure: figure(x.scene, x.line) }));
+  }
+
+  return { explain, explainCommand, figure, B };
+})();

@@ -23,7 +23,7 @@ final class Transactions {
   private Transactions() {}
 
   /**
-   * Writes an effect per input record to lab14-effects, then commits the input offsets. With crash,
+   * Writes an effect per input record to lab17-effects, then commits the input offsets. With crash,
    * it exits right after the first effect and before any commit, so the restart repeats that
    * effect.
    */
@@ -31,9 +31,9 @@ final class Transactions {
     try (KafkaConsumer<String, String> c =
             new KafkaConsumer<>(consumerProps(BOOT, "delivery-demo", "read_committed"));
         KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
-      var records = Consuming.snapshot(c, "lab14", true);
+      var records = Consuming.snapshot(c, "lab17", true);
       for (var r : records) {
-        send(p, "lab14-effects", null, null, r.key(), r.value());
+        send(p, "lab17-effects", null, null, r.key(), r.value());
         System.out.println("EFFECT WRITTEN");
         if (crash) {
           throw new IllegalStateException(
@@ -67,8 +67,8 @@ final class Transactions {
    * abort, both are discarded together.
    */
   static void eos(int n, boolean abort) throws Exception {
-    if (n != 16 && n != 27) {
-      throw new IllegalArgumentException("eos supports lab16 and lab27 only");
+    if (n != 19 && n != 34) {
+      throw new IllegalArgumentException("eos supports lab19 and lab34 only");
     }
     var props = producerProps(BOOT);
     props.put("transactional.id", "course-eos-" + n);

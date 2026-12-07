@@ -1,7 +1,7 @@
 {
   "connector.class": "FileStreamSink",
   "tasks.max": "1",
-  "topics": "lab34",
+  "topics": "lab22",
   "file": "/data/sink.txt",
   "value.converter": "org.apache.kafka.connect.json.JsonConverter",
   "value.converter.schemas.enable": "false"

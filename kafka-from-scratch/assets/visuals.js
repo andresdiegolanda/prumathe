@@ -777,8 +777,8 @@ window.KafkaVisuals = (() => {
           C.green,
           'template',
           t(
-            'template.send("spring-orders", orderId, event) returns a CompletableFuture. Its result contains topic, partition and offset.',
-            'template.send("spring-orders", orderId, event) devuelve un CompletableFuture. El resultado contiene tópico, partición y offset.',
+            'template.send("lab35", orderId, event) returns a CompletableFuture. Its result contains topic, partition and offset.',
+            'template.send("lab35", orderId, event) devuelve un CompletableFuture. El resultado contiene tópico, partición y offset.',
           ),
         );
       s +=
@@ -788,13 +788,13 @@ window.KafkaVisuals = (() => {
           115,
           195,
           80,
-          'spring-orders',
+          'lab35',
           'P0 · P1 · P2 / RF 3',
           C.purple,
           'topic',
           t(
-            'TopicBuilder.name("spring-orders").partitions(3).replicas(3). KafkaConfig also sets min.insync.replicas=2.',
-            'TopicBuilder.name("spring-orders").partitions(3).replicas(3). KafkaConfig también define min.insync.replicas=2.',
+            'TopicBuilder.name("lab35").partitions(3).replicas(3). KafkaConfig also sets min.insync.replicas=2.',
+            'TopicBuilder.name("lab35").partitions(3).replicas(3). KafkaConfig también define min.insync.replicas=2.',
           ),
         );
       s +=
@@ -809,8 +809,8 @@ window.KafkaVisuals = (() => {
           C.blue,
           'listener',
           t(
-            '@KafkaListener(topics="spring-orders", groupId="spring-kitchen") receives a ConsumerRecord<String, OrderPlaced>.',
-            '@KafkaListener(topics="spring-orders", groupId="spring-kitchen") recibe un ConsumerRecord<String, OrderPlaced>.',
+            '@KafkaListener(topics="lab35", groupId="spring-kitchen") receives a ConsumerRecord<String, OrderPlaced>.',
+            '@KafkaListener(topics="lab35", groupId="spring-kitchen") recibe un ConsumerRecord<String, OrderPlaced>.',
           ),
         );
       s +=
@@ -1205,7 +1205,7 @@ window.KafkaVisuals = (() => {
         box(25, 230, 140, 75, t('File source', 'Archivo origen'), 'line 1', C.orange) +
         arrow(165, 266, 238, 266, C.orange) +
         arrow(522, 266, 594, 266, toggle ? C.red : C.green) +
-        box(595, 230, 140, 75, 'Kafka', 'lab18');
+        box(595, 230, 140, 75, 'Kafka', 'lab21');
       button('toggle', 'Fail / recover task', 'Fallá / recuperá la tarea');
     } else if (type === 'outbox') {
       s = heading(
@@ -1561,5 +1561,217 @@ window.KafkaVisuals = (() => {
       details,
     };
   }
-  return { render, murmur2, palette, themes: Object.keys(PALETTES) };
+  /* The animation of each model: a few moments, each a token that moves from one place of the
+     drawing to another, what that moment adds to the drawing, and a short text. The app plays
+     them; with reduced motion it shows them one at a time. Places are node ids of the model or
+     points of its 760 x 460 drawing. */
+  function animation(type, state, lang, theme) {
+    language = lang;
+    C = palette(theme || currentTheme());
+    const M = (en, es, o = {}) => ({ text: t(en, es), ...o });
+    const tok = (label, from, to, color = C.orange) => ({ label, from, to, color });
+    const card = (x, y, w, h, label, sub = '', color = C.green) => box(x, y, w, h, label, sub, color);
+    const panel = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${C.white}" stroke="${C.line}"/>`;
+    const cross = (x, y) => `<path d="M${x - 14} ${y - 14}L${x + 14} ${y + 14}M${x + 14} ${y - 14}L${x - 14} ${y + 14}" stroke="${C.red}" stroke-width="4" stroke-linecap="round"/>`;
+    const gone = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${C.ghost}" opacity="0.85"/><path d="M${x + 6} ${y + h / 2}H${x + w - 6}" stroke="${C.red}" stroke-width="2"/>`;
+    const lane = (y) => y + 21.5;
+    const slot = (k) => 163 + 69 * k;
+    const n = Math.max(1, Math.min(6, Number(state.n) || 3));
+    switch (type) {
+      case 'method':
+        return [
+          M('In the browser you move the model and predict what will change.', 'En el navegador movés el modelo y predecís qué va a cambiar.', { token: tok(t('you', 'vos'), 'browser', 'cycle0', C.green) }),
+          M('Then you state the rule, and the limit within which it holds.', 'Después formulás la regla, y el límite dentro del cual vale.', { token: tok(t('you', 'vos'), 'cycle0', 'cycle1', C.green) }),
+          M('The experiment runs on real Kafka, in Docker, from your terminal.', 'El experimento corre sobre Kafka real, en Docker, desde tu terminal.', { token: tok(t('you', 'vos'), 'cycle1', 'docker', C.green), mark: ['cycle2'] }),
+          M('The checkpoint asks you to explain what you saw. Marking the lab done is your word: no diagram checks it.', 'El control te pide explicar lo que viste. Marcar el lab como hecho es tu palabra: ningún diagrama lo comprueba.', { token: tok(t('you', 'vos'), 'docker', 'cycle3', C.green) }),
+        ];
+      case 'cluster':
+        return [
+          M('A producer on your computer connects to localhost:19092, the port that kafka1 publishes outside Docker.', 'Un productor en tu computadora se conecta a localhost:19092, el puerto que kafka1 publica fuera de Docker.', { token: tok('localhost:19092', 'producer', 'node0') }),
+          M('The lab client lives inside the Docker network, so it reaches the same broker by name: kafka1:9092.', 'El cliente del lab vive adentro de la red de Docker, así que llega al mismo broker por nombre: kafka1:9092.', { token: tok('kafka1:9092', 'client', 'node0', C.green) }),
+          M('The three nodes talk among themselves: they copy partitions and agree on the metadata of the cluster.', 'Los tres nodos hablan entre ellos: copian particiones y se ponen de acuerdo en los metadatos del clúster.', { token: tok(t('copy', 'copia'), 'node0', 'node2', C.blue), mark: ['node1'] }),
+          M('Each node writes its log to its own named volume: stopping a container does not erase the data.', 'Cada nodo escribe su log en su propio volumen con nombre: detener un contenedor no borra los datos.', { token: tok('kafka3-data', 'node2', [377, 406], C.purple) }),
+        ];
+      case 'log':
+        return [
+          M('A new event is appended at the end of P0 and gets the next offset, 4. Nothing before it moves.', 'Un evento nuevo se agrega al final de P0 y recibe el offset siguiente, 4. Nada de lo anterior se mueve.', { token: tok('E5', [700, 92], [slot(4), lane(127)]), add: card(410, 127, 59, 43, 'E5', '4', C.orange) }),
+          M('A reader keeps its own position and moves along the log, one record after another.', 'Un lector lleva su propia posición y avanza por el log, un mensaje tras otro.', { token: tok(t('reader', 'lector'), [slot(0), 220], [slot(3), 220], C.blue) }),
+          M('Reading copies the records; it does not take them. All five are still there.', 'Leer copia los mensajes; no se los lleva. Los cinco siguen ahí.', { token: tok(t('reader', 'lector'), [slot(3), 220], [slot(4), 220], C.blue), at: [475, 324] }),
+          M('Another reader can start from offset 0 and read the same history again.', 'Otro lector puede empezar en el offset 0 y leer la misma historia otra vez.', { token: tok(t('reader 2', 'lector 2'), [60, 220], [slot(0), 220], C.purple) }),
+        ];
+      case 'record': {
+        const p = murmur2('order-42') % 3;
+        const strip = panel(40, 368, 680, 82) + card(60, 382, 250, 54, t('Partitioner', 'Particionador'), 'murmur2(key) % 3', C.orange) + [0, 1, 2].map((k) => card(360 + 118 * k, 382, 104, 54, 'P' + k, '', k === p ? C.green : C.line)).join('');
+        return [
+          M('The producer looks only at the key. Its bytes go to the partitioner, which hashes them with murmur2.', 'El productor mira solo la clave. Sus bytes van al particionador, que los procesa con murmur2.', { token: tok('order-42', 'key', [185, 409]), add: strip, mark: ['key'] }),
+          M(`The hash modulo the 3 partitions gives ${p}: the record goes to P${p} and gets the next offset there.`, `El hash módulo las 3 particiones da ${p}: el mensaje va a P${p} y recibe ahí el offset siguiente.`, { token: tok('order-42', [185, 409], [412 + 118 * p, 424]) }),
+          M('Another event with the same key lands in the same partition, after the first one. That keeps the order of order-42.', 'Otro evento con la misma clave cae en la misma partición, después del primero. Eso conserva el orden de order-42.', { token: tok('order-42', 'key', [412 + 118 * p, 424], C.purple) }),
+          M('Value, headers and timestamp travel with the record, but none of them chooses the partition.', 'El valor, las cabeceras y el timestamp viajan con el mensaje, pero ninguno elige la partición.', { mark: ['value', 'headers', 'timestamp'], at: 'value' }),
+        ];
+      }
+      case 'partitions': {
+        const p1 = murmur2('order-1') % 3, p2 = murmur2('order-2') % 3;
+        return [
+          M(`A record with key order-1 goes to P${p1} and gets the next offset of P${p1}, 4.`, `Un mensaje con clave order-1 va a P${p1} y recibe el offset siguiente de P${p1}, 4.`, { token: tok('order-1', [720, 92], [slot(4), lane(127 + 80 * p1)]), add: card(410, 127 + 80 * p1, 59, 43, 'order-1', '4', C.orange) }),
+          M(`A record with key order-2 goes to P${p2}, and also gets offset 4 there: offsets count inside each partition.`, `Un mensaje con clave order-2 va a P${p2}, y también recibe ahí el offset 4: los offsets cuentan dentro de cada partición.`, { token: tok('order-2', [720, 92], [slot(4), lane(127 + 80 * p2)], C.purple), add: card(410, 127 + 80 * p2, 59, 43, 'order-2', '4', C.purple) }),
+          M('So offset 4 names a record only together with its partition. Order holds inside a partition, not across the topic.', 'Así que el offset 4 nombra un mensaje solo junto con su partición. El orden vale adentro de una partición, no en todo el tópico.', { at: [439, 300] }),
+        ];
+      }
+      case 'keys': {
+        const key = state.key || 'order-42';
+        const p = murmur2(key) % n;
+        const y = 159 + 80 * p;
+        return [
+          M(`The producer encodes the key ${key} as UTF-8 bytes and hashes them with murmur2.`, `El productor codifica la clave ${key} en bytes UTF-8 y los procesa con murmur2.`, { token: tok(key, 'key', 'hash'), mark: ['key'] }),
+          M(`The hash modulo ${n} partition${n === 1 ? '' : 's'} gives ${p}: the record goes to P${p}.`, `El hash módulo ${n} partici${n === 1 ? 'ón' : 'ones'} da ${p}: el mensaje va a P${p}.`, { token: tok(key, 'hash', [slot(4), lane(y)]), mark: ['hash'] }),
+          M('The same key gives the same hash every time: while the partition count stays the same, it always lands in the same partition.', 'La misma clave da siempre el mismo hash: mientras la cantidad de particiones no cambie, siempre cae en la misma partición.', { token: tok(key, 'key', [slot(4), lane(y)], C.purple) }),
+          M('Change the number of partitions with the slider: the modulo changes, and the same key can land in another partition.', 'Cambiá la cantidad de particiones con el control: cambia el módulo, y la misma clave puede caer en otra partición.', { at: 'hash' }),
+        ];
+      }
+      case 'producer':
+        return [
+          M('send() puts the record in the buffer of its partition and returns at once: it does not wait for the network.', 'send() deja el mensaje en el buffer de su partición y vuelve enseguida: no espera a la red.', { token: tok('E3', 'send', [414, 251]), add: card(394, 236, 40, 29, 'E3', '', C.orange) }),
+          M('Records of the same partition gather in one batch until it reaches batch.size or linger.ms passes.', 'Los mensajes de la misma partición se juntan en un lote hasta que llega a batch.size o pasa linger.ms.', { at: 'batch', mark: ['batch'] }),
+          M('The I/O thread of the producer sends the whole batch in one request to the leader of the partition.', 'El hilo de E/S del productor envía el lote entero en un pedido al líder de la partición.', { token: tok(t('batch', 'lote'), 'batch', 'acks', C.green) }),
+          M('With acks=all the broker answers once the in-sync replicas have the batch; then the future of each record completes.', 'Con acks=all el broker responde cuando las réplicas sincronizadas tienen el lote; ahí se completa el future de cada mensaje.', { token: tok('ack', 'acks', 'send', C.purple) }),
+        ];
+      case 'groups':
+      case 'rebalance': {
+        const members = Math.max(1, Math.min(4, Number(state.n) || 2));
+        const owner = (k) => 'member' + (k % members);
+        const first = M(`Inside the group each partition has one owner: P0 goes to consumer 1.`, `Adentro del grupo cada partición tiene un dueño: P0 va al consumidor 1.`, { token: tok('P0', 'partition0', owner(0), C.green) });
+        if (type === 'groups')
+          return [
+            first,
+            M(`The ${members} consumers share the partitions: one member can own several, but no partition has two owners in the group.`, `Los ${members} consumidores se reparten las particiones: un miembro puede tener varias, pero ninguna partición tiene dos dueños en el grupo.`, { token: tok('P2', 'partition2', owner(2), C.green), mark: ['partition1', owner(1)] }),
+            M('A second group reads the same three partitions again, with its own assignment and its own bookmarks.', 'Un segundo grupo vuelve a leer las mismas tres particiones, con su propia asignación y sus propios señaladores.', { token: tok(t('group 2', 'grupo 2'), 'partition0', [595, 420], C.purple), add: panel(470, 395, 250, 50) + txt(595, 425, t('group billing: P0 P1 P2', 'grupo billing: P0 P1 P2'), 13, C.purple, 'middle') }),
+          ];
+        return [
+          first,
+          M('A new consumer joins: the group coordinator starts a rebalance to share the partitions again.', 'Entra un consumidor nuevo: el coordinador del grupo empieza un rebalanceo para repartir las particiones de nuevo.', { token: tok(t('joins', 'entra'), [720, 300], [595, 300], C.purple), add: card(490, 274, 210, 52, t('New consumer', 'Consumidor nuevo'), t('joining', 'entrando'), C.purple) }),
+          M('One partition moves to the new member. While it moves nobody reads it, and its new owner starts at the committed offset.', 'Una partición pasa al miembro nuevo. Mientras se mueve nadie la lee, y su nuevo dueño empieza en el offset confirmado.', { token: tok('P2', 'partition2', [595, 300], C.green) }),
+        ];
+      }
+      case 'offsets':
+        return [
+          M('poll() returns records and moves the position forward in memory: after reading three, the position is 3.', 'poll() devuelve mensajes y adelanta la posición en memoria: después de leer tres, la posición es 3.', { token: tok(t('position', 'posición'), [slot(0), 215], [slot(3), 215], C.blue) }),
+          M('commitSync() saves offset 3, the next record to read, in the internal topic __consumer_offsets.', 'commitSync() guarda el offset 3, el siguiente mensaje a leer, en el tópico interno __consumer_offsets.', { token: tok('commit 3', [slot(3), 215], [595, 380], C.green), add: card(470, 352, 250, 56, '__consumer_offsets', t('group → next offset 3', 'grupo → offset siguiente 3'), C.green) }),
+          M('If the consumer restarts, the group resumes at the committed offset, 3, not where the last poll() had arrived.', 'Si el consumidor se reinicia, el grupo sigue en el offset confirmado, 3, no donde había llegado el último poll().', { token: tok(t('restart', 'reinicio'), [595, 380], [slot(3), 215], C.purple) }),
+        ];
+      case 'replicas':
+      case 'durability': {
+        const steps = [
+          M('The write goes to the leader of the partition, on Broker 1.', 'La escritura va al líder de la partición, en el Broker 1.', { token: tok('E5', [140, 100], 'replica0') }),
+          M('The followers fetch from the leader and append the same records, in the same order.', 'Los seguidores le piden al líder y agregan los mismos mensajes, en el mismo orden.', { token: tok('E5', 'replica0', 'replica1', C.blue), mark: ['replica2'] }),
+          M('A replica that keeps up stays in the ISR. Readers see a record once every in-sync replica has it: the high watermark.', 'Una réplica que acompaña queda en el ISR. Los lectores ven un mensaje cuando todas las réplicas sincronizadas lo tienen: el high watermark.', { token: tok('E5', 'replica0', 'replica2', C.blue), at: [380, 304] }),
+        ];
+        if (type === 'replicas') return steps;
+        return [
+          ...steps,
+          M('Broker 3 stops and leaves the ISR. With min.insync.replicas=2, two copies are enough: acks=all writes go on.', 'El Broker 3 se detiene y sale del ISR. Con min.insync.replicas=2 alcanzan dos copias: las escrituras con acks=all siguen.', { add: cross(630, 189), at: [380, 304] }),
+          M('If Broker 2 stops too, one copy is left: an acks=all write fails with NotEnoughReplicas instead of risking the record.', 'Si también se detiene el Broker 2, queda una copia: una escritura con acks=all falla con NotEnoughReplicas en vez de arriesgar el mensaje.', { add: cross(385, 189), token: tok('E6', [140, 100], 'replica0', C.red) }),
+        ];
+      }
+      case 'idempotence':
+        return [
+          M('The idempotent producer numbers each batch: producer ID and sequence 0 for E42.', 'El productor idempotente numera cada lote: ID de productor y secuencia 0 para E42.', { token: tok('E42 · seq 0', 'app', 'sequence') }),
+          M('The broker stores it. Its answer is lost, so the producer retries the same batch, with the same sequence.', 'El broker lo guarda. Su respuesta se pierde, así que el productor reintenta el mismo lote, con la misma secuencia.', { token: tok('E42 · seq 0', 'sequence', 'stored', C.green) }),
+          M('The broker already has sequence 0 from this producer: it keeps one copy and answers as if it were new.', 'El broker ya tiene la secuencia 0 de este productor: guarda una sola copia y responde como si fuera nuevo.', { token: tok(t('retry · seq 0', 'reintento · seq 0'), 'sequence', 'stored', C.purple), at: 'stored' }),
+          M('A second call to send() with the same data is a new record, with a new sequence: deduplicating it needs a business ID.', 'Una segunda llamada a send() con los mismos datos es un mensaje nuevo, con una secuencia nueva: deduplicarlo necesita un ID de negocio.', { token: tok('E42 · seq 1', 'app', 'stored', C.red), at: [380, 389] }),
+        ];
+      case 'retention':
+        return [
+          M('The log is split in segments. Retention looks only at closed segments: here 0 to 2. The active one, 3 to 5, still grows.', 'El log está partido en segmentos. La retención mira solo segmentos cerrados: acá 0 a 2. El activo, 3 a 5, todavía crece.', { at: [245, 268] }),
+          M('When the closed segment is older than retention.ms, Kafka deletes it whole.', 'Cuando el segmento cerrado es más viejo que retention.ms, Kafka lo borra entero.', { add: [0, 1, 2].map((k) => gone(134 + 69 * k, 127, 59, 43)).join('') + gone(130, 235, 230, 65), at: [245, 268] }),
+          M('The log start offset moves to 3, and offsets 3 to 5 keep their numbers: offsets never restart.', 'El inicio del log pasa a 3, y los offsets 3 a 5 conservan sus números: los offsets nunca vuelven a empezar.', { token: tok(t('start 3', 'inicio 3'), [slot(0), 210], [slot(3), 210], C.blue) }),
+          M('A group whose bookmark pointed before 3 finds it gone, and auto.offset.reset decides where it starts.', 'Un grupo cuyo señalador apuntaba antes de 3 lo encuentra borrado, y auto.offset.reset decide dónde empieza.', { at: [375, 380] }),
+        ];
+      case 'compaction':
+        return [
+          M('The table keeps the latest value of each key: A=30 replaces A=10.', 'La tabla guarda el último valor de cada clave: A=30 reemplaza a A=10.', { token: tok('A=30', [slot(2), lane(127)], 'table', C.green) }),
+          M('A record with a null value, a tombstone, removes B from the table.', 'Un mensaje con valor null, un tombstone, borra B de la tabla.', { token: tok('B=null', [slot(3), lane(127)], 'table', C.red) }),
+          M('Later the cleaner copies the log without the older values of each key: A=10 and B=20 go, and A=30 keeps offset 2.', 'Más tarde el limpiador copia el log sin los valores viejos de cada clave: se van A=10 y B=20, y A=30 conserva el offset 2.', { add: gone(134, 127, 59, 43) + gone(203, 127, 59, 43), at: [232, 200] }),
+          M('The tombstone itself stays for delete.retention.ms, so readers can see the delete, and then it goes too.', 'El tombstone mismo queda durante delete.retention.ms, para que los lectores vean el borrado, y después también se va.', { at: [370, 200] }),
+        ];
+      case 'delivery':
+        return [
+          M('The consumer commits the offset first: the group will resume after E1.', 'El consumidor confirma el offset primero: el grupo va a seguir después de E1.', { token: tok('commit', [130, 110], 'first', C.green) }),
+          M('It crashes before applying the effect.', 'Se cae antes de aplicar el efecto.', { token: tok('E1', 'first', 'gap'), add: cross(380, 180) }),
+          M('After the restart it continues after E1: the effect of E1 never happens. That is at most once.', 'Después del reinicio sigue después de E1: el efecto de E1 nunca ocurre. Eso es como mucho una vez.', { at: [380, 394], mark: ['second'] }),
+          M('Effect first and commit after inverts the risk: a crash in between repeats the effect, at least once. Then the effect has to tolerate a repeat.', 'Efecto primero y commit después invierte el riesgo: una caída en el medio repite el efecto, al menos una vez. Entonces el efecto tiene que tolerar una repetición.', { at: 'second' }),
+        ];
+      case 'transactions':
+      case 'capstone':
+        return [
+          M('The processor reads E1 from the input log, inside a transaction.', 'El procesador lee E1 del log de entrada, adentro de una transacción.', { token: tok('E1', 'input', 'tx') }),
+          M('It writes its output, still invisible to read_committed readers.', 'Escribe su salida, todavía invisible para los lectores read_committed.', { token: tok(t('output', 'salida'), 'tx', 'output', C.purple) }),
+          M('In the same transaction it writes the next input offset, 1, as the durable bookmark of the group.', 'En la misma transacción escribe el offset de entrada siguiente, 1, como señalador durable del grupo.', { token: tok('next = 1', 'tx', 'commit', C.blue) }),
+          M('Commit makes the output and the bookmark visible together; abort discards both together. Aborted records stay on disk, and read_committed skips them.', 'El commit hace visibles juntos la salida y el señalador; el abort descarta los dos juntos. Los mensajes abortados quedan en disco, y read_committed los saltea.', { at: 'tx', mark: ['output', 'commit'] }),
+        ];
+      case 'schema':
+        return [
+          M('A record written with schema v1 carries amount as a string.', 'Un mensaje escrito con el esquema v1 lleva amount como texto.', { token: tok('{ amount }', 'writer', 'reader') }),
+          M('Reader v2 adds currency with a default, ARS: the old record still reads, and currency takes the default. That is backward compatible.', 'El lector v2 agrega currency con un valor por defecto, ARS: el mensaje viejo se sigue leyendo, y currency toma el valor por defecto. Eso es compatible hacia atrás.', { at: 'reader', mark: ['reader'] }),
+          M('A new field without a default would leave old records without a value for it: the checker answers INCOMPATIBLE.', 'Un campo nuevo sin valor por defecto dejaría a los mensajes viejos sin valor para él: el verificador responde INCOMPATIBLE.', { at: [380, 340] }),
+        ];
+      case 'connect':
+        return [
+          M('The task of the connector reads a new line of the file.', 'La tarea del conector lee una línea nueva del archivo.', { token: tok('line 1', [95, 268], 'task') }),
+          M('The converter turns the data into bytes for Kafka.', 'El convertidor transforma los datos en bytes para Kafka.', { token: tok('line 1', 'task', 'converter', C.purple) }),
+          M('The worker writes the record to the topic like any producer, and saves how far it read the file as a source offset.', 'El worker escribe el mensaje en el tópico como cualquier productor, y guarda hasta dónde leyó el archivo como offset de origen.', { token: tok(t('record', 'mensaje'), 'converter', [665, 268], C.green) }),
+          M('The connector and its task have separate states: a task can be FAILED while the connector is RUNNING. Check both.', 'El conector y su tarea tienen estados separados: una tarea puede estar FAILED mientras el conector está RUNNING. Mirá los dos.', { at: 'connector', mark: ['connector', 'task'] }),
+        ];
+      case 'outbox':
+        return [
+          M('One database transaction writes the order row and its event row in the outbox: both or neither.', 'Una transacción de la base escribe la fila del pedido y la fila de su evento en el outbox: las dos o ninguna.', { mark: ['order', 'outbox'], at: 'outbox' }),
+          M('The relay reads the pending rows of the outbox.', 'El relay lee las filas pendientes del outbox.', { token: tok('event-42', 'outbox', [490, 279]) }),
+          M('It publishes each one to Kafka, and then marks it as sent.', 'Publica cada una en Kafka, y después la marca como enviada.', { token: tok('E42', [490, 279], [670, 279], C.green) }),
+          M('If it crashes between publishing and marking, it publishes the row again: the stable event ID lets readers drop the copy.', 'Si se cae entre publicar y marcar, vuelve a publicar la fila: el ID estable del evento les permite a los lectores descartar la copia.', { token: tok('E42', [490, 279], [670, 279], C.red), at: [380, 392] }),
+        ];
+      case 'streams':
+        return [
+          M('A record with key A arrives from the input stream.', 'Llega un mensaje con clave A desde el flujo de entrada.', { token: tok('A', [107, 200], 'store') }),
+          M('The topology adds one to the count of A in its local state store.', 'La topología le suma uno a la cuenta de A en su state store local.', { at: 'store', mark: ['store'] }),
+          M('The new count goes out as an update of the table: A → 2.', 'La cuenta nueva sale como una actualización de la tabla: A → 2.', { token: tok('A → 2', 'store', [652, 200], C.green) }),
+          M('Every change of the store is also written to a changelog topic, so another instance can rebuild the store.', 'Cada cambio del store también se escribe en un tópico changelog, así otra instancia puede reconstruir el store.', { token: tok('A → 2', 'store', 'changelog', C.blue) }),
+        ];
+      case 'windows':
+        return [
+          M('A record with event time 12 s belongs to the window [10, 20): stream time moves to 12.', 'Un mensaje con hora de evento 12 s pertenece a la ventana [10, 20): el tiempo del flujo pasa a 12.', { token: tok('t = 12s', [380, 342], [375, 190]) }),
+          M('A record at 4 s comes late, but [0, 10) is still open: it closes at its end, 10 s, plus the grace, 5 s.', 'Un mensaje a los 4 s llega tarde, pero [0, 10) sigue abierta: cierra en su final, 10 s, más la tolerancia, 5 s.', { token: tok('t = 4s', [380, 342], [155, 190], C.purple) }),
+          M('A record at 30 s moves stream time to 30: [0, 10) and [10, 20) close.', 'Un mensaje a los 30 s lleva el tiempo del flujo a 30: [0, 10) y [10, 20) se cierran.', { token: tok('t = 30s', [380, 342], [595, 190], C.green), add: gone(55, 135, 205, 98) + gone(275, 135, 205, 98) }),
+          M('A record at 2 s that arrives now is dropped: its window already closed.', 'Un mensaje a los 2 s que llega ahora se descarta: su ventana ya se cerró.', { token: tok('t = 2s', [380, 342], [155, 190], C.red), add: cross(155, 260) }),
+        ];
+      case 'security':
+        return [
+          M('writer authenticates with SASL. Authentication says who is asking.', 'writer se autentica con SASL. La autenticación dice quién pide.', { token: tok('User:writer', [120, 215], 'acl') }),
+          M('The ACL gives writer WRITE on the topic: the write is allowed.', 'La ACL le da WRITE sobre el tópico a writer: la escritura se permite.', { token: tok('WRITE', 'acl', [640, 215], C.green) }),
+          M('reader authenticates too, but has only READ: its write is denied with TopicAuthorizationException.', 'reader también se autentica, pero solo tiene READ: su escritura se rechaza con TopicAuthorizationException.', { token: tok('User:reader', [120, 215], 'acl', C.red), add: cross(515, 215) }),
+          M('Encryption is a separate setting: this lab uses SASL with no TLS, so passwords travel in clear inside the Docker network.', 'El cifrado es una configuración aparte: este lab usa SASL sin TLS, así que las contraseñas viajan en claro adentro de la red de Docker.', { at: [380, 364] }),
+        ];
+      case 'metrics':
+        return [
+          M('Producers write 1000 events per second.', 'Los productores escriben 1000 eventos por segundo.', { token: tok('1000/s', [160, 237], [380, 237]) }),
+          M('Consumers read 800 per second.', 'Los consumidores leen 800 por segundo.', { token: tok('800/s', [380, 237], [590, 237], C.green) }),
+          M('The difference stays in the log: the lag grows by 200 records each second.', 'La diferencia queda en el log: el lag crece 200 mensajes por segundo.', { at: [380, 311] }),
+          M('Lag in records tells how far behind the group is; divided by how fast it drains, it tells how long it needs to catch up.', 'El lag en mensajes dice cuán atrasado está el grupo; dividido por la velocidad a la que baja, dice cuánto tarda en ponerse al día.', { at: [380, 330] }),
+        ];
+      case 'console':
+        return [
+          M('The console reads with the same Admin and consumer APIs as the command line.', 'La consola lee con las mismas APIs de Admin y de consumidor que la línea de comandos.', { token: tok(t('read', 'leer'), 'browser', 'cluster', C.green) }),
+          M('In read-only mode the console itself refuses to create, delete or change: it answers 405.', 'En modo de solo lectura la consola misma se niega a crear, borrar o cambiar: responde 405.', { token: tok(t('delete', 'borrar'), 'browser', 'console', C.red), add: cross(232, 165) }),
+          M('A script with the same credentials goes around the console: what it may do is decided by the ACLs of the broker.', 'Un script con las mismas credenciales pasa por fuera de la consola: lo que puede hacer lo deciden las ACL del broker.', { token: tok(t('write', 'escribir'), 'script', 'cluster', C.purple) }),
+        ];
+      case 'spring':
+        return [
+          M('The controller receives POST /orders/order-42 and hands the event to KafkaTemplate.send(), with order-42 as key.', 'El controlador recibe POST /orders/order-42 y le pasa el evento a KafkaTemplate.send(), con order-42 como clave.', { token: tok('order-42', 'http', 'template') }),
+          M('The broker acknowledges the record, with its partition and offset; only then does the controller answer 202.', 'El broker confirma el mensaje, con su partición y su offset; recién ahí el controlador responde 202.', { token: tok('order-42', 'template', 'topic', C.green) }),
+          M('The @KafkaListener of the group spring-kitchen receives it.', 'El @KafkaListener del grupo spring-kitchen lo recibe.', { token: tok('order-42', 'topic', 'listener', C.purple) }),
+          M('When the listener returns, the container commits the next offset: acknowledged, received and committed are three different moments.', 'Cuando el listener termina, el contenedor confirma el offset siguiente: confirmado, recibido y commiteado son tres momentos distintos.', { token: tok('commit', 'listener', 'commit', C.blue) }),
+        ];
+      default:
+        return [];
+    }
+  }
+  return { render, animation, murmur2, palette, themes: Object.keys(PALETTES) };
 })();

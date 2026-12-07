@@ -27,20 +27,22 @@ final class Topics {
   /** The consumer groups a lesson creates, so preparation can reset them when they are idle. */
   static Set<String> knownGroups(int n) {
     return switch (n) {
-      case 6 -> Set.of("kitchen", "billing");
-      case 7 -> Set.of("bookmarks");
-      case 8 -> Set.of("team");
-      case 14 -> Set.of("delivery-demo");
-      case 16, 27 -> Set.of("eos-" + n);
-      case 20 -> Set.of("course-count-20");
-      case 21 -> Set.of("course-window-21");
-      case 23 -> Set.of("ops");
-      case 28 -> Set.of("console");
-      case 30 -> Set.of("loop");
-      case 31 -> Set.of("course-joins-31");
-      case 32 -> Set.of("course-tasks-32");
-      case 34 -> Set.of("connect-orders-sink");
-      case 35 -> Set.of("workers");
+      case 8 -> Set.of("kitchen", "billing");
+      case 9 -> Set.of("bookmarks");
+      case 10 -> Set.of("loop");
+      case 11 -> Set.of("team");
+      case 17 -> Set.of("delivery-demo");
+      case 19, 34 -> Set.of("eos-" + n);
+      case 22 -> Set.of("connect-orders-sink");
+      case 24 -> Set.of("course-count-24");
+      case 25 -> Set.of("course-joins-25");
+      case 26 -> Set.of("course-window-26");
+      case 27 -> Set.of("course-tasks-27");
+      case 29 -> Set.of("ops");
+      case 30 -> Set.of("console");
+      case 31 -> Set.of("cli-readers");
+      case 33 -> Set.of("workers");
+      case 35 -> Set.of("spring-kitchen");
       default -> Set.of();
     };
   }
@@ -48,6 +50,7 @@ final class Topics {
   /**
    * Deletes and recreates only this lesson's topics (labN, labN-*, and its Streams internals) with
    * the configuration the lesson needs. Refuses to run while a known lab group still has members.
+   * Lesson 31 creates its topic with Kafka's own script, so for it preparation only deletes.
    */
   static void prepare(int n) throws Exception {
     String name = topic(n);
@@ -74,10 +77,10 @@ final class Topics {
                   x ->
                       x.equals(name)
                           || x.startsWith(name + "-")
-                          || (n == 20 && x.startsWith("course-count-20-"))
-                          || (n == 21 && x.startsWith("course-window-21-"))
-                          || (n == 31 && x.startsWith("course-joins-31-"))
-                          || (n == 32 && x.startsWith("course-tasks-32-")))
+                          || (n == 24 && x.startsWith("course-count-24-"))
+                          || (n == 26 && x.startsWith("course-window-26-"))
+                          || (n == 25 && x.startsWith("course-joins-25-"))
+                          || (n == 27 && x.startsWith("course-tasks-27-")))
               .toList();
       if (!remove.isEmpty()) {
         a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);
@@ -89,22 +92,30 @@ final class Topics {
           Thread.sleep(250);
         }
       }
-      int count = Set.of(3, 4, 6, 8, 23, 24, 27, 28, 29, 31, 32, 35).contains(n) ? 3 : 1;
+      if (n == 31) {
+        System.out.println(
+            "READY "
+                + name
+                + " does not exist now. This lesson creates it with kafka-topics.sh. Only this"
+                + " lesson's Kafka data was reset.");
+        return;
+      }
+      int count = Set.of(4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35).contains(n) ? 3 : 1;
       Map<String, String> config = new HashMap<>();
-      config.put("min.insync.replicas", n == 10 ? "3" : "2");
-      if (n == 12) {
+      config.put("min.insync.replicas", n == 13 ? "3" : "2");
+      if (n == 15) {
         config.put("retention.ms", "10000");
         config.put("segment.ms", "1000");
         config.put("file.delete.delay.ms", "1000");
       }
-      if (n == 13) {
+      if (n == 16) {
         config.put("cleanup.policy", "compact");
         config.put("segment.ms", "1000");
         config.put("min.cleanable.dirty.ratio", "0.01");
         config.put("max.compaction.lag.ms", "10000");
         config.put("delete.retention.ms", "60000");
       }
-      if (n == 9) {
+      if (n == 12) {
         // Explicit placement so the lesson knows which broker starts as leader.
         a.createTopics(List.of(new NewTopic(name, Map.of(0, List.of(1, 2, 3))).configs(config)))
             .all()
@@ -112,43 +123,43 @@ final class Topics {
       } else {
         ensure(a, name, count, (short) 3, config);
       }
-      if (n == 14) {
-        ensure(a, "lab14-effects", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      if (n == 17) {
+        ensure(a, "lab17-effects", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 16 || n == 27) {
+      if (n == 19 || n == 34) {
         ensure(a, name + "-output", count, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 20) {
+      if (n == 24) {
         ensure(
             a,
-            "lab20-counts",
+            "lab24-counts",
             1,
             (short) 3,
             Map.of("cleanup.policy", "compact", "min.insync.replicas", "2"));
       }
-      if (n == 21) {
-        ensure(a, "lab21-windows", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      if (n == 26) {
+        ensure(a, "lab26-windows", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 31) {
+      if (n == 25) {
         ensure(
             a,
-            "lab31-customers",
+            "lab25-customers",
             1,
             (short) 3,
             Map.of("cleanup.policy", "compact", "min.insync.replicas", "2"));
-        ensure(a, "lab31-enriched", 3, (short) 3, Map.of("min.insync.replicas", "2"));
-        ensure(a, "lab31-totals", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab25-enriched", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab25-totals", 3, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 32) {
-        ensure(a, "lab32-sums", 3, (short) 3, Map.of("min.insync.replicas", "2"));
-        ensure(a, "lab32-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      if (n == 27) {
+        ensure(a, "lab27-sums", 3, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab27-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 33) {
-        ensure(a, "lab33-numbers", 1, (short) 3, Map.of("min.insync.replicas", "2"));
-        ensure(a, "lab33-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      if (n == 14) {
+        ensure(a, "lab14-numbers", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab14-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
-      if (n == 34) {
-        ensure(a, "lab34-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+      if (n == 22) {
+        ensure(a, "lab22-dlq", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
       System.out.println(
           "READY "
