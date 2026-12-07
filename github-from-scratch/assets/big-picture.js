@@ -3,7 +3,8 @@
    what it keeps (lanes with their records, a table), and each of those has its card. The scene and the
    journeys come from assets/big-picture-data.js (window.BIG_PICTURE); the lesson titles and
    links, from the course object. An optional glossary turns the words of every text into terms:
-   a summary when pointed at, a card when clicked, and a dialog with all of them. The page keeps
+   a summary when pointed at, a card when clicked, and a dialog with all of them. Optional
+   magnifiers open a piece and show how it works inside, step by step. The page keeps
    its state (journey, stop, card, camera) in the address, draws with the variables of the active
    skin and never writes inline styles, so it works under a CSP without 'unsafe-inline'. The same
    file serves every course; validate() and outline() also run in Node, for check.mjs and for the
@@ -42,6 +43,9 @@
       termIntro: 'Every concept that the picture names, with what it means. In the texts of the picture, a word with a dotted underline is here: point at it for a summary, click it for its card.',
       howTerms: 'A word with a dotted underline is in the glossary: point at it, or reach it with Tab, for a summary, and click it for its card. G opens the whole glossary.',
       keyGlossary: ['G', 'glossary'],
+      lupas: 'Magnifiers', lupaHead: 'How it works inside', lupaStep: 'Step', lupaClose: 'Close the magnifier',
+      lupaPrev: 'Previous step', lupaNext: 'Next step',
+      howLupas: 'A magnifier on the corner of a piece opens it and shows how it works inside, step by step; some stops open it by themselves.',
       announce: (j, s, n, node, text) => `Journey ${j}, stop ${s} of ${n}, ${node}. ${text}`,
       howItems: [
         'Pick a journey: the dot travels from piece to piece and stops where something is decided.',
@@ -84,6 +88,9 @@
       termIntro: 'Cada concepto que nombra el panorama, con lo que significa. En los textos del panorama, una palabra subrayada con puntos está acá: pasá el mouse por encima para ver un resumen, o hacé clic para ver su ficha.',
       howTerms: 'Una palabra subrayada con puntos está en el glosario: pasá el mouse por encima, o llegá con Tab, para ver un resumen, y hacé clic para ver su ficha. G abre el glosario entero.',
       keyGlossary: ['G', 'glosario'],
+      lupas: 'Lupas', lupaHead: 'Cómo funciona por dentro', lupaStep: 'Paso', lupaClose: 'Cerrar la lupa',
+      lupaPrev: 'Paso anterior', lupaNext: 'Paso siguiente',
+      howLupas: 'Una lupa en la esquina de una pieza la abre y muestra cómo funciona por dentro, paso a paso; algunas paradas la abren solas.',
       announce: (j, s, n, node, text) => `Recorrido ${j}, parada ${s} de ${n}, ${node}. ${text}`,
       howItems: [
         'Elegí un recorrido: el punto viaja de pieza en pieza y se detiene donde se decide algo.',
@@ -342,9 +349,27 @@
         if (s.lane != null && !nodes[s.node].lanes?.[s.lane]) fail(`${where}: no lane ${s.lane} in ${s.node}`);
         if (s.cell != null && s.cell !== false && !nodes[s.node].lanes?.[s.lane]?.cells?.[s.cell]) fail(`${where}: no cell ${s.cell} in lane ${s.lane} of ${s.node}`);
         for (const g of s.gone || []) if (!Array.isArray(g) || !nodes[s.node].lanes?.[g[0]]?.cells?.[g[1]]) fail(`${where}: cannot remove cell ${g} of ${s.node}`);
+        if (s.lupa && !(Array.isArray(s.lupa) && D.lupas?.[s.lupa[0]]?.steps?.[s.lupa[1]])) fail(`${where}: unknown magnifier step ${s.lupa}`);
         if (s.lab && opts.lab && !opts.lab(s.lab)) fail(`${where}: unknown lab command ${s.lab}`);
         for (const v of s.via || []) if (!nodes[v]) fail(`${where}: unknown via ${v}`);
         if (i > 0 && !s.jump) for (const [a, b] of hops(j, i)) if (!link(D, a, b)) fail(`${where}: no edge from ${a} to ${b}`);
+      });
+    }
+    // Magnifiers, when there are some: on a piece that exists, with steps complete in both languages
+    // and drawn in plain SVG; the stops that open one name a step it has (checked above).
+    for (const [id, m] of Object.entries(D.lupas || {})) {
+      const where = 'magnifier ' + id;
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) fail(`${where}: bad id`);
+      if (!nodes[m.node]) fail(`${where}: unknown node ${m.node}`);
+      if (m.lane != null && !nodes[m.node]?.lanes?.[m.lane]) fail(`${where}: no lane ${m.lane} in ${m.node}`);
+      text(m.title, where);
+      if (!m.steps?.length) fail(`${where}: no steps`);
+      (m.steps || []).forEach((s, i) => {
+        text(s.caption, `${where} step ${i + 1}`);
+        for (const l of langs) {
+          const v = L(s.svg, l);
+          if (!/^<svg [^>]*viewBox="/.test(v) || / (?:style|id)=|<script|<foreignObject/i.test(v)) fail(`${where} step ${i + 1}: the ${l} drawing is not plain SVG`);
+        }
       });
     }
     // A glossary, when there is one: every term complete in each language, named by one of its own
@@ -433,6 +458,12 @@
     h += `</dl></section><section><h3>${esc(L(D.config.items, lang))}</h3><dl>`;
     for (const [, it] of items) h += `<dt>${esc(it.letter)} · ${esc(L(it.name, lang))}</dt><dd>${esc(L(it.what, lang))} <em>${u.comesFrom}:</em> ${esc(L(it.from, lang))} <em>${u.endsUp}:</em> ${esc(L(it.to, lang))}${it.lives?.length ? ` <em>${u.lives}:</em> ${it.lives.map((x) => `${esc(L(x.when, lang))}: ${esc(L(x.where, lang))}`).join(' ')}` : ''}</dd>`;
     h += '</dl></section>';
+    const lupas = Object.entries(D.lupas || {});
+    if (lupas.length) {
+      h += `<section><h3>${u.lupas}</h3><dl>`;
+      for (const [id, m] of lupas) h += `<dt id="bp-text-lupa-${esc(id)}">${esc(L(m.title, lang))} · ${esc(L(D.nodes[m.node].label, lang))}</dt><dd><ol>${m.steps.map((s) => `<li>${esc(L(s.caption, lang))}</li>`).join('')}</ol></dd>`;
+      h += '</dl></section>';
+    }
     if (D.glossary?.length) {
       h += `<section><h3>${u.glossary}</h3><dl>`;
       for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
@@ -571,8 +602,9 @@
   const S = {
     j: -1, s: 0, view: 'overview', piece: null, item: null, zone: null, playing: false, speed: 'normal', held: false,
     follow: false, cam: null, moving: false, bubble: true, from: null, part: null, term: null, stack: [],
+    lupa: null, lupaKey: undefined,
   };
-  let svg, view, panel, bubble, dotG, player, live, timer = 0, anim = 0, camAnim = 0, measure, lastFocus = null;
+  let lupaBox, cone, svg, view, panel, bubble, dotG, player, live, timer = 0, anim = 0, camAnim = 0, measure, lastFocus = null;
 
   /* Text wrapping, measured with the font that the SVG uses. */
   function wrap(str, max, font) {
@@ -624,6 +656,7 @@
     return other && L(g.term, other).toLowerCase() !== T(g.term).toLowerCase() ? L(g.term, other) : '';
   };
   const figure = (g, small = false) => (g.figure ? `<figure class="bp-figure${small ? ' bp-figure-small' : ''}" role="img" aria-label="${esc(T(g.figure.caption))}">${T(g.figure.svg)}${small ? '' : `<figcaption aria-hidden="true">${esc(T(g.figure.caption))}</figcaption>`}</figure>` : '');
+  const LUPAS = D.lupas || {}, IDS_LUPA = Object.keys(LUPAS);
   // The stops whose text names a term, by journey.
   const namesTerm = (s, id) => [s.text, s.detail].some((x) => x && BP.terms(D, T(x), lang).some((p) => p[0] === id));
 
@@ -649,6 +682,7 @@ ${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</
 <nav class="bp-strip" aria-label="${U.journeys}"><span class="bp-strip-label">${U.journeys}</span><div class="bp-strip-list">${D.journeys.map((j, i) => `<button type="button" class="bp-jchip" data-journey="${i}" aria-label="${esc(j.id + ' · ' + T(j.title))}" title="${esc(j.id + ' · ' + T(j.title))}"><b>${esc(j.id)}</b><span>${esc(T(j.title))}</span></button>`).join('')}</div></nav>
 <div class="bp-view" tabindex="-1"><svg class="bp-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(T(D.title))}"></svg>
 <div class="bp-bubble" hidden></div>
+<svg class="bp-lupa-cone" aria-hidden="true"></svg><section class="bp-lupa" role="region" hidden></section>
 <p class="bp-hint">${U.drag}</p>
 <div class="bp-zoom"><button type="button" class="btn" data-act="out" aria-label="${U.zoomOut}">−</button><button type="button" class="btn" data-act="in" aria-label="${U.zoomIn}">+</button><button type="button" class="btn" data-act="fit">${U.fit}</button><button type="button" class="btn" data-act="follow" aria-pressed="${S.follow}">${U.follow}: ${S.follow ? U.on : U.off}</button></div></div>
 </section><aside class="bp-panel" aria-label="${U.thisPiece}"></aside></div>
@@ -659,6 +693,8 @@ ${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</
     view = root.querySelector('.bp-view');
     panel = root.querySelector('.bp-panel');
     bubble = root.querySelector('.bp-bubble');
+    lupaBox = root.querySelector('.bp-lupa');
+    cone = root.querySelector('.bp-lupa-cone');
     player = root.querySelector('.bp-foot');
     live = root.querySelector('[data-live]');
     document.documentElement.lang = lang;
@@ -693,7 +729,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       const iconY = mid - 10;
       return `<g class="bp-node bp-tone-${tone}" data-node="${id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(T(n.label) + (n.sub ? ', ' + T(n.sub) : ''))}"><rect class="bp-halo" x="-6" y="-6" width="${n.w + 12}" height="${n.h + 12}" rx="14"/><rect class="bp-box" width="${n.w}" height="${n.h}" rx="9"/>${icon ? `<use href="#bp-i-${n.icon}" class="bp-icon" x="10" y="${iconY}" width="20" height="20"/>` : ''}<text class="bp-label">${lines}</text>${subs ? `<text class="bp-sub">${subs}</text>` : ''}${n.lanes ? lanesOf(n) : ''}${n.table ? tableOf(n) : ''}<g class="bp-holds"></g></g>`;
     }).join('');
-    svg.innerHTML = `${defs}<g class="bp-zones">${zones}</g>${sceneLegend()}<g class="bp-edges">${edges}</g><g class="bp-trail"></g><g class="bp-nodes">${nodes}</g><g class="bp-stamps"></g><g class="bp-dot" tabindex="0" role="button" aria-label="${u().next}"><circle class="bp-dot-ring" r="15"/><circle class="bp-dot-core" r="8.5"/><g class="bp-dot-items"></g></g>`;
+    svg.innerHTML = `${defs}<g class="bp-zones">${zones}</g>${sceneLegend()}<g class="bp-edges">${edges}</g><g class="bp-trail"></g><g class="bp-nodes">${nodes}</g><g class="bp-lupas">${lupaBadges()}</g><g class="bp-stamps"></g><g class="bp-dot" tabindex="0" role="button" aria-label="${u().next}"><circle class="bp-dot-ring" r="15"/><circle class="bp-dot-core" r="8.5"/><g class="bp-dot-items"></g></g>`;
     dotG = svg.querySelector('.bp-dot');
     dotG.style.display = 'none';
   }
@@ -810,6 +846,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   function scale() { return view.getBoundingClientRect().width / S.cam.w; }
   function applyCam() {
     svg.setAttribute('viewBox', `${S.cam.x.toFixed(2)} ${S.cam.y.toFixed(2)} ${S.cam.w.toFixed(2)} ${S.cam.h.toFixed(2)}`);
+    placeLupa();
     placeBubble();
   }
   function clampCam(c) {
@@ -818,16 +855,17 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const x = Math.max(-w * 0.6, Math.min(D.scene.w - w * 0.4, c.x)), y = Math.max(-h * 0.6, Math.min(D.scene.h - h * 0.4, c.y));
     return { x, y, w, h };
   }
-  function moveCam(target, ms = 380) {
+  function moveCam(target, ms = 380, after) {
     cancelAnimationFrame(camAnim);
     target = clampCam(target);
-    if (reduced || ms <= 0 || !S.cam) { S.cam = target; applyCam(); return; }
+    if (reduced || ms <= 0 || !S.cam) { S.cam = target; applyCam(); after?.(); return; }
     const from = { ...S.cam }, t0 = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
       S.cam = { x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, w: from.w + (target.w - from.w) * e, h: from.h + (target.h - from.h) * e };
       applyCam();
       if (k < 1) camAnim = requestAnimationFrame(step);
+      else after?.();
     };
     camAnim = requestAnimationFrame(step);
   }
@@ -847,14 +885,14 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const want = r.width / (r.width < 600 ? 0.95 : 0.9);
     if (r.width / w < 0.86) w = Math.min(w, want);
     const h = (w * r.height) / r.width;
-    moveCam({ x: n.x + n.w / 2 - w / 2, y: n.y + n.h / 2 - h / 2, w, h }, ms);
+    moveCam({ x: n.x + n.w / 2 - w / 2, y: n.y + n.h / 2 - h / 2, w, h }, ms, IDS_LUPA.length ? lupaRoom : undefined);
   }
 
   function bindView() {
     let drag = null;
     const pointers = new Map();
     view.addEventListener('pointerdown', (ev) => {
-      if (ev.target.closest('.bp-zoom, .bp-bubble, .bp-node, .bp-dot')) return;
+      if (ev.target.closest('.bp-zoom, .bp-bubble, .bp-node, .bp-dot, .bp-lupa, .bp-lupa-badge')) return;
       pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
       view.setPointerCapture(ev.pointerId);
       // A press on an area with a card opens it on release, unless the press became a drag.
@@ -885,6 +923,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     view.addEventListener('pointerup', (ev) => { const zone = drag && !drag.moved && drag.zone; up(ev); if (zone) openZone(zone); });
     view.addEventListener('pointercancel', up);
     view.addEventListener('wheel', (ev) => {
+      if (ev.target.closest('.bp-lupa')) return;
       ev.preventDefault();
       const r = view.getBoundingClientRect();
       cancelAnimationFrame(camAnim);
@@ -892,12 +931,16 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       applyCam();
     }, { passive: false });
     svg.addEventListener('click', (ev) => {
+      const lb = ev.target.closest('.bp-lupa-badge');
+      if (lb) return S.lupa?.id === lb.dataset.lupa ? closeLupa() : openLupa(lb.dataset.lupa);
       const n = ev.target.closest('.bp-node'), p = n && ev.target.closest('.bp-part');
       if (p) return openPart(n.dataset.node, p.dataset.part);
       if (n) return openPiece(n.dataset.node);
       if (ev.target.closest('.bp-dot')) next();
     });
     svg.addEventListener('keydown', (ev) => {
+      const lb = ev.target.closest('.bp-lupa-badge');
+      if (lb && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); return S.lupa?.id === lb.dataset.lupa ? closeLupa() : openLupa(lb.dataset.lupa); }
       const n = ev.target.closest('.bp-node');
       if (n && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.stopPropagation(); openPiece(n.dataset.node); }
       const z = ev.target.closest('.bp-zone-card');
@@ -984,6 +1027,11 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     svg.querySelector('.bp-stamps').innerHTML = stamps.join('');
     if (j && !S.moving) placeDot(cur.node, dotSpot(cur.node, cur.lane));
     dotG.style.display = j ? '' : 'none';
+    for (const b of svg.querySelectorAll('.bp-lupa-badge')) {
+      const on = S.lupa?.id === b.dataset.lupa;
+      b.classList.toggle('bp-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
     for (const b of root.querySelectorAll('.bp-jchip')) {
       const on = Number(b.dataset.journey) === S.j;
       b.classList.toggle('on', on);
@@ -1016,7 +1064,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const s = stop();
     // On a phone the panel and the player already show the stop, right under the scene: a bubble
     // would only hide the piece it talks about.
-    if (!s || !S.bubble || S.moving || view.getBoundingClientRect().width < 600) { bubble.hidden = true; return; }
+    if (!s || !S.bubble || S.moving || S.lupa || view.getBoundingClientRect().width < 600) { bubble.hidden = true; return; }
     const U = u();
     bubble.innerHTML = `<button type="button" class="bp-x" data-act="bubble" aria-label="${U.close}">×</button><p>${termed(s.text)}</p>${s.carries?.length ? `<div class="bp-chips">${s.carries.map((c) => chip(c)).join('')}</div>` : ''}<small>${S.s < journey().stops.length - 1 ? U.hint : U.end}</small>`;
     bubble.hidden = false;
@@ -1053,6 +1101,186 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     });
     bubble.style.left = `${Math.round(best.x)}px`;
     bubble.style.top = `${Math.round(best.y)}px`;
+  }
+
+  /* The magnifier: a piece opened to show how it works inside, step by step, in a box joined to
+     the piece by a beam. A badge on the lower left corner of its piece opens it, the one corner
+     that the stamps, the held items and the dot leave free; and a stop can open it on one
+     of its steps; then the beam comes from the piece of the stop, and the first stop that names no
+     step closes it again. While it is open, it takes the place of the bubble. */
+  const stopKey = () => (journey() ? `${S.j}:${S.s}` : '');
+  // A piece with several magnifiers lines their badges up along its lower border.
+  function lupaBadges() {
+    const seen = {};
+    return Object.entries(LUPAS).map(([id, m]) => {
+      const n = NODES[m.node], k = (seen[m.node] = (seen[m.node] ?? -1) + 1);
+      return `<g class="bp-lupa-badge" data-lupa="${esc(id)}" transform="translate(${n.x - 2 + k * 30} ${n.y + n.h + 2})" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(T(m.title))}"><title>${esc(T(m.title))}</title><circle r="12.5"/><use href="#bp-i-search" x="-8" y="-8" width="16" height="16"/></g>`;
+    }).join('');
+  }
+  // The state follows the stop: a stop that names a step opens it, and one that names none closes
+  // a magnifier that a stop opened. What the reader does at a stop stays until the stop changes.
+  // While the dot travels, a magnifier that the next stop does not keep closes at once.
+  function syncLupa() {
+    if (!IDS_LUPA.length) return false;
+    const was = S.lupa && `${S.lupa.id}:${S.lupa.k}`, want = stop()?.lupa;
+    if (S.moving) {
+      if (S.lupa?.auto && want?.[0] !== S.lupa.id) S.lupa = null;
+    } else if (stopKey() !== S.lupaKey) {
+      S.lupaKey = stopKey();
+      if (want) S.lupa = { id: want[0], k: want[1], auto: true };
+      else if (S.lupa?.auto) S.lupa = null;
+    }
+    return was !== (S.lupa && `${S.lupa.id}:${S.lupa.k}`);
+  }
+  function openLupa(id, k = 0) {
+    if (!LUPAS[id]) return;
+    if (GLOSS) hideTerm();
+    S.lupa = { id, k: Math.max(0, Math.min(LUPAS[id].steps.length - 1, k)), auto: stop()?.lupa?.[0] === id };
+    S.lupaKey = stopKey();
+    paint();
+    renderLupa(true);
+    announceLupa();
+    syncURL();
+  }
+  function closeLupa() {
+    if (!S.lupa) return;
+    const inside = lupaBox.contains(document.activeElement), id = S.lupa.id;
+    S.lupa = null;
+    S.lupaKey = stopKey();
+    paint();
+    renderLupa();
+    syncURL();
+    if (inside) svg.querySelector(`.bp-lupa-badge[data-lupa="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }
+  function lupaGo(k) {
+    if (!S.lupa) return;
+    const n = LUPAS[S.lupa.id].steps.length;
+    k = Math.max(0, Math.min(n - 1, k));
+    if (k === S.lupa.k) return;
+    S.lupa.k = k;
+    renderLupa();
+    announceLupa();
+    syncURL();
+  }
+  function announceLupa() {
+    const m = LUPAS[S.lupa.id], U = u();
+    live.textContent = `${T(m.title)}. ${U.lupaStep} ${S.lupa.k + 1} ${U.of} ${m.steps.length}. ${T(m.steps[S.lupa.k].caption)}`;
+  }
+  function renderLupa(focus = false) {
+    const m = S.lupa && LUPAS[S.lupa.id];
+    if (!m) {
+      lupaBox.hidden = true;
+      cone.classList.remove('bp-on');
+      cone.innerHTML = '';
+      if (journey()) showBubble();
+      return;
+    }
+    const U = u(), k = S.lupa.k, n = m.steps.length, st = m.steps[k];
+    // A step changed from inside the box keeps the keyboard there, on the same control if it can.
+    const had = lupaBox.contains(document.activeElement) ? document.activeElement : null;
+    const keep = had?.dataset.act ? `[data-act="${had.dataset.act}"]` : had?.dataset.lupaStep != null ? `[data-lupa-step="${k}"]` : null;
+    lupaBox.setAttribute('aria-label', T(m.title));
+    lupaBox.style.width = '';
+    lupaBox.innerHTML = `<div class="bp-lupa-head"><svg class="bp-lupa-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg><div><h3 tabindex="-1">${esc(T(m.title))}</h3><button type="button" class="bp-zone-link" data-piece="${esc(m.node)}">${esc(T(NODES[m.node].label))}</button></div><button type="button" class="bp-x" data-act="lupa-close" aria-label="${U.lupaClose}">×</button></div>
+<div class="bp-lupa-fig" aria-hidden="true">${T(st.svg)}</div>
+<p class="bp-lupa-text">${termed(st.caption)}</p>
+<div class="bp-lupa-steps"><button type="button" class="btn bp-small" data-act="lupa-prev" aria-label="${U.lupaPrev}"${k === 0 ? ' disabled' : ''}>◀</button><span class="bp-lupa-dots">${m.steps.map((_, i) => `<button type="button" class="${i === k ? 'on' : i < k ? 'done' : ''}" data-lupa-step="${i}" aria-label="${U.lupaStep} ${i + 1}"${i === k ? ' aria-current="step"' : ''}></button>`).join('')}</span><span class="bp-lupa-count">${U.lupaStep} ${k + 1} ${U.of} ${n}</span><button type="button" class="btn bp-small" data-act="lupa-next" aria-label="${U.lupaNext}"${k === n - 1 ? ' disabled' : ''}>▶</button></div>`;
+    lupaBox.hidden = false;
+    bubble.hidden = true;
+    placeLupa();
+    const back = keep && lupaBox.querySelector(keep);
+    if (back && !back.disabled) back.focus({ preventScroll: true });
+    else if (focus || had) lupaBox.querySelector('h3').focus({ preventScroll: true });
+    lupaRoom();
+  }
+  // The box goes where it hides the least, never over the piece it magnifies, and keeps its side
+  // while the camera moves. On a phone it covers the scene, under a close button.
+  function placeLupa() {
+    if (!lupaBox || lupaBox.hidden || !S.lupa) return;
+    const vr = view.getBoundingClientRect(), m = 10, small = vr.width < 600;
+    lupaBox.classList.toggle('bp-lupa-full', small);
+    if (small) {
+      lupaBox.style.left = `${m}px`;
+      lupaBox.style.top = `${m}px`;
+      cone.classList.remove('bp-on');
+      return;
+    }
+    const s = stop(), { at, g } = lupaTarget();
+    if (!g) return;
+    const rel = (r) => ({ x: r.left - vr.left, y: r.top - vr.top, r: r.right - vr.left, b: r.bottom - vr.top });
+    const node = rel(g.getBoundingClientRect()), bw = lupaBox.offsetWidth, bh = lupaBox.offsetHeight, gap = 28, bottom = vr.height - 52, j = journey();
+    const inJ = new Set(j ? j.stops.flatMap((x) => [x.node, ...(x.via || [])]) : []);
+    // A piece drawn as lanes is avoided by the lane it magnifies, not by its whole box.
+    const others = [...svg.querySelectorAll('.bp-node')].map((n) => ({ box: rel(n.querySelector('.bp-box').getBoundingClientRect()), w: n.dataset.node === at.node ? (at.lane != null ? 1 : 1000) : n.dataset.node === s?.node ? 60 : inJ.has(n.dataset.node) ? 3 : 0.4 }));
+    // The piece keeps clear the stamp that a stop puts over its top border.
+    others.push({ box: { ...node, y: node.y - 18 }, w: 1000 });
+    const cx = (node.x + node.r) / 2 - bw / 2, cy = (node.y + node.b) / 2 - bh / 2;
+    const candidates = [
+      [node.r + gap, cy], [node.x - gap - bw, cy], [cx, node.b + gap], [cx, node.y - gap - bh],
+      [node.r + gap, node.y - 10], [node.x - gap - bw, node.y - 10], [node.r + gap, node.b - bh + 10], [node.x - gap - bw, node.b - bh + 10],
+    ];
+    let best = null;
+    candidates.forEach(([x0, y0], i) => {
+      const x = Math.max(m, Math.min(vr.width - bw - m, x0)), y = Math.max(m, Math.min(Math.max(m, bottom - bh), y0));
+      const a = { x, y, r: x + bw, b: y + bh };
+      let score = i * 0.01 + (Math.abs(x - x0) + Math.abs(y - y0)) * 2 + (S.lupaSide === i ? 0 : 40);
+      for (const o of others) score += o.w * Math.max(0, Math.min(a.r, o.box.r) - Math.max(a.x, o.box.x)) * Math.max(0, Math.min(a.b, o.box.b) - Math.max(a.y, o.box.y)) / 100;
+      if (!best || score < best.score) best = { x, y, score, i };
+    });
+    S.lupaSide = best.i;
+    lupaBox.style.left = `${Math.round(best.x)}px`;
+    lupaBox.style.top = `${Math.round(best.y)}px`;
+    // The beam: the smallest shape that holds the piece and the box, under the box; and a ring on
+    // the piece, the lens.
+    const p = 6, box = { x: best.x, y: best.y, r: best.x + bw, b: best.y + bh };
+    const corners = (q, d) => [[q.x - d, q.y - d], [q.r + d, q.y - d], [q.r + d, q.b + d], [q.x - d, q.b + d]];
+    const pts = hull([...corners(node, p), ...corners(box, 0)]);
+    cone.setAttribute('viewBox', `0 0 ${vr.width.toFixed(1)} ${vr.height.toFixed(1)}`);
+    cone.innerHTML = `<path class="bp-lupa-beam" d="M${pts.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('L')}Z"/><rect class="bp-lupa-ring" x="${(node.x - p).toFixed(1)}" y="${(node.y - p).toFixed(1)}" width="${(node.r - node.x + p * 2).toFixed(1)}" height="${(node.b - node.y + p * 2).toFixed(1)}" rx="12"/>`;
+    cone.classList.add('bp-on');
+  }
+  // What the box magnifies: the piece of the stop that opened it, or its own piece, or the lane of
+  // its piece that it names.
+  function lupaTarget() {
+    const s = stop(), m = LUPAS[S.lupa.id], at = S.lupa.auto && s ? s : { node: m.node, lane: m.lane };
+    return { at, g: svg.querySelector(`.bp-node[data-node="${CSS.escape(at.node)}"] ${at.lane != null ? `.bp-lane[data-lane="${at.lane}"] .bp-lane-bg` : '.bp-box'}`) };
+  }
+  // When no side of the piece has room for the box, the camera moves the piece until one has:
+  // the side that needs the shortest move, with the piece still in view. When no move is enough,
+  // the box narrows to the wider side, down to 18rem.
+  function lupaRoom() {
+    if (!S.lupa || lupaBox.hidden || lupaBox.classList.contains('bp-lupa-full')) return;
+    const { g } = lupaTarget();
+    if (!g) return;
+    const vr = view.getBoundingClientRect(), r = g.getBoundingClientRect(), m = 10, gap = 28, bottom = vr.height - 52, bw = lupaBox.offsetWidth, bh = lupaBox.offsetHeight;
+    const n = { x: r.left - vr.left, y: r.top - vr.top - 18, r: r.right - vr.left, b: r.bottom - vr.top };
+    const moves = [];
+    if (bh <= bottom - m) moves.push([Math.min(0, vr.width - m - bw - gap - n.r), 0], [Math.max(0, m + bw + gap - n.x), 0]);
+    if (bw <= vr.width - m * 2) moves.push([0, Math.min(0, bottom - bh - gap - n.b)], [0, Math.max(0, m + bh + gap - n.y)]);
+    const ok = moves.filter(([dx, dy]) => n.x + dx >= m && n.r + dx <= vr.width - m && n.y + dy >= m && n.b + dy <= bottom).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+    // The camera stops at the edge of the scene, so a move can fall short: a move it can make
+    // whole wins, and otherwise the box narrows from where the shortest one leaves the piece.
+    const k = scale(), plans = ok.map(([dx, dy]) => {
+      const got = clampCam({ ...S.cam, x: S.cam.x - dx / k, y: S.cam.y - dy / k }), ax = (S.cam.x - got.x) * k, ay = (S.cam.y - got.y) * k;
+      return { got, ax, ay, whole: Math.abs(ax - dx) <= 1 && Math.abs(ay - dy) <= 1, still: Math.hypot(dx, dy) < 1 };
+    });
+    const plan = plans.find((p) => p.whole) || plans[0] || { ax: 0, ay: 0 };
+    if (plan.still) return;
+    if (plan.got) { S.fitted = false; moveCam(plan.got); }
+    if (plan.whole) return;
+    const { ax, ay } = plan;
+    const side = Math.floor(Math.max(n.x + ax - gap - m, vr.width - m - n.r - ax - gap)), least = 18 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (side >= least && side < bw) { lupaBox.style.width = `${side}px`; placeLupa(); }
+  }
+  function hull(ps) {
+    ps = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => {
+      const out = [];
+      for (const q of list) { while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop(); out.push(q); }
+      return out.slice(0, -1);
+    };
+    return [...half(ps), ...half(ps.slice().reverse())];
   }
 
   /* The panel. */
@@ -1095,6 +1323,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
 <p class="bp-eyebrow">${U.stop} ${S.s + 1} ${U.of} ${j.stops.length}</p>
 <div class="bp-stop-title"><h3>${esc(T(n.label))}</h3>${tagBadge(s.tag)}${s.stamp ? `<span class="bp-stampchip bp-stamp-${s.stamp.tone}">${esc(T(s.stamp.text))}</span>` : ''}</div>
 <p class="bp-stop-text">${termed(s.text)}</p>${s.detail ? `<p class="bp-stop-detail">${termed(s.detail)}</p>` : ''}
+${s.lupa ? `<button type="button" class="bp-about bp-lupa-link" data-lupa="${esc(s.lupa[0])}" data-lupa-at="${s.lupa[1]}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg>${esc(T(LUPAS[s.lupa[0]].title))}</span><small>${U.lupaStep} ${s.lupa[1] + 1} ${U.of} ${LUPAS[s.lupa[0]].steps.length}</small></button>` : ''}
 ${last ? `<div class="bp-outcome"><strong>${U.end}.</strong> ${termed(j.outcome)}<div class="bp-start">${nextJ ? `<button type="button" class="btn primary" data-journey="${S.j + 1}">${U.nextJourney} ${esc(nextJ.id)}: ${esc(T(nextJ.title))} →</button>` : ''}<button type="button" class="btn" data-journey="${S.j}">${U.again}</button></div></div>` : ''}
 <h3 class="bp-eyebrow">${U.carries}</h3><div class="bp-chips">${s.carries?.length ? s.carries.map((c) => chip(c)).join('') : `<span class="bp-muted">${U.carriesNothing}</span>`}</div>
 <h3 class="bp-eyebrow">${U.thisPiece}</h3><button type="button" class="bp-about" data-piece="${s.node}"><span>${U.about} ${esc(T(n.label))}</span><small>${U.aboutHint}</small></button>
@@ -1113,12 +1342,13 @@ ${deeper}
   }
   function pieceView(id) {
     const U = u(), n = NODES[id], tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone;
-    const zone = D.zones.find((z) => z.id === n.zone), inside = partsOf(n).filter((p) => !p.parent);
+    const zone = D.zones.find((z) => z.id === n.zone), inside = partsOf(n).filter((p) => !p.parent), lupas = Object.entries(LUPAS).filter(([, m]) => m.node === id);
     return `${panelHead(`${U.piece}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(n.label))}</h3>${n.sub ? `<p>${esc(T(n.sub))}</p>` : ''}${zone.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(zone.id)}">${esc(T(zone.label))}</button>` : `<small>${esc(T(zone.label))}</small>`}</div></div>
 <h4>${U.what}</h4><p>${termed(n.what)}</p>
 ${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
 ${inside.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inside.map((p) => partChip(id, p)).join('')}</div>` : ''}
+${lupas.length ? `<h4>${U.lupaHead}</h4><div class="bp-chips">${lupas.map(([lid, m]) => `<button type="button" class="bp-chip bp-chip-lupa" data-lupa="${esc(lid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg><span>${esc(T(m.title))}</span></button>`).join('')}</div>` : ''}
 ${n.holds?.length ? `<h4>${U.holds}</h4><div class="bp-chips">${n.holds.map((c) => chip(c)).join('')}</div>` : ''}
 <h4>${U.not}</h4><p>${termed(n.not)}</p>
 ${facts(n, false).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
@@ -1292,20 +1522,23 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     if (S.view === 'item' && S.item) q.set('item', S.item);
     if (S.view === 'zone' && S.zone) q.set('zone', S.zone);
     if (S.view === 'term' && S.term) q.set('term', S.term);
+    if (S.lupa) { q.set('lupa', S.lupa.id); q.set('lupastep', String(S.lupa.k + 1)); }
     try { history.replaceState(null, '', `${location.pathname}?${q}`); } catch { /* file:// in some browsers */ }
   }
   function update({ panel: p = true, bubble: b = true } = {}) {
     if (GLOSS) hideTerm();
     if (S.view !== 'term') S.stack = [];
+    const lupa = syncLupa();
     paint();
     if (p) renderPanel();
     renderPlayer();
     if (b) showBubble(); else bubble.hidden = true;
+    if (lupa) renderLupa();
     syncURL();
   }
   function announce() {
-    const j = journey(), s = stop();
-    if (j) live.textContent = u().announce(j.id, S.s + 1, j.stops.length, T(NODES[s.node].label), T(s.text));
+    const j = journey(), s = stop(), m = S.lupa?.auto && LUPAS[S.lupa.id];
+    if (j) live.textContent = u().announce(j.id, S.s + 1, j.stops.length, T(NODES[s.node].label), T(s.text)) + (m ? ` ${T(m.title)}: ${T(m.steps[S.lupa.k].caption)}` : '');
   }
   function startJourney(i, at = 0) {
     stopPlay();
@@ -1449,6 +1682,7 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     stopPlay();
     finishMove();
     S.j = -1; S.s = 0; S.view = 'overview'; S.piece = null; S.item = null; S.zone = null; S.part = null; S.term = null;
+    if (S.lupa) { S.lupa.auto = true; S.lupaKey = undefined; }
     update();
     S.fitted = true;
     moveCam(fitCam());
@@ -1471,12 +1705,12 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     const toneNames = D.legend?.tones || {};
     return `<div class="bp-legend"><h3>${U.edges}</h3><ul>${used.map((k) => `<li>${line(k)}<span>${esc(T(names[k] || EDGE_NAMES[k]))}</span></li>`).join('')}<li><svg viewBox="0 0 64 14" aria-hidden="true"><path class="bp-trail-path" d="M2 7H58" marker-end="url(#bp-a-trail)"/></svg><span>${esc(T(D.legend?.trail || { en: 'the way the dot has travelled in this journey', es: 'el camino que hizo el punto en este recorrido' }))}</span></li></ul>
 <h3>${U.nodes}</h3><ul>${tones.filter((t) => toneNames[t]).map((t) => `<li><svg viewBox="0 0 64 26" aria-hidden="true"><g class="bp-node bp-tone-${t}"><rect class="bp-box" x="4" y="3" width="56" height="20" rx="6"/></g></svg><span>${esc(T(toneNames[t]))}</span></li>`).join('')}</ul>
-<h3>${U.dot}</h3><p>${U.dotText}</p><h3>${U.stamps}</h3><p>${U.stampText}</p><div class="bp-chips">${TONES.map((t) => `<span class="bp-stampchip bp-stamp-${t}">${esc(T(D.legend?.stamps?.[t] || { ok: { en: 'passes', es: 'pasa' }, deny: { en: 'stops', es: 'frena' }, info: { en: 'notes', es: 'anota' } }[t]))}</span>`).join('')}</div>
+<h3>${U.dot}</h3><p>${U.dotText}</p>${IDS_LUPA.length ? `<h3>${U.lupas}</h3><p>${U.howLupas}</p>` : ''}<h3>${U.stamps}</h3><p>${U.stampText}</p><div class="bp-chips">${TONES.map((t) => `<span class="bp-stampchip bp-stamp-${t}">${esc(T(D.legend?.stamps?.[t] || { ok: { en: 'passes', es: 'pasa' }, deny: { en: 'stops', es: 'frena' }, info: { en: 'notes', es: 'anota' } }[t]))}</span>`).join('')}</div>
 ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBadge(k)}</dt><dd>${esc(T(D.tags[k].text))}</dd>`).join('')}</dl>` : ''}</div>`;
   }
   function howTo() {
     const U = u();
-    const items = [...U.howItems.slice(0, 3), ...(IDS.some((id) => partsOf(NODES[id]).length) ? [U.howParts] : []), ...(D.zones.some((z) => z.what) ? [U.howZones] : []), ...U.howItems.slice(3), ...(GLOSS ? [U.howTerms] : [])];
+    const items = [...U.howItems.slice(0, 3), ...(IDS.some((id) => partsOf(NODES[id]).length) ? [U.howParts] : []), ...(D.zones.some((z) => z.what) ? [U.howZones] : []), ...U.howItems.slice(3), ...(IDS_LUPA.length ? [U.howLupas] : []), ...(GLOSS ? [U.howTerms] : [])];
     const keys = GLOSS ? [...U.howKeys.slice(0, -1), U.keyGlossary, ...U.howKeys.slice(-1)] : U.howKeys;
     return `<div class="bp-how"><ol>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>${U.keys}</h3><dl class="bp-keys">${keys.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>${U.mouse}</h3><p>${U.drag}.</p></div>`;
   }
@@ -1500,6 +1734,8 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       if (t.dataset.glossLetter) { const a = [...root.querySelectorAll(`.bp-gloss-entry[data-letter="${CSS.escape(t.dataset.glossLetter)}"]`)].find((x) => !x.hidden); if (a) jumpTerm(a.dataset.gloss); return; }
       if (t.dataset.journey !== undefined) { if (inDialog) dlg.close(); return startJourney(Number(t.dataset.journey)); }
       if (t.dataset.stop !== undefined) { stopPlay(); return goStop(Number(t.dataset.stop)); }
+      if (t.dataset.lupaStep !== undefined) return lupaGo(Number(t.dataset.lupaStep));
+      if (t.dataset.lupa) { if (inDialog) dlg.close(); return openLupa(t.dataset.lupa, Number(t.dataset.lupaAt || 0)); }
       if (t.dataset.goto) { const [a, b] = t.dataset.goto.split(':').map(Number); if (inDialog) dlg.close(); return startJourney(a, b); }
       if (t.dataset.part) { const k = t.dataset.part.indexOf(':'); if (inDialog) dlg.close(); return openPart(t.dataset.part.slice(0, k), t.dataset.part.slice(k + 1)); }
       if (t.dataset.piece) { if (inDialog) dlg.close(); return openPiece(t.dataset.piece); }
@@ -1521,6 +1757,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
         in: () => { S.fitted = false; moveCam(zoom(1.35), 200); }, out: () => { S.fitted = false; moveCam(zoom(1 / 1.35), 200); },
         fit: () => { S.fitted = true; moveCam(fitCam()); }, follow: toggleFollow,
         'panel-back': panelBack, 'to-stop': () => { S.view = 'stop'; update(); },
+        'lupa-close': closeLupa, 'lupa-prev': () => lupaGo(S.lupa.k - 1), 'lupa-next': () => lupaGo(S.lupa.k + 1),
       })[act]?.();
     });
     root.addEventListener('change', (ev) => {
@@ -1563,7 +1800,9 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       if (dlg.open || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       if (ev.target.closest('input, select, textarea')) return;
       if (ev.key === 'Escape' && pop && !pop.hidden) { hideTerm(); return; }
-      const k = ev.key, onButton = ev.target.closest('button, a, .bp-node, .bp-zone-card, .bp-dot');
+      const k = ev.key, onButton = ev.target.closest('button, a, .bp-node, .bp-zone-card, .bp-dot, .bp-lupa-badge');
+      // Inside the magnifier, the arrows walk its steps.
+      if (S.lupa && (k === 'ArrowRight' || k === 'ArrowLeft') && ev.target.closest('.bp-lupa')) { ev.preventDefault(); lupaGo(S.lupa.k + (k === 'ArrowRight' ? 1 : -1)); return; }
       if (k === 'ArrowRight') { ev.preventDefault(); stopPlay(); next(); }
       else if (k === 'ArrowLeft') { ev.preventDefault(); prev(); }
       else if (k === ' ' && !onButton) { ev.preventDefault(); S.playing ? stopPlay() : play(); }
@@ -1582,12 +1821,13 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       // The key that opens the glossary is not typed into its search box.
       else if ((k === 'g' || k === 'G') && GLOSS) { ev.preventDefault(); openGlossary(); }
       else if (k === 'Escape') {
-        if (!bubble.hidden) { S.bubble = false; bubble.hidden = true; }
+        if (S.lupa) closeLupa();
+        else if (!bubble.hidden) { S.bubble = false; bubble.hidden = true; }
         else if (S.view === 'piece' || S.view === 'part' || S.view === 'item' || S.view === 'zone' || S.view === 'term') panelBack();
         else if (journey()) reset();
       }
     });
-    window.addEventListener('resize', () => { placeBubble(); if (GLOSS) hideTerm(); });
+    window.addEventListener('resize', () => { placeLupa(); placeBubble(); if (GLOSS) hideTerm(); });
   }
   function toggleHeld() {
     S.held = !S.held;
@@ -1611,6 +1851,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
     S.cam = cam;
     applyCam();
     update();
+    if (S.lupa) renderLupa();
     if (S.held) root.querySelector('[data-act="held"]').classList.add('on');
   }
 
@@ -1641,7 +1882,14 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
     else if (item && ITEMS[item]) { S.view = 'item'; S.item = item; }
     else if (zone) { S.view = 'zone'; S.zone = zone.id; }
     else if (GLOSS?.[query.get('term')]) { S.view = 'term'; S.term = query.get('term'); }
+    // A magnifier in the address opens as it was; without one, the stop opens its own.
+    const lq = query.get('lupa');
+    if (Object.hasOwn(LUPAS, lq)) {
+      S.lupa = { id: lq, k: Math.max(0, Math.min(LUPAS[lq].steps.length - 1, (Number(query.get('lupastep')) || 1) - 1)), auto: stop()?.lupa?.[0] === lq };
+      S.lupaKey = stopKey();
+    }
     update();
+    if (S.lupa) renderLupa();
     if (S.follow && stop()) { S.fitted = false; followTo(stop().node, 0); }
     if (document.fonts?.ready) document.fonts.ready.then(() => { const cam = S.cam; scene(); bindSceneAgain(); S.cam = cam; applyCam(); paint(); placeBubble(); });
   }

@@ -174,3 +174,10 @@ Cuando un texto enlaza solo las palabras de un glosario, cada enlace se lee en s
 
 Origen: Kafka 2.4.0. El informe de las palabras enlazadas del panorama encontró el change log de una base de datos enlazado al log de Kafka, y RECORD y BATCH de AckMode enlazados a mensaje y a lote; valor por defecto, tres valores y un grupo de mensajes se previeron como frases a saltear ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la validación del motor exige que ninguna palabra sea de dos términos y que cada término se nombre con una de sus palabras; la lectura de cada enlace en su oración es revisión.
+
+### Lo que se abre al lado de una pieza se prueba en la pantalla chica con la letra grande
+
+Una caja que se abre al lado de una pieza necesita lugar: se prueba a 1024x768 en la apariencia Lectura, donde la letra es más grande y la escena más chica, y sobre la pieza más grande del dibujo. Cuando no hay lugar, la cámara mueve la pieza; cuando el borde de la escena frena la cámara, la caja se angosta; y una pieza grande se amplía por la parte que importa, como una partición en lugar de todo el tópico.
+
+Origen: Kafka 2.5.0. A 1440x900 las lupas entraban al lado de su pieza; a 1024x768, la del coordinador de transacciones y las del tópico de pedidos tapaban su pieza ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, a 1440x900, cada paso de cada lupa dentro de la escena y sin tapar su pieza; los otros tamaños siguen en la pasada de navegador que registra VALIDATION.

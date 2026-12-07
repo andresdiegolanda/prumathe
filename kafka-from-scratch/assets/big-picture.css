@@ -1891,6 +1891,173 @@ noscript .bp-noscript {
     animation: none;
   }
 }
+/* The magnifiers: a badge on the corner of a piece, and the box that opens next to it, joined to
+   the piece by a beam with a ring on the piece, the lens. On a phone the box covers the scene. Only
+   a course with magnifiers draws any of this. */
+.bp-lupa-badge {
+  cursor: pointer;
+  outline: none;
+}
+.bp-lupa-badge circle {
+  fill: var(--white);
+  stroke: var(--green);
+  stroke-width: 1.6;
+}
+.bp-lupa-badge use {
+  color: var(--green);
+}
+.bp-lupa-badge:hover circle,
+.bp-lupa-badge.bp-on circle {
+  fill: var(--green);
+}
+.bp-lupa-badge:hover use,
+.bp-lupa-badge.bp-on use {
+  color: var(--on-green);
+}
+.bp-lupa-badge:focus-visible circle {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+.bp-lupa-cone {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+}
+.bp-lupa-cone.bp-on {
+  display: block;
+}
+.bp-lupa-beam {
+  fill: color-mix(in srgb, var(--green) 9%, transparent);
+  stroke: color-mix(in srgb, var(--green) 50%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.bp-lupa-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2.5;
+}
+.bp-lupa {
+  position: absolute;
+  z-index: 5;
+  width: min(30rem, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  cursor: auto;
+  background: var(--white);
+  border: 1.5px solid var(--green);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: 0 14px 40px var(--shadow);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.bp-lupa[hidden] {
+  display: none;
+}
+/* On a phone the drawing keeps a readable size and scrolls sideways inside its frame. */
+.bp-lupa-full {
+  width: auto;
+  right: 10px;
+}
+.bp-lupa-full .bp-lupa-fig {
+  overflow-x: auto;
+}
+.bp-lupa-full .bp-lupa-fig svg {
+  min-width: 26rem;
+}
+.bp-lupa-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding-right: 26px;
+  margin-bottom: 6px;
+}
+.bp-lupa-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  color: var(--green);
+}
+.bp-lupa-head h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.bp-lupa-head .bp-zone-link {
+  margin-top: 2px;
+}
+.bp-lupa-fig {
+  margin: 4px 0 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.bp-lupa-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bp-lupa-text {
+  margin: 0 0 8px;
+}
+.bp-lupa-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bp-lupa-dots {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.bp-lupa-dots button {
+  width: 18px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--track);
+}
+.bp-lupa-dots button.done {
+  background: var(--mint-border);
+}
+.bp-lupa-dots button.on {
+  background: var(--green);
+}
+.bp-lupa-count {
+  font: 0.6875rem var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bp-chip-lupa svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--green);
+}
+.bp-lupa-link {
+  margin: 8px 0 4px;
+  border-color: var(--green);
+}
+.bp-lupa-link span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bp-lupa-link svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--green);
+}
 @media print {
   .bp-shell {
     display: none;

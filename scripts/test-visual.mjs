@@ -5,7 +5,10 @@
    inside (rows, cells, tables) with every text in its own frame and clear of the name of the
    piece. A big picture with a glossary also opens it: every text of every figure inside its box
    and its drawing, and the summary of a term, under the mouse, inside the window and clear of
-   its word. Run from anywhere, for every course and the home page or only for the folders named:
+   its word. A big picture with magnifiers opens each one and walks its steps: every text of
+   every drawing inside its box and its drawing, and the box inside the scene and clear of the
+   piece it magnifies. Run from anywhere, for every course and the home page or only for the
+   folders named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
    Chrome or an Edge (CHROME, or the usual places). It opens the pages from the files, as a
@@ -175,6 +178,49 @@ const measureGlossary = async () => {
   return { problems: [...new Set(problems)], terms: entries.length, figures };
 };
 
+// Runs in the page: every magnifier of a big picture, opened from its badge and walked step by step.
+const measureLupas = async () => {
+  const rect = (el) => el.getBoundingClientRect();
+  const inside = (a, b, t = 0.75) => a.left >= b.left - t && a.top >= b.top - t && a.right <= b.right + t && a.bottom <= b.bottom + t;
+  const apart = (a, b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+  const cut = (s) => (s.length > 40 ? s.slice(0, 40) + '...' : s);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const problems = [];
+  const badges = [...document.querySelectorAll('.bp-lupa-badge')];
+  let steps = 0;
+  for (const badge of badges) {
+    const id = badge.dataset.lupa;
+    badge.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await wait(150);
+    const box = document.querySelector('.bp-lupa');
+    if (!box || box.hidden) {
+      problems.push(`magnifier ${id} does not open`);
+      continue;
+    }
+    for (;;) {
+      steps++;
+      const svg = box.querySelector('.bp-lupa-fig svg'), at = `magnifier ${id}, ${box.querySelector('.bp-lupa-count').textContent}`;
+      for (const t of svg.querySelectorAll('text')) {
+        const b = rect(t);
+        if (!b.width) continue;
+        if (!inside(b, rect(svg))) problems.push(`${at}: "${cut(t.textContent)}" leaves its drawing`);
+        const g = t.closest('g[data-box]');
+        if (g && !inside(b, rect(g.querySelector('rect')))) problems.push(`${at}: "${cut(t.textContent)}" leaves its box`);
+      }
+      if (!inside(rect(box), rect(document.querySelector('.bp-view')), 1)) problems.push(`${at}: the box leaves the scene`);
+      const ring = document.querySelector('.bp-lupa-cone.bp-on .bp-lupa-ring');
+      if (ring && !apart(rect(box), rect(ring))) problems.push(`${at}: the box covers the piece it magnifies`);
+      const next = box.querySelector('[data-act="lupa-next"]');
+      if (!next || next.disabled) break;
+      next.click();
+      await wait(120);
+    }
+    box.querySelector('[data-act="lupa-close"]').click();
+    await wait(100);
+  }
+  return { problems: [...new Set(problems)], lupas: badges.length, steps };
+};
+
 fs.mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const page = await browser.newPage();
@@ -192,6 +238,7 @@ try {
     let loads = 0;
     let pieces = 0;
     let glossary = null;
+    let lupas = null;
     const before = failures.length;
     for (const file of pages) {
       const big = file === 'big-picture.html';
@@ -225,6 +272,10 @@ try {
             await new Promise((r) => setTimeout(r, 300));
           }
         }
+        if (rendered && big && SCENE.includes(cfg) && (await page.$('.bp-lupa-badge'))) {
+          lupas = await page.evaluate(measureLupas);
+          found.problems.push(...lupas.problems);
+        }
         loads++;
         if (big && SCENE.includes(cfg)) pieces = found.pieces;
         const problems = [...new Set([...errors.map((e) => 'console error: ' + e), ...found.problems])];
@@ -239,7 +290,7 @@ try {
       }
     }
     const bad = failures.length - before;
-    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
+    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
   }
 } finally {
   await browser.close();

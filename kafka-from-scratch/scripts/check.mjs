@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'visuals', 'reference', 'glossary', 'about', 'forum']) {
+for (const name of ['curriculum', 'visuals', 'reference', 'figures', 'glossary', 'about', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -248,7 +248,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'visuals.js', 'reference.js', 'glossary.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'visuals.js', 'reference.js', 'figures.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -304,7 +304,7 @@ assert.ok(lessons[30].lab.some((s) => s.command.includes('docker compose stop ka
 // that move only along lines), every lab command it shows is one the lessons give, and the
 // partitions it names for its example keys are the standard partitioner's.
 const bp = { window: {} };
-for (const name of ['curriculum', 'glossary', 'big-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary', 'lupas', 'big-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
 }
 const picture = bp.window.BIG_PICTURE;
@@ -385,10 +385,14 @@ for (const key of ['order-42', 'order-2']) {
 assert.ok(glossary.find((g) => g.id === 'murmur2').more.en.includes(`order-42 gives ${murmur('order-42')}`), 'the murmur2 entry names the hash of order-42');
 for (const key of ['order-1', 'order-2'])
   assert.ok(figureOf('modulo').en.includes(`${key}: ${murmur(key)} % 3 = ${murmur(key) % 3}, % 4 = ${murmur(key) % 4}`), `the modulo figure for ${key}`);
+// The magnifiers: every one is opened by at least one stop of a journey.
+const lupas = Object.entries(picture.lupas || {});
+const opening = picture.journeys.flatMap((j) => j.stops.filter((s) => s.lupa));
+for (const [id] of lupas) assert.ok(opening.some((s) => s.lupa[0] === id), `magnifier ${id}: no stop opens it`);
 const pictureHtml = fs.readFileSync(path.join(root, 'big-picture.html'), 'utf8');
 assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes('<noscript>'), 'big-picture.html');
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

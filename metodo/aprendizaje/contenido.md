@@ -158,3 +158,10 @@ El comando que una parada del panorama ofrece para probarla está en la lección
 
 Origen: Kafka 2.2.0. Tres paradas nombraban una lección y mostraban el comando de otra, aunque el `docs/TEACHING.md` del curso dice que cada parada da el comando de su lección. El mismo control encontró casos en Docker y Kubernetes, Microsoft Entra y GitHub, que tienen su card en [`tablero.md`](../../tablero.md).
 Control: el `check.mjs` de Kafka falla si una parada muestra un comando que su lección no da.
+
+### Una lupa cuenta lo mismo que el recorrido que la abre
+
+Los pasos de una lupa que abre un recorrido usan los números y la historia de ese recorrido: los mismos brokers, los mismos offsets, el mismo grupo. Si la lupa cuenta otra cosa, quien llega desde la parada lee dos versiones de lo mismo. Un dato que la documentación oficial no dice no entra en un paso, aunque parezca razonable.
+
+Origen: Kafka 2.5.0. En el primer dibujo de la replicación, una seguidora se atrasaba y salía del ISR antes de que cayera el líder, y el ISR quedaba en una réplica, mientras el recorrido de un broker que cae dice que baja a dos; los pasos se reordenaron. El paso del commit decía que un coordinador nuevo termina un commit ya preparado, y KIP-98 no lo dice: salió ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la pasada de navegador abre cada lupa desde las paradas que la nombran; que cuente lo mismo que su recorrido, y que cada dato tenga fuente, es revisión.
