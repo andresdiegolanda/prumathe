@@ -145,6 +145,13 @@ Cada cosa que el panorama dibuja dice a la vista qué es y tiene su ficha. Un ca
 Origen: Kafka 2.1.1. El tópico de pedidos era tres carriles rotulados P0, P1 y P2 con casilleros sin nombre, y ninguna ficha decía qué era cada cosa. Kafka 2.2.0 dibuja cada partición con su líder y sus seguidoras, cada mensaje con su offset y su clave y un mensaje abierto con su valor, su timestamp y sus cabeceras, con una ficha para cada una de esas cosas ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la validación del motor exige cada ficha completa en los dos idiomas; que el dibujo alcance para aprender lo básico se revisa leyéndolo sin abrir una lección.
 
+### Lo que un recorrido cuenta que cambia, el dibujo lo muestra cambiando
+
+Si una parada dice que algo se borra, se mueve o se reemplaza en lo que el dibujo muestra, el dibujo cambia en esa parada. Cada mecanismo tiene su propio recorrido, sin mezclarlo con otro. Antes de dar el panorama por completo, se listan los mecanismos que las lecciones enseñan y se busca el recorrido de cada uno.
+
+Origen: Kafka 2.2.0. La retención estaba en el panorama, en un recorrido que también contaba la compactación, pero solo en palabras: el tópico dibujado seguía igual, y al recorrerlo se la buscó como un escenario que faltaba. Kafka 2.3.0 le da un recorrido a cada una, con los segmentos y los mensajes borrados en el dibujo, y suma los mecanismos que no tenían recorrido: encontrar al líder, los cambios de un grupo, el reintento idempotente y un mensaje que no se puede leer ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la pasada de navegador cuenta, en cada parada, los mensajes borrados que muestra el dibujo; la lista de mecanismos contra recorridos es revisión.
+
 ### Una parada muestra un comando de su propia lección
 
 El comando que una parada del panorama ofrece para probarla está en la lección que nombra, porque quien sigue el enlace busca ahí ese paso.

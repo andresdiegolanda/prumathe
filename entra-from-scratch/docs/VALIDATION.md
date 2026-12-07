@@ -4,9 +4,9 @@ Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and re
 
 ## Big picture engine, 7 December 2026
 
-The shared engine of the big picture (`assets/big-picture.js` and `assets/big-picture.css`) gains features that this course does not use: rows with cells, tables and cards for what a piece shows. Nothing changes on screen and the release does not change.
+The shared engine of the big picture (`assets/big-picture.js` and `assets/big-picture.css`) gains features that this course does not use: rows with cells, tables and cards for what a piece shows, and then segments and records that a journey deletes. Nothing changes on screen and the release does not change.
 
-On Windows 11 with Chrome: with the engine of the previous commit and with the new one, the big picture gave byte-identical screenshots in English and in Spanish, with a journey under way in the Dark skin and with the card of a piece. `npm run build` and `npm run check` pass, `big-picture.html` does not change and `node scripts/test-visual.mjs` passes.
+On Windows 11 with Chrome, at each of those two changes: with the engine of the previous commit and with the new one, the big picture gave byte-identical screenshots in English and in Spanish, with a journey under way in the Dark skin and with the card of a piece. `npm run build` and `npm run check` pass, `big-picture.html` does not change and `node scripts/test-visual.mjs` passes.
 
 ## Release 1.5.0
 

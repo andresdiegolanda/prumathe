@@ -665,6 +665,20 @@ html[data-theme='dark'] .bp-stamp-info text {
 .bp-node .bp-rec-on text {
   fill: var(--bp-on);
 }
+.bp-seg {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+.bp-rec-gone .bp-rec-box {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.bp-node .bp-rec-gone text {
+  fill: var(--muted);
+  opacity: 0.55;
+  text-decoration: line-through;
+}
 .bp-table-bg {
   fill: var(--paper);
   stroke: var(--line);

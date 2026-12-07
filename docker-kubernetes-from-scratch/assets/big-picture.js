@@ -191,8 +191,9 @@
   /* What a piece shows inside and has a card of its own: a lane drawn with its cells, each cell,
      the slot after the last one, and the table of the piece. A part is whatever has a "what"; a
      cell and a slot belong to their lane. Cells are boxes of a fixed size, so validate() can tell
-     whether they fit without measuring text. */
-  const CELL = { w: 66, gap: 4, pad: 8, top: 19 };
+     whether they fit without measuring text. A lane can split its cells into segments: seg is
+     the extra room, with a line, before the first cell of each segment after the first. */
+  const CELL = { w: 66, gap: 4, pad: 8, top: 19, seg: 8 };
   function partsOf(n) {
     const out = [];
     (n.lanes || []).forEach((lane, i) => {
@@ -253,9 +254,10 @@
         if (!lane || typeof lane !== 'object') return;
         text(lane.name, `node ${id} lane ${i}`);
         for (const k of ['title', 'note']) if (lane[k]) text(lane[k], `node ${id} lane ${i}.${k}`);
-        const cells = [...(lane.cells || []), ...(lane.next ? [lane.next] : [])];
+        const cells = [...(lane.cells || []), ...(lane.next ? [lane.next] : [])], segs = lane.segments || [];
         cells.forEach((c, k) => { text(c.text, `node ${id} lane ${i} cell ${k}`); if (c.top != null) text(c.top, `node ${id} lane ${i} cell ${k}.top`); });
-        if (lane.cells && CELL.pad * 2 + cells.length * (CELL.w + CELL.gap) + 18 > n.w - 24) fail(`node ${id} lane ${i}: its cells do not fit`);
+        segs.forEach((s, k) => { if (!Number.isInteger(s) || s < 1 || s > (lane.cells || []).length || (k > 0 && s <= segs[k - 1])) fail(`node ${id} lane ${i}: segment ${s} out of place`); });
+        if (lane.cells && CELL.pad * 2 + cells.length * (CELL.w + CELL.gap) + segs.length * CELL.seg + 18 > n.w - 24) fail(`node ${id} lane ${i}: its cells do not fit`);
       });
       if (n.table) {
         if (n.table.title) text(n.table.title, `node ${id}.table title`);
@@ -327,6 +329,7 @@
         if (s.tag && !D.tags?.[s.tag]) fail(`${where}: unknown tag ${s.tag}`);
         if (s.lane != null && !nodes[s.node].lanes?.[s.lane]) fail(`${where}: no lane ${s.lane} in ${s.node}`);
         if (s.cell != null && s.cell !== false && !nodes[s.node].lanes?.[s.lane]?.cells?.[s.cell]) fail(`${where}: no cell ${s.cell} in lane ${s.lane} of ${s.node}`);
+        for (const g of s.gone || []) if (!Array.isArray(g) || !nodes[s.node].lanes?.[g[0]]?.cells?.[g[1]]) fail(`${where}: cannot remove cell ${g} of ${s.node}`);
         if (s.lab && opts.lab && !opts.lab(s.lab)) fail(`${where}: unknown lab command ${s.lab}`);
         for (const v of s.via || []) if (!nodes[v]) fail(`${where}: unknown via ${v}`);
         if (i > 0 && !s.jump) for (const [a, b] of hops(j, i)) if (!link(D, a, b)) fail(`${where}: no edge from ${a} to ${b}`);
@@ -581,9 +584,10 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   /* Lanes: a piece that is a log (a topic, a queue) draws one lane per partition under its name.
      A lane given as a name draws a few anonymous records. A lane given with its cells draws a
      header that says what it is and a box per record, a small text over a larger one (an offset
-     over a key), and a dashed slot where the next one goes. A stop can light the lane it is
-     about, and one of its cells. Under the lanes, or under the name of a piece without lanes, a
-     table shows a few rows of what the piece keeps. */
+     over a key), a line between two segments, and a dashed slot where the next one goes. A stop
+     can light the lane it is about and one of its cells, and remove cells: a removed cell stays
+     drawn, faded, for the rest of the journey. Under the lanes, or under the name of a piece
+     without lanes, a table shows a few rows of what the piece keeps. */
   const detailed = (n) => !!n.lanes?.some((l) => l && typeof l === 'object' && l.cells);
   function laneBox(n, i) {
     const rich = detailed(n), top = 14 + laneTextH(n) + (rich ? 10 : 14), gap = rich ? 5 : 8, count = n.lanes.length;
@@ -591,8 +595,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     return { x: 12, y: top + i * (h + gap), w: n.w - 24, h };
   }
   function cellBox(n, i, k) {
-    const b = laneBox(n, i);
-    return { x: b.x + CELL.pad + k * (CELL.w + CELL.gap), y: b.y + CELL.top, w: CELL.w, h: b.h - CELL.top - 6 };
+    const b = laneBox(n, i), segs = (n.lanes[i].segments || []).filter((s) => s <= k).length;
+    return { x: b.x + CELL.pad + k * (CELL.w + CELL.gap) + segs * CELL.seg, y: b.y + CELL.top, w: CELL.w, h: b.h - CELL.top - 6 };
   }
   function laneTextH(n) {
     const f = family(), tx = n.icon && n.w >= 96 ? 37 : 12, tw = n.w - tx - 9;
@@ -617,7 +621,12 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       const q = cellBox(n, i, k);
       return `<g class="bp-rec${next ? ' bp-rec-next' : ''}${c.mark ? ' bp-rec-mark' : ''}${c.what ? ' bp-part' : ''}"${partAttr(`${id}.${next ? 'next' : k}`, c)}>${partTitle(c)}<rect class="bp-rec-box" x="${q.x}" y="${q.y.toFixed(1)}" width="${q.w}" height="${q.h.toFixed(1)}" rx="3"/>${c.top != null ? `<text class="bp-rec-top" x="${q.x + 5}" y="${(q.y + 10).toFixed(1)}">${esc(T(c.top))}</text>` : ''}<text class="bp-rec-text" x="${q.x + 5}" y="${(q.y + q.h - 6).toFixed(1)}">${esc(T(c.text))}</text></g>`;
     };
-    return `<g class="bp-lane bp-lane-rich${lane.what ? ' bp-part' : ''}" data-lane="${i}"${partAttr(id, lane)}>${partTitle(lane)}<rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-head" x="${b.x + CELL.pad}" y="${(b.y + 13).toFixed(1)}"><tspan class="bp-lane-name">${esc(T(lane.name))}</tspan>${lane.title ? `<tspan class="bp-lane-title" dx="6">${esc(T(lane.title))}</tspan>` : ''}${lane.note ? `<tspan class="bp-lane-note" dx="6">· ${esc(T(lane.note))}</tspan>` : ''}</text>${lane.cells.map((c, k) => cell(c, k, false)).join('')}${lane.next ? cell(lane.next, lane.cells.length, true) : ''}</g>`;
+    // The line between two segments sits in the middle of the extra room before the first cell.
+    const segs = (lane.segments || []).map((k) => {
+      const q = cellBox(n, i, k), x = (q.x - (CELL.gap + CELL.seg) / 2).toFixed(1);
+      return `<line class="bp-seg" x1="${x}" x2="${x}" y1="${(q.y - 2).toFixed(1)}" y2="${(q.y + q.h + 2).toFixed(1)}"/>`;
+    }).join('');
+    return `<g class="bp-lane bp-lane-rich${lane.what ? ' bp-part' : ''}" data-lane="${i}"${partAttr(id, lane)}>${partTitle(lane)}<rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-head" x="${b.x + CELL.pad}" y="${(b.y + 13).toFixed(1)}"><tspan class="bp-lane-name">${esc(T(lane.name))}</tspan>${lane.title ? `<tspan class="bp-lane-title" dx="6">${esc(T(lane.title))}</tspan>` : ''}${lane.note ? `<tspan class="bp-lane-note" dx="6">· ${esc(T(lane.note))}</tspan>` : ''}</text>${segs}${lane.cells.map((c, k) => cell(c, k, false)).join('')}${lane.next ? cell(lane.next, lane.cells.length, true) : ''}</g>`;
   }
   const TABLE = { size: 10.5, line: 13.5, pad: 7, gap: 12 };
   // The rows of a table, measured from its own top: every column as wide as its widest text,
@@ -806,6 +815,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const j = journey(), cur = stop();
     const inJourney = new Set(j ? j.stops.flatMap((s) => [s.node, ...(s.via || [])]) : []);
     const visited = new Set(j ? j.stops.slice(0, S.s + 1).map((s) => s.node) : []);
+    // Cells that a stop of this journey removed stay removed for the rest of the journey.
+    const gone = new Set(j ? j.stops.slice(0, S.s + 1).flatMap((s) => (s.gone || []).map((g) => `${s.node}:${g[0]}:${g[1]}`)) : []);
     svg.classList.toggle('bp-active', !!j);
     for (const g of svg.querySelectorAll('.bp-zone-card')) g.classList.toggle('bp-selected', S.view === 'zone' && S.zone === g.dataset.zone);
     for (const g of svg.querySelectorAll('.bp-node')) {
@@ -819,7 +830,10 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
         lane.classList.toggle('bp-lane-on', on);
         // A lane drawn with its cells lights one of them: the one the stop names, or the last.
         const cells = lane.querySelectorAll('.bp-rec:not(.bp-rec-next)'), pick = on && cur.cell !== false ? cur.cell ?? cells.length - 1 : -1;
-        cells.forEach((c, k) => c.classList.toggle('bp-rec-on', k === pick));
+        cells.forEach((c, k) => {
+          c.classList.toggle('bp-rec-on', k === pick);
+          c.classList.toggle('bp-rec-gone', gone.has(`${id}:${lane.dataset.lane}:${k}`));
+        });
       }
       for (const p of g.querySelectorAll('.bp-part')) p.classList.toggle('bp-selected', S.view === 'part' && S.piece === id && S.part === p.dataset.part);
       const holds = g.querySelector('.bp-holds'), n = NODES[id];
