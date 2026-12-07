@@ -175,6 +175,13 @@ Cuando un texto enlaza solo las palabras de un glosario, cada enlace se lee en s
 Origen: Kafka 2.4.0. El informe de las palabras enlazadas del panorama encontró el change log de una base de datos enlazado al log de Kafka, y RECORD y BATCH de AckMode enlazados a mensaje y a lote; valor por defecto, tres valores y un grupo de mensajes se previeron como frases a saltear ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la validación del motor exige que ninguna palabra sea de dos términos y que cada término se nombre con una de sus palabras; la lectura de cada enlace en su oración es revisión.
 
+### Un resumen al pasar el mouse aparece donde el mouse llegó, nunca donde se quedó
+
+El resumen de una palabra aparece cuando el mouse llega a ella o cuando llega el foco del teclado, al lado de la palabra y sin taparla; en una pantalla táctil, un toque abre la ficha. Un clic que redibuja deja quieto el mouse sobre lo que aparezca debajo, y ahí no se muestra nada. Una prueba que hace clic sin mover el mouse, con un evento sintético, primero lo aleja: si no, el resumen de lo que quede debajo tapa el próximo botón.
+
+Origen: Kafka 2.4.0. Después de un clic que redibujaba la ficha, aparecía el resumen de la palabra que había quedado bajo el mouse; la primera corrección escuchaba el movimiento del mouse y no alcanzó, porque el evento de llegada se dispara antes que el de movimiento. En Kafka 2.5.0, una prueba de las lupas falló porque ese resumen tapaba el botón de paso siguiente ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide el resumen de un término dentro de la ventana y sin tapar su palabra; el mouse quieto después de un clic sigue en la pasada de navegador.
+
 ### Lo que se abre al lado de una pieza se prueba en la pantalla chica con la letra grande
 
 Una caja que se abre al lado de una pieza necesita lugar: se prueba a 1024x768 en la apariencia Lectura, donde la letra es más grande y la escena más chica, y sobre la pieza más grande del dibujo. Cuando no hay lugar, la cámara mueve la pieza; cuando el borde de la escena frena la cámara, la caja se angosta; y una pieza grande se amplía por la parte que importa, como una partición en lugar de todo el tópico.

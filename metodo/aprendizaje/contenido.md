@@ -159,6 +159,20 @@ El comando que una parada del panorama ofrece para probarla está en la lección
 Origen: Kafka 2.2.0. Tres paradas nombraban una lección y mostraban el comando de otra, aunque el `docs/TEACHING.md` del curso dice que cada parada da el comando de su lección. El mismo control encontró casos en Docker y Kubernetes, Microsoft Entra y GitHub, que tienen su card en [`tablero.md`](../../tablero.md).
 Control: el `check.mjs` de Kafka falla si una parada muestra un comando que su lección no da.
 
+### Todo lo que nombra el panorama se explica a un paso
+
+Cada concepto y cada configuración que nombra un texto del panorama está en el glosario del curso, que es uno solo para las lecciones y el panorama, con el nombre que usan las lecciones; la palabra se enlaza con un resumen al pasar el mouse y su ficha con un clic. Un concepto que se entiende mejor dibujado tiene su figura en el glosario.
+
+Origen: Kafka 2.3.0. La parada que rutea el pedido decía murmur2 y módulo 3 sin explicarlos, y las lecciones tenían un glosario de 42 términos que el panorama no usaba y que nombraba distinto algunas cosas. Kafka 2.4.0 armó un glosario común de 106 términos, 69 con figura, y el panorama pasó a los nombres de las lecciones ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la validación del motor exige cada término completo en los dos idiomas y ninguna palabra de dos términos; el `check.mjs` de Kafka exige que la parada del particionador enlace sus términos y cuenta los términos que nombran las paradas. Que no quede un concepto sin término es revisión: se leen los textos del panorama buscando cada palabra que alguien que llega no conoce.
+
+### Cómo funciona una pieza por dentro va en una lupa, no en la escena
+
+La escena muestra qué es cada pieza y qué guarda; el mecanismo de adentro, paso a paso, va en una lupa al lado de la pieza, que se abre desde su botón o desde las paradas que lo cuentan. Cargar la escena con el detalle de cada pieza la vuelve ilegible, y una caja sola no explica un mecanismo.
+
+Origen: Kafka 2.5.0. El coordinador de transacciones y las réplicas eran una caja con un nombre: los recorridos decían qué pasaba ahí, pero no cómo. Nueve lupas, con 43 pasos, mostraron por dentro el productor, una partición en disco, la compactación, la replicación, los controladores, el coordinador de grupos, el listener, el coordinador de transacciones y Kafka Streams ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: el `check.mjs` de Kafka exige que alguna parada abra cada lupa; qué pieza la necesita es revisión del panorama.
+
 ### Una lupa cuenta lo mismo que el recorrido que la abre
 
 Los pasos de una lupa que abre un recorrido usan los números y la historia de ese recorrido: los mismos brokers, los mismos offsets, el mismo grupo. Si la lupa cuenta otra cosa, quien llega desde la parada lee dos versiones de lo mismo. Un dato que la documentación oficial no dice no entra en un paso, aunque parezca razonable.

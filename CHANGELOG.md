@@ -21,6 +21,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`tablero.md`](tablero.md): una card por cada uno de los otros cinco cursos para llevar su panorama al nivel del de Kafka, con las lupas que se proponen para cada uno.
+- Cinco aprendizajes del panorama de Kafka 2.3.0 a 2.5.0: todo lo que nombra el panorama se explica a un paso y cómo funciona una pieza por dentro va en una lupa, en [`contenido.md`](metodo/aprendizaje/contenido.md); un resumen aparece donde el mouse llegó, en [`interfaz.md`](metodo/aprendizaje/interfaz.md); un nombre se escribe como lo escribe la fuente oficial, en [`versiones-y-fuentes.md`](metodo/aprendizaje/versiones-y-fuentes.md); y lo que mejora en un curso se lleva a los demás, en [`proceso.md`](metodo/aprendizaje/proceso.md).
 - Dos aprendizajes de las lupas de Kafka 2.5.0, en [`contenido.md`](metodo/aprendizaje/contenido.md) e [`interfaz.md`](metodo/aprendizaje/interfaz.md): una lupa cuenta lo mismo que el recorrido que la abre, y lo que se abre al lado de una pieza se prueba en la pantalla chica con la letra grande.
 - Un aprendizaje del glosario de Kafka 2.4.0, en [`interfaz.md`](metodo/aprendizaje/interfaz.md): una palabra que se enlaza sola se lee en su oración. La entrada sobre un nombre por concepto, en [`contenido.md`](metodo/aprendizaje/contenido.md), suma el caso del panorama.
 - Un aprendizaje del panorama de Kafka 2.3.0, en [`contenido.md`](metodo/aprendizaje/contenido.md): lo que un recorrido cuenta que cambia, el dibujo lo muestra cambiando, con un recorrido por mecanismo.

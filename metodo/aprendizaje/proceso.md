@@ -109,3 +109,10 @@ Un archivo que se prepara en una máquina y se aplica en otra puede llegar en un
 
 Origen: Kafka 1.12.0. Un archivo de reemplazos se reescribió y se copió enseguida; llegó la versión anterior y una escena se publicó más larga que la que se había elegido. El texto era correcto, pero nadie lo había decidido ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: tamaño del archivo en destino contra el origen antes de aplicarlo, y búsqueda del texto final después.
+
+### Lo que mejora en un curso se lleva a los demás, con una card por curso
+
+Cuando un curso estrena una función del motor común o aprende algo sobre cómo enseñar con él, cada uno de los otros cursos recibe su card en el tablero con lo que le falta. Si no, la mejora queda en un curso y los demás se quedan con la versión anterior de la misma idea.
+
+Origen: Kafka 2.2.0 a 2.5.0 llevó su panorama a explicar lo que dibuja, a tener un recorrido por mecanismo, un glosario enlazado y lupas. Los otros cinco cursos siguieron con su panorama como estaba, hasta que el 7 de diciembre de 2026 se abrió una card por curso ([`tablero.md`](../../tablero.md)).
+Control: al cerrar una card de una función del motor común se buscan en el tablero las cards de los otros cursos; es revisión.

@@ -67,3 +67,10 @@ Al subir una versión se reemplaza el texto que la nombra entero (`kafka-course-
 
 Origen: Kafka, kit 1.13.0. El kit llegó a 1.12.0, el mismo número que Avro en `labs/pom.xml`; el reemplazo del número suelto subió también Avro. Se vio en el diff antes de construir la imagen.
 Control: el diff de la subida de versión; `npm run check` compara las etiquetas del kit, no las dependencias.
+
+### Un nombre se escribe como lo escribe la fuente oficial
+
+Un estado, una configuración o una operación se nombra como lo nombra la documentación oficial, no como aparece en el código del producto ni como se recuerda. Si la documentación no lo nombra, el dibujo lo describe con palabras en lugar de inventarle un nombre.
+
+Origen: Kafka 2.5.0. La maqueta de la lupa de transacciones usó los nombres de estado del código del coordinador (Ongoing, PrepareCommit, CompleteCommit); KIP-98, el diseño publicado, escribe PREPARE_COMMIT y COMMITTED, y no nombra el estado de una transacción abierta. La lupa usa los nombres de KIP-98 y describe el resto ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la entrada de VALIDATION de cada versión nombra la fuente de los datos que agrega; el contraste de cada nombre con su fuente es revisión.
