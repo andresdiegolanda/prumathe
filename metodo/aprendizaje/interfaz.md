@@ -98,6 +98,13 @@ Un rótulo de zona no toca líneas ni piezas, y la burbuja de una parada no tapa
 Origen: en LLMs, RAG y MCP 1.1.0 y Cloudflare 1.1.0 la medición encontró rótulos de zona cruzados por líneas y textos fuera de su caja; se corrigieron moviendo rótulos, ensanchando piezas y acortando subtítulos ([VALIDATION de LLMs, RAG y MCP](../../llm-rag-mcp-from-scratch/docs/VALIDATION.md), [de Cloudflare](../../cloudflare-from-scratch/docs/VALIDATION.md)).
 Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, en los dos idiomas, que cada texto de una pieza quede en su caja, que ninguna pieza pise a otra y que cada rótulo de zona quede dentro de su zona y fuera de las piezas. Las burbujas de cada parada y los rótulos contra las líneas siguen en la pasada de navegador.
 
+### Lo que se suma al motor común se prueba con las capturas de los otros cursos
+
+Una función nueva del motor del panorama es opcional, y llega a todos los cursos porque el motor es uno. Antes de darla por buena, cada curso que no la usa se abre con el motor anterior y con el nuevo, en los dos idiomas, con un recorrido en marcha y con la ficha de una pieza: las capturas tienen que ser iguales byte a byte. Si lo son, el cambio no se ve en ese curso y no le sube la versión.
+
+Origen: Kafka 2.2.0 sumó al motor filas con casilleros, tablas y fichas de lo que muestra una pieza; en los otros cinco cursos las veinte capturas dieron iguales ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la comparación de capturas, registrada en el VALIDATION de cada curso.
+
 ### Una fila de botones se prueba con un botón más
 
 Toda fila de botones lleva `flex-wrap`, porque el próximo botón que se sume la desborda en un teléfono.

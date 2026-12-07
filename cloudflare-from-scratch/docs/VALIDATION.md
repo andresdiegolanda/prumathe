@@ -2,6 +2,12 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Motor del panorama, 7 de diciembre de 2026
+
+El motor común del panorama (`assets/big-picture.js` y `assets/big-picture.css`) suma funciones que este curso no usa: filas con casilleros, tablas y fichas de lo que muestra una pieza. Nada cambia a la vista y la versión del curso no cambia.
+
+En Windows 11 con Chrome: con el motor del commit anterior y con el nuevo, el panorama dio capturas iguales byte a byte en inglés y en español, con un recorrido en marcha en la apariencia Oscura y con la ficha de una pieza. `npm run build` y `npm run check` pasan, `big-picture.html` no cambia y `node scripts/test-visual.mjs` pasa.
+
 ## Versión 1.3.0, 18 de noviembre de 2026
 
 Fecha y commit de la versión publicada: en la portada del curso, el pie muestra la fecha del build y el commit publicado, con enlace al commit, en el idioma elegido. Los escribe en la página el build del sitio (`site/scripts/build.mjs`); fuera del sitio publicado, y en las lecciones, el pie sigue con el lema. `npm run check` pasa.

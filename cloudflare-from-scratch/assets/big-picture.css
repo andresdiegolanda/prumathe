@@ -614,6 +614,96 @@ html[data-theme='dark'] .bp-stamp-info text {
   fill: var(--orange);
   stroke: var(--orange);
 }
+/* A lane drawn with its records: a header that says what the lane is, a box per record with a
+   small text over a larger one, and a dashed box where the next one goes. Then the table of a
+   piece. A lane, a box or a table with a card of its own answers to the pointer. */
+.bp-lane-head {
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+.bp-lane-name {
+  font-weight: 700;
+  font-size: 11px;
+  fill: var(--ink);
+}
+.bp-lane-title {
+  font-weight: 700;
+}
+.bp-lane-on .bp-lane-name {
+  fill: var(--orange);
+}
+.bp-rec-box {
+  fill: var(--mint);
+  stroke: var(--mint-border);
+  stroke-width: 0.9;
+}
+.bp-node .bp-rec-top {
+  font: 400 9.5px var(--mono);
+  fill: var(--muted);
+}
+.bp-node .bp-rec-text {
+  font: 600 11px var(--mono);
+  fill: var(--ink);
+}
+.bp-rec-next .bp-rec-box {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+.bp-node .bp-rec-next .bp-rec-text {
+  font: 400 10.5px var(--sans);
+  fill: var(--muted);
+}
+.bp-rec-mark .bp-rec-box {
+  stroke: var(--green);
+  stroke-width: 1.8;
+}
+.bp-rec-on .bp-rec-box {
+  fill: var(--orange);
+  stroke: var(--orange);
+}
+.bp-node .bp-rec-on text {
+  fill: var(--bp-on);
+}
+.bp-table-bg {
+  fill: var(--paper);
+  stroke: var(--line);
+}
+.bp-table-mark .bp-table-bg {
+  stroke: var(--green);
+  stroke-width: 1.4;
+}
+.bp-table-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--green);
+}
+.bp-table-text {
+  font-size: 10.5px;
+  fill: var(--ink);
+}
+.bp-node .bp-table-mono {
+  font-family: var(--mono);
+}
+.bp-table-key {
+  font-weight: 700;
+}
+.bp-table-head {
+  font-weight: 600;
+  fill: var(--muted);
+}
+.bp-part {
+  cursor: pointer;
+}
+.bp-part:hover > rect {
+  stroke: var(--green);
+  stroke-width: 1.8;
+}
+.bp-part.bp-selected > rect {
+  stroke: var(--green);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 3;
+}
 .bp-slegend rect {
   fill: color-mix(in srgb, var(--white) 80%, transparent);
   stroke: var(--line);
@@ -1140,6 +1230,49 @@ html[data-theme='dark'] .bp-stampchip {
 }
 .bp-passes button:hover {
   background: var(--hover);
+}
+
+/* The values of a part: a name, its value as it is written, and a line that says what it is. */
+.bp-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bp-fields dt,
+.bp-fields dd {
+  margin: 0;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.bp-fields dt {
+  font: 600 0.625rem var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--paper);
+  padding-top: 10px;
+}
+.bp-fields dd {
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.bp-fields dt:last-of-type,
+.bp-fields dd:last-of-type {
+  border-bottom: 0;
+}
+.bp-fields code {
+  font: 0.8125rem var(--mono);
+}
+.bp-fields small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
 /* The player. */

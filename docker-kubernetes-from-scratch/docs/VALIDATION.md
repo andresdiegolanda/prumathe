@@ -2,6 +2,12 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Motor del panorama, 7 de diciembre de 2026
+
+El motor común del panorama (`assets/big-picture.js` y `assets/big-picture.css`) suma funciones que este curso no usa: filas con casilleros, tablas y fichas de lo que muestra una pieza. Nada cambia a la vista y la versión del curso no cambia.
+
+En Windows 11 con Chrome: con el motor del commit anterior y con el nuevo, el panorama dio capturas iguales byte a byte en inglés y en español, con un recorrido en marcha en la apariencia Oscura y con la ficha de una pieza. `npm run build` y `npm run check` pasan, `big-picture.html` no cambia y `node scripts/test-visual.mjs` pasa.
+
 ## Kit 1.7.0 en Linux, 19 de noviembre de 2026
 
 Primera corrida de las prácticas fuera de la laptop del curso, en runners de GitHub Actions: Ubuntu 26.04.1 LTS, Docker Engine 29.4.2, Compose 5.1.3, kind 0.33.0, kubectl 1.37.0 y Node.js 22. Las corridas anotan sus versiones desde la de las 09:21 UTC; el kernel y el parche de Node.js cambian de un runner a otro. Las corre el workflow `suites.yml` del repositorio, de noche si el repositorio cambió en el día, y a demanda. El kit tiene desde esta fecha su propia versión, 1.7.0, la etiqueta que ya llevaba la imagen del visor (ver TEACHING.md).

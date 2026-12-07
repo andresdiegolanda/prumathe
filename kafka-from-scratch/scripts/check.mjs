@@ -245,8 +245,8 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
     artifact + ' version disagrees with curriculum.js',
   );
 
-// The no-dash rule also covers the interface strings and the reference data.
-for (const name of ['app.js', 'visuals.js', 'reference.js', 'theme.js', 'about.js', 'forum.js']) {
+// The no-dash rule also covers the interface strings, the reference data and the big picture.
+for (const name of ['app.js', 'visuals.js', 'reference.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -317,10 +317,37 @@ assert.deepEqual(
   [0, 1, 0, 2, 3],
   'the partitions named in the big picture',
 );
+// The records the orders topic draws: each in the partition the standard partitioner gives its key,
+// numbered from 0 in its partition, with the slot of the next offset after the last one.
+const drawn = picture.nodes.orders.lanes;
+drawn.forEach((lane, p) => {
+  lane.cells.forEach((c, k) => {
+    assert.equal(murmur(c.text) % drawn.length, p, `the big picture draws ${c.text} in P${p}`);
+    assert.equal(c.top, String(k), `the big picture numbers the records of P${p} out of order`);
+  });
+  assert.equal(lane.next.top, String(lane.cells.length), `the next offset of P${p} in the big picture`);
+});
+// Lessons are named by slug, so a renumbering of the course cannot leave a card pointing to the
+// wrong lesson, and a stop that shows a command shows one that its own lesson gives.
+(function slugs(node, where) {
+  if (Array.isArray(node)) return node.forEach((x, i) => slugs(x, `${where}[${i}]`));
+  if (!node || typeof node !== 'object') return;
+  for (const [k, v] of Object.entries(node)) {
+    if (k === 'lesson' || k === 'lessons') {
+      for (const x of [].concat(v)) assert.equal(typeof x, 'string', `the big picture names a lesson by number at ${where}.${k}`);
+    } else slugs(v, `${where}.${k}`);
+  }
+})(picture, 'picture');
+const commandsOf = (slug) => new Set(lessons.find((l) => l.slug === slug).lab.flatMap((s) => (s.command || '').split('\n').map((x) => x.trim())));
+for (const j of picture.journeys) {
+  j.stops.forEach((s, i) => {
+    if (s.lab) assert.ok(commandsOf(s.lesson).has(s.lab), `journey ${j.id} stop ${i + 1} shows a command of another lesson: ${s.lab}`);
+  });
+}
 const pictureHtml = fs.readFileSync(path.join(root, 'big-picture.html'), 'utf8');
 assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes('<noscript>'), 'big-picture.html');
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them) and version consistency.`,
 );

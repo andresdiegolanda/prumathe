@@ -1,8 +1,9 @@
 /* Visual checks in a real browser, for what a static check cannot measure: that every page opens
    without errors and without horizontal overflow, that every text of a lesson model stays inside
    its drawing, and that the big picture is drawn with every text inside its box, no piece over
-   another and every zone label inside its zone and clear of the pieces. Run from anywhere, for
-   every course and the home page or only for the folders named:
+   another, every zone label inside its zone and clear of the pieces, and what a piece shows
+   inside (rows, cells, tables) with every text in its own frame and clear of the name of the
+   piece. Run from anywhere, for every course and the home page or only for the folders named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
    Chrome or an Edge (CHROME, or the usual places). It opens the pages from the files, as a
@@ -111,6 +112,23 @@ const measure = () => {
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         if (hit(nodes[i].box, nodes[j].box)) problems.push(`pieces ${nodes[i].id} and ${nodes[j].id} overlap`);
+      }
+    }
+    // What a piece shows inside: each row of a lane drawn with its cells, each cell and each table
+    // keep their texts in their own frame, and the name of the piece stays clear of them.
+    for (const g of scene.querySelectorAll('g.bp-node[data-node]')) {
+      const blocks = [...g.querySelectorAll('.bp-lane-rich, .bp-table')].map((b) => rect(b.querySelector(':scope > rect')));
+      for (const t of g.querySelectorAll(':scope > text')) {
+        const b = rect(t);
+        if (b.w > 0 && blocks.some((k) => hit(b, k))) problems.push(`piece ${g.dataset.node}: its name covers what it shows inside`);
+      }
+      for (const part of g.querySelectorAll('.bp-lane-rich, .bp-rec, .bp-table')) {
+        const frame = rect(part.querySelector(':scope > rect'));
+        const kind = part.classList.contains('bp-rec') ? 'cell' : part.classList.contains('bp-table') ? 'table' : 'row';
+        for (const t of part.querySelectorAll(kind === 'row' ? ':scope > text' : 'text')) {
+          const b = rect(t);
+          if (b.w > 0 && !inside(b, frame)) problems.push(`piece ${g.dataset.node}: "${cut(t.textContent.trim())}" leaves its ${kind}`);
+        }
       }
     }
     for (const zone of scene.querySelectorAll('g.bp-zone')) {

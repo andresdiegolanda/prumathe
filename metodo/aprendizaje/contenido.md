@@ -20,8 +20,8 @@ Control: `check.mjs` verifica la unidad de cada lección y la numeración genera
 
 Avance guardado, migraciones, unidades, glosario y cualquier tabla que relacione algo con una lección: por slug o con un dato declarado, no calculado por posición. Insertar una lección en el medio mueve todos los números que siguen. Vale también para una frase que manda a otra lección: el número sale de una tabla por slug, no se escribe a mano.
 
-Origen: Kafka 1.6.0 insertó la lección 25 y encontró tres cosas atadas a posiciones: las unidades se calculaban de a cuatro, la migración del avance de la 1.1 calculaba el slug por posición (con la inserción habría acreditado lecciones equivocadas) y el glosario y la tabla del visor usaban números ([CHANGELOG](../../CHANGELOG.md), 2026-10-20). Kafka 2.0.0 renumeró el curso y una frase del visor siguió mandando a la lección 09 por los rebalanceos, que habían pasado a la 11: el reemplazo buscaba el número entre paréntesis y esa frase lo llevaba después de una coma ([CHANGELOG](../../CHANGELOG.md), 2026-12-06).
-Control: `check.mjs` verifica el tamaño de cada unidad, compara con el currículo la tabla del visor y la de las lecciones que sus frases citan, y falla si una frase del visor nombra una lección por número; después de insertar, revisar los índices del glosario y recorrer las lecciones movidas.
+Origen: Kafka 1.6.0 insertó la lección 25 y encontró tres cosas atadas a posiciones: las unidades se calculaban de a cuatro, la migración del avance de la 1.1 calculaba el slug por posición (con la inserción habría acreditado lecciones equivocadas) y el glosario y la tabla del visor usaban números ([CHANGELOG](../../CHANGELOG.md), 2026-10-20). Kafka 2.0.0 renumeró el curso y una frase del visor siguió mandando a la lección 09 por los rebalanceos, que habían pasado a la 11: el reemplazo buscaba el número entre paréntesis y esa frase lo llevaba después de una coma ([CHANGELOG](../../CHANGELOG.md), 2026-12-06). Esa misma renumeración actualizó las paradas del panorama y no sus 34 fichas de zonas, piezas y elementos, que quedaron mandando a otras lecciones: la de las réplicas seguidoras, al ciclo del consumidor; Kafka 2.2.0 las corrigió y pasó el panorama a slugs ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `check.mjs` verifica el tamaño de cada unidad, compara con el currículo la tabla del visor y la de las lecciones que sus frases citan, y falla si una frase del visor nombra una lección por número; el de Kafka falla también si el panorama nombra una lección por número. Después de insertar, revisar los índices del glosario y recorrer las lecciones movidas.
 
 ### Una página "Qué es" de cinco minutos, fuera de la numeración
 
@@ -137,3 +137,17 @@ Cuando todos los pasos del laboratorio llaman a un cliente propio, el lector ve 
 
 Origen: Kafka 1.9.0. Sus 140 pasos corren comandos propios; ninguna lección mostraba `ProducerRecord`, `poll()` ni `kafka-topics.sh`, aunque el código del kit los usa ([revisión](../../reviews/2026-12-05-kafka-from-scratch-v1.9.0.md)).
 Control: revisión, contando las herramientas nativas y las clases de la API que nombran las lecciones.
+
+### Un dibujo que resume el curso explica lo que dibuja
+
+Cada cosa que el panorama dibuja dice a la vista qué es y tiene su ficha. Un carril con un rótulo de dos letras o un casillero vacío no le enseñan nada a quien todavía no sabe qué es una partición o un mensaje. Lo que una pieza muestra adentro (las particiones, los mensajes con su offset y su clave, los offsets confirmados) es contenido, no decoración, y el primer recorrido define cada término la primera vez que aparece.
+
+Origen: Kafka 2.1.1. El tópico de pedidos era tres carriles rotulados P0, P1 y P2 con casilleros sin nombre, y ninguna ficha decía qué era cada cosa. Kafka 2.2.0 dibuja cada partición con su líder y sus seguidoras, cada mensaje con su offset y su clave y un mensaje abierto con su valor, su timestamp y sus cabeceras, con una ficha para cada una de esas cosas ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la validación del motor exige cada ficha completa en los dos idiomas; que el dibujo alcance para aprender lo básico se revisa leyéndolo sin abrir una lección.
+
+### Una parada muestra un comando de su propia lección
+
+El comando que una parada del panorama ofrece para probarla está en la lección que nombra, porque quien sigue el enlace busca ahí ese paso.
+
+Origen: Kafka 2.2.0. Tres paradas nombraban una lección y mostraban el comando de otra, aunque el `docs/TEACHING.md` del curso dice que cada parada da el comando de su lección. El mismo control encontró casos en Docker y Kubernetes, Microsoft Entra y GitHub, que tienen su card en [`tablero.md`](../../tablero.md).
+Control: el `check.mjs` de Kafka falla si una parada muestra un comando que su lección no da.

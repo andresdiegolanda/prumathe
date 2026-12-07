@@ -2,6 +2,22 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-07]
+
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.2.0, kit sin cambios: el panorama explica lo que dibuja. El tópico de pedidos dibuja sus particiones con su líder y sus seguidoras, cada mensaje con su offset y su clave, y un mensaje abierto; el productor, los grupos y el coordinador de grupos muestran lo que hacen o guardan, cada partición, mensaje y la tabla de offsets confirmados tienen su ficha, y el recorrido A define cada término la primera vez que aparece. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama, igual en los seis cursos, suma filas con casilleros, tablas y fichas de lo que muestra una pieza, todo opcional, y acepta lecciones nombradas por slug. En los otros cinco cursos nada cambia a la vista: sus capturas dieron iguales byte a byte y su versión no cambia; lo registra el VALIDATION de cada uno. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide cada texto de una fila, un casillero y una tabla dentro de su propio marco.
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.2.0: desde la 2.0.0 las fichas del panorama mandaban a las lecciones por su número anterior; ahora las nombra por slug y `npm run check` rechaza un número. También: el segundo clúster describía un laboratorio que ya no existe, tres paradas mostraban el comando de otra lección (`npm run check` ahora lo rechaza) y el tópico decía que el líder atiende las lecturas, que es lo que hace por defecto. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
+
+### Agregado
+
+- Tres aprendizajes del panorama de Kafka, en [`contenido.md`](metodo/aprendizaje/contenido.md) e [`interfaz.md`](metodo/aprendizaje/interfaz.md): un dibujo que resume el curso explica lo que dibuja, una parada muestra un comando de su propia lección, y lo que se suma al motor común se prueba con las capturas de los otros cursos. La entrada sobre lecciones por slug suma el caso del panorama.
+- [`tablero.md`](tablero.md): card para el panorama de los otros cinco cursos, que nombra sus lecciones por número y, en tres de ellos, tiene paradas con el comando de otra lección.
+
 ## [2026-12-06]
 
 ### Agregado

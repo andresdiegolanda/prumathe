@@ -1,5 +1,6 @@
 /* The big picture of a course: every piece on one scene, a card per piece and per item, and
-   journeys that a dot follows stop by stop, carrying the items of each stop. The scene and the
+   journeys that a dot follows stop by stop, carrying the items of each stop. A piece can show
+   what it keeps (lanes with their records, a table), and each of those has its card. The scene and the
    journeys come from assets/big-picture-data.js (window.BIG_PICTURE); the lesson titles and
    links, from the course object. The page keeps its state (journey, stop, card, camera) in the
    address, draws with the variables of the active skin and never writes inline styles, so it
@@ -27,6 +28,8 @@
       again: 'Again', backTo: 'Back to the stop', piece: 'Piece', item: 'Item', where: 'Where you see it',
       zone: 'Area', zones: 'Areas', inside: 'What is inside', zoneJourneys: 'Journeys that cross it', noneCross: 'No journey crosses it.',
       howZones: 'Click the name or the empty space of an area for its card: what it is, what it does not do and what is inside.',
+      part: 'Inside a piece', backPiece: 'Back to the piece',
+      howParts: 'Some pieces show what they keep: click a row, a box or a table inside a piece for its card.',
       edges: 'Lines', nodes: 'Pieces', tags: 'Evidence', stamps: 'Stamps', dot: 'The dot',
       dotText: 'The dot is the request or the message of the journey; the letters next to it are what it carries.',
       stampText: 'A stamp marks a decision at a piece: green lets it pass, orange stops it, grey only notes.',
@@ -62,6 +65,8 @@
       again: 'Otra vez', backTo: 'Volver a la parada', piece: 'Pieza', item: 'Elemento', where: 'Dónde se ve',
       zone: 'Zona', zones: 'Zonas', inside: 'Qué hay adentro', zoneJourneys: 'Recorridos que la cruzan', noneCross: 'Ningún recorrido la cruza.',
       howZones: 'Hacé clic en el nombre o en el espacio libre de una zona para ver su ficha: qué es, qué no hace y qué hay adentro.',
+      part: 'Adentro de una pieza', backPiece: 'Volver a la pieza',
+      howParts: 'Algunas piezas muestran lo que guardan: hacé clic en una fila, un casillero o una tabla de adentro de una pieza para ver su ficha.',
       edges: 'Líneas', nodes: 'Piezas', tags: 'Evidencia', stamps: 'Sellos', dot: 'El punto',
       dotText: 'El punto es el pedido o el mensaje del recorrido; las letras que lo acompañan son lo que lleva.',
       stampText: 'Un sello marca una decisión en una pieza: verde deja pasar, naranja frena, gris solo anota.',
@@ -101,6 +106,8 @@
   const L = (x, lang) => (x == null ? '' : typeof x === 'string' ? x : x[lang] ?? x.en ?? '');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const pad = (n) => String(n).padStart(2, '0');
+  // A lesson is named by its slug, which survives a renumbering of the course, or by its number.
+  const lessonOf = (course, ref) => (typeof ref === 'string' ? course.lessons.find((l) => l.slug === ref) : course.lessons[ref]);
 
   /* Geometry, shared by the page and by validate(). A route is a polyline from the border of one
      piece to the border of the other: straight when the pieces face each other, an elbow when they
@@ -181,6 +188,23 @@
     const i = D.edges.findIndex((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
     return i < 0 ? null : { index: i, reverse: D.edges[i].from !== a };
   }
+  /* What a piece shows inside and has a card of its own: a lane drawn with its cells, each cell,
+     the slot after the last one, and the table of the piece. A part is whatever has a "what"; a
+     cell and a slot belong to their lane. Cells are boxes of a fixed size, so validate() can tell
+     whether they fit without measuring text. */
+  const CELL = { w: 66, gap: 4, pad: 8, top: 19 };
+  function partsOf(n) {
+    const out = [];
+    (n.lanes || []).forEach((lane, i) => {
+      if (!lane || typeof lane !== 'object') return;
+      const id = lane.id || 'l' + i, parent = lane.what ? id : null;
+      if (lane.what) out.push({ id, card: lane, lane: i });
+      (lane.cells || []).forEach((c, k) => { if (c.what) out.push({ id: `${id}.${k}`, card: c, lane: i, cell: k, parent }); });
+      if (lane.next?.what) out.push({ id: `${id}.next`, card: lane.next, lane: i, parent });
+    });
+    if (n.table?.what) out.push({ id: n.table.id || 'table', card: n.table });
+    return out;
+  }
   // The pieces the dot crosses to reach stop k: from the previous stop, through via, to this one.
   function hops(j, k) {
     const chain = [j.stops[k - 1].node, ...(j.stops[k].via || []), j.stops[k].node], out = [];
@@ -195,7 +219,7 @@
     const text = (x, where) => {
       for (const l of langs) if (!L(x, l) || (typeof x === 'object' && !x[l])) fail(`${where}: no ${l} text`);
     };
-    const lessons = new Set(course.lessons.map((l) => l.id));
+    const lessons = new Set(course.lessons.flatMap((l) => [l.id, l.slug]));
     const nodes = D.nodes, items = D.items, ids = Object.keys(nodes);
     const inside = (k, z, m = 0) => k.x >= z.x + m && k.y >= z.y + m && k.x + k.w <= z.x + z.w - m && k.y + k.h <= z.y + z.h - m;
     text(D.title, 'title');
@@ -215,6 +239,30 @@
       for (const k of ['label', 'what', 'not']) text(n[k], `node ${id}.${k}`);
       if (n.sub) text(n.sub, `node ${id}.sub`);
       (n.facts || []).forEach((f, i) => { text(f.label, `node ${id}.facts ${i}`); text(f.text, `node ${id}.facts ${i}`); });
+      // What the piece shows inside: every card complete, every cell with its text, and room for them.
+      const parts = new Set();
+      for (const p of partsOf(n)) {
+        if (parts.has(p.id)) fail(`node ${id}: repeated part ${p.id}`);
+        parts.add(p.id);
+        for (const k of ['label', 'what']) text(p.card[k], `node ${id} part ${p.id}.${k}`);
+        for (const k of ['sub', 'not']) if (p.card[k]) text(p.card[k], `node ${id} part ${p.id}.${k}`);
+        (p.card.fields || []).forEach((f, i) => f.forEach((x) => text(x, `node ${id} part ${p.id}.fields ${i}`)));
+        for (const l of p.card.lessons || []) if (!lessons.has(l)) fail(`node ${id} part ${p.id}: unknown lesson ${l}`);
+      }
+      (n.lanes || []).forEach((lane, i) => {
+        if (!lane || typeof lane !== 'object') return;
+        text(lane.name, `node ${id} lane ${i}`);
+        for (const k of ['title', 'note']) if (lane[k]) text(lane[k], `node ${id} lane ${i}.${k}`);
+        const cells = [...(lane.cells || []), ...(lane.next ? [lane.next] : [])];
+        cells.forEach((c, k) => { text(c.text, `node ${id} lane ${i} cell ${k}`); if (c.top != null) text(c.top, `node ${id} lane ${i} cell ${k}.top`); });
+        if (lane.cells && CELL.pad * 2 + cells.length * (CELL.w + CELL.gap) + 18 > n.w - 24) fail(`node ${id} lane ${i}: its cells do not fit`);
+      });
+      if (n.table) {
+        if (n.table.title) text(n.table.title, `node ${id}.table title`);
+        if (!n.table.rows?.length) fail(`node ${id}: a table without rows`);
+        for (const r of [...(n.table.head ? [n.table.head] : []), ...(n.table.rows || [])]) r.forEach((x) => text(x, `node ${id}.table`));
+        if (n.table.part && !parts.has(n.table.part)) fail(`node ${id}.table: unknown part ${n.table.part}`);
+      }
       const z = D.zones.find((x) => x.id === n.zone);
       if (!z) fail(`node ${id}: unknown zone ${n.zone}`);
       else if (!inside(n, z, 6)) fail(`node ${id} is not inside zone ${n.zone}`);
@@ -278,6 +326,7 @@
         if (s.lesson != null && !lessons.has(s.lesson)) fail(`${where}: unknown lesson ${s.lesson}`);
         if (s.tag && !D.tags?.[s.tag]) fail(`${where}: unknown tag ${s.tag}`);
         if (s.lane != null && !nodes[s.node].lanes?.[s.lane]) fail(`${where}: no lane ${s.lane} in ${s.node}`);
+        if (s.cell != null && s.cell !== false && !nodes[s.node].lanes?.[s.lane]?.cells?.[s.cell]) fail(`${where}: no cell ${s.cell} in lane ${s.lane} of ${s.node}`);
         if (s.lab && opts.lab && !opts.lab(s.lab)) fail(`${where}: unknown lab command ${s.lab}`);
         for (const v of s.via || []) if (!nodes[v]) fail(`${where}: unknown via ${v}`);
         if (i > 0 && !s.jump) for (const [a, b] of hops(j, i)) if (!link(D, a, b)) fail(`${where}: no edge from ${a} to ${b}`);
@@ -292,12 +341,24 @@
   // Facts of a piece: the ones placed after "What it is", or the rest, after "What it does not do".
   const facts = (n, early) => (n.facts || []).filter((f) => (f.place === 'what') === early);
 
+  // The parts of a piece, as text. A card that several parts share (every record of a lane) is
+  // written once; the others keep their name and their values.
+  function partsText(n, lang, u) {
+    const parts = partsOf(n), said = new Set();
+    if (!parts.length) return '';
+    return `<dd><ul>${parts.map((p) => {
+      const c = p.card, what = L(c.what, lang), first = !said.has(what);
+      said.add(what);
+      return `<li><strong>${esc(L(c.label, lang))}</strong>${c.sub ? ` · ${esc(L(c.sub, lang))}` : ''}${first ? `: ${esc(what)}` : ''}${(c.fields || []).map((f) => ` <em>${esc(L(f[0], lang))}:</em> ${esc(L(f[1], lang))}`).join('')}${first && c.not ? ` <em>${u.not}:</em> ${esc(L(c.not, lang))}` : ''}</li>`;
+    }).join('')}</ul></dd>`;
+  }
+
   /* The whole picture as text: what <noscript> shows and what "Text version" opens. */
   BP.outline = (D, course, lang, opts = {}) => {
     const u = UI[lang] || UI.en, lessonsPath = opts.lessons ?? 'lessons/', q = opts.query ?? '';
     const lessonLink = (id) => {
-      const l = course.lessons[id];
-      return l ? `<a href="${lessonsPath}${esc(l.slug)}.html${q}">${u.lesson} ${pad(id)} · ${esc(L(l.title, lang))}</a>` : '';
+      const l = lessonOf(course, id);
+      return l ? `<a href="${lessonsPath}${esc(l.slug)}.html${q}">${u.lesson} ${pad(l.id)} · ${esc(L(l.title, lang))}</a>` : '';
     };
     const items = Object.entries(D.items);
     let h = `<h2>${esc(L(D.title, lang))}</h2><p>${esc(L(D.subtitle, lang))}</p>${D.intro.map((p) => `<p>${esc(L(p, lang))}</p>`).join('')}`;
@@ -318,6 +379,7 @@
     h += `<section><h3>${u.nodes}</h3><dl>`;
     for (const [id, n] of Object.entries(D.nodes)) {
       h += `<dt id="bp-text-${esc(id)}">${esc(L(n.label, lang))}${n.sub ? ` · ${esc(L(n.sub, lang))}` : ''}</dt><dd>${esc(L(n.what, lang))}${facts(n, true).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')} <em>${u.not}:</em> ${esc(L(n.not, lang))}${facts(n, false).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')}${(n.lessons || []).length ? ' ' + n.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      h += partsText(n, lang, u);
     }
     h += `</dl></section><section><h3>${esc(L(D.config.items, lang))}</h3><dl>`;
     for (const [, it] of items) h += `<dt>${esc(it.letter)} · ${esc(L(it.name, lang))}</dt><dd>${esc(L(it.what, lang))} <em>${u.comesFrom}:</em> ${esc(L(it.from, lang))} <em>${u.endsUp}:</em> ${esc(L(it.to, lang))}${it.lives?.length ? ` <em>${u.lives}:</em> ${it.lives.map((x) => `${esc(L(x.when, lang))}: ${esc(L(x.where, lang))}`).join(' ')}` : ''}</dd>`;
@@ -406,7 +468,7 @@
   const SPEEDS = { slow: 0.55, normal: 1, fast: 1.8 };
   const S = {
     j: -1, s: 0, view: 'overview', piece: null, item: null, zone: null, playing: false, speed: 'normal', held: false,
-    follow: false, cam: null, moving: false, bubble: true, from: null,
+    follow: false, cam: null, moving: false, bubble: true, from: null, part: null,
   };
   let svg, view, panel, bubble, dotG, player, live, timer = 0, anim = 0, camAnim = 0, measure, lastFocus = null;
 
@@ -432,14 +494,10 @@
     return measure.measureText(String(str)).width;
   }
 
-  function lessonHref(id) {
-    const l = course.lessons[id];
-    return `lessons/${l.slug}.html?lang=${lang}&theme=${theme}`;
-  }
   function lessonLink(id) {
-    const l = course.lessons[id];
+    const l = lessonOf(course, id);
     if (!l) return '';
-    return `<a class="bp-lesson" href="${lessonHref(id)}"><span>${u().lesson} ${pad(id)}</span>${esc(T(l.title))}</a>`;
+    return `<a class="bp-lesson" href="lessons/${l.slug}.html?lang=${lang}&theme=${theme}"><span>${u().lesson} ${pad(l.id)}</span>${esc(T(l.title))}</a>`;
   }
   const chip = (id, label = true) => {
     const it = ITEMS[id];
@@ -506,37 +564,94 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       const lf = `600 15px ${f}`, sf = `400 12px ${f}`;
       const label = wrap(T(n.label), tw, lf), sub = n.sub && n.h >= 46 ? wrap(T(n.sub), tw, sf) : [];
       const blockH = label.length * 18 + sub.length * 15;
-      let y = (n.lanes ? 14 + blockH / 2 : n.h / 2) - blockH / 2 + 13.5;
+      const top = insideTop(n), mid = top == null ? n.h / 2 : top + blockH / 2;
+      let y = mid - blockH / 2 + 13.5;
       const lines = label.map((t, k) => `<tspan x="${tx}" y="${(y + k * 18).toFixed(1)}">${esc(t)}</tspan>`).join('');
       y += label.length * 18;
       const subs = sub.map((t, k) => `<tspan x="${tx}" y="${(y + k * 15 - 1.5).toFixed(1)}">${esc(t)}</tspan>`).join('');
       const tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone || 'plain';
-      const iconY = n.lanes ? 14 + blockH / 2 - 10 : n.h / 2 - 10;
-      return `<g class="bp-node bp-tone-${tone}" data-node="${id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(T(n.label) + (n.sub ? ', ' + T(n.sub) : ''))}"><rect class="bp-halo" x="-6" y="-6" width="${n.w + 12}" height="${n.h + 12}" rx="14"/><rect class="bp-box" width="${n.w}" height="${n.h}" rx="9"/>${icon ? `<use href="#bp-i-${n.icon}" class="bp-icon" x="10" y="${iconY}" width="20" height="20"/>` : ''}<text class="bp-label">${lines}</text>${subs ? `<text class="bp-sub">${subs}</text>` : ''}${n.lanes ? lanesOf(n, blockH) : ''}<g class="bp-holds"></g></g>`;
+      const iconY = mid - 10;
+      return `<g class="bp-node bp-tone-${tone}" data-node="${id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(T(n.label) + (n.sub ? ', ' + T(n.sub) : ''))}"><rect class="bp-halo" x="-6" y="-6" width="${n.w + 12}" height="${n.h + 12}" rx="14"/><rect class="bp-box" width="${n.w}" height="${n.h}" rx="9"/>${icon ? `<use href="#bp-i-${n.icon}" class="bp-icon" x="10" y="${iconY}" width="20" height="20"/>` : ''}<text class="bp-label">${lines}</text>${subs ? `<text class="bp-sub">${subs}</text>` : ''}${n.lanes ? lanesOf(n) : ''}${n.table ? tableOf(n) : ''}<g class="bp-holds"></g></g>`;
     }).join('');
     svg.innerHTML = `${defs}<g class="bp-zones">${zones}</g>${sceneLegend()}<g class="bp-edges">${edges}</g><g class="bp-trail"></g><g class="bp-nodes">${nodes}</g><g class="bp-stamps"></g><g class="bp-dot" tabindex="0" role="button" aria-label="${u().next}"><circle class="bp-dot-ring" r="15"/><circle class="bp-dot-core" r="8.5"/><g class="bp-dot-items"></g></g>`;
     dotG = svg.querySelector('.bp-dot');
     dotG.style.display = 'none';
   }
 
-  /* Lanes: a piece that is a log (a topic, a queue) draws one lane per partition under its name,
-     each with a few records. A stop can light the lane it is about. */
+  /* Lanes: a piece that is a log (a topic, a queue) draws one lane per partition under its name.
+     A lane given as a name draws a few anonymous records. A lane given with its cells draws a
+     header that says what it is and a box per record, a small text over a larger one (an offset
+     over a key), and a dashed slot where the next one goes. A stop can light the lane it is
+     about, and one of its cells. Under the lanes, or under the name of a piece without lanes, a
+     table shows a few rows of what the piece keeps. */
+  const detailed = (n) => !!n.lanes?.some((l) => l && typeof l === 'object' && l.cells);
   function laneBox(n, i) {
-    const top = 14 + laneTextH(n) + 14, gap = 8, count = n.lanes.length, h = (n.h - top - 12 - gap * (count - 1)) / count;
+    const rich = detailed(n), top = 14 + laneTextH(n) + (rich ? 10 : 14), gap = rich ? 5 : 8, count = n.lanes.length;
+    const h = (n.h - top - 12 - (n.table ? tableSize(n).h + 8 : 0) - gap * (count - 1)) / count;
     return { x: 12, y: top + i * (h + gap), w: n.w - 24, h };
+  }
+  function cellBox(n, i, k) {
+    const b = laneBox(n, i);
+    return { x: b.x + CELL.pad + k * (CELL.w + CELL.gap), y: b.y + CELL.top, w: CELL.w, h: b.h - CELL.top - 6 };
   }
   function laneTextH(n) {
     const f = family(), tx = n.icon && n.w >= 96 ? 37 : 12, tw = n.w - tx - 9;
     return wrap(T(n.label), tw, `600 15px ${f}`).length * 18 + (n.sub ? wrap(T(n.sub), tw, `400 12px ${f}`).length * 15 : 0);
   }
   function lanesOf(n) {
-    return `<g class="bp-lanes">${n.lanes.map((name, i) => {
-      const b = laneBox(n, i), start = b.x + 22 + Math.max(26, textWidth(T(name), `700 11px ${monoFamily()}`));
-      const cells = Math.max(3, Math.round(((b.x + b.w - 30 - start) / 17) * [0.66, 0.5, 0.58, 0.44][i % 4]));
-      let r = `<g class="bp-lane" data-lane="${i}"><rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-label" x="${b.x + 10}" y="${(b.y + b.h / 2 + 4).toFixed(1)}">${esc(T(name))}</text>`;
-      for (let c = 0; c < cells; c++) r += `<rect class="bp-cell" x="${(start + c * 17).toFixed(1)}" y="${(b.y + 6).toFixed(1)}" width="13" height="${Math.max(4, b.h - 12).toFixed(1)}" rx="2"/>`;
-      return r + '</g>';
-    }).join('')}</g>`;
+    return `<g class="bp-lanes">${n.lanes.map((lane, i) => (lane && typeof lane === 'object' && lane.cells ? detailedLane(n, lane, i) : plainLane(n, lane, i))).join('')}</g>`;
+  }
+  function plainLane(n, lane, i) {
+    const name = T(lane && typeof lane === 'object' ? lane.name : lane);
+    const b = laneBox(n, i), start = b.x + 22 + Math.max(26, textWidth(name, `700 11px ${monoFamily()}`));
+    const cells = Math.max(3, Math.round(((b.x + b.w - 30 - start) / 17) * [0.66, 0.5, 0.58, 0.44][i % 4]));
+    let r = `<g class="bp-lane" data-lane="${i}"><rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-label" x="${b.x + 10}" y="${(b.y + b.h / 2 + 4).toFixed(1)}">${esc(name)}</text>`;
+    for (let c = 0; c < cells; c++) r += `<rect class="bp-cell" x="${(start + c * 17).toFixed(1)}" y="${(b.y + 6).toFixed(1)}" width="13" height="${Math.max(4, b.h - 12).toFixed(1)}" rx="2"/>`;
+    return r + '</g>';
+  }
+  const partAttr = (id, card) => (card?.what ? ` data-part="${esc(id)}"` : '');
+  const partTitle = (card) => (card?.what ? `<title>${esc(T(card.label))}</title>` : '');
+  function detailedLane(n, lane, i) {
+    const b = laneBox(n, i), id = lane.id || 'l' + i;
+    const cell = (c, k, next) => {
+      const q = cellBox(n, i, k);
+      return `<g class="bp-rec${next ? ' bp-rec-next' : ''}${c.mark ? ' bp-rec-mark' : ''}${c.what ? ' bp-part' : ''}"${partAttr(`${id}.${next ? 'next' : k}`, c)}>${partTitle(c)}<rect class="bp-rec-box" x="${q.x}" y="${q.y.toFixed(1)}" width="${q.w}" height="${q.h.toFixed(1)}" rx="3"/>${c.top != null ? `<text class="bp-rec-top" x="${q.x + 5}" y="${(q.y + 10).toFixed(1)}">${esc(T(c.top))}</text>` : ''}<text class="bp-rec-text" x="${q.x + 5}" y="${(q.y + q.h - 6).toFixed(1)}">${esc(T(c.text))}</text></g>`;
+    };
+    return `<g class="bp-lane bp-lane-rich${lane.what ? ' bp-part' : ''}" data-lane="${i}"${partAttr(id, lane)}>${partTitle(lane)}<rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-head" x="${b.x + CELL.pad}" y="${(b.y + 13).toFixed(1)}"><tspan class="bp-lane-name">${esc(T(lane.name))}</tspan>${lane.title ? `<tspan class="bp-lane-title" dx="6">${esc(T(lane.title))}</tspan>` : ''}${lane.note ? `<tspan class="bp-lane-note" dx="6">· ${esc(T(lane.note))}</tspan>` : ''}</text>${lane.cells.map((c, k) => cell(c, k, false)).join('')}${lane.next ? cell(lane.next, lane.cells.length, true) : ''}</g>`;
+  }
+  const TABLE = { size: 10.5, line: 13.5, pad: 7, gap: 12 };
+  // The rows of a table, measured from its own top: every column as wide as its widest text,
+  // except the last one, which takes what is left of the piece and wraps. The first column names
+  // each row; the others are text, or values as they are written when the table says mono.
+  function tableSize(n) {
+    const t = n.table, bold = `700 ${TABLE.size}px ${family()}`, plain = `400 ${TABLE.size}px ${t.mono ? monoFamily() : family()}`;
+    const all = [...(t.head ? [t.head] : []), ...t.rows], cols = Math.max(...all.map((r) => r.length)), xs = [TABLE.pad];
+    for (let c = 0; c < cols - 1; c++) xs.push(xs[c] + Math.max(...all.map((r) => (r[c] == null ? 0 : textWidth(T(r[c]), bold)))) + TABLE.gap);
+    const room = n.w - 24 - TABLE.pad - xs[cols - 1];
+    let y = TABLE.pad + (t.title ? TABLE.line + 1 : 0);
+    const rows = all.map((r, i) => {
+      const lines = r[cols - 1] == null ? [] : wrap(T(r[cols - 1]), room, plain);
+      const row = { y, head: !!t.head && i === 0, cells: r.slice(0, cols - 1).map((c) => T(c)), lines };
+      y += Math.max(1, lines.length) * TABLE.line;
+      return row;
+    });
+    return { h: y + TABLE.pad - 3, rows, xs };
+  }
+  function tableOf(n) {
+    const t = n.table, s = tableSize(n), x = 12, pid = t.part || (t.what ? t.id || 'table' : '');
+    const last = n.lanes ? laneBox(n, n.lanes.length - 1) : null;
+    const top = last ? last.y + last.h + 8 : insideTop(n) + laneTextH(n) + 8;
+    const at = (dy) => (top + dy + TABLE.size - 1).toFixed(1);
+    const kind = (r, k) => (r.head ? ' bp-table-head' : k === 0 && s.xs.length > 1 ? ' bp-table-key' : t.mono ? ' bp-table-mono' : '');
+    const rows = s.rows.map((r) => `${r.cells.map((c, k) => `<text class="bp-table-text${kind(r, k)}" x="${(x + s.xs[k]).toFixed(1)}" y="${at(r.y)}">${esc(c)}</text>`).join('')}${r.lines.map((line, k) => `<text class="bp-table-text${kind(r, s.xs.length - 1)}" x="${(x + s.xs.at(-1)).toFixed(1)}" y="${at(r.y + k * TABLE.line)}">${esc(line)}</text>`).join('')}`).join('');
+    return `<g class="bp-table${t.mark ? ' bp-table-mark' : ''}${pid ? ' bp-part' : ''}"${pid ? ` data-part="${esc(pid)}"` : ''}>${t.what ? partTitle(t) : ''}<rect class="bp-table-bg" x="${x}" y="${top.toFixed(1)}" width="${n.w - 24}" height="${s.h.toFixed(1)}" rx="6"/>${t.title ? `<text class="bp-table-title" x="${x + TABLE.pad}" y="${at(TABLE.pad)}">${esc(T(t.title))}</text>` : ''}${rows}</g>`;
+  }
+  // Where the name of a piece starts: at the top over lanes, centred together with its table, or
+  // nowhere fixed (null) when the piece shows nothing inside and its name is centred in its box.
+  function insideTop(n) {
+    if (n.lanes) return 14;
+    if (n.table) return Math.max(11, (n.h - laneTextH(n) - 8 - tableSize(n).h) / 2);
+    return null;
   }
 
   /* A small key inside the scene, for whoever never opens the legend. */
@@ -651,7 +766,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       applyCam();
     }, { passive: false });
     svg.addEventListener('click', (ev) => {
-      const n = ev.target.closest('.bp-node');
+      const n = ev.target.closest('.bp-node'), p = n && ev.target.closest('.bp-part');
+      if (p) return openPart(n.dataset.node, p.dataset.part);
       if (n) return openPiece(n.dataset.node);
       if (ev.target.closest('.bp-dot')) next();
     });
@@ -697,8 +813,15 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       g.classList.toggle('bp-in', inJourney.has(id));
       g.classList.toggle('bp-visited', visited.has(id));
       g.classList.toggle('bp-current', !!cur && cur.node === id && !S.moving);
-      g.classList.toggle('bp-selected', S.view === 'piece' && S.piece === id);
-      for (const lane of g.querySelectorAll('.bp-lane')) lane.classList.toggle('bp-lane-on', !!cur && cur.node === id && cur.lane === Number(lane.dataset.lane));
+      g.classList.toggle('bp-selected', (S.view === 'piece' || S.view === 'part') && S.piece === id);
+      for (const lane of g.querySelectorAll('.bp-lane')) {
+        const on = !!cur && cur.node === id && cur.lane === Number(lane.dataset.lane);
+        lane.classList.toggle('bp-lane-on', on);
+        // A lane drawn with its cells lights one of them: the one the stop names, or the last.
+        const cells = lane.querySelectorAll('.bp-rec:not(.bp-rec-next)'), pick = on && cur.cell !== false ? cur.cell ?? cells.length - 1 : -1;
+        cells.forEach((c, k) => c.classList.toggle('bp-rec-on', k === pick));
+      }
+      for (const p of g.querySelectorAll('.bp-part')) p.classList.toggle('bp-selected', S.view === 'part' && S.piece === id && S.part === p.dataset.part);
       const holds = g.querySelector('.bp-holds'), n = NODES[id];
       holds.innerHTML = S.held && n.holds?.length
         ? n.holds.map((i, k) => `<g class="bp-hold" transform="translate(${n.w - 9 - k * 17} -1)"><circle r="8" class="bp-${ITEMS[i].color}"/><text text-anchor="middle" y="3.6">${esc(ITEMS[i].letter)}</text></g>`).join('')
@@ -805,7 +928,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   function renderPanel() {
     const U = u();
     let h = '';
-    if (S.view === 'piece' && S.piece) h = pieceView(S.piece);
+    if (S.view === 'part' && S.piece && S.part) h = partView(S.piece, S.part);
+    else if (S.view === 'piece' && S.piece) h = pieceView(S.piece);
     else if (S.view === 'item' && S.item) h = itemView(S.item);
     else if (S.view === 'zone' && S.zone) h = zoneView(S.zone);
     else if (journey()) h = stopView();
@@ -813,7 +937,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     panel.innerHTML = h;
     panel.scrollTop = 0;
     const back = panel.querySelector('[data-act="panel-back"]');
-    if (back) back.setAttribute('aria-label', journey() && S.view !== 'stop' ? U.backTo : U.overview);
+    if (back) back.setAttribute('aria-label', S.view === 'part' ? U.backPiece : journey() && S.view !== 'stop' ? U.backTo : U.overview);
   }
   function panelHead(title, backable) {
     return `<div class="bp-panel-head">${backable ? `<button type="button" class="btn bp-icon-btn" data-act="panel-back"><span aria-hidden="true">←</span></button>` : ''}<h2>${title}</h2>${journey() && S.view !== 'stop' ? `<button type="button" class="btn bp-small" data-act="to-stop">${u().current}</button>` : ''}</div>`;
@@ -857,16 +981,31 @@ ${deeper}
   }
   function pieceView(id) {
     const U = u(), n = NODES[id], tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone;
-    const zone = D.zones.find((z) => z.id === n.zone);
+    const zone = D.zones.find((z) => z.id === n.zone), inside = partsOf(n).filter((p) => !p.parent);
     return `${panelHead(`${U.piece}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(n.label))}</h3>${n.sub ? `<p>${esc(T(n.sub))}</p>` : ''}${zone.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(zone.id)}">${esc(T(zone.label))}</button>` : `<small>${esc(T(zone.label))}</small>`}</div></div>
 <h4>${U.what}</h4><p>${esc(T(n.what))}</p>
 ${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${esc(T(f.text))}</p>`).join('')}
+${inside.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inside.map((p) => partChip(id, p)).join('')}</div>` : ''}
 ${n.holds?.length ? `<h4>${U.holds}</h4><div class="bp-chips">${n.holds.map((c) => chip(c)).join('')}</div>` : ''}
 <h4>${U.not}</h4><p>${esc(T(n.not))}</p>
 ${facts(n, false).map((f) => `<h4>${esc(T(f.label))}</h4><p>${esc(T(f.text))}</p>`).join('')}
 ${n.lessons?.length ? `<h4>${U.deeper}</h4>${n.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.through}</h4>${passList(passes((s) => s.node === id))}</div>`;
+  }
+  // What a piece shows inside: a lane, a record, a table. The same card as a piece, with the
+  // values of the part as a list and the parts that it has inside.
+  const partChip = (id, p) => `<button type="button" class="bp-chip" data-part="${esc(id)}:${esc(p.id)}">${esc(T(p.card.label))}</button>`;
+  function partView(id, pid) {
+    const U = u(), n = NODES[id], all = partsOf(n), p = all.find((x) => x.id === pid), c = p.card;
+    const tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone, up = all.find((x) => x.id === p.parent), kids = all.filter((x) => x.parent === pid);
+    return `${panelHead(U.part, true)}<div class="bp-panel-body">
+<div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(c.label))}</h3>${c.sub ? `<p>${esc(T(c.sub))}</p>` : ''}<button type="button" class="bp-zone-link" data-piece="${esc(id)}">${esc(T(n.label))}</button>${up ? `<button type="button" class="bp-zone-link" data-part="${esc(id)}:${esc(up.id)}">${esc(T(up.card.label))}</button>` : ''}</div></div>
+<h4>${U.what}</h4><p>${esc(T(c.what))}</p>
+${c.fields?.length ? `<dl class="bp-fields">${c.fields.map((f) => `<dt>${esc(T(f[0]))}</dt><dd>${typeof f[1] === 'string' ? `<code>${esc(f[1])}</code>` : esc(T(f[1]))}${f[2] ? `<small>${esc(T(f[2]))}</small>` : ''}</dd>`).join('')}</dl>` : ''}
+${c.not ? `<h4>${U.not}</h4><p>${esc(T(c.not))}</p>` : ''}
+${kids.length ? `<h4>${U.inside}</h4><div class="bp-chips">${kids.map((x) => partChip(id, x)).join('')}</div>` : ''}
+${c.lessons?.length ? `<h4>${U.deeper}</h4>${c.lessons.map(lessonLink).join('')}` : ''}</div>`;
   }
   // Where an item is at each moment: an ordered list, each step with the piece that keeps it.
   function livesList(it, heading = true) {
@@ -915,7 +1054,8 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     if (D.config.langs.length > 1) q.set('lang', lang);
     q.set('theme', theme);
     if (journey()) { q.set('j', journey().id); q.set('s', String(S.s + 1)); }
-    if (S.view === 'piece' && S.piece) q.set('piece', S.piece);
+    if ((S.view === 'piece' || S.view === 'part') && S.piece) q.set('piece', S.piece);
+    if (S.view === 'part' && S.part) q.set('part', S.part);
     if (S.view === 'item' && S.item) q.set('item', S.item);
     if (S.view === 'zone' && S.zone) q.set('zone', S.zone);
     try { history.replaceState(null, '', `${location.pathname}?${q}`); } catch { /* file:// in some browsers */ }
@@ -1032,6 +1172,16 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     panel.querySelector('h3')?.setAttribute('tabindex', '-1');
     panel.querySelector('h3')?.focus({ preventScroll: true });
   }
+  function openPart(id, pid) {
+    if (!partsOf(NODES[id]).some((p) => p.id === pid)) return openPiece(id);
+    lastFocus = document.activeElement;
+    S.view = 'part';
+    S.piece = id;
+    S.part = pid;
+    update({ bubble: !!journey() });
+    panel.querySelector('h3')?.setAttribute('tabindex', '-1');
+    panel.querySelector('h3')?.focus({ preventScroll: true });
+  }
   function openItem(id) {
     S.view = 'item';
     S.item = id;
@@ -1048,13 +1198,14 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     panel.querySelector('h3')?.focus({ preventScroll: true });
   }
   function panelBack() {
+    if (S.view === 'part') { S.view = 'piece'; update({ bubble: !!journey() }); return; }
     if (journey() && S.view !== 'stop') { S.view = 'stop'; update(); return; }
     reset();
   }
   function reset() {
     stopPlay();
     finishMove();
-    S.j = -1; S.s = 0; S.view = 'overview'; S.piece = null; S.item = null; S.zone = null;
+    S.j = -1; S.s = 0; S.view = 'overview'; S.piece = null; S.item = null; S.zone = null; S.part = null;
     update();
     S.fitted = true;
     moveCam(fitCam());
@@ -1082,7 +1233,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
   }
   function howTo() {
     const U = u();
-    const items = D.zones.some((z) => z.what) ? [...U.howItems.slice(0, 3), U.howZones, ...U.howItems.slice(3)] : U.howItems;
+    const items = [...U.howItems.slice(0, 3), ...(IDS.some((id) => partsOf(NODES[id]).length) ? [U.howParts] : []), ...(D.zones.some((z) => z.what) ? [U.howZones] : []), ...U.howItems.slice(3)];
     return `<div class="bp-how"><ol>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>${U.keys}</h3><dl class="bp-keys">${U.howKeys.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>${U.mouse}</h3><p>${U.drag}.</p></div>`;
   }
   function textVersion() {
@@ -1103,6 +1254,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       if (t.dataset.journey !== undefined) { if (inDialog) dlg.close(); return startJourney(Number(t.dataset.journey)); }
       if (t.dataset.stop !== undefined) { stopPlay(); return goStop(Number(t.dataset.stop)); }
       if (t.dataset.goto) { const [a, b] = t.dataset.goto.split(':').map(Number); if (inDialog) dlg.close(); return startJourney(a, b); }
+      if (t.dataset.part) { const k = t.dataset.part.indexOf(':'); if (inDialog) dlg.close(); return openPart(t.dataset.part.slice(0, k), t.dataset.part.slice(k + 1)); }
       if (t.dataset.piece) { if (inDialog) dlg.close(); return openPiece(t.dataset.piece); }
       if (t.dataset.item) { if (inDialog) dlg.close(); return openItem(t.dataset.item); }
       if (t.dataset.zone) { if (inDialog) dlg.close(); return openZone(t.dataset.zone); }
@@ -1158,7 +1310,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       else if (k === 'r' || k === 'R') reset();
       else if (k === 'Escape') {
         if (!bubble.hidden) { S.bubble = false; bubble.hidden = true; }
-        else if (S.view === 'piece' || S.view === 'item' || S.view === 'zone') panelBack();
+        else if (S.view === 'piece' || S.view === 'part' || S.view === 'item' || S.view === 'zone') panelBack();
         else if (journey()) reset();
       }
     });
@@ -1208,7 +1360,11 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       S.view = 'stop';
     }
     const piece = query.get('piece'), item = query.get('item'), zone = D.zones.find((z) => z.what && z.id === query.get('zone'));
-    if (piece && NODES[piece]) { S.view = 'piece'; S.piece = piece; }
+    if (piece && NODES[piece]) {
+      S.view = 'piece';
+      S.piece = piece;
+      if (partsOf(NODES[piece]).some((p) => p.id === query.get('part'))) { S.view = 'part'; S.part = query.get('part'); }
+    }
     else if (item && ITEMS[item]) { S.view = 'item'; S.item = item; }
     else if (zone) { S.view = 'zone'; S.zone = zone.id; }
     update();

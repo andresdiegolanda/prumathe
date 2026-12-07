@@ -1,6 +1,12 @@
 # Validation record
 
-Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and release 1.2.0 were validated on 14 November 2026, releases 1.2.1, 1.3.0 and 1.4.0 on 15 November 2026, release 1.5.0 on 18 November 2026.
+Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and release 1.2.0 were validated on 14 November 2026, releases 1.2.1, 1.3.0 and 1.4.0 on 15 November 2026, release 1.5.0 on 18 November 2026; the engine of the big picture, with no visible change, on 7 December 2026.
+
+## Big picture engine, 7 December 2026
+
+The shared engine of the big picture (`assets/big-picture.js` and `assets/big-picture.css`) gains features that this course does not use: rows with cells, tables and cards for what a piece shows. Nothing changes on screen and the release does not change.
+
+On Windows 11 with Chrome: with the engine of the previous commit and with the new one, the big picture gave byte-identical screenshots in English and in Spanish, with a journey under way in the Dark skin and with the card of a piece. `npm run build` and `npm run check` pass, `big-picture.html` does not change and `node scripts/test-visual.mjs` passes.
 
 ## Release 1.5.0
 
