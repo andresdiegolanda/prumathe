@@ -1692,6 +1692,205 @@ noscript .bp-noscript {
     transition: none;
   }
 }
+/* The glossary: a word of a text that is a term, its summary next to it, its card in the panel and
+   the dialog with every term. Only a course with a glossary draws any of this. The figures of the
+   terms come with the course, drawn with its own classes. */
+.bp-term {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+.bp-term:hover {
+  color: var(--green);
+  text-decoration-color: var(--green);
+}
+.bp-term:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+.bp-term-pop {
+  position: fixed;
+  z-index: 40;
+  width: min(25rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 10px 14px 9px;
+  box-shadow: 0 10px 30px var(--shadow);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.bp-term-pop[hidden] {
+  display: none;
+}
+.bp-term-pop p {
+  margin: 0 0 6px;
+}
+.bp-term-pop-title strong {
+  font-size: 0.9375rem;
+}
+.bp-term-pop-title span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.bp-term-pop small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.bp-figure {
+  margin: 10px 0 12px;
+}
+.bp-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bp-figure figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.bp-figure-small {
+  margin: 8px 0 2px;
+}
+.bp-term-short {
+  font-weight: 500;
+}
+.bp-term-where {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+.bp-term-where li {
+  display: grid;
+  gap: 4px;
+}
+.bp-term-where b {
+  margin-right: 4px;
+  color: var(--green);
+  font-family: var(--mono);
+}
+.bp-term-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bp-gloss-tools {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin: 10px -22px 14px;
+  padding: 10px 22px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bp-gloss-find {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+.bp-gloss-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bp-gloss-letters .btn {
+  min-width: 1.9rem;
+  justify-content: center;
+}
+.bp-gloss {
+  display: grid;
+  gap: 12px;
+}
+.bp-gloss-entry {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  scroll-margin-top: 120px;
+}
+.bp-dialog-body .bp-gloss-entry h3 {
+  margin: 0 0 6px;
+  font: 600 1.0625rem var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.bp-gloss-entry h3 small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.bp-gloss-entry h3:focus {
+  outline: none;
+}
+.bp-gloss-entry p {
+  margin: 0 0 8px;
+}
+.bp-gloss-entry .bp-figure {
+  max-width: 34rem;
+}
+.bp-gloss-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.bp-gloss-foot .bp-lesson {
+  margin: 0;
+}
+.bp-gloss-foot .btn {
+  margin-left: auto;
+}
+.bp-flash {
+  animation: bp-flash 1.6s ease-out;
+}
+@keyframes bp-flash {
+  from {
+    box-shadow: 0 0 0 3px var(--orange);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-flash {
+    animation: none;
+  }
+}
 @media print {
   .bp-shell {
     display: none;

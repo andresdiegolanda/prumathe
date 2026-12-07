@@ -2,10 +2,12 @@
    journeys that a dot follows stop by stop, carrying the items of each stop. A piece can show
    what it keeps (lanes with their records, a table), and each of those has its card. The scene and the
    journeys come from assets/big-picture-data.js (window.BIG_PICTURE); the lesson titles and
-   links, from the course object. The page keeps its state (journey, stop, card, camera) in the
-   address, draws with the variables of the active skin and never writes inline styles, so it
-   works under a CSP without 'unsafe-inline'. The same file serves every course; validate() and
-   outline() also run in Node, for check.mjs and for the text that build.mjs puts in <noscript>. */
+   links, from the course object. An optional glossary turns the words of every text into terms:
+   a summary when pointed at, a card when clicked, and a dialog with all of them. The page keeps
+   its state (journey, stop, card, camera) in the address, draws with the variables of the active
+   skin and never writes inline styles, so it works under a CSP without 'unsafe-inline'. The same
+   file serves every course; validate() and outline() also run in Node, for check.mjs and for the
+   text that build.mjs puts in <noscript>. */
 (() => {
   'use strict';
   const BP = (window.BigPicture = window.BigPicture || {});
@@ -35,6 +37,11 @@
       stampText: 'A stamp marks a decision at a piece: green lets it pass, orange stops it, grey only notes.',
       allStops: 'All stops of this journey', journey: 'Journey', textIntro: 'The same picture as text: every journey, stop by stop, and every piece.',
       keys: 'Keyboard', mouse: 'Mouse and touch', current: 'Current stop', visited: 'visited',
+      glossary: 'Glossary', term: 'Term', related: 'Related', appears: 'Where it appears', appearsNone: 'No stop of a journey names it.',
+      find: 'Find a term', noTerm: 'No term matches.', openCard: 'Its card', termHint: 'Click the word for its card',
+      termIntro: 'Every concept that the picture names, with what it means. In the texts of the picture, a word with a dotted underline is here: point at it for a summary, click it for its card.',
+      howTerms: 'A word with a dotted underline is in the glossary: point at it, or reach it with Tab, for a summary, and click it for its card. G opens the whole glossary.',
+      keyGlossary: ['G', 'glossary'],
       announce: (j, s, n, node, text) => `Journey ${j}, stop ${s} of ${n}, ${node}. ${text}`,
       howItems: [
         'Pick a journey: the dot travels from piece to piece and stops where something is decided.',
@@ -72,6 +79,11 @@
       stampText: 'Un sello marca una decisión en una pieza: verde deja pasar, naranja frena, gris solo anota.',
       allStops: 'Todas las paradas del recorrido', journey: 'Recorrido', textIntro: 'El mismo panorama en texto: cada recorrido, parada por parada, y cada pieza.',
       keys: 'Teclado', mouse: 'Mouse y pantalla táctil', current: 'Parada actual', visited: 'visitada',
+      glossary: 'Glosario', term: 'Término', related: 'Relacionados', appears: 'Dónde aparece', appearsNone: 'Ninguna parada de un recorrido lo nombra.',
+      find: 'Buscá un término', noTerm: 'Ningún término coincide.', openCard: 'Su ficha', termHint: 'Hacé clic en la palabra para ver su ficha',
+      termIntro: 'Cada concepto que nombra el panorama, con lo que significa. En los textos del panorama, una palabra subrayada con puntos está acá: pasá el mouse por encima para ver un resumen, o hacé clic para ver su ficha.',
+      howTerms: 'Una palabra subrayada con puntos está en el glosario: pasá el mouse por encima, o llegá con Tab, para ver un resumen, y hacé clic para ver su ficha. G abre el glosario entero.',
+      keyGlossary: ['G', 'glosario'],
       announce: (j, s, n, node, text) => `Recorrido ${j}, parada ${s} de ${n}, ${node}. ${text}`,
       howItems: [
         'Elegí un recorrido: el punto viaja de pieza en pieza y se detiene donde se decide algo.',
@@ -335,6 +347,40 @@
         if (i > 0 && !s.jump) for (const [a, b] of hops(j, i)) if (!link(D, a, b)) fail(`${where}: no edge from ${a} to ${b}`);
       });
     }
+    // A glossary, when there is one: every term complete in each language, named by one of its own
+    // words, no word that two terms share, related terms and lessons that exist, and figures that
+    // are plain SVG, with no ids or inline styles, so two copies can share a page under a CSP.
+    if (D.glossary) {
+      const seen = new Set(), owner = new Map();
+      for (const g of D.glossary) {
+        const where = 'term ' + g.id;
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(g.id || '')) fail(`${where}: bad id`);
+        if (seen.has(g.id)) fail('repeated term ' + g.id);
+        seen.add(g.id);
+        text(g.term, where);
+        text(g.short, where + '.short');
+        if (g.more) text(g.more, where + '.more');
+        for (const l of langs) {
+          const own = g.match?.[l];
+          if (!Array.isArray(own) || !own.length) { fail(`${where}: no ${l} words`); continue; }
+          if (!own.some((w) => w.toLowerCase() === L(g.term, l).toLowerCase())) fail(`${where}: its ${l} name is not one of its words`);
+          for (const w of [...own, ...(g.skip?.[l] || [])]) {
+            const k = l + ' ' + w.toLowerCase();
+            if (owner.has(k)) fail(`${where}: "${w}" is also a word of ${owner.get(k)}`);
+            owner.set(k, g.id);
+          }
+        }
+        for (const x of g.lessons || []) if (!lessons.has(x)) fail(`${where}: unknown lesson ${x}`);
+        if (g.figure) {
+          text(g.figure.caption, where + '.figure caption');
+          for (const l of langs) {
+            const s = L(g.figure.svg, l);
+            if (!/^<svg [^>]*viewBox="/.test(s) || / (?:style|id)=|<script|<foreignObject/i.test(s)) fail(`${where}: the ${l} figure is not plain SVG`);
+          }
+        }
+      }
+      for (const g of D.glossary) for (const r of g.see || []) if (!seen.has(r) || r === g.id) fail(`term ${g.id}: unknown related term ${r}`);
+    }
     for (const [k, t] of Object.entries(D.tags || {})) { text(t.label, 'tag ' + k); text(t.text, 'tag text ' + k); }
     for (const id of ids) if (!D.journeys.some((j) => j.stops.some((s) => s.node === id)) && !nodes[id].quiet) fail(`node ${id}: no journey stops there`);
     for (const id of Object.keys(items)) if (!D.journeys.some((j) => j.stops.some((s) => s.carries?.includes(id))) && !ids.some((n) => nodes[n].holds?.includes(id))) fail(`item ${id}: never carried or held`);
@@ -386,11 +432,64 @@
     }
     h += `</dl></section><section><h3>${esc(L(D.config.items, lang))}</h3><dl>`;
     for (const [, it] of items) h += `<dt>${esc(it.letter)} · ${esc(L(it.name, lang))}</dt><dd>${esc(L(it.what, lang))} <em>${u.comesFrom}:</em> ${esc(L(it.from, lang))} <em>${u.endsUp}:</em> ${esc(L(it.to, lang))}${it.lives?.length ? ` <em>${u.lives}:</em> ${it.lives.map((x) => `${esc(L(x.when, lang))}: ${esc(L(x.where, lang))}`).join(' ')}` : ''}</dd>`;
-    return h + '</dl></section>';
+    h += '</dl></section>';
+    if (D.glossary?.length) {
+      h += `<section><h3>${u.glossary}</h3><dl>`;
+      for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      h += '</dl></section>';
+    }
+    return h;
   };
+  // The terms in the order of the alphabet of a language, ignoring signs before the first letter.
+  const termKey = (g, lang) => L(g.term, lang).replace(/^[^\p{L}\p{N}]+/u, '');
+  function sortedTerms(D, lang) {
+    return [...D.glossary].sort((a, b) => termKey(a, lang).localeCompare(termKey(b, lang), lang, { sensitivity: 'base' }));
+  }
   BP.ui = UI;
   BP.route = route;
   BP.hops = hops;
+
+  /* The words of the glossary, longest first, matched as whole words. A word with a capital
+     letter matches only as written (Connect, not connect); the rest, in any case. A skip phrase
+     matches too and links nothing, so "default value" is not taken for the value of a record. */
+  const WORDS = new WeakMap();
+  function words(D, lang) {
+    const known = WORDS.get(D) || {};
+    if (known[lang]) return known[lang];
+    const list = [];
+    for (const g of D.glossary || []) {
+      for (const w of g.match?.[lang] || []) list.push([w, g.id]);
+      for (const w of g.skip?.[lang] || []) list.push([w, null]);
+    }
+    list.sort((a, b) => b[0].length - a[0].length);
+    const byLower = new Map();
+    for (const [w, id] of list) byLower.set(w.toLowerCase(), [...(byLower.get(w.toLowerCase()) || []), [w, id]]);
+    const alt = list.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const re = list.length ? new RegExp(`(?<![\\p{L}\\p{N}_.@-])(?:${alt})(?![\\p{L}\\p{N}_]|[.-][\\p{L}\\p{N}])`, 'giu') : null;
+    known[lang] = { re, byLower };
+    WORDS.set(D, known);
+    return known[lang];
+  }
+  /* A text in pieces: strings, and [term, word] for the first mention of each term. The terms in
+     skip are left as text: a card does not link the term it explains. */
+  BP.terms = (D, str, lang, skip = []) => {
+    const { re, byLower } = words(D, lang), out = [], seen = new Set(skip);
+    str = String(str ?? '');
+    if (!re) return [str];
+    let last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(str))) {
+      const hit = byLower.get(m[0].toLowerCase())?.find(([w]) => w === m[0] || w === w.toLowerCase());
+      if (!hit) { re.lastIndex = m.index + 1; continue; }
+      if (hit[1] === null || seen.has(hit[1])) continue;
+      seen.add(hit[1]);
+      if (m.index > last) out.push(str.slice(last, m.index));
+      out.push([hit[1], m[0]]);
+      last = m.index + m[0].length;
+    }
+    if (last < str.length) out.push(str.slice(last));
+    return out;
+  };
 
   /* Icons: 24 by 24, drawn with the stroke of the piece. Generic shapes, no product marks. */
   const ICONS = {
@@ -471,7 +570,7 @@
   const SPEEDS = { slow: 0.55, normal: 1, fast: 1.8 };
   const S = {
     j: -1, s: 0, view: 'overview', piece: null, item: null, zone: null, playing: false, speed: 'normal', held: false,
-    follow: false, cam: null, moving: false, bubble: true, from: null, part: null,
+    follow: false, cam: null, moving: false, bubble: true, from: null, part: null, term: null, stack: [],
   };
   let svg, view, panel, bubble, dotG, player, live, timer = 0, anim = 0, camAnim = 0, measure, lastFocus = null;
 
@@ -510,6 +609,24 @@
   const journey = () => (S.j >= 0 ? D.journeys[S.j] : null);
   const stop = () => journey()?.stops[S.s] ?? null;
 
+  /* The glossary, when the course has one. A text keeps its words as they are written and turns the
+     first mention of each term into a button: pointed at, it shows a summary; clicked, its card.
+     Without a glossary a text is only escaped, so a course without one looks exactly as before. */
+  const GLOSS = D.glossary?.length ? Object.fromEntries(D.glossary.map((g) => [g.id, g])) : null;
+  const termed = (x, self) => {
+    const s = T(x);
+    if (!GLOSS) return esc(s);
+    return BP.terms(D, s, lang, self ? [self] : []).map((p) => (typeof p === 'string' ? esc(p) : `<button type="button" class="bp-term" data-term="${esc(p[0])}">${esc(p[1])}</button>`)).join('');
+  };
+  // The name of a term in the other language, when it differs: what the documentation calls it.
+  const aka = (g) => {
+    const other = D.config.langs.find((l) => l !== lang);
+    return other && L(g.term, other).toLowerCase() !== T(g.term).toLowerCase() ? L(g.term, other) : '';
+  };
+  const figure = (g, small = false) => (g.figure ? `<figure class="bp-figure${small ? ' bp-figure-small' : ''}" role="img" aria-label="${esc(T(g.figure.caption))}">${T(g.figure.svg)}${small ? '' : `<figcaption aria-hidden="true">${esc(T(g.figure.caption))}</figcaption>`}</figure>` : '');
+  // The stops whose text names a term, by journey.
+  const namesTerm = (s, id) => [s.text, s.detail].some((x) => x && BP.terms(D, T(x), lang).some((p) => p[0] === id));
+
   /* The shell. */
   function shell() {
     const U = u(), home = `${D.config.home || 'index.html'}?lang=${lang}&theme=${theme}`;
@@ -524,7 +641,7 @@
 <button type="button" class="btn" data-act="reset">${U.startOver}</button>
 <button type="button" class="btn" data-act="items">${esc(T(D.config.items))}</button>
 <button type="button" class="btn" data-act="held" aria-pressed="${S.held}">${esc(T(D.config.held))}</button>
-<button type="button" class="btn" data-act="legend">${U.legend}</button>
+${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</button>\n` : ''}<button type="button" class="btn" data-act="legend">${U.legend}</button>
 <button type="button" class="btn" data-act="text">${U.text}</button>
 <button type="button" class="btn" data-act="how">${U.howTo}</button>
 <label class="bp-skin"><span class="sr-only">${U.skin}</span><select data-skin aria-label="${U.skin}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${names[x]}</option>`).join('')}</select></label>${langs}</div></header>
@@ -901,7 +1018,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     // would only hide the piece it talks about.
     if (!s || !S.bubble || S.moving || view.getBoundingClientRect().width < 600) { bubble.hidden = true; return; }
     const U = u();
-    bubble.innerHTML = `<button type="button" class="bp-x" data-act="bubble" aria-label="${U.close}">×</button><p>${esc(T(s.text))}</p>${s.carries?.length ? `<div class="bp-chips">${s.carries.map((c) => chip(c)).join('')}</div>` : ''}<small>${S.s < journey().stops.length - 1 ? U.hint : U.end}</small>`;
+    bubble.innerHTML = `<button type="button" class="bp-x" data-act="bubble" aria-label="${U.close}">×</button><p>${termed(s.text)}</p>${s.carries?.length ? `<div class="bp-chips">${s.carries.map((c) => chip(c)).join('')}</div>` : ''}<small>${S.s < journey().stops.length - 1 ? U.hint : U.end}</small>`;
     bubble.hidden = false;
     placeBubble();
   }
@@ -942,7 +1059,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   function renderPanel() {
     const U = u();
     let h = '';
-    if (S.view === 'part' && S.piece && S.part) h = partView(S.piece, S.part);
+    if (S.view === 'term' && GLOSS?.[S.term]) h = termView(S.term);
+    else if (S.view === 'part' && S.piece && S.part) h = partView(S.piece, S.part);
     else if (S.view === 'piece' && S.piece) h = pieceView(S.piece);
     else if (S.view === 'item' && S.item) h = itemView(S.item);
     else if (S.view === 'zone' && S.zone) h = zoneView(S.zone);
@@ -960,7 +1078,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const U = u(), [a, b] = D.journeys;
     return `${panelHead(esc(T(D.subtitle)), false)}<div class="bp-panel-body">
 <div class="bp-start">${a ? `<button type="button" class="btn primary" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
-<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${esc(T(p))}</p>`).join('')}</div>
+<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>
 <h3 class="bp-eyebrow">${U.journeys}</h3><ol class="bp-journeys">${D.journeys.map((j, i) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${j.stops.length} ${U.stops} · ${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>
 <h3 class="bp-eyebrow">${esc(T(D.config.itemsTable || D.config.items))}</h3>${itemsTable()}</div>`;
   }
@@ -976,8 +1094,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     return `${panelHead(`<span class="bp-jtitle">${esc(j.id)} · ${esc(T(j.title))}</span>`, true)}<div class="bp-panel-body">
 <p class="bp-eyebrow">${U.stop} ${S.s + 1} ${U.of} ${j.stops.length}</p>
 <div class="bp-stop-title"><h3>${esc(T(n.label))}</h3>${tagBadge(s.tag)}${s.stamp ? `<span class="bp-stampchip bp-stamp-${s.stamp.tone}">${esc(T(s.stamp.text))}</span>` : ''}</div>
-<p class="bp-stop-text">${esc(T(s.text))}</p>${s.detail ? `<p class="bp-stop-detail">${esc(T(s.detail))}</p>` : ''}
-${last ? `<div class="bp-outcome"><strong>${U.end}.</strong> ${esc(T(j.outcome))}<div class="bp-start">${nextJ ? `<button type="button" class="btn primary" data-journey="${S.j + 1}">${U.nextJourney} ${esc(nextJ.id)}: ${esc(T(nextJ.title))} →</button>` : ''}<button type="button" class="btn" data-journey="${S.j}">${U.again}</button></div></div>` : ''}
+<p class="bp-stop-text">${termed(s.text)}</p>${s.detail ? `<p class="bp-stop-detail">${termed(s.detail)}</p>` : ''}
+${last ? `<div class="bp-outcome"><strong>${U.end}.</strong> ${termed(j.outcome)}<div class="bp-start">${nextJ ? `<button type="button" class="btn primary" data-journey="${S.j + 1}">${U.nextJourney} ${esc(nextJ.id)}: ${esc(T(nextJ.title))} →</button>` : ''}<button type="button" class="btn" data-journey="${S.j}">${U.again}</button></div></div>` : ''}
 <h3 class="bp-eyebrow">${U.carries}</h3><div class="bp-chips">${s.carries?.length ? s.carries.map((c) => chip(c)).join('') : `<span class="bp-muted">${U.carriesNothing}</span>`}</div>
 <h3 class="bp-eyebrow">${U.thisPiece}</h3><button type="button" class="bp-about" data-piece="${s.node}"><span>${U.about} ${esc(T(n.label))}</span><small>${U.aboutHint}</small></button>
 ${deeper}
@@ -998,12 +1116,12 @@ ${deeper}
     const zone = D.zones.find((z) => z.id === n.zone), inside = partsOf(n).filter((p) => !p.parent);
     return `${panelHead(`${U.piece}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(n.label))}</h3>${n.sub ? `<p>${esc(T(n.sub))}</p>` : ''}${zone.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(zone.id)}">${esc(T(zone.label))}</button>` : `<small>${esc(T(zone.label))}</small>`}</div></div>
-<h4>${U.what}</h4><p>${esc(T(n.what))}</p>
-${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${esc(T(f.text))}</p>`).join('')}
+<h4>${U.what}</h4><p>${termed(n.what)}</p>
+${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
 ${inside.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inside.map((p) => partChip(id, p)).join('')}</div>` : ''}
 ${n.holds?.length ? `<h4>${U.holds}</h4><div class="bp-chips">${n.holds.map((c) => chip(c)).join('')}</div>` : ''}
-<h4>${U.not}</h4><p>${esc(T(n.not))}</p>
-${facts(n, false).map((f) => `<h4>${esc(T(f.label))}</h4><p>${esc(T(f.text))}</p>`).join('')}
+<h4>${U.not}</h4><p>${termed(n.not)}</p>
+${facts(n, false).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
 ${n.lessons?.length ? `<h4>${U.deeper}</h4>${n.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.through}</h4>${passList(passes((s) => s.node === id))}</div>`;
   }
@@ -1015,16 +1133,16 @@ ${n.lessons?.length ? `<h4>${U.deeper}</h4>${n.lessons.map(lessonLink).join('')}
     const tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone, up = all.find((x) => x.id === p.parent), kids = all.filter((x) => x.parent === pid);
     return `${panelHead(U.part, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(c.label))}</h3>${c.sub ? `<p>${esc(T(c.sub))}</p>` : ''}<button type="button" class="bp-zone-link" data-piece="${esc(id)}">${esc(T(n.label))}</button>${up ? `<button type="button" class="bp-zone-link" data-part="${esc(id)}:${esc(up.id)}">${esc(T(up.card.label))}</button>` : ''}</div></div>
-<h4>${U.what}</h4><p>${esc(T(c.what))}</p>
-${c.fields?.length ? `<dl class="bp-fields">${c.fields.map((f) => `<dt>${esc(T(f[0]))}</dt><dd>${typeof f[1] === 'string' ? `<code>${esc(f[1])}</code>` : esc(T(f[1]))}${f[2] ? `<small>${esc(T(f[2]))}</small>` : ''}</dd>`).join('')}</dl>` : ''}
-${c.not ? `<h4>${U.not}</h4><p>${esc(T(c.not))}</p>` : ''}
+<h4>${U.what}</h4><p>${termed(c.what)}</p>
+${c.fields?.length ? `<dl class="bp-fields">${c.fields.map((f) => `<dt>${termed(f[0])}</dt><dd>${typeof f[1] === 'string' ? `<code>${esc(f[1])}</code>` : esc(T(f[1]))}${f[2] ? `<small>${termed(f[2])}</small>` : ''}</dd>`).join('')}</dl>` : ''}
+${c.not ? `<h4>${U.not}</h4><p>${termed(c.not)}</p>` : ''}
 ${kids.length ? `<h4>${U.inside}</h4><div class="bp-chips">${kids.map((x) => partChip(id, x)).join('')}</div>` : ''}
 ${c.lessons?.length ? `<h4>${U.deeper}</h4>${c.lessons.map(lessonLink).join('')}` : ''}</div>`;
   }
   // Where an item is at each moment: an ordered list, each step with the piece that keeps it.
   function livesList(it, heading = true) {
     if (!it.lives?.length) return '';
-    const list = `<ol class="bp-lives">${it.lives.map((x) => `<li><span class="bp-lives-when">${esc(T(x.when))}</span>${esc(T(x.where))}${x.node ? ` <button type="button" class="bp-chip" data-piece="${esc(x.node)}">${esc(T(NODES[x.node].label))}</button>` : ''}</li>`).join('')}</ol>`;
+    const list = `<ol class="bp-lives">${it.lives.map((x) => `<li><span class="bp-lives-when">${esc(T(x.when))}</span>${termed(x.where)}${x.node ? ` <button type="button" class="bp-chip" data-piece="${esc(x.node)}">${esc(T(NODES[x.node].label))}</button>` : ''}</li>`).join('')}</ol>`;
     return heading ? `<h4>${u().lives}</h4>${list}` : list;
   }
   function itemView(id) {
@@ -1032,7 +1150,7 @@ ${c.lessons?.length ? `<h4>${U.deeper}</h4>${c.lessons.map(lessonLink).join('')}
     const holders = IDS.filter((n) => NODES[n].holds?.includes(id));
     return `${panelHead(`${esc(T(D.config.item))}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><span class="bp-letter bp-big bp-${it.color}" aria-hidden="true">${esc(it.letter)}</span><div><h3>${esc(T(it.name))}</h3></div></div>
-<h4>${U.what}</h4><p>${esc(T(it.what))}</p><h4>${U.comesFrom}</h4><p>${esc(T(it.from))}</p><h4>${U.endsUp}</h4><p>${esc(T(it.to))}</p>
+<h4>${U.what}</h4><p>${termed(it.what)}</p><h4>${U.comesFrom}</h4><p>${termed(it.from)}</p><h4>${U.endsUp}</h4><p>${termed(it.to)}</p>
 ${livesList(it)}
 ${holders.length ? `<h4>${U.heldBy}</h4><div class="bp-chips">${holders.map((n) => `<button type="button" class="bp-chip" data-piece="${n}">${esc(T(NODES[n].label))}</button>`).join('')}</div>` : ''}
 ${it.lessons?.length ? `<h4>${U.deeper}</h4>${it.lessons.map(lessonLink).join('')}` : ''}
@@ -1047,11 +1165,112 @@ ${it.lessons?.length ? `<h4>${U.deeper}</h4>${it.lessons.map(lessonLink).join(''
     const crossing = D.journeys.map((j, i) => ({ j, i })).filter(({ j }) => j.stops.some((s) => within(NODES[s.node].zone)));
     return `${panelHead(U.zone, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${z.tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"${z.parent ? ' stroke-dasharray="3 2"' : ''}/></svg><div><h3>${esc(T(z.label))}</h3>${z.note ? `<p>${esc(T(z.note))}</p>` : ''}${parent ? (parent.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(parent.id)}">${esc(T(parent.label))}</button>` : `<small>${esc(T(parent.label))}</small>`) : ''}</div></div>
-<h4>${U.what}</h4><p>${esc(T(z.what))}</p>
-<h4>${U.not}</h4><p>${esc(T(z.not))}</p>
+<h4>${U.what}</h4><p>${termed(z.what)}</p>
+<h4>${U.not}</h4><p>${termed(z.not)}</p>
 ${inner.length || pieces.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inner.map((x) => `<button type="button" class="bp-chip bp-chip-zone"${x.what ? ` data-zone="${esc(x.id)}"` : ' disabled'}>${esc(T(x.label))}</button>`).join('')}${pieces.map((n) => `<button type="button" class="bp-chip" data-piece="${n}">${esc(T(NODES[n].label))}</button>`).join('')}</div>` : ''}
 ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.zoneJourneys}</h4>${crossing.length ? `<ol class="bp-journeys">${crossing.map(({ j, i }) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>` : `<p class="bp-muted">${U.noneCross}</p>`}</div>`;
+  }
+
+  // A term: what it means, its figure, the terms around it, the lesson that teaches it and the
+  // stops that name it, by journey.
+  function termView(id) {
+    const U = u(), g = GLOSS[id], other = aka(g);
+    const where = D.journeys.map((j, ji) => ({ j, ji, ks: j.stops.map((s, k) => (namesTerm(s, id) ? k : -1)).filter((k) => k >= 0) })).filter((x) => x.ks.length);
+    return `${panelHead(U.term, true)}<div class="bp-panel-body">
+<div class="bp-card-title"><svg class="bp-card-icon bp-tone-plain" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-doc"/></svg><div><h3>${esc(T(g.term))}</h3>${other ? `<p lang="${D.config.langs.find((l) => l !== lang)}">${esc(other)}</p>` : ''}<button type="button" class="bp-zone-link" data-act="glossary">${U.glossary}</button></div></div>
+<p class="bp-term-short">${termed(g.short, id)}</p>${g.more ? `<p>${termed(g.more, id)}</p>` : ''}
+${figure(g)}
+${g.see?.length ? `<h4>${U.related}</h4><div class="bp-chips">${g.see.map((r) => `<button type="button" class="bp-chip" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join('')}</div>` : ''}
+${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}` : ''}
+<h4>${U.appears}</h4>${where.length ? `<ul class="bp-term-where">${where.map(({ j, ji, ks }) => `<li><span><b>${esc(j.id)}</b> ${esc(T(j.title))}</span><span class="bp-term-stops">${ks.map((k) => `<button type="button" class="bp-stopchip" data-goto="${ji}:${k}" aria-label="${esc(j.id)} · ${U.stop} ${k + 1}">${k + 1}</button>`).join('')}</span></li>`).join('')}</ul>` : `<p class="bp-muted">${U.appearsNone}</p>`}</div>`;
+  }
+  // Every term, in the order of the alphabet, with a search box and a row of initials. The search
+  // looks at the names and the words of each term, in every language, without accents. A word of
+  // a text here jumps to its own entry, in the same dialog.
+  const fold = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  function glossaryDialog() {
+    const U = u(), list = sortedTerms(D, lang), initial = (g) => fold(termKey(g, lang))[0].toUpperCase();
+    const letters = [...new Set(list.map(initial))];
+    return `<p class="bp-muted">${U.termIntro}</p><div class="bp-gloss-tools"><input type="search" class="bp-gloss-find" placeholder="${U.find}" aria-label="${U.find}" autocomplete="off"><nav class="bp-gloss-letters" aria-label="${U.glossary}">${letters.map((c) => `<button type="button" class="btn bp-small" data-gloss-letter="${c}">${c}</button>`).join('')}</nav></div><p class="bp-muted bp-gloss-none" hidden>${U.noTerm}</p>
+<div class="bp-gloss">${list.map((g) => {
+      const other = aka(g), find = fold(D.config.langs.flatMap((l) => [L(g.term, l), ...(g.match?.[l] || [])]).join(' '));
+      return `<article class="bp-gloss-entry" data-gloss="${esc(g.id)}" data-letter="${initial(g)}" data-find="${esc(find)}"><h3>${esc(T(g.term))}${other ? ` <small>${esc(other)}</small>` : ''}</h3><p>${termed(g.short, g.id)}</p>${g.more ? `<p>${termed(g.more, g.id)}</p>` : ''}${figure(g)}<div class="bp-gloss-foot">${g.see?.length ? `<span>${U.related}: ${g.see.map((r) => `<button type="button" class="bp-term" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join(', ')}</span>` : ''}${(g.lessons || []).map(lessonLink).join('')}<button type="button" class="btn bp-small" data-term-card="${esc(g.id)}">${U.openCard} →</button></div></article>`;
+    }).join('')}</div>`;
+  }
+  function findTerms(q) {
+    const k = fold(q.trim()), all = [...root.querySelectorAll('.bp-gloss-entry')];
+    for (const a of all) a.hidden = !!k && !a.dataset.find.includes(k);
+    root.querySelector('.bp-gloss-none').hidden = all.some((a) => !a.hidden);
+  }
+  function jumpTerm(id) {
+    const a = root.querySelector(`.bp-gloss-entry[data-gloss="${CSS.escape(id)}"]`);
+    if (!a) return;
+    if (a.hidden) { root.querySelector('.bp-gloss-find').value = ''; findTerms(''); }
+    a.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    a.classList.remove('bp-flash');
+    void a.offsetWidth;
+    a.classList.add('bp-flash');
+    a.querySelector('h3')?.setAttribute('tabindex', '-1');
+    a.querySelector('h3')?.focus({ preventScroll: true });
+  }
+  function openGlossary() {
+    hideTerm();
+    dialog(u().glossary, glossaryDialog());
+    root.querySelector('.bp-gloss-find')?.focus();
+  }
+
+  /* The summary of a term, next to its word: after a short pause under the mouse, or at once when
+     the word gets the keyboard focus. It stays while the mouse is over it, and goes with Escape, a
+     click, a scroll or a new card. A touch screen has no pointing, so a tap opens the card. */
+  let pop = null, popFor = null, popShow = 0, popHide = 0, popStill = null;
+  function hideTerm() {
+    clearTimeout(popShow);
+    clearTimeout(popHide);
+    if (pop) pop.hidden = true;
+    popFor?.removeAttribute('aria-describedby');
+    popFor = null;
+  }
+  const hideTermSoon = () => { clearTimeout(popHide); popHide = setTimeout(hideTerm, 160); };
+  function showTerm(btn) {
+    const g = GLOSS?.[btn.dataset.term];
+    if (!g || !btn.isConnected) return;
+    clearTimeout(popHide);
+    // A change of language draws the page again, and the summary with it.
+    if (!pop?.isConnected) {
+      pop = document.createElement('div');
+      pop.className = 'bp-term-pop';
+      pop.id = 'bp-term-pop';
+      pop.setAttribute('role', 'tooltip');
+      pop.addEventListener('pointerenter', () => clearTimeout(popHide));
+      pop.addEventListener('pointerleave', hideTermSoon);
+      root.appendChild(pop);
+    }
+    popFor?.removeAttribute('aria-describedby');
+    popFor = btn;
+    btn.setAttribute('aria-describedby', pop.id);
+    const other = aka(g);
+    pop.innerHTML = `<p class="bp-term-pop-title"><strong>${esc(T(g.term))}</strong>${other ? ` <span>${esc(other)}</span>` : ''}</p><p>${esc(T(g.short))}</p>${figure(g, true)}<small>${u().termHint}</small>`;
+    pop.hidden = false;
+    // Under the word, or over it when there is more room above; never over the word itself.
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 8, gap = 8;
+    const below = innerHeight - r.bottom - gap - m, above = r.top - gap - m;
+    const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2));
+    const y = h <= below || below >= above ? Math.min(r.bottom + gap, innerHeight - h - m) : Math.max(m, r.top - gap - h);
+    pop.style.left = `${Math.round(x)}px`;
+    pop.style.top = `${Math.round(Math.max(m, y))}px`;
+  }
+  function openTerm(id) {
+    if (!GLOSS?.[id]) return;
+    hideTerm();
+    lastFocus = document.activeElement;
+    const back = { view: S.view, piece: S.piece, part: S.part, item: S.item, zone: S.zone, term: S.term };
+    if (!(S.view === 'term' && S.term === id)) S.stack = [...(S.view === 'term' ? S.stack : []), back];
+    S.view = 'term';
+    S.term = id;
+    update({ bubble: !!journey() });
+    panel.querySelector('h3')?.setAttribute('tabindex', '-1');
+    panel.querySelector('h3')?.focus({ preventScroll: true });
   }
 
   function renderPlayer() {
@@ -1072,9 +1291,12 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     if (S.view === 'part' && S.part) q.set('part', S.part);
     if (S.view === 'item' && S.item) q.set('item', S.item);
     if (S.view === 'zone' && S.zone) q.set('zone', S.zone);
+    if (S.view === 'term' && S.term) q.set('term', S.term);
     try { history.replaceState(null, '', `${location.pathname}?${q}`); } catch { /* file:// in some browsers */ }
   }
   function update({ panel: p = true, bubble: b = true } = {}) {
+    if (GLOSS) hideTerm();
+    if (S.view !== 'term') S.stack = [];
     paint();
     if (p) renderPanel();
     renderPlayer();
@@ -1212,6 +1434,13 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     panel.querySelector('h3')?.focus({ preventScroll: true });
   }
   function panelBack() {
+    if (S.view === 'term') {
+      const b = S.stack.pop();
+      if (b) Object.assign(S, b);
+      else S.view = journey() ? 'stop' : 'overview';
+      update({ bubble: !!journey() });
+      return;
+    }
     if (S.view === 'part') { S.view = 'piece'; update({ bubble: !!journey() }); return; }
     if (journey() && S.view !== 'stop') { S.view = 'stop'; update(); return; }
     reset();
@@ -1219,7 +1448,7 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
   function reset() {
     stopPlay();
     finishMove();
-    S.j = -1; S.s = 0; S.view = 'overview'; S.piece = null; S.item = null; S.zone = null; S.part = null;
+    S.j = -1; S.s = 0; S.view = 'overview'; S.piece = null; S.item = null; S.zone = null; S.part = null; S.term = null;
     update();
     S.fitted = true;
     moveCam(fitCam());
@@ -1247,8 +1476,9 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
   }
   function howTo() {
     const U = u();
-    const items = [...U.howItems.slice(0, 3), ...(IDS.some((id) => partsOf(NODES[id]).length) ? [U.howParts] : []), ...(D.zones.some((z) => z.what) ? [U.howZones] : []), ...U.howItems.slice(3)];
-    return `<div class="bp-how"><ol>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>${U.keys}</h3><dl class="bp-keys">${U.howKeys.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>${U.mouse}</h3><p>${U.drag}.</p></div>`;
+    const items = [...U.howItems.slice(0, 3), ...(IDS.some((id) => partsOf(NODES[id]).length) ? [U.howParts] : []), ...(D.zones.some((z) => z.what) ? [U.howZones] : []), ...U.howItems.slice(3), ...(GLOSS ? [U.howTerms] : [])];
+    const keys = GLOSS ? [...U.howKeys.slice(0, -1), U.keyGlossary, ...U.howKeys.slice(-1)] : U.howKeys;
+    return `<div class="bp-how"><ol>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>${U.keys}</h3><dl class="bp-keys">${keys.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join('')}</dl><h3>${U.mouse}</h3><p>${U.drag}.</p></div>`;
   }
   function textVersion() {
     return `<div class="bp-text"><p class="bp-muted">${u().textIntro}</p>${BP.outline(D, course, lang, { query: `?lang=${lang}&theme=${theme}` })}</div>`;
@@ -1265,6 +1495,9 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       if (!t || !root.contains(t)) return;
       const dlg = root.querySelector('.bp-dialog');
       const inDialog = dlg.contains(t);
+      if (t.dataset.term) { hideTerm(); return inDialog ? jumpTerm(t.dataset.term) : openTerm(t.dataset.term); }
+      if (t.dataset.termCard) { dlg.close(); return openTerm(t.dataset.termCard); }
+      if (t.dataset.glossLetter) { const a = [...root.querySelectorAll(`.bp-gloss-entry[data-letter="${CSS.escape(t.dataset.glossLetter)}"]`)].find((x) => !x.hidden); if (a) jumpTerm(a.dataset.gloss); return; }
       if (t.dataset.journey !== undefined) { if (inDialog) dlg.close(); return startJourney(Number(t.dataset.journey)); }
       if (t.dataset.stop !== undefined) { stopPlay(); return goStop(Number(t.dataset.stop)); }
       if (t.dataset.goto) { const [a, b] = t.dataset.goto.split(':').map(Number); if (inDialog) dlg.close(); return startJourney(a, b); }
@@ -1283,7 +1516,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       ({
         reset, next, prev, play: () => (S.playing ? stopPlay() : play()), first: () => { stopPlay(); goStop(0); },
         items: () => dialog(T(D.config.items), itemsDialog()), legend: () => dialog(u().legend, legend()),
-        how: () => dialog(u().howTo, howTo()), text: () => dialog(u().text, textVersion()),
+        how: () => dialog(u().howTo, howTo()), text: () => dialog(u().text, textVersion()), glossary: openGlossary,
         close: () => dlg.close(), held: toggleHeld, bubble: () => { S.bubble = false; bubble.hidden = true; },
         in: () => { S.fitted = false; moveCam(zoom(1.35), 200); }, out: () => { S.fitted = false; moveCam(zoom(1 / 1.35), 200); },
         fit: () => { S.fitted = true; moveCam(fitCam()); }, follow: toggleFollow,
@@ -1302,10 +1535,34 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       if (ev.target.matches('[data-speed]')) { S.speed = ev.target.value; if (S.playing) schedule(); }
     });
     root.querySelector('.bp-dialog').addEventListener('close', () => lastFocus?.focus?.());
+    if (GLOSS) {
+      root.addEventListener('input', (ev) => { if (ev.target.matches('.bp-gloss-find')) findTerms(ev.target.value); });
+      // A click can draw a new card under a mouse that does not move: a word that lands under it
+      // there shows no summary, only one that the mouse reaches.
+      root.addEventListener('click', (ev) => { popStill = [ev.clientX, ev.clientY]; }, true);
+      root.addEventListener('pointerover', (ev) => {
+        const b = ev.target.closest('.bp-term');
+        if (!b || ev.pointerType === 'touch' || b.closest('.bp-dialog')) return;
+        if (popStill && Math.abs(ev.clientX - popStill[0]) < 2 && Math.abs(ev.clientY - popStill[1]) < 2) return;
+        clearTimeout(popHide);
+        if (b === popFor) return;
+        clearTimeout(popShow);
+        popShow = setTimeout(() => showTerm(b), pop && !pop.hidden ? 0 : 280);
+      });
+      root.addEventListener('pointerout', (ev) => {
+        const b = ev.target.closest('.bp-term');
+        if (b && !b.contains(ev.relatedTarget)) { clearTimeout(popShow); hideTermSoon(); }
+      });
+      root.addEventListener('focusin', (ev) => { const b = ev.target.closest('.bp-term'); if (b && !b.closest('.bp-dialog') && b.matches(':focus-visible')) showTerm(b); });
+      root.addEventListener('focusout', (ev) => { if (ev.target.closest('.bp-term') === popFor) hideTermSoon(); });
+      // Scrolling the panel, a dialog or the page moves the word away from its summary.
+      window.addEventListener('scroll', hideTerm, true);
+    }
     document.addEventListener('keydown', (ev) => {
       const dlg = root.querySelector('.bp-dialog');
       if (dlg.open || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       if (ev.target.closest('input, select, textarea')) return;
+      if (ev.key === 'Escape' && pop && !pop.hidden) { hideTerm(); return; }
       const k = ev.key, onButton = ev.target.closest('button, a, .bp-node, .bp-zone-card, .bp-dot');
       if (k === 'ArrowRight') { ev.preventDefault(); stopPlay(); next(); }
       else if (k === 'ArrowLeft') { ev.preventDefault(); prev(); }
@@ -1322,13 +1579,15 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       else if (k === 't' || k === 'T') dialog(u().text, textVersion());
       else if (k === '?') dialog(u().howTo, howTo());
       else if (k === 'r' || k === 'R') reset();
+      // The key that opens the glossary is not typed into its search box.
+      else if ((k === 'g' || k === 'G') && GLOSS) { ev.preventDefault(); openGlossary(); }
       else if (k === 'Escape') {
         if (!bubble.hidden) { S.bubble = false; bubble.hidden = true; }
-        else if (S.view === 'piece' || S.view === 'part' || S.view === 'item' || S.view === 'zone') panelBack();
+        else if (S.view === 'piece' || S.view === 'part' || S.view === 'item' || S.view === 'zone' || S.view === 'term') panelBack();
         else if (journey()) reset();
       }
     });
-    window.addEventListener('resize', () => placeBubble());
+    window.addEventListener('resize', () => { placeBubble(); if (GLOSS) hideTerm(); });
   }
   function toggleHeld() {
     S.held = !S.held;
@@ -1381,6 +1640,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
     }
     else if (item && ITEMS[item]) { S.view = 'item'; S.item = item; }
     else if (zone) { S.view = 'zone'; S.zone = zone.id; }
+    else if (GLOSS?.[query.get('term')]) { S.view = 'term'; S.term = query.get('term'); }
     update();
     if (S.follow && stop()) { S.fitted = false; followTo(stop().node, 0); }
     if (document.fonts?.ready) document.fonts.ready.then(() => { const cam = S.cam; scene(); bindSceneAgain(); S.cam = cam; applyCam(); paint(); placeBubble(); });

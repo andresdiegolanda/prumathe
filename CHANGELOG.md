@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Cambiado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.4.0, kit sin cambios: el glosario del curso pasa de 42 a 106 términos, 69 con figura, y lo comparten las lecciones y el panorama. En el panorama, cada término de un texto muestra un resumen al pasar el mouse y su ficha al hacer clic; el botón Glosario y la tecla G lo abren entero. Cinco oraciones en español del panorama usan ahora el nombre de las lecciones. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma un glosario opcional, con su validación; en los otros cinco cursos las capturas siguieron iguales byte a byte, y su VALIDATION lo suma a la entrada del motor de este día. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) abre el glosario de un panorama y mide cada figura y el resumen de un término.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.3.0, kit sin cambios: el panorama pasa de 11 a 16 recorridos. La retención y la compactación tienen uno cada una y se ven en el dibujo, con los segmentos y los mensajes borrados tachados; entran cómo un cliente encuentra al líder, cómo cambia un grupo, el reintento idempotente y un mensaje que no se puede leer, y el recorrido A suma el high watermark. Los recorridos siguen el orden de aprendizaje y cambiaron sus letras. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 - El motor del panorama suma segmentos en una fila y mensajes que una parada borra, los dos opcionales; en los otros cinco cursos las capturas siguieron iguales byte a byte, y su VALIDATION lo suma a la entrada del motor de este día.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.2.0, kit sin cambios: el panorama explica lo que dibuja. El tópico de pedidos dibuja sus particiones con su líder y sus seguidoras, cada mensaje con su offset y su clave, y un mensaje abierto; el productor, los grupos y el coordinador de grupos muestran lo que hacen o guardan, cada partición, mensaje y la tabla de offsets confirmados tienen su ficha, y el recorrido A define cada término la primera vez que aparece. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
@@ -17,6 +19,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- Un aprendizaje del glosario de Kafka 2.4.0, en [`interfaz.md`](metodo/aprendizaje/interfaz.md): una palabra que se enlaza sola se lee en su oración. La entrada sobre un nombre por concepto, en [`contenido.md`](metodo/aprendizaje/contenido.md), suma el caso del panorama.
 - Un aprendizaje del panorama de Kafka 2.3.0, en [`contenido.md`](metodo/aprendizaje/contenido.md): lo que un recorrido cuenta que cambia, el dibujo lo muestra cambiando, con un recorrido por mecanismo.
 - Tres aprendizajes del panorama de Kafka, en [`contenido.md`](metodo/aprendizaje/contenido.md) e [`interfaz.md`](metodo/aprendizaje/interfaz.md): un dibujo que resume el curso explica lo que dibuja, una parada muestra un comando de su propia lección, y lo que se suma al motor común se prueba con las capturas de los otros cursos. La entrada sobre lecciones por slug suma el caso del panorama.
 - [`tablero.md`](tablero.md): card para el panorama de los otros cinco cursos, que nombra sus lecciones por número y, en tres de ellos, tiene paradas con el comando de otra lección.

@@ -48,7 +48,7 @@ Control: el `check.mjs` de Docker y Kubernetes rechaza un patrón; llevar ese co
 
 Cada concepto tiene un solo nombre en español desde la primera lección hasta el glosario. Si en la práctica se dice en inglés (merge, fetch, readiness, tag, label, scheduling, healthy), queda en inglés. Nunca la misma palabra en español para dos conceptos.
 
-Origen: "etiqueta" para tag y para label, "disponibilidad" para readiness y availability, "integrar" y "merge" alternando a mitad del curso (Docker y Kubernetes §4.11, GitHub §4.5 y §4.6).
+Origen: "etiqueta" para tag y para label, "disponibilidad" para readiness y availability, "integrar" y "merge" alternando a mitad del curso (Docker y Kubernetes §4.11, GitHub §4.5 y §4.6). Kafka 2.4.0, al armar un glosario común para las lecciones y el panorama, encontró que el panorama decía heartbeat, gracia, tiempo del flujo, bloquea y log end offset donde las lecciones dicen latido, tolerancia, hora del flujo, exclusión y offset final; el panorama pasó a los nombres de las lecciones.
 Control: el glosario se arma antes que las lecciones, y cada término se revisa contra él.
 
 ### Los nombres del código no se traducen

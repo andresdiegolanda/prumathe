@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'visuals', 'reference', 'about', 'forum']) {
+for (const name of ['curriculum', 'visuals', 'reference', 'glossary', 'about', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -152,9 +152,11 @@ for (const lang of ['en', 'es']) {
   for (const l of lessons)
     assert.ok(notes.includes(String(l.id).padStart(2, '0') + '. ' + l.title[lang]));
 }
-for (const entry of ctx.window.KAFKA_REFERENCE.glossary) {
-  assert.ok(Number.isInteger(entry[4]) && entry[4] >= 1 && entry[4] < lessons.length);
-}
+// The glossary: every term names the lesson that teaches it, by slug. The engine of the big picture
+// checks the rest of each entry further down, with the picture that uses it.
+const glossary = ctx.window.KAFKA_GLOSSARY;
+for (const g of glossary)
+  assert.ok(g.lessons?.length && g.lessons.every((s) => lessons.some((l) => l.slug === s)), `glossary ${g.id}: unknown lesson`);
 
 // Kafka Java Utils.murmur2, positive form.
 const murmur = visuals.murmur2;
@@ -246,7 +248,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'visuals.js', 'reference.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'visuals.js', 'reference.js', 'glossary.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -302,7 +304,7 @@ assert.ok(lessons[30].lab.some((s) => s.command.includes('docker compose stop ka
 // that move only along lines), every lab command it shows is one the lessons give, and the
 // partitions it names for its example keys are the standard partitioner's.
 const bp = { window: {} };
-for (const name of ['curriculum', 'big-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'glossary', 'big-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
 }
 const picture = bp.window.BIG_PICTURE;
@@ -344,10 +346,49 @@ for (const j of picture.journeys) {
     if (s.lab) assert.ok(commandsOf(s.lesson).has(s.lab), `journey ${j.id} stop ${i + 1} shows a command of another lesson: ${s.lab}`);
   });
 }
+// The glossary in the picture: the stop that routes order-42 links the terms it uses, in both
+// languages, and the figures of murmur2 and modulo show the numbers of the real partitioner.
+const linked = new Set();
+for (const lang of ['en', 'es'])
+  for (const j of picture.journeys)
+    for (const s of j.stops)
+      for (const x of [s.text, s.detail]) if (x) for (const p of BigPicture.terms(picture, x[lang], lang)) if (typeof p !== 'string') linked.add(p[0]);
+for (const lang of ['en', 'es']) {
+  const named = BigPicture.terms(picture, picture.journeys[0].stops[2].text[lang], lang).filter((p) => typeof p !== 'string').map((p) => p[0]);
+  for (const id of ['partitioner', 'murmur2', 'modulo', 'key', 'partition'])
+    assert.ok(named.includes(id), `journey A stop 3 (${lang}) does not link ${id}`);
+}
+function murmur2Signed(str) {
+  const b = new TextEncoder().encode(str), m = 0x5bd1e995;
+  let h = (0x9747b28c ^ b.length) | 0, i = 0;
+  for (; i + 4 <= b.length; i += 4) {
+    let k = b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | (b[i + 3] << 24);
+    k = Math.imul(k, m);
+    k ^= k >>> 24;
+    h = Math.imul(h, m) ^ Math.imul(k, m);
+  }
+  const r = b.length - i;
+  if (r === 3) h ^= b[i + 2] << 16;
+  if (r >= 2) h ^= b[i + 1] << 8;
+  if (r >= 1) h = Math.imul(h ^ b[i], m);
+  h ^= h >>> 13;
+  h = Math.imul(h, m);
+  return (h ^ (h >>> 15)) | 0;
+}
+const figureOf = (id) => glossary.find((g) => g.id === id).figure.svg;
+for (const key of ['order-42', 'order-2']) {
+  const signed = murmur2Signed(key), positive = murmur(key);
+  assert.equal(signed & 0x7fffffff, positive, `murmur2 of ${key}`);
+  for (const lang of ['en', 'es'])
+    for (const n of [signed, positive, positive % 3]) assert.ok(figureOf('murmur2')[lang].includes(`>${n}<`), `the murmur2 figure (${lang}) does not show ${n} for ${key}`);
+}
+assert.ok(glossary.find((g) => g.id === 'murmur2').more.en.includes(`order-42 gives ${murmur('order-42')}`), 'the murmur2 entry names the hash of order-42');
+for (const key of ['order-1', 'order-2'])
+  assert.ok(figureOf('modulo').en.includes(`${key}: ${murmur(key)} % 3 = ${murmur(key) % 3}, % 4 = ${murmur(key) % 4}`), `the modulo figure for ${key}`);
 const pictureHtml = fs.readFileSync(path.join(root, 'big-picture.html'), 'utf8');
 assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes('<noscript>'), 'big-picture.html');
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops) and version consistency.`,
 );

@@ -167,3 +167,10 @@ Si la prueba encuentra un elemento en una llamada y actúa sobre él en la sigui
 
 Origen: Kafka 2.1.0. La pasada de navegador del visor falló dos corridas de siete: una vez una medida dio cero y otra un desplazamiento no quedó donde se lo había puesto. El visor estaba bien; la prueba había tomado el elemento antes de un redibujo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la pasada se corre varias veces seguidas, con el clúster cambiando, antes de registrar su resultado.
+
+### Una palabra que se enlaza sola se lee en su oración
+
+Cuando un texto enlaza solo las palabras de un glosario, cada enlace se lee en su oración, en cada idioma, antes de dar el glosario por terminado, porque la misma palabra nombra otra cosa en otra frase. Lo que no es el término va a una lista de frases a saltear, y un nombre de código se escribe completo.
+
+Origen: Kafka 2.4.0. El informe de las palabras enlazadas del panorama encontró el change log de una base de datos enlazado al log de Kafka, y RECORD y BATCH de AckMode enlazados a mensaje y a lote; valor por defecto, tres valores y un grupo de mensajes se previeron como frases a saltear ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la validación del motor exige que ninguna palabra sea de dos términos y que cada término se nombre con una de sus palabras; la lectura de cada enlace en su oración es revisión.

@@ -32,7 +32,7 @@ window.BIG_PICTURE = (() => {
     top: String(offset), text: B('next', 'próximo'),
     label: B(`Next offset: ${offset}`, `Próximo offset: ${offset}`),
     sub: B(`the end of partition ${p}`, `el final de la partición ${p}`),
-    what: B('Where the next record of this partition will go. A partition grows only at this end: the leader appends the record and gives it this number. The position after the last record is the log end offset.', 'Dónde va a ir el próximo mensaje de esta partición. Una partición crece solo por este extremo: el líder agrega el mensaje y le da este número. La posición que sigue al último mensaje es el log end offset.'),
+    what: B('Where the next record of this partition will go. A partition grows only at this end: the leader appends the record and gives it this number. The position after the last record is the log end offset.', 'Dónde va a ir el próximo mensaje de esta partición. Una partición crece solo por este extremo: el líder agrega el mensaje y le da este número. La posición que sigue al último mensaje es el offset final del log.'),
     not: B('A record is never inserted in the middle or rewritten in place.', 'Nunca se inserta un mensaje en el medio ni se reescribe uno en su lugar.'),
     lessons: ['event-log', 'partitions'],
   });
@@ -54,6 +54,8 @@ window.BIG_PICTURE = (() => {
     lessons: ['partitions', 'keys-order', 'replication', 'retention'],
   });
   return {
+    // The course glossary, from assets/glossary.js: the same terms that the lessons open with G.
+    glossary: window.KAFKA_GLOSSARY,
     config: {
       course: 'KAFKA_COURSE',
       name: B('Kafka from scratch', 'Kafka desde cero'),
@@ -248,7 +250,7 @@ window.BIG_PICTURE = (() => {
       txcoord: {
         zone: 'coord', x: 1074, y: 474, w: 200, h: 72, icon: 'check', label: B('Transaction coordinator', 'Coordinador de transacciones'), sub: B('__transaction_state', '__transaction_state'), short: B('Tx coord.', 'Coord. de transacciones'),
         holds: ['X'],
-        what: B('A broker role that runs transactions: it registers a transactional.id, fences older instances and writes the commit or abort markers.', 'Un rol de un broker que lleva las transacciones: registra un transactional.id, bloquea instancias anteriores y escribe los marcadores de commit o abort.'),
+        what: B('A broker role that runs transactions: it registers a transactional.id, fences older instances and writes the commit or abort markers.', 'Un rol de un broker que lleva las transacciones: registra un transactional.id, excluye instancias anteriores y escribe los marcadores de commit o abort.'),
         not: B('It cannot include an email, a payment or another database in a transaction.', 'No puede incluir un correo, un pago ni otra base de datos en una transacción.'),
         lessons: ['transactions'],
       },
@@ -416,8 +418,8 @@ window.BIG_PICTURE = (() => {
           { node: 'kitchen', tag: 'lab', lesson: 'rebalances', lab: 'docker compose run --rm lab watch 8 team', text: B('Kitchen has two members: one reads P0 and P1, the other P2. A third one starts with the same group.id and joins the group.', 'Cocina tiene dos miembros: uno lee P0 y P1, el otro P2. Arranca un tercero con el mismo group.id y se suma al grupo.') },
           { node: 'groupcoord', tag: 'model', lesson: 'rebalances', stamp: { text: B('rebalance', 'rebalanceo'), tone: 'info' }, text: B('The group coordinator starts a rebalance: the members join again and the partitions are split anew, now one each. partition.assignment.strategy decides who gets which.', 'El coordinador de grupos arranca un rebalanceo: los miembros vuelven a sumarse y las particiones se reparten de nuevo, ahora una para cada uno. partition.assignment.strategy decide quién se queda con cuál.') },
           { node: 'kitchen', tag: 'model', lesson: 'consumer-loop', carries: ['O'], text: B('The member that gives up P1 commits its offset first, in the rebalance callback that runs inside poll(). The new owner of P1 starts reading at that committed offset.', 'El miembro que deja P1 confirma antes su offset, en el callback de rebalanceo que corre dentro de poll(). El dueño nuevo de P1 empieza a leer en ese offset confirmado.') },
-          { node: 'kitchen', tag: 'model', lesson: 'rebalances', stamp: { text: B('member 2 down', 'miembro 2 caído'), tone: 'deny' }, text: B('Every member sends a heartbeat to the coordinator every 3 seconds (heartbeat.interval.ms). Member 2 crashes, and its heartbeats stop.', 'Cada miembro le manda un heartbeat al coordinador cada 3 segundos (heartbeat.interval.ms). El miembro 2 se cae y sus heartbeats dejan de llegar.') },
-          { node: 'groupcoord', tag: 'lab', lesson: 'rebalances', lab: 'docker compose run --rm lab describe-group team', stamp: { text: B('removed', 'afuera'), tone: 'deny' }, text: B('After 45 seconds without a heartbeat (session.timeout.ms, in the classic protocol that the lab uses), the coordinator removes member 2 and rebalances again. Its partition goes to another member, which starts at the committed offset: what member 2 read and did not commit is read again.', 'Después de 45 segundos sin heartbeat (session.timeout.ms, en el protocolo clásico que usa el laboratorio), el coordinador saca al miembro 2 y vuelve a rebalancear. Su partición pasa a otro miembro, que empieza en el offset confirmado: lo que el miembro 2 leyó y no confirmó se vuelve a leer.') },
+          { node: 'kitchen', tag: 'model', lesson: 'rebalances', stamp: { text: B('member 2 down', 'miembro 2 caído'), tone: 'deny' }, text: B('Every member sends a heartbeat to the coordinator every 3 seconds (heartbeat.interval.ms). Member 2 crashes, and its heartbeats stop.', 'Cada miembro le manda un latido al coordinador cada 3 segundos (heartbeat.interval.ms). El miembro 2 se cae y sus latidos dejan de llegar.') },
+          { node: 'groupcoord', tag: 'lab', lesson: 'rebalances', lab: 'docker compose run --rm lab describe-group team', stamp: { text: B('removed', 'afuera'), tone: 'deny' }, text: B('After 45 seconds without a heartbeat (session.timeout.ms, in the classic protocol that the lab uses), the coordinator removes member 2 and rebalances again. Its partition goes to another member, which starts at the committed offset: what member 2 read and did not commit is read again.', 'Después de 45 segundos sin latidos (session.timeout.ms, en el protocolo clásico que usa el laboratorio), el coordinador saca al miembro 2 y vuelve a rebalancear. Su partición pasa a otro miembro, que empieza en el offset confirmado: lo que el miembro 2 leyó y no confirmó se vuelve a leer.') },
           { node: 'kitchen', tag: 'model', lesson: 'consumer-loop', text: B('A member that is alive can lose its partitions too: if it does not call poll() within 5 minutes (max.poll.interval.ms), it leaves the group. Slow processing looks like a crash.', 'Un miembro vivo también puede perder sus particiones: si no llama a poll() dentro de 5 minutos (max.poll.interval.ms), sale del grupo. Procesar lento se ve igual que caerse.') },
         ],
       },
@@ -488,7 +490,7 @@ window.BIG_PICTURE = (() => {
         id: 'L', title: B('Exactly once inside Kafka', 'Exactamente una vez dentro de Kafka'), summary: B('output and offsets in one transaction', 'salida y offsets en una transacción'),
         outcome: B('Output records and input offsets commit together, or neither does. The boundary is Kafka to Kafka; an email or a payment stays outside it.', 'Los mensajes de salida y los offsets de entrada se confirman juntos, o ninguno. El límite es de Kafka a Kafka; un correo o un pago quedan afuera.'),
         stops: [
-          { node: 'processor', tag: 'lab', lesson: 'transactions', lab: 'docker compose run --rm lab eos 16', text: B('The processor has a stable transactional.id. initTransactions fences any older instance with the same ID.', 'El procesador tiene un transactional.id estable. initTransactions bloquea cualquier instancia anterior con el mismo ID.') },
+          { node: 'processor', tag: 'lab', lesson: 'transactions', lab: 'docker compose run --rm lab eos 16', text: B('The processor has a stable transactional.id. initTransactions fences any older instance with the same ID.', 'El procesador tiene un transactional.id estable. initTransactions excluye cualquier instancia anterior con el mismo ID.') },
           { node: 'txcoord', tag: 'lab', lesson: 'transactions', carries: ['X'], text: B('The transaction coordinator registers it; a transaction begins.', 'El coordinador de transacciones lo registra; empieza una transacción.') },
           { node: 'orders', lane: 0, cell: false, via: ['processor'], tag: 'lab', lesson: 'transactions', carries: ['R'], text: B('It reads the input with read_committed and auto-commit off.', 'Lee la entrada con read_committed y auto-commit apagado.') },
           { node: 'output', via: ['processor'], tag: 'lab', lesson: 'transactions', carries: ['R', 'X'], stamp: { text: B('pending', 'pendiente'), tone: 'info' }, text: B('It writes the outputs. They are in the log, but read_committed readers do not see them yet.', 'Escribe las salidas. Están en el log, pero quien lee con read_committed todavía no las ve.') },
@@ -525,14 +527,14 @@ window.BIG_PICTURE = (() => {
       },
       {
         id: 'O', title: B('A stream becomes a table', 'Un flujo se convierte en tabla'), summary: B('count by key, local state, windows', 'conteo por clave, estado local, ventanas'),
-        outcome: B('Kafka Streams runs inside your Java process. Its state is local and backed by changelog topics; windows close by stream time, not by the wall clock.', 'Kafka Streams corre dentro de tu proceso Java. Su estado es local y está respaldado por tópicos changelog; las ventanas cierran por el tiempo del flujo, no por el reloj de pared.'),
+        outcome: B('Kafka Streams runs inside your Java process. Its state is local and backed by changelog topics; windows close by stream time, not by the wall clock.', 'Kafka Streams corre dentro de tu proceso Java. Su estado es local y está respaldado por tópicos changelog; las ventanas cierran por la hora del flujo, no por el reloj de pared.'),
         stops: [
           { node: 'orders', lane: 0, cell: false, tag: 'lab', lesson: 'streams', lab: 'docker compose run --rm lab seed 20', carries: ['R'], text: B('Keyed events arrive in the input topic.', 'Llegan eventos con clave al tópico de entrada.') },
           { node: 'processor', tag: 'lab', lesson: 'streams', lab: 'docker compose run --rm lab streams 20', carries: ['R'], text: B('A Kafka Streams topology in a Java process: stream, groupByKey, count. Its application.id names its group and its internal topics.', 'Una topología de Kafka Streams en un proceso Java: stream, groupByKey, count. Su application.id nombra su grupo y sus tópicos internos.') },
           { node: 'store', tag: 'lab', lesson: 'streams', carries: ['S'], text: B('The count per key lives in the local store order-counts.', 'El conteo por clave vive en el store local order-counts.') },
           { node: 'output', via: ['processor'], tag: 'lab', lesson: 'streams', carries: ['S'], text: B('Each change also goes to a changelog topic, so a lost store can be rebuilt.', 'Cada cambio también va a un tópico changelog, así un store perdido se puede reconstruir.') },
           { node: 'output', tag: 'lab', lesson: 'streams', lab: 'docker compose run --rm lab read-topic lab20-counts read_committed', carries: ['S'], stamp: { text: B('counts', 'conteos'), tone: 'ok' }, text: B('The updated counts are written to lab20-counts: a stream of table updates.', 'Los conteos actualizados se escriben en lab20-counts: un flujo de actualizaciones de tabla.') },
-          { node: 'processor', tag: 'lab', lesson: 'time-windows', lab: 'docker compose run --rm lab windows 21', stamp: { text: B('grace 5 s', 'gracia 5 s'), tone: 'info' }, text: B('Windows: a count per 10-second window by the record\'s timestamp, with 5 seconds of grace. A record later than that is dropped.', 'Ventanas: un conteo por ventana de 10 segundos según el timestamp del mensaje, con 5 segundos de gracia. Un mensaje más tardío se descarta.') },
+          { node: 'processor', tag: 'lab', lesson: 'time-windows', lab: 'docker compose run --rm lab windows 21', stamp: { text: B('grace 5 s', 'tolerancia 5 s'), tone: 'info' }, text: B('Windows: a count per 10-second window by the record\'s timestamp, with 5 seconds of grace. A record later than that is dropped.', 'Ventanas: un conteo por ventana de 10 segundos según el timestamp del mensaje, con 5 segundos de tolerancia. Un mensaje más tardío se descarta.') },
         ],
       },
       {

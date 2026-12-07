@@ -3,7 +3,9 @@
    its drawing, and that the big picture is drawn with every text inside its box, no piece over
    another, every zone label inside its zone and clear of the pieces, and what a piece shows
    inside (rows, cells, tables) with every text in its own frame and clear of the name of the
-   piece. Run from anywhere, for every course and the home page or only for the folders named:
+   piece. A big picture with a glossary also opens it: every text of every figure inside its box
+   and its drawing, and the summary of a term, under the mouse, inside the window and clear of
+   its word. Run from anywhere, for every course and the home page or only for the folders named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
    Chrome or an Edge (CHROME, or the usual places). It opens the pages from the files, as a
@@ -147,6 +149,32 @@ const measure = () => {
   return { problems, pieces };
 };
 
+// Runs in the page: the glossary of a big picture, opened from its button, every figure measured.
+const measureGlossary = async () => {
+  const rect = (el) => el.getBoundingClientRect();
+  const inside = (a, b, t = 0.75) => a.left >= b.left - t && a.top >= b.top - t && a.right <= b.right + t && a.bottom <= b.bottom + t;
+  const cut = (s) => (s.length > 40 ? s.slice(0, 40) + '...' : s);
+  const problems = [];
+  document.querySelector('[data-act="glossary"]').click();
+  await new Promise((r) => setTimeout(r, 300));
+  const entries = document.querySelectorAll('.bp-gloss-entry');
+  let figures = 0;
+  for (const a of entries) {
+    const svg = a.querySelector('.bp-figure svg');
+    if (!svg) continue;
+    figures++;
+    for (const t of svg.querySelectorAll('text')) {
+      const b = rect(t);
+      if (!b.width) continue;
+      if (!inside(b, rect(svg))) problems.push(`term ${a.dataset.gloss}: "${cut(t.textContent)}" leaves its figure`);
+      const box = t.closest('g[data-box]');
+      if (box && !inside(b, rect(box.querySelector('rect')))) problems.push(`term ${a.dataset.gloss}: "${cut(t.textContent)}" leaves its box`);
+    }
+  }
+  document.querySelector('.bp-dialog').close();
+  return { problems: [...new Set(problems)], terms: entries.length, figures };
+};
+
 fs.mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const page = await browser.newPage();
@@ -163,6 +191,7 @@ try {
     if (pages.length === 0) throw new Error(`${folder} has no pages`);
     let loads = 0;
     let pieces = 0;
+    let glossary = null;
     const before = failures.length;
     for (const file of pages) {
       const big = file === 'big-picture.html';
@@ -176,6 +205,26 @@ try {
           .waitForFunction((b) => (b ? document.querySelectorAll('.bp-svg g.bp-node').length > 0 : document.body && document.body.innerText.trim().length > 40), { timeout: 8000 }, big)
           .then(() => true, () => false);
         const found = rendered ? await page.evaluate(measure) : { problems: ['the page did not render'], pieces: 0 };
+        if (rendered && big && SCENE.includes(cfg) && (await page.$('[data-act="glossary"]'))) {
+          glossary = await page.evaluate(measureGlossary);
+          found.problems.push(...glossary.problems);
+          const term = await page.$('.bp-panel .bp-term');
+          if (!term) found.problems.push('the glossary links no word of the panel');
+          else {
+            await term.hover();
+            await new Promise((r) => setTimeout(r, 600));
+            const pop = await page.evaluate(() => {
+              const p = document.querySelector('.bp-term-pop'), w = document.querySelector('.bp-panel .bp-term');
+              if (!p || p.hidden) return 'no summary under the mouse';
+              const a = p.getBoundingClientRect(), b = w.getBoundingClientRect();
+              if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) return 'the summary of a term leaves the window';
+              return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom ? '' : 'the summary of a term covers its word';
+            });
+            if (pop) found.problems.push(pop);
+            await page.mouse.move(0, 0);
+            await new Promise((r) => setTimeout(r, 300));
+          }
+        }
         loads++;
         if (big && SCENE.includes(cfg)) pieces = found.pieces;
         const problems = [...new Set([...errors.map((e) => 'console error: ' + e), ...found.problems])];
@@ -190,7 +239,7 @@ try {
       }
     }
     const bad = failures.length - before;
-    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
+    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
   }
 } finally {
   await browser.close();

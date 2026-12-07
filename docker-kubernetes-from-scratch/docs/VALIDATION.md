@@ -4,9 +4,9 @@ Este documento registra evidencia ejecutada y límites por versión; los modelos
 
 ## Motor del panorama, 7 de diciembre de 2026
 
-El motor común del panorama (`assets/big-picture.js` y `assets/big-picture.css`) suma funciones que este curso no usa: filas con casilleros, tablas y fichas de lo que muestra una pieza, y después segmentos y mensajes que un recorrido borra. Nada cambia a la vista y la versión del curso no cambia.
+El motor común del panorama (`assets/big-picture.js` y `assets/big-picture.css`) suma funciones que este curso no usa: filas con casilleros, tablas y fichas de lo que muestra una pieza, después segmentos y mensajes que un recorrido borra, y después un glosario que convierte las palabras de los textos en un resumen y una ficha. Nada cambia a la vista y la versión del curso no cambia.
 
-En Windows 11 con Chrome, en cada uno de esos dos cambios: con el motor del commit anterior y con el nuevo, el panorama dio capturas iguales byte a byte en inglés y en español, con un recorrido en marcha en la apariencia Oscura y con la ficha de una pieza. `npm run build` y `npm run check` pasan, `big-picture.html` no cambia y `node scripts/test-visual.mjs` pasa.
+En Windows 11 con Chrome, en cada uno de esos tres cambios: con el motor del commit anterior y con el nuevo, el panorama dio capturas iguales byte a byte en inglés y en español, con un recorrido en marcha en la apariencia Oscura y con la ficha de una pieza. `npm run build` y `npm run check` pasan, `big-picture.html` no cambia y `node scripts/test-visual.mjs` pasa.
 
 ## Kit 1.7.0 en Linux, 19 de noviembre de 2026
 

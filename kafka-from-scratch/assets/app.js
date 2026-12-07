@@ -575,16 +575,24 @@
     };
     if (!d.open) d.showModal();
   }
+  /* The glossary of assets/glossary.js, the same terms that the big picture links. A term with a
+     figure of its own shows it; the others show the model of the lesson that teaches them. The
+     search ignores accents and looks at both names and the definition; a term whose name matches
+     comes first. */
   function openGlossary() {
-    const entries = refs.glossary.filter((g) =>
-      g.slice(0, 4).join(' ').toLowerCase().includes(glossarySearch.toLowerCase()),
-    );
+    const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(),
+      q = fold(glossarySearch),
+      named = (g) => (fold(g.term.en + ' ' + g.term.es).includes(q) ? 1 : 0);
+    const entries = window.KAFKA_GLOSSARY.filter((g) =>
+      fold([g.term.en, g.term.es, g.short.en, g.short.es].join(' ')).includes(q),
+    ).sort((a, b) => named(b) - named(a));
     glossaryIndex = Math.max(0, Math.min(glossaryIndex, entries.length - 1));
     const g = entries[glossaryIndex],
-      model = g ? KafkaVisuals.render(course.lessons[g[4]].visual, 0, {}, lang, theme) : null;
+      lesson = g ? course.lessons.find((l) => l.slug === g.lessons[0]) : null,
+      model = g && !g.figure ? KafkaVisuals.render(lesson.visual, 0, {}, lang, theme) : null;
     dialog(
       t('Visual glossary', 'Glosario visual'),
-      `<label class="sr-only" for="glossary-search">${t('Search glossary', 'Buscá en el glosario')}</label><input type="search" id="glossary-search" placeholder="${t('Find a concept…', 'Buscá un concepto…')}" value="${e(glossarySearch)}">${g ? `<span class="eyebrow">${glossaryIndex + 1} / ${entries.length}</span><h3 class="glossary-term">${e(g[lang === 'es' ? 1 : 0])}</h3><p>${e(g[lang === 'es' ? 3 : 2])}</p><div class="glossary-art">${model.svg}</div><a href="${link(course.lessons[g[4]])}">${t('See it in lesson', 'Miralo en la lección')} ${String(course.lessons[g[4]].id).padStart(2, '0')}: ${e(L(course.lessons[g[4]].title))} →</a><div class="dialog-footer"><button class="btn" id="gloss-prev" ${glossaryIndex === 0 ? 'disabled' : ''}>← ${t('Previous', 'Anterior')}</button><button class="btn" id="gloss-next" ${glossaryIndex === entries.length - 1 ? 'disabled' : ''}>${t('Next', 'Siguiente')} →</button></div>` : `<p>${t('No matching concept. Try another term.', 'No hay coincidencias. Probá con otro término.')}</p>`}`,
+      `<label class="sr-only" for="glossary-search">${t('Search glossary', 'Buscá en el glosario')}</label><input type="search" id="glossary-search" placeholder="${t('Find a concept…', 'Buscá un concepto…')}" value="${e(glossarySearch)}">${g ? `<span class="eyebrow">${glossaryIndex + 1} / ${entries.length}</span><h3 class="glossary-term">${e(L(g.term))}</h3><p>${e(L(g.short))}</p>${g.more ? `<p>${e(L(g.more))}</p>` : ''}<div class="glossary-art${g.figure ? ' glossary-figure' : ''}">${g.figure ? L(g.figure.svg) : model.svg}</div><a href="${link(lesson)}">${t('See it in lesson', 'Miralo en la lección')} ${String(lesson.id).padStart(2, '0')}: ${e(L(lesson.title))} →</a><div class="dialog-footer"><button class="btn" id="gloss-prev" ${glossaryIndex === 0 ? 'disabled' : ''}>← ${t('Previous', 'Anterior')}</button><button class="btn" id="gloss-next" ${glossaryIndex === entries.length - 1 ? 'disabled' : ''}>${t('Next', 'Siguiente')} →</button></div>` : `<p>${t('No matching concept. Try another term.', 'No hay coincidencias. Probá con otro término.')}</p>`}`,
     );
     $('#dialog').classList.add('glossary-dialog');
     if (model) bindObjects(model, $('.glossary-art'));

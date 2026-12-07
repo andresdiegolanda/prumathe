@@ -970,6 +970,135 @@ html[data-theme='projector'] .glossary-art svg {
   letter-spacing: -0.7px;
   margin: 10px 0;
 }
+/* A term with a figure of its own shows it at the width it was drawn for, so its labels keep the
+   size of the text around them. */
+.glossary-figure svg {
+  max-width: 34rem;
+}
+
+/* The figures of the glossary (assets/glossary.js), in the lessons and in the big picture: drawn
+   with these classes, so they follow each skin. */
+.gl-fig {
+  font-family: var(--sans);
+  font-size: 10.5px;
+}
+.gl-fig text {
+  fill: var(--ink);
+}
+.gl-fig .gl-s {
+  font-size: 9px;
+  fill: var(--text-soft);
+}
+.gl-fig .gl-m {
+  font-family: var(--mono);
+}
+.gl-fig .gl-b {
+  font-weight: 600;
+}
+.gl-fig .gl-x {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--orange);
+}
+.gl-fig .gl-t-ok {
+  fill: var(--green);
+}
+.gl-fig .gl-t-warn {
+  fill: var(--orange);
+}
+.gl-g rect {
+  fill: var(--white);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.gl-g.gl-hot rect {
+  fill: var(--mint);
+  stroke: var(--mint-border);
+}
+.gl-g.gl-key rect {
+  fill: var(--green);
+  stroke: var(--green);
+}
+.gl-g.gl-key text {
+  fill: var(--on-green);
+}
+.gl-g.gl-warn rect {
+  fill: color-mix(in srgb, var(--orange) 14%, var(--white));
+  stroke: var(--orange);
+}
+.gl-g.gl-dim rect {
+  fill: var(--soft);
+}
+.gl-g.gl-dim text {
+  fill: var(--muted);
+}
+.gl-g.gl-dark rect {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.gl-g.gl-dark text {
+  fill: var(--white);
+}
+.gl-g.gl-next rect,
+.gl-g.gl-gone rect {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 2;
+}
+.gl-g.gl-next text,
+.gl-g.gl-gone text {
+  fill: var(--muted);
+}
+.gl-g.gl-gone text {
+  text-decoration: line-through;
+}
+.gl-g.gl-frame rect {
+  fill: none;
+  stroke: var(--mint-border);
+  stroke-dasharray: 4 3;
+}
+.gl-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.gl-life {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+.gl-tick {
+  stroke: var(--green);
+  stroke-width: 2;
+}
+.gl-mark {
+  stroke: var(--orange);
+  stroke-width: 1.6;
+}
+.gl-arrow path {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.4;
+}
+.gl-arrow .gl-head {
+  fill: var(--green);
+  stroke: none;
+}
+.gl-arrow.gl-warn path {
+  stroke: var(--orange);
+}
+.gl-arrow.gl-warn .gl-head {
+  fill: var(--orange);
+}
+.gl-arrow.gl-plain path {
+  stroke: var(--muted);
+}
+.gl-arrow.gl-plain .gl-head {
+  fill: var(--muted);
+}
+.gl-arrow.gl-dash path:first-child {
+  stroke-dasharray: 4 3;
+}
 .dialog-footer {
   display: flex;
   justify-content: space-between;
