@@ -541,9 +541,10 @@
     const on = current && current.name === t.name;
     const stored = t.partitions.reduce((s, p) => s + Math.max(0, p.end - p.start), 0);
     const meta = `${t.partitions.length} ${L(t.partitions.length === 1 ? 'partition' : 'partitions', t.partitions.length === 1 ? 'partición' : 'particiones')} · ${stored} offsets`;
+    const pin = pinned === t.name ? `<span class="pin">${L('pinned', 'fijado')}</span>` : '';
     const label = les
-      ? `<strong>${les.id} · ${e(les.title)}</strong><small><span class="mono">${e(t.name)}</span> · ${e(meta)}</small>`
-      : `<strong class="mono">${e(t.name)}</strong><small>${e(meta)}</small>`;
+      ? `<strong>${les.id} · ${e(les.title)}</strong><small>${pin}<span class="mono">${e(t.name)}</span> · ${e(meta)}</small>`
+      : `<strong class="mono">${e(t.name)}</strong><small>${pin}${e(meta)}</small>`;
     return `<button type="button" class="topic${les ? ' lesson' : ''}${sub ? ' sub' : ''}${on ? ' current' : ''}" data-topic="${e(t.name)}"${on ? ' aria-current="true"' : ''}>${label}</button>`;
   }
 
@@ -562,6 +563,7 @@
     return `<nav class="topics" aria-label="${L('Topics', 'Tópicos')}">
       <span class="eyebrow">${L('LESSONS AND THEIR TOPICS', 'LECCIONES Y SUS TÓPICOS')}</span>
       <button type="button" class="follow${pinned ? '' : ' on'}" data-act="follow" aria-pressed="${!pinned}">${pinned ? L('Follow the activity', 'Seguir la actividad') : L('Following the activity', 'Siguiendo la actividad')}</button>
+      <p class="follow-note">${e(pinned ? L(`Staying on ${pinned}, whatever changes. Click the button to follow the activity.`, `Fijo en ${pinned}, cambie lo que cambie. Hacé clic en el botón para seguir la actividad.`) : L('Shows the topic that changed last. Click a lesson to stay on it.', 'Muestra el tópico que cambió último. Hacé clic en una lección para quedarte en ella.'))}</p>
       ${lessons || `<p class="muted">${L('No lesson topic yet.', 'Todavía no hay tópicos de lección.')}</p>`}
       ${ot.length ? `<span class="eyebrow sub">${L('OTHER TOPICS', 'OTROS TÓPICOS')}</span>${ot.map((t) => topicButton(t, current, null, false)).join('')}` : ''}
       <label class="check"><input type="checkbox" data-act="internal"${internal ? ' checked' : ''}> ${L('Show internal topics', 'Mostrar tópicos internos')}</label>
@@ -886,8 +888,10 @@
       return;
     }
     if (el.dataset.topic) {
+      // Go to that topic and stay on it. The button of the list and the one that follows the
+      // activity each lead to a state: clicking again changes nothing, and the page shows which
+      // state it is in (the filled button, or the mark of the pinned topic).
       pinned = el.dataset.topic;
-      sel = null;
       address();
       render();
       return;

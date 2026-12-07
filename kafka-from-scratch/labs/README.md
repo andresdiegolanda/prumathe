@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. N
 
 ## First run / Primera ejecución
 
-Course kit 2.1.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 2.1.1. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 2.1.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 2.1.1. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
 Coming from an earlier kit: the brokers start on the old volumes, but the cluster keeps the feature levels it was created with (`metadata.version` stays at 4.1), and the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue. That command does not reach what belonged to the two services this kit no longer has, `mirror` and `share`: if you ran their lessons, add `--remove-orphans` to it and then run `docker volume rm kafka-from-scratch_mirror-data kafka-from-scratch_share-data`.
 

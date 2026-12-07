@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.1.1 and kit 2.1.1, 6 December 2026 / 2.1.1 y kit 2.1.1, 6 de diciembre de 2026
+
+In the viewer, two controls did not show the state they left the page in when the cluster had a single topic. Measured on a viewer in use: the button that follows the activity changed two words of its label and the colour of its border, and a lesson of the list that was already pinned changed nothing. The button is now filled while the viewer follows the activity, and says that it shows the topic that changed last; when a topic is pinned, the page says on which one the viewer stays, and that topic carries a mark in the list. Both controls lead to a state and are idempotent: a second click changes nothing, and the page shows why.
+
+On the machine and the separate Compose project of the previous entry, beside a lab in use: the `visor` suite passed on `kafka-course-lab:2.1.1` (14 operations), and the browser pass, which now also checks the filled button, the mark of the pinned topic and that a second click on either control changes nothing, passed its 48 checks 5 times in a row. `npm run build` and `npm run check` pass.
+
+Not executed: the other five suites, because the change is in the page of the viewer and in no command of the lessons; Linux and macOS on this version, which the nightly workflow covers for Linux after the push.
+
+En el visor, dos controles no mostraban en qué estado dejaban la página cuando el clúster tenía un solo tópico. Medido sobre un visor en uso: el botón de seguir la actividad cambiaba dos palabras de su texto y el color de su borde, y una lección de la lista que ya estaba fijada no cambiaba nada. El botón ahora queda relleno mientras el visor sigue la actividad, y dice que muestra el tópico que cambió último; cuando hay un tópico fijado, la página dice en cuál se queda el visor, y ese tópico lleva una marca en la lista. Los dos controles llevan a un estado y son idempotentes: un segundo clic no cambia nada, y la página muestra por qué.
+
+En la máquina y el proyecto de Compose separado de la entrada anterior, al lado de un laboratorio en uso: la suite `visor` pasó sobre `kafka-course-lab:2.1.1` (14 operaciones), y la pasada de navegador, que ahora comprueba también el botón relleno, la marca del tópico fijado y que un segundo clic en cualquiera de los dos controles no cambia nada, pasó sus 48 comprobaciones 5 veces seguidas. `npm run build` y `npm run check` pasan.
+
+No ejecutado: las otras cinco suites, porque el cambio está en la página del visor y en ningún comando de las lecciones; Linux y macOS sobre esta versión, que en Linux cubre el workflow de noche después del push.
+
 ## 2.1.0 and kit 2.1.0, 6 December 2026 / 2.1.0 y kit 2.1.0, 6 de diciembre de 2026
 
 The lab of a lesson and the live viewer now lead to each other. At the top of each lab, a link opens the viewer on the practice topic of that lesson and in the language of the page (`http://localhost:18090/?topic=lab1`); the note at the foot of every step, which named the topic without a link, is gone, and most of the scroll inside that panel with it: at 1366x768, 89 of the 168 lab steps scrolled inside their panel in Spanish and 83 in English, and now 10 do in each language. The viewer lists each lesson first, in the order of the course, with its topics under it, the companion topics included (`lab31-customers` under lesson 25); it used to list `labN` by practice number, with the lesson in small type. A topic asked for before its lesson prepared it shows its `prepare` command and appears by itself.

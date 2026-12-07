@@ -65,7 +65,7 @@ services:
   lab:
     profiles: [tools]
     build: .
-    image: kafka-course-lab:2.1.0
+    image: kafka-course-lab:2.1.1
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     stdin_open: true
@@ -78,7 +78,7 @@ services:
     build:
       context: .
       target: build
-    image: kafka-course-tests:2.1.0
+    image: kafka-course-tests:2.1.1
     entrypoint: ["mvn", "-o", "-B", "test"]
     network_mode: none
 
@@ -86,7 +86,7 @@ services:
   # scaled with --scale, each instance a static member named after its container.
   worker:
     profiles: [deploy]
-    image: kafka-course-lab:2.1.0
+    image: kafka-course-lab:2.1.1
     command: ["watch", "35", "workers"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -100,7 +100,7 @@ services:
   visor:
     profiles: [visor]
     build: .
-    image: kafka-course-lab:2.1.0
+    image: kafka-course-lab:2.1.1
     command: ["visor"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -123,7 +123,7 @@ services:
   spring:
     profiles: [spring]
     build: ./spring
-    image: kafka-course-spring:2.1.0
+    image: kafka-course-spring:2.1.1
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     ports: ["127.0.0.1:18080:8080"]

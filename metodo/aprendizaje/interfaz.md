@@ -142,10 +142,10 @@ Control: la medida de scroll de la página entera en los dos tamaños, que tiene
 
 ### Lo que un clic cambia se muestra junto al clic
 
-Un panel de detalle en una columna fija queda lejos de lo seleccionado en una ventana ancha y debajo de todo en una angosta: quien hace clic no ve que algo cambió. El detalle se abre pegado a lo que se tocó, y lo que no cambia entre dos objetos parecidos, la página lo dice.
+Un panel de detalle en una columna fija queda lejos de lo seleccionado en una ventana ancha y debajo de todo en una angosta: quien hace clic no ve que algo cambió. El detalle se abre pegado a lo que se tocó, y lo que no cambia entre dos objetos parecidos, la página lo dice. Un control muestra en qué estado deja la página, y un botón que lleva a un estado es idempotente: repetir el clic no cambia nada, y se entiende porque el estado se ve.
 
-Origen: Kafka 2.1.0. En el visor, el detalle de una réplica vivía en la columna derecha: en una ventana de 2317 px quedaba a 1650 px de la ficha seleccionada, a 1100 px caía debajo de la lista de tópicos, y entre dos réplicas seguidoras cambiaba una palabra de 129 ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
-Control: pasada de navegador que hace clic y mide dónde se abre el detalle, en una ventana ancha, una media y una angosta.
+Origen: Kafka 2.1.0. En el visor, el detalle de una réplica vivía en la columna derecha: en una ventana de 2317 px quedaba a 1650 px de la ficha seleccionada, a 1100 px caía debajo de la lista de tópicos, y entre dos réplicas seguidoras cambiaba una palabra de 129. En esa misma versión, con un solo tópico en el clúster, el botón de seguir la actividad cambiaba dos palabras y el color de su borde, y el de la lista, nada; la 2.1.1 muestra el estado de los dos y marca el tópico fijado. Un primer intento, que abría y cerraba el detalle con cada clic en la lista, se descartó porque el botón dejaba de ser idempotente ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: pasada de navegador que hace clic y mide dónde se abre el detalle, en una ventana ancha, una media y una angosta, y que repite el clic en cada botón para comprobar que el segundo no cambia nada.
 
 ### El curso y su herramienta nombran lo mismo igual, y se enlazan
 

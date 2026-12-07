@@ -14,6 +14,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.1.1, kit 2.1.1: en el visor, con un solo tópico en el clúster, el botón de seguir la actividad y los de la lista casi no mostraban en qué estado dejaban la página. Ahora el botón queda relleno mientras el visor sigue la actividad y dice en qué tópico se queda cuando no, y el tópico fijado lleva su marca; los dos son idempotentes. Lo recoge el aprendizaje sobre lo que un clic cambia, en [`interfaz.md`](metodo/aprendizaje/interfaz.md). [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/): desde la 2.0.0 el visor mandaba a la lección 09 por los rebalanceos, que es la 11, y su pie y el README del kit nombraban los clústeres de dos lecciones que ya no existen. El visor ahora nombra por slug las lecciones que cita y `npm run check` lo compara con el currículo.
 
 ## [2026-12-05]

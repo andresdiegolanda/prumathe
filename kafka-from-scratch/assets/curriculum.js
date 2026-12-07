@@ -164,7 +164,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:2.1.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:2.1.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:2.1.1 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:2.1.1. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -2654,5 +2654,5 @@ window.KAFKA_COURSE = (() => {
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.1.0', kit: '2.1.0', kafka: '4.4.0', date: '2026-12-06', units, lessons, B };
+  return { version: '2.1.1', kit: '2.1.1', kafka: '4.4.0', date: '2026-12-06', units, lessons, B };
 })();
