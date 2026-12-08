@@ -119,17 +119,21 @@ window.KAFKA_MODELS = (() => {
     s += k.box(30, 112, 140, 66, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'cafe', t('The café publishes each order once, as a fact in the past tense: OrderPlaced.', 'El café publica cada pedido una sola vez, como un hecho en pasado: OrderPlaced.'));
     s += k.arrow(170, 145, 197, 145, C.orange);
     s += k.log(200, 115, 530, t('topic orders · partition P0', 'tópico orders · partición P0'), records, 'p0', t('An ordered log: each record goes at the end with the next offset, and stays there after it is read.', 'Un log ordenado: cada mensaje va al final con el offset siguiente, y queda ahí después de leerse.'));
-    if (step >= 1) {
-      const pos = Math.min(count - 1, k.value('pos', 1));
-      s += k.marker(241.5 + 69 * pos, 182, t('billing', 'caja'));
-      s += k.marker(241.5 + 69 * Math.min(4, count - 1), 182, t('kitchen', 'cocina'));
+    // Each reader reads from its position in P0: an arrow from there down to the reader. From scene 2 on, a marker names the position.
+    const slot = (i) => 241.5 + 69 * i;
+    // A position is the next offset to read: the kitchen, at 4, waits at the end of the log until E5 arrives.
+    const readers = [[Math.min(count, k.value('pos', 1)), 310, t('billing', 'caja')], [4, 517.5, t('kitchen', 'cocina')]];
+    readers.forEach(([pos, cx, name]) => {
+      const x = slot(pos), from = step >= 1 ? 216 : 178;
+      if (step >= 1) s += k.marker(x, 182, name);
+      s += Math.abs(x - cx) < 1 ? k.line(cx, from, cx, 298, C.purple, true) : k.route([[x, from], [x, 262], [cx, 262], [cx, 298]], C.purple, true);
+    });
+    s += k.box(215, 300, 190, 64, t('Billing', 'Caja'), t('group billing', 'grupo billing'), C.purple, 'billing', t('Billing reads every order with its own group, at its own pace, and keeps its own position.', 'La caja lee cada pedido con su propio grupo, a su ritmo, y lleva su propia posición.'));
+    s += k.box(422.5, 300, 190, 64, t('Kitchen', 'Cocina'), t('group kitchen', 'grupo kitchen'), C.purple, 'kitchen', t('The kitchen reads the same orders with another group. Neither takes records away from the other.', 'La cocina lee los mismos pedidos con otro grupo. Ninguna le saca mensajes a la otra.'));
+    if (step === 2) {
+      s += k.line(310, 366, 310, 384, C.red, true);
+      s += k.box(215, 386, 190, 54, t('Payments', 'Cobros'), t('outside Kafka', 'fuera de Kafka'), C.red, 'payments', t('An external effect of billing: replaying an event must not repeat it, so it needs its own deduplication.', 'Un efecto externo de la caja: repasar un evento no tiene que repetirlo, así que necesita su propia deduplicación.'));
     }
-    const from = step >= 1 ? 240 : 182;
-    s += k.line(310, from, 310, 297, C.purple, true) + k.line(580, from, 580, 297, C.purple, true);
-    s += k.box(200, 300, 220, 64, t('Billing', 'Caja'), t('group billing', 'grupo billing'), C.purple, 'billing', t('Billing reads every order with its own group, at its own pace, and keeps its own position.', 'La caja lee cada pedido con su propio grupo, a su ritmo, y lleva su propia posición.'));
-    s += k.box(470, 300, 220, 64, t('Kitchen', 'Cocina'), t('group kitchen', 'grupo kitchen'), C.purple, 'kitchen', t('The kitchen reads the same orders with another group. Neither takes records away from the other.', 'La cocina lee los mismos pedidos con otro grupo. Ninguna le saca mensajes a la otra.'));
-    if (step === 2)
-      s += k.box(470, 384, 220, 56, t('Payments', 'Cobros'), t('outside Kafka', 'fuera de Kafka'), C.red, 'payments', t('An external effect: replaying an event must not repeat it, so it needs its own deduplication.', 'Un efecto externo: repasar un evento no tiene que repetirlo, así que necesita su propia deduplicación.'));
     k.button('append', 'Append an order', 'Agregá un pedido');
     if (step >= 1) k.button('read', 'Move billing', 'Mové la caja');
     return s;
@@ -160,7 +164,7 @@ window.KAFKA_MODELS = (() => {
   M['topic-partitions'] = (k) => {
     const { step, state, t, C } = k;
     const n = Math.max(1, Math.min(4, Number(state.n) || 3));
-    const gap = n > 3 ? 78 : 92;
+    const gap = n > 3 ? 68 : 80;
     let s = head(k, 'ONE TOPIC, MANY LOGS', 'UN TÓPICO, VARIOS LOGS', [
       ['Each partition counts its own offsets.', 'Cada partición cuenta sus propios offsets.'],
       ['Leaders spread the work over the brokers.', 'Los líderes reparten el trabajo entre los brokers.'],
@@ -260,6 +264,7 @@ window.KAFKA_MODELS = (() => {
     s += k.box(380, 330, 160, 56, 'Callback', t('on the I/O thread', 'en el hilo de E/S'), C.purple, 'callback', t('Runs later on the I/O thread of the producer, so it must be short.', 'Corre después en el hilo de E/S del productor, así que tiene que ser corto.'));
     s += k.box(560, 330, 180, 56, 'RecordMetadata', t('topic · partition · offset', 'tópico · partición · offset'), C.green, 'meta', t('What a successful send returns: where the record landed.', 'Lo que devuelve un envío exitoso: dónde quedó el mensaje.'));
     s += k.line(670, 224, 670, 328, C.green, true);
+    s += k.line(558, 358, 542, 358, C.green) + k.route([[650, 388], [650, 404], [285, 404], [285, 390]], C.green, true);
     if (step === 2) s += k.chip(450, 236, 'flush() · close()', C.amber);
     return s;
   };
@@ -618,10 +623,11 @@ window.KAFKA_MODELS = (() => {
     s += k.log(490, 206, 250, '', out(1), 'output1', t('tickets P1: the other output partition.', 'tickets P1: la otra partición de salida.'));
     s += k.txt(740, 120, 'tickets · P0', 11, C.muted, 'end') + k.txt(740, 202, 'tickets · P1', 11, C.muted, 'end');
     s += k.arrow(450, 160, 488, 154, C.orange) + k.arrow(450, 180, 488, 236, C.orange);
+    s += k.line(370, 211, 370, 226, C.green);
     s += k.cyl(290, 228, 160, 70, '__consumer_offsets', t('next = 1', 'siguiente = 1'), C.green, 'offsets', t('The next input offset, written inside the same transaction as the output.', 'El próximo offset de entrada, escrito adentro de la misma transacción que la salida.'));
     s += k.box(30, 230, 230, 60, t('Coordinator', 'Coordinador'), t('of transactions · a broker', 'de transacciones · un broker'), C.blue, 'coordinator', t('A broker that records the outcome of each transaction and writes its commit or abort markers.', 'Un broker que registra el resultado de cada transacción y escribe sus marcas de commit o abort.'));
     const sees = aborted && iso === 'read_uncommitted';
-    s += k.line(615, 314, 615, 338, C.purple);
+    s += k.line(615, 269, 615, 338, C.purple);
     s += k.box(490, 340, 250, 60, t('Reader', 'Lector'), aborted ? (sees ? t('read_uncommitted: sees aborted E1', 'read_uncommitted: ve E1 abortado') : t('read_committed: skips aborted E1', 'read_committed: saltea E1 abortado')) : iso, sees ? C.red : C.purple, 'reader', t('A consumer of tickets. With read_committed it sees only committed transactions, and waits at the last stable offset.', 'Un consumidor de tickets. Con read_committed ve solo transacciones confirmadas, y espera en el último offset estable.'));
     if (step === 2) {
       s += k.route([[290, 196], [270, 196], [270, 368], [262, 368]], C.red, true);
@@ -1007,12 +1013,12 @@ window.KAFKA_MODELS = (() => {
       s += `<g class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="34" y="${y}" width="232" height="28" rx="7" fill="${C.white}" stroke="${(step === 1) === i >= 4 ? C.blue : C.line}"/></g>` + k.txt(46, y + 18, name, 12, C.ink);
     });
     s += k.route([[280, 147], [358, 147]], C.blue, true);
-    s += k.txt(319, 112, '--bootstrap-server', 11, C.muted, 'middle');
-    for (let i = 0; i < 3; i++) s += k.box(360, 120 + 70 * i, 150, 54, 'kafka' + (i + 1), i === 0 ? t('one address is enough', 'una dirección alcanza') : 'broker', C.green, 'node' + i, t('A node of the cluster. Any one of them answers with the metadata of the whole cluster.', 'Un nodo del clúster. Cualquiera responde con los metadatos de todo el clúster.'));
+    for (let i = 0; i < 3; i++) s += k.box(360, 120 + 70 * i, 150, 54, 'kafka' + (i + 1), i === 0 ? '--bootstrap-server' : 'broker', C.green, 'node' + i, t('A node of the cluster. Any one of them answers with the metadata of the whole cluster: one address in --bootstrap-server is enough.', 'Un nodo del clúster. Cualquiera responde con los metadatos de todo el clúster: una dirección en --bootstrap-server alcanza.'));
     s += k.line(435, 176, 435, 188, C.green, true) + k.line(435, 246, 435, 258, C.green, true);
     s += k.box(570, 112, 170, 80, 'Admin', t('the Java client', 'el cliente Java'), C.blue, 'client', t('The Java client for the same work as the scripts. Each call returns futures.', 'El cliente Java para el mismo trabajo que los scripts. Cada llamada devuelve futures.'));
     s += k.line(568, 150, 512, 150, C.blue);
     ['createTopics', 'describeTopics', 'createPartitions', 'alterConsumerGroupOffsets'].forEach((m, i) => (s += k.txt(576, 216 + 20 * i, m, 12, step === 2 ? C.blue : C.muted)));
+    if (step >= 1) s += k.line(435, 316, 435, 338, C.purple);
     if (step >= 1) s += k.box(360, 340, 380, 70, t('Console consumer output', 'Salida del consumidor de consola'), 'order-1    created', C.purple, 'output', t('What kafka-console-consumer.sh prints. With print.key it shows the key too.', 'Lo que imprime kafka-console-consumer.sh. Con print.key muestra también la clave.'));
     if (step === 2) s += k.chip(20, 380, t('partitions: added, never removed', 'particiones: se agregan, nunca se quitan'), C.amber);
     return s;

@@ -6,15 +6,21 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Cambiado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.8.0 y kit 3.1.0: cada laboratorio arranca de cero, con un primer paso que borra todo lo que el curso dejó en Docker y levanta el clúster y el visor vacíos, y la guía del kit da la limpieza que borra todos sus rastros. Las escenas avanzan solo a mano, las palabras del glosario muestran su resumen y su ficha en todos los textos del curso, y hay ocho preguntas frecuentes, con las dudas de los laboratorios. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El sitio publicado guarda en el servidor el progreso de quien entra con GitHub, desde el panel de la portada: el Worker suma código bajo `/api` y una base D1 en la Unión Europea, y `assets/progress.js` junta el progreso de cada navegador con el del servidor; sin entrar, todo sigue igual. Se probó contra una copia local del Worker, con la base y una sesión de prueba, y en el navegador; el ingreso con GitHub espera el client secret, que se carga en el panel de Cloudflare. Detalle en [`site/README.md`](site/README.md).
+
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.7.0, kit sin cambios: cada lección cuenta una historia sobre su modelo. El texto de cada una de las 108 escenas son de dos a cinco pasos que el modelo reproduce, con una ficha que se mueve, lo que cada paso agrega o marca y una burbuja; el texto marca el paso que se ve, y un clic en un paso lo muestra. La animación aparte de cada modelo deja de existir. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.7.0: cada lección dibuja su propio modelo, en `assets/models.js`, con los objetos que nombran sus pasos y escenas que parten del estado de la anterior; los colores dicen lo mismo en todo el curso. Los dibujos viejos de `visuals.js` pasan a `tmp/_obsoleto/`, y `npm run check` exige que cada figura y texto quede adentro del dibujo. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.8.0: en el control, contestar ya no manda el panel arriba, la devolución no empieza con una frase fija y la opción correcta ya no se adivina sin leer: era la primera en 83 de las 108 preguntas y la más larga en 81. Ahora está 36 veces en cada posición y `npm run check` controla posición y largo.
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.7.1: la burbuja de un paso y el texto de un objeto seleccionado ya no tapan el objeto del que hablan, ni su rótulo ni lo que el paso marca. Flechas mal dibujadas en las lecciones 02, 07, 19 y 31: la de la caja y la de la cocina, en la 02, empezaban en el aire. [VALIDATION](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.7.0: el modelo de la lección 00 decía que el curso va de la 00 a la 30 y que los atajos son la 13 y la 30; ahora dice de la 00 a la 35, y la 15 o la 24.
 
 ### Agregado
 
+- Tres aprendizajes de Kafka 2.8.0: las opciones de un control no delatan la respuesta, en [`contenido.md`](metodo/aprendizaje/contenido.md); cada laboratorio arranca de cero, en [`laboratorios.md`](metodo/aprendizaje/laboratorios.md); el glosario se explica en todos los textos de un curso, en [`interfaz.md`](metodo/aprendizaje/interfaz.md).
 - Dos aprendizajes de Kafka 2.7.0, en [`contenido.md`](metodo/aprendizaje/contenido.md): el texto de una escena cuenta lo que se mueve en su modelo, y cada lección dibuja su propio modelo con un lenguaje visual único. La entrada sobre la burbuja, en [`interfaz.md`](metodo/aprendizaje/interfaz.md), pasa a hablar de los pasos de una escena.
 
 ## [2026-12-07]

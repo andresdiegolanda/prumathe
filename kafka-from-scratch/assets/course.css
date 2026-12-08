@@ -1900,9 +1900,11 @@ html[data-theme='projector'] .glossary-art svg {
   font-size: 0.8125rem;
   line-height: 1.6;
 }
-.quiz-feedback strong {
-  display: block;
-  margin-bottom: 0.25rem;
+.quiz-feedback.right {
+  border-left: 3px solid var(--green);
+}
+.quiz-feedback.wrong {
+  border-left: 3px solid var(--wrong-border);
 }
 .feedback .quiz-score {
   font: 2.25rem/1 var(--mono);
@@ -2439,4 +2441,84 @@ html[data-theme='reading'] .about {
 .forum .giscus,
 .forum .giscus-frame {
   width: 100%;
+}
+
+/* A word of the glossary in a text: a dotted underline, its summary on pointing or focus, its card
+   on a click. The summary sits next to the word, never over it. */
+.term {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  cursor: help;
+}
+.term:hover {
+  color: var(--green);
+  text-decoration-color: var(--green);
+}
+.term:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+.term-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(25rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  padding: 10px 14px 9px;
+  box-shadow: 0 10px 30px var(--shadow);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.term-pop[hidden] {
+  display: none;
+}
+.term-pop p {
+  margin: 0 0 6px;
+}
+.term-pop-title strong {
+  font-size: 0.9375rem;
+}
+.term-pop small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+/* The frequently asked questions: one question per row, its answer on opening it. */
+.faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.faq p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.faq-command {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: 0.6875rem/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.faq-see {
+  font-size: 0.8125rem;
+  color: var(--muted);
 }

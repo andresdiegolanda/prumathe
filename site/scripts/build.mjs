@@ -88,6 +88,10 @@ const jsonLd = `<script type="application/ld+json">${JSON.stringify(structured).
 let published = home.replaceAll('data-courses-base="../"', 'data-courses-base=""').replaceAll('href="../', 'href="');
 published = published.replace('<div id="app"></div>', `<div id="app">${staticHome}</div>`).replace(/<noscript>[\s\S]*?<\/noscript>\n/, '').replace('</head>', jsonLd + '</head>');
 if (!published.includes('class="static-home"') || published.includes('<noscript>') || !published.includes('application/ld+json')) throw new Error('could not write the static home page');
+// The account panel of the home page and the progress kept on the server: assets/progress.js, on
+// the published site only, so a copy opened from a folder keeps working as it is.
+if (!published.includes('<script src="assets/site.js"></script>')) throw new Error('index.html lost its site.js script');
+published = published.replace('<script src="assets/site.js"></script>', '<script src="assets/site.js"></script>\n<script src="assets/progress.js"></script>');
 fs.writeFileSync(path.join(dist, 'index.html'), withPublished(published, 'index.html'));
 fs.copyFileSync(path.join(site, '404.html'), path.join(dist, '404.html'));
 fs.cpSync(path.join(site, 'assets'), path.join(dist, 'assets'), { recursive: true });
@@ -102,6 +106,17 @@ for (const course of courses) {
   fs.cpSync(courseDist, path.join(dist, course), { recursive: true });
   const first = path.join(dist, course, 'index.html');
   fs.writeFileSync(first, withPublished(fs.readFileSync(first, 'utf8'), `${course}/index.html`));
+  // Every page of the course loads assets/progress.js first, with the course and the key under
+  // which the course keeps its progress in the browser; the pages of the lab kit do not.
+  const key = fs.readFileSync(path.join(dir, 'assets', 'app.js'), 'utf8').match(/localStorage\.getItem\('([a-z]+-course-progress)'\)/)?.[1];
+  if (!key) throw new Error(`${course}/assets/app.js has no progress key`);
+  const tag = `<script src="/assets/progress.js" data-course="${course}" data-key="${key}"></script>\n`;
+  const pagesOf = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'labs' ? [] : pagesOf(path.join(d, e.name))) : e.name.endsWith('.html') && e.name !== '404.html' ? [path.join(d, e.name)] : []));
+  for (const file of pagesOf(path.join(dist, course))) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (!html.includes('</head>')) throw new Error(`${path.relative(dist, file)} has no </head>`);
+    fs.writeFileSync(file, html.replace('</head>', tag + '</head>'));
+  }
   // The root _headers file covers the whole site; the copies inside each course are not read there.
   fs.rmSync(path.join(dist, course, '_headers'), { force: true });
 }

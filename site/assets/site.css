@@ -460,3 +460,27 @@ html[data-js] .static-home {
     gap: 1rem;
   }
 }
+
+/* The account panel: shown only where the server of the site answers, by assets/progress.js. */
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+button.btn {
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.account-privacy {
+  max-width: 44rem;
+  margin-top: 1.25rem;
+  font-size: 0.92rem;
+}
+.account-privacy summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.account-privacy p {
+  margin: 0.6rem 0 0;
+}

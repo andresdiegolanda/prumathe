@@ -1,11 +1,27 @@
-// Cloudflare Workers, static assets only: the published site is site/dist, built by
-// node site/scripts/build.mjs (the home page at the root and each course under its folder).
-// _headers and 404.html inside site/dist are honoured by the assets layer; there is no Worker code.
+// Cloudflare Workers: the published site is site/dist, built by node site/scripts/build.mjs (the
+// home page at the root and each course under its folder), served by the assets layer, which
+// honours _headers and 404.html inside site/dist. Only /api reaches the Worker code in
+// site/worker/index.js: the progress of the learners who sign in with GitHub, kept in the D1
+// database prumathe (jurisdiction: European Union). The client secret of the GitHub OAuth App is a
+// secret of the Worker, GITHUB_CLIENT_SECRET, set in the dashboard and never written here.
 {
   "name": "prumathe",
+  "main": "./site/worker/index.js",
   "compatibility_date": "2026-10-18",
   "assets": {
     "directory": "./site/dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "prumathe",
+      "database_id": "fa61c44f-830d-4179-8b6f-00b1aa1a0284"
+    }
+  ],
+  "vars": {
+    "GITHUB_CLIENT_ID": "Ov23liQBzPV1Gk7yg2Qd"
   }
 }

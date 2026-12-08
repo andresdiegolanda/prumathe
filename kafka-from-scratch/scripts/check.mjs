@@ -74,6 +74,7 @@ function bilingual(v, where) {
 let frames = 0,
   steps = 0,
   questions = 0;
+const rightAt = [0, 0, 0], rightIsLongest = { en: 0, es: 0 };
 for (const l of lessons) {
   assert.equal(l.id, lessons.indexOf(l));
   assert.ok(Number.isInteger(l.unit));
@@ -120,6 +121,13 @@ for (const l of lessons) {
     for (const lang of ['en', 'es'])
       assert.equal(new Set(q.options.map((x) => x[lang])).size, 3, l.slug + ' repeated option');
     assert.ok(q.correct >= 0 && q.correct < q.options.length);
+    // The right option is not given away by its length: never far longer than the longest other.
+    for (const lang of ['en', 'es']) {
+      const len = q.options.map((x) => x[lang].length), other = Math.max(...len.filter((_, i) => i !== q.correct));
+      assert.ok(len[q.correct] <= other * 1.3, `${l.slug}: the right option is far longer than the others (${lang})`);
+      if (len[q.correct] === Math.max(...len)) rightIsLongest[lang]++;
+    }
+    rightAt[q.correct]++;
     questions++;
   }
   for (const theme of visuals.themes) {
@@ -221,6 +229,19 @@ assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
 assert.equal(frames, lessons.length * 3);
 assert.equal(questions, lessons.length * 3);
+// Across the course, the right option is in each position about as often, and it is the longest
+// option in at most half of the questions.
+for (const n of rightAt) assert.ok(n >= questions / 4, `the right option is in one position too rarely: ${rightAt.join('/')}`);
+for (const lang of ['en', 'es']) assert.ok(rightIsLongest[lang] <= questions / 2, `the right option is the longest in ${rightIsLongest[lang]} questions (${lang})`);
+// The frequently asked questions: bilingual, pointing only to lessons that exist, by slug, never by
+// a number written in the text.
+assert.ok(course.faq?.length > 0, 'curriculum.js has no frequently asked questions');
+for (const f of course.faq) {
+  bilingual(f.question, 'faq question');
+  bilingual(f.answer, 'faq answer');
+  for (const slug of f.see || []) assert.ok(lessons.some((l) => l.slug === slug), 'a frequently asked question points to an unknown lesson: ' + slug);
+  assert.ok(!/\b(lesson|lección) \d/.test(f.answer.en + ' ' + f.answer.es), 'a frequently asked question names a lesson by number');
+}
 assert.equal(steps, 171);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
@@ -469,5 +490,5 @@ assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes(
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions, ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

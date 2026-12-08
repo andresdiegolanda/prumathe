@@ -200,3 +200,10 @@ El modelo de una lección se dibuja para su historia: está todo lo que nombran 
 
 Origen: Kafka 2.7.0. Las 36 lecciones compartían 27 modelos y muchos pasos nombraban objetos que no estaban en su dibujo; cada lección pasó a tener el suyo, con naranja que escribe, verde que guarda, violeta que lee, azul que coordina y rojo que falla ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: `npm run check` falla si dos lecciones comparten un modelo, si una figura o un texto sale del dibujo o si un objeto tiene el mismo nombre dos veces en una escena; que el dibujo sirva a la historia es revisión.
+
+### Las opciones de un control no delatan la respuesta
+
+La opción correcta no puede reconocerse sin leer: ni por su posición, que se reparte entre las tres en todo el curso, ni por su largo, porque los distractores se escriben tan largos y tan concretos como ella y la correcta lleva solo lo que necesita. Quien escribe una pregunta tiende a poner la correcta primero y a matizarla hasta que es la más larga; quien cursa aprende ese patrón antes que el tema.
+
+Origen: Kafka 2.8.0, haciendo los laboratorios: la correcta era la primera opción en 83 de las 108 preguntas y la más larga en 81 ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
+Control: `check.mjs` de Kafka falla si una posición tiene menos de un cuarto de las preguntas, si la correcta es la más larga en más de la mitad o si mide más de 1,3 veces la más larga de las otras.

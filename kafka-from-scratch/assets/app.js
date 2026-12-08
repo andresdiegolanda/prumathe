@@ -113,7 +113,7 @@
     return course.lessons.filter((l) => progress[l.slug]?.quiz && progress[l.slug]?.lab).length;
   }
   function header() {
-    return `<header><a class="brand" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}">${icon}<span><strong>Kafka from scratch</strong><small>${t('A visual field guide', 'Una guía visual de campo')}</small></span></a><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / APACHE KAFKA ${course.kafka}</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/kafka-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
+    return `<header><a class="brand" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}">${icon}<span><strong>Kafka from scratch</strong><small>${t('A visual field guide', 'Una guía visual de campo')}</small></span></a><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / APACHE KAFKA ${course.kafka}</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/kafka-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
   }
   // The published version, when the site build wrote it into the page: date and commit,
   // shown on the course home in place of the motto.
@@ -162,10 +162,10 @@
       .join('')}</svg>`;
     const section = (title, body, cls = '') =>
       `<section class="about-section ${cls}"><h2>${e(L(title))}</h2>${body}</section>`;
-    const paras = (list) => list.map((p) => `<p>${e(L(p))}</p>`).join('');
+    const paras = (list) => list.map((p) => `<p>${gloss(L(p))}</p>`).join('');
     const what = section(
       A.what.title,
-      `${paras(A.what.text)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${e(L(A.what.rule))}</div><div class="about-model"><div class="diagram" id="diagram">${aboutModel.svg}</div><p class="model-note">${e(L(A.what.modelNote))}</p></div>`,
+      `${paras(A.what.text)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(A.what.rule))}</div><div class="about-model"><div class="diagram" id="diagram">${aboutModel.svg}</div><p class="model-note">${e(L(A.what.modelNote))}</p></div>`,
     );
     const origin = section(
       A.origin.title,
@@ -173,11 +173,11 @@
     );
     const fits = section(
       A.fits.title,
-      `<p>${e(L(A.fits.intro))}</p><div class="about-grid">${A.fits.items.map((x) => `<article><h3>${e(L(x.title))}</h3><p>${e(L(x.text))}</p></article>`).join('')}</div>`,
+      `<p>${gloss(L(A.fits.intro))}</p><div class="about-grid">${A.fits.items.map((x) => `<article><h3>${e(L(x.title))}</h3><p>${gloss(L(x.text))}</p></article>`).join('')}</div>`,
     );
     const misfits = section(
       A.misfits.title,
-      `<p>${e(L(A.misfits.intro))}</p><div class="about-table" role="table">${A.misfits.headers.map((h) => `<div class="head" role="columnheader">${e(L(h))}</div>`).join('')}${A.misfits.items.map((x) => `<div class="case" role="cell">${e(L(x.title))}</div><div class="why" role="cell">${e(L(x.why))}</div><div class="instead" role="cell" data-label="${e(L(A.misfits.headers[2]))}">${e(L(x.instead))}</div>`).join('')}</div>`,
+      `<p>${gloss(L(A.misfits.intro))}</p><div class="about-table" role="table">${A.misfits.headers.map((h) => `<div class="head" role="columnheader">${e(L(h))}</div>`).join('')}${A.misfits.items.map((x) => `<div class="case" role="cell">${e(L(x.title))}</div><div class="why" role="cell">${e(L(x.why))}</div><div class="instead" role="cell" data-label="${e(L(A.misfits.headers[2]))}">${e(L(x.instead))}</div>`).join('')}</div>`,
     );
     const decide = section(
       A.decide.title,
@@ -188,7 +188,7 @@
       `<p>${e(L(A.sources.intro))} ${dateText()}.</p><ul>${A.sources.items.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${e(name)} ↗</a></li>`).join('')}</ul>`,
       'about-sources',
     );
-    return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${e(L(A.lead))}</p>${what}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
+    return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${what}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
   }
   function hero() {
     const P = KafkaVisuals.palette(theme);
@@ -196,7 +196,7 @@
   }
   function mainView() {
     if (reading()) return documentView();
-    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${e(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
+    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
       ['learn', t('Understand', 'Entendé'), '3'],
       ['lab', t('Docker lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
@@ -231,36 +231,38 @@
   }
   // The text of a scene: its beats, each one a button that shows that moment in the model.
   function story(f, i) {
-    if (!f.beats) return `<p>${e(L(f.text))}</p>`;
-    return `<p class="story">${f.beats.map((b, k) => `<span class="beat" role="button" tabindex="0" data-scene="${i}" data-beat="${k}">${e(L(b))}</span>`).join(' ')}</p>`;
+    if (!f.beats) return `<p>${gloss(L(f.text))}</p>`;
+    // A term is marked once per scene; inside a beat, which is a control, it takes no focus of its own.
+    const seen = new Set();
+    return `<p class="story">${f.beats.map((b, k) => `<span class="beat" role="button" tabindex="0" data-scene="${i}" data-beat="${k}">${gloss(L(b), { seen, inside: true })}</span>`).join(' ')}</p>`;
   }
   function playLabel() {
     return t('Watch the scene', 'Mirá la escena');
   }
   function frameView() {
     const f = lesson.frames[frame];
-    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div><h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${e(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${e(L(lesson.experiment))}</div><div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === 2 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div><h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div><div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === 2 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
   }
   function labContext() {
     const viewerLesson = String(course.lessons.find((l) => l.slug === 'start').id).padStart(2, '0');
     return lesson.slug === 'before-you-start'
       ? t(
-          'Check Docker first. Download and extract the kit, then enter its <strong>labs</strong> folder in step 2.',
-          'Primero verificá Docker. Descargá y descomprimí el kit; en el paso 2, entrá a su carpeta <strong>labs</strong>.',
+          'Check Docker first. Download and extract the kit, then enter its <strong>labs</strong> folder in step 2. When you finish the course, the cleanup of the kit guide (<strong>labs/README.md</strong>) erases everything it left in Docker: containers, volumes, network and images.',
+          'Primero verificá Docker. Descargá y descomprimí el kit; en el paso 2, entrá a su carpeta <strong>labs</strong>. Cuando termines el curso, la limpieza de la guía del kit (<strong>labs/README.md</strong>) borra todo lo que dejó en Docker: contenedores, volúmenes, red e imágenes.',
         )
       : t('Run one step at a time in your terminal, from the extracted <strong>labs</strong> folder. Commands work in PowerShell, bash and zsh.', 'Ejecutá un paso por vez en tu terminal, desde la carpeta <strong>labs</strong> descomprimida. Los comandos funcionan en PowerShell, bash y zsh.') +
         (practiceTopic() ? t(` The live viewer starts in lesson ${viewerLesson}.`, ` El visor en vivo se levanta en la lección ${viewerLesson}.`) : '');
   }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div><h2>${e(L(s.title))}</h2><p>${e(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('I ran & understood it', 'Lo ejecuté y entendí') : t('Next step', 'Siguiente paso')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div><h2>${e(L(s.title))}</h2><p>${gloss(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('I ran & understood it', 'Lo ejecuté y entendí') : t('Next step', 'Siguiente paso')} →</button></div>`;
   }
   // What each part of the command does, line by line, with a drawing of what it connects. A step
   // of several lines opens the first one; the others open on a click.
   function commandParts(s) {
     const lines = window.KAFKA_COMMANDS ? window.KAFKA_COMMANDS.explainCommand(s.command) : [];
     if (!lines.length) return '';
-    const body = (x) => `<div class="cmd-figure">${x.figure[lang]}</div><dl class="cmd-parts">${x.parts.map((p) => `<div><dt><code>${e(p.text)}</code></dt><dd>${e(L(p.about))}</dd></div>`).join('')}</dl>`;
+    const body = (x) => `<div class="cmd-figure">${x.figure[lang]}</div><dl class="cmd-parts">${x.parts.map((p) => `<div><dt><code>${e(p.text)}</code></dt><dd>${gloss(L(p.about))}</dd></div>`).join('')}</dl>`;
     const title = t('What this command does', 'Qué hace este comando');
     return `<section class="cmd-explain" aria-label="${title}"><strong class="cmd-explain-title">${title}</strong>${
       lines.length === 1
@@ -271,7 +273,7 @@
   // What to observe after the step, in each place it shows: the terminal, the viewer, the console.
   function observeBlock(s) {
     const places = { terminal: t('In the terminal', 'En la terminal'), visor: t('In the viewer', 'En el visor'), console: t('In the console', 'En la consola') };
-    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.observe.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${e(L(o))}</p></div>`).join('')}</div>`;
+    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.observe.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p></div>`).join('')}</div>`;
   }
   /* Lessons with a practice topic point at it in the live viewer of lesson 01. */
   // The practice topic of this lesson, read from its prepare step: lab1, lab34. A lesson without one
@@ -293,7 +295,7 @@
     const chosen = answers[qi],
       done = chosen !== undefined,
       correct = chosen === q.correct;
-    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter">${String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback" aria-live="polite"><strong>${correct ? t('That’s the distinction.', 'Esa es la distinción.') : t('Revisit the boundary.', 'Revisá el límite.')}</strong>${e(L(q.explanation))}</div>` : ''}</div>`;
+    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${gloss(L(q.explanation))}</div>` : ''}</div>`;
   }
   function quizCompletion() {
     return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? '✓' : '○'} ${t('Docker lab', 'Laboratorio Docker')} &nbsp; ${progress[lesson.slug]?.quiz ? '✓' : '○'} ${t('Checkpoint', 'Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to lab', 'Volvé al laboratorio')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
@@ -322,10 +324,10 @@
       ['check', t('Checkpoint', 'Control')],
       ['sources', t('Go deeper', 'Profundizá')],
     ];
-    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${e(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
+    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
-    const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${e(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${e(L(lesson.experiment))}</div></section>`;
-    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${e(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}</div></section>`;
+    const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
+    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}</div></section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
     return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}</main></div>`;
@@ -435,7 +437,12 @@
             progress[lesson.slug] = { ...progress[lesson.slug], quiz: true };
             save();
           }
+          // The page is drawn again: the panel keeps its scroll and the chosen option keeps the focus.
+          const top = $('#lesson-panel')?.scrollTop || 0;
           render();
+          const panel = $('#lesson-panel');
+          if (panel) panel.scrollTop = top;
+          $(`[data-answer="${qi}:${choice}"]`)?.focus({ preventScroll: true });
         }),
     );
     document
@@ -471,11 +478,11 @@
   }
   function bindObjects(model = null, target = null) {
     (target || document).querySelectorAll('[data-node]').forEach((el) => {
-      el.onclick = () => inspect(el.dataset.node, model, target);
+      el.onclick = () => inspect(el.dataset.node, model, target, el);
       el.onkeydown = (event) => {
         if (['Enter', ' '].includes(event.key)) {
           event.preventDefault();
-          inspect(el.dataset.node, model, target);
+          inspect(el.dataset.node, model, target, el);
         }
       };
     });
@@ -494,7 +501,6 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
   function stopAnimation() {
     if (!anim) return;
-    clearTimeout(anim.timer);
     clearTimeout(anim.fade);
     anim.layer.remove();
     anim.bubble.remove();
@@ -533,7 +539,7 @@
     const bubble = document.createElement('div');
     bubble.className = 'anim-bubble';
     area.appendChild(bubble);
-    anim = { moments, layer, bubble, svg, area, timer: 0 };
+    anim = { moments, layer, bubble, svg, area };
     moment(Math.max(0, Math.min(moments.length - 1, start)));
   }
   // A place of the model: a point of its drawing, or the centre of one of its objects.
@@ -546,7 +552,6 @@
   function moment(i) {
     const a = anim;
     if (!a) return;
-    clearTimeout(a.timer);
     clearTimeout(a.fade);
     const m = a.moments[i], total = a.moments.length;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -571,33 +576,50 @@
         if (m.add) a.fade = setTimeout(() => g.classList.add('arrived'), 1400);
       }
     }
-    a.bubble.innerHTML = `<p>${e(m.text)}</p><div class="anim-bar"><span>${i + 1} / ${total}</span><button type="button" data-anim="prev" aria-label="${t('Previous moment', 'Momento anterior')}" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-anim="next" aria-label="${i === total - 1 ? t('Play it again', 'Verla de nuevo') : t('Next moment', 'Momento siguiente')}">${i === total - 1 ? '↺' : '›'}</button><button type="button" data-anim="close" aria-label="${t('Close the animation', 'Cerrá la animación')}">×</button></div>`;
+    a.bubble.innerHTML = `<p>${gloss(m.text)}</p><div class="anim-bar"><span>${i + 1} / ${total}</span><button type="button" data-anim="prev" aria-label="${t('Previous moment', 'Momento anterior')}" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-anim="next" aria-label="${i === total - 1 ? t('Play it again', 'Verla de nuevo') : t('Next moment', 'Momento siguiente')}">${i === total - 1 ? '↺' : '›'}</button><button type="button" data-anim="close" aria-label="${t('Close the animation', 'Cerrá la animación')}">×</button></div>`;
     a.bubble.querySelector('[data-anim="prev"]').onclick = () => moment(i - 1);
     a.bubble.querySelector('[data-anim="next"]').onclick = () => moment(i === total - 1 ? 0 : i + 1);
     a.bubble.querySelector('[data-anim="close"]').onclick = stopAnimation;
-    // The bubble goes under the place it talks about or over it, wherever it covers less of what
-    // the animation has drawn.
-    const [x, y] = place(m.at || (m.token && m.token.to) || [380, 230]);
+    // The bubble goes beside the object it talks about, wherever it covers least of that object, of
+    // what the beat marks and of what the animation has drawn.
+    const at = m.at || (m.token && m.token.to) || [380, 230];
+    const [x, y] = place(at);
     const ctm = a.svg.getScreenCTM(), box = a.area.getBoundingClientRect();
+    a.bubble.dataset.at = typeof at === 'string' ? at : '';
     if (ctm) {
       const sx = ctm.a * x + ctm.e - box.left, sy = ctm.d * y + ctm.f - box.top;
+      // The object the bubble talks about: the bubble goes beside it, never on it.
+      const node = typeof at === 'string' ? a.svg.querySelector(`[data-node="${at}"]`) : null;
+      // An object and its label, when the object has no text of its own and its label is drawn right after it.
+      const whole = (n) => {
+        const r = n.getBoundingClientRect(), l = n.nextElementSibling;
+        if (n.querySelector('text') || !l || l.tagName !== 'text') return r;
+        const q = l.getBoundingClientRect();
+        return { left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: Math.min(r.top, q.top), bottom: Math.max(r.bottom, q.bottom) };
+      };
+      const own = node ? whole(node) : { left: sx + box.left - 12, right: sx + box.left + 12, top: sy + box.top - 12, bottom: sy + box.top + 12 };
+      const obj = { left: own.left - box.left, right: own.right - box.left, top: own.top - box.top, bottom: own.bottom - box.top };
       // What the bubble must not cover: what the beats drew, and the token where it arrives, which
       // counts ten times as much.
       const drawn = [...a.layer.children].filter((n) => !n.classList.contains('anim-token')).map((n) => [n.getBoundingClientRect(), 1]);
+      // The object it talks about counts ten times, and each object the beat marks six.
+      drawn.push([own, 10]);
+      a.svg.querySelectorAll('.anim-mark').forEach((n) => n !== node && drawn.push([whole(n), 6]));
       if (m.token) {
         // A margin of 4 units keeps the bubble from even touching it.
         const [tx, ty] = place(m.token.to), tw = 12 + m.token.label.length * 3.6;
         drawn.push([{ left: ctm.a * (tx - tw) + ctm.e, right: ctm.a * (tx + tw) + ctm.e, top: ctm.d * (ty - 16) + ctm.f, bottom: ctm.d * (ty + 16) + ctm.f }, 10]);
       }
-      // Under the place, over it, to its right or to its left: the first that covers least. When
-      // every place covers something, a wider bubble is shorter and may fit.
+      // Under the object, over it, to its right or to its left, then a corner of the model: the first
+      // that covers least. When every place covers something, a wider bubble is shorter and may fit.
       let best = null;
-      for (const width of [340, 440, 540]) {
+      for (const width of [340, 440, 540, 640, box.width]) {
         a.bubble.style.width = Math.min(width, box.width - 16) + 'px';
         const bw = a.bubble.offsetWidth, bh = a.bubble.offsetHeight;
         const covered = ([left, top]) => drawn.reduce((s, [r, w]) => s + w * Math.max(0, Math.min(r.right - box.left, left + bw) - Math.max(r.left - box.left, left)) * Math.max(0, Math.min(r.bottom - box.top, top + bh) - Math.max(r.top - box.top, top)), 0);
         const cx = (v) => Math.max(8, Math.min(v, box.width - bw - 8)), cy = (v) => Math.max(8, Math.min(v, box.height - bh - 8));
-        for (const p of [[cx(sx - bw / 2), cy(sy + 24)], [cx(sx - bw / 2), cy(sy - bh - 24)], [cx(sx + 28), cy(sy - bh / 2)], [cx(sx - bw - 28), cy(sy - bh / 2)]]) {
+        const mx = (obj.left + obj.right) / 2, my = (obj.top + obj.bottom) / 2;
+        for (const p of [[cx(mx - bw / 2), cy(obj.bottom + 12)], [cx(mx - bw / 2), cy(obj.top - bh - 12)], [cx(obj.right + 12), cy(my - bh / 2)], [cx(obj.left - bw - 12), cy(my - bh / 2)], [cx(8), cy(8)], [cx(box.width), cy(8)], [cx(8), cy(box.height)], [cx(box.width), cy(box.height)]]) {
           const c = covered(p);
           if (!best || c < best.c) best = { p, c, width: a.bubble.style.width };
         }
@@ -614,7 +636,6 @@
     a.bubble.style.scrollMarginBottom = '8px';
     a.bubble.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     $('#announce').textContent = m.text;
-    if (!still && i < total - 1) a.timer = setTimeout(() => moment(i + 1), 3200 + m.text.length * 35);
   }
   function refreshModel() {
     stopAnimation();
@@ -624,7 +645,7 @@
     bindObjects();
     if (focused) document.querySelector(`[data-sim-action="${focused}"]`)?.focus();
   }
-  function inspect(key, model = null, area = null) {
+  function inspect(key, model = null, area = null, el = null) {
     const v = model || aboutModel || KafkaVisuals.render(lesson.visual, frame, sim, lang, theme),
       text = v.details[key];
     if (!text) return;
@@ -632,8 +653,25 @@
     target.querySelector('.object-info')?.remove();
     const div = document.createElement('div');
     div.className = 'object-info';
-    div.innerHTML = `${e(text)}<button aria-label="${t('Close details', 'Cerrá los detalles')}">×</button>`;
+    div.innerHTML = `${gloss(text)}<button aria-label="${t('Close details', 'Cerrá los detalles')}">×</button>`;
     target.appendChild(div);
+    // The text goes at the bottom of the model, or at the top when the bottom would cover the object it describes.
+    if (el) {
+      const o = el.getBoundingClientRect();
+      const over = () => {
+        const r = div.getBoundingClientRect();
+        return Math.max(0, Math.min(o.right, r.right) - Math.max(o.left, r.left)) * Math.max(0, Math.min(o.bottom, r.bottom) - Math.max(o.top, r.top));
+      };
+      const below = over();
+      if (below > 0) {
+        div.style.top = '14px';
+        div.style.bottom = 'auto';
+        if (over() >= below) {
+          div.style.top = '';
+          div.style.bottom = '';
+        }
+      }
+    }
     div.querySelector('button').onclick = () => div.remove();
     $('#announce').textContent = text;
   }
@@ -715,11 +753,12 @@
       const v = KafkaVisuals.render(lesson.visual, frame, sim, lang, theme);
       dialog(
         L(lesson.title),
-        '<div class="expanded-model">' + v.svg + '</div><p>' + e(L(lesson.experiment)) + '</p>',
+        '<div class="expanded-model">' + v.svg + '</div><p>' + gloss(L(lesson.experiment)) + '</p>',
       );
       $('#dialog').classList.add('wide-dialog');
       bindObjects();
-    } else if (a === 'map') openMap();
+    } else if (a === 'faq') openFaq();
+    else if (a === 'map') openMap();
     else if (a === 'help') openHelp();
     else if (a === 'forum') openForum();
   }
@@ -752,6 +791,98 @@
       }
     };
     if (!d.open) d.showModal();
+  }
+  /* The words of the glossary in the texts of the course, linked as the big picture links them:
+     whole words, longest first, the first mention of each term in a text; a word with a capital
+     letter matches only as written, and a skip phrase links nothing. */
+  const TERM_WORDS = {};
+  function termWords() {
+    if (TERM_WORDS[lang]) return TERM_WORDS[lang];
+    const list = [];
+    for (const g of window.KAFKA_GLOSSARY || []) {
+      for (const w of g.match?.[lang] || []) list.push([w, g.id]);
+      for (const w of g.skip?.[lang] || []) list.push([w, null]);
+    }
+    list.sort((a, b) => b[0].length - a[0].length);
+    const byLower = new Map();
+    for (const [w, id] of list) byLower.set(w.toLowerCase(), [...(byLower.get(w.toLowerCase()) || []), [w, id]]);
+    const alt = list.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const re = list.length ? new RegExp(`(?<![\\p{L}\\p{N}_.@-])(?:${alt})(?![\\p{L}\\p{N}_]|[.-][\\p{L}\\p{N}])`, 'giu') : null;
+    return (TERM_WORDS[lang] = { re, byLower });
+  }
+  /* A text, escaped, with the first mention of each term marked. A mark can be reached with Tab
+     and opens with Enter, unless it is inside another control. */
+  function gloss(str, { seen = new Set(), inside = false } = {}) {
+    const { re, byLower } = termWords();
+    str = String(str ?? '');
+    if (!re) return e(str);
+    let out = '', last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(str))) {
+      const hit = byLower.get(m[0].toLowerCase())?.find(([w]) => w === m[0] || w === w.toLowerCase());
+      if (!hit) {
+        re.lastIndex = m.index + 1;
+        continue;
+      }
+      if (hit[1] === null || seen.has(hit[1])) continue;
+      seen.add(hit[1]);
+      out += e(str.slice(last, m.index)) + `<span class="term" data-term="${hit[1]}"${inside ? '' : ' role="button" tabindex="0"'}>${e(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    return out + e(str.slice(last));
+  }
+  /* The summary of a term, next to its word: after a short pause under the pointer, or at once
+     when the word gets the keyboard focus. It stays while the pointer is over it, and goes with
+     Escape, a click or a scroll. A touch screen has no pointing, so a tap opens the card. */
+  let pop = null, popFor = null, popShow = 0, popHide = 0;
+  function hideTerm() {
+    clearTimeout(popShow);
+    clearTimeout(popHide);
+    if (pop) pop.hidden = true;
+    popFor?.removeAttribute('aria-describedby');
+    popFor = null;
+  }
+  const hideTermSoon = () => {
+    clearTimeout(popHide);
+    popHide = setTimeout(hideTerm, 160);
+  };
+  function showTerm(word) {
+    const g = (window.KAFKA_GLOSSARY || []).find((x) => x.id === word.dataset.term);
+    if (!g || !word.isConnected) return;
+    clearTimeout(popHide);
+    // An open dialog is drawn above the page: a word inside it keeps its summary inside it too.
+    const host = word.closest('dialog') || document.body;
+    if (!pop?.isConnected || pop.parentNode !== host) {
+      pop?.remove();
+      pop = document.createElement('div');
+      pop.className = 'term-pop';
+      pop.id = 'term-pop';
+      pop.setAttribute('role', 'tooltip');
+      pop.addEventListener('pointerenter', () => clearTimeout(popHide));
+      pop.addEventListener('pointerleave', hideTermSoon);
+      host.appendChild(pop);
+    }
+    popFor?.removeAttribute('aria-describedby');
+    popFor = word;
+    word.setAttribute('aria-describedby', pop.id);
+    pop.innerHTML = `<p class="term-pop-title"><strong>${e(L(g.term))}</strong></p><p>${e(L(g.short))}</p><small>${t('Click the word for its card in the glossary', 'Hacé clic en la palabra para ver su ficha en el glosario')}</small>`;
+    pop.hidden = false;
+    // Under the word, or over it when there is more room above; never over the word itself.
+    const r = word.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 8, gap = 8;
+    const below = innerHeight - r.bottom - gap - m, above = r.top - gap - m;
+    const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2));
+    const y = h <= below || below >= above ? Math.min(r.bottom + gap, innerHeight - h - m) : Math.max(m, r.top - gap - h);
+    pop.style.left = `${Math.round(x)}px`;
+    pop.style.top = `${Math.round(Math.max(m, y))}px`;
+  }
+  // The card of a term: the glossary, open on it.
+  function openTerm(id) {
+    const i = (window.KAFKA_GLOSSARY || []).findIndex((x) => x.id === id);
+    if (i < 0) return;
+    hideTerm();
+    glossarySearch = '';
+    glossaryIndex = i;
+    openGlossary();
   }
   /* The glossary of assets/glossary.js, the same terms that the big picture links. A term with a
      figure of its own shows it; the others show the model of the lesson that teaches them. The
@@ -850,6 +981,23 @@
     const live = $('#announce');
     if (live) live.textContent = text;
   }
+  // The frequently asked questions of the course, each with the lessons that teach what it answers.
+  function openFaq() {
+    const lessonLink = (slug) => {
+      const l = course.lessons.find((x) => x.slug === slug);
+      return l ? `<a href="${link(l)}">${String(l.id).padStart(2, '0')} ${e(L(l.title))}</a>` : '';
+    };
+    dialog(
+      t('Frequently asked questions', 'Preguntas frecuentes'),
+      `<div class="faq">${course.faq
+        .map(
+          (f) =>
+            `<details><summary>${e(L(f.question))}</summary><p>${gloss(L(f.answer))}</p>${f.command ? `<pre class="faq-command"><code>${e(f.command)}</code></pre>` : ''}${f.see ? `<p class="faq-see">${t('Lessons:', 'Lecciones:')} ${f.see.map(lessonLink).join(' · ')}</p>` : ''}</details>`,
+        )
+        .join('')}</div>`,
+    );
+    $('#dialog').classList.add('wide-dialog');
+  }
   function openHelp() {
     dialog(
       t('A small guide to the guide', 'Una guía breve de la guía'),
@@ -857,12 +1005,13 @@
         [t('Next / previous scene or lab step', 'Siguiente / anterior escena o paso'), '→ / ←'],
         [t('Open the course map', 'Abrí el mapa del curso'), 'M'],
         [t('Open the glossary', 'Abrí el glosario'), 'G'],
+        [t('Open the frequently asked questions', 'Abrí las preguntas frecuentes'), 'F'],
         [t('Close a dialog', 'Cerrá una ventana'), 'Esc'],
       ]
         .map(([a, b]) => `<div class="help-row"><span>${a}</span><kbd>${b}</kbd></div>`)
         .join(
           '',
-        )}<p>${t('Progress is self-reported for labs. Completing a checkpoint does not prove that a Docker command ran. No account or telemetry is used. Diagrams work offline; downloading Docker images needs internet the first time.', 'El avance de laboratorios lo declarás vos. Resolver un control no prueba que se ejecutó un comando Docker. No hay cuenta ni telemetría. Los diagramas funcionan sin internet; la primera descarga de imágenes Docker necesita conexión.')}</p><p>${t('New to Kafka? Read', '¿Nuevo en Kafka? Leé')} <a href="${aboutLink()}">${t('What Kafka is', 'Qué es Kafka')}</a>${t(' first: five minutes on what it is, where it came from and where it fits.', ' primero: cinco minutos sobre qué es, de dónde salió y dónde encaja.')}</p><p>${t('Each lesson has a discussion in the Go deeper tab: threads on GitHub Discussions, shown through giscus only when you open them on the published site; posting needs a GitHub account.', 'Cada lección tiene una discusión en la pestaña Profundizá: hilos en GitHub Discussions, mostrados con giscus solo cuando los abrís en el sitio publicado; publicar pide una cuenta de GitHub.')}</p><a class="btn primary" href="${prefix}downloads/kafka-labs.zip" download>${t('Download the complete lab kit', 'Descargá el kit completo')} ↓</a>`,
+        )}<p>${t('Progress is self-reported for labs. Completing a checkpoint does not prove that a Docker command ran. Progress stays in this browser; on the published site, signing in with GitHub, from the Prumathe home page, also keeps it on the server. There is no telemetry. Diagrams work offline; downloading Docker images needs internet the first time.', 'El avance de laboratorios lo declarás vos. Resolver un control no prueba que se ejecutó un comando Docker. El avance queda en este navegador; en el sitio publicado, entrar con GitHub, desde la portada de Prumathe, lo guarda también en el servidor. No hay telemetría. Los diagramas funcionan sin internet; la primera descarga de imágenes Docker necesita conexión.')}</p><p>${t('New to Kafka? Read', '¿Nuevo en Kafka? Leé')} <a href="${aboutLink()}">${t('What Kafka is', 'Qué es Kafka')}</a>${t(' first: five minutes on what it is, where it came from and where it fits.', ' primero: cinco minutos sobre qué es, de dónde salió y dónde encaja.')}</p><p>${t('Each lesson has a discussion in the Go deeper tab: threads on GitHub Discussions, shown through giscus only when you open them on the published site; posting needs a GitHub account.', 'Cada lección tiene una discusión en la pestaña Profundizá: hilos en GitHub Discussions, mostrados con giscus solo cuando los abrís en el sitio publicado; publicar pide una cuenta de GitHub.')}</p><a class="btn primary" href="${prefix}downloads/kafka-labs.zip" download>${t('Download the complete lab kit', 'Descargá el kit completo')} ↓</a>`,
     );
   }
   document.addEventListener('keydown', (ev) => {
@@ -888,6 +1037,7 @@
       return;
     }
     if (ev.key.toLowerCase() === 'g') openGlossary();
+    else if (ev.key.toLowerCase() === 'f') openFaq();
     else if (ev.key.toLowerCase() === 'm') openMap();
     else if (
       lesson &&
@@ -898,5 +1048,56 @@
       action(ev.key === 'ArrowRight' ? 'next' : 'prev');
     } else if (ev.key === '?') openHelp();
   });
+  // The words of the glossary, wherever a text marks them.
+  document.addEventListener(
+    'click',
+    (ev) => {
+      const w = ev.target.closest?.('.term');
+      if (!w) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      openTerm(w.dataset.term);
+    },
+    true,
+  );
+  document.addEventListener(
+    'keydown',
+    (ev) => {
+      const w = ev.target.closest?.('.term');
+      if (ev.key === 'Escape' && pop && !pop.hidden) {
+        ev.stopPropagation();
+        hideTerm();
+        return;
+      }
+      if (!w || !['Enter', ' '].includes(ev.key)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      openTerm(w.dataset.term);
+    },
+    true,
+  );
+  document.addEventListener('pointerover', (ev) => {
+    const w = ev.target.closest?.('.term');
+    if (!w || ev.pointerType === 'touch') return;
+    clearTimeout(popHide);
+    if (w === popFor) return;
+    clearTimeout(popShow);
+    popShow = setTimeout(() => showTerm(w), pop && !pop.hidden ? 0 : 280);
+  });
+  document.addEventListener('pointerout', (ev) => {
+    const w = ev.target.closest?.('.term');
+    if (w && !w.contains(ev.relatedTarget)) {
+      clearTimeout(popShow);
+      hideTermSoon();
+    }
+  });
+  document.addEventListener('focusin', (ev) => {
+    const w = ev.target.closest?.('.term');
+    if (w && w.matches(':focus-visible')) showTerm(w);
+  });
+  document.addEventListener('focusout', (ev) => {
+    if (ev.target.closest?.('.term') === popFor) hideTermSoon();
+  });
+  window.addEventListener('scroll', hideTerm, true);
   render();
 })();

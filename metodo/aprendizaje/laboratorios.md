@@ -287,3 +287,10 @@ Después de detener todos los brokers y volver a levantarlos, Docker puede darle
 
 Origen: Kafka 2.6.0, en la corrida paso a paso: después del stop completo de la lección 01, el visor quedó en TimeoutException hasta reiniciarlo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: ninguno automático; una card del [tablero](../../tablero.md) pide que el visor se recupere solo.
+
+### Cada laboratorio arranca de cero
+
+El primer paso de cada laboratorio baja todo lo que el curso dejó, servicios opcionales y datos incluidos, y levanta el entorno vacío. Un laboratorio que hereda el estado de otro falla de formas que la lección no explica: servicios de un kit anterior que siguen corriendo, datos con otra numeración, un cliente que no encuentra a los brokers porque quedaron detenidos. Y la guía del kit da el comando que borra todos los rastros del curso, limitado a lo que el curso creó.
+
+Origen: Kafka 2.8.0 y kit 3.1.0, haciendo los laboratorios: un visor de un kit anterior mostraba otra numeración y `prepare` no encontraba a kafka1 con los brokers detenidos ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
+Control: el primer paso de cada laboratorio empieza con la misma línea de borrado; las suites corren el borrado y la limpieza en un proyecto propio.

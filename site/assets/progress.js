@@ -1,0 +1,136 @@
+/* The progress of a learner on the server, on the published site only. site/scripts/build.mjs
+   adds this script to every page of each course, with the course and the key under which the
+   course keeps its progress in the browser (data-course, data-key), and to the home page, which
+   shows the account panel in the element marked data-account.
+
+   The browser stays the base: a course writes its progress there, as it does when opened from a
+   folder. When the learner is signed in, this script joins that progress with the one kept on the
+   server, in both directions: a mark done in either place stays done. If the server brought marks
+   that this browser did not have, the page is drawn again once, from the joined progress. Without
+   a server that answers /api (a local copy, or a site where sign-in is not set up), it does
+   nothing. */
+(() => {
+  // Only a page served over the network can reach a server.
+  if (!/^https?:$/.test(location.protocol)) return;
+  const me = document.currentScript;
+  const course = me?.dataset.course, key = me?.dataset.key;
+  const api = (path, init = {}) => fetch('/api/' + path, { credentials: 'same-origin', ...init, headers: { 'Content-Type': 'application/json', ...(init.headers || {}) } });
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(key) || '{}') || {};
+    } catch {
+      return {};
+    }
+  };
+  const marks = (p) => Object.entries(p || {}).flatMap(([slug, m]) => Object.entries(m || {}).filter(([, v]) => v === true).map(([k]) => slug + ':' + k));
+  let signedIn = false;
+
+  // A course page: every change the course writes is sent, a moment later, to be joined.
+  if (course && key) {
+    let timer = 0;
+    const send = (keepalive = false) => {
+      clearTimeout(timer);
+      if (signedIn) api('progress/' + course, { method: 'PUT', body: JSON.stringify({ progress: read() }), keepalive }).catch(() => {});
+    };
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      write.call(this, k, v);
+      if (this === localStorage && k === key && signedIn) {
+        clearTimeout(timer);
+        timer = setTimeout(send, 800);
+      }
+    };
+    addEventListener('pagehide', () => timer && send(true));
+    api('me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((who) => (who?.login ? api('progress/' + course) : null))
+      .then((r) => (r?.ok ? r.json() : null))
+      .then((server) => {
+        if (!server) return;
+        signedIn = true;
+        const local = read(), joined = structuredClone(local);
+        for (const [slug, m] of Object.entries(server.progress || {})) joined[slug] = { ...joined[slug], ...m };
+        const fresh = marks(server.progress).filter((x) => !marks(local).includes(x));
+        if (marks(local).some((x) => !marks(server.progress).includes(x))) send();
+        if (!fresh.length) return;
+        write.call(localStorage, key, JSON.stringify(joined));
+        const once = 'prumathe-joined-' + course;
+        if (!sessionStorage.getItem(once)) {
+          sessionStorage.setItem(once, '1');
+          location.reload();
+        }
+      })
+      .catch(() => {});
+    return;
+  }
+
+  // The home page: the account panel, drawn again whenever the page draws itself again.
+  const T = {
+    en: {
+      title: 'Your progress',
+      out: 'Each course keeps your progress in this browser. Sign in with GitHub to keep it on the server too, and find it in any browser.',
+      signIn: 'Sign in with GitHub',
+      in: (login) => `Signed in as ${login}. Your progress in every course is kept on the server and joined with the progress of each browser where you sign in.`,
+      signOut: 'Sign out',
+      erase: 'Erase what the server keeps',
+      sure: 'Click again to erase it all',
+      privacy: 'What is kept, and why',
+      notice: [
+        'Signing in is optional. Without it, the courses keep your progress only in your browser, and nothing reaches the server.',
+        'When you sign in, the server of the courses keeps your GitHub numeric id and user name, to recognize you, and, for each course, which labs and checkpoints you marked as done, to show them in any browser. It keeps nothing else from GitHub: no email, no repositories, no access token. A cookie keeps your session for 30 days.',
+        'The data are stored in a Cloudflare D1 database in the European Union. They are not shared, sold or used for anything else.',
+        'The button above erases everything the server keeps about you, at once. For any question, write to prumathe01@gmail.com. Prumathe is run by Andrés Landa.',
+      ],
+    },
+    es: {
+      title: 'Tu progreso',
+      out: 'Cada curso guarda tu progreso en este navegador. Entrá con GitHub para guardarlo también en el servidor y encontrarlo en cualquier navegador.',
+      signIn: 'Entrá con GitHub',
+      in: (login) => `Entraste como ${login}. Tu progreso en cada curso se guarda en el servidor y se junta con el de cada navegador donde entres.`,
+      signOut: 'Cerrá la sesión',
+      erase: 'Borrá lo que guarda el servidor',
+      sure: 'Hacé clic de nuevo para borrar todo',
+      privacy: 'Qué se guarda y para qué',
+      notice: [
+        'Entrar es opcional. Sin entrar, los cursos guardan tu progreso solo en tu navegador, y nada llega al servidor.',
+        'Cuando entrás, el servidor de los cursos guarda tu id numérico y tu nombre de usuario de GitHub, para reconocerte, y, de cada curso, qué laboratorios y controles marcaste como hechos, para mostrarlos en cualquier navegador. No guarda nada más de GitHub: ni email, ni repositorios, ni token de acceso. Una cookie mantiene tu sesión 30 días.',
+        'Los datos se guardan en una base Cloudflare D1 en la Unión Europea. No se comparten, no se venden ni se usan para otra cosa.',
+        'El botón de arriba borra de una vez todo lo que el servidor guarda de vos. Para cualquier consulta, escribí a prumathe01@gmail.com. Prumathe está a cargo de Andrés Landa.',
+      ],
+    },
+  };
+  const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let state = null;
+  function draw() {
+    const box = document.querySelector('[data-account]');
+    if (!box || !state || box.dataset.drawn === state.mode + document.documentElement.lang) return;
+    const t = T[document.documentElement.lang === 'es' ? 'es' : 'en'];
+    const notice = `<details class="account-privacy"><summary>${t.privacy}</summary>${t.notice.map((p) => `<p>${e(p)}</p>`).join('')}</details>`;
+    box.innerHTML =
+      state.mode === 'in'
+        ? `<div class="section-head"><span class="eyebrow">${t.title}</span><p>${e(t.in(state.login))}</p></div><div class="account-actions"><button type="button" class="btn" data-account-out>${t.signOut}</button><button type="button" class="btn" data-account-erase>${t.erase}</button></div>${notice}`
+        : `<div class="section-head"><span class="eyebrow">${t.title}</span><p>${t.out}</p></div><div class="account-actions"><a class="btn primary" href="/api/auth/login?return=${encodeURIComponent(location.pathname + location.search)}">${t.signIn}</a></div>${notice}`;
+    box.hidden = false;
+    box.dataset.drawn = state.mode + document.documentElement.lang;
+    box.querySelector('[data-account-out]')?.addEventListener('click', () => api('auth/logout', { method: 'POST' }).finally(() => location.reload()));
+    box.querySelector('[data-account-erase]')?.addEventListener('click', (ev) => {
+      const b = ev.currentTarget;
+      if (!b.dataset.sure) {
+        b.dataset.sure = '1';
+        b.textContent = t.sure;
+        return;
+      }
+      api('me', { method: 'DELETE' }).finally(() => location.reload());
+    });
+  }
+  api('me')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((who) => {
+      // No answer, or sign-in not set up on this site: no panel.
+      if (!who?.available) return;
+      state = who.login ? { mode: 'in', login: who.login } : { mode: 'out' };
+      draw();
+    })
+    .catch(() => {});
+  new MutationObserver(draw).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang'] });
+})();

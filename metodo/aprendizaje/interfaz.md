@@ -191,7 +191,14 @@ Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, a 1440
 
 ### Una escena se anima en pocos pasos, y la burbuja no tapa el dibujo
 
-La historia de una escena se reproduce en pocos pasos: en cada uno, una ficha va de un lugar a otro y una burbuja dice qué pasa. La burbuja va donde tapa menos del dibujo y queda a la vista, también debajo de un encabezado pegado arriba de la página; la ficha se apaga al llegar, y con movimiento reducido nada avanza solo.
+La historia de una escena se reproduce en pocos pasos: en cada uno, una ficha va de un lugar a otro y una burbuja dice qué pasa. La burbuja va al lado del objeto del que habla, nunca encima: se mide contra el objeto entero, su rótulo y lo que el paso marca, no contra un punto. Lo mismo vale para el texto que describe un objeto seleccionado. La burbuja queda a la vista, también debajo de un encabezado pegado arriba de la página; la ficha se apaga al llegar, y con movimiento reducido nada avanza solo.
 
-Origen: Kafka 2.6.0. En la primera versión la burbuja tapaba lo que el momento acababa de dibujar; después, la pasada de navegador la encontró debajo del encabezado de la apariencia Lectura a 1024x768, donde el clic en su botón caía en otro ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Origen: Kafka 2.6.0. En la primera versión la burbuja tapaba lo que el momento acababa de dibujar; después, la pasada de navegador la encontró debajo del encabezado de la apariencia Lectura a 1024x768, donde el clic en su botón caía en otro. En Kafka 2.7.1 la burbuja todavía tapaba objetos altos, porque se ubicaba por el centro del objeto, y el texto de un objeto seleccionado tapaba los objetos de abajo ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: `npm run check` exige de dos a cinco pasos por escena, con su texto en los dos idiomas; que la burbuja y la ficha queden dentro del dibujo y que el botón de la burbuja se pueda tocar no tiene control automático y se revisa en la pasada de navegador, en las cuatro apariencias.
+
+### El glosario se explica en todos los textos de un curso
+
+Una palabra del glosario muestra su resumen al pasar el puntero o llegar con Tab, y su ficha con un clic, en cualquier texto del curso donde aparece, no solo en el panorama: escenas, pasos, burbujas, laboratorios, explicaciones de comandos, controles y preguntas frecuentes. Se marca la primera mención de cada término en un texto, para que la página no quede subrayada entera; adentro de otro control la palabra no toma el foco por su cuenta.
+
+Origen: Kafka 2.8.0, haciendo los laboratorios: el glosario solo se explicaba al pasar el mouse en el panorama ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
+Control: pasada de navegador sobre una escena, un laboratorio, las preguntas frecuentes y una página aparte, en los dos idiomas.

@@ -6,13 +6,13 @@ Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. N
 
 ## First run / Primera ejecución
 
-Course kit 3.0.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 3.1.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 3.0.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 3.1.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
-Coming from an earlier kit: from this kit on, each lesson uses its own number, so the practice topics of an earlier kit carry the numbers of other lessons, and a cluster created before Kafka 4.4 keeps the feature levels it was created with (`metadata.version` stays at 4.1) while the lessons describe a new 4.4 cluster. Erase the course data once, with the `down --volumes` command at the end of this guide, before you continue. That command does not reach what belonged to the two services this kit no longer has, `mirror` and `share`: if you ran their lessons, add `--remove-orphans` to it and then run `docker volume rm kafka-from-scratch_mirror-data kafka-from-scratch_share-data`.
+Coming from an earlier kit: the first step of every lab erases the containers and the data that an earlier kit left, so its practice topics, numbered for other lessons, and a cluster created before Kafka 4.4, which keeps the feature levels it was created with, are gone when the lab starts. Only the volumes of the two services this kit no longer has, `mirror` and `share`, stay; the cleanup at the end of this guide removes them with the rest.
 
-Si venís de un kit anterior: desde este kit, cada lección usa su propio número, así que los tópicos de práctica de un kit anterior llevan los números de otras lecciones, y un clúster creado antes de Kafka 4.4 conserva los niveles de función con los que se creó (`metadata.version` queda en 4.1) mientras las lecciones describen un clúster nuevo de 4.4. Borrá los datos del curso una vez, con el comando `down --volumes` del final de esta guía, antes de seguir. Ese comando no alcanza a lo que era de los dos servicios que este kit ya no tiene, `mirror` y `share`: si corriste sus lecciones, agregale `--remove-orphans` y después corré `docker volume rm kafka-from-scratch_mirror-data kafka-from-scratch_share-data`.
+Si venís de un kit anterior: el primer paso de cada laboratorio borra los contenedores y los datos que dejó un kit anterior, así que sus tópicos de práctica, numerados para otras lecciones, y un clúster creado antes de Kafka 4.4, que conserva los niveles de función con los que se creó, ya no están cuando el laboratorio arranca. Solo quedan los volúmenes de los dos servicios que este kit ya no tiene, `mirror` y `share`; la limpieza del final de esta guía los borra con el resto.
 
 ```sh
 docker compose version
@@ -51,6 +51,17 @@ Abrí http://localhost:18090. El visor es una página que lee el clúster de tre
 Lessons run from **00 to 35**, and each one uses its own number: lesson N prepares its topic `labN` with `prepare N`, and its other commands carry the same N. Lesson 00 only creates `lab0`, to show the convention. Lesson 31 creates `lab31` with Kafka's own script, so `prepare 31` only deletes it. Lesson 32 runs its tests without a cluster and then sends to `lab32` with the code it tested. Lesson 35 uses a separate [complete Spring Boot project](spring/README.md), with `KafkaTemplate` and `@KafkaListener`, on `lab35`, which `prepare 35` creates with the three partitions that the project's `NewTopic` declares. Copy the commands printed on the page.
 
 Las lecciones van de **00 a 35**, y cada una usa su propio número: la lección N prepara su tópico `labN` con `prepare N`, y sus otros comandos llevan el mismo N. La lección 00 solo crea `lab0`, para mostrar la convención. La lección 31 crea `lab31` con el script de Kafka, así que `prepare 31` solo lo borra. La lección 32 corre sus tests sin clúster y después envía a `lab32` con el código que probó. La lección 35 usa un [proyecto Spring Boot completo](spring/README.md), con `KafkaTemplate` y `@KafkaListener`, sobre `lab35`, que `prepare 35` crea con las tres particiones que declara el `NewTopic` del proyecto. Copiá los comandos de la página.
+
+Every lab starts from zero. Its first step removes everything the course left in Docker, the services of every profile and the data of earlier lessons included, then starts the cluster and the viewer empty and prepares the topics of its lesson:
+
+```sh
+docker compose --profile "*" down --volumes --remove-orphans
+docker compose up -d --wait
+docker compose up -d visor
+docker compose run --rm lab prepare N
+```
+
+Cada laboratorio arranca de cero. Su primer paso borra todo lo que el curso dejó en Docker, los servicios de todos los perfiles y los datos de lecciones anteriores incluidos; después levanta el clúster y el visor vacíos y prepara los tópicos de su lección, con los mismos comandos.
 
 `prepare N` deletes and recreates only `labN`, its `labN-*` outputs, and that lesson’s Streams internal topics where applicable. It resets the lesson’s known inactive groups and refuses to reset them while active. Stop all `watch`, `streams` and `windows` commands before preparing again. Preparation does not erase optional database volumes or Connect files. Repeating `outbox create` explicitly resets the one demo event’s sent flag.
 
@@ -103,24 +114,24 @@ El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada 
 
 ## Cleanup / Limpieza
 
-Stop without deleting data / Detené sin borrar datos:
+Stop every service of the course without deleting data / Detené todos los servicios del curso sin borrar datos:
 
 ```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring stop
+docker compose --profile "*" stop
 ```
 
-Remove the course containers and network but keep named volumes / Quitá contenedores y red conservando volúmenes:
+**When you finish the course**, erase everything it left in Docker: the containers of every profile, the network, the volumes with all the data, those of earlier kits included, and the images, those built for the course in any kit and those downloaded for its services / **Cuando termines el curso**, borrá todo lo que dejó en Docker: los contenedores de todos los perfiles, la red, los volúmenes con todos los datos, los de kits anteriores incluidos, y las imágenes, las construidas para el curso en cualquier kit y las descargadas para sus servicios:
 
 ```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring down
+docker compose --profile "*" down --volumes --remove-orphans --rmi all
+docker volume prune --all --force --filter label=com.docker.compose.project=kafka-from-scratch
+docker image prune --all --force --filter label=com.docker.compose.project=kafka-from-scratch
 ```
 
-**Only when you want to erase all course data**, including outbox, Connect offsets and optional brokers / **Solo cuando quieras borrar todos los datos del curso**:
+Then delete the folder you extracted. Docker keeps two kinds of things that other projects may share: the base images of the builds, `maven:3.9.9-eclipse-temurin-21` and `eclipse-temurin:21-jre`, which `docker image rm` removes by name, and its build cache, which `docker builder prune` empties for every project on the machine.
 
-```sh
-docker compose --profile visor --profile kafbat --profile connect --profile database --profile security --profile deploy --profile spring down --volumes
-```
+Después borrá la carpeta que descomprimiste. Docker conserva dos cosas que otros proyectos pueden compartir: las imágenes base de las compilaciones, `maven:3.9.9-eclipse-temurin-21` y `eclipse-temurin:21-jre`, que `docker image rm` borra por nombre, y su caché de compilación, que `docker builder prune` vacía para todos los proyectos de la máquina.
 
-Never substitute a system-wide prune command. These commands are scoped to this named Compose project.
+Never substitute a system-wide prune command for the three above: the two `prune` lines reach only what carries the label of this Compose project.
 
-No lo reemplaces por una limpieza global de Docker. Estos comandos se limitan al proyecto Compose del curso.
+No reemplaces los tres comandos de arriba por una limpieza global de Docker: las dos líneas `prune` alcanzan solo lo que lleva la etiqueta de este proyecto Compose.

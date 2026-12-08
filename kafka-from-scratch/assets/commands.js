@@ -25,6 +25,7 @@ window.KAFKA_COMMANDS = (() => {
     logs: B('Shows what the containers of the service wrote to their output.', 'Muestra lo que los contenedores del servicio escribieron en su salida.'),
     build: B('Builds the image of the service from its Dockerfile.', 'Construye la imagen del servicio con su Dockerfile.'),
     rm: B('Removes the containers of the service.', 'Borra los contenedores del servicio.'),
+    down: B('Stops and removes the containers of the project and its network. The volumes, with the data of the brokers, stay unless --volumes is given.', 'Detiene y borra los contenedores del proyecto y su red. Los volúmenes, con los datos de los brokers, quedan salvo que se agregue --volumes.'),
     version: B('Prints the version of Docker Compose.', 'Imprime la versión de Docker Compose.'),
   };
   const SERVICES = {
@@ -53,6 +54,8 @@ window.KAFKA_COMMANDS = (() => {
     '--wait': B('Waits until the services are running or, when they have a health check, healthy. The brokers pass theirs when kafka-topics.sh gets an answer.', 'Espera a que los servicios estén corriendo o, si tienen un health check, saludables. Los brokers pasan el suyo cuando kafka-topics.sh recibe una respuesta.'),
     '--build': B('Builds the image again before starting, so a change in its source is included.', 'Vuelve a construir la imagen antes de arrancar, así entra cualquier cambio en su código.'),
     '-T': B('Allocates no terminal (TTY) inside the container: the command reads the text that comes through the pipe.', 'No asigna una terminal (TTY) adentro del contenedor: el comando lee el texto que llega por el pipe.'),
+    '--volumes': B('Also removes the named volumes of the project: the data of the three brokers and of the optional services. The next up starts an empty cluster.', 'Borra también los volúmenes con nombre del proyecto: los datos de los tres brokers y de los servicios opcionales. El próximo up arranca un clúster vacío.'),
+    '--remove-orphans': B('Also removes containers of the project whose service is no longer in compose.yaml, such as those of an earlier kit.', 'Borra también los contenedores del proyecto cuyo servicio ya no está en compose.yaml, como los de un kit anterior.'),
     '-sf': B('-s stops the containers first if they are running; -f removes them without asking.', '-s detiene primero los contenedores si están corriendo; -f los borra sin preguntar.'),
   };
 
@@ -224,7 +227,8 @@ window.KAFKA_COMMANDS = (() => {
     let i = 2;
     while (ws[i] === '--profile') {
       const p = ws[i + 1];
-      parts.push({ text: '--profile ' + p, about: B(`Enables the profile ${p}: the services in it, like ${PROFILES[p] || p}, are left out until the profile is enabled or the service is named.`, `Habilita el perfil ${p}: sus servicios, como ${PROFILES[p] || p}, quedan afuera hasta que se habilita el perfil o se nombra el servicio.`) });
+      if (unquote(p) === '*') parts.push({ text: '--profile ' + p, about: B('Enables every profile, so the command also reaches the services that are left out by default: the viewer, Kafbat UI, Connect, PostgreSQL, the security broker, the Spring app and the workers. The quotes keep the shell from reading the asterisk as file names.', 'Habilita todos los perfiles, así el comando alcanza también a los servicios que quedan afuera por defecto: el visor, Kafbat UI, Connect, PostgreSQL, el broker de seguridad, la app de Spring y los workers. Las comillas evitan que la terminal lea el asterisco como nombres de archivo.') });
+      else parts.push({ text: '--profile ' + p, about: B(`Enables the profile ${p}: the services in it, like ${PROFILES[p] || p}, are left out until the profile is enabled or the service is named.`, `Habilita el perfil ${p}: sus servicios, como ${PROFILES[p] || p}, quedan afuera hasta que se habilita el perfil o se nombra el servicio.`) });
       i += 2;
     }
     const verb = ws[i++];
@@ -240,6 +244,9 @@ window.KAFKA_COMMANDS = (() => {
       } else if (f === '--scale') {
         const v = ws[++i];
         parts.push({ text: '--scale ' + v, about: B(`Runs ${v.split('=')[1]} instances of the service ${v.split('=')[0]}.`, `Corre ${v.split('=')[1]} instancias del servicio ${v.split('=')[0]}.`) });
+      } else if (f === '--rmi') {
+        const v = ws[++i];
+        parts.push({ text: '--rmi ' + v, about: B('Also removes the images of the services: the ones built for the course and the ones downloaded for Kafka and the optional services. The next up downloads and builds them again.', 'Borra también las imágenes de los servicios: las construidas para el curso y las descargadas para Kafka y los servicios opcionales. El próximo up las vuelve a descargar y a construir.') });
       } else if (f === '--tail') {
         const v = ws[++i];
         parts.push({ text: '--tail ' + v, about: B(`Shows only the last ${v} lines of each container.`, `Muestra solo las últimas ${v} líneas de cada contenedor.`) });
@@ -249,7 +256,7 @@ window.KAFKA_COMMANDS = (() => {
     const service = ws[i] && SERVICES[ws[i]] ? ws[i++] : '';
     if (service) parts.push({ text: service, about: SERVICES[service] });
     const rest = ws.slice(i);
-    const scene = { kind: verb, service, rm: flags.includes('--rm'), detached: flags.includes('-d'), wait: flags.includes('--wait'), name };
+    const scene = { kind: verb, service, rm: flags.includes('--rm'), detached: flags.includes('-d'), wait: flags.includes('--wait'), volumes: flags.includes('--volumes'), rmi: flags.includes('--rmi'), name };
     if (verb === 'run' && (service === 'lab' || (name && rest[0] && LAB[rest[0]]))) {
       const cmd = rest[0];
       const args = rest.slice(1);
@@ -388,6 +395,12 @@ window.KAFKA_COMMANDS = (() => {
           cluster();
           under(port ? t('open it in your browser', 'abrilo en tu navegador') : t('it talks to the cluster', 'habla con el clúster'));
         }
+      } else if (k === 'down') {
+        compose('down');
+        s.push(F.arrow(192, 64, KX + 12, 64, 'gl-warn'));
+        s.push(F.label(280, 56, t('removes', 'borra'), 'gl-s', 'middle'));
+        cluster(['gl-gone', 'gl-gone', 'gl-gone']);
+        under(scene.volumes ? (scene.rmi ? t('and its volumes and images', 'y sus volúmenes e imágenes') : t('and its volumes: no data left', 'y sus volúmenes: sin datos')) : t('volumes keep the data', 'los volúmenes quedan'));
       } else if (k === 'stop' || k === 'restart' || k === 'rm') {
         compose(k === 'rm' ? 'rm -sf' : k);
         const svc = scene.service;

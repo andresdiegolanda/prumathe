@@ -251,7 +251,7 @@
     const commit = document.querySelector('meta[name="prumathe-published-commit"]')?.content;
     const published = at ? `<span>${e(L(site.published))} ${e(at)}${commit ? ` · commit <a href="${repo}/commit/${e(commit)}" target="_blank" rel="noopener noreferrer">${e(commit.slice(0, 7))}</a>` : ''}</span>` : '';
     const footer = `<footer class="bottom"><span>${e(L(site.footer))}</span><span><a href="mailto:${contact}">${e(L(site.contactLabel))}: ${contact}</a> · <a href="${repo}" target="_blank" rel="noopener noreferrer">${e(L(site.repoLabel))} ↗</a> · ${e(L(site.license))}</span>${published}</footer>`;
-    document.getElementById('app').innerHTML = `<a class="skip-link" href="#courses">${e(L(site.skip))}</a><div class="page">${header}<main id="main">${hero}${courses}${method}${lesson}${name}</main>${footer}</div>`;
+    document.getElementById('app').innerHTML = `<a class="skip-link" href="#courses">${e(L(site.skip))}</a><div class="page">${header}<main id="main">${hero}${courses}<section class="account" data-account hidden></section>${method}${lesson}${name}</main>${footer}</div>`;
     for (const b of document.querySelectorAll('[data-lang]')) {
       b.addEventListener('click', () => {
         lang = b.dataset.lang;
