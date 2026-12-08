@@ -687,6 +687,26 @@ header {
   opacity: 0.4;
   cursor: default;
 }
+/* The story of a scene: each beat shows its moment in the model, and the one on screen is marked. */
+.story .beat {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 1px 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 0.3s ease;
+}
+.story .beat:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.story .beat.active {
+  background: var(--mint);
+  color: var(--ink);
+}
+.play-scene {
+  margin: 4px 0 8px;
+}
 @media (prefers-reduced-motion: reduce) {
   .anim-token {
     transition: none;

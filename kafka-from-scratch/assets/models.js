@@ -1,0 +1,1143 @@
+/* The model of each lesson, drawn for its story. A model is a function of the scene (step 0, 1 or 2)
+   and of what the reader changed with its controls (state); it returns the SVG of a 760 x 460
+   drawing, made with the pieces of assets/visuals.js (k). Each scene starts from the state the
+   previous one left, and every object that a beat of curriculum.js names has an id here.
+   The visual language is the same in every lesson: orange writes, green stores, purple reads, blue
+   coordinates, red fails, and the café, its orders and order-42 are the same characters throughout. */
+window.KAFKA_MODELS = (() => {
+  const M = {};
+  // A batch: a box with its title on top and small records inside, 46 apart from x + 12.
+  const tray = (k, x, y, w, h, title, items, id, info) => {
+    k.details(id, info);
+    let s = `<g class="selectable" tabindex="0" role="button" aria-label="${title}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${k.C.white}" stroke="${k.C.blue}" stroke-width="1.5"/>${k.txt(x + 12, y + 20, title, 12, k.C.blue, 'start', 'font-weight="650"')}</g>`;
+    items.forEach((label, i) => (s += `<rect x="${x + 12 + 46 * i}" y="${y + 32}" width="40" height="30" rx="5" fill="${k.C.mint}" stroke="${k.C.line}"/>${k.txt(x + 32 + 46 * i, y + 52, label, 12, k.C.ink, 'middle')}`));
+    return s;
+  };
+  // A dashed area that can be selected and named by the beats, like the thread of a loop.
+  const area = (k, x, y, w, h, title, id, info) => {
+    k.details(id, info);
+    return `<g class="selectable" tabindex="0" role="button" aria-label="${title}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${k.C.glass}" stroke="${k.C.line}" stroke-dasharray="6 6"/></g>${k.txt(x + 14, y + 20, title, 11, k.C.muted, 'start', 'letter-spacing="1.5" font-weight="700"')}`;
+  };
+  // The three partitions of orders, one under the other from y 112, 80 apart: lane0..2, records g<p>-<i>.
+  const topic = (k, x, w, count = 3) => {
+    let s = '';
+    for (let p = 0; p < 3; p++)
+      s += k.log(x, 112 + 80 * p, w, `orders · P${p}`, Array.from({ length: count }, (_, i) => ({ label: 'E' + (i + 1), id: `g${p}-${i}`, info: k.t(`Offset ${i} of P${p}.`, `Offset ${i} de P${p}.`) })), 'lane' + p, k.t(`Partition P${p} of orders: inside a group, one member reads it at a time.`, `Partición P${p} de orders: adentro de un grupo, la lee un miembro por vez.`));
+    return s;
+  };
+  // A consumer group: a dashed area with its members, 58 apart, and an arrow from each partition to its owner.
+  // A member is { name, sub, color, id, info, parts, gone }; the arrows leave the lanes at x from and reach x to.
+  const group = (k, x, w, title, list, from, to) => {
+    let s = k.zone(x, 92, w, 34 + 58 * list.length, title);
+    list.forEach((m, i) => {
+      const y = 122 + 58 * i;
+      s += k.box(x + 15, y, w - 30, 50, m.name, m.sub, m.color, m.id, m.info);
+      if (m.gone) s += k.cross(x + w - 30, y + 25);
+      m.parts.forEach((p) => (s += k.arrow(from, 142 + 80 * p, to, y + 25, k.C.purple)));
+    });
+    return s;
+  };
+  // Three claims, one per scene, under the name of the lesson.
+  const head = (k, en, es, claims) => k.heading(k.t(en, es), k.t(...claims[k.step]));
+
+  // 00 Before you start: the browser simulates, Docker runs real Kafka, and the cycle of every lesson.
+  M['course-map'] = (k) => {
+    const { step, state, t, C } = k;
+    let s = head(k, 'HOW THIS COURSE WORKS', 'CÓMO FUNCIONA ESTE CURSO', [
+      ['Two places, two kinds of evidence.', 'Dos lugares, dos tipos de evidencia.'],
+      ['One cycle, in every lesson.', 'Un circuito, en cada lección.'],
+      ['Choose a route; every lab uses the same kit.', 'Elegí un camino; todos los laboratorios usan el mismo kit.'],
+    ]);
+    s += k.box(35, 100, 330, 105, t('Browser', 'Navegador'), t('model and scenes: a simulation', 'modelo y escenas: una simulación'), C.green, 'browser', t('The model simulates a mechanism. Moving a shape here contacts no broker.', 'El modelo simula un mecanismo. Mover una figura acá no contacta ningún broker.'));
+    s += k.box(395, 100, 330, 105, 'Docker', t('three real Kafka brokers', 'tres brokers de Kafka reales'), C.blue, 'docker', t('The lab runs real Kafka in Docker. Every command you type reaches it.', 'El laboratorio corre Kafka real en Docker. Cada comando que escribís le llega.'));
+    s += k.txt(380, 236, t('A drawing never touches a broker.', 'Un dibujo nunca toca un broker.'), 13, C.muted, 'middle');
+    const cycle = [
+      [t('Intuition', 'Intuición'), t('move the model', 'mové el modelo'), C.green, t('Predict a change, then move the model to see it.', 'Predecí un cambio y mové el modelo para verlo.')],
+      [t('Rule', 'Regla'), t('name its limit', 'nombrá su límite'), C.purple, t('State the rule, and the limit within which it holds.', 'Formulá la regla, y el límite dentro del cual vale.')],
+      [t('Experiment', 'Experimento'), t('run the lab', 'corré el laboratorio'), C.blue, t('Run the commands and compare what they print with your prediction.', 'Corré los comandos y compará lo que imprimen con tu predicción.')],
+      [t('Checkpoint', 'Control'), t('3 questions', '3 preguntas'), C.orange, t('Explain three answers. Marking the lab done is your word.', 'Explicá tres respuestas. Marcar el lab como hecho es tu palabra.')],
+    ];
+    const phase = Math.max(0, Math.min(3, Number(state.phase) || 0));
+    cycle.forEach(([label, sub, color, info], i) => {
+      s += k.box(35 + 180 * i, 265, 150, 66, label, sub, color, 'cycle' + i, info);
+      if (i < 3) s += k.arrow(188 + 180 * i, 298, 211 + 180 * i, 298, C.line);
+      if (step === 1 && phase === i) s += `<circle cx="${110 + 180 * i}" cy="347" r="6" fill="${color}"/>`;
+    });
+    if (step === 0) s += k.pill(120, 382, 520, t('The diagram teaches; the experiment tests.', 'El diagrama enseña; el experimento prueba.'), C.mint);
+    if (step === 1) {
+      s += k.txt(380, 389, t('You declare the lab done; no question can detect a command.', 'Vos declarás el lab hecho; ninguna pregunta detecta un comando.'), 13, C.ink, 'middle');
+      k.range('phase', 'Cycle marker', 'Señalador del circuito', 0, 3, phase);
+    }
+    if (step === 2) {
+      s += k.pill(35, 374, 210, t('Full course: 00 to 35', 'Completo: 00 a 35'), C.mint);
+      s += k.pill(265, 374, 210, t('Choose a unit', 'Elegí una unidad'), C.amber);
+      s += k.pill(495, 374, 230, t('Shortcuts: 15 or 24', 'Atajos: 15 o 24'), C.panelAlt);
+      s += k.txt(380, 432, t('One kit. A terminal. Free memory for three brokers.', 'Un kit. Una terminal. Memoria libre para tres brokers.'), 13, C.muted, 'middle');
+    }
+    return s;
+  };
+
+  // 01 Your first Kafka cluster: who connects from where, and where the data lives.
+  M['first-cluster'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'YOUR FIRST CLUSTER', 'TU PRIMER CLÚSTER', [
+      ['Every piece has one job.', 'Cada pieza tiene un trabajo.'],
+      ['Where you connect from decides the address.', 'Desde dónde te conectás decide la dirección.'],
+      ['Three nodes and their volumes, the same every time.', 'Tres nodos y sus volúmenes, iguales cada vez.'],
+    ]);
+    s += k.zone(178, 92, 382, 336, t('DOCKER NETWORK', 'RED DE DOCKER'));
+    for (let i = 0; i < 3; i++) {
+      s += k.box(206, 116 + 72 * i, 210, 54, 'kafka' + (i + 1), t('broker + controller', 'broker + controlador'), C.green, 'node' + i, t('A Kafka 4.4.0 node with both roles: it stores partition replicas and takes part in the KRaft metadata quorum.', 'Un nodo de Kafka 4.4.0 con los dos roles: guarda réplicas de particiones y participa del quórum de metadatos KRaft.'));
+      s += k.line(418, 143 + 72 * i, 438, 143 + 72 * i, C.muted, true);
+      s += k.cyl(442, 116 + 72 * i, 104, 54, 'kafka' + (i + 1) + '-data', '', C.muted, 'vol' + i, t('A named volume: the log of this node lives here, so stopping the container erases nothing.', 'Un volumen con nombre: el log de este nodo vive acá, así que detener el contenedor no borra nada.'));
+      if (step === 2 && i < 2) s += k.line(311, 172 + 72 * i, 311, 184 + 72 * i, C.blue, true);
+    }
+    s += k.box(206, 350, 210, 56, t('Lab client', 'Cliente del lab'), t('in the Docker network', 'en la red de Docker'), C.purple, 'client', t('A client inside the Docker network. It reaches the brokers by name: kafka1:9092.', 'Un cliente adentro de la red de Docker. Llega a los brokers por nombre: kafka1:9092.'));
+    s += k.route([[206, 378], [192, 378], [192, 154], [204, 154]], C.purple);
+    s += k.box(20, 110, 140, 66, t('Producer', 'Productor'), t('on your computer', 'en tu computadora'), C.orange, 'producer', t('A client outside Docker. It reaches the cluster through the port that kafka1 publishes: localhost:19092.', 'Un cliente fuera de Docker. Llega al clúster por el puerto que publica kafka1: localhost:19092.'));
+    s += k.line(160, 136, 204, 136, C.orange);
+    if (step === 1) s += k.chip(20, 188, 'localhost:19092', C.amber) + k.chip(426, 367, 'kafka1:9092', C.mint);
+    if (step === 2) s += k.chip(580, 130, 'Kafka 4.4.0 · KRaft', C.mint);
+    s += k.txt(380, 448, [t('A container runs an image; a volume keeps its data.', 'Un contenedor corre una imagen; un volumen guarda sus datos.'), t('Inside a container, localhost is that same container.', 'Adentro de un contenedor, localhost es ese mismo contenedor.'), t('Combined roles keep the lab small; production runs controllers apart.', 'Los roles juntos achican el laboratorio; en producción los controladores corren aparte.')][step], 13, C.muted, 'middle');
+    return s;
+  };
+
+  // 02 An event is a fact: the café writes, billing and the kitchen read at their own pace.
+  M['event-log'] = (k) => {
+    const { step, state, t, C } = k;
+    const count = Math.min(7, Math.max(4 + step, k.value('count', 4 + step)));
+    const records = Array.from({ length: count }, (_, i) => ({
+      label: 'E' + (i + 1),
+      id: 'e' + (i + 1),
+      info: t(`OrderPlaced number ${i + 1}, at offset ${i} of P0. Reading it does not remove it.`, `OrderPlaced número ${i + 1}, en el offset ${i} de P0. Leerlo no lo borra.`),
+    }));
+    let s = head(k, 'AN EVENT IS A FACT', 'UN EVENTO ES UN HECHO', [
+      ['The café writes down what happened.', 'El café anota lo que pasó.'],
+      ['New facts go at the end; reading takes nothing away.', 'Los hechos nuevos van al final; leer no se lleva nada.'],
+      ['A replay reaches back only to what is retained.', 'Un repaso llega solo hasta lo retenido.'],
+    ]);
+    s += k.box(30, 112, 140, 66, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'cafe', t('The café publishes each order once, as a fact in the past tense: OrderPlaced.', 'El café publica cada pedido una sola vez, como un hecho en pasado: OrderPlaced.'));
+    s += k.arrow(170, 145, 197, 145, C.orange);
+    s += k.log(200, 115, 530, t('topic orders · partition P0', 'tópico orders · partición P0'), records, 'p0', t('An ordered log: each record goes at the end with the next offset, and stays there after it is read.', 'Un log ordenado: cada mensaje va al final con el offset siguiente, y queda ahí después de leerse.'));
+    if (step >= 1) {
+      const pos = Math.min(count - 1, k.value('pos', 1));
+      s += k.marker(241.5 + 69 * pos, 182, t('billing', 'caja'));
+      s += k.marker(241.5 + 69 * Math.min(4, count - 1), 182, t('kitchen', 'cocina'));
+    }
+    const from = step >= 1 ? 240 : 182;
+    s += k.line(310, from, 310, 297, C.purple, true) + k.line(580, from, 580, 297, C.purple, true);
+    s += k.box(200, 300, 220, 64, t('Billing', 'Caja'), t('group billing', 'grupo billing'), C.purple, 'billing', t('Billing reads every order with its own group, at its own pace, and keeps its own position.', 'La caja lee cada pedido con su propio grupo, a su ritmo, y lleva su propia posición.'));
+    s += k.box(470, 300, 220, 64, t('Kitchen', 'Cocina'), t('group kitchen', 'grupo kitchen'), C.purple, 'kitchen', t('The kitchen reads the same orders with another group. Neither takes records away from the other.', 'La cocina lee los mismos pedidos con otro grupo. Ninguna le saca mensajes a la otra.'));
+    if (step === 2)
+      s += k.box(470, 384, 220, 56, t('Payments', 'Cobros'), t('outside Kafka', 'fuera de Kafka'), C.red, 'payments', t('An external effect: replaying an event must not repeat it, so it needs its own deduplication.', 'Un efecto externo: repasar un evento no tiene que repetirlo, así que necesita su propia deduplicación.'));
+    k.button('append', 'Append an order', 'Agregá un pedido');
+    if (step >= 1) k.button('read', 'Move billing', 'Mové la caja');
+    return s;
+  };
+
+  // 03 Inside a record: key, value, headers and timestamp, and the address the broker gives it.
+  M['inside-record'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'INSIDE A RECORD · ORDER-42', 'ADENTRO DE UN MENSAJE · ORDER-42', [
+      ['Four fields, four jobs.', 'Cuatro campos, cuatro trabajos.'],
+      ['Context travels with the fact.', 'El contexto viaja con el hecho.'],
+      ['The address arrives after the append.', 'La dirección llega después de agregarlo.'],
+    ]);
+    s += k.box(20, 150, 130, 80, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'producer', t('The producer builds the record and its serializers turn key and value into bytes.', 'El productor arma el mensaje y sus serializadores convierten clave y valor en bytes.'));
+    s += k.zone(172, 92, 410, 230, t('RECORD', 'MENSAJE'));
+    s += k.box(190, 120, 374, 50, t('key · order-42', 'clave · order-42'), t('the entity the fact is about', 'la entidad de la que habla el hecho'), C.orange, 'key', t('The key often names an entity. It chooses the partition and can repeat in many records.', 'La clave suele nombrar una entidad. Elige la partición y puede repetirse en muchos mensajes.'));
+    s += k.box(190, 180, 374, 58, t('value', 'valor'), '{"event":"OrderPlaced","eventId":"E42","amount":120}', C.green, 'value', t('The value holds the fact, as bytes. Kafka imposes no format: the consumer must read the one the producer wrote.', 'El valor tiene el hecho, como bytes. Kafka no impone formato: el consumidor tiene que leer el que escribió el productor.'));
+    s += k.box(190, 248, 180, 56, t('headers', 'cabeceras'), 'trace-id · schema', C.blue, 'headers', t('Context beside the fact, such as a trace ID. Headers do not choose the partition.', 'Contexto al lado del hecho, como un ID de traza. Las cabeceras no eligen la partición.'));
+    s += k.box(384, 248, 180, 56, 'timestamp', '10:42:03 · CreateTime', C.blue, 'timestamp', t('By default the time the producer created the record; message.timestamp.type can make it the append time.', 'Por defecto la hora en que el productor creó el mensaje; message.timestamp.type puede hacerla la hora de ingreso.'));
+    s += k.arrow(150, 190, 170, 190, C.orange) + k.arrow(584, 200, 608, 200, C.green);
+    s += k.box(610, 150, 130, 100, 'Broker', t('orders · P0', 'orders · P0'), C.green, 'broker', t('The broker appends the record to the partition and only then gives it an offset.', 'El broker agrega el mensaje a la partición y recién ahí le da un offset.'));
+    if (step === 2) s += k.box(190, 340, 374, 50, t('orders · P0 · offset 7', 'orders · P0 · offset 7'), t('given by the broker, after the append', 'lo da el broker, después de agregarlo'), C.green, 'address', t('Topic, partition and offset name a place in the log, not the business fact.', 'Tópico, partición y offset nombran un lugar del log, no el hecho de negocio.'));
+    else s += k.txt(377, 370, [t('Kafka keeps key and value as bytes.', 'Kafka guarda clave y valor como bytes.'), t('Which clock does a timestamp describe?', '¿Qué reloj describe un timestamp?')][step], 13, C.muted, 'middle');
+    return s;
+  };
+
+  // 04 One topic, many logs: three partitions, each with its own offsets and its own leader.
+  M['topic-partitions'] = (k) => {
+    const { step, state, t, C } = k;
+    const n = Math.max(1, Math.min(4, Number(state.n) || 3));
+    const gap = n > 3 ? 78 : 92;
+    let s = head(k, 'ONE TOPIC, MANY LOGS', 'UN TÓPICO, VARIOS LOGS', [
+      ['Each partition counts its own offsets.', 'Cada partición cuenta sus propios offsets.'],
+      ['Leaders spread the work over the brokers.', 'Los líderes reparten el trabajo entre los brokers.'],
+      ['Order holds inside a partition, not across them.', 'El orden vale adentro de una partición, no entre ellas.'],
+    ]);
+    s += k.box(20, 190, 120, 70, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'cafe', t('The café writes every order to the topic orders; the key of each record chooses its partition.', 'El café escribe cada pedido en el tópico orders; la clave de cada mensaje elige su partición.'));
+    for (let p = 0; p < n; p++) {
+      const y = 112 + gap * p;
+      s += k.log(170, y, 390, t(`orders · P${p}`, `orders · P${p}`), ['E1', 'E2', 'E3', 'E4'].map((label, i) => ({ label, id: `p${p}-${i}`, info: t(`Offset ${i} of P${p}. Other partitions also have an offset ${i}.`, `Offset ${i} de P${p}. Las otras particiones también tienen un offset ${i}.`) })), 'lane' + p, t(`Partition P${p}: an ordered log with offsets of its own, starting at 0.`, `Partición P${p}: un log ordenado con offsets propios, que empiezan en 0.`));
+      s += k.line(140, 225, 168, y + 30, C.orange);
+      if (step >= 1) {
+        s += k.line(560, y + 30, 583, y + 30, C.green, true);
+        s += k.box(585, y + 4, 155, 54, `Broker ${(p % 3) + 1}`, t(`leader of P${p}`, `líder de P${p}`), C.green, 'broker' + p, t(`Broker ${(p % 3) + 1} leads P${p}: writes and reads of P${p} go to it.`, `El broker ${(p % 3) + 1} lidera P${p}: las escrituras y lecturas de P${p} van a él.`));
+      }
+    }
+    s += k.txt(380, 444, [t('Offset 4 can exist in P0 and in P1: two different records.', 'El offset 4 puede existir en P0 y en P1: dos mensajes distintos.'), t('More partitions: more files, metadata, replication and recovery work.', 'Más particiones: más archivos, metadatos, replicación y recuperación.'), t('P0 offset 3 is neither before nor after P1 offset 2.', 'P0 offset 3 no está antes ni después de P1 offset 2.')][step], 13, C.muted, 'middle');
+    k.range('n', 'Partitions', 'Particiones', 1, 4, n);
+    return s;
+  };
+
+  // 05 Keys choose a lane: Murmur2 of the key bytes, modulo the partition count.
+  M['key-partition'] = (k) => {
+    const { step, state, t, C } = k;
+    const n = Math.max(1, Math.min(4, Number(state.n) || (step === 2 ? 4 : 3)));
+    const key = String(state.key || 'order-42').slice(0, 24);
+    const target = k.murmur2(key) % n;
+    let s = head(k, 'THE KEY CHOOSES THE LANE', 'LA CLAVE ELIGE EL CARRIL', [
+      ['Same bytes, same count, same partition.', 'Mismos bytes, misma cantidad, misma partición.'],
+      ['The key decides what stays in order.', 'La clave decide qué queda en orden.'],
+      ['Adding partitions moves keys, not old records.', 'Agregar particiones mueve claves, no mensajes viejos.'],
+    ]);
+    s += k.box(20, 92, 180, 58, key, t('key · UTF-8 bytes', 'clave · bytes UTF-8'), C.orange, 'key', t('The producer serializes the key; the partitioner hashes those bytes.', 'El productor serializa la clave; el particionador procesa esos bytes.'));
+    s += k.arrow(200, 121, 236, 121, C.orange);
+    s += k.box(238, 92, 230, 58, `Murmur2 % ${n}`, `= ${target}`, C.blue, 'hash', t('A positive Murmur2 hash of the key bytes, modulo the number of partitions. Same bytes and same count give the same partition.', 'Un hash Murmur2 positivo de los bytes de la clave, módulo la cantidad de particiones. Mismos bytes y misma cantidad dan la misma partición.'));
+    // The history was written with up to three partitions; a fourth one starts empty.
+    const written = Math.min(n, 3);
+    const lanes = Array.from({ length: n }, () => []);
+    ['order-42', 'order-1', 'order-2', 'store-1', 'order-42', 'order-1', 'store-3', 'order-2'].forEach((x) => lanes[k.murmur2(x) % written].push(x));
+    const gap = n > 3 ? 68 : 80;
+    for (let p = 0; p < n; p++) {
+      const y = 176 + gap * p;
+      s += k.txt(160, y + 36, 'P' + p, 14, p === target ? C.orange : C.muted, 'end', 'font-weight="650"');
+      s += k.log(180, y, 420, '', lanes[p].map((x, i) => ({ label: x, id: `k${p}-${i}`, info: t(`Key ${x}, offset ${i} of P${p}.`, `Clave ${x}, offset ${i} de P${p}.`) })), 'lane' + p, t(`Partition P${p}: records keep the partition they were written to.`, `Partición P${p}: los mensajes se quedan en la partición donde se escribieron.`));
+      if (p === 3) s += k.chip(500, y + 20, t('new, empty', 'nueva, vacía'), C.amber);
+    }
+    s += k.route([[353, 150], [353, 164], [610, 164], [610, 176 + gap * target + 30], [602, 176 + gap * target + 30]], C.orange, true);
+    k.field('key', 'Record key', 'Clave', key);
+    k.range('n', 'Partitions', 'Particiones', 1, 4, n);
+    return s;
+  };
+
+  // 06 The producer's waiting room: buffer, batches, the I/O thread and the answer.
+  M['producer-inside'] = (k) => {
+    const { step, state, t, C } = k;
+    const per = Math.max(1, Math.min(6, Number(state.n) || 3));
+    let s = head(k, 'INSIDE THE PRODUCER', 'ADENTRO DEL PRODUCTOR', [
+      ['send() fills a batch; it does not wait.', 'send() llena un lote; no espera.'],
+      ['A whole batch travels compressed.', 'Un lote entero viaja comprimido.'],
+      ['The answer arrives later, or never.', 'La respuesta llega después, o nunca.'],
+    ]);
+    s += k.box(20, 128, 140, 80, t('Kitchen app', 'App de cocina'), 'send()', C.orange, 'send', t('send() puts the record in the buffer and returns at once, with a Future.', 'send() deja el mensaje en el buffer y vuelve enseguida, con un Future.'));
+    s += k.line(160, 168, 188, 168, C.orange);
+    s += k.zone(190, 92, 310, 214, 'BUFFER · buffer.memory');
+    s += tray(k, 205, 120, 280, 84, t('batch for P0', 'lote para P0'), ['E1', 'E2'], 'batch', t('Records for the same partition gather in one batch until batch.size or linger.ms. If the buffer fills, send() blocks up to max.block.ms.', 'Los mensajes de la misma partición se juntan en un lote hasta batch.size o linger.ms. Si el buffer se llena, send() se bloquea hasta max.block.ms.'));
+    s += tray(k, 205, 214, 280, 80, t('batch for P1', 'lote para P1'), ['E9'], 'batch1', t('Another partition, another batch: it fills and leaves on its own.', 'Otra partición, otro lote: se llena y sale por su cuenta.'));
+    if (step >= 1) s += k.chip(392, 128, 'zstd', C.amber);
+    s += k.line(500, 168, 558, 168, C.orange);
+    s += k.txt(529, 150, t('I/O thread', 'hilo de E/S'), 11, C.muted, 'middle');
+    s += k.box(560, 128, 180, 80, 'Broker', t('leader · acks=all', 'líder · acks=all'), C.green, 'broker', t('With acks=all the leader answers once the in-sync replicas have the batch.', 'Con acks=all el líder responde cuando las réplicas sincronizadas tienen el lote.'));
+    if (step === 2) s += k.route([[650, 208], [650, 326], [90, 326], [90, 210]], C.green, true) + k.chip(300, 314, t('answer: Future · callback', 'respuesta: Future · callback'), C.mint) + k.chip(586, 98, 'delivery.timeout.ms', C.panelAlt);
+    s += k.metric(230, 398, 12, t('records', 'mensajes'));
+    s += k.metric(530, 398, Math.ceil(12 / per), t('network requests', 'pedidos de red'));
+    s += k.txt(380, 450, t(`batch of ${per}: fewer requests, longer waits`, `lote de ${per}: menos pedidos de red, más espera`), 13, C.muted, 'middle');
+    k.range('n', 'Records per batch', 'Mensajes por lote', 1, 6, per);
+    return s;
+  };
+
+  // 07 The producer in Java: one KafkaProducer, a ProducerRecord, a Future or a callback.
+  M['java-producer'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'THE PRODUCER IN JAVA', 'EL PRODUCTOR EN JAVA', [
+      ['One producer, shared by every thread.', 'Un productor, compartido por todos los hilos.'],
+      ['send() returns a Future at once.', 'send() devuelve un Future enseguida.'],
+      ['The result arrives; close() lets the buffer drain.', 'El resultado llega; close() deja vaciar el buffer.'],
+    ]);
+    s += k.box(20, 104, 150, 52, t('thread 1', 'hilo 1'), '', C.orange, 'thread1', t('A thread of the application.', 'Un hilo de la aplicación.'));
+    s += k.box(20, 172, 150, 52, t('thread 2', 'hilo 2'), '', C.orange, 'thread2', t('Another thread: it shares the same producer.', 'Otro hilo: comparte el mismo productor.'));
+    s += k.arrow(170, 130, 208, 150, C.orange) + k.arrow(170, 198, 208, 172, C.orange);
+    s += k.box(210, 104, 210, 120, 'KafkaProducer', t('bootstrap.servers · serializers', 'bootstrap.servers · serializadores'), C.orange, 'producer', t('One instance per application: it is thread safe, and one shared producer is usually faster than several.', 'Una instancia por aplicación: es segura entre hilos, y un productor compartido suele ser más rápido que varios.'));
+    s += k.box(210, 240, 210, 56, 'ProducerRecord', t('topic · key · value · headers', 'tópico · clave · valor · cabeceras'), C.orange, 'record', t('Topic and value, and if you want key, partition, timestamp and headers.', 'Tópico y valor, y si querés clave, partición, timestamp y cabeceras.'));
+    s += k.arrow(420, 164, 448, 164, C.blue);
+    s += k.box(450, 104, 120, 120, t('buffer', 'buffer'), t('batches', 'lotes'), C.blue, 'buffer', t('Records wait here until the I/O thread sends them. flush() and close() wait until it is empty.', 'Los mensajes esperan acá hasta que el hilo de E/S los manda. flush() y close() esperan a que se vacíe.'));
+    s += k.arrow(570, 164, 598, 164, C.green);
+    s += k.box(600, 104, 140, 120, 'Broker', 'orders', C.green, 'broker', t('It stores the batch and answers with the partition and offset of each record.', 'Guarda el lote y responde con la partición y el offset de cada mensaje.'));
+    s += k.route([[210, 196], [194, 196], [194, 358], [208, 358]], C.purple, true);
+    s += k.box(210, 330, 150, 56, 'Future', t('get() waits', 'get() espera'), C.purple, 'future', t('send() returns it at once. get() blocks the thread until the answer arrives.', 'send() lo devuelve enseguida. get() bloquea el hilo hasta que llega la respuesta.'));
+    s += k.box(380, 330, 160, 56, 'Callback', t('on the I/O thread', 'en el hilo de E/S'), C.purple, 'callback', t('Runs later on the I/O thread of the producer, so it must be short.', 'Corre después en el hilo de E/S del productor, así que tiene que ser corto.'));
+    s += k.box(560, 330, 180, 56, 'RecordMetadata', t('topic · partition · offset', 'tópico · partición · offset'), C.green, 'meta', t('What a successful send returns: where the record landed.', 'Lo que devuelve un envío exitoso: dónde quedó el mensaje.'));
+    s += k.line(670, 224, 670, 328, C.green, true);
+    if (step === 2) s += k.chip(450, 236, 'flush() · close()', C.amber);
+    return s;
+  };
+
+  // 08 One stream, independent teams: a group shares the partitions, another group reads them all again.
+  M['consumer-groups'] = (k) => {
+    const { step, t, C } = k;
+    const n = Math.max(1, Math.min(5, Number(k.value('n', step === 0 ? 2 : 4))));
+    let s = head(k, 'ONE STREAM, INDEPENDENT TEAMS', 'UN FLUJO, EQUIPOS INDEPENDIENTES', [
+      ['Inside a group, each partition has one owner.', 'Adentro de un grupo, cada partición tiene un dueño.'],
+      ['Three partitions keep three members busy.', 'Tres particiones ocupan a tres miembros.'],
+      ['Another group reads the same history.', 'Otro grupo lee la misma historia.'],
+    ]);
+    s += topic(k, 245, 235);
+    const list = Array.from({ length: n }, (_, i) => {
+      const parts = [0, 1, 2].filter((p) => p % n === i);
+      return {
+        name: t(`Consumer ${i + 1}`, `Consumidor ${i + 1}`),
+        sub: parts.length ? parts.map((p) => 'P' + p).join(' · ') : t('idle', 'sin partición'),
+        color: parts.length ? C.purple : C.muted,
+        id: 'member' + i,
+        info: parts.length ? t(`A member of kitchen. It reads ${parts.map((p) => 'P' + p).join(' and ')}; no other member of kitchen does.`, `Un miembro de kitchen. Lee ${parts.map((p) => 'P' + p).join(' y ')}; ningún otro miembro de kitchen lo hace.`) : t('A member with no partition: it waits, and takes over if another member leaves.', 'Un miembro sin partición: espera, y toma el trabajo si otro miembro se va.'),
+        parts,
+      };
+    });
+    s += group(k, 525, 215, t('GROUP kitchen', 'GRUPO kitchen'), list, 482, 538);
+    if (step === 2) s += group(k, 20, 180, t('GROUP billing', 'GRUPO billing'), [{ name: t('Billing', 'Caja'), sub: 'P0 · P1 · P2', color: C.purple, id: 'billing', info: t('The only member of billing: it reads every partition, with bookmarks of its own.', 'El único miembro de billing: lee todas las particiones, con señaladores propios.'), parts: [0, 1, 2] }], 243, 187);
+    k.range('n', 'Consumers in kitchen', 'Consumidores en kitchen', 1, 5, n);
+    return s;
+  };
+
+  // 09 A bookmark, not a receipt: the position in memory, the committed offset, the lag.
+  M['offset-lag'] = (k) => {
+    const { step, t, C } = k;
+    const count = Math.min(6, Math.max(1, k.value('count', 6)));
+    const pos = Math.min(count, k.value('pos', 3));
+    const commit = Math.min(count, k.value('commit', 3));
+    const at = (o) => 71.5 + 69 * o;
+    let s = head(k, 'A BOOKMARK, NOT A RECEIPT', 'UN SEÑALADOR, NO UN RECIBO', [
+      ['The commit is where to resume.', 'El commit es dónde seguir.'],
+      ['Lag counts offsets, not time.', 'El lag cuenta offsets, no tiempo.'],
+      ['A valid bookmark wins over the reset policy.', 'Un señalador válido le gana a la política de reinicio.'],
+    ]);
+    const recs = Array.from({ length: count }, (_, i) => ({ label: 'E' + (i + 1), id: 'r' + i, gone: step === 2 && i === 4, info: t(`Offset ${i} of P0.`, `Offset ${i} de P0.`) }));
+    s += k.log(30, 112, 500, 'orders · P0', recs, 'p0', t('Partition P0 of orders, read by the group kitchen.', 'La partición P0 de orders, que lee el grupo kitchen.'));
+    s += `<rect x="${42 + 69 * count}" y="121" width="59" height="43" rx="6" fill="none" stroke="${C.muted}" stroke-dasharray="4 4"/>` + k.txt(at(count), 140, t('end', 'fin'), 12, C.muted, 'middle') + k.txt(at(count), 155, count, 10, C.muted, 'middle');
+    s += k.marker(at(pos), 182, `${t('position', 'posición')} ${pos}`, C.purple);
+    s += k.marker(at(commit), 236, `${t('committed', 'confirmado')} ${commit}`, C.green);
+    if (commit < count) s += k.line(at(commit), 300, at(count) - 4, 300, C.blue) + k.txt((at(commit) + at(count)) / 2, 292, `lag ${count - commit}`, 12, C.blue, 'middle', 'font-weight="650"');
+    s += k.line(530, 142, 558, 142, C.purple);
+    s += k.box(560, 112, 180, 61, t('Kitchen', 'Cocina'), t('group kitchen', 'grupo kitchen'), C.purple, 'consumer', t('The consumer of the kitchen. Its position lives in memory; only a commit survives a restart.', 'El consumidor de la cocina. Su posición vive en memoria; solo un commit sobrevive a un reinicio.'));
+    s += k.metric(650, 262, count - commit, t('offset lag', 'lag en offsets'), C.blue);
+    s += k.cyl(40, 336, 340, 80, '__consumer_offsets', `kitchen · orders-0 → ${commit}`, C.green, 'offsets', t('An internal topic: for each group and partition, the next offset to read.', 'Un tópico interno: para cada grupo y partición, el próximo offset a leer.'));
+    k.button('read', 'Poll one', 'Leé uno');
+    k.button('commit', 'Commit position', 'Confirmá la posición');
+    return s;
+  };
+
+  // 10 The consumer loop: subscribe, poll, process, commit, on one thread.
+  M['consumer-loop'] = (k) => {
+    const { step, t, C } = k;
+    const count = Math.min(6, Math.max(1, k.value('count', 6)));
+    const pos = Math.min(count, k.value('pos', step === 2 ? 1 : 3));
+    const commit = Math.min(count, k.value('commit', 3));
+    let s = head(k, 'THE CONSUMER LOOP', 'EL BUCLE DEL CONSUMIDOR', [
+      ['poll, process, commit: in that order.', 'poll, procesar, commit: en ese orden.'],
+      ['One thread owns the consumer.', 'Un solo hilo es dueño del consumidor.'],
+      ['Commit and seek, on purpose.', 'Commit y seek, a propósito.'],
+    ]);
+    s += k.log(30, 112, 430, 'orders · P0', Array.from({ length: count }, (_, i) => ({ label: 'E' + (i + 1), id: 'r' + i })), 'p0', t('Partition P0 of orders, assigned to this consumer by its group.', 'La partición P0 de orders, que el grupo le asignó a este consumidor.'));
+    s += k.marker(71.5 + 69 * pos, 182, `${t('position', 'posición')} ${pos}`, C.purple);
+    s += k.line(488, 142, 464, 142, C.blue, true);
+    s += k.box(490, 112, 250, 61, 'subscribe(orders)', t('the group assigns P0', 'el grupo le asigna P0'), C.blue, 'subscribe', t('subscribe() joins the group, which assigns partitions. assign() would name them, with no group balancing.', 'subscribe() entra al grupo, que asigna particiones. assign() las nombraría, sin reparto del grupo.'));
+    s += area(k, 30, 236, 430, 120, t('LOOP THREAD', 'HILO DEL BUCLE'), 'thread', t('The only thread that may use the consumer: KafkaConsumer is not thread safe.', 'El único hilo que puede usar el consumidor: KafkaConsumer no es seguro entre hilos.'));
+    s += k.box(50, 272, 110, 50, 'poll()', 'max.poll.records', C.purple, 'poll', t('Fetches up to max.poll.records records. Rebalance callbacks also run inside it.', 'Trae hasta max.poll.records mensajes. Los callbacks de rebalanceo también corren adentro.'));
+    s += k.line(160, 297, 188, 297, C.muted);
+    s += k.box(190, 272, 110, 50, t('process', 'procesar'), t('your code', 'tu código'), C.ink, 'process', t('The work of the application. Too long between two polls, and the group takes the partitions away.', 'El trabajo de la aplicación. Si tarda demasiado entre dos polls, el grupo le saca las particiones.'));
+    s += k.line(300, 297, 328, 297, C.muted);
+    s += k.box(330, 272, 110, 50, 'commit', t('next offset', 'próximo offset'), C.green, 'commit', t('Saves the next offset to read, after processing.', 'Guarda el próximo offset a leer, después de procesar.'));
+    s += k.route([[385, 322], [385, 342], [105, 342], [105, 324]], C.muted);
+    s += k.line(440, 297, 488, 297, C.green);
+    s += k.cyl(490, 262, 250, 76, '__consumer_offsets', `kitchen · P0 → ${commit}`, C.green, 'offsets', t('Where the group keeps its committed offsets: a restart resumes from here.', 'Donde el grupo guarda sus offsets confirmados: un reinicio sigue desde acá.'));
+    if (step >= 1) {
+      s += k.box(490, 372, 250, 56, t('another thread', 'otro hilo'), 'wakeup()', C.blue, 'other', t('The one call another thread may make: wakeup() makes a waiting poll() throw WakeupException.', 'La única llamada que puede hacer otro hilo: wakeup() hace que un poll() que espera lance WakeupException.'));
+      s += k.route([[490, 400], [80, 400], [80, 324]], C.blue, true);
+      s += k.chip(300, 244, 'max.poll.interval.ms', C.panelAlt);
+    }
+    k.button('read', 'Poll one', 'Leé uno');
+    k.button('commit', 'Commit position', 'Confirmá la posición');
+    return s;
+  };
+
+  // 11 When the team changes: the coordinator, heartbeats, and partitions that move.
+  M['team-change'] = (k) => {
+    const { step, state, t, C } = k;
+    const n = Math.max(1, Math.min(5, Number(k.value('n', 3))));
+    let s = head(k, 'WHEN THE TEAM CHANGES', 'CUANDO CAMBIA EL EQUIPO', [
+      ['A rebalance moves only what must move.', 'Un rebalanceo mueve solo lo que hace falta.'],
+      ['Alive is not the same as progressing.', 'Estar vivo no es lo mismo que avanzar.'],
+      ['Know which protocol you run.', 'Sabé qué protocolo corrés.'],
+    ]);
+    s += topic(k, 245, 235);
+    const member = (i, parts, extra = {}) => ({
+      name: t(`Consumer ${i + 1}`, `Consumidor ${i + 1}`),
+      sub: parts.length ? parts.map((p) => 'P' + p).join(' · ') : t('idle', 'sin partición'),
+      color: parts.length ? C.purple : C.muted,
+      id: 'member' + i,
+      info: t('A member of kitchen. It owns its partitions until the group moves them.', 'Un miembro de kitchen. Sus particiones son suyas hasta que el grupo las mueve.'),
+      parts,
+      ...extra,
+    });
+    let list = Array.from({ length: n }, (_, i) => member(i, [0, 1, 2].filter((p) => p % n === i)));
+    // Scene 2 as told: consumer 2 stopped sending heartbeats, and consumer 1 took P1.
+    if (step === 1 && state.n === undefined) list = [member(0, [0, 1]), member(1, [], { sub: t('no heartbeats', 'sin latidos'), color: C.red, gone: true }), member(2, [2])];
+    if (step === 2) list[0].sub += t(' · leader', ' · líder');
+    s += group(k, 525, 215, t('GROUP kitchen', 'GRUPO kitchen'), list, 482, 538);
+    const bottom = 126 + 58 * list.length;
+    s += k.box(245, 372, 235, 58, t('Group coordinator', 'Coordinador del grupo'), t('a broker', 'un broker'), C.blue, 'coordinator', t('A broker that keeps the members of the group, receives their heartbeats and runs each rebalance.', 'Un broker que lleva los miembros del grupo, recibe sus latidos y conduce cada rebalanceo.'));
+    s += k.route(bottom < 390 ? [[632, bottom], [632, 401], [484, 401]] : [[525, 401], [484, 401]], C.blue, true);
+    s += k.chip(250, 342, [t('join · rebalance', 'entra · rebalanceo'), t('heartbeats', 'latidos'), 'group.protocol'][step], C.panelAlt);
+    k.range('n', 'Members', 'Miembros', 1, 5, n);
+    return s;
+  };
+
+  // 12 Copies that follow a leader: three replicas of P0, the ISR, the high watermark, a new leader.
+  M['replica-set'] = (k) => {
+    const { step, t, C } = k;
+    const none = t('none', 'ninguno');
+    const fail = ['Broker 1', 'Broker 2', 'Broker 3'].indexOf(k.value('fail', none));
+    // Scene by scene: the copies each broker holds, and who left the ISR in the scene before.
+    const held = [[4, 4, 4], [5, 5, 4], [5, 5, 5]][step];
+    const out = step === 2 ? [2] : [];
+    if (fail >= 0 && !out.includes(fail)) out.push(fail);
+    const isr = [0, 1, 2].filter((i) => !out.includes(i));
+    const leader = isr.length ? isr[0] : 0;
+    const hw = Math.min(...isr.map((i) => held[i]));
+    let s = head(k, 'COPIES THAT FOLLOW A LEADER', 'COPIAS QUE SIGUEN A UN LÍDER', [
+      ['Three copies of one partition, one leader.', 'Tres copias de una partición, un líder.'],
+      ['Committed means every ISR copy has it.', 'Confirmado quiere decir que lo tienen todas las copias del ISR.'],
+      ['A new leader comes from the ISR.', 'Un líder nuevo sale del ISR.'],
+    ]);
+    s += k.box(20, 118, 100, 61, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'cafe', t('The café writes to the leader of P0, and only to the leader.', 'El café escribe en el líder de P0, y solo en el líder.'));
+    s += k.route([[120, 148], [130, 148], [130, 148 + 92 * leader], [138, 148 + 92 * leader]], C.orange);
+    for (let i = 0; i < 3; i++) {
+      const y = 118 + 92 * i;
+      const down = out.includes(i);
+      const role = down ? (fail === i ? t('stopped', 'detenido') : t('out of the ISR', 'fuera del ISR')) : i === leader ? t('leader', 'líder') : t('follower', 'seguidor');
+      s += k.box(140, y, 120, 61, `Broker ${i + 1}`, role, down ? C.red : C.green, 'broker' + i, t(`Broker ${i + 1} holds one copy of orders P0.`, `El broker ${i + 1} guarda una copia de orders P0.`));
+      s += k.log(280, y, 440, '', Array.from({ length: held[i] }, (_, j) => ({ label: 'E' + (j + 1) })), 'replica' + i, t(`The copy of P0 on Broker ${i + 1}: the same records, in the same order, as the leader.`, `La copia de P0 en el broker ${i + 1}: los mismos mensajes, en el mismo orden, que el líder.`));
+      if (fail === i) s += k.cross(244, y + 30);
+      if (i !== leader && !down) s += k.route([[720, 148 + 92 * leader], [738, 148 + 92 * leader], [738, y + 30], [722, y + 30]], C.green, true);
+    }
+    const x = 287 + 69 * hw;
+    s += `<path d="M${x} 110V372" stroke="${C.blue}" stroke-width="2" stroke-dasharray="4 4"/>` + k.txt(x, 104, `high watermark ${hw}`, 11, C.blue, 'middle', 'font-weight="650"');
+    s += k.txt(20, 220, 'ISR', 12, C.muted, 'start', 'font-weight="700" letter-spacing="1.5"') + k.txt(20, 240, isr.map((i) => 'B' + (i + 1)).join(' · '), 13, C.green);
+    if (step === 2) s += k.box(20, 390, 240, 54, t('KRaft controller', 'Controlador KRaft'), t('elects leaders from the ISR', 'elige líderes del ISR'), C.blue, 'controller', t('The controller quorum keeps the metadata, and picks a new leader from the ISR when the leader is lost.', 'El quórum de controladores guarda los metadatos, y elige un líder nuevo del ISR cuando se pierde el líder.'));
+    else s += k.txt(380, 420, [t('Replication factor 3: three copies of one partition.', 'Factor de replicación 3: tres copias de una partición.'), t('Copies on one machine share the fate of that machine.', 'Las copias en una sola máquina comparten la suerte de esa máquina.')][step], 13, C.muted, 'middle');
+    k.choice('fail', 'Stopped broker', 'Broker detenido', [none, 'Broker 1', 'Broker 2', 'Broker 3'], fail >= 0 ? `Broker ${fail + 1}` : none);
+    return s;
+  };
+
+  // 13 What does saved mean: acks, the ISR and min.insync.replicas decide whether a write is accepted.
+  M['acks-isr'] = (k) => {
+    const { step, t, C } = k;
+    const acks = String(k.value('acks', 'all'));
+    const n = Math.max(1, Math.min(3, Number(k.value('n', step === 0 ? 3 : 2))));
+    const ok = acks !== 'all' || n >= 2;
+    let s = head(k, 'WHAT DOES SAVED MEAN?', '¿QUÉ QUIERE DECIR GUARDADO?', [
+      ['acks says when the leader answers.', 'acks dice cuándo responde el líder.'],
+      ['acks=all needs a floor of copies.', 'acks=all necesita un piso de copias.'],
+      ['A refused write beats a lost one.', 'Una escritura rechazada es mejor que una perdida.'],
+    ]);
+    s += k.box(20, 190, 130, 70, t('Café', 'Café'), `acks=${acks}`, C.orange, 'producer', t('The producer chooses with acks when the leader may answer.', 'El productor elige con acks cuándo puede responder el líder.'));
+    s += k.line(150, 210, 296, 152, C.orange);
+    if (acks !== '0') s += k.line(298, 172, 152, 238, ok ? C.green : C.red, true);
+    for (let i = 0; i < 3; i++) {
+      const y = 118 + 92 * i;
+      const down = i >= n;
+      s += k.box(300, y, 200, 61, `Broker ${i + 1}`, down ? t('stopped: out of the ISR', 'detenido: fuera del ISR') : i === 0 ? t('leader · in the ISR', 'líder · en el ISR') : t('follower · in the ISR', 'seguidor · en el ISR'), down ? C.red : C.green, 'broker' + i, t(`Broker ${i + 1}: one copy of orders P0.`, `Broker ${i + 1}: una copia de orders P0.`));
+      if (down) s += k.cross(478, y + 30);
+      else if (i > 0) s += k.route([[500, 148], [520, 148], [520, y + 30], [502, y + 30]], C.green, true);
+    }
+    s += area(k, 550, 104, 190, 150, t('TOPIC orders', 'TÓPICO orders'), 'config', t('The settings that decide whether a write with acks=all is accepted.', 'La configuración que decide si se acepta una escritura con acks=all.'));
+    s += k.chip(566, 136, `acks=${acks}`, C.amber) + k.chip(566, 168, `ISR: ${n}`, C.mint);
+    if (step >= 1) s += k.chip(566, 200, 'min.insync.replicas=2', C.panelAlt);
+    const verdict = acks === '0' ? [t('no answer', 'sin respuesta'), t('nobody confirms it', 'nadie lo confirma'), C.muted] : ok ? [t('accepted', 'aceptada'), acks === '1' ? t('by the leader alone', 'solo por el líder') : t(`${n} copies in the ISR`, `${n} copias en el ISR`), C.green] : ['NotEnoughReplicas', t('refused, and visible', 'rechazada, y visible'), C.red];
+    s += k.box(550, 290, 190, 70, verdict[0], verdict[1], verdict[2], 'result', t('What the producer learns about this write.', 'Lo que el productor sabe de esta escritura.'));
+    s += k.txt(380, 430, [t('An acknowledgment is about storage, not processing.', 'Una confirmación habla de guardar, no de procesar.'), t('acks=all asks min.insync.replicas copies in the ISR.', 'acks=all pide min.insync.replicas copias en el ISR.'), t('It is not a backup: recovery needs copies of its own.', 'No es un backup: recuperar necesita copias propias.')][step], 13, C.muted, 'middle');
+    k.range('n', 'In-sync replicas', 'Réplicas sincronizadas', 1, 3, n);
+    k.choice('acks', 'acks', 'acks', ['0', '1', 'all'], acks);
+    return s;
+  };
+
+  // 14 Retry or give up: retriable errors, size limits on two sides, and a record nobody can read.
+  M['errors-dlq'] = (k) => {
+    const { step, t, C } = k;
+    const permanent = !!k.value('toggle', false);
+    let s = head(k, 'RETRY OR GIVE UP', 'REINTENTAR O RENDIRSE', [
+      ['Some errors pass if you wait.', 'Algunos errores pasan si esperás.'],
+      ['Too large, in two places.', 'Demasiado grande, en dos lugares.'],
+      ['One bad record blocks its partition.', 'Un mensaje malo bloquea su partición.'],
+    ]);
+    s += k.box(20, 112, 140, 64, t('Kitchen app', 'App de cocina'), 'send()', C.orange, 'app', t('The application that sends, and that learns the result in its callback.', 'La aplicación que envía, y que se entera del resultado en su callback.'));
+    s += k.line(160, 144, 188, 144, C.orange);
+    s += k.box(190, 112, 170, 64, 'KafkaProducer', 'max.request.size', C.orange, 'producer', t('Retries retriable errors by itself until delivery.timeout.ms. Refuses a record bigger than max.request.size before sending.', 'Reintenta solo los errores reintentables hasta delivery.timeout.ms. Rechaza un mensaje más grande que max.request.size antes de mandarlo.'));
+    s += k.line(360, 144, 388, 144, C.orange);
+    s += k.box(390, 112, 170, 64, t('Leader of P0', 'Líder de P0'), 'max.message.bytes', C.green, 'leader', t('Refuses a batch bigger than the max.message.bytes of the topic.', 'Rechaza un lote más grande que el max.message.bytes del tópico.'));
+    s += k.line(560, 144, 588, 144, permanent ? C.red : C.green, true);
+    s += k.box(590, 112, 150, 64, 'callback', permanent ? 'RecordTooLarge' : t('offset 3', 'offset 3'), permanent ? C.red : C.green, 'callback', t('Where the application learns the result: metadata, or an exception.', 'Donde la aplicación se entera del resultado: metadata, o una excepción.'));
+    const recs = ['E39', 'E40', 'E41'].map((label, i) => ({ label, id: 'r' + i, stroke: step === 2 && i === 2 ? 'red' : '', info: step === 2 && i === 2 ? t('Its value is not-a-number: the deserializer of the consumer cannot read it.', 'Su valor es not-a-number: el deserializador del consumidor no lo puede leer.') : '' }));
+    if (step >= 1) recs.push({ label: 'E42', id: 'r3' });
+    s += k.line(475, 178, 475, 220, C.green);
+    s += k.log(190, 226, 550, 'orders · P0', recs, 'p0', t('Partition P0 of orders.', 'La partición P0 de orders.'));
+    s += k.line(188, 256, 162, 256, C.purple);
+    s += k.box(20, 226, 140, 61, t('Consumer', 'Consumidor'), t('kitchen · poll()', 'cocina · poll()'), C.purple, 'consumer', t('It reads P0. A record it cannot deserialize makes every poll() fail at that offset.', 'Lee P0. Un mensaje que no puede deserializar hace fallar cada poll() en ese offset.'));
+    if (step === 2) {
+      s += k.marker(369.5, 292, t('position 2', 'posición 2'), C.red);
+      s += k.route([[90, 287], [90, 381], [468, 381]], C.orange, true);
+      s += k.box(470, 352, 270, 58, t('dead letter topic', 'tópico de descarte'), 'orders.dlq', C.green, 'dlq', t('Where a consumer copies a record it decided to skip, to look at it later.', 'Donde un consumidor copia un mensaje que decidió saltear, para revisarlo después.'));
+    } else s += k.txt(380, 340, [t('Retriable: NotLeaderOrFollower, timeouts. Permanent: too large, no permission.', 'Reintentables: NotLeaderOrFollower, timeouts. Permanentes: muy grande, sin permiso.'), t('Both limits are about 1 MB by default.', 'Los dos límites son de alrededor de 1 MB por omisión.')][step], 13, C.muted, 'middle');
+    k.button('toggle', 'Switch the error', 'Cambiá el error');
+    return s;
+  };
+
+  // 15 History has a horizon: segments, retention, and the first offset still readable.
+  M['retention-segments'] = (k) => {
+    const { step, t, C } = k;
+    const expired = !!k.value('toggle', step === 2);
+    const at = (o) => 71.5 + 69 * o;
+    let s = head(k, 'HISTORY HAS A HORIZON', 'LA HISTORIA TIENE UN HORIZONTE', [
+      ['Records go into segments.', 'Los mensajes van a segmentos.'],
+      ['Retention deletes whole segments.', 'La retención borra segmentos enteros.'],
+      ['Recovery must fit inside retention.', 'La recuperación tiene que entrar en la retención.'],
+    ]);
+    const count = step === 0 ? 6 : 7;
+    s += k.log(30, 130, 500, '', Array.from({ length: count }, (_, i) => ({ label: 'E' + i, gone: expired && i < 3 })), 'p0', t('Partition P0 of orders, stored as segment files.', 'La partición P0 de orders, guardada en archivos de segmento.'));
+    const seg = (x, w, title, id, info, color) => {
+      k.details(id, info);
+      return `<g class="selectable" tabindex="0" role="button" aria-label="${title}" data-node="${id}"><rect x="${x}" y="134" width="${w}" height="53" rx="8" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/></g>` + k.txt(x, 122, title, 12, color, 'start', 'font-weight="650"');
+    };
+    s += seg(36, 209, expired ? t('closed segment: deleted', 'segmento cerrado: borrado') : t('closed segment', 'segmento cerrado'), 'closed', t('Full or old enough, so it was rolled: retention may delete it, whole.', 'Lleno o con la edad suficiente, así que se cerró: la retención lo puede borrar, entero.'), expired ? C.red : C.muted);
+    s += seg(243, 280, t('active segment', 'segmento activo'), 'active', t('Where new records are appended. Retention never deletes it.', 'Donde se agregan los mensajes nuevos. La retención nunca lo borra.'), C.green);
+    const start = expired ? 3 : 0;
+    s += k.marker(at(start), 200, `${t('log start', 'inicio del log')} ${start}`, C.blue);
+    if (step === 1) s += k.marker(at(1), 246, t('slow group: 1', 'grupo lento: 1'), C.purple);
+    if (step < 2) s += k.chip(560, 140, t('retention.ms = 7 days', 'retention.ms = 7 días'), C.panelAlt) + k.chip(560, 172, 'retention.bytes = -1', C.panelAlt);
+    else {
+      s += `<rect x="40" y="300" width="680" height="30" rx="8" fill="${C.mint}" stroke="${C.green}"/>` + k.txt(380, 320, t('retention.ms = 7 days', 'retention.ms = 7 días'), 12, C.ink, 'middle');
+      for (let d = 0; d <= 7; d++) s += k.txt(40 + (680 / 7) * d, 400, d + (d === 7 ? t(' days', ' días') : ''), 11, C.muted, 'middle');
+    }
+    k.button('toggle', 'Expire the closed segment', 'Vencé el segmento cerrado');
+    return s;
+  };
+
+  // 16 Keep the latest known value: a compacted log and the table it rebuilds.
+  M['compaction-table'] = (k) => {
+    const { step, t, C } = k;
+    const cleaned = !!k.value('toggle', false);
+    let s = head(k, 'KEEP THE LATEST KNOWN VALUE', 'GUARDÁ EL ÚLTIMO VALOR CONOCIDO', [
+      ['Each key is a row; the log is its changes.', 'Cada clave es una fila; el log son sus cambios.'],
+      ['A tombstone deletes a row.', 'Un tombstone borra una fila.'],
+      ['The cleaner leaves gaps, never new numbers.', 'El limpiador deja huecos, nunca números nuevos.'],
+    ]);
+    const recs = ['A=10', 'B=20', 'A=30'].map((label, i) => ({ label, id: cleaned && i < 2 ? '' : 'c' + i, gone: cleaned && i < 2, info: t('A change to the row of its key.', 'Un cambio a la fila de su clave.') }));
+    if (step >= 1) recs.push({ label: 'B=null', id: 'c3', stroke: 'red', info: t('A tombstone: key B, value null. It deletes row B, and stays for delete.retention.ms.', 'Un tombstone: clave B, valor null. Borra la fila B, y queda durante delete.retention.ms.') });
+    s += k.log(30, 130, 420, 'orders-by-key · P0', recs, 'p0', t('A compacted topic: for each key, the latest value survives the cleaner.', 'Un tópico compactado: de cada clave, el último valor sobrevive al limpiador.'));
+    s += k.line(452, 160, 518, 160, C.purple);
+    k.details('table', t('The table a reader rebuilds by applying the log in order: one row per key.', 'La tabla que arma un lector aplicando el log en orden: una fila por clave.'));
+    s += `<g class="selectable" tabindex="0" role="button" aria-label="table" data-node="table"><rect x="520" y="112" width="220" height="130" rx="12" fill="${C.white}" stroke="${C.purple}" stroke-width="1.5"/></g>`;
+    s += k.txt(540, 138, t('TABLE', 'TABLA'), 11, C.purple, 'start', 'letter-spacing="1.5" font-weight="700"') + `<path d="M536 148H724" stroke="${C.line}"/>`;
+    s += k.txt(546, 176, 'A', 15, C.ink, 'start', 'font-weight="650"') + k.txt(640, 176, '30', 15, C.ink, 'start');
+    s += step >= 1 ? k.txt(546, 212, 'B', 15, C.muted, 'start', 'text-decoration="line-through"') + k.txt(640, 212, t('deleted', 'borrada'), 13, C.red, 'start') : k.txt(546, 212, 'B', 15, C.ink, 'start', 'font-weight="650"') + k.txt(640, 212, '20', 15, C.ink, 'start');
+    s += k.box(30, 300, 220, 58, t('Log cleaner', 'Limpiador del log'), t('runs later, in the background', 'corre después, de fondo'), C.blue, 'cleaner', t('A background thread of the broker: it copies closed segments without the older value of each key.', 'Un hilo de fondo del broker: copia los segmentos cerrados sin el valor viejo de cada clave.'));
+    s += k.line(140, 298, 140, 196, C.blue, true);
+    s += k.chip(300, 316, step === 2 ? 'cleanup.policy=compact,delete' : 'cleanup.policy=compact', C.panelAlt);
+    if (step >= 1) s += k.chip(300, 348, 'delete.retention.ms', C.panelAlt);
+    k.button('toggle', 'Run the cleaner', 'Corré el limpiador');
+    return s;
+  };
+
+  // 17 The crash between two actions: the order of commit and effect decides the guarantee.
+  M['crash-timeline'] = (k) => {
+    const { step, t, C } = k;
+    const crash = !k.value('toggle', false);
+    const labels = step === 2 ? ['E6', 'E7', 'E8'] : ['E1', 'E2', 'E3'];
+    let s = head(k, 'THE CRASH BETWEEN TWO ACTIONS', 'LA CAÍDA ENTRE DOS ACCIONES', [
+      ['Commit first: at most once.', 'Primero el commit: como mucho una vez.'],
+      ['Effect first: at least once.', 'Primero el efecto: al menos una vez.'],
+      ['A poison event needs a plan.', 'Un evento venenoso necesita un plan.'],
+    ]);
+    s += k.log(30, 112, 240, 'orders · P0', labels.map((label, i) => ({ label, id: 'r' + i, stroke: step === 2 && i === 1 ? 'red' : '' })), 'p0', t('Partition P0 of orders.', 'La partición P0 de orders.'));
+    s += k.line(272, 142, 298, 142, C.purple);
+    s += k.box(300, 112, 170, 61, t('Kitchen', 'Cocina'), t('consumer', 'consumidor'), C.purple, 'consumer', t('The kitchen consumer: it cooks each order, and commits its position.', 'El consumidor de la cocina: cocina cada pedido, y confirma su posición.'));
+    s += k.line(470, 142, 518, 142, C.green, true);
+    s += k.cyl(520, 106, 220, 72, '__consumer_offsets', t('where the group resumes', 'donde sigue el grupo'), C.green, 'offsets', t('The bookmark of the group: after a restart it resumes here, whatever was cooked.', 'El señalador del grupo: después de un reinicio sigue acá, se haya cocinado lo que se haya cocinado.'));
+    const commit = [t('1. commit', '1. commit'), t('next: E2', 'siguiente: E2'), C.green];
+    const cook = [t('2. cook E1', '2. cocinar E1'), t('the effect', 'el efecto'), C.orange];
+    const [a, b] = step === 0 ? [commit, cook] : step === 1 ? [[t('1. cook E1', '1. cocinar E1'), t('the effect', 'el efecto'), C.orange], [t('2. commit', '2. commit'), t('next: E2', 'siguiente: E2'), C.green]] : [[t('1. retry E7', '1. reintentar E7'), t('a bounded number of times', 'una cantidad acotada de veces'), C.red], [t('2. publish, then commit', '2. publicar, después commit'), t('dead letter topic first', 'primero el tópico de descarte'), C.green]];
+    s += k.box(30, 230, 210, 70, a[0], a[1], a[2], 'first', t('What the consumer does first.', 'Lo que el consumidor hace primero.'));
+    s += area(k, 275, 230, 210, 70, crash ? t('CRASH, THEN RESTART', 'CAÍDA, DESPUÉS REINICIO') : t('NO CRASH', 'SIN CAÍDA'), 'gap', t('Where the process can die: between the two actions.', 'Donde el proceso se puede morir: entre las dos acciones.'));
+    s += k.line(240, 265, 273, 265, C.muted) + k.line(485, 265, 518, 265, C.muted);
+    s += k.box(520, 230, 220, 70, b[0], b[1], b[2], 'second', t('What the consumer does second, if it gets there.', 'Lo que el consumidor hace segundo, si llega.'));
+    if (step < 2) {
+      const times = crash ? (step === 0 ? 0 : 2) : 1;
+      s += k.metric(200, 380, times, t('times E1 was cooked', 'veces que se cocinó E1'), times === 1 ? C.green : C.red);
+      s += k.txt(560, 386, crash ? (step === 0 ? t('at most once', 'como mucho una vez') : t('at least once', 'al menos una vez')) : t('no crash: once', 'sin caída: una vez'), 18, times === 1 ? C.green : C.red, 'middle', 'font-weight="650"');
+    } else s += k.box(520, 350, 220, 60, t('dead letter topic', 'tópico de descarte'), t('E7 + its error', 'E7 + su error'), C.green, 'dlq', t('Where E7 goes, with its error, so that someone owns it and can replay it.', 'Donde va E7, con su error, para que alguien sea dueño y lo pueda repasar.')) + k.route([[630, 300], [630, 348]], C.orange, true);
+    k.button('toggle', 'Crash or not', 'Con o sin caída');
+    return s;
+  };
+
+  // 18 Two different kinds of duplicate: a producer retry, and a second send of the application.
+  M['idempotent-producer'] = (k) => {
+    const { step, t, C } = k;
+    const twice = !!k.value('toggle', step >= 1);
+    let s = head(k, 'TWO KINDS OF DUPLICATE', 'DOS CLASES DE DUPLICADO', [
+      ['A retry keeps its sequence number.', 'Un reintento conserva su número de secuencia.'],
+      ['A second send is a second record.', 'Un segundo envío es un segundo mensaje.'],
+      ['The business ID deduplicates the effect.', 'El ID de negocio deduplica el efecto.'],
+    ]);
+    s += k.box(20, 112, 140, 64, t('Kitchen app', 'App de cocina'), 'send()', C.orange, 'app', t('The application: E42 carries a business ID of its own, eventId E42.', 'La aplicación: E42 lleva un ID de negocio propio, eventId E42.'));
+    s += k.line(160, 144, 188, 144, C.orange);
+    s += k.box(190, 112, 190, 64, 'KafkaProducer', t(`PID 7 · next seq ${twice ? 2 : 1}`, `PID 7 · próxima seq ${twice ? 2 : 1}`), C.orange, 'sequence', t('With enable.idempotence, every batch carries the producer ID and a sequence number.', 'Con enable.idempotence, cada lote lleva el ID del productor y un número de secuencia.'));
+    s += k.line(380, 144, 418, 144, C.orange);
+    s += k.box(420, 112, 180, 64, t('Leader of P0', 'Líder de P0'), t(`last seq of PID 7: ${twice ? 1 : 0}`, `última seq de PID 7: ${twice ? 1 : 0}`), C.green, 'broker', t('It remembers the last sequence of each producer, and keeps one copy of a batch it already has.', 'Recuerda la última secuencia de cada productor, y guarda una sola copia de un lote que ya tiene.'));
+    const recs = [{ label: 'E40', id: 'r0' }, { label: 'E41', id: 'r1' }, { label: 'E42', id: 'r2' }];
+    if (twice) recs.push({ label: 'E42', id: 'r3', stroke: 'red', info: t('The same business event, written a second time by a second send().', 'El mismo evento de negocio, escrito otra vez por un segundo send().') });
+    s += k.line(510, 178, 510, 224, C.green);
+    s += k.log(190, 226, 550, 'orders · P0', recs, 'stored', t('What P0 stores.', 'Lo que guarda P0.'));
+    if (step === 2) {
+      s += k.route([[300, 288], [300, 336]], C.purple);
+      s += k.box(190, 338, 220, 64, t('Idempotent sink', 'Destino idempotente'), t('ID + effect, one transaction', 'ID + efecto, una transacción'), C.purple, 'sink', t('It writes the effect and the event ID together, in one database transaction.', 'Escribe el efecto y el ID del evento juntos, en una transacción de la base.'));
+      s += k.line(410, 370, 468, 370, C.green);
+      s += k.cyl(470, 334, 270, 72, t('Database', 'Base de datos'), 'eventId UNIQUE', C.green, 'db', t('A unique constraint on the event ID: a second E42 is rejected, and its effect is not applied.', 'Una restricción única sobre el ID del evento: un segundo E42 se rechaza, y su efecto no se aplica.'));
+    } else s += k.txt(380, 360, twice ? t('Two send() calls: two records, sequences 0 and 1.', 'Dos llamadas a send(): dos mensajes, secuencias 0 y 1.') : t('A retry with the same sequence: one record.', 'Un reintento con la misma secuencia: un mensaje.'), 14, twice ? C.red : C.green, 'middle');
+    k.button('toggle', 'Retry or second send', 'Reintento o segundo envío');
+    return s;
+  };
+
+  // 19 Make the boundary atomic: output records and input offsets commit together, or not at all.
+  M['exactly-once'] = (k) => {
+    const { step, t, C } = k;
+    const aborted = !!k.value('toggle', false);
+    const iso = String(k.value('isolation', 'read_committed'));
+    let s = head(k, 'MAKE THE BOUNDARY ATOMIC', 'HACÉ ATÓMICO EL LÍMITE', [
+      ['Visible together, or not at all.', 'Visibles juntos, o nada.'],
+      ['The input offset commits with the output.', 'El offset de entrada se confirma con la salida.'],
+      ['Exactly once names its boundary.', 'Exactamente una vez nombra su límite.'],
+    ]);
+    s += k.log(30, 124, 230, 'orders · input', ['E1', 'E2', 'E3'].map((label, i) => ({ label, id: 'i' + i })), 'input', t('The input topic of the processor.', 'El tópico de entrada del procesador.'));
+    s += k.zone(276, 92, 474, 220, t('ONE KAFKA TRANSACTION', 'UNA TRANSACCIÓN DE KAFKA'));
+    s += k.line(262, 160, 288, 160, C.purple);
+    s += k.box(290, 124, 160, 85, t('Processor', 'Procesador'), 'transactional.id', C.blue, 'tx', t('It reads, processes and writes inside a transaction. Its stable transactional.id lets the broker fence an old instance.', 'Lee, procesa y escribe adentro de una transacción. Su transactional.id estable le permite al broker aislar una instancia vieja.'));
+    const out = (p) => [{ label: 'E1', id: `o${p}`, stroke: aborted ? 'red' : '', offset: aborted ? t('aborted', 'abortado') : 0 }];
+    s += k.log(490, 124, 250, '', out(0), 'output', t('tickets P0: one of the two output partitions.', 'tickets P0: una de las dos particiones de salida.'));
+    s += k.log(490, 206, 250, '', out(1), 'output1', t('tickets P1: the other output partition.', 'tickets P1: la otra partición de salida.'));
+    s += k.txt(740, 120, 'tickets · P0', 11, C.muted, 'end') + k.txt(740, 202, 'tickets · P1', 11, C.muted, 'end');
+    s += k.arrow(450, 160, 488, 154, C.orange) + k.arrow(450, 180, 488, 236, C.orange);
+    s += k.cyl(290, 228, 160, 70, '__consumer_offsets', t('next = 1', 'siguiente = 1'), C.green, 'offsets', t('The next input offset, written inside the same transaction as the output.', 'El próximo offset de entrada, escrito adentro de la misma transacción que la salida.'));
+    s += k.box(30, 230, 230, 60, t('Coordinator', 'Coordinador'), t('of transactions · a broker', 'de transacciones · un broker'), C.blue, 'coordinator', t('A broker that records the outcome of each transaction and writes its commit or abort markers.', 'Un broker que registra el resultado de cada transacción y escribe sus marcas de commit o abort.'));
+    const sees = aborted && iso === 'read_uncommitted';
+    s += k.line(615, 314, 615, 338, C.purple);
+    s += k.box(490, 340, 250, 60, t('Reader', 'Lector'), aborted ? (sees ? t('read_uncommitted: sees aborted E1', 'read_uncommitted: ve E1 abortado') : t('read_committed: skips aborted E1', 'read_committed: saltea E1 abortado')) : iso, sees ? C.red : C.purple, 'reader', t('A consumer of tickets. With read_committed it sees only committed transactions, and waits at the last stable offset.', 'Un consumidor de tickets. Con read_committed ve solo transacciones confirmadas, y espera en el último offset estable.'));
+    if (step === 2) {
+      s += k.route([[290, 196], [270, 196], [270, 368], [262, 368]], C.red, true);
+      s += k.box(30, 340, 230, 60, 'Email', t('outside Kafka', 'fuera de Kafka'), C.red, 'email', t('An external effect: a Kafka transaction cannot take it back.', 'Un efecto externo: una transacción de Kafka no lo puede deshacer.'));
+    }
+    k.button('toggle', 'Commit or abort', 'Commit o abort');
+    k.choice('isolation', 'Reader isolation', 'Aislamiento del lector', ['read_committed', 'read_uncommitted'], iso);
+    return s;
+  };
+
+  // 20 A contract that can evolve: the registry keeps versions; the broker keeps bytes.
+  M['schema-registry'] = (k) => {
+    const { step, t, C } = k;
+    const breaking = !!k.value('toggle', false);
+    let s = head(k, 'A CONTRACT THAT CAN EVOLVE', 'UN CONTRATO QUE PUEDE EVOLUCIONAR', [
+      ['Kafka stores bytes; a schema gives them meaning.', 'Kafka guarda bytes; un esquema les da sentido.'],
+      ['Compatibility says who reads whose data.', 'La compatibilidad dice quién lee los datos de quién.'],
+      ['Evolve on purpose.', 'Evolucioná a propósito.'],
+    ]);
+    s += k.box(20, 112, 150, 64, t('Writer', 'Escritor'), t('serializer', 'serializador'), C.orange, 'writer', t('It serializes each order with a schema, and registers that schema first.', 'Serializa cada pedido con un esquema, y antes registra ese esquema.'));
+    s += k.line(170, 144, 298, 144, C.orange);
+    s += k.box(300, 112, 160, 64, 'Kafka', t('stores bytes', 'guarda bytes'), C.green, 'kafka', t('The broker stores the bytes as they come: it checks no field of them.', 'El broker guarda los bytes como llegan: no revisa ninguno de sus campos.'));
+    s += k.line(460, 144, 588, 144, C.purple);
+    s += k.box(590, 112, 150, 64, t('Reader', 'Lector'), t('deserializer', 'deserializador'), C.purple, 'reader', t('It fetches the schema by the ID in front of each value, and reads with its own version.', 'Busca el esquema por el ID que va delante de cada valor, y lee con su propia versión.'));
+    s += k.route([[95, 178], [95, 270], [248, 270]], C.blue, true) + k.route([[665, 178], [665, 270], [512, 270]], C.blue, true);
+    s += k.box(250, 230, 260, 80, t('Schema registry', 'Registro de esquemas'), t('subject orders-value', 'subject orders-value'), C.blue, 'registry', t('A separate service, not the broker: it keeps the versions of each subject and checks each new one.', 'Un servicio aparte, no el broker: guarda las versiones de cada subject y revisa cada versión nueva.'));
+    s += k.chip(250, 324, 'v1  { amount: string }', C.mint);
+    if (step >= 1) s += k.chip(250, 354, breaking ? 'v2  { amount: int }' : 'v2  { amount, currency = "EUR" }', breaking ? C.ghost : C.mint);
+    if (step >= 1) s += k.box(540, 330, 200, 70, 'BACKWARD', breaking ? 'INCOMPATIBLE' : t('compatible: v2 reads v1', 'compatible: v2 lee v1'), breaking ? C.red : C.green, 'check', t('The rule of the subject: can the new reader read the data of the earlier version?', 'La regla del subject: ¿el lector nuevo puede leer los datos de la versión anterior?'));
+    if (step === 2) {
+      k.details('wire', t('Each value on the wire: a magic byte, the schema ID, then the encoded value.', 'Cada valor en el cable: un byte mágico, el ID del esquema, y después el valor codificado.'));
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="wire" data-node="wire"><rect x="20" y="404" width="470" height="34" rx="6" fill="${C.white}" stroke="${C.line}"/></g>`;
+      s += `<rect x="20" y="404" width="70" height="34" rx="6" fill="${C.panelAlt}"/><rect x="90" y="404" width="120" height="34" fill="${C.amber}"/>` + k.txt(55, 426, '0', 12, C.ink, 'middle') + k.txt(150, 426, t('schema ID 2', 'ID de esquema 2'), 12, C.ink, 'middle') + k.txt(350, 426, t('value, encoded', 'valor, codificado'), 12, C.ink, 'middle');
+    }
+    k.button('toggle', 'Compatible or not', 'Compatible o no');
+    return s;
+  };
+
+  // 21 Move data without a custom loop: a worker, a connector, its task and a converter.
+  M['connect-standalone'] = (k) => {
+    const { step, t, C } = k;
+    const failed = !!k.value('toggle', false);
+    let s = head(k, 'MOVE DATA WITHOUT A CUSTOM LOOP', 'MOVÉ DATOS SIN UN BUCLE PROPIO', [
+      ['Four pieces, four roles.', 'Cuatro piezas, cuatro roles.'],
+      ['A source remembers where it read.', 'Un origen recuerda hasta dónde leyó.'],
+      ['Look at the tasks too.', 'Mirá también las tareas.'],
+    ]);
+    s += k.box(20, 214, 130, 70, 'orders.txt', t('a text file', 'un archivo de texto'), C.ink, 'file', t('The source: a file, one record per line.', 'El origen: un archivo, un mensaje por línea.'));
+    s += area(k, 170, 100, 400, 210, t('WORKER · STANDALONE', 'WORKER · STANDALONE'), 'worker', t('The process that runs connectors and their tasks.', 'El proceso que corre los conectores y sus tareas.'));
+    s += k.box(190, 132, 360, 54, t('Connector', 'Conector'), `FileStreamSource · RUNNING`, C.blue, 'connector', t('It defines the integration, copy this file into lab21, and splits it into tasks: here, one.', 'Define la integración, copiar este archivo a lab21, y la divide en tareas: acá, una.'));
+    s += k.box(190, 214, 160, 70, t('Task 0', 'Tarea 0'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.orange, 'task', t('It does the work: it reads new lines, and hands each one on as a record.', 'Hace el trabajo: lee las líneas nuevas, y pasa cada una como un mensaje.'));
+    if (failed) s += k.cross(334, 230);
+    s += k.box(380, 214, 170, 70, t('Converter', 'Convertidor'), 'StringConverter', C.orange, 'converter', t('It turns each record into the bytes that Kafka stores.', 'Convierte cada mensaje en los bytes que guarda Kafka.'));
+    s += k.line(150, 249, 188, 249, C.orange) + k.line(350, 249, 378, 249, C.orange) + k.line(550, 249, 588, 249, C.orange);
+    s += k.log(590, 219, 150, 'lab21', [{ label: 'line 0', id: 'k0' }], 'lab21', t('The topic lab21: this connector is a source, which imports.', 'El tópico lab21: este conector es un origen, que importa.'));
+    if (step === 1) {
+      s += k.route([[270, 284], [270, 360], [288, 360]], C.blue, true);
+      s += k.box(290, 334, 230, 56, t('Source offset', 'Offset de origen'), t('a local file, in standalone', 'un archivo local, en standalone'), C.blue, 'offsets', t('How far the source read the file. Distributed workers keep it in an internal Kafka topic instead.', 'Hasta dónde leyó el origen el archivo. Los workers distribuidos lo guardan en un tópico interno de Kafka.'));
+      s += k.chip(540, 352, t('distributed: connect-offsets', 'distribuido: connect-offsets'), C.panelAlt);
+    }
+    k.button('toggle', 'Fail the task', 'Hacé fallar la tarea');
+    return s;
+  };
+
+  // 22 Configure and deploy a connector: a cluster of workers, its REST API, and the record that fails.
+  M['connect-distributed'] = (k) => {
+    const { step, t, C } = k;
+    const failed = !!k.value('toggle', false);
+    let s = head(k, 'CONFIGURE AND DEPLOY A CONNECTOR', 'CONFIGURÁ Y DESPLEGÁ UN CONECTOR', [
+      ['Many workers, one cluster.', 'Muchos workers, un clúster.'],
+      ['A connector is a configuration.', 'Un conector es una configuración.'],
+      ['Decide what a failed record does.', 'Decidí qué hace un mensaje que falla.'],
+    ]);
+    s += k.zone(20, 92, 720, 206, t('CONNECT CLUSTER · group.id = connect', 'CLÚSTER DE CONNECT · group.id = connect'));
+    s += area(k, 36, 120, 330, 164, 'WORKER 1', 'worker1', t('A worker of the cluster.', 'Un worker del clúster.'));
+    s += area(k, 394, 120, 330, 164, 'WORKER 2', 'worker2', t('Another worker with the same group.id: if a worker dies, the other takes its tasks.', 'Otro worker con el mismo group.id: si un worker se muere, el otro toma sus tareas.'));
+    s += k.box(52, 148, 298, 50, 'orders-file', 'FileStreamSource · tasks.max=3 · RUNNING', C.blue, 'connector', t('A connector is a configuration, sent to the REST API. tasks.max is a ceiling: this one creates a single task.', 'Un conector es una configuración, mandada a la API REST. tasks.max es un techo: este crea una sola tarea.'));
+    const taskFailed = failed && step < 2;
+    s += k.box(52, 212, 92, 56, t('Task 0', 'Tarea 0'), taskFailed ? 'FAILED' : 'RUNNING', taskFailed ? C.red : C.orange, 'task', t('The only task of this connector.', 'La única tarea de este conector.'));
+    s += k.box(152, 212, 96, 56, 'SMTs', 'Hoist · Insert', C.orange, 'smt', t('The transforms, in order: HoistField wraps the line in a field, InsertField adds origin.', 'Las transformaciones, en orden: HoistField envuelve la línea en un campo, InsertField agrega origin.'));
+    s += k.box(256, 212, 94, 56, 'JSON', t('converter', 'convertidor'), C.orange, 'converter', t('The converter of this connector: it turns the record into bytes for Kafka.', 'El convertidor de este conector: convierte el mensaje en bytes para Kafka.'));
+    if (step === 2) {
+      s += k.box(410, 148, 298, 50, 'orders-sink', 'errors.tolerance=all · RUNNING', C.purple, 'sink', t('A sink connector: it exports a topic. With errors.tolerance=all it skips a record it cannot convert.', 'Un conector de destino: exporta un tópico. Con errors.tolerance=all saltea un mensaje que no puede convertir.'));
+      s += k.box(410, 212, 298, 56, t('Sink task 0', 'Tarea 0 del destino'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.purple, 'sinktask', t('The task of the sink: it reads the topic as a consumer group.', 'La tarea del destino: lee el tópico como un grupo de consumidores.'));
+    } else s += k.txt(559, 210, t('ready to take tasks', 'lista para tomar tareas'), 13, C.muted, 'middle');
+    s += k.route([[110, 328], [110, 300]], C.blue);
+    s += k.box(20, 330, 180, 64, 'REST API', 'PUT /connectors/…/config', C.blue, 'rest', t('Where a connector is created or updated, in any worker of the cluster.', 'Donde se crea o actualiza un conector, en cualquier worker del clúster.'));
+    s += k.route([[250, 298], [250, 322]], C.green, true);
+    s += k.cyl(220, 324, 280, 76, t('Internal topics', 'Tópicos internos'), 'configs · offsets · status', C.green, 'internal', t('Where the cluster keeps configurations, source offsets and statuses.', 'Donde el clúster guarda configuraciones, offsets de origen y estados.'));
+    s += k.route([[303, 268], [303, 310], [630, 310], [630, 328]], C.orange);
+    s += k.box(520, 330, 220, 60, 'lab22', t('the records of the file', 'los mensajes del archivo'), C.green, 'topic', t('The topic the source writes to, and the sink reads.', 'El tópico donde escribe el origen, y que lee el destino.'));
+    if (step === 2) {
+      s += k.route([[700, 328], [700, 270]], C.purple);
+      s += k.route([[708, 252], [748, 252], [748, 424], [742, 424]], C.orange, true);
+      s += k.box(520, 400, 220, 48, t('dead letter topic', 'tópico de descarte'), 'lab22-dlq', C.green, 'dlq', t('errors.deadletterqueue.topic.name: each skipped record lands here, with its error in the headers.', 'errors.deadletterqueue.topic.name: cada mensaje salteado cae acá, con su error en las cabeceras.'));
+    }
+    k.button('toggle', 'Fail the task', 'Hacé fallar la tarea');
+    return s;
+  };
+
+  // 23 From a database to an event: CDC reads the log of the database; an outbox gives the change a business meaning.
+  M['outbox-cdc'] = (k) => {
+    const { step, t, C } = k;
+    const crashed = !!k.value('toggle', false);
+    let s = head(k, 'FROM A DATABASE TO AN EVENT', 'DE UNA BASE DE DATOS A UN EVENTO', [
+      ['CDC reads the log of the database.', 'CDC lee el log de la base.'],
+      ['One transaction: the row and its event.', 'Una transacción: la fila y su evento.'],
+      ['The event ID survives a retry.', 'El ID del evento sobrevive a un reintento.'],
+    ]);
+    s += k.box(20, 112, 130, 64, t('Café', 'Café'), t('application', 'aplicación'), C.orange, 'cafe', t('The application of the café: it saves orders in PostgreSQL.', 'La aplicación del café: guarda pedidos en PostgreSQL.'));
+    s += k.line(150, 150, 194, 155, C.orange);
+    s += area(k, 180, 96, 300, 232, 'POSTGRESQL', 'db', t('The database of the café.', 'La base de datos del café.'));
+    s += k.box(196, 126, 268, 54, 'orders', 'order-42 · ACCEPTED', C.green, 'order', t('The table of orders: the row of order-42.', 'La tabla de pedidos: la fila de order-42.'));
+    if (step >= 1) s += k.box(196, 190, 268, 54, 'outbox', crashed ? t('event-42 · still pending', 'event-42 · todavía pendiente') : t('event-42 · pending', 'event-42 · pendiente'), C.green, 'outbox', t('The outbox table: the event row, written in the same transaction as the order.', 'La tabla outbox: la fila del evento, escrita en la misma transacción que el pedido.'));
+    s += k.box(196, 258, 268, 54, t('Transaction log', 'Log de transacciones'), 'WAL', C.muted, 'wal', t('Every committed change, in order: what a CDC connector reads.', 'Cada cambio confirmado, en orden: lo que lee un conector CDC.'));
+    const relay = step === 0 ? [t('CDC connector', 'Conector CDC'), t('a Kafka Connect source', 'un origen de Kafka Connect')] : [t('Relay', 'Relay'), crashed ? t('crashed before marking sent', 'se cayó antes de marcar enviado') : t('publishes pending rows', 'publica las filas pendientes')];
+    s += k.box(510, 170, 230, 64, relay[0], relay[1], crashed && step >= 1 ? C.red : C.blue, 'relay', t('It reads the database and writes to Kafka: a CDC connector reads the log, a relay polls the outbox.', 'Lee la base y escribe en Kafka: un conector CDC lee el log, un relay consulta la outbox.'));
+    s += step === 0 ? k.route([[464, 285], [492, 285], [492, 202], [508, 202]], C.purple, true) : k.route([[464, 217], [492, 217], [492, 202], [508, 202]], C.purple, true);
+    s += k.line(625, 234, 625, 298, C.orange);
+    s += k.log(510, 300, 230, 'orders.events', [], 'topic', t('The topic of the events of the café.', 'El tópico de los eventos del café.'));
+    if (step === 2) {
+      s += k.route([[551, 362], [551, 412], [222, 412]], C.purple);
+      s += k.box(20, 384, 200, 56, t('Consumer', 'Consumidor'), t('drops a repeated event ID', 'descarta un ID de evento repetido'), C.purple, 'consumer', t('It keeps the event IDs it applied, so a second E42 changes nothing.', 'Guarda los IDs de evento que aplicó, así que un segundo E42 no cambia nada.'));
+    }
+    k.button('toggle', 'Crash the relay', 'Hacé caer el relay');
+    return s;
+  };
+
+  // 24 A stream becomes a table: a topology inside your process, a local store, its changelog.
+  M['streams-topology'] = (k) => {
+    const { step, t, C } = k;
+    const count = Math.min(5, Math.max(1, k.value('count', 3)));
+    const keys = ['A', 'A', 'B', 'A', 'B'].slice(0, count);
+    const totals = {};
+    keys.forEach((x) => (totals[x] = (totals[x] || 0) + 1));
+    const table = Object.entries(totals).map(([x, n]) => `${x} → ${n}`).join(' · ');
+    let s = head(k, 'A STREAM BECOMES A TABLE', 'UN FLUJO SE VUELVE UNA TABLA', [
+      ['A topology runs inside your process.', 'Una topología corre adentro de tu proceso.'],
+      ['A changelog makes local state recoverable.', 'Un changelog hace recuperable el estado local.'],
+      ['A new key means a repartition topic.', 'Una clave nueva quiere decir un tópico de reparto.'],
+    ]);
+    s += k.log(20, 112, 360, 'orders · KStream', keys.map((label, i) => ({ label, id: 's' + i, info: t(`An event with key ${label}.`, `Un evento con clave ${label}.`) })), 'stream', t('The input stream: one event after another.', 'El flujo de entrada: un evento tras otro.'));
+    s += k.box(440, 112, 300, 61, 'Serdes', t('String keys · Long counts', 'claves String · conteos Long'), C.ink, 'serdes', t('A serializer with its deserializer, for each key and value the topology reads or writes.', 'Un serializador con su deserializador, para cada clave y valor que la topología lee o escribe.'));
+    s += area(k, 20, 196, 720, 150, t('YOUR JAVA PROCESS · KAFKA STREAMS', 'TU PROCESO JAVA · KAFKA STREAMS'), 'app', t('Kafka Streams is a library: the topology runs here, not in the broker.', 'Kafka Streams es una biblioteca: la topología corre acá, no en el broker.'));
+    s += k.line(111, 175, 111, 232, C.purple);
+    s += k.box(36, 236, 150, 56, step === 2 ? 'selectKey()' : 'groupByKey()', step === 2 ? t('by customer', 'por cliente') : t('same key', 'misma clave'), C.blue, 'op1', t('The first operator of the topology.', 'El primer operador de la topología.'));
+    s += k.box(206, 236, 130, 56, step === 2 ? 'groupByKey()' : 'count()', step === 2 ? 'count()' : t('per key', 'por clave'), C.blue, 'op2', t('count() keeps a count per key in a state store.', 'count() lleva un conteo por clave en un store de estado.'));
+    if (step < 2) s += k.line(186, 264, 204, 264, C.blue);
+    s += k.line(336, 264, 354, 264, C.green);
+    s += k.cyl(356, 226, 160, 76, t('state store', 'store de estado'), table, C.green, 'store', t('The local state: on the disk of this instance.', 'El estado local: en el disco de esta instancia.'));
+    s += k.line(516, 264, 558, 264, C.purple);
+    s += k.box(560, 236, 164, 56, 'KTable', table, C.purple, 'table', t('The result read as a table: the current value of each key.', 'El resultado leído como tabla: el valor actual de cada clave.'));
+    if (step >= 1) {
+      s += k.route([[436, 304], [436, 368]], C.green, true);
+      s += k.log(356, 372, 384, 'changelog', ['A→1', 'A→2', 'B→1'].map((label, i) => ({ label, id: 'ch' + i })), 'changelog', t('A Kafka topic with every change of the store: a lost store is rebuilt from it.', 'Un tópico de Kafka con cada cambio del store: un store perdido se reconstruye desde acá.'));
+    }
+    if (step === 2) {
+      s += k.route([[111, 292], [111, 370]], C.orange, true) + k.route([[271, 370], [271, 294]], C.purple, true);
+      s += k.log(20, 372, 310, t('repartition · by customer', 'reparto · por cliente'), [], 'repartition', t('An internal topic: records travel through it so that each new key lands in its partition.', 'Un tópico interno: los mensajes pasan por acá para que cada clave nueva caiga en su partición.'));
+    }
+    k.button('append', 'Add an event', 'Agregá un evento');
+    return s;
+  };
+
+  // 25 State, aggregations and joins: a total per customer, a lookup in a table, a query to the instance.
+  M['streams-stateful'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'STATE, AGGREGATIONS AND JOINS', 'ESTADO, AGREGACIONES Y JOINS', [
+      ['Fold many records into one value.', 'Juntá muchos mensajes en un valor.'],
+      ['Three joins, three rules.', 'Tres joins, tres reglas.'],
+      ['Ask the instance that holds the key.', 'Preguntale a la instancia que tiene la clave.'],
+    ]);
+    s += k.log(20, 112, 300, 'orders · KStream', ['o1 c1', 'o2 c2', 'o3 c1'].map((label, i) => ({ label, id: 'so' + i })), 'orders', t('Orders, each with the customer that placed it.', 'Pedidos, cada uno con el cliente que lo hizo.'));
+    if (step >= 1) s += k.log(20, 214, 300, 'customers · KTable', ['c1 Ana', 'c2 Bo'].map((label, i) => ({ label, id: 'cu' + i })), 'customers', t('A table of customers: the latest value of each customer.', 'Una tabla de clientes: el último valor de cada cliente.'));
+    s += area(k, 350, 96, 390, 236, t('INSTANCE A', 'INSTANCIA A'), 'instA', t('One instance of the application, with the stores of its own tasks.', 'Una instancia de la aplicación, con los stores de sus propias tareas.'));
+    s += k.line(322, 142, 364, 152, C.purple);
+    s += k.box(366, 126, 170, 56, 'aggregate()', t('initializer + adder', 'inicial + sumador'), C.blue, 'agg', t('count, reduce and aggregate fold the records of each key into one value.', 'count, reduce y aggregate juntan los mensajes de cada clave en un valor.'));
+    s += k.line(536, 154, 554, 154, C.green);
+    s += k.cyl(556, 118, 168, 76, 'totals', 'c1 → 300', C.green, 'store', t('The state store of the totals: read only from outside the topology.', 'El store de los totales: de solo lectura desde afuera de la topología.'));
+    s += k.box(366, 204, 170, 50, 'repartition', t('by customer', 'por cliente'), C.orange, 'repartition', t('Grouping by a new key, the customer, adds this internal topic.', 'Agrupar por una clave nueva, el cliente, agrega este tópico interno.'));
+    s += k.box(556, 204, 168, 50, 'changelog', t('of totals', 'de totals'), C.green, 'changelog', t('Every change of the store, in Kafka.', 'Cada cambio del store, en Kafka.'));
+    if (step >= 1) {
+      s += k.box(366, 268, 358, 50, 'join()', t('order + customer, on the same key', 'pedido + cliente, por la misma clave'), C.purple, 'join', t('A stream-table join: each order looks up its customer. Inputs must be co-partitioned.', 'Un join de flujo con tabla: cada pedido busca su cliente. Las entradas tienen que estar co-particionadas.'));
+      s += k.line(322, 244, 364, 286, C.purple);
+    }
+    if (step === 2) {
+      s += k.box(20, 352, 220, 60, t('Your code', 'Tu código'), t('interactive query', 'consulta interactiva'), C.blue, 'query', t('It reads a store of the application, without an output topic.', 'Lee un store de la aplicación, sin un tópico de salida.'));
+      s += k.zone(350, 346, 390, 94, t('INSTANCE B', 'INSTANCIA B'));
+      s += k.cyl(366, 372, 358, 58, t('totals · other partitions', 'totals · otras particiones'), 'c3 → 120', C.green, 'storeB', t('The stores of the tasks of instance B: a query for c3 has to come here.', 'Los stores de las tareas de la instancia B: una consulta por c3 tiene que venir acá.'));
+    }
+    return s;
+  };
+
+  // 26 Which window does it belong to: event time, stream time, grace, and a join in time.
+  M['windows-grace'] = (k) => {
+    const { step, t, C } = k;
+    const px = (x) => 40 + 17 * x;
+    let s = head(k, 'WHICH WINDOW DOES IT BELONG TO?', '¿A QUÉ VENTANA PERTENECE?', [
+      ['The event carries its own clock.', 'El evento trae su propio reloj.'],
+      ['Grace gives late events a budget.', 'El margen le da un presupuesto a los eventos tarde.'],
+      ['A join needs a key and a window.', 'Un join necesita una clave y una ventana.'],
+    ]);
+    const axis = () => {
+      let a = `<path d="M${px(0)} 300H${px(40)}" stroke="${C.line}" stroke-width="2"/>`;
+      for (let x = 0; x <= 40; x += 10) a += `<path d="M${px(x)} 294V306" stroke="${C.line}" stroke-width="2"/>` + k.txt(px(x), 324, x + ' s', 11, C.muted, 'middle');
+      return a;
+    };
+    if (step < 2) {
+      const none = t('none', 'ninguno');
+      const pick = [none, t('on time', 'a tiempo'), t('late, accepted', 'tarde, aceptado'), t('too late', 'demasiado tarde')];
+      const ev = Math.max(0, pick.indexOf(k.value('event', none)));
+      let records = [1, 12];
+      let st = 12;
+      let dropped = null;
+      if (ev === 1) records.push(14), (st = 14);
+      if (ev === 2) records.push(4);
+      if (ev === 3) records.push(30), (st = 30), (dropped = 2);
+      const closed = (w) => st >= 10 * w + 10 + 5;
+      for (let w = 0; w < 4; w++) {
+        const n = records.filter((x) => x >= 10 * w && x < 10 * w + 10).length;
+        s += k.box(px(10 * w) + 4, 130, 162, 100, `[${10 * w}, ${10 * w + 10})`, closed(w) ? t(`closed · count ${n}`, `cerrada · conteo ${n}`) : t(`count ${n}`, `conteo ${n}`), closed(w) ? C.muted : C.green, 'w' + w, t('A tumbling window of ten seconds: it closes when stream time passes its end plus the grace.', 'Una ventana fija de diez segundos: se cierra cuando el tiempo del flujo pasa su fin más el margen.'));
+        if (step === 1 && w < 3) s += `<rect x="${px(10 * w + 10)}" y="240" width="${17 * 5}" height="10" rx="5" fill="${C.amber}"/>`;
+      }
+      if (step === 1) s += k.txt(px(10) + 42, 266, t('grace 5 s', 'margen 5 s'), 11, C.muted, 'middle');
+      records.forEach((x) => (s += `<circle cx="${px(x)}" cy="216" r="6" fill="${C.orange}"/>`));
+      if (dropped !== null) s += k.cross(px(dropped), 216);
+      s += axis();
+      s += k.marker(px(st), 308, t(`stream time ${st} s`, `tiempo del flujo ${st} s`), C.blue).replace(`y="336"`, `y="352"`);
+      s += k.txt(380, 420, [t('Event time: the timestamp of the record, not the clock of the code.', 'Tiempo del evento: el timestamp del mensaje, no el reloj del código.'), t('A window closes at its end plus the grace, in stream time.', 'Una ventana se cierra en su fin más el margen, en tiempo del flujo.')][step], 13, C.muted, 'middle');
+      k.choice('event', 'Send an event', 'Mandá un evento', pick, pick[ev]);
+    } else {
+      k.details('window', t('The join window: an order and its payment join if they are at most 10 s apart.', 'La ventana del join: un pedido y su pago se juntan si están a 10 s o menos.'));
+      s += k.box(px(0), 130, 680, 50, t('orders', 'pedidos'), '', C.orange, 'orders', t('The stream of orders.', 'El flujo de pedidos.'));
+      s += k.box(px(0), 200, 680, 50, t('payments', 'pagos'), '', C.orange, 'payments', t('The stream of payments, with the same key.', 'El flujo de pagos, con la misma clave.'));
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="window" data-node="window"><rect x="${px(0)}" y="118" width="${17 * 13}" height="150" rx="10" fill="${C.amber}" opacity="0.45"/></g>` + k.txt(px(0) + 8, 284, t('join window: o1 ± 10 s', 'ventana del join: o1 ± 10 s'), 11, C.muted, 'start');
+      s += `<circle cx="${px(3)}" cy="155" r="6" fill="${C.orange}"/>` + k.txt(px(3) + 12, 160, 'o1', 12, C.ink);
+      s += axis();
+      s += k.box(430, 350, 300, 56, t('o1 + its payment', 'o1 + su pago'), t('joined: same key, inside the window', 'unidos: misma clave, adentro de la ventana'), C.purple, 'joined', t('The result of the join. Its state is kept until the window closes.', 'El resultado del join. Su estado se guarda hasta que se cierra la ventana.'));
+    }
+    return s;
+  };
+
+  // 27 Streams from the inside: partitions make tasks, threads run them, a standby keeps a warm copy.
+  M['streams-scaling'] = (k) => {
+    const { step, t, C } = k;
+    const n = Math.max(1, Math.min(4, Number(k.value('n', 2))));
+    let s = head(k, 'STREAMS FROM THE INSIDE', 'STREAMS POR DENTRO', [
+      ['Partitions become tasks.', 'Las particiones se vuelven tareas.'],
+      ['A standby keeps a warm copy.', 'Un standby guarda una copia lista.'],
+      ['A bad record needs a decision.', 'Un mensaje malo necesita una decisión.'],
+    ]);
+    const moved = step >= 1 ? [2] : [];
+    for (let p = 0; p < 3; p++) {
+      const y = 112 + 80 * p;
+      s += k.log(20, y, 160, `orders · P${p}`, ['E1', 'E2'].map((label, i) => ({ label, id: `g${p}-${i}`, stroke: step === 2 && p === 0 && i === 1 ? 'red' : '' })), 'partition' + p, t(`Partition P${p} of the input.`, `Partición P${p} de la entrada.`));
+      s += k.line(182, y + 30, 208, y + 30, C.purple);
+      s += k.box(210, y + 6, 96, 50, `0_${p}`, t('task', 'tarea'), C.purple, 'task' + p, t(`Task 0_${p}: it owns P${p} and the state store of P${p}.`, `La tarea 0_${p}: es dueña de P${p} y del store de P${p}.`));
+    }
+    s += area(k, 336, 92, 404, 216, t('INSTANCE A', 'INSTANCIA A'), 'instA', t('One instance: num.stream.threads sets how many threads it runs.', 'Una instancia: num.stream.threads decide cuántos hilos corre.'));
+    const own = Array.from({ length: n }, () => []);
+    [0, 1, 2].filter((p) => !moved.includes(p)).forEach((p, i) => own[i % n].push(p));
+    own.forEach((tasks, i) => {
+      const y = 122 + 46 * i;
+      s += k.box(352, y, 372, 40, t(`Thread ${i + 1} · `, `Hilo ${i + 1} · `) + (tasks.length ? tasks.map((p) => '0_' + p).join(', ') : t('no task', 'sin tarea')), '', tasks.length ? C.blue : C.muted, 'thread' + i, t('A stream thread: it runs the tasks assigned to it.', 'Un hilo de Streams: corre las tareas que le asignan.'));
+      tasks.forEach((p) => (s += k.arrow(306, 142 + 80 * p, 350, y + 20, C.blue)));
+    });
+    if (step >= 1) {
+      s += k.zone(336, 318, 404, 110, t('INSTANCE B · num.standby.replicas=1', 'INSTANCIA B · num.standby.replicas=1'));
+      s += k.box(352, 346, 372, 40, t('Thread 1 · 0_2', 'Hilo 1 · 0_2'), '', C.blue, 'instB', t('Instance B: it already kept a standby copy of the store of 0_2, so taking 0_2 is quick.', 'La instancia B: ya guardaba una copia standby del store de 0_2, así que tomar 0_2 es rápido.'));
+      s += k.arrow(306, 302, 350, 366, C.blue);
+      s += k.txt(352, 410, t('changelog of 0_2: replayed only from where the standby was', 'changelog de 0_2: se repasa solo desde donde estaba el standby'), 11, C.muted, 'start');
+    }
+    if (step === 2) s += k.box(20, 372, 286, 56, t('dead letter topic', 'tópico de descarte'), 'lab27-dlq', C.green, 'dlq', t('Where a skipped record is copied, so that skipping leaves a trace.', 'Donde se copia un mensaje salteado, para que saltearlo deje rastro.'));
+    k.range('n', 'Stream threads in A', 'Hilos en A', 1, 4, n);
+    return s;
+  };
+
+  // 28 Identity, permission, privacy: SASL says who, ACLs say what, TLS keeps it private.
+  M['security-acl'] = (k) => {
+    const { step, t, C } = k;
+    const asReader = !!k.value('toggle', false);
+    let s = head(k, 'IDENTITY, PERMISSION, PRIVACY', 'IDENTIDAD, PERMISO, PRIVACIDAD', [
+      ['Authentication asks who you are.', 'La autenticación pregunta quién sos.'],
+      ['Authorization asks what you may do.', 'La autorización pregunta qué podés hacer.'],
+      ['The client must match the listener.', 'El cliente tiene que coincidir con el listener.'],
+    ]);
+    s += k.box(20, 120, 160, 60, 'writer', 'User:writer', C.orange, 'writer', t('A principal with WRITE on orders.', 'Un principal con WRITE sobre orders.'));
+    s += k.box(20, 210, 160, 60, 'reader', 'User:reader', C.purple, 'reader', t('A principal with READ on orders: a valid identity, without WRITE.', 'Un principal con READ sobre orders: una identidad válida, sin WRITE.'));
+    s += k.zone(206, 100, 534, 192, 'BROKER');
+    s += k.arrow(180, 150, 226, 182, asReader ? C.muted : C.orange) + k.arrow(180, 240, 226, 198, asReader ? C.purple : C.muted);
+    s += k.box(228, 150, 150, 80, 'SASL', t('who are you?', '¿quién sos?'), C.blue, 'authn', t('Authentication, with a mechanism such as SCRAM or OAUTHBEARER.', 'Autenticación, con un mecanismo como SCRAM u OAUTHBEARER.'));
+    s += k.line(378, 190, 412, 190, C.blue);
+    s += k.box(414, 150, 150, 80, 'ACLs', t('what may you do?', '¿qué podés hacer?'), C.blue, 'acl', t('Authorization: each ACL allows an operation on a resource to a principal.', 'Autorización: cada ACL le permite a un principal una operación sobre un recurso.'));
+    s += k.line(564, 190, 598, 190, asReader && step >= 1 ? C.red : C.green);
+    s += k.box(600, 150, 124, 80, 'orders', t('topic', 'tópico'), C.green, 'topic', t('The resource: the topic orders.', 'El recurso: el tópico orders.'));
+    if (asReader && step >= 1) s += k.cross(582, 190);
+    if (step >= 1) {
+      k.details('acltable', t('The ACLs of the cluster: principal, operation, resource.', 'Las ACLs del clúster: principal, operación, recurso.'));
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="ACLs" data-node="acltable"><rect x="414" y="304" width="326" height="96" rx="10" fill="${C.white}" stroke="${C.blue}"/></g>`;
+      [['User:writer', 'WRITE', 'topic orders'], ['User:reader', 'READ', 'topic orders'], ['User:reader', 'READ', 'group kitchen']].forEach((r, i) => (s += k.txt(428, 330 + 26 * i, r[0], 12, C.ink) + k.txt(530, 330 + 26 * i, r[1], 12, C.blue, 'start', 'font-weight="650"') + k.txt(600, 330 + 26 * i, r[2], 12, C.muted)));
+      s += k.box(20, 304, 370, 56, asReader ? 'TopicAuthorizationException' : t('write allowed', 'escritura permitida'), asReader ? t('reader is known, but may not write', 'reader es conocido, pero no puede escribir') : t('writer has WRITE on orders', 'writer tiene WRITE sobre orders'), asReader ? C.red : C.green, 'result', t('What the client gets for its write.', 'Lo que recibe el cliente por su escritura.'));
+    } else s += k.txt(380, 330, t('SASL authenticates; TLS encrypts. Two different layers.', 'SASL autentica; TLS cifra. Dos capas distintas.'), 13, C.muted, 'middle');
+    if (step === 2) {
+      s += k.box(20, 376, 370, 64, t('Client configuration', 'Configuración del cliente'), 'security.protocol · sasl.mechanism · truststore', C.ink, 'config', t('security.protocol picks PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL; SASL adds the mechanism and credentials, TLS a truststore.', 'security.protocol elige PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL; SASL agrega el mecanismo y las credenciales, TLS un truststore.'));
+      s += k.txt(577, 428, t('lab: SASL_PLAINTEXT, demo credentials, no TLS', 'lab: SASL_PLAINTEXT, credenciales de demo, sin TLS'), 12, C.red, 'middle');
+    }
+    k.button('toggle', 'Writer or reader', 'Writer o reader');
+    return s;
+  };
+
+  // 29 Observe the system, not one light: an end-to-end probe, rates and lag, then the constrained resource.
+  M['operations-metrics'] = (k) => {
+    const { step, t, C } = k;
+    const rate = Math.max(1, Math.min(15, Number(k.value('rate', 10))));
+    const read = Math.max(1, Math.min(15, Number(k.value('readRate', 8))));
+    const growth = (rate - read) * 100;
+    let s = head(k, 'OBSERVE THE SYSTEM, NOT ONE LIGHT', 'OBSERVÁ EL SISTEMA, NO UNA LUZ', [
+      ['Start with what a customer would ask.', 'Empezá por lo que preguntaría un cliente.'],
+      ['A trend with a symptom.', 'Una tendencia con un síntoma.'],
+      ['Find what is slow before scaling.', 'Encontrá lo lento antes de escalar.'],
+    ]);
+    s += k.box(200, 100, 360, 52, t('Probe: order-42, end to end', 'Sonda: order-42, de punta a punta'), t('target: 2 s', 'objetivo: 2 s'), C.blue, 'probe', t('A known order sent on purpose, timed from the producer to the kitchen.', 'Un pedido conocido mandado a propósito, medido del productor a la cocina.'));
+    s += k.box(20, 190, 150, 80, t('Café', 'Café'), `${rate * 100}/s`, C.orange, 'producer', t('The producers: record-error-rate, record-retry-rate, request-latency-avg.', 'Los productores: record-error-rate, record-retry-rate, request-latency-avg.'));
+    s += k.line(170, 230, 198, 230, C.orange);
+    s += k.box(200, 190, 360, 80, 'orders', growth > 0 ? t(`lag grows ${growth}/s`, `el lag crece ${growth}/s`) : growth < 0 ? t(`lag drains ${-growth}/s`, `el lag baja ${-growth}/s`) : t('lag steady', 'lag estable'), growth > 0 ? C.red : C.green, 'topic', t('The brokers: under-replicated and offline partitions say whether the copies are healthy.', 'Los brokers: las particiones sub-replicadas y offline dicen si las copias están sanas.'));
+    s += k.line(560, 230, 588, 230, C.purple);
+    s += k.box(590, 190, 150, 80, t('Kitchen', 'Cocina'), `${read * 100}/s`, C.purple, 'consumer', t('The consumers: records-lag-max, rebalance-rate-per-hour, time-between-poll-avg.', 'Los consumidores: records-lag-max, rebalance-rate-per-hour, time-between-poll-avg.'));
+    if (step === 1) {
+      ['record-error-rate', 'record-retry-rate', 'request-latency-avg'].forEach((m, i) => (s += k.chip(20, 286 + 28 * i, m, C.panelAlt)));
+      ['under-replicated', 'offline partitions'].forEach((m, i) => (s += k.chip(300, 286 + 28 * i, m, C.panelAlt)));
+      ['records-lag-max', 'rebalance-rate-per-hour', 'time-between-poll-avg'].forEach((m, i) => (s += k.chip(580, 286 + 28 * i, m, C.panelAlt)));
+    }
+    if (step === 2) {
+      s += k.box(20, 296, 220, 60, t('slow dependency', 'dependencia lenta'), t('the database of the kitchen', 'la base de la cocina'), C.red, 'dep', t('A downstream system that slows every record down.', 'Un sistema de abajo que hace más lento cada mensaje.'));
+      s += k.box(270, 296, 220, 60, t('hot partition', 'partición caliente'), t('one key gets most records', 'una clave recibe casi todo'), C.red, 'hot', t('One partition with most of the load: only one consumer can read it.', 'Una partición con casi toda la carga: solo un consumidor la puede leer.'));
+      s += k.box(520, 296, 220, 60, t('repeated failures', 'fallas repetidas'), t('the same record, retried', 'el mismo mensaje, reintentado'), C.red, 'fail', t('A record that fails every time, and holds its partition.', 'Un mensaje que falla siempre, y frena su partición.'));
+    }
+    s += k.metric(380, 418, growth > 0 ? `+${growth}` : `${growth}`, t('lag change per second', 'cambio del lag por segundo'), growth > 0 ? C.red : C.green);
+    k.range('rate', 'Produced (×100/s)', 'Producidos (×100/s)', 1, 15, rate);
+    k.range('readRate', 'Consumed (×100/s)', 'Consumidos (×100/s)', 1, 15, read);
+    return s;
+  };
+
+  // 30 Looking is not touching: a shared console, its read-only setting, and the broker that really decides.
+  M['admin-ui'] = (k) => {
+    const { step, t, C } = k;
+    const change = !!k.value('toggle', false);
+    let s = head(k, 'LOOKING IS NOT TOUCHING', 'MIRAR NO ES TOCAR', [
+      ['One screen for the whole team.', 'Una pantalla para todo el equipo.'],
+      ['Read-only is a console setting.', 'Solo lectura es una opción de la consola.'],
+      ['The same lag through another window.', 'El mismo lag por otra ventana.'],
+    ]);
+    s += k.box(20, 130, 170, 80, t('Browser', 'Navegador'), t('the team', 'el equipo'), C.ink, 'browser', t('The team opens the console here.', 'El equipo abre la consola acá.'));
+    s += k.line(190, 170, 238, 170, change && step >= 1 ? C.red : C.purple);
+    if (change && step >= 1) s += k.cross(214, 170);
+    s += k.box(240, 130, 220, 80, 'Kafbat UI', t('Admin and consumer APIs', 'APIs de Admin y de consumidor'), C.blue, 'console', t('A team console: it reads the cluster with the same APIs as the scripts.', 'Una consola del equipo: lee el clúster con las mismas APIs que los scripts.'));
+    if (step >= 1) s += k.chip(240, 222, 'KAFKA_CLUSTERS_0_READONLY=true', C.amber);
+    s += k.line(460, 170, 518, 170, C.purple);
+    s += k.box(520, 110, 220, 120, t('Kafka cluster', 'Clúster de Kafka'), t('authentication + ACLs decide', 'autenticación + ACLs deciden'), C.green, 'cluster', t('What protects the cluster: authentication and ACLs on the broker.', 'Lo que protege al clúster: autenticación y ACLs en el broker.'));
+    if (step >= 1) {
+      s += k.box(20, 300, 170, 70, 'Script', t('the same credentials', 'las mismas credenciales'), C.orange, 'script', t('A client with the same credentials: it never passes through the console.', 'Un cliente con las mismas credenciales: nunca pasa por la consola.'));
+      s += k.route([[190, 335], [630, 335], [630, 232]], C.orange);
+    }
+    if (step === 2) s += k.box(240, 380, 500, 56, t('lag of kitchen: 6', 'lag de kitchen: 6'), t('end of the log minus committed offset, per partition, added up', 'fin del log menos offset confirmado, por partición, sumado'), C.blue, 'lag', t('The console and the command line compute it the same way, from the same offsets.', 'La consola y la línea de comandos lo calculan igual, con los mismos offsets.'));
+    s += k.txt(380, step === 2 ? 290 : 420, change ? t('Request: change. A read-only console refuses it; the broker would decide with ACLs.', 'Pedido: cambiar. Una consola de solo lectura lo rechaza; el broker decidiría con ACLs.') : t('Request: look. Browsing joins no group and commits nothing.', 'Pedido: mirar. Mirar no entra a ningún grupo ni confirma nada.'), 12, change ? C.red : C.muted, 'middle');
+    k.button('toggle', 'Look or change', 'Mirar o cambiar');
+    return s;
+  };
+
+  // 31 Admin API and command line: one script per resource, console clients, and the Java Admin client.
+  M['admin-scripts'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'ADMIN API AND COMMAND LINE', 'ADMIN API Y LÍNEA DE COMANDOS', [
+      ['One script per resource.', 'Un script por recurso.'],
+      ['Console clients for a quick look.', 'Clientes de consola para mirar rápido.'],
+      ['The same operations from Java.', 'Las mismas operaciones desde Java.'],
+    ]);
+    s += k.zone(20, 100, 260, 260, t('TERMINAL · bin/', 'TERMINAL · bin/'));
+    const scripts = [['topics', 'kafka-topics.sh'], ['configs', 'kafka-configs.sh'], ['groups', 'kafka-consumer-groups.sh'], ['acls', 'kafka-acls.sh'], ['cprod', 'kafka-console-producer.sh'], ['ccons', 'kafka-console-consumer.sh']];
+    scripts.forEach(([id, name], i) => {
+      const y = 132 + 36 * i;
+      k.details(id, name);
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="34" y="${y}" width="232" height="28" rx="7" fill="${C.white}" stroke="${(step === 1) === i >= 4 ? C.blue : C.line}"/></g>` + k.txt(46, y + 18, name, 12, C.ink);
+    });
+    s += k.route([[280, 147], [358, 147]], C.blue, true);
+    s += k.txt(319, 112, '--bootstrap-server', 11, C.muted, 'middle');
+    for (let i = 0; i < 3; i++) s += k.box(360, 120 + 70 * i, 150, 54, 'kafka' + (i + 1), i === 0 ? t('one address is enough', 'una dirección alcanza') : 'broker', C.green, 'node' + i, t('A node of the cluster. Any one of them answers with the metadata of the whole cluster.', 'Un nodo del clúster. Cualquiera responde con los metadatos de todo el clúster.'));
+    s += k.line(435, 176, 435, 188, C.green, true) + k.line(435, 246, 435, 258, C.green, true);
+    s += k.box(570, 112, 170, 80, 'Admin', t('the Java client', 'el cliente Java'), C.blue, 'client', t('The Java client for the same work as the scripts. Each call returns futures.', 'El cliente Java para el mismo trabajo que los scripts. Cada llamada devuelve futures.'));
+    s += k.line(568, 150, 512, 150, C.blue);
+    ['createTopics', 'describeTopics', 'createPartitions', 'alterConsumerGroupOffsets'].forEach((m, i) => (s += k.txt(576, 216 + 20 * i, m, 12, step === 2 ? C.blue : C.muted)));
+    if (step >= 1) s += k.box(360, 340, 380, 70, t('Console consumer output', 'Salida del consumidor de consola'), 'order-1    created', C.purple, 'output', t('What kafka-console-consumer.sh prints. With print.key it shows the key too.', 'Lo que imprime kafka-console-consumer.sh. Con print.key muestra también la clave.'));
+    if (step === 2) s += k.chip(20, 380, t('partitions: added, never removed', 'particiones: se agregan, nunca se quitan'), C.amber);
+    return s;
+  };
+
+  // 32 Test without a cluster: mocks for the clients, a driver for the topology, and what only a cluster shows.
+  M['testing-layers'] = (k) => {
+    const { step, t, C } = k;
+    let s = head(k, 'TEST WITHOUT A CLUSTER', 'PROBÁ SIN UN CLÚSTER', [
+      ['Depend on the interface; the mock fits.', 'Dependé de la interfaz; el mock encaja.'],
+      ['Same topology, same Serdes, no broker.', 'Misma topología, mismos Serdes, sin broker.'],
+      ['A mock answers what you told it.', 'Un mock contesta lo que le dijiste.'],
+    ]);
+    s += k.zone(20, 92, 440, 300, t('UNIT TEST · NO CLUSTER', 'TEST UNITARIO · SIN CLÚSTER'));
+    s += k.box(40, 124, 400, 56, t('Your code', 'Tu código'), t('it takes Producer and Consumer, the interfaces', 'recibe Producer y Consumer, las interfaces'), C.ink, 'code', t('Code that accepts the interfaces can take a real client or a mock.', 'Un código que acepta las interfaces puede recibir un cliente real o un mock.'));
+    s += k.box(40, 202, 190, 60, 'MockProducer', 'history() · completeNext()', C.orange, 'mockp', t('It keeps what your code sent, and the test decides when each send completes or fails.', 'Guarda lo que mandó tu código, y el test decide cuándo termina o falla cada envío.'));
+    s += k.box(250, 202, 190, 60, 'MockConsumer', 'assign · addRecord', C.purple, 'mockc', t('The test assigns partitions, sets offsets and adds the records your code will poll.', 'El test asigna particiones, fija offsets y agrega los mensajes que tu código va a leer.'));
+    s += k.line(135, 182, 135, 200, C.orange) + k.line(345, 200, 345, 182, C.purple);
+    if (step >= 1) {
+      s += k.txt(40, 296, 'TopologyTestDriver', 12, C.blue, 'start', 'font-weight="650"');
+      s += k.box(40, 308, 130, 60, 'TestInputTopic', 'pipeInput()', C.orange, 'tin', t('The test pipes records in, one at a time, and advances time itself.', 'El test mete mensajes, de a uno, y avanza el tiempo él mismo.'));
+      s += k.line(170, 338, 184, 338, C.orange);
+      s += k.box(186, 308, 100, 60, t('topology', 'topología'), t('your Serdes', 'tus Serdes'), C.blue, 'topo', t('The same topology and the same Serdes as in production.', 'La misma topología y los mismos Serdes que en producción.'));
+      s += k.line(286, 338, 300, 338, C.purple);
+      s += k.box(302, 308, 138, 60, 'TestOutputTopic', 'readKeyValue()', C.purple, 'tout', t('What the topology wrote, for the test to read.', 'Lo que escribió la topología, para que lo lea el test.'));
+    }
+    s += area(k, 490, 92, 250, 300, t('REAL CLUSTER · DOCKER', 'CLÚSTER REAL · DOCKER'), 'docker', t('What only a real cluster can show you.', 'Lo que solo te puede mostrar un clúster real.'));
+    s += k.box(506, 124, 218, 50, t('replicas', 'réplicas'), t('and leader election', 'y elección de líder'), C.green, 'replicas', t('Copies on other brokers: a mock has none.', 'Copias en otros brokers: un mock no tiene.'));
+    s += k.box(506, 186, 218, 50, t('group coordinator', 'coordinador del grupo'), t('rebalances', 'rebalanceos'), C.blue, 'coord', t('Membership, heartbeats and rebalances happen in the broker.', 'Membresía, latidos y rebalanceos pasan en el broker.'));
+    s += k.box(506, 248, 218, 50, t('network and failures', 'red y fallas'), t('timeouts · authorization', 'timeouts · autorización'), C.red, 'net', t('Timeouts, lost answers, permissions: delivery under failure.', 'Timeouts, respuestas perdidas, permisos: la entrega cuando algo falla.'));
+    if (step === 2) s += k.box(506, 310, 218, 50, t('dead letter topic', 'tópico de descarte'), 'lab27-dlq', C.green, 'dlq', t('The copy of a skipped record: the driver does not show it; the lab on the cluster does.', 'La copia de un mensaje salteado: el driver no la muestra; el lab en el clúster sí.'));
+    s += k.txt(380, 428, [t('A unit test checks your code, with no cluster at all.', 'Un test unitario prueba tu código, sin ningún clúster.'), t('Time moves only when the test advances it.', 'El tiempo avanza solo cuando el test lo avanza.'), t('Unit tests for your logic; a real broker for Kafka.', 'Tests unitarios para tu lógica; un broker real para Kafka.')][step], 13, C.muted, 'middle');
+    return s;
+  };
+
+  // 33 Deploy a client application: one image, its settings at start, instances that share the partitions.
+  M['deploy-instances'] = (k) => {
+    const { step, t, C } = k;
+    const n = Math.max(1, Math.min(5, Number(k.value('n', [2, 4, 3][step]))));
+    let s = head(k, 'DEPLOY A CLIENT APPLICATION', 'DESPLEGÁ UNA APLICACIÓN CLIENTE', [
+      ['Build once; configure at start.', 'Construí una vez; configurá al arrancar.'],
+      ['Instances are members of a group.', 'Las instancias son miembros de un grupo.'],
+      ['A stable identity turns a restart into a pause.', 'Una identidad estable vuelve un reinicio una pausa.'],
+    ]);
+    s += k.box(20, 112, 200, 64, 'kitchen-worker', t('one image', 'una imagen'), C.orange, 'image', t('The application, built once as one image.', 'La aplicación, construida una vez como una imagen.'));
+    s += area(k, 20, 196, 200, step === 2 ? 158 : 130, t('AT START', 'AL ARRANCAR'), 'env', t('Environment variables: each instance gets its settings when it starts.', 'Variables de entorno: cada instancia recibe su configuración cuando arranca.'));
+    ['bootstrap.servers', 'group.id=kitchen', 'client.id=worker-N'].concat(step === 2 ? ['group.instance.id'] : []).forEach((x, i) => (s += k.chip(34, 226 + 28 * i, x, i === 3 ? C.amber : C.panelAlt)));
+    s += topic(k, 245, 235);
+    const list = Array.from({ length: n }, (_, i) => {
+      const parts = [0, 1, 2].filter((p) => p % n === i);
+      return {
+        name: t(`Instance ${i + 1}`, `Instancia ${i + 1}`),
+        sub: `worker-${i + 1} · ` + (parts.length ? parts.map((p) => 'P' + p).join(' ') : t('idle', 'sin partición')) + (step === 2 && i === 0 ? t(' · static', ' · estática') : ''),
+        color: parts.length ? C.purple : C.muted,
+        id: 'member' + i,
+        info: t('One running copy of the image, a member of the group kitchen.', 'Una copia corriendo de la imagen, miembro del grupo kitchen.'),
+        parts,
+      };
+    });
+    s += group(k, 525, 215, t('GROUP kitchen', 'GRUPO kitchen'), list, 482, 538);
+    k.range('n', 'Instances', 'Instancias', 1, 5, n);
+    return s;
+  };
+
+  // 34 Ship an order, survive a failure: the whole café pipeline, its contract and what the result proves.
+  M['capstone-pipeline'] = (k) => {
+    const { step, t, C } = k;
+    const aborted = !!k.value('toggle', false);
+    let s = head(k, 'SHIP AN ORDER. SURVIVE A FAILURE.', 'MANDÁ UN PEDIDO. SOBREVIVÍ A UNA FALLA.', [
+      ['Start from a contract.', 'Empezá por un contrato.'],
+      ['Predict, then inject the failure.', 'Predecí, después inyectá la falla.'],
+      ['Name the guarantee and its limit.', 'Nombrá la garantía y su límite.'],
+    ]);
+    s += k.box(20, 120, 130, 60, t('Café', 'Café'), t('accepts orders', 'acepta pedidos'), C.orange, 'cafe', t('The producer of accepted orders.', 'El productor de pedidos aceptados.'));
+    s += k.line(150, 150, 178, 150, C.orange);
+    s += k.box(180, 120, 170, 60, 'orders', t('3 partitions · RF 3', '3 particiones · RF 3'), C.green, 'input', t('The input: key = order ID, so the events of an order keep their order.', 'La entrada: clave = ID del pedido, así los eventos de un pedido conservan su orden.'));
+    s += k.zone(366, 92, 374, 200, t('ONE KAFKA TRANSACTION', 'UNA TRANSACCIÓN DE KAFKA'));
+    s += k.line(350, 150, 378, 150, C.purple);
+    s += k.box(380, 120, 170, 70, t('Processor', 'Procesador'), 'exactly_once_v2', C.blue, 'tx', t('It reads, writes the output and commits the input offset in one transaction.', 'Lee, escribe la salida y confirma el offset de entrada en una transacción.'));
+    s += k.line(550, 155, 578, 155, aborted ? C.red : C.orange);
+    s += k.box(580, 120, 150, 70, 'ready-for-kitchen', aborted ? t('aborted: invisible', 'abortado: invisible') : t('3 partitions · RF 3', '3 particiones · RF 3'), aborted ? C.red : C.green, 'output', t('The output: one event per accepted order, visible only once committed.', 'La salida: un evento por pedido aceptado, visible solo una vez confirmado.'));
+    s += k.line(465, 190, 465, 210, C.green);
+    s += k.cyl(380, 212, 170, 64, '__consumer_offsets', aborted ? t('did not move', 'no se movió') : t('next input offset', 'próximo offset de entrada'), C.green, 'commit', t('The bookmark of the processor, committed with its output.', 'El señalador del procesador, confirmado con su salida.'));
+    s += k.line(655, 190, 655, 308, C.purple);
+    s += k.box(560, 310, 180, 60, t('Kitchen', 'Cocina'), t('read_committed · outside', 'read_committed · afuera'), C.purple, 'kitchen', t('What the kitchen does, cooking or printing, stays outside the Kafka transaction.', 'Lo que hace la cocina, cocinar o imprimir, queda afuera de la transacción de Kafka.'));
+    s += k.box(20, 200, 330, 70, t('Contract', 'Contrato'), t('one accepted order, one ready-for-kitchen event', 'un pedido aceptado, un evento para la cocina'), C.ink, 'contract', t('The boundary stated before writing code: ordering, durability and processing.', 'El límite dicho antes de escribir código: orden, durabilidad y procesamiento.'));
+    if (step >= 1) {
+      s += area(k, 380, 300, 170, 70, t('BROKERS · ISR', 'BROKERS · ISR'), 'brokers', t('Three brokers: stop one, and the committed output is still there.', 'Tres brokers: detené uno, y la salida confirmada sigue ahí.'));
+      [0, 1, 2].forEach((i) => (s += k.chip(392 + 50 * i, 334, 'B' + (i + 1), C.mint)));
+    }
+    if (step === 2) {
+      k.details('checks', t('What the run proves, and what it does not.', 'Lo que prueba la corrida, y lo que no.'));
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="checks" data-node="checks"><rect x="20" y="292" width="330" height="150" rx="12" fill="${C.white}" stroke="${C.green}"/></g>`;
+      [[t('6 orders in, 6 events out', '6 pedidos entran, 6 eventos salen'), C.green], [t('lag 0', 'lag 0'), C.green], [t('reads after a broker failed', 'se lee después de caer un broker'), C.green], [t('not proven: the kitchen, capacity,', 'no probado: la cocina, la capacidad,'), C.red], [t('disaster recovery', 'la recuperación ante desastres'), C.red]].forEach(([x, c], i) => (s += k.txt(36, 318 + 26 * i, x, 13, c)));
+    }
+    k.button('toggle', 'Commit or abort', 'Commit o abort');
+    return s;
+  };
+
+  // 35 Read and write with Spring: the same Kafka concepts, inside a Spring Boot application.
+  M['spring-app'] = (k) => {
+    const { step, t, C } = k;
+    const listened = !!k.value('toggle', false);
+    let s = head(k, 'READ AND WRITE WITH SPRING', 'LEER Y ESCRIBIR CON SPRING', [
+      ['KafkaTemplate writes.', 'KafkaTemplate escribe.'],
+      ['@KafkaListener reads, then commits.', '@KafkaListener lee, después confirma.'],
+      ['Spring does not move the boundaries.', 'Spring no mueve los límites.'],
+    ]);
+    s += k.box(20, 124, 150, 50, 'curl', 'POST /orders/order-42', C.ink, 'client', t('An HTTP request with a JSON event.', 'Un pedido HTTP con un evento JSON.'));
+    s += k.line(170, 149, 204, 149, C.orange);
+    s += k.zone(190, 92, 330, 340, 'SPRING BOOT');
+    s += k.box(206, 124, 298, 50, 'OrderController', '@PostMapping → 202', C.blue, 'http', t('It answers 202 only after the broker acknowledged the send.', 'Contesta 202 solo después de que el broker confirmó el envío.'));
+    s += k.line(355, 174, 355, 186, C.orange);
+    s += k.box(206, 188, 298, 50, 'OrderProducer', 'KafkaTemplate.send(topic, orderId, event)', C.orange, 'template', t('kafkaTemplate.send("lab35", orderId, event): the key is the order ID; JsonSerializer writes the bytes.', 'kafkaTemplate.send("lab35", orderId, event): la clave es el ID del pedido; JsonSerializer escribe los bytes.'));
+    s += k.line(504, 213, 558, 213, C.orange);
+    s += k.box(560, 188, 180, 60, 'lab35', t('partition · offset', 'partición · offset'), C.green, 'topic', t('NewTopic lab35: three partitions, three replicas, min.insync.replicas=2.', 'NewTopic lab35: tres particiones, tres réplicas, min.insync.replicas=2.'));
+    s += k.route([[650, 248], [650, 266], [530, 266], [530, 315], [506, 315]], C.purple);
+    s += k.box(206, 290, 298, 50, 'OrderConsumer', '@KafkaListener · spring-kitchen', C.purple, 'listener', t('It receives a ConsumerRecord<String, OrderPlaced>. With AckMode RECORD the container commits after it returns.', 'Recibe un ConsumerRecord<String, OrderPlaced>. Con AckMode RECORD el contenedor confirma cuando vuelve.'));
+    s += k.route([[355, 340], [355, 356], [620, 356], [620, 340]], C.green, true);
+    s += k.cyl(560, 278, 180, 60, '__consumer_offsets', 'spring-kitchen', C.green, 'commit', t('The committed offset of spring-kitchen.', 'El offset confirmado de spring-kitchen.'));
+    s += k.box(206, 372, 298, 50, 'KafkaConfig', 'NewTopic · 3 · 3 · min ISR 2', C.ink, 'config', t('The configuration: the topic as a NewTopic, serializers, AckMode RECORD.', 'La configuración: el tópico como NewTopic, serializadores, AckMode RECORD.'));
+    s += k.chip(540, 400, listened ? t('listener done: commit', 'listener terminó: commit') : t('ack: P0 · offset 7', 'confirmación: P0 · offset 7'), listened ? C.mint : C.amber);
+    k.button('toggle', 'Ack or listener', 'Confirmación o listener');
+    return s;
+  };
+
+  return M;
+})();

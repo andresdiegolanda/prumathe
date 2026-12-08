@@ -186,3 +186,17 @@ La lección, su laboratorio, su tópico y sus comandos llevan el mismo número. 
 
 Origen: Kafka 2.6.0 y kit 3.0.0. Desde la 1.6.0 una lección insertada tomaba el siguiente tópico libre: ninguna lección usaba el número de su laboratorio, y cinco no tenían uno numerado ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: `npm run check` exige que la lección N prepare labN, que cada comando numerado lleve N y que cada tópico labN que nombra sea suyo.
+
+### El texto de una escena cuenta lo que se mueve en su modelo
+
+Una escena es un tramo de la historia de la lección: su texto son pocos pasos, y cada uno dice lo que quien lee ve moverse en el modelo y qué significa. Un modelo que solo muestra y un texto que solo cuenta dejan a quien lee la tarea de unirlos, y una animación aparte, con su propio texto, cuenta otra historia.
+
+Origen: Kafka 2.7.0. Hasta la 2.6.0 cada escena era un párrafo al lado de un modelo que cambiaba poco, y la animación de cada modelo tenía su propio texto, que no seguía a las escenas; las 108 escenas pasaron a contarse en pasos ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` exige pasos en cada escena, que cada paso mueva o marque algo en el modelo y que cada lugar que nombra exista en el dibujo de su escena; que el texto cuente lo que se ve es revisión.
+
+### Cada lección dibuja su propio modelo, con un lenguaje visual único
+
+El modelo de una lección se dibuja para su historia: está todo lo que nombran sus pasos, rotulado, y cada escena parte del estado en que la dejó la anterior. Los colores y los personajes dicen lo mismo en todo el curso, así quien lee aprende a leer el dibujo una sola vez. Un modelo compartido entre lecciones obliga a contar con objetos que no están.
+
+Origen: Kafka 2.7.0. Las 36 lecciones compartían 27 modelos y muchos pasos nombraban objetos que no estaban en su dibujo; cada lección pasó a tener el suyo, con naranja que escribe, verde que guarda, violeta que lee, azul que coordina y rojo que falla ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: `npm run check` falla si dos lecciones comparten un modelo, si una figura o un texto sale del dibujo o si un objeto tiene el mismo nombre dos veces en una escena; que el dibujo sirva a la historia es revisión.

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'forum']) {
+for (const name of ['curriculum', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -134,6 +134,16 @@ for (const l of lessons) {
           !out.svg.includes('undefined') && !out.svg.includes('NaN'),
           `${l.slug} invalid diagram (${theme}, ${lang})`,
         );
+        // Each lesson draws its own model: every shape inside the 760 x 460 drawing, every object named once.
+        assert.ok(lessons.filter((x) => x.visual === l.visual).length === 1, `${l.slug} shares its model`);
+        for (const m of out.svg.matchAll(/<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/g)) {
+          const [x, y, w, h] = m.slice(1).map(Number);
+          assert.ok(x >= 0 && y >= 0 && x + w <= 760 && y + h <= 460, `${l.slug} scene ${step + 1}: a shape leaves the drawing at ${x},${y}`);
+        }
+        for (const m of out.svg.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)"/g))
+          assert.ok(+m[1] >= 0 && +m[1] <= 760 && +m[2] >= 0 && +m[2] <= 460, `${l.slug} scene ${step + 1}: a text leaves the drawing at ${m[1]},${m[2]}`);
+        const ids = [...out.svg.matchAll(/data-node="([^"]+)"/g)].map((m) => m[1]);
+        assert.equal(new Set(ids).size, ids.length, `${l.slug} scene ${step + 1}: an object is named twice`);
       }
     }
   }
@@ -141,17 +151,48 @@ for (const l of lessons) {
   assert.ok(page.includes('data-lesson="' + l.id + '"'), l.slug + ' incorrect page index');
 }
 
-// The animation of every model: at least three moments, each with its text in both languages and
-// nothing undefined in what it moves or draws.
-for (const type of new Set(lessons.map((l) => l.visual)))
-  for (const theme of visuals.themes) {
-    const en = visuals.animation(type, {}, 'en', theme), es = visuals.animation(type, {}, 'es', theme);
-    assert.ok(en.length >= 3 && en.length === es.length, `the animation of ${type} needs at least three moments in both languages`);
-    en.forEach((m, i) => {
-      bilingual({ en: m.text, es: es[i].text }, `animation ${type} moment ${i + 1}`);
-      assert.ok(!/undefined|NaN/.test(JSON.stringify(m)), `animation ${type} moment ${i + 1} (${theme})`);
+// The story of every scene, told in beats: two to five, each with its text in both languages and
+// something that moves or shows in the model, and every place it names an object of the model of
+// that scene or a point of its drawing.
+let storied = 0;
+for (const l of lessons)
+  l.frames.forEach((f, step) => {
+    if (!f.beats) return;
+    storied++;
+    const scene = `${l.slug} scene ${step + 1}`;
+    assert.ok(f.beats.length >= 2 && f.beats.length <= 5, `${scene}: two to five beats`);
+    const svg = visuals.render(l.visual, step, {}, 'en', 'light').svg;
+    const nodes = new Set([...svg.matchAll(/data-node="([^"]+)"/g)].map((m) => m[1]));
+    const place = (p, what) =>
+      assert.ok(
+        Array.isArray(p) ? p.length === 2 && p[0] >= 0 && p[0] <= 760 && p[1] >= 0 && p[1] <= 460 : nodes.has(p),
+        `${scene}: ${what} ${JSON.stringify(p)} is not in its model`,
+      );
+    const label = (v, where) => {
+      if (v && typeof v === 'object') bilingual(v, where);
+    };
+    f.beats.forEach((b, k) => {
+      const where = `${scene} beat ${k + 1}`;
+      bilingual({ en: b.en, es: b.es }, where);
+      assert.ok(b.go || (b.add && b.add.length) || (b.mark && b.mark.length) || b.at !== undefined, `${where}: nothing moves or shows in the model`);
+      if (b.go) {
+        assert.ok(b.go.length >= 3, `${where}: a token is [label, from, to, color]`);
+        label(b.go[0], where + ' token');
+        place(b.go[1], 'token from');
+        place(b.go[2], 'token to');
+      }
+      if (b.at !== undefined) place(b.at, 'bubble');
+      (b.mark || []).forEach((id) => place(id, 'mark'));
+      (b.add || []).forEach((d) => {
+        assert.ok(visuals.DRAWINGS.includes(d[0]), `${where}: unknown drawing ${d[0]}`);
+        d.forEach((x) => label(x, where + ' drawing'));
+      });
     });
-  }
+    for (const theme of visuals.themes)
+      for (const lang of ['en', 'es'])
+        assert.ok(!/undefined|NaN/.test(JSON.stringify(visuals.beats(f.beats, lang, theme))), `${scene} (${lang}, ${theme})`);
+  });
+assert.strictEqual(storied, lessons.reduce((n, l) => n + l.frames.length, 0), 'every scene tells its story in beats');
 
 const unitStarts = [
   'before-you-start', 'start', 'keys-order', 'rebalances', 'retention',
@@ -213,7 +254,7 @@ assert.equal(about.origin.timeline.length, 6);
 assert.equal(about.misfits.headers.length, 3);
 for (const [name, url] of about.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about source ' + name);
 for (const theme of visuals.themes)
-  for (const lang of ['en', 'es']) assert.ok(visuals.render('log', 0, {}, lang, theme).svg.includes('<svg'));
+  for (const lang of ['en', 'es']) assert.ok(visuals.render('event-log', 0, {}, lang, theme).svg.includes('<svg'));
 const aboutPage = fs.readFileSync(path.join(root, 'what-kafka-is.html'), 'utf8');
 assert.ok(aboutPage.includes('data-page="about"') && aboutPage.includes('assets/about.js'));
 
@@ -282,7 +323,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -428,5 +469,5 @@ assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes(
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes, ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

@@ -189,9 +189,9 @@ Una caja que se abre al lado de una pieza necesita lugar: se prueba a 1024x768 e
 Origen: Kafka 2.5.0. A 1440x900 las lupas entraban al lado de su pieza; a 1024x768, la del coordinador de transacciones y las del tópico de pedidos tapaban su pieza ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, a 1440x900, cada paso de cada lupa dentro de la escena y sin tapar su pieza; los otros tamaños siguen en la pasada de navegador que registra VALIDATION.
 
-### Un modelo se anima en pocos momentos, y la burbuja no tapa el dibujo
+### Una escena se anima en pocos pasos, y la burbuja no tapa el dibujo
 
-La animación de un modelo es una secuencia corta: una ficha que va de un lugar a otro y una burbuja que dice qué pasa. La burbuja va donde tapa menos del dibujo y queda a la vista, también debajo de un encabezado pegado arriba de la página; la ficha se apaga al llegar, y con movimiento reducido nada avanza solo.
+La historia de una escena se reproduce en pocos pasos: en cada uno, una ficha va de un lugar a otro y una burbuja dice qué pasa. La burbuja va donde tapa menos del dibujo y queda a la vista, también debajo de un encabezado pegado arriba de la página; la ficha se apaga al llegar, y con movimiento reducido nada avanza solo.
 
 Origen: Kafka 2.6.0. En la primera versión la burbuja tapaba lo que el momento acababa de dibujar; después, la pasada de navegador la encontró debajo del encabezado de la apariencia Lectura a 1024x768, donde el clic en su botón caía en otro ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
-Control: `npm run check` exige al menos tres momentos por modelo, con su texto en los dos idiomas; que la burbuja y la ficha queden dentro del dibujo y que el botón de la burbuja se pueda tocar no tiene control automático y se revisa en la pasada de navegador, en las cuatro apariencias.
+Control: `npm run check` exige de dos a cinco pasos por escena, con su texto en los dos idiomas; que la burbuja y la ficha queden dentro del dibujo y que el botón de la burbuja se pueda tocar no tiene control automático y se revisa en la pasada de navegador, en las cuatro apariencias.

@@ -21,7 +21,15 @@ window.KAFKA_COURSE = (() => {
   const unitOf = (id) => unitStarts.filter((first) => id >= first).length - 1;
   const add = (slug, title, intro, visual, frames, experiment, quiz, lab, source) =>
     lessons.push({ id: lessons.length, unit: unitOf(lessons.length), slug, title, intro, visual, frames, experiment, quiz, lab, source });
-  const F = (title, text, rule) => ({ title, text, rule });
+  // A scene tells one part of the story of the lesson. Its text is a list of beats, M(en, es, what
+  // moves): the model of the scene plays them in order and the text marks the one being shown. What
+  // moves is go (a token [label, from, to, color]), add (drawings [kind, ...arguments]), mark
+  // (objects of the model) and at (the place the bubble talks about); KafkaVisuals.beats reads it.
+  const M = (en, es, moves = {}) => ({ en, es, ...moves });
+  const F = (title, text, rule) =>
+    Array.isArray(text)
+      ? { title, text: B(text.map((b) => b.en).join(' '), text.map((b) => b.es).join(' ')), rule, beats: text }
+      : { title, text, rule };
   const Q = (question, options, correct, explanation) => ({ question, options, correct, explanation });
   // A lab step: what to do, the command, and what to observe after it, in each place it shows: the
   // terminal (T), the live viewer (V) or the console of lesson 30 (W). A bare B is the terminal.
@@ -58,21 +66,34 @@ window.KAFKA_COURSE = (() => {
     'before-you-start',
     B('Before you start', 'Antes de empezar'),
     B('See the idea, test it, name its limit.', 'Mirá la idea, probala y nombrá su límite.'),
-    'method',
+    'course-map',
     [
       F(
         B('Two places, two kinds of evidence', 'Dos lugares, dos tipos de evidencia'),
-        B('The browser diagrams simulate a mechanism; the Docker lab runs real Kafka. Moving a shape does not contact a broker. Every claim names the boundary within which it holds: “exactly once” always says exactly once for what.', 'Los diagramas del navegador simulan un mecanismo; el lab de Docker ejecuta Kafka real. Mover una figura no contacta un broker. Cada afirmación nombra el límite dentro del cual vale: «exactamente una vez» siempre dice exactamente una vez de qué.'),
+        [
+          M('Everything on the left happens in your browser: the model and its scenes simulate a mechanism, and moving a shape here contacts no broker.', 'Todo lo de la izquierda pasa en tu navegador: el modelo y sus escenas simulan un mecanismo, y mover una figura acá no contacta ningún broker.', { mark: ['browser'], at: 'browser' }),
+          M('Everything on the right happens in Docker: the lab runs three real Kafka brokers, and each command you type reaches them.', 'Todo lo de la derecha pasa en Docker: el laboratorio corre tres brokers de Kafka reales, y cada comando que escribís les llega.', { go: [B('your command', 'tu comando'), [640, 245], 'docker'], mark: ['docker'] }),
+          M('So every claim says where it was shown, and the limit within which it holds: “exactly once” always says exactly once of what.', 'Por eso cada afirmación dice dónde se mostró, y el límite dentro del cual vale: «exactamente una vez» siempre dice exactamente una vez de qué.', { at: [380, 234] }),
+        ],
         B('The diagram teaches; the experiment tests.', 'El diagrama enseña; el experimento prueba.'),
       ),
       F(
         B('Follow the learning cycle', 'Seguí el circuito'),
-        B('Explore the model and three scenes, run the lab, then answer three checkpoint questions. Progress stays in this browser; you declare the lab done. Passing the checkpoint does not prove a command ran. Change language or appearance whenever you want without losing your place.', 'Explorá el modelo y tres escenas, ejecutá el lab y respondé tres preguntas de control. El avance queda en este navegador; vos declarás el lab hecho. Resolver el control no prueba que corrió un comando. Cambiá idioma o apariencia cuando quieras sin perder tu lugar.'),
+        [
+          M('You start in the model: you predict what will change, then move it to see whether you were right.', 'Empezás en el modelo: predecís qué va a cambiar, y lo movés para ver si acertaste.', { go: [B('you', 'vos'), 'browser', 'cycle0', 'green'] }),
+          M('Then you state the rule, and the limit within which it holds.', 'Después formulás la regla, y el límite dentro del cual vale.', { go: [B('you', 'vos'), 'cycle0', 'cycle1', 'green'] }),
+          M('The experiment runs on real Kafka, in Docker, from your terminal: you compare what it prints with what you predicted.', 'El experimento corre sobre Kafka real, en Docker, desde tu terminal: comparás lo que imprime con lo que predijiste.', { go: [B('you', 'vos'), 'cycle1', 'docker', 'green'], mark: ['cycle2'] }),
+          M('Last, three questions ask you to explain it. Progress stays in this browser, and marking the lab done is your word: no question can tell whether a command ran.', 'Al final, tres preguntas te piden explicarlo. El avance queda en este navegador, y marcar el lab como hecho es tu palabra: ninguna pregunta puede saber si corrió un comando.', { go: [B('you', 'vos'), 'docker', 'cycle3', 'green'] }),
+        ],
         B('Build intuition, state the rule, experiment, then check your understanding.', 'Construí intuición, formulá la regla, experimentá y comprobá qué entendiste.'),
       ),
       F(
         B('Choose a path and prepare your machine', 'Elegí un camino y prepará tu máquina'),
-        B('Follow the full course in order or study by unit. Know the basics? Start at Time & guarantees or Processing streams. Bring Docker Engine 25 or newer for start_interval health checks, a terminal and free memory for three brokers plus optional services. No host Java or Maven needed; both run in containers.', 'Seguí todo en orden o por unidad. ¿Conocés lo básico? Empezá en Tiempo y garantías o Procesar flujos. Necesitás Docker Engine 25 o superior para los health checks con start_interval, una terminal y memoria libre para tres brokers y servicios opcionales. Java y Maven corren en contenedores; no necesitás instalarlos.'),
+        [
+          M('The whole course goes from lesson 00 to lesson 35, in order.', 'El curso completo va de la lección 00 a la 35, en orden.', { at: [140, 389] }),
+          M('You can also study one unit. If you know the basics, start at Time and guarantees, lesson 15, or at Processing streams, lesson 24.', 'También podés estudiar una unidad. Si conocés lo básico, empezá en Tiempo y garantías, la lección 15, o en Procesar flujos, la 24.', { at: [610, 389] }),
+          M('Every route uses the same kit, in Docker: bring Docker Engine 25 or newer, for its start_interval health checks, a terminal and free memory for three brokers. Java and Maven run in containers.', 'Todos los caminos usan el mismo kit, en Docker: necesitás Docker Engine 25 o superior, por sus health checks con start_interval, una terminal y memoria libre para tres brokers. Java y Maven corren en contenedores.', { go: [B('kit', 'kit'), [380, 445], 'docker'] }),
+        ],
         B('Choose your route; every lab starts from the same kit.', 'Elegí tu recorrido; todos los labs parten del mismo kit.'),
       ),
     ],
@@ -137,21 +158,69 @@ window.KAFKA_COURSE = (() => {
     'start',
     B('Your first Kafka cluster', 'Tu primer clúster de Kafka'),
     B('A small, real system. A safe place to ask “what if?”', 'Un sistema chico y real. Un lugar para probar «¿qué pasa si…?».'),
-    'cluster',
+    'first-cluster',
     [
       F(
         B('Give every piece a job', 'Dale un trabajo a cada pieza'),
-        B('A producer writes events. A broker stores them. A consumer reads them. Docker runs these programs in isolated containers; a volume keeps broker data when a container restarts.', 'Un productor escribe eventos. Un broker los guarda. Un consumidor los lee. Docker ejecuta estos programas en contenedores aislados; un volumen conserva los datos cuando un contenedor se reinicia.'),
+        [
+          M(
+            'A producer writes an event: here it sends order-42 to kafka1.',
+            'Un productor escribe un evento: acá manda order-42 a kafka1.',
+            { go: ['order-42', 'producer', 'node0'] },
+          ),
+          M(
+            'The broker stores it in its log, on a named volume: a container that restarts finds its data there.',
+            'El broker lo guarda en su log, en un volumen con nombre: un contenedor que se reinicia encuentra ahí sus datos.',
+            { go: ['order-42', 'node0', 'vol0', 'green'] },
+          ),
+          M(
+            'A consumer, here the lab client, reads it from the broker. Docker runs each of these programs in a container, made from an image.',
+            'Un consumidor, acá el cliente del lab, lo lee del broker. Docker corre cada uno de estos programas en un contenedor, hecho a partir de una imagen.',
+            { go: ['order-42', 'node0', 'client', 'purple'] },
+          ),
+        ],
         B('A container is a running program. An image is its recipe.', 'Un contenedor es un programa en ejecución. Una imagen es su receta.'),
       ),
       F(
         B('Connect from the right place', 'Conectate desde el lugar correcto'),
-        B('Inside the Compose network, clients use kafka1:9092. From your computer, they use localhost:19092. Bootstrap finds the cluster; advertised listeners tell clients where to connect next.', 'Dentro de la red de Compose, los clientes usan kafka1:9092. Desde tu computadora, usan localhost:19092. Bootstrap encuentra el clúster; los listeners anunciados indican dónde conectarse después.'),
+        [
+          M(
+            'Your computer is outside the Docker network. A producer there connects to localhost:19092, the port that kafka1 publishes on your machine.',
+            'Tu computadora está afuera de la red de Docker. Un productor ahí se conecta a localhost:19092, el puerto que kafka1 publica en tu máquina.',
+            { go: ['localhost:19092', 'producer', 'node0'] },
+          ),
+          M(
+            'The lab client lives inside the network, so it reaches the same broker by name: kafka1:9092. Inside a container, localhost would be the container itself.',
+            'El cliente del lab vive adentro de la red, así que llega al mismo broker por nombre: kafka1:9092. Adentro de un contenedor, localhost sería el contenedor mismo.',
+            { go: ['kafka1:9092', 'client', 'node0', 'green'] },
+          ),
+          M(
+            'That first address only finds the cluster, the bootstrap. The broker answers with the address it advertises for each broker, and the client connects to those next.',
+            'Esa primera dirección solo encuentra el clúster, el bootstrap. El broker responde con la dirección que anuncia cada broker, y el cliente se conecta a esas después.',
+            { go: [B('metadata', 'metadatos'), 'node0', 'client', 'blue'], mark: ['node1', 'node2'] },
+          ),
+        ],
         B('localhost inside a container means that container.', 'localhost dentro de un contenedor es ese mismo contenedor.'),
       ),
       F(
         B('Make the experiment repeatable', 'Hacé que el experimento se pueda repetir'),
-        B('This course uses three combined broker/controller nodes, Kafka 4.4.0 and named volumes. Combined roles keep the lab small; production controllers are usually isolated. All sample data is fictional.', 'El curso usa tres nodos con roles de broker y controlador, Kafka 4.4.0 y volúmenes con nombre. Los roles combinados achican el laboratorio; en producción se suelen separar los controladores. Todos los datos de ejemplo son ficticios.'),
+        [
+          M(
+            'The three nodes run Kafka 4.4.0 and are brokers and controllers at once: they copy partitions among themselves and agree on the metadata of the cluster.',
+            'Los tres nodos corren Kafka 4.4.0 y son brokers y controladores a la vez: se copian particiones entre ellos y se ponen de acuerdo en los metadatos del clúster.',
+            { go: [B('copy', 'copia'), 'node0', 'node2', 'blue'], mark: ['node1'] },
+          ),
+          M(
+            'Combining both roles keeps the lab small; in production the controllers usually run apart.',
+            'Juntar los dos roles achica el laboratorio; en producción los controladores suelen correr aparte.',
+            { mark: ['node0', 'node1', 'node2'], at: 'node2' },
+          ),
+          M(
+            'Each node writes to its own named volume, so stopping the lab erases nothing. Every sample in it is fictional.',
+            'Cada nodo escribe en su propio volumen con nombre, así que detener el laboratorio no borra nada. Todos sus datos de ejemplo son ficticios.',
+            { go: ['kafka3-data', 'node2', 'vol2', 'purple'] },
+          ),
+        ],
         B('Browser diagrams simulate. Docker labs run real Kafka.', 'Los diagramas simulan. Los laboratorios de Docker ejecutan Kafka real.'),
       ),
     ],
@@ -249,21 +318,79 @@ window.KAFKA_COURSE = (() => {
     'event-log',
     B('An event is a fact', 'Un evento es un hecho'),
     B('Keep what happened. Let each reader decide what to do.', 'Guardá lo que pasó. Dejá que cada lector decida qué hacer.'),
-    'log',
+    'event-log',
     [
       F(
         B('Write the past tense', 'Escribí en pasado'),
-        B('OrderPlaced records a fact that already happened. ShipOrder is a command asking someone to act. Our fictional café publishes orders once so billing and the kitchen can react independently.', 'OrderPlaced registra algo que ya pasó. ShipOrder es un comando que pide una acción. Nuestro café ficticio publica cada pedido para que la caja y la cocina reaccionen por separado.'),
+        [
+          M(
+            'The café takes an order and writes down the fact, OrderPlaced. It goes at the end of P0 and gets the next offset: 4.',
+            'El café toma un pedido y anota el hecho, OrderPlaced. Va al final de P0 y recibe el offset siguiente: 4.',
+            { go: ['OrderPlaced', 'cafe', [517.5, 145.5]], add: [['rec', 488, 124, 'E5', '4', 'orange']] },
+          ),
+          M(
+            'It is in the past tense: it says what already happened, to which order and when. ShipOrder, instead, would be a command asking someone to act.',
+            'Está en pasado: dice qué ya pasó, a qué pedido y cuándo. ShipOrder, en cambio, sería un comando que le pide a alguien que actúe.',
+            { at: [517.5, 145.5] },
+          ),
+          M(
+            'The café publishes it once. Billing reads it and reacts on its own.',
+            'El café lo publica una sola vez. La caja lo lee y reacciona por su cuenta.',
+            { go: ['E5', [517.5, 145.5], 'billing', 'purple'] },
+          ),
+          M(
+            'The kitchen reads the same record, at its own pace. The café does not need to know who reads.',
+            'La cocina lee el mismo mensaje, a su ritmo. El café no necesita saber quién lee.',
+            { go: ['E5', [517.5, 145.5], 'kitchen', 'purple'] },
+          ),
+        ],
         B('A useful event says what happened, to which entity, and when.', 'Un evento útil dice qué pasó, a qué entidad y cuándo.'),
       ),
       F(
         B('Append; do not overwrite', 'Agregá; no sobrescribas'),
-        B('A partition is an ordered log. New records go at the end. Reading a record does not remove it, so two applications can read the same history at different speeds.', 'Una partición es un registro ordenado. Los mensajes nuevos van al final. Leer un mensaje no lo elimina: dos aplicaciones pueden leer la misma historia a velocidades distintas.'),
+        [
+          M(
+            'P0 is an ordered log: the next order, E6, goes at the end with offset 5, and nothing before it moves.',
+            'P0 es un log ordenado: el pedido siguiente, E6, va al final con el offset 5, y nada de lo anterior se mueve.',
+            { go: ['E6', 'cafe', [586.5, 145.5]], add: [['rec', 557, 124, 'E6', '5', 'orange']] },
+          ),
+          M(
+            'Billing reads at its own pace: its position moves from offset 1 to 3, one record after another.',
+            'La caja lee a su ritmo: su posición pasa del offset 1 al 3, un mensaje tras otro.',
+            { go: [B('billing', 'caja'), [310.5, 198], [448.5, 198], 'purple'] },
+          ),
+          M(
+            'Reading copies the records; it does not take them. All six are still in P0.',
+            'Leer copia los mensajes; no se los lleva. Los seis siguen en P0.',
+            { mark: ['p0'], at: [450, 145] },
+          ),
+          M(
+            'The kitchen, already at offset 4, reads the same history at another speed. Consuming and deleting are separate decisions.',
+            'La cocina, que ya está en el offset 4, lee la misma historia a otra velocidad. Consumir y borrar son decisiones distintas.',
+            { go: [B('kitchen', 'cocina'), [517.5, 198], [586.5, 198], 'purple'] },
+          ),
+        ],
         B('Consumption and deletion are separate decisions.', 'Consumir y borrar son decisiones distintas.'),
       ),
       F(
         B('Replay has a boundary', 'El replay tiene un límite'),
-        B('A new reader can replay retained records. It cannot recover records already removed by retention. Replaying a payment event must not charge a customer again: external effects need their own deduplication.', 'Un lector nuevo puede volver a leer los mensajes retenidos. No recupera lo que la retención ya borró. Releer un pago no debería cobrarlo de nuevo: los efectos externos necesitan su propia deduplicación.'),
+        [
+          M(
+            'A new reader can start at the first record still retained and replay the whole history from there.',
+            'Un lector nuevo puede empezar en el primer mensaje todavía retenido y repasar toda la historia desde ahí.',
+            { go: [B('new reader', 'lector nuevo'), [150, 240], [241.5, 198], 'purple'] },
+          ),
+          M(
+            'What retention already deleted is gone: if it deleted E1, a replay starts at E2.',
+            'Lo que la retención ya borró no está: si borró E1, un repaso empieza en E2.',
+            { go: [B('new reader', 'lector nuevo'), [241.5, 198], [310.5, 198], 'purple'], add: [['gone', 212, 124, 59, 43]] },
+          ),
+          M(
+            'Say E3 is a payment. Replaying it must not charge the customer again: the log lets you reread history, but external effects need their own deduplication.',
+            'Supongamos que E3 es un cobro. Repasarlo no tiene que cobrarle otra vez al cliente: el log permite releer la historia, pero los efectos externos necesitan su propia deduplicación.',
+            { go: ['E3', 'e3', 'payments', 'red'] },
+          ),
+        ],
         B('A log lets you reread history; it does not undo side effects.', 'Un log permite releer la historia; no deshace efectos externos.'),
       ),
     ],
@@ -335,21 +462,74 @@ window.KAFKA_COURSE = (() => {
     'record',
     B('Inside a record', 'Adentro de un mensaje'),
     B('Key, value, timestamp, headers. Four different jobs.', 'Clave, valor, timestamp y cabeceras. Cuatro trabajos distintos.'),
-    'record',
+    'inside-record',
     [
       F(
         B('The envelope and the payload', 'El sobre y el contenido'),
-        B('The key often identifies an entity: order-42. The value holds the fact. Kafka stores bytes, not a mandatory JSON structure. The producer’s key.serializer and value.serializer turn objects into those bytes; the consumer’s deserializers must read the same format.', 'La clave suele identificar una entidad: order-42. El valor contiene el hecho. Kafka guarda bytes, sin exigir JSON. El key.serializer y el value.serializer del productor convierten objetos en esos bytes; los deserializadores del consumidor tienen que leer el mismo formato.'),
+        [
+          M(
+            'Here is one record of the café: order-42. Its key names the entity the fact is about.',
+            'Este es un mensaje del café: order-42. Su clave nombra la entidad de la que habla el hecho.',
+            { mark: ['key'], at: 'key' },
+          ),
+          M(
+            'The value holds the fact itself: OrderPlaced, for 120.',
+            'El valor tiene el hecho mismo: OrderPlaced, por 120.',
+            { mark: ['value'], at: 'value' },
+          ),
+          M(
+            'Kafka keeps both as bytes, with no format of its own: the key.serializer and value.serializer of the producer make those bytes, and the deserializers of the consumer have to read the same format.',
+            'Kafka guarda los dos como bytes, sin un formato propio: el key.serializer y el value.serializer del productor arman esos bytes, y los deserializadores del consumidor tienen que leer el mismo formato.',
+            { go: ['bytes', 'value', 'broker', 'green'] },
+          ),
+          M(
+            'Another record can carry the same key: a key does not make a record unique.',
+            'Otro mensaje puede llevar la misma clave: la clave no hace único a un mensaje.',
+            { go: ['order-42', 'producer', 'key', 'purple'] },
+          ),
+        ],
         B('A key is not a unique-record constraint.', 'La clave no impone unicidad de mensajes.'),
       ),
       F(
         B('Context travels with the fact', 'El contexto viaja con el hecho'),
-        B('Headers can carry a trace ID or schema version. The record timestamp is the producer’s creation time (CreateTime, the default) or the broker’s append time (LogAppendTime); the topic setting message.timestamp.type decides. Event time inside the payload can be different again.', 'Las cabeceras pueden llevar un ID de traza o una versión de esquema. El timestamp del mensaje es la hora de creación en el productor (CreateTime, por defecto) o la de ingreso al broker (LogAppendTime); lo decide message.timestamp.type en el tópico. La hora del hecho dentro del valor puede ser otra.'),
+        [
+          M(
+            'Headers travel beside the fact: here a trace-id, to follow the order across services. They do not choose the partition.',
+            'Las cabeceras viajan al lado del hecho: acá un trace-id, para seguir el pedido entre servicios. No eligen la partición.',
+            { mark: ['headers'], at: 'headers' },
+          ),
+          M(
+            'The timestamp says when, but by which clock? By default it is the time the producer created the record: CreateTime.',
+            'El timestamp dice cuándo, pero ¿según qué reloj? Por defecto es la hora en que el productor creó el mensaje: CreateTime.',
+            { go: ['CreateTime', 'producer', 'timestamp'] },
+          ),
+          M(
+            'The topic setting message.timestamp.type can make it the time the broker appended it, LogAppendTime. And the time of the fact, inside the value, can be a third clock.',
+            'La configuración del tópico message.timestamp.type puede hacer que sea la hora en que el broker lo agregó, LogAppendTime. Y la hora del hecho, adentro del valor, puede ser un tercer reloj.',
+            { go: ['LogAppendTime', 'broker', 'timestamp', 'blue'], mark: ['value'] },
+          ),
+        ],
         B('Be explicit about which clock a timestamp describes.', 'Aclarale al lector qué reloj representa cada timestamp.'),
       ),
       F(
         B('The address arrives later', 'La dirección llega después'),
-        B('Kafka assigns a partition offset after appending a record. Topic + partition + offset identifies a log position, not a universal business event. The same fact can be republished at another position.', 'Kafka asigna un offset al agregar el mensaje. Tópico + partición + offset identifica una posición del log, no un evento de negocio universal. El mismo hecho puede publicarse otra vez en otra posición.'),
+        [
+          M(
+            'The record has no position until the broker appends it. Then it gets one: topic orders, partition 0, offset 7.',
+            'El mensaje no tiene posición hasta que el broker lo agrega. Ahí recibe una: tópico orders, partición 0, offset 7.',
+            { go: [B('append', 'agregar'), 'broker', 'address', 'green'] },
+          ),
+          M(
+            'Topic, partition and offset name a place in the log, not the business fact: the same OrderPlaced, sent again, lands at another offset.',
+            'Tópico, partición y offset nombran un lugar del log, no el hecho de negocio: el mismo OrderPlaced, enviado otra vez, cae en otro offset.',
+            { go: ['order-42', 'producer', 'broker', 'red'], add: [['text', 377, 420, B('the same fact again: offset 9', 'el mismo hecho otra vez: offset 9'), 13, 'red']] },
+          ),
+          M(
+            'So when deduplicating business facts matters, the record carries its own event ID, inside the value.',
+            'Por eso, cuando importa deduplicar hechos de negocio, el mensaje lleva su propio ID de evento, adentro del valor.',
+            { mark: ['value'], at: 'value' },
+          ),
+        ],
         B('Use a separate event ID when business deduplication matters.', 'Usá un ID de evento propio si necesitás deduplicar hechos de negocio.'),
       ),
     ],
@@ -424,25 +604,78 @@ window.KAFKA_COURSE = (() => {
     'partitions',
     B('One topic, many logs', 'Un tópico, varios logs'),
     B('A partition is the unit of order and parallel work.', 'La partición es la unidad de orden y trabajo paralelo.'),
-    'partitions',
+    'topic-partitions',
     [
       F(
         B('Name the stream', 'Dale un nombre al flujo'),
-        B('A topic is a named stream, such as orders. It is divided into partitions. Each partition has its own sequence of offsets, so offset 4 can exist in partition 0 and partition 1.', 'Un tópico es un flujo con nombre, como orders. Se divide en particiones. Cada una tiene su secuencia de offsets: el offset 4 puede existir en la partición 0 y en la 1.'),
+        [
+          M(
+            'orders is the topic of the café: one name, divided here into three partitions, P0, P1 and P2. Each one is a log of its own.',
+            'orders es el tópico del café: un nombre, dividido acá en tres particiones, P0, P1 y P2. Cada una es un log propio.',
+            { mark: ['lane0', 'lane1', 'lane2'], at: [365, 234] },
+          ),
+          M(
+            'A record with key order-1 goes to P1 and gets the next offset of P1: 4.',
+            'Un mensaje con clave order-1 va a P1 y recibe el offset siguiente de P1: 4.',
+            { go: ['order-1', 'cafe', [487.5, 234.5]], add: [['rec', 458, 213, 'order-1', '4', 'orange']] },
+          ),
+          M(
+            'One with key order-2 goes to P0, and gets offset 4 there too: each partition counts its own offsets.',
+            'Uno con clave order-2 va a P0, y también recibe ahí el offset 4: cada partición cuenta sus propios offsets.',
+            { go: ['order-2', 'cafe', [487.5, 142.5]], add: [['rec', 458, 121, 'order-2', '4', 'orange']] },
+          ),
+          M(
+            'So an offset means something only with its partition: P0 offset 4 and P1 offset 4 are two different records.',
+            'Así que un offset significa algo solo junto con su partición: P0 offset 4 y P1 offset 4 son dos mensajes distintos.',
+            { mark: ['lane0', 'lane1'], at: [487.5, 188] },
+          ),
+        ],
         B('An offset only has meaning inside its partition.', 'Un offset solo tiene sentido dentro de su partición.'),
       ),
       F(
         B('Scale by splitting work', 'Escalá repartiendo el trabajo'),
-        B('Different partition leaders can live on different brokers. Clients can read or write several partitions in parallel. More partitions also mean more metadata, files, replication and recovery work.', 'Los líderes de distintas particiones pueden vivir en distintos brokers. Los clientes pueden leer o escribir varias en paralelo. Más particiones también implican más metadatos, archivos, réplicas y trabajo de recuperación.'),
+        [
+          M(
+            'Each partition has a leader, and the leaders can live on different brokers: here P0 on broker 1, P1 on broker 2 and P2 on broker 3.',
+            'Cada partición tiene un líder, y los líderes pueden vivir en brokers distintos: acá P0 en el broker 1, P1 en el 2 y P2 en el 3.',
+            { mark: ['broker0', 'broker1', 'broker2'], at: 'broker1' },
+          ),
+          M(
+            'So producers and consumers can work on the three partitions at the same time, each with a different broker.',
+            'Así que productores y consumidores pueden trabajar en las tres particiones a la vez, cada una con un broker distinto.',
+            { go: [B('in parallel', 'en paralelo'), 'cafe', 'broker1'] },
+          ),
+          M(
+            'But each partition is also files, metadata, and replicas to copy and to recover after a failure: more partitions mean more of all that.',
+            'Pero cada partición también son archivos, metadatos, y réplicas que copiar y recuperar después de una falla: más particiones son más de todo eso.',
+            { mark: ['lane0', 'lane1', 'lane2'], at: [380, 440] },
+          ),
+        ],
         B('Partition count is a design choice, not a free speed dial.', 'La cantidad de particiones es una decisión de diseño, no velocidad gratis.'),
       ),
       F(
         B('Do not invent a global order', 'No inventes un orden global'),
-        B('Kafka preserves the log order within a partition. It does not promise an order across partitions. If two events must stay ordered, design their keys and producer behavior for the same partition.', 'Kafka conserva el orden del log dentro de una partición. No promete orden entre particiones. Si dos eventos tienen que mantener su orden, diseñá las claves y el comportamiento del productor para la misma partición.'),
+        [
+          M(
+            'Inside P0 the order is the order of its offsets, 0, 1, 2, 3: every reader sees them that way.',
+            'Adentro de P0 el orden es el de sus offsets, 0, 1, 2, 3: todo lector los ve así.',
+            { go: [B('reader', 'lector'), 'p0-0', 'p0-3', 'purple'] },
+          ),
+          M(
+            'Across partitions there is no order: P0 offset 3 is neither before nor after P1 offset 2, and a reader can get them either way.',
+            'Entre particiones no hay orden: P0 offset 3 no está antes ni después de P1 offset 2, y un lector los puede recibir de cualquier manera.',
+            { mark: ['p0-3', 'p1-2'], at: [355, 188] },
+          ),
+          M(
+            'If two events must stay in order, they must share a partition: give them the same key, like order-1, which always goes to P1.',
+            'Si dos eventos tienen que mantener su orden, tienen que compartir una partición: dales la misma clave, como order-1, que siempre va a P1.',
+            { go: ['order-1', 'cafe', [487.5, 234.5]], add: [['rec', 458, 213, 'order-1', '4', 'orange']] },
+          ),
+        ],
         B('Partition 0 offset 8 is not “before” partition 1 offset 3.', 'El offset 8 de la partición 0 no es «anterior» al 3 de la partición 1.'),
       ),
     ],
-    B('Change the partition count and append records. Each lane counts its own offsets.', 'Cambiá la cantidad de particiones y agregá mensajes. Cada carril cuenta sus propios offsets.'),
+    B('Change the partition count. Each lane counts its own offsets, and each one has a leader of its own.', 'Cambiá la cantidad de particiones. Cada carril cuenta sus propios offsets, y cada uno tiene su propio líder.'),
     [
       Q(
         B('Which ordering is guaranteed by a partitioned log?', '¿Qué orden garantiza un log particionado?'),
@@ -507,21 +740,79 @@ window.KAFKA_COURSE = (() => {
     'keys-order',
     B('Keys choose a lane', 'Las claves eligen un carril'),
     B('Keep related facts together without creating a hot spot.', 'Juntá los hechos relacionados sin concentrar toda la carga.'),
-    'keys',
+    'key-partition',
     [
       F(
         B('Hash the serialized key', 'Calculá el hash de la clave serializada'),
-        B('The standard Java producer hashes a non-null serialized key with Murmur2, takes a positive value, and applies modulo partition count. Identical bytes map to the same partition while that count stays fixed.', 'El productor Java estándar aplica Murmur2 a los bytes de una clave no nula, toma un valor positivo y calcula módulo cantidad de particiones. Los mismos bytes van a la misma partición mientras esa cantidad no cambie.'),
+        [
+          M(
+            'The producer takes the key, order-42, and serializes it: as text, its UTF-8 bytes.',
+            'El productor toma la clave, order-42, y la serializa: como texto, sus bytes UTF-8.',
+            { mark: ['key'], at: 'key' },
+          ),
+          M(
+            'It hashes those bytes with Murmur2, keeps the value positive and takes it modulo the partition count, 3. Here that gives 0.',
+            'Procesa esos bytes con Murmur2, deja el valor positivo y le aplica el módulo de la cantidad de particiones, 3. Acá da 0.',
+            { go: ['order-42', 'key', 'hash'], mark: ['hash'] },
+          ),
+          M(
+            'So the record goes to P0, after the other records of order-42.',
+            'Así que el mensaje va a P0, después de los otros mensajes de order-42.',
+            { go: ['order-42', 'hash', [497.5, 206.5]], add: [['rec', 468, 185, 'order-42', '4', 'orange']], mark: ['k0-0', 'k0-2'] },
+          ),
+          M(
+            'The same bytes and the same count always give the same partition: every event of order-42 lands in P0, in the order it was sent.',
+            'Los mismos bytes y la misma cantidad dan siempre la misma partición: cada evento de order-42 cae en P0, en el orden en que se envió.',
+            { go: ['order-42', 'key', [566.5, 206.5]], add: [['rec', 537, 185, 'order-42', '5', 'orange']] },
+          ),
+        ],
         B('Same key bytes + same partition count = same partition.', 'Mismos bytes de clave + misma cantidad de particiones = misma partición.'),
       ),
       F(
         B('Choose the ordering boundary', 'Elegí el límite del orden'),
-        B('An order ID groups one order’s events. A store ID groups a whole store, which can overload one partition. With a null key the producer stays on one partition until about batch.size bytes are produced, then moves to another: load spreads, order does not. partitioner.class sets your own rule.', 'Un ID de pedido agrupa los eventos de ese pedido. Un ID de local agrupa todo el local y puede sobrecargar una partición. Con clave nula el productor se queda en una partición hasta producir cerca de batch.size bytes y pasa a otra: reparte carga, no orden. partitioner.class pone tu propia regla.'),
+        [
+          M(
+            'The key decides what stays in order. With the order as key, each order keeps its events together, and the orders spread over the partitions: order-1 goes to P1.',
+            'La clave decide qué queda en orden. Con el pedido como clave, cada pedido junta sus eventos, y los pedidos se reparten entre las particiones: order-1 va a P1.',
+            { go: ['order-1', 'hash', [428.5, 286.5]], add: [['rec', 399, 265, 'order-1', '3', 'orange']], mark: ['k1-0', 'k1-1'] },
+          ),
+          M(
+            'With the store as key, a whole store stays together: all of store-1 lands in P2, and one busy store can overload its partition, a hot spot.',
+            'Con la tienda como clave, una tienda entera queda junta: todo store-1 cae en P2, y una tienda con mucho movimiento puede sobrecargar su partición, un punto caliente.',
+            { go: ['store-1', 'hash', [290.5, 366.5]], add: [['rec', 261, 345, 'store-1', '1', 'orange'], ['text', 540, 372, B('hot spot', 'punto caliente'), 13, 'red']], mark: ['k2-0'] },
+          ),
+          M(
+            'With no key, the producer sticks to one partition until it has sent about batch.size bytes, then moves to another: the load spreads, but nothing keeps an order.',
+            'Sin clave, el productor se queda en una partición hasta mandar unos batch.size bytes, y después pasa a otra: la carga se reparte, pero nada mantiene un orden.',
+            { go: [B('no key', 'sin clave'), 'hash', [497.5, 206.5]] },
+          ),
+          M(
+            'And when none of that fits, partitioner.class sets a rule of your own.',
+            'Y cuando nada de eso sirve, partitioner.class define una regla propia.',
+            { mark: ['hash'], at: 'hash' },
+          ),
+        ],
         B('Choose the smallest entity whose events need ordering.', 'Elegí la entidad más chica cuyos eventos necesiten orden.'),
       ),
       F(
         B('Adding lanes can move keys', 'Agregar carriles puede mover claves'),
-        B('Changing partition count changes the modulo result for many keys. Earlier records remain in their original partitions. A migration may need a new topic and a deliberate cutover.', 'Cambiar la cantidad de particiones cambia el resultado del módulo para muchas claves. Los mensajes anteriores quedan donde estaban. Una migración puede requerir un tópico nuevo y un corte planificado.'),
+        [
+          M(
+            'With 3 partitions, order-1 goes to P1.',
+            'Con 3 particiones, order-1 va a P1.',
+            { go: ['order-1', 'hash', [428.5, 274.5]], add: [['rec', 399, 253, 'order-1', '3', 'orange']], mark: ['k1-0', 'k1-1'] },
+          ),
+          M(
+            'Add a fourth partition and the modulo changes: Murmur2 modulo 4 now sends order-1 to P2.',
+            'Agregá una cuarta partición y cambia el módulo: Murmur2 módulo 4 ahora manda order-1 a P2.',
+            { go: ['order-1', 'hash', [290.5, 342.5]], add: [['rec', 261, 321, 'order-1', '1', 'orange']], mark: ['lane3', 'hash'] },
+          ),
+          M(
+            'The records already written stay where they were: the history of order-1 is now split between P1 and P2, and nothing keeps their order across both. Changing it safely can take a new topic and a planned cutover.',
+            'Los mensajes ya escritos quedan donde estaban: la historia de order-1 ahora está partida entre P1 y P2, y nada mantiene su orden entre las dos. Cambiarlo sin riesgo puede llevar un tópico nuevo y un pasaje planificado.',
+            { mark: ['k1-0', 'k1-1'], at: [360, 300] },
+          ),
+        ],
         B('Adding partitions does not redistribute old records.', 'Agregar particiones no redistribuye mensajes anteriores.'),
       ),
     ],
@@ -593,21 +884,79 @@ window.KAFKA_COURSE = (() => {
     'producer',
     B('The producer’s waiting room', 'La sala de espera del productor'),
     B('Batching, compression, acknowledgments and timeouts.', 'Lotes, compresión, confirmaciones y tiempos de espera.'),
-    'producer',
+    'producer-inside',
     [
       F(
         B('Collect a batch', 'Armá un lote'),
-        B('send() places a record in the producer’s buffer (buffer.memory); if it is full, send() blocks up to max.block.ms and then fails. The producer batches records by destination partition. batch.size and linger.ms influence how full a batch becomes before it is sent.', 'send() deja el mensaje en el buffer del productor (buffer.memory); si está lleno, send() espera hasta max.block.ms y después falla. El productor arma lotes por partición de destino. batch.size y linger.ms influyen en cuánto se llena un lote antes del envío.'),
+        [
+          M(
+            'The kitchen app calls send() with an order. The record goes into the buffer of the producer, in the batch of its partition, and send() returns at once.',
+            'La app de la cocina llama a send() con un pedido. El mensaje entra al buffer del productor, en el lote de su partición, y send() vuelve enseguida.',
+            { go: ['E3', 'send', [329, 167]], add: [['card', 309, 152, 40, 30, 'E3', '', 'orange']] },
+          ),
+          M(
+            'The buffer has a limit, buffer.memory: when it is full, send() blocks for up to max.block.ms and then fails.',
+            'El buffer tiene un límite, buffer.memory: cuando se llena, send() se bloquea hasta max.block.ms y después falla.',
+            { mark: ['batch', 'batch1', 'send'], at: 'batch' },
+          ),
+          M(
+            'The batch of a partition grows until it reaches batch.size or linger.ms passes. Then the I/O thread sends it to the leader in one request.',
+            'El lote de una partición crece hasta llegar a batch.size o hasta que pasa linger.ms. Ahí el hilo de E/S lo manda al líder en un solo pedido.',
+            { go: [B('batch', 'lote'), 'batch', 'broker'] },
+          ),
+          M(
+            'Until the broker answers, the record is only on its way: a send() that returned is not an acknowledgment.',
+            'Hasta que el broker responde, el mensaje solo está en camino: un send() que volvió no es una confirmación.',
+            { mark: ['broker'], at: 'broker' },
+          ),
+        ],
         B('Calling send() is not the same as a successful acknowledgment.', 'Llamar a send() no equivale a recibir una confirmación exitosa.'),
       ),
       F(
         B('Compress the whole batch', 'Comprimí el lote entero'),
-        B('compression.type (none, gzip, snappy, lz4 or zstd) compresses each batch in the producer. The broker stores it compressed and the consumer decompresses it. Fuller batches compress better; waiting to fill them adds latency. Measure with your own events and latency budget.', 'compression.type (none, gzip, snappy, lz4 o zstd) comprime cada lote en el productor. El broker lo guarda comprimido y el consumidor lo descomprime. Los lotes más llenos comprimen mejor; esperar para llenarlos agrega latencia. Medí con tus eventos y tu presupuesto de latencia.'),
+        [
+          M(
+            'Before sending, the producer compresses the whole batch with compression.type: none, gzip, snappy, lz4 or zstd.',
+            'Antes de enviar, el productor comprime el lote entero con compression.type: none, gzip, snappy, lz4 o zstd.',
+            { mark: ['batch'], at: 'batch' },
+          ),
+          M(
+            'The broker stores the batch compressed, as it came, and the consumer decompresses it when it reads.',
+            'El broker guarda el lote comprimido, tal como llegó, y el consumidor lo descomprime al leer.',
+            { go: [B('compressed', 'comprimido'), 'batch', 'broker'] },
+          ),
+          M(
+            'A fuller batch compresses better, but waiting to fill it adds latency. Move the slider: fewer requests, longer waits. Measure with your own events and a latency target.',
+            'Un lote más lleno comprime mejor, pero esperar a llenarlo suma latencia. Mové el control: menos pedidos, más espera. Medí con tus eventos y una meta de latencia.',
+            { mark: ['batch', 'batch1'], at: [380, 410] },
+          ),
+        ],
         B('Throughput without a latency target is an incomplete result.', 'El throughput sin un objetivo de latencia es un resultado incompleto.'),
       ),
       F(
         B('Handle success and failure', 'Atendé tanto el éxito como el error'),
-        B('Use callbacks or futures to observe completion. acks controls broker confirmation; delivery.timeout.ms bounds delivery attempts. A timeout can leave an uncertain outcome: the write may have reached Kafka.', 'Usá callbacks o futures para observar el resultado. acks controla la confirmación del broker; delivery.timeout.ms limita los intentos. Un timeout puede dejar un resultado incierto: la escritura pudo haber llegado a Kafka.'),
+        [
+          M(
+            'The broker answers. With acks=all it does so once the in-sync replicas have the batch.',
+            'El broker responde. Con acks=all lo hace cuando las réplicas sincronizadas tienen el lote.',
+            { go: ['ack', 'broker', 'send', 'green'] },
+          ),
+          M(
+            'Your code learns the result through the Future or a callback: success, or an exception.',
+            'Tu código conoce el resultado por el Future o por un callback: éxito, o una excepción.',
+            { mark: ['send'], at: 'send' },
+          ),
+          M(
+            'delivery.timeout.ms bounds the whole attempt. A timeout can leave the outcome unknown: the write may have reached Kafka anyway.',
+            'delivery.timeout.ms acota todo el intento. Un timeout puede dejar el resultado sin saber: la escritura puede haber llegado igual a Kafka.',
+            { go: ['timeout', 'broker', 'send', 'red'], add: [['cross', 529, 168]] },
+          ),
+          M(
+            'So sending again can write the record twice: a retry needs a plan for duplicates.',
+            'Así que volver a enviar puede escribir el mensaje dos veces: un reintento necesita un plan para los duplicados.',
+            { go: ['E3', 'send', [375, 167], 'red'], add: [['card', 309, 152, 40, 30, 'E3', '', 'orange'], ['card', 355, 152, 40, 30, 'E3', '', 'red']] },
+          ),
+        ],
         B('A retry needs a duplicate strategy.', 'Un reintento necesita una estrategia para duplicados.'),
       ),
     ],
@@ -679,25 +1028,73 @@ window.KAFKA_COURSE = (() => {
     'producer-java',
     B('The producer in Java', 'El productor en Java'),
     B('One record, one send, three ways to learn the result.', 'Un mensaje, un envío y tres formas de saber el resultado.'),
-    'producer',
+    'java-producer',
     [
       F(
         B('Configure once, share it', 'Configuralo una vez y compartilo'),
-        B('A KafkaProducer needs bootstrap.servers, key.serializer and value.serializer. It is thread safe: one instance shared by all threads is generally faster than several. A ProducerRecord carries topic and value and, optionally, key, partition, timestamp and headers.', 'Un KafkaProducer necesita bootstrap.servers, key.serializer y value.serializer. Es thread safe: una instancia compartida entre todos los hilos suele ser más rápida que varias. Un ProducerRecord lleva tópico y valor y, si querés, clave, partición, timestamp y headers.'),
+        [
+          M(
+            'The application creates one KafkaProducer, with bootstrap.servers, key.serializer and value.serializer.',
+            'La aplicación crea un KafkaProducer, con bootstrap.servers, key.serializer y value.serializer.',
+            { mark: ['producer'], at: 'producer' },
+          ),
+          M(
+            'Each send takes a ProducerRecord: topic and value, and if you want, key, partition, timestamp and headers.',
+            'Cada envío lleva un ProducerRecord: tópico y valor, y si querés, clave, partición, timestamp y cabeceras.',
+            { go: ['order-42', 'record', 'producer'] },
+          ),
+          M(
+            'The producer is thread safe: every thread of the application shares that one instance, which is usually faster than several producers.',
+            'El productor es seguro entre hilos: todos los hilos de la aplicación comparten esa única instancia, que suele ser más rápido que varios productores.',
+            { go: [B('thread 2', 'hilo 2'), 'thread2', 'producer'], mark: ['thread1', 'thread2'] },
+          ),
+        ],
         B('One producer per application, not one per record.', 'Un productor por aplicación, no uno por mensaje.'),
       ),
       F(
         B('Three ways to send', 'Tres formas de enviar'),
-        B('send() adds the record to a buffer and returns a Future at once. Ignore it and your code never learns of a failure. Call get() and the thread blocks until the broker answers. Pass a callback and the answer arrives later on the producer’s I/O thread, so the callback must be fast.', 'send() agrega el mensaje a un buffer y devuelve un Future enseguida. Si lo ignorás, tu código nunca se entera de una falla. Si llamás a get(), el hilo se bloquea hasta que el broker responde. Si pasás un callback, la respuesta llega después en el hilo de I/O del productor: tiene que ser rápido.'),
+        [
+          M(
+            'send() puts the record in the buffer and returns a Future at once. Code that ignores it never learns of a failure.',
+            'send() deja el mensaje en el buffer y devuelve un Future enseguida. El código que lo ignora nunca se entera de una falla.',
+            { go: ['order-42', 'producer', 'buffer'], mark: ['future'] },
+          ),
+          M(
+            'Call get() on that Future and the thread waits, blocked, until the broker answers: a synchronous send.',
+            'Llamá a get() sobre ese Future y el hilo espera, bloqueado, hasta que el broker responde: un envío sincrónico.',
+            { go: ['get()', 'thread1', 'future', 'blue'], mark: ['thread1'] },
+          ),
+          M(
+            'Pass a callback instead and the answer arrives later, on the I/O thread of the producer: keep it short, or it delays every other send.',
+            'Si en cambio pasás un callback, la respuesta llega después, en el hilo de E/S del productor: que sea corto, o demora todos los otros envíos.',
+            { go: ['callback', 'broker', 'callback', 'green'] },
+          ),
+        ],
         B('Asynchronous by default; synchronous only if you wait.', 'Asincrónico por defecto; sincrónico solo si esperás.'),
       ),
       F(
         B('Read the answer, then close', 'Leé la respuesta y después cerrá'),
-        B('On success you receive RecordMetadata: topic, partition and offset. On failure you receive an exception. flush() blocks until every buffered record has completed. close() also waits for pending sends and frees the buffer and the I/O thread; without it, resources leak and buffered records can be lost.', 'Si sale bien recibís RecordMetadata: tópico, partición y offset. Si falla recibís una excepción. flush() se bloquea hasta que termina todo lo que había en el buffer. close() también espera los envíos pendientes y libera el buffer y el hilo de I/O; sin close() se pierden recursos y pueden perderse mensajes del buffer.'),
+        [
+          M(
+            'On success the answer is a RecordMetadata: the topic, partition and offset of the record.',
+            'Si sale bien, la respuesta es un RecordMetadata: el tópico, la partición y el offset del mensaje.',
+            { go: ['P0 · offset 7', 'broker', 'meta', 'green'] },
+          ),
+          M(
+            'On failure it is an exception, for the Future or the callback to handle.',
+            'Si falla, es una excepción, que tienen que manejar el Future o el callback.',
+            { go: [B('exception', 'excepción'), 'broker', 'callback', 'red'] },
+          ),
+          M(
+            'flush() waits until every buffered record has its answer. close() waits too, and frees the buffer and the I/O thread: without it, records still in the buffer can be lost.',
+            'flush() espera hasta que cada mensaje del buffer tenga su respuesta. close() también espera, y libera el buffer y el hilo de E/S: sin él, se pueden perder mensajes que seguían en el buffer.',
+            { mark: ['buffer'], at: 'buffer' },
+          ),
+        ],
         B('A send ends when its result arrives, not when send() returns.', 'Un envío termina cuando llega su resultado, no cuando send() vuelve.'),
       ),
     ],
-    B('Adjust the batch size and watch requests versus records. Every record in the model went through send().', 'Ajustá el tamaño del lote y compará pedidos de red con mensajes. Cada mensaje del modelo pasó por send().'),
+    B('Select each piece: the shared KafkaProducer, the ProducerRecord, the Future, the callback and the RecordMetadata, and say what each one is for.', 'Seleccioná cada pieza: el KafkaProducer compartido, el ProducerRecord, el Future, el callback y el RecordMetadata, y decí para qué sirve cada una.'),
     [
       Q(
         B('Your code calls send() and ignores the Future it returns. The broker rejects the record. What does your code see?', 'Tu código llama a send() e ignora el Future que devuelve. El broker rechaza el mensaje. ¿Qué ve tu código?'),
@@ -759,21 +1156,69 @@ window.KAFKA_COURSE = (() => {
     'consumer-groups',
     B('One stream, independent teams', 'Un flujo, equipos independientes'),
     B('Share the work within a group. Share the history across groups.', 'Repartí trabajo dentro del grupo. Compartí historia entre grupos.'),
-    'groups',
+    'consumer-groups',
     [
       F(
         B('Give an application a group ID', 'Dale un ID de grupo a la aplicación'),
-        B('Consumers with the same group.id cooperate. In an ordinary consumer group, a partition is assigned to at most one member at a time. That member can own several partitions.', 'Los consumidores con el mismo group.id cooperan. En un grupo común, cada partición se asigna a un solo miembro a la vez como máximo. Un miembro puede tener varias particiones.'),
+        [
+          M(
+            'The kitchen runs two consumers with the same group.id, kitchen: together they are one subscriber of orders.',
+            'La cocina corre dos consumidores con el mismo group.id, kitchen: juntos son un solo suscriptor de orders.',
+            { mark: ['member0', 'member1'], at: 'member1' },
+          ),
+          M(
+            'Inside the group each partition has one owner at a time: P0 goes to consumer 1.',
+            'Adentro del grupo cada partición tiene un solo dueño a la vez: P0 va al consumidor 1.',
+            { go: ['P0', 'lane0', 'member0', 'blue'] },
+          ),
+          M(
+            'A member can own several partitions: consumer 1 also takes P2, and consumer 2 takes P1. No partition has two owners in the group.',
+            'Un miembro puede tener varias particiones: el consumidor 1 también toma P2, y el consumidor 2 toma P1. Ninguna partición tiene dos dueños en el grupo.',
+            { go: ['P2', 'lane2', 'member0', 'blue'], mark: ['lane1', 'member1'] },
+          ),
+        ],
         B('The group is the logical subscriber.', 'El grupo es el suscriptor lógico.'),
       ),
       F(
         B('Parallelism has a ceiling', 'El paralelismo tiene un techo'),
-        B('Three partitions can keep at most three group members busy reading them. A fourth member waits without an assignment. This says nothing about threads used after polling; those require careful ordering and commit design.', 'Tres particiones mantienen ocupados como máximo a tres miembros leyéndolas. El cuarto espera sin asignación. Los hilos que procesan después del poll son otro tema: exigen cuidar el orden y los commits.'),
+        [
+          M(
+            'Three partitions keep at most three members busy: a third consumer of kitchen takes P2.',
+            'Tres particiones mantienen ocupados como mucho a tres miembros: un tercer consumidor de kitchen toma P2.',
+            { go: ['P2', 'lane2', 'member2', 'blue'] },
+          ),
+          M(
+            'A fourth member joins and waits with nothing to read: there is no partition left for it.',
+            'Entra un cuarto miembro y espera sin nada para leer: no queda ninguna partición para él.',
+            { mark: ['member3'], at: 'member3' },
+          ),
+          M(
+            'What a member does after poll(), with threads of its own, is another matter: there, order and commits need careful design.',
+            'Lo que un miembro hace después de poll(), con hilos propios, es otro tema: ahí el orden y los commits necesitan un diseño cuidadoso.',
+            { mark: ['member0'], at: 'member0' },
+          ),
+        ],
         B('More consumers than partitions does not increase read parallelism.', 'Más consumidores que particiones no aumenta el paralelismo de lectura.'),
       ),
       F(
         B('Let another team join', 'Sumá otro equipo'),
-        B('Kitchen and billing use different group IDs. Each group reads all the retained orders independently and stores its own progress. They do not take events away from one another.', 'Cocina y caja usan IDs de grupo distintos. Cada grupo lee los pedidos retenidos por su cuenta y guarda su propio avance. No se sacan eventos entre sí.'),
+        [
+          M(
+            'Billing reads the same orders with another group.id: billing.',
+            'La caja lee los mismos pedidos con otro group.id: billing.',
+            { go: [B('billing', 'caja'), 'lane0', 'billing', 'purple'], mark: ['billing'] },
+          ),
+          M(
+            'Each group gets an assignment of its own and keeps its own bookmark in each partition: billing reads every retained order, at its own pace.',
+            'Cada grupo recibe su propia asignación y guarda su propio señalador en cada partición: la caja lee todos los pedidos retenidos, a su ritmo.',
+            { go: [B('billing', 'caja'), 'lane2', 'billing', 'purple'] },
+          ),
+          M(
+            'Neither group takes events away from the other: kitchen keeps reading its partitions as before.',
+            'Ningún grupo le saca eventos al otro: kitchen sigue leyendo sus particiones como antes.',
+            { go: [B('kitchen', 'cocina'), 'lane1', 'member1', 'purple'] },
+          ),
+        ],
         B('Same group: divide work. Different groups: independent reads.', 'Mismo grupo: reparten trabajo. Grupos distintos: lecturas independientes.'),
       ),
     ],
@@ -842,21 +1287,69 @@ window.KAFKA_COURSE = (() => {
     'offsets',
     B('A bookmark, not a receipt', 'Un señalador, no un recibo'),
     B('Position, committed offset and lag are different measurements.', 'Posición, offset confirmado y lag son medidas distintas.'),
-    'offsets',
+    'offset-lag',
     [
       F(
         B('Track the next record', 'Seguí el próximo mensaje'),
-        B('A consumer’s position is the next offset it will fetch. Its committed offset is the durable bookmark used after a restart; Kafka keeps it per group and partition in the internal topic __consumer_offsets. Commit 3 means “resume at 3,” not “record 3 is complete.”', 'La posición es el próximo offset que el consumidor va a buscar. El offset confirmado es el señalador durable para reiniciar; Kafka lo guarda por grupo y partición en el tópico interno __consumer_offsets. Confirmar 3 significa «retomá en 3», no «el mensaje 3 ya terminó».'),
+        [
+          M(
+            'The kitchen consumer calls poll() and gets E1, E2 and E3. Its position, kept in memory, moves to 3: the next offset it will fetch.',
+            'El consumidor de la cocina llama a poll() y recibe E1, E2 y E3. Su posición, en memoria, pasa a 3: el próximo offset que va a pedir.',
+            { go: [B('position', 'posición'), [71.5, 188], [278.5, 188], 'purple'] },
+          ),
+          M(
+            'Then it commits: commitSync() saves offset 3 for its group and partition, in the internal topic __consumer_offsets.',
+            'Después confirma: commitSync() guarda el offset 3 para su grupo y su partición, en el tópico interno __consumer_offsets.',
+            { go: ['commit 3', [278.5, 242], 'offsets', 'green'] },
+          ),
+          M(
+            'Commit 3 means resume at 3, not that E3 is done: after processing offset 2, a consumer commits 3, the next one.',
+            'Commit 3 significa seguí en 3, no que E3 está terminado: después de procesar el offset 2, un consumidor confirma 3, el siguiente.',
+            { mark: ['r2', 'r3'], at: [278.5, 142.5] },
+          ),
+        ],
         B('After processing offset n, usually commit n + 1.', 'Después de procesar el offset n, normalmente confirmás n + 1.'),
       ),
       F(
         B('Measure distance', 'Medí la distancia'),
-        B('For a simple log, lag is log-end offset minus committed offset. It measures distance in offsets, not seconds or business completion. Gaps from compaction or transactions mean it is not always an exact record count.', 'En un log simple, lag es offset final menos offset confirmado. Mide distancia en offsets, no segundos ni trabajo de negocio terminado. Los huecos por compactación o transacciones impiden que siempre sea un conteo exacto.'),
+        [
+          M(
+            'Lag is the distance from the bookmark to the end of the log. Here the log ends at 6 and the group committed 3: its lag is 3.',
+            'El lag es la distancia del señalador al final del log. Acá el log termina en 6 y el grupo confirmó 3: su lag es 3.',
+            { go: ['lag 3', [278.5, 300], [485.5, 300], 'blue'] },
+          ),
+          M(
+            'It counts offsets, not seconds: a lag of 3 can be a second of work or an hour, depending on how fast the group drains it.',
+            'Cuenta offsets, no segundos: un lag de 3 puede ser un segundo de trabajo o una hora, según qué tan rápido lo baje el grupo.',
+            { at: [650, 250] },
+          ),
+          M(
+            'Nor is it always a count of records: compaction can remove a record, like E5, while its offset still counts. A low lag can coexist with wrong business results.',
+            'Tampoco es siempre una cuenta de mensajes: la compactación puede borrar un mensaje, como E5, y su offset sigue contando. Un lag bajo puede convivir con resultados de negocio equivocados.',
+            { add: [['gone', 318, 121, 59, 43]], at: [347.5, 142.5] },
+          ),
+        ],
         B('Low lag can coexist with wrong business results.', 'Puede haber poco lag y resultados de negocio incorrectos.'),
       ),
       F(
         B('Reset with intention', 'Reiniciá la posición con intención'),
-        B('auto.offset.reset applies when no valid committed offset exists. It does not override a valid bookmark. To replay a group, stop its members and deliberately reset its offsets.', 'auto.offset.reset se aplica si no hay un offset confirmado válido. No reemplaza un señalador válido. Para releer con un grupo, detené sus miembros y cambiá los offsets deliberadamente.'),
+        [
+          M(
+            'A new group has no committed offset to resume from, so auto.offset.reset decides: earliest starts at the first retained record, latest at the end.',
+            'Un grupo nuevo no tiene un offset confirmado desde donde seguir, así que decide auto.offset.reset: earliest empieza en el primer mensaje retenido, latest al final.',
+            { go: [B('new group', 'grupo nuevo'), 'offsets', [71.5, 188], 'purple'] },
+          ),
+          M(
+            'A group with a valid bookmark ignores that setting: every time it starts, it resumes at its committed offset.',
+            'Un grupo con un señalador válido ignora esa configuración: cada vez que arranca, sigue en su offset confirmado.',
+            { go: [B('restart', 'reinicio'), 'offsets', [278.5, 188], 'green'] },
+          ),
+          M(
+            'To replay on purpose, stop the members of the group and reset its offsets, for example to the earliest.',
+            'Para repasar a propósito, detené los miembros del grupo y reiniciá sus offsets, por ejemplo al más antiguo.',
+            { go: ['reset', [278.5, 242], [71.5, 242], 'blue'] },
+          ),
+        ],
         B('earliest does not mean “start over every time.”', 'earliest no significa «empezá de cero siempre».'),
       ),
     ],
@@ -941,21 +1434,74 @@ window.KAFKA_COURSE = (() => {
     'consumer-loop',
     B('The consumer loop', 'El ciclo del consumidor'),
     B('Subscribe, poll, process, commit. One thread, back in time.', 'Suscribirse, hacer poll, procesar y confirmar. Un solo hilo, y de vuelta a tiempo.'),
-    'offsets',
+    'consumer-loop',
     [
       F(
         B('Subscribe, then loop', 'Suscribite y entrá al ciclo'),
-        B('subscribe() lets the group assign partitions; assign() names them yourself, with no balancing. They cannot be mixed. Then the loop: poll() returns at most max.poll.records records, you process them and commit the next position. fetch.min.bytes lets the broker wait to fill a fetch. Rebalance callbacks run inside poll().', 'subscribe() deja que el grupo asigne las particiones; con assign() las elegís vos, sin balanceo. No se mezclan. Después, el ciclo: poll() devuelve como mucho max.poll.records mensajes, los procesás y confirmás la próxima posición. fetch.min.bytes hace que el broker espere para llenar un fetch. Los callbacks de rebalanceo corren dentro de poll().'),
+        [
+          M(
+            'The kitchen consumer subscribes to orders with subscribe(), and the group assigns it partitions. With assign() it would name them itself, with no balancing; the two do not mix.',
+            'El consumidor de la cocina se suscribe a orders con subscribe(), y el grupo le asigna particiones. Con assign() las nombraría él mismo, sin reparto; las dos formas no se mezclan.',
+            { go: ['subscribe()', 'subscribe', 'p0', 'blue'] },
+          ),
+          M(
+            'Then the loop. poll() returns up to max.poll.records records; fetch.min.bytes lets the broker wait until it has enough to send.',
+            'Después el bucle. poll() devuelve hasta max.poll.records mensajes; fetch.min.bytes deja que el broker espere hasta tener suficiente para mandar.',
+            { go: [B('3 records', '3 mensajes'), [140.5, 142.5], 'poll', 'purple'] },
+          ),
+          M(
+            'The consumer processes them, and only then commits the next position: 3.',
+            'El consumidor los procesa, y recién ahí confirma la posición siguiente: 3.',
+            { go: ['commit 3', 'commit', 'offsets', 'green'], mark: ['process'] },
+          ),
+          M(
+            'And around again: poll, process, commit. If the group moves partitions, its callbacks run inside poll().',
+            'Y otra vuelta: poll, procesar, commit. Si el grupo mueve particiones, sus callbacks corren adentro de poll().',
+            { go: ['poll()', 'commit', 'poll', 'purple'] },
+          ),
+        ],
         B('poll, process, commit: in that order.', 'poll, procesar, confirmar: en ese orden.'),
       ),
       F(
         B('One thread, back in time', 'Un solo hilo, y de vuelta a tiempo'),
-        B('KafkaConsumer is not thread safe: one thread owns it. Another thread may only call wakeup(), which makes a blocked poll() throw WakeupException so the loop can end and call close(). If poll() is not called again within max.poll.interval.ms, the consumer leaves the group and loses its partitions.', 'KafkaConsumer no es thread safe: lo usa un solo hilo. Otro hilo solo puede llamar a wakeup(), que hace que un poll() bloqueado lance WakeupException para que el ciclo termine y llame a close(). Si poll() no se vuelve a llamar dentro de max.poll.interval.ms, el consumidor sale del grupo y pierde sus particiones.'),
+        [
+          M(
+            'One thread owns the consumer: KafkaConsumer is not thread safe.',
+            'Un solo hilo es dueño del consumidor: KafkaConsumer no es seguro entre hilos.',
+            { mark: ['thread'], at: 'thread' },
+          ),
+          M(
+            'Another thread may only call wakeup(): a poll() that is waiting throws WakeupException, the loop ends and the consumer calls close().',
+            'Otro hilo solo puede llamar a wakeup(): un poll() que está esperando lanza WakeupException, el bucle termina y el consumidor llama a close().',
+            { go: ['wakeup()', 'other', 'poll', 'blue'] },
+          ),
+          M(
+            'If processing takes longer than max.poll.interval.ms between two polls, the consumer leaves the group and loses its partitions: slow looks like dead.',
+            'Si procesar tarda más que max.poll.interval.ms entre dos polls, el consumidor sale del grupo y pierde sus particiones: lento parece muerto.',
+            { add: [['cross', 245, 297], ['text', 245, 445, B('max.poll.interval.ms passed', 'pasó max.poll.interval.ms'), 13, 'red']], mark: ['process'], at: 'process' },
+          ),
+        ],
         B('Slow processing looks like a dead consumer.', 'Un procesamiento lento se ve igual que un consumidor muerto.'),
       ),
       F(
         B('Commit and seek on purpose', 'Confirmá y hacé seek a propósito'),
-        B('commitSync() blocks until the commit succeeds or fails with an unrecoverable error. commitAsync() returns at once; a failure goes to its callback or is discarded. Either way you commit the offset of the next record to read. seek() changes where the next poll() reads from and, by itself, commits nothing.', 'commitSync() se bloquea hasta que el commit sale bien o falla con un error irrecuperable. commitAsync() vuelve enseguida; una falla va a su callback o se descarta. En los dos casos confirmás el offset del próximo mensaje a leer. seek() cambia desde dónde lee el próximo poll() y, por sí solo, no confirma nada.'),
+        [
+          M(
+            'After processing E1 to E3, commitSync() saves 3 and waits until the commit succeeds or fails for good.',
+            'Después de procesar de E1 a E3, commitSync() guarda 3 y espera hasta que el commit sale bien o falla sin remedio.',
+            { go: ['commitSync 3', 'commit', 'offsets', 'green'] },
+          ),
+          M(
+            'commitAsync() returns at once; if it fails, its callback hears about it, or nobody does. A later commit usually covers it.',
+            'commitAsync() vuelve enseguida; si falla, se entera su callback, o nadie. Un commit posterior suele cubrirlo.',
+            { go: ['commitAsync', 'commit', 'offsets', 'green'] },
+          ),
+          M(
+            'seek() moves the position, here back to 1, so the next poll() reads from there. By itself it commits nothing.',
+            'seek() mueve la posición, acá de vuelta a 1, así que el próximo poll() lee desde ahí. Por sí solo no confirma nada.',
+            { go: ['seek(1)', [278.5, 188], [140.5, 188], 'purple'] },
+          ),
+        ],
         B('Synchronous when you must know; asynchronous when the next commit covers it.', 'Sincrónico cuando necesitás saberlo; asincrónico cuando el próximo commit lo cubre.'),
       ),
     ],
@@ -1031,25 +1577,83 @@ window.KAFKA_COURSE = (() => {
     'rebalances',
     B('When the team changes', 'Cuando cambia el equipo'),
     B('Membership, assignment, heartbeats and processing time.', 'Miembros, asignación, latidos y tiempo de procesamiento.'),
-    'rebalance',
+    'team-change',
     [
       F(
         B('Join, leave, reassign', 'Entrar, salir, reasignar'),
-        B('When members join or leave, the group redistributes partitions; a coordinator broker manages it. partition.assignment.strategy chooses how: range works topic by topic, round robin deals partitions in turn, sticky keeps existing assignments. Cooperative sticky also lets members keep the partitions that do not move.', 'Cuando entran o salen miembros, el grupo redistribuye particiones; lo administra un broker coordinador. partition.assignment.strategy elige cómo: range va tópico por tópico, round robin reparte por turnos, sticky conserva asignaciones. Cooperative sticky además deja a cada miembro las particiones que no se mueven.'),
+        [
+          M(
+            'kitchen has two consumers: consumer 1 owns P0 and P2, consumer 2 owns P1.',
+            'kitchen tiene dos consumidores: el consumidor 1 tiene P0 y P2, el consumidor 2 tiene P1.',
+            { mark: ['member0', 'member1'], at: 'member0' },
+          ),
+          M(
+            'A third consumer joins. The group coordinator, a broker, starts a rebalance to share the partitions again.',
+            'Entra un tercer consumidor. El coordinador del grupo, un broker, empieza un rebalanceo para repartir las particiones de nuevo.',
+            { go: [B('joins', 'entra'), 'member2', 'coordinator', 'blue'], mark: ['member2'] },
+          ),
+          M(
+            'partition.assignment.strategy decides who gets what: range goes topic by topic, round robin deals in turn, sticky keeps what it can. Here P2 moves to the new member.',
+            'partition.assignment.strategy decide quién recibe qué: range va tópico por tópico, round robin reparte por turno, sticky conserva lo que puede. Acá P2 pasa al miembro nuevo.',
+            { go: ['P2', 'lane2', 'member2', 'blue'] },
+          ),
+          M(
+            'With cooperative sticky, the members keep reading the partitions that do not move, while only P2 changes owner.',
+            'Con cooperative sticky, los miembros siguen leyendo las particiones que no se mueven, mientras solo P2 cambia de dueño.',
+            { mark: ['lane0', 'lane1', 'member0', 'member1'], at: 'member0' },
+          ),
+        ],
         B('Partition ownership can change while the process is alive.', 'La propiedad de una partición puede cambiar aunque el proceso siga vivo.'),
       ),
       F(
         B('Alive is not the same as progressing', 'Estar vivo no es avanzar'),
-        B('Heartbeats every heartbeat.interval.ms show the member is present; none within session.timeout.ms and the broker removes it. max.poll.interval.ms limits the time between polls: a slow batch loses its assignment. With group.instance.id the member is static: a restart inside the session timeout causes no rebalance.', 'Los latidos (heartbeat.interval.ms) muestran que el miembro sigue presente; sin latidos durante session.timeout.ms, el broker lo saca. max.poll.interval.ms limita el tiempo entre polls: un lote lento pierde su asignación. Con group.instance.id el miembro es estático: un reinicio dentro del session timeout no causa rebalanceo.'),
+        [
+          M(
+            'Each member sends a heartbeat every heartbeat.interval.ms to the coordinator: it says the member is still there.',
+            'Cada miembro manda un latido cada heartbeat.interval.ms al coordinador: dice que el miembro sigue ahí.',
+            { go: ['heartbeat', 'member0', 'coordinator', 'blue'] },
+          ),
+          M(
+            'If none arrives within session.timeout.ms, the coordinator removes the member, and its partitions go to the others: P1 passes to consumer 1.',
+            'Si no llega ninguno dentro de session.timeout.ms, el coordinador saca al miembro, y sus particiones pasan a los demás: P1 va al consumidor 1.',
+            { go: ['P1', 'lane1', 'member0', 'blue'], mark: ['member1'] },
+          ),
+          M(
+            'Being alive is not enough: a member that takes longer than max.poll.interval.ms between two polls also loses its partitions.',
+            'Estar vivo no alcanza: un miembro que tarda más que max.poll.interval.ms entre dos polls también pierde sus particiones.',
+            { mark: ['member0'], at: 'member0' },
+          ),
+          M(
+            'With group.instance.id the member is static: if it restarts within the session timeout, it gets its partitions back with no rebalance.',
+            'Con group.instance.id el miembro es estático: si se reinicia dentro del timeout de sesión, recupera sus particiones sin rebalanceo.',
+            { go: [B('back', 'vuelve'), [748, 205], 'member1', 'blue'] },
+          ),
+        ],
         B('Bound processing time and handle partition revocation.', 'Limitá el tiempo de procesamiento y manejá la revocación de particiones.'),
       ),
       F(
         B('Know which protocol you run', 'Sabé qué protocolo usás'),
-        B('Kafka 4.x supports the newer consumer group protocol with server-side assignment. Clients must opt in with group.protocol=consumer. Classic cooperative assignment is a separate mechanism; this lab explicitly uses classic.', 'Kafka 4.x permite el protocolo de grupos consumer, con asignación del lado del servidor. El cliente lo elige con group.protocol=consumer. La asignación cooperativa clásica es otro mecanismo; este laboratorio usa classic explícitamente.'),
+        [
+          M(
+            'This lab uses the classic protocol: one member of the group computes the assignment, and the coordinator hands it to the others.',
+            'Este laboratorio usa el protocolo clásico: un miembro del grupo calcula la asignación, y el coordinador se la pasa a los demás.',
+            { go: [B('assignment', 'asignación'), 'member0', 'coordinator', 'blue'] },
+          ),
+          M(
+            'Kafka 4.x also has the consumer protocol, where the broker computes the assignment itself. Clients opt in with group.protocol=consumer.',
+            'Kafka 4.x también tiene el protocolo consumer, donde el broker calcula él mismo la asignación. Los clientes lo eligen con group.protocol=consumer.',
+            { go: [B('assignment', 'asignación'), 'coordinator', 'member1', 'blue'] },
+          ),
+          M(
+            'Classic cooperative assignment is a separate mechanism: check the versions of clients and brokers before changing protocols.',
+            'La asignación cooperativa del protocolo clásico es otro mecanismo: revisá las versiones de clientes y brokers antes de cambiar de protocolo.',
+            { mark: ['coordinator'], at: 'coordinator' },
+          ),
+        ],
         B('Check client and broker versions before changing protocols.', 'Verificá versiones de cliente y broker antes de cambiar protocolos.'),
       ),
     ],
-    B('Add or remove a member and watch partitions move. The animation is an assignment model.', 'Agregá o quitá un miembro y mirá cómo se mueven las particiones. La animación modela una asignación.'),
+    B('Add or remove a member and watch partitions move. The model deals them in turn; a sticky assignor keeps more of them in place.', 'Agregá o quitá un miembro y mirá cómo se mueven las particiones. El modelo las reparte por turno; un asignador sticky deja más en su lugar.'),
     [
       Q(
         B('A consumer processes one batch for too long. What can happen?', 'Un consumidor tarda demasiado en procesar un lote. ¿Qué puede pasar?'),
@@ -1111,21 +1715,79 @@ window.KAFKA_COURSE = (() => {
     'replication',
     B('Copies that follow a leader', 'Copias que siguen a un líder'),
     B('A partition can survive the loss of a broker.', 'Una partición puede sobrevivir a la caída de un broker.'),
-    'replicas',
+    'replica-set',
     [
       F(
         B('One leader per partition', 'Un líder por partición'),
-        B('The leader handles writes for a partition. Follower replicas fetch its log. A replication factor of three means three copies on three brokers, not three partitions.', 'El líder recibe escrituras de una partición. Las réplicas seguidoras copian su log. Un factor de replicación de tres significa tres copias en tres brokers, no tres particiones.'),
+        [
+          M(
+            'orders P0 has three copies, on three brokers: a replication factor of 3 means three copies of one partition, not three partitions.',
+            'orders P0 tiene tres copias, en tres brokers: un factor de replicación de 3 son tres copias de una partición, no tres particiones.',
+            { mark: ['replica0', 'replica1', 'replica2'], at: 'replica1' },
+          ),
+          M(
+            'One copy is the leader, on Broker 1: the writes of the café go to it.',
+            'Una copia es el líder, en el Broker 1: las escrituras del café van a él.',
+            { go: ['E5', 'cafe', [597.5, 148.5]], add: [['rec', 568, 127, 'E5', '4', 'orange']] },
+          ),
+          M(
+            'The followers fetch from the leader and append the same records, in the same order. Partitioning divided the work; replication copies it.',
+            'Los seguidores le piden al líder y agregan los mismos mensajes, en el mismo orden. Particionar dividió el trabajo; replicar lo copia.',
+            { go: ['E5', [597.5, 148.5], [597.5, 240.5], 'green'], add: [['rec', 568, 219, 'E5', '4', 'green']], mark: ['replica2'] },
+          ),
+        ],
         B('Partitioning divides work; replication copies it.', 'Particionar reparte trabajo; replicar lo copia.'),
       ),
       F(
         B('Track the in-sync replicas', 'Seguí las réplicas sincronizadas'),
-        B('ISR is the set of replicas in sync with the leader; a slow or failed follower leaves it. A record is committed once every ISR member has it, and consumers only receive committed records: that limit is the high watermark. Where the replicas live decides which failures you survive.', 'ISR es el conjunto de réplicas sincronizadas con el líder; una seguidora lenta o caída sale. Un mensaje queda confirmado cuando lo tienen todas las del ISR, y los consumidores solo reciben mensajes confirmados: ese límite es el high watermark. Dónde están las réplicas decide qué caídas soportás.'),
+        [
+          M(
+            'Broker 3 copies E5 too. A follower that keeps up stays in the ISR, the set of in-sync replicas.',
+            'El Broker 3 también copia E5. Un seguidor que acompaña queda en el ISR, el conjunto de réplicas sincronizadas.',
+            { go: ['E5', [597.5, 148.5], [597.5, 332.5], 'green'], add: [['rec', 568, 311, 'E5', '4', 'green']] },
+          ),
+          M(
+            'A record is committed once every member of the ISR has it, and consumers only receive committed records: the high watermark marks that limit.',
+            'Un mensaje queda confirmado cuando lo tiene cada miembro del ISR, y los consumidores solo reciben mensajes confirmados: el high watermark marca ese límite.',
+            { go: ['high watermark', [563, 104], [632, 104], 'blue'], at: [632, 230] },
+          ),
+          M(
+            'A follower that falls behind or stops leaves the ISR: here, Broker 3.',
+            'Un seguidor que se atrasa o se detiene sale del ISR: acá, el Broker 3.',
+            { add: [['cross', 244, 332]], mark: ['broker2'], at: 'broker2' },
+          ),
+          M(
+            'And where the copies live decides which failures you survive: three copies on one laptop share the fate of that laptop.',
+            'Y dónde viven las copias decide qué fallas sobrevivís: tres copias en una sola laptop comparten la suerte de esa laptop.',
+            { mark: ['replica0', 'replica1', 'replica2'], at: [380, 420] },
+          ),
+        ],
         B('Three copies on one laptop still share one laptop’s fate.', 'Tres copias en una laptop comparten el destino de esa laptop.'),
       ),
       F(
         B('Promote an eligible replica', 'Promové una réplica elegible'),
-        B('When a leader fails, the controller elects a new one from the ISR. Clients refresh metadata and retry. If no in-sync replica is left, the partition waits: unclean.leader.election.enable=false, the default, never promotes a replica that fell behind, because that could lose committed records.', 'Si cae el líder, el controlador elige uno nuevo entre las réplicas del ISR. Los clientes actualizan metadatos y reintentan. Si no queda ninguna sincronizada, la partición espera: unclean.leader.election.enable=false, el valor por defecto, nunca promueve una réplica atrasada, porque podría perder mensajes confirmados.'),
+        [
+          M(
+            'Broker 1, the leader, fails.',
+            'Se cae el Broker 1, el líder.',
+            { add: [['cross', 244, 148]], mark: ['broker0'], at: 'broker0' },
+          ),
+          M(
+            'The controller elects a new leader from the ISR: Broker 2.',
+            'El controlador elige un líder nuevo dentro del ISR: el Broker 2.',
+            { go: [B('leader', 'líder'), 'broker0', 'broker1', 'blue'], mark: ['controller'] },
+          ),
+          M(
+            'The clients refresh their metadata and retry against Broker 2: failover is a protocol, not an instant switch.',
+            'Los clientes actualizan sus metadatos y reintentan contra el Broker 2: el cambio de líder es un protocolo, no un interruptor instantáneo.',
+            { go: ['E6', 'cafe', [666.5, 240.5]], add: [['rec', 637, 219, 'E6', '5', 'orange']] },
+          ),
+          M(
+            'If no in-sync replica were left, the partition would wait: with unclean.leader.election.enable=false, the default, Kafka never promotes a replica that fell behind, because that could lose committed records.',
+            'Si no quedara ninguna réplica sincronizada, la partición esperaría: con unclean.leader.election.enable=false, el valor por defecto, Kafka nunca asciende a una réplica atrasada, porque podría perder mensajes confirmados.',
+            { mark: ['broker2'], at: 'broker2' },
+          ),
+        ],
         B('Failover is a protocol, not an instantaneous switch.', 'La conmutación es un protocolo, no un cambio instantáneo.'),
       ),
     ],
@@ -1197,21 +1859,79 @@ window.KAFKA_COURSE = (() => {
     'durability',
     B('What does “saved” mean?', '¿Qué significa «guardado»?'),
     B('acks, minimum ISR and the price of staying available.', 'acks, ISR mínimo y el costo de seguir disponible.'),
-    'durability',
+    'acks-isr',
     [
       F(
         B('Choose the acknowledgment', 'Elegí la confirmación'),
-        B('acks=0 waits for no broker response. acks=1 waits for the leader. acks=all waits for the in-sync replicas required by the write protocol. None of these means a consumer processed the event.', 'acks=0 no espera respuesta del broker. acks=1 espera al líder. acks=all espera a las réplicas sincronizadas requeridas por el protocolo. Ninguno significa que un consumidor procesó el evento.'),
+        [
+          M(
+            'With acks=0 the producer waits for no answer: E5 leaves, and nobody confirms it.',
+            'Con acks=0 el productor no espera ninguna respuesta: E5 sale, y nadie lo confirma.',
+            { go: ['acks=0', 'producer', 'broker0', 'red'] },
+          ),
+          M(
+            'With acks=1 the leader answers as soon as it writes E5, before the followers copy it.',
+            'Con acks=1 el líder responde apenas escribe E5, antes de que lo copien los seguidores.',
+            { go: ['acks=1', 'broker0', 'producer', 'green'], mark: ['broker0'] },
+          ),
+          M(
+            'With acks=all the leader answers once the in-sync replicas required by the protocol have it.',
+            'Con acks=all el líder responde cuando lo tienen las réplicas sincronizadas que exige el protocolo.',
+            { go: ['acks=all', 'broker0', 'producer', 'green'], mark: ['broker1', 'broker2'] },
+          ),
+          M(
+            'None of them means a consumer processed the event: an acknowledgment is about storage, not a business receipt.',
+            'Ninguna significa que un consumidor procesó el evento: una confirmación habla del almacenamiento, no es un recibo de negocio.',
+            { mark: ['result'], at: 'result' },
+          ),
+        ],
         B('Producer acknowledgment is a storage guarantee, not a business receipt.', 'La confirmación al productor habla del almacenamiento, no del resultado de negocio.'),
       ),
       F(
         B('Set a floor for safe writes', 'Fijá un piso para las escrituras'),
-        B('With acks=all, min.insync.replicas=2 requires at least two ISR members. If the ISR shrinks below two, writes fail. With acks=1, this setting does not force two replicas to acknowledge.', 'Con acks=all, min.insync.replicas=2 exige al menos dos miembros en el ISR. Si quedan menos, las escrituras fallan. Con acks=1, esta configuración no obliga a confirmar desde dos réplicas.'),
+        [
+          M(
+            'The topic sets min.insync.replicas=2: with acks=all, a write needs at least two copies in the ISR.',
+            'El tópico fija min.insync.replicas=2: con acks=all, una escritura necesita al menos dos copias en el ISR.',
+            { mark: ['config'], at: 'config' },
+          ),
+          M(
+            'Broker 3 stops and leaves the ISR. Two copies are left, which is enough: writes with acks=all go on.',
+            'El Broker 3 se detiene y sale del ISR. Quedan dos copias, que alcanzan: las escrituras con acks=all siguen.',
+            { go: ['E6', 'producer', 'broker0'], mark: ['broker2'] },
+          ),
+          M(
+            'If Broker 2 stops too, one copy is left: a write with acks=all fails with NotEnoughReplicas.',
+            'Si también se detiene el Broker 2, queda una copia: una escritura con acks=all falla con NotEnoughReplicas.',
+            { go: ['E7', 'producer', 'broker0', 'red'], add: [['cross', 478, 240], ['card', 550, 290, 190, 70, 'NotEnoughReplicas', B('refused, and visible', 'rechazada, y visible'), 'red']] },
+          ),
+          M(
+            'With acks=1 that floor does not apply: the leader alone would accept the write.',
+            'Con acks=1 ese piso no se aplica: el líder solo aceptaría la escritura.',
+            { add: [['card', 550, 290, 190, 70, B('accepted', 'aceptada'), B('acks=1: the leader alone', 'acks=1: solo el líder'), 'orange']], mark: ['broker0'], at: 'result' },
+          ),
+        ],
         B('acks=all and min.insync.replicas work together.', 'acks=all y min.insync.replicas trabajan juntos.'),
       ),
       F(
         B('Prefer an explicit failure', 'Preferí un error explícito'),
-        B('A replication factor of three and minimum ISR of two can keep accepting writes after one replica loss. Refusing writes under worse conditions protects the chosen durability contract. It is not a substitute for backups or tested recovery.', 'Con tres réplicas e ISR mínimo de dos, se puede seguir escribiendo tras perder una réplica. Rechazar escrituras en condiciones peores protege la durabilidad elegida. No reemplaza backups ni recuperación probada.'),
+        [
+          M(
+            'Three copies and a minimum of two: the partition keeps accepting writes after it loses one replica.',
+            'Tres copias y un mínimo de dos: la partición sigue aceptando escrituras después de perder una réplica.',
+            { go: ['E6', 'producer', 'broker0'], mark: ['broker0', 'broker1'] },
+          ),
+          M(
+            'With two lost it refuses them: the error is visible, and nothing gets acknowledged that only one copy holds.',
+            'Con dos perdidas las rechaza: el error se ve, y no se confirma nada que tenga una sola copia.',
+            { go: ['E7', 'producer', 'broker0', 'red'], add: [['cross', 478, 240], ['card', 550, 290, 190, 70, 'NotEnoughReplicas', B('refused, and visible', 'rechazada, y visible'), 'red']] },
+          ),
+          M(
+            'That protects the durability you chose, but it is not a backup: recovering still takes copies of its own and tested procedures.',
+            'Eso protege la durabilidad que elegiste, pero no es un respaldo: recuperar sigue necesitando copias propias y procedimientos probados.',
+            { mark: ['config'], at: [380, 430] },
+          ),
+        ],
         B('An unavailable write can be safer than an acknowledged loss.', 'Una escritura rechazada puede ser más segura que una pérdida confirmada como éxito.'),
       ),
     ],
@@ -1296,25 +2016,73 @@ window.KAFKA_COURSE = (() => {
     'errors-retries',
     B('Retry or give up', 'Reintentar o rendirse'),
     B('Some failures pass if you wait. Others never will.', 'Algunas fallas pasan si esperás. Otras no van a pasar nunca.'),
-    'idempotence',
+    'errors-dlq',
     [
       F(
         B('Transient or permanent', 'Transitoria o permanente'),
-        B('A retriable error may succeed if tried again: a leader election, too few in-sync replicas, a timeout. The producer retries those by itself until delivery.timeout.ms. A non-retriable error cannot improve: a record that is too large, a missing permission, a serialization failure. It reaches your callback at once.', 'Un error reintentable puede salir bien si se prueba otra vez: una elección de líder, pocas réplicas en sincronía, un timeout. El productor los reintenta solo hasta delivery.timeout.ms. Un error no reintentable no puede mejorar: un mensaje demasiado grande, un permiso que falta, una falla de serialización. Llega a tu callback enseguida.'),
+        [
+          M(
+            'The kitchen app sends E42 while its partition is electing a new leader. That error is retriable: trying again later can work.',
+            'La app de la cocina manda E42 mientras su partición elige un líder nuevo. Ese error es reintentable: probar más tarde puede funcionar.',
+            { go: ['E42', 'app', 'producer'], add: [['text', 475, 100, B('retriable: leader election', 'reintentable: elección de líder'), 12, 'blue']], mark: ['leader'] },
+          ),
+          M(
+            'The producer retries by itself, until delivery.timeout.ms runs out. This time E42 reaches the log.',
+            'El productor reintenta solo, hasta que se agota delivery.timeout.ms. Esta vez E42 llega al log.',
+            { go: [B('E42 · retry', 'E42 · reintento'), 'producer', [438.5, 256.5]], add: [['rec', 409, 235, 'E42', '3', 'orange']] },
+          ),
+          M(
+            'Other errors never improve: a record that is too large, a missing permission, a value that cannot be serialized. The producer does not retry them, and the error reaches your callback at once.',
+            'Otros errores nunca mejoran: un mensaje demasiado grande, un permiso que falta, un valor que no se puede serializar. El productor no los reintenta, y el error llega enseguida a tu callback.',
+            { go: [B('permanent', 'permanente'), 'producer', 'callback', 'red'], add: [['cross', 374, 144]] },
+          ),
+        ],
         B('Retrying a permanent error only repeats it.', 'Reintentar un error permanente solo lo repite.'),
       ),
       F(
         B('Too large, in two places', 'Demasiado grande, en dos lugares'),
-        B('Size has two limits. The producer refuses a record over max.request.size before sending anything. The broker refuses a batch over the topic’s max.message.bytes. Both are about one megabyte by default, and both answers are RecordTooLargeException. Raising one without the other only moves the failure.', 'El tamaño tiene dos límites. El productor rechaza un mensaje mayor que max.request.size antes de mandar nada. El broker rechaza un lote mayor que el max.message.bytes del tópico. Los dos rondan un megabyte por defecto, y las dos respuestas son RecordTooLargeException. Subir uno sin el otro solo cambia de lugar la falla.'),
+        [
+          M(
+            'A record bigger than max.request.size never leaves the producer: it refuses it before sending anything.',
+            'Un mensaje más grande que max.request.size nunca sale del productor: lo rechaza antes de mandar nada.',
+            { go: ['2 MB', 'app', 'producer', 'red'], add: [['cross', 174, 144]] },
+          ),
+          M(
+            'If the producer lets it through, the broker refuses a batch bigger than the max.message.bytes of the topic.',
+            'Si el productor lo deja pasar, el broker rechaza un lote más grande que el max.message.bytes del tópico.',
+            { go: [B('batch', 'lote'), 'producer', 'leader', 'red'], add: [['cross', 475, 200]] },
+          ),
+          M(
+            'Both limits are about one megabyte by default, and both answer RecordTooLargeException: raise one without the other and the failure only moves.',
+            'Los dos límites son de alrededor de un megabyte por defecto, y los dos responden RecordTooLargeException: si subís uno sin el otro, la falla solo se muda.',
+            { mark: ['producer', 'leader'], at: [380, 340] },
+          ),
+        ],
         B('Look at both limits before raising either.', 'Mirá los dos límites antes de subir cualquiera.'),
       ),
       F(
         B('A record nobody can read', 'Un mensaje que nadie puede leer'),
-        B('If a record cannot be deserialized, poll() throws RecordDeserializationException with the partition and the offset, and the position stays there: every later poll() fails the same way. The consumer has to decide: stop, or seek to the next offset. A skipped record is usually copied to a dead letter topic.', 'Si un mensaje no se puede deserializar, poll() lanza RecordDeserializationException con la partición y el offset, y la posición queda ahí: cada poll() posterior falla igual. El consumidor tiene que decidir: detenerse, o hacer seek al offset siguiente. El mensaje salteado se suele copiar a un tópico de mensajes muertos.'),
+        [
+          M(
+            'Now the other side: the kitchen consumer polls the log and meets a record it cannot deserialize.',
+            'Ahora el otro lado: el consumidor de la cocina lee el log y encuentra un mensaje que no puede deserializar.',
+            { go: ['not-a-number', [369.5, 256.5], 'consumer', 'red'] },
+          ),
+          M(
+            'poll() throws RecordDeserializationException, with the partition and the offset, and the position stays on that record: every later poll() fails the same way.',
+            'poll() lanza RecordDeserializationException, con la partición y el offset, y la posición queda en ese mensaje: cada poll() siguiente falla igual.',
+            { add: [['text', 250, 345, B('poll(): same error, same offset', 'poll(): mismo error, mismo offset'), 13, 'red']], mark: ['consumer'], at: 'consumer' },
+          ),
+          M(
+            'The consumer has to decide: stop, or seek to the next offset. A record it skips is usually copied first to a dead letter topic.',
+            'El consumidor tiene que decidir: detenerse, o hacer seek al offset siguiente. Un mensaje que saltea se suele copiar antes a un tópico de descarte.',
+            { go: ['not-a-number', 'consumer', 'dlq'], mark: ['dlq'] },
+          ),
+        ],
         B('One bad record blocks its partition until you decide.', 'Un mensaje malo bloquea su partición hasta que decidas.'),
       ),
     ],
-    B('Switch between a transport retry and a second application send. A transport retry is what the producer does by itself after a transient error.', 'Alterná entre un reintento de transporte y un segundo envío de la aplicación. El reintento de transporte es lo que el productor hace solo ante un error transitorio.'),
+    B('Switch the error between retriable and permanent. Watch what reaches the callback.', 'Cambiá el error entre reintentable y permanente. Mirá qué le llega al callback.'),
     [
       Q(
         B('A send fails with NotEnoughReplicasException. What does the producer do by default?', 'Un envío falla con NotEnoughReplicasException. ¿Qué hace el productor por defecto?'),
@@ -1386,21 +2154,69 @@ window.KAFKA_COURSE = (() => {
     'retention',
     B('History has a horizon', 'La historia tiene un horizonte'),
     B('Segments, retention time and the earliest readable offset.', 'Segmentos, tiempo de retención y primer offset legible.'),
-    'retention',
+    'retention-segments',
     [
       F(
         B('Write in segments', 'Escribí en segmentos'),
-        B('Kafka appends records to an active log segment. Older segments become eligible for cleanup. Time retention and size retention limit stored history; size limits apply per partition.', 'Kafka agrega mensajes al segmento activo del log. Los segmentos anteriores pueden quedar habilitados para limpieza. La retención por tiempo y tamaño limita la historia; los límites de tamaño se aplican por partición.'),
+        [
+          M(
+            'Each new record goes into the active segment, at the end of the log: here E6 joins 3, 4 and 5.',
+            'Cada mensaje nuevo entra al segmento activo, al final del log: acá E6 se suma a 3, 4 y 5.',
+            { go: ['E6', [740, 100], [485.5, 160.5]], add: [['rec', 456, 139, 'E6', '6', 'orange']] },
+          ),
+          M(
+            'When the active segment fills up or ages, it rolls: it closes, and a new one begins. 0, 1 and 2 already form a closed segment.',
+            'Cuando el segmento activo se llena o envejece, rota: se cierra, y empieza uno nuevo. 0, 1 y 2 ya forman un segmento cerrado.',
+            { mark: ['active'], at: 'active' },
+          ),
+          M(
+            'Retention looks only at closed segments, by time, retention.ms, or by size, retention.bytes, which counts per partition. It deletes whole segments, not single records.',
+            'La retención mira solo segmentos cerrados, por tiempo, retention.ms, o por tamaño, retention.bytes, que cuenta por partición. Borra segmentos enteros, no mensajes sueltos.',
+            { mark: ['closed'], at: 'closed' },
+          ),
+        ],
         B('Deletion works on segments, not on individual record timers.', 'El borrado trabaja con segmentos, no con cronómetros por mensaje.'),
       ),
       F(
         B('Let the beginning move', 'Dejá que el comienzo avance'),
-        B('When old segments are deleted, the earliest offset advances. Offsets are not renumbered. A consumer whose bookmark is now too old needs an offset reset policy or a recovery decision.', 'Cuando se borran segmentos viejos, avanza el primer offset disponible. Los offsets no se renumeran. Un consumidor cuyo señalador quedó atrás necesita una política de reset o una decisión de recuperación.'),
+        [
+          M(
+            'The closed segment gets older than retention.ms, and Kafka deletes it whole: E0, E1 and E2 go.',
+            'El segmento cerrado pasa a ser más viejo que retention.ms, y Kafka lo borra entero: se van E0, E1 y E2.',
+            { add: [['gone', 42, 139, 59, 43], ['gone', 111, 139, 59, 43], ['gone', 180, 139, 59, 43]], mark: ['closed'], at: 'closed' },
+          ),
+          M(
+            'The beginning of the log moves to 3. Offsets 3, 4 and 5 keep their numbers: offsets never restart.',
+            'El comienzo del log pasa a 3. Los offsets 3, 4 y 5 conservan sus números: los offsets nunca vuelven a empezar.',
+            { go: [B('start 3', 'inicio 3'), [71.5, 206], [278.5, 206], 'blue'] },
+          ),
+          M(
+            'A slow group whose bookmark pointed at 1 finds it gone: auto.offset.reset, or a decision of yours, says where it goes on. Retention did not wait for it.',
+            'Un grupo lento cuyo señalador apuntaba a 1 lo encuentra borrado: auto.offset.reset, o una decisión tuya, dice dónde sigue. La retención no lo esperó.',
+            { go: [B('slow group', 'grupo lento'), [140.5, 252], [278.5, 252], 'red'] },
+          ),
+        ],
         B('A slow consumer does not prevent ordinary retention deletion.', 'Un consumidor lento no impide el borrado por retención común.'),
       ),
       F(
         B('Budget recovery time', 'Presupuestá tiempo para recuperarte'),
-        B('Retention must cover outage time, detection time and catch-up time, with room for growth. By default a topic keeps seven days (retention.ms) and has no size limit (retention.bytes=-1); set both per topic from the outage you plan to survive.', 'La retención tiene que cubrir caída, detección y puesta al día, con margen de crecimiento. Por defecto un tópico guarda siete días (retention.ms) y no tiene límite de tamaño (retention.bytes=-1); fijá los dos por tópico según la caída que planeás soportar.'),
+        [
+          M(
+            'Plan retention from the outage you want to survive. First, how long a consumer can be down: say, a weekend.',
+            'Planificá la retención a partir del corte que querés sobrevivir. Primero, cuánto puede estar caído un consumidor: digamos, un fin de semana.',
+            { add: [['pill', 40, 344, 194, B('outage · 2 days', 'corte · 2 días'), 'amber']], at: [137, 358] },
+          ),
+          M(
+            'Then, how long until someone notices.',
+            'Después, cuánto tarda alguien en darse cuenta.',
+            { add: [['pill', 236, 344, 95, B('detection', 'detección'), 'amber']], at: [283, 358] },
+          ),
+          M(
+            'And how long it takes to catch up, with room to grow. By default a topic keeps seven days, retention.ms, with no size limit, retention.bytes=-1: set both per topic so that the whole plan fits before the history disappears.',
+            'Y cuánto lleva ponerse al día, con margen para crecer. Por defecto un tópico guarda siete días, retention.ms, sin límite de tamaño, retention.bytes=-1: fijá los dos por tópico para que todo el plan entre antes de que la historia desaparezca.',
+            { add: [['pill', 333, 344, 95, B('catch-up', 'ponerse al día'), 'amber']], at: [380, 358] },
+          ),
+        ],
         B('Your recovery plan must finish before the history disappears.', 'La recuperación tiene que terminar antes de que desaparezca la historia.'),
       ),
     ],
@@ -1466,25 +2282,73 @@ window.KAFKA_COURSE = (() => {
     'compaction',
     B('Keep the latest known value', 'Conservá el último valor conocido'),
     B('A log can also rebuild a table.', 'Un log también puede reconstruir una tabla.'),
-    'compaction',
+    'compaction-table',
     [
       F(
         B('Interpret keys as rows', 'Interpretá las claves como filas'),
-        B('A compacted topic eventually retains at least the latest value for each key, subject to tombstone handling. Consumers can rebuild current state by applying changes in partition order. Compaction does not happen at write time.', 'Un tópico compactado conserva eventualmente al menos el último valor de cada clave, sujeto al manejo de tombstones. Un consumidor reconstruye estado aplicando cambios en orden de partición. No se compacta al escribir.'),
+        [
+          M(
+            'Read this log as changes to a table, where each key is a row. A=10 sets row A to 10.',
+            'Leé este log como cambios a una tabla, donde cada clave es una fila. A=10 pone la fila A en 10.',
+            { go: ['A=10', 'c0', 'table', 'purple'] },
+          ),
+          M(
+            'B=20 sets row B, and A=30 replaces A=10: applying the changes in partition order rebuilds the current state.',
+            'B=20 pone la fila B, y A=30 reemplaza a A=10: aplicar los cambios en el orden de la partición reconstruye el estado actual.',
+            { go: ['A=30', 'c2', 'table', 'purple'], mark: ['c1'] },
+          ),
+          M(
+            'Nothing is cleaned when a record is written: the older values are still in the log, until the cleaner runs, later.',
+            'Nada se limpia al escribir un mensaje: los valores viejos siguen en el log, hasta que corre el limpiador, más tarde.',
+            { mark: ['c0', 'cleaner'], at: 'cleaner' },
+          ),
+        ],
         B('Compaction is asynchronous cleanup, not an upsert API.', 'La compactación es limpieza asíncrona, no una API de upsert.'),
       ),
       F(
         B('Leave a deletion marker', 'Dejá una marca de borrado'),
-        B('A record with a non-null key and a null value is a tombstone. It tells a rebuilding table to remove the key. Tombstones themselves can be removed after delete.retention.ms. The string "null" is not a null value.', 'Un mensaje con clave no nula y valor nulo es un tombstone. Le indica a una tabla en reconstrucción que borre la clave. El propio tombstone puede eliminarse después de delete.retention.ms. El texto "null" no es un valor nulo.'),
+        [
+          M(
+            'To delete B, the producer writes a tombstone: key B, value null.',
+            'Para borrar B, el productor escribe un tombstone: clave B, valor null.',
+            { go: ['B=null', [740, 100], 'c3'] },
+          ),
+          M(
+            'A table rebuilt from the log removes row B when it reaches the tombstone.',
+            'Una tabla reconstruida desde el log borra la fila B cuando llega al tombstone.',
+            { go: ['B=null', 'c3', 'table', 'purple'] },
+          ),
+          M(
+            'The tombstone itself stays for delete.retention.ms, so that every reader sees the delete, and then the cleaner removes it too. The text "null" is not a null value.',
+            'El tombstone mismo queda durante delete.retention.ms, para que todo lector vea el borrado, y después el limpiador también lo saca. El texto "null" no es un valor null.',
+            { mark: ['c3'], at: 'c3' },
+          ),
+        ],
         B('A deletion has to travel before its marker disappears.', 'El borrado tiene que viajar antes de que desaparezca su marca.'),
       ),
       F(
         B('Keep the addresses stable', 'Conservá las direcciones'),
-        B('Compaction leaves gaps but preserves the order and offsets of surviving records. With cleanup.policy=compact,delete, retention can also remove segments, including the latest value of a key.', 'La compactación deja huecos, pero conserva orden y offsets de los mensajes restantes. Con cleanup.policy=compact,delete, la retención también puede borrar segmentos, incluso el último valor de una clave.'),
+        [
+          M(
+            'The cleaner copies the log without the older value of each key: A=10 and B=20 go.',
+            'El limpiador copia el log sin el valor viejo de cada clave: se van A=10 y B=20.',
+            { go: [B('cleaner', 'limpiador'), 'cleaner', 'p0', 'blue'], add: [['gone', 42, 139, 59, 43], ['gone', 111, 139, 59, 43]] },
+          ),
+          M(
+            'A=30 keeps offset 2 and B=null offset 3: compaction leaves gaps, but never renumbers or reorders what survives.',
+            'A=30 conserva el offset 2 y B=null el 3: la compactación deja huecos, pero nunca renumera ni reordena lo que sobrevive.',
+            { mark: ['c2', 'c3'], at: 'c2' },
+          ),
+          M(
+            'With cleanup.policy=compact,delete, retention also deletes old segments, even the latest value of a key: the log is a change history with a time limit.',
+            'Con cleanup.policy=compact,delete, la retención también borra segmentos viejos, incluso el último valor de una clave: el log es una historia de cambios con límite de tiempo.',
+            { add: [['gone', 180, 139, 59, 43]], mark: ['c3'], at: [210, 160] },
+          ),
+        ],
         B('A compacted log is a change history with a cleanup policy.', 'Un log compactado es historia de cambios con una política de limpieza.'),
       ),
     ],
-    B('Compact repeated keys, then apply a tombstone. Watch the materialized table change.', 'Compactá claves repetidas y aplicá un tombstone. Mirá cómo cambia la tabla materializada.'),
+    B('Run the cleaner and watch which records survive, with their offsets.', 'Corré el limpiador y mirá qué mensajes sobreviven, con sus offsets.'),
     [
       Q(
         B('Which value represents a tombstone?', '¿Qué valor representa un tombstone?'),
@@ -1546,25 +2410,78 @@ window.KAFKA_COURSE = (() => {
     'delivery',
     B('The crash between two actions', 'La caída entre dos acciones'),
     B('Process, commit, crash. The order changes the guarantee.', 'Procesar, confirmar, caer. El orden cambia la garantía.'),
-    'delivery',
+    'crash-timeline',
     [
       F(
         B('Commit before the effect', 'Confirmá antes del efecto'),
-        B('If the application commits the input offset and then crashes before its effect, the restarted consumer skips work. This is the at-most-once risk: a record may be processed zero times.', 'Si la aplicación confirma el offset y cae antes del efecto, al reiniciar saltea trabajo. Es el riesgo de como máximo una vez: un mensaje puede procesarse cero veces.'),
+        [
+          M(
+            'The kitchen consumer reads E1 and commits first: the group will resume after E1.',
+            'El consumidor de la cocina lee E1 y confirma primero: el grupo va a seguir después de E1.',
+            { go: ['commit', 'first', 'offsets', 'green'], mark: ['r0'] },
+          ),
+          M(
+            'It crashes before applying the effect: the order of E1 is never cooked.',
+            'Se cae antes de aplicar el efecto: el pedido de E1 nunca se cocina.',
+            { go: ['E1', 'first', 'gap'], add: [['cross', 380, 272]] },
+          ),
+          M(
+            'After the restart it resumes after E1, as the bookmark says. E1 was processed zero times: that is at most once.',
+            'Después del reinicio sigue después de E1, como dice el señalador. E1 se procesó cero veces: eso es como mucho una vez.',
+            { mark: ['second'], at: [200, 360] },
+          ),
+        ],
         B('A bookmark ahead of work can lose work.', 'Un señalador adelantado al trabajo puede hacer perder trabajo.'),
       ),
       F(
         B('Commit after the effect', 'Confirmá después del efecto'),
-        B('If the effect succeeds and the app crashes before committing, the record is read again. This is the at-least-once tradeoff: duplicates must be safe. Auto-commit is not proof that business work completed.', 'Si el efecto funciona y la app cae antes de confirmar, el mensaje se relee. Es el costo de al menos una vez: los duplicados tienen que ser seguros. Auto-commit no prueba que terminó el trabajo de negocio.'),
+        [
+          M(
+            'Now the other order: the consumer cooks E1 first.',
+            'Ahora el otro orden: el consumidor cocina E1 primero.',
+            { go: [B('cook E1', 'cocinar E1'), 'consumer', 'first'] },
+          ),
+          M(
+            'It crashes before committing.',
+            'Se cae antes de confirmar.',
+            { go: ['commit', 'first', 'gap', 'red'], add: [['cross', 380, 272]] },
+          ),
+          M(
+            'After the restart nothing was committed past E1, so the group reads E1 again and cooks it twice: at least once. Duplicates have to be safe.',
+            'Después del reinicio no se confirmó nada después de E1, así que el grupo vuelve a leer E1 y lo cocina dos veces: al menos una vez. Los duplicados tienen que ser seguros.',
+            { go: ['E1', 'r0', 'consumer', 'purple'], at: [200, 360] },
+          ),
+          M(
+            'Auto-commit does not change that: committing the offset and writing the effect are two separate transactions.',
+            'El auto-commit no cambia eso: confirmar el offset y escribir el efecto son dos transacciones separadas.',
+            { mark: ['second'], at: 'second' },
+          ),
+        ],
         B('An offset commit and a database write are separate transactions.', 'Un commit de offset y una escritura en una base son transacciones distintas.'),
       ),
       F(
         B('Plan for poison events', 'Prepará el manejo de eventos problemáticos'),
-        B('Bound retries. A dead-letter topic can preserve failed events with error context, but publishing there and committing input must be coordinated. Routing around one event can break entity ordering; decide deliberately.', 'Acotá los reintentos. Un tópico de fallas puede conservar eventos con contexto del error, pero su publicación y el commit de entrada necesitan coordinación. Saltear un evento puede romper el orden de la entidad; decidilo a propósito.'),
+        [
+          M(
+            'Some event fails every time: E7 cannot be applied, however often it is retried.',
+            'Algún evento falla siempre: E7 no se puede aplicar, por más que se reintente.',
+            { go: ['E7', 'r1', 'first', 'red'], mark: ['first'] },
+          ),
+          M(
+            'After a bounded number of retries, the consumer publishes E7 to a dead letter topic, with the error, and only then commits: the two steps have to be coordinated.',
+            'Después de una cantidad acotada de reintentos, el consumidor publica E7 en un tópico de descarte, con el error, y recién ahí confirma: los dos pasos tienen que estar coordinados.',
+            { go: ['E7', 'first', 'dlq'], mark: ['second'] },
+          ),
+          M(
+            'Skipping E7 lets the next events of the same order pass it: that breaks the order of the entity. Decide it on purpose, and give the dead letter topic an owner and a way to replay.',
+            'Saltear E7 deja que los eventos siguientes del mismo pedido lo pasen: eso rompe el orden de la entidad. Decidilo a propósito, y dale al tópico de descarte un dueño y una forma de repasarlo.',
+            { go: ['E8', 'r2', 'consumer', 'purple'], at: 'r2' },
+          ),
+        ],
         B('A dead-letter topic needs an owner and a replay procedure.', 'Un tópico de fallas necesita un responsable y un procedimiento de reproceso.'),
       ),
     ],
-    B('Choose where the crash happens. Compare the effect count after restart.', 'Elegí dónde ocurre la caída. Compará cuántos efectos quedan después del reinicio.'),
+    B('Turn the crash on and off. Compare how many times E1 is cooked.', 'Activá y desactivá la caída. Compará cuántas veces se cocina E1.'),
     [
       Q(
         B('An effect succeeds, then the process crashes before committing. What is the risk?', 'El efecto funciona y el proceso cae antes de confirmar. ¿Cuál es el riesgo?'),
@@ -1626,21 +2543,74 @@ window.KAFKA_COURSE = (() => {
     'idempotence',
     B('Two different kinds of duplicate', 'Dos clases distintas de duplicado'),
     B('A network retry is not a repeated business request.', 'Reintentar en la red no es lo mismo que repetir un pedido de negocio.'),
-    'idempotence',
+    'idempotent-producer',
     [
       F(
         B('Make producer retries safe', 'Hacé seguros los reintentos del productor'),
-        B('An idempotent producer uses a producer ID and sequence numbers, so the broker recognizes a retried batch and does not append it twice. enable.idempotence is on by default and needs acks=all, retries above 0 and max.in.flight.requests.per.connection of 5 or less; without it, a retry can reorder records.', 'Un productor idempotente usa un ID de productor y números de secuencia: el broker reconoce el reintento de un lote y no lo agrega dos veces. enable.idempotence viene activado y pide acks=all, retries mayor que 0 y max.in.flight.requests.per.connection de 5 o menos; sin él, un reintento puede desordenar mensajes.'),
+        [
+          M(
+            'The idempotent producer numbers each batch: a producer ID, and sequence 0 for E42.',
+            'El productor idempotente numera cada lote: un ID de productor, y la secuencia 0 para E42.',
+            { go: ['E42 · seq 0', 'app', 'sequence'] },
+          ),
+          M(
+            'The broker stores it, but its answer is lost on the way back, so the producer retries the same batch, with the same sequence.',
+            'El broker lo guarda, pero su respuesta se pierde en el camino, así que el productor reintenta el mismo lote, con la misma secuencia.',
+            { go: ['E42 · seq 0', 'sequence', 'broker'], add: [['arrow', 420, 170, 382, 170, 'green', true], ['cross', 400, 170]] },
+          ),
+          M(
+            'The broker already has sequence 0 from this producer: it keeps one copy and answers as if it were new.',
+            'El broker ya tiene la secuencia 0 de este productor: guarda una sola copia y responde como si fuera nueva.',
+            { go: [B('retry · seq 0', 'reintento · seq 0'), 'sequence', 'broker'], mark: ['r2'], at: 'stored' },
+          ),
+          M(
+            'enable.idempotence is on by default. It needs acks=all, retries above 0 and at most 5 requests in flight per connection; without it, a retry can even reorder records.',
+            'enable.idempotence está activo por defecto. Necesita acks=all, retries mayor que 0 y como mucho 5 pedidos en vuelo por conexión; sin él, un reintento puede hasta desordenar mensajes.',
+            { mark: ['sequence'], at: 'sequence' },
+          ),
+        ],
         B('Enable idempotence explicitly when teaching or reviewing a configuration.', 'Explicitá la idempotencia al enseñar o revisar una configuración.'),
       ),
       F(
         B('Two send calls are two writes', 'Dos llamadas a send son dos escrituras'),
-        B('Calling send() twice with identical key and value creates two logical records. Restarting an application and resending a business request is also not automatically deduplicated by producer idempotence.', 'Llamar dos veces a send() con la misma clave y valor crea dos mensajes lógicos. Reiniciar la aplicación y reenviar un pedido de negocio tampoco queda deduplicado automáticamente por la idempotencia del productor.'),
+        [
+          M(
+            'Now the application itself calls send() again, with the same key and value. For the producer that is a new record, with sequence 1.',
+            'Ahora es la aplicación la que llama otra vez a send(), con la misma clave y el mismo valor. Para el productor es un mensaje nuevo, con secuencia 1.',
+            { go: ['E42 · seq 1', 'app', 'sequence', 'red'] },
+          ),
+          M(
+            'The broker stores it: the log now has two copies of the same business event.',
+            'El broker lo guarda: el log ahora tiene dos copias del mismo evento de negocio.',
+            { go: ['E42 · seq 1', 'broker', 'r3', 'red'], mark: ['r2', 'r3'] },
+          ),
+          M(
+            'The same happens when an application restarts and sends a request again: the idempotence of the producer covers only its own retries.',
+            'Lo mismo pasa cuando una aplicación se reinicia y vuelve a mandar un pedido: la idempotencia del productor cubre solo sus propios reintentos.',
+            { mark: ['app'], at: [380, 360] },
+          ),
+        ],
         B('Idempotent production is not business deduplication.', 'La producción idempotente no deduplica el negocio.'),
       ),
       F(
         B('Choose a business identity', 'Elegí una identidad de negocio'),
-        B('An idempotent sink records a stable event ID together with its effect in one atomic database transaction. A unique constraint can reject reapplication. An in-memory set is only a demo: it disappears on restart.', 'Un destino idempotente guarda un ID estable de evento junto con su efecto en una transacción atómica de base de datos. Una restricción única puede rechazar la reaplicación. Un set en memoria es solo una demo: desaparece al reiniciar.'),
+        [
+          M(
+            'So the event carries an ID of its own, E42, chosen by the business and not by the producer.',
+            'Por eso el evento lleva un ID propio, E42, elegido por el negocio y no por el productor.',
+            { mark: ['app'], at: 'app' },
+          ),
+          M(
+            'An idempotent sink saves that ID together with its effect, in one database transaction: both are written, or neither is.',
+            'Un destino idempotente guarda ese ID junto con su efecto, en una sola transacción de la base: se escriben los dos, o ninguno.',
+            { go: [B('E42 + effect', 'E42 + efecto'), 'sink', 'db', 'green'] },
+          ),
+          M(
+            'When the copy of E42 arrives, a unique constraint on that ID rejects it, and the effect is not applied twice. A set in memory would forget it all on a restart.',
+            'Cuando llega la copia de E42, una restricción única sobre ese ID la rechaza, y el efecto no se aplica dos veces. Un conjunto en memoria lo olvidaría todo al reiniciar.',
+            { go: [B('E42 again', 'E42 otra vez'), 'sink', 'db', 'red'], add: [['cross', 440, 370]], at: 'db' },
+          ),
+        ],
         B('The deduplication record and the effect must succeed together.', 'El registro de deduplicación y el efecto tienen que funcionar juntos.'),
       ),
     ],
@@ -1706,21 +2676,74 @@ window.KAFKA_COURSE = (() => {
     'transactions',
     B('Make the boundary atomic', 'Hacé atómico el límite'),
     B('Output records and input offsets can commit together.', 'Los mensajes de salida y offsets de entrada pueden confirmarse juntos.'),
-    'transactions',
+    'exactly-once',
     [
       F(
         B('Begin, write, commit or abort', 'Abrir, escribir, confirmar o abortar'),
-        B('A transactional producer can write to multiple partitions atomically. A stable transactional.id fences an older producer instance using the same identity. Aborted records may exist physically but are hidden from read_committed consumers.', 'Un productor transaccional puede escribir atómicamente en varias particiones. Un transactional.id estable bloquea una instancia anterior con la misma identidad. Los mensajes abortados pueden existir físicamente, pero read_committed los oculta.'),
+        [
+          M(
+            'The kitchen processor begins a transaction and writes E1 to two partitions of its output: they become visible together, or not at all.',
+            'El procesador de la cocina empieza una transacción y escribe E1 en dos particiones de su salida: se vuelven visibles juntas, o ninguna.',
+            { go: ['E1', 'tx', 'output'], mark: ['output1'] },
+          ),
+          M(
+            'Its transactional.id is stable: if an old instance with the same ID wakes up, the broker fences it off, and its writes are refused.',
+            'Su transactional.id es estable: si se despierta una instancia vieja con el mismo ID, el broker la deja afuera, y sus escrituras se rechazan.',
+            { go: [B('old instance', 'instancia vieja'), [370, 440], 'tx', 'red'], add: [['cross', 370, 218]], mark: ['coordinator'] },
+          ),
+          M(
+            'If a transaction aborts, its records stay on disk, but read_committed consumers skip them: being there is not being visible.',
+            'Si una transacción se aborta, sus mensajes quedan en disco, pero los consumidores read_committed los saltean: estar no es ser visible.',
+            { mark: ['output', 'output1', 'reader'], at: 'reader' },
+          ),
+        ],
         B('Physical presence and committed visibility are different.', 'Estar físicamente presente y ser visible como confirmado son cosas distintas.'),
       ),
       F(
         B('Commit progress with output', 'Confirmá avance junto con salida'),
-        B('A Kafka-to-Kafka processor writes its output and calls sendOffsetsToTransaction with the next input offsets and group metadata. The transaction commits both, or neither. Disable input auto-commit.', 'Un procesador de Kafka a Kafka escribe la salida y llama a sendOffsetsToTransaction con los próximos offsets de entrada y metadatos del grupo. La transacción confirma ambos o ninguno. Desactivá auto-commit en la entrada.'),
+        [
+          M(
+            'The processor reads E1 from the input, inside the transaction. The auto-commit of the input is off.',
+            'El procesador lee E1 de la entrada, adentro de la transacción. El auto-commit de la entrada está apagado.',
+            { go: ['E1', 'input', 'tx', 'purple'] },
+          ),
+          M(
+            'It writes its output, still invisible to read_committed readers.',
+            'Escribe su salida, todavía invisible para los lectores read_committed.',
+            { go: [B('output', 'salida'), 'tx', 'output1'] },
+          ),
+          M(
+            'With sendOffsetsToTransaction it also writes the next input offset, 1, with the metadata of the group, as the bookmark of the group.',
+            'Con sendOffsetsToTransaction también escribe el offset de entrada siguiente, 1, con los metadatos del grupo, como señalador del grupo.',
+            { go: ['next = 1', 'tx', 'offsets', 'green'] },
+          ),
+          M(
+            'The commit makes the output and the bookmark visible together; an abort discards both. That whole read, process and write protocol is what makes the processing exactly once.',
+            'El commit hace visibles juntos la salida y el señalador; un abort descarta los dos. Todo ese protocolo de leer, procesar y escribir es lo que hace que el procesamiento sea exactamente una vez.',
+            { go: ['commit', 'tx', 'coordinator', 'blue'], mark: ['output', 'offsets'] },
+          ),
+        ],
         B('Exactly-once processing requires the whole read-process-write protocol.', 'Procesar exactamente una vez requiere todo el protocolo de lectura, procesamiento y escritura.'),
       ),
       F(
         B('Name what is outside', 'Nombrá lo que queda afuera'),
-        B('Kafka transactions do not include an email, a payment API or an arbitrary database transaction. read_committed waits behind open transactions at the last stable offset; this can affect apparent lag and latency.', 'Las transacciones de Kafka no incluyen un correo, una API de pagos ni una transacción de base arbitraria. read_committed espera detrás de transacciones abiertas en el último offset estable; eso afecta lag aparente y latencia.'),
+        [
+          M(
+            'Now suppose the processor also sends an email for each order.',
+            'Ahora supongamos que el procesador también manda un email por cada pedido.',
+            { go: ['email', 'tx', 'email', 'red'] },
+          ),
+          M(
+            'If the transaction aborts, the email has already left: Kafka transactions cover Kafka records and offsets, not an email, a payment API or a database.',
+            'Si la transacción se aborta, el email ya salió: las transacciones de Kafka cubren mensajes y offsets de Kafka, no un email, una API de pagos ni una base de datos.',
+            { add: [['cross', 232, 370]], mark: ['email'], at: 'email' },
+          ),
+          M(
+            'And read_committed readers wait behind open transactions, at the last stable offset: a long transaction shows up as lag and latency. Exactly once always names its boundary.',
+            'Y los lectores read_committed esperan detrás de las transacciones abiertas, en el último offset estable: una transacción larga se ve como lag y latencia. Exactamente una vez siempre nombra su límite.',
+            { mark: ['reader'], at: 'reader' },
+          ),
+        ],
         B('“Exactly once” must always name its boundary.', '«Exactamente una vez» siempre tiene que decir dentro de qué límite.'),
       ),
     ],
@@ -1786,21 +2809,69 @@ window.KAFKA_COURSE = (() => {
     'schemas',
     B('A contract that can evolve', 'Un contrato que puede evolucionar'),
     B('Bytes need an agreed meaning.', 'Los bytes necesitan un significado acordado.'),
-    'schema',
+    'schema-registry',
     [
       F(
         B('Separate storage from meaning', 'Separá almacenamiento de significado'),
-        B('Kafka brokers accept bytes; they do not inherently validate your JSON business fields. A schema defines the contract. A registry stores the versions of each schema under a subject, by default named after the topic (orders-value, orders-key), and checks compatibility according to configured rules.', 'Los brokers aceptan bytes; no validan por sí solos los campos de negocio de tu JSON. Un esquema define el contrato. Un registro guarda las versiones de cada esquema bajo un subject, que por defecto lleva el nombre del tópico (orders-value, orders-key), y comprueba compatibilidad según reglas configuradas.'),
+        [
+          M(
+            'The writer sends an order as bytes. The broker stores them as they come, and checks none of its fields.',
+            'El escritor manda un pedido como bytes. El broker los guarda tal como llegan, y no revisa ninguno de sus campos.',
+            { go: ['bytes', 'writer', 'kafka'], mark: ['kafka'] },
+          ),
+          M(
+            'What those bytes mean is the job of a schema: the contract that writer and reader share.',
+            'Qué significan esos bytes es el trabajo de un esquema: el contrato que comparten el escritor y el lector.',
+            { mark: ['writer', 'reader'], at: [380, 200] },
+          ),
+          M(
+            'A schema registry keeps the versions of each schema under a subject, by default the topic plus -value or -key, like orders-value, and checks each new version against a compatibility rule. It is a separate service, not the broker.',
+            'Un registro de esquemas guarda las versiones de cada esquema bajo un sujeto, por defecto el tópico más -value o -key, como orders-value, y revisa cada versión nueva contra una regla de compatibilidad. Es un servicio aparte, no el broker.',
+            { go: ['v1', 'writer', 'registry', 'blue'], mark: ['registry'] },
+          ),
+        ],
         B('A registry is an ecosystem component, not the Kafka broker.', 'Un registro es un componente del ecosistema, no el broker Kafka.'),
       ),
       F(
         B('Ask who must read whose data', 'Preguntá quién tiene que leer qué'),
-        B('Backward compatibility means a new reader can read data written with the old schema. Forward compatibility means an old reader can read new data. Full requires both. Transitive modes compare against all prior registered versions.', 'Compatibilidad hacia atrás significa que un lector nuevo puede leer datos del esquema viejo. Hacia adelante significa que un lector viejo puede leer datos nuevos. Full exige ambas. Los modos transitivos comparan contra todas las versiones registradas previas.'),
+        [
+          M(
+            'Backward: the new reader, v2, has to read data written with the old schema, v1. Here it can, because currency takes its default.',
+            'Hacia atrás: el lector nuevo, v2, tiene que leer datos escritos con el esquema viejo, v1. Acá puede, porque currency toma su valor por defecto.',
+            { go: ['{ amount }', 'kafka', 'reader', 'purple'], mark: ['reader'] },
+          ),
+          M(
+            'Forward is the other direction: an old reader has to read data written with the new schema.',
+            'Hacia adelante es la dirección contraria: un lector viejo tiene que leer datos escritos con el esquema nuevo.',
+            { go: [B('v2 data', 'datos v2'), 'writer', 'kafka'], mark: ['writer'] },
+          ),
+          M(
+            'Full asks for both. And the transitive modes compare against every earlier version, not only the last one.',
+            'Full pide las dos. Y los modos transitivos comparan contra todas las versiones anteriores, no solo contra la última.',
+            { mark: ['check'], at: 'check' },
+          ),
+        ],
         B('Compatibility direction is about reader and writer versions.', 'La dirección de compatibilidad depende de las versiones del lector y escritor.'),
       ),
       F(
         B('Evolve deliberately', 'Evolucioná a propósito'),
-        B('In Avro, adding a field with a default lets a new reader consume older data; changing a string field to an incompatible type can fail. A registry-aware serializer writes the schema ID in front of each payload and the deserializer fetches that schema by ID. Avro, Protobuf and JSON Schema work this way.', 'En Avro, agregar un campo con un valor por defecto permite que el lector nuevo lea datos viejos; cambiar un string a un tipo incompatible puede fallar. Un serializador que usa el registro escribe el ID del esquema delante de cada valor y el deserializador busca ese esquema por ID. Avro, Protobuf y JSON Schema funcionan así.'),
+        [
+          M(
+            'In Avro, adding a field with a default is safe for a new reader: old records take the default.',
+            'En Avro, agregar un campo con valor por defecto es seguro para un lector nuevo: los mensajes viejos toman ese valor.',
+            { mark: ['reader'], at: 'reader' },
+          ),
+          M(
+            'Changing amount from a string to an incompatible type can break reading: the check answers INCOMPATIBLE before anything is written.',
+            'Cambiar amount de texto a un tipo incompatible puede romper la lectura: la verificación responde INCOMPATIBLE antes de que se escriba nada.',
+            { go: ['amount: int', 'writer', 'registry', 'red'], add: [['card', 540, 330, 200, 70, 'BACKWARD', 'INCOMPATIBLE', 'red']] },
+          ),
+          M(
+            'On the wire, a serializer that knows the registry puts the schema ID in front of each value, and the deserializer fetches that schema by its ID; Avro, Protobuf and JSON Schema work the same way. And a compatible change can still change what the data means.',
+            'En la red, un serializador que conoce el registro pone el ID del esquema delante de cada valor, y el deserializador busca ese esquema por su ID; Avro, Protobuf y JSON Schema funcionan igual. Y un cambio compatible igual puede cambiar lo que significan los datos.',
+            { go: [B('schema ID + value', 'ID de esquema + valor'), 'writer', 'reader'], mark: ['wire'] },
+          ),
+        ],
         B('A compatible schema change can still change business meaning.', 'Un cambio compatible de esquema igual puede cambiar el significado de negocio.'),
       ),
     ],
@@ -1866,21 +2937,74 @@ window.KAFKA_COURSE = (() => {
     'connect',
     B('Move data without a custom loop', 'Mové datos sin escribir otro loop'),
     B('Workers run connectors. Connectors create tasks.', 'Los workers ejecutan conectores. Los conectores crean tareas.'),
-    'connect',
+    'connect-standalone',
     [
       F(
         B('Four pieces, four roles', 'Cuatro piezas, cuatro funciones'),
-        B('A worker is the runtime. A connector defines a data integration. A task performs a portion of the work. A converter translates Connect’s data representation to or from Kafka bytes. A source imports; a sink exports. MirrorMaker 2, which copies topics between clusters, is built on Connect.', 'Un worker es el entorno de ejecución. Un conector define una integración. Una tarea hace parte del trabajo. Un convertidor traduce entre la representación de Connect y los bytes de Kafka. Un source importa; un sink exporta. MirrorMaker 2, que copia tópicos entre clústeres, está hecho sobre Connect.'),
+        [
+          M(
+            'A worker is the process that runs everything inside this box.',
+            'Un worker es el proceso que corre todo lo que está adentro de este recuadro.',
+            { mark: ['connector', 'task', 'converter'], at: 'worker' },
+          ),
+          M(
+            'The connector defines the integration: copy this file into lab21. It splits the work into tasks; this file gives one.',
+            'El conector define la integración: copiar este archivo en lab21. Divide el trabajo en tareas; este archivo da una.',
+            { mark: ['connector'], at: 'connector' },
+          ),
+          M(
+            'Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka.',
+            'La tarea 0 lee una línea nueva del archivo, y el convertidor la transforma en bytes para Kafka.',
+            { go: ['line 1', 'file', 'task'], mark: ['converter'] },
+          ),
+          M(
+            'The record lands in lab21: this connector is a source, which imports. A sink exports, the other way. MirrorMaker 2, which copies topics between clusters, is built on Connect too.',
+            'El mensaje cae en lab21: este conector es una fuente, que importa. Un sink exporta, en el sentido contrario. MirrorMaker 2, que copia tópicos entre clústeres, también está hecho sobre Connect.',
+            { go: [B('record', 'mensaje'), 'converter', [700.5, 249.5]], add: [['rec', 671, 228, 'line 1', '1', 'orange']] },
+          ),
+        ],
         B('The number of tasks depends on what the connector can split.', 'La cantidad de tareas depende de qué puede dividir el conector.'),
       ),
       F(
         B('Keep coordination durable', 'Hacé durable la coordinación'),
-        B('Distributed workers use internal Kafka topics for connector configurations, status and source offsets. Sink progress uses consumer-group offsets. Standalone mode uses local configuration and a local source-offset file.', 'Los workers distribuidos usan tópicos internos para configuraciones, estados y posiciones de origen. Un sink usa offsets de grupo consumidor. El modo standalone usa configuración local y un archivo local de posiciones de origen.'),
+        [
+          M(
+            'A source has to remember how far it read the file: its source offset.',
+            'Una fuente tiene que recordar hasta dónde leyó el archivo: su offset de origen.',
+            { go: ['line 1', 'task', 'offsets', 'blue'] },
+          ),
+          M(
+            'Distributed workers keep it in internal Kafka topics, with the configurations and the statuses of the connectors. Standalone mode, the one of this lab, keeps it in a local file.',
+            'Los workers distribuidos lo guardan en tópicos internos de Kafka, con las configuraciones y los estados de los conectores. El modo standalone, el de este laboratorio, lo guarda en un archivo local.',
+            { mark: ['offsets'], at: 'offsets' },
+          ),
+          M(
+            'A sink, instead, tracks its progress as the offsets of a consumer group: the position in the source and the offset in Kafka are two different coordinates.',
+            'Un sink, en cambio, registra su avance como los offsets de un grupo de consumidores: la posición en el origen y el offset en Kafka son dos coordenadas distintas.',
+            { go: [B('group offset', 'offset de grupo'), 'lab21', [620, 412], 'purple'], add: [['text', 620, 432, B('a sink: offsets of a consumer group', 'un destino: offsets de un grupo'), 12, 'purple']] },
+          ),
+        ],
         B('Source position and Kafka consumer offset are different coordinates.', 'La posición en el origen y el offset de consumo Kafka son coordenadas distintas.'),
       ),
       F(
         B('Inspect the tasks too', 'Inspeccioná también las tareas'),
-        B('A connector can show RUNNING while one of its tasks is FAILED. Check task status, error traces, source progress and actual data flow. This small lab uses the bundled file connector in standalone mode.', 'Un conector puede mostrar RUNNING mientras una tarea está FAILED. Revisá tareas, errores, avance del origen y flujo real. Este laboratorio usa el conector de archivos incluido, en modo standalone.'),
+        [
+          M(
+            'The connector says RUNNING.',
+            'El conector dice RUNNING.',
+            { mark: ['connector'], at: 'connector' },
+          ),
+          M(
+            'But task 0 failed on a line it could not convert. The connector stays RUNNING while its task is FAILED.',
+            'Pero la tarea 0 falló en una línea que no pudo convertir. El conector sigue en RUNNING mientras su tarea está en FAILED.',
+            { go: ['line 2', 'file', 'task', 'red'], add: [['card', 190, 214, 160, 70, B('Task 0', 'Tarea 0'), 'FAILED', 'red'], ['cross', 334, 230]] },
+          ),
+          M(
+            'So check the tasks too: their status, their error traces, the progress in the source, and whether records really arrive in lab21.',
+            'Así que mirá también las tareas: su estado, sus trazas de error, el avance en el origen, y si de verdad llegan mensajes a lab21.',
+            { mark: ['task', 'connector'], at: 'task' },
+          ),
+        ],
         B('A green connector is not proof that records are moving.', 'Un conector en verde no prueba que estén pasando mensajes.'),
       ),
     ],
@@ -1952,21 +3076,79 @@ window.KAFKA_COURSE = (() => {
     'connect-deploy',
     B('Configure and deploy a connector', 'Configurá y desplegá un conector'),
     B('Distributed workers, a REST API, and a plan for the record that fails.', 'Workers distribuidos, una API REST y un plan para el mensaje que falla.'),
-    'connect',
+    'connect-distributed',
     [
       F(
         B('Many workers, one cluster', 'Varios workers, un clúster'),
-        B('In distributed mode, workers with the same group.id form one Connect cluster. They keep connector configurations, source offsets and statuses in three Kafka topics, share connectors and tasks among themselves and take over from a worker that dies. A connector is no longer a local file: its configuration goes to the REST API.', 'En modo distribuido, los workers con el mismo group.id forman un clúster de Connect. Guardan configuraciones, posiciones de origen y estados en tres tópicos de Kafka, se reparten conectores y tareas, y relevan a un worker que muere. Un conector ya no es un archivo local: su configuración va a la API REST.'),
+        [
+          M(
+            'In distributed mode, workers with the same group.id form one Connect cluster: here a second worker joins.',
+            'En modo distribuido, los workers con el mismo group.id forman un clúster de Connect: acá se suma un segundo worker.',
+            { go: [B('joins', 'entra'), [748, 110], 'worker2', 'blue'], mark: ['worker2'] },
+          ),
+          M(
+            'They keep the configurations, the source offsets and the statuses of the connectors in three Kafka topics.',
+            'Guardan las configuraciones, los offsets de origen y los estados de los conectores en tres tópicos de Kafka.',
+            { go: [B('state', 'estado'), 'connector', 'internal', 'green'], mark: ['internal'] },
+          ),
+          M(
+            'They share connectors and tasks among themselves; if a worker dies, another one takes over its tasks.',
+            'Se reparten conectores y tareas entre ellos; si un worker muere, otro toma sus tareas.',
+            { go: [B('Task 0', 'Tarea 0'), 'task', 'worker2', 'blue'] },
+          ),
+          M(
+            'A connector is no longer a local file: its configuration goes to the REST API of the cluster.',
+            'Un conector ya no es un archivo local: su configuración va a la API REST del clúster.',
+            { go: ['PUT /config', 'rest', 'connector', 'blue'] },
+          ),
+        ],
         B('Standalone keeps its state in files; distributed keeps it in Kafka.', 'Standalone guarda su estado en archivos; distribuido lo guarda en Kafka.'),
       ),
       F(
         B('A connector is a configuration', 'Un conector es una configuración'),
-        B('connector.class chooses the plugin; tasks.max is the ceiling of tasks it may create. Converters can be set per connector. transforms lists single message transforms, applied in order to each record: here HoistField wraps the line in a field and InsertField adds another. PUT /connectors/name/config creates or updates it.', 'connector.class elige el plugin; tasks.max es el techo de tareas que puede crear. Los converters se pueden fijar por conector. transforms lista las single message transforms, que se aplican en orden a cada mensaje: acá HoistField envuelve la línea en un campo e InsertField agrega otro. PUT /connectors/nombre/config lo crea o lo actualiza.'),
+        [
+          M(
+            'PUT /connectors/orders-file/config creates the connector, or updates it; connector.class chooses the plugin.',
+            'PUT /connectors/orders-file/config crea el conector, o lo actualiza; connector.class elige el plugin.',
+            { go: ['PUT', 'rest', 'connector', 'blue'] },
+          ),
+          M(
+            'tasks.max is only a ceiling: this file connector creates a single task.',
+            'tasks.max es solo un techo: este conector de archivo crea una sola tarea.',
+            { mark: ['task'], at: 'task' },
+          ),
+          M(
+            'Each line goes through the transforms, in order: HoistField wraps it in a field, line, and InsertField adds another, origin.',
+            'Cada línea pasa por las transformaciones, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin.',
+            { go: ['{ line, origin }', 'task', 'converter'], mark: ['smt'] },
+          ),
+          M(
+            'Then the converter, set in the configuration of this connector, turns the record into bytes for Kafka.',
+            'Después el convertidor, definido en la configuración de este conector, transforma el mensaje en bytes para Kafka.',
+            { go: [B('record', 'mensaje'), 'converter', 'topic'] },
+          ),
+        ],
         B('tasks.max is a maximum: the connector may create fewer tasks.', 'tasks.max es un máximo: el conector puede crear menos tareas.'),
       ),
       F(
         B('Decide what a failed record does', 'Decidí qué hace un mensaje que falla'),
-        B('By default errors.tolerance is none: the first record a converter or a transform cannot handle fails the task, which stays FAILED until it is restarted. With errors.tolerance=all the task skips the record and goes on. In a sink connector, errors.deadletterqueue.topic.name also copies each skipped record to a topic.', 'Por defecto errors.tolerance es none: el primer mensaje que un converter o una transform no puede manejar hace fallar la tarea, que queda FAILED hasta que se reinicia. Con errors.tolerance=all la tarea lo saltea y sigue. En un conector sink, errors.deadletterqueue.topic.name además copia cada mensaje salteado a un tópico.'),
+        [
+          M(
+            'Now a sink reads a topic, and one record cannot be converted: not-json.',
+            'Ahora un sink lee un tópico, y un mensaje no se puede convertir: not-json.',
+            { go: ['not-json', 'topic', 'sinktask', 'red'] },
+          ),
+          M(
+            'By default errors.tolerance is none: the first record like that fails the task, which stays FAILED until someone restarts it.',
+            'Por defecto errors.tolerance es none: el primer mensaje así hace fallar la tarea, que queda en FAILED hasta que alguien la reinicia.',
+            { add: [['card', 410, 212, 298, 56, B('Sink task 0', 'Tarea 0 del destino'), 'FAILED', 'red'], ['cross', 690, 240]], at: 'sinktask' },
+          ),
+          M(
+            'With errors.tolerance=all the task skips the record and goes on. In a sink, errors.deadletterqueue.topic.name also copies each skipped record to a topic, so nothing is lost in silence.',
+            'Con errors.tolerance=all la tarea saltea el mensaje y sigue. En un sink, errors.deadletterqueue.topic.name además copia cada mensaje salteado a un tópico, así nada se pierde en silencio.',
+            { go: ['not-json', 'sinktask', 'dlq'], add: [['card', 410, 212, 298, 56, B('Sink task 0', 'Tarea 0 del destino'), 'RUNNING', 'purple']], mark: ['dlq'] },
+          ),
+        ],
         B('Tolerating errors without a dead letter topic loses records in silence.', 'Tolerar errores sin un tópico de mensajes muertos pierde mensajes en silencio.'),
       ),
     ],
@@ -2062,25 +3244,78 @@ window.KAFKA_COURSE = (() => {
     'cdc-outbox',
     B('From a database to an event', 'De una base de datos a un evento'),
     B('CDC captures changes. An outbox gives them business intent.', 'CDC captura cambios. Un outbox les da intención de negocio.'),
-    'outbox',
+    'outbox-cdc',
     [
       F(
         B('Capture the database’s log', 'Capturá el log de la base'),
-        B('Change data capture usually runs as a source connector in Kafka Connect: it reads committed database changes, a snapshot first and then the transaction log, and writes them to topics. Inserts, updates and deletes are database facts, not automatically well-designed business events.', 'La captura de cambios suele correr como un conector source de Kafka Connect: lee cambios confirmados de la base, primero un snapshot y después el log transaccional, y los escribe en tópicos. Altas, cambios y bajas son hechos de la base, no automáticamente buenos eventos de negocio.'),
+        [
+          M(
+            'The café saves order-42 in PostgreSQL. The database writes every committed change to its transaction log.',
+            'El café guarda order-42 en PostgreSQL. La base escribe cada cambio confirmado en su log de transacciones.',
+            { go: ['order-42', 'cafe', 'order'], mark: ['wal'] },
+          ),
+          M(
+            'A CDC connector, a source of Kafka Connect, reads that log: first a snapshot of the table, then every change, and writes them to topics.',
+            'Un conector de CDC, una fuente de Kafka Connect, lee ese log: primero una foto de la tabla, después cada cambio, y los escribe en tópicos.',
+            { go: [B('change', 'cambio'), 'wal', 'relay', 'purple'] },
+          ),
+          M(
+            'But an insert, an update or a delete is a fact of the database, not always a well designed business event: a changed status column is not an OrderAccepted.',
+            'Pero un insert, un update o un delete es un hecho de la base, no siempre un evento de negocio bien diseñado: una columna de estado que cambió no es un OrderAccepted.',
+            { go: [B('change', 'cambio'), 'relay', [551.5, 330.5]], add: [['rec', 522, 309, 'UPDATE', '0', 'orange']], at: [551.5, 330.5] },
+          ),
+        ],
         B('CDC is not the same as event sourcing.', 'CDC no es lo mismo que event sourcing.'),
       ),
       F(
         B('Avoid the dual-write gap', 'Evitá el hueco de la doble escritura'),
-        B('Writing a database row and then publishing to Kafka creates a crash window. An outbox writes the business row and an event row in the same database transaction. A relay or CDC connector later publishes the outbox.', 'Escribir una fila y después publicar en Kafka deja una ventana de falla. Un outbox escribe la fila de negocio y la del evento en la misma transacción de base. Un relay o conector CDC publica el outbox después.'),
+        [
+          M(
+            'Writing the row and then publishing to Kafka leaves a window: a crash in between saves the order and loses its event.',
+            'Escribir la fila y después publicar en Kafka deja una ventana: una caída en el medio guarda el pedido y pierde su evento.',
+            { go: ['E42', 'order', 'topic', 'red'], add: [['cross', 495, 250]] },
+          ),
+          M(
+            'With an outbox, one database transaction writes the order row and its event row: both, or neither.',
+            'Con un outbox, una sola transacción de la base escribe la fila del pedido y la fila de su evento: las dos, o ninguna.',
+            { mark: ['order', 'outbox'], at: 'outbox' },
+          ),
+          M(
+            'Later a relay, or a CDC connector, reads the pending rows of the outbox.',
+            'Más tarde un relay, o un conector de CDC, lee las filas pendientes del outbox.',
+            { go: ['event-42', 'outbox', 'relay', 'purple'] },
+          ),
+          M(
+            'It publishes E42, and then marks the row as sent.',
+            'Publica E42, y después marca la fila como enviada.',
+            { go: ['E42', 'relay', [551.5, 330.5]], add: [['rec', 522, 309, 'E42', '0', 'orange']] },
+          ),
+        ],
         B('Atomic creation does not mean duplicate-free relay.', 'Crear atómicamente no significa retransmitir sin duplicados.'),
       ),
       F(
         B('Preserve identity across retries', 'Conservá la identidad al reintentar'),
-        B('The outbox event ID survives relay retries. Consumers can deduplicate it. The lab uses PostgreSQL and a small polling relay so the crash boundary is visible; it is not a Debezium deployment.', 'El ID del evento de outbox se conserva en los reintentos. Los consumidores pueden deduplicarlo. El laboratorio usa PostgreSQL y un relay por polling para mostrar el límite de falla; no es un despliegue de Debezium.'),
+        [
+          M(
+            'The relay publishes E42 and crashes before marking the row as sent.',
+            'El relay publica E42 y se cae antes de marcar la fila como enviada.',
+            { go: ['E42', 'relay', [551.5, 330.5]], add: [['rec', 522, 309, 'E42', '0', 'orange'], ['cross', 720, 202]] },
+          ),
+          M(
+            'When it restarts, the row is still pending, so it publishes E42 again: an atomic creation does not mean a relay without duplicates.',
+            'Cuando vuelve, la fila sigue pendiente, así que publica E42 otra vez: una creación atómica no significa un relay sin duplicados.',
+            { go: ['E42', 'relay', [620.5, 330.5], 'red'], add: [['rec', 591, 309, 'E42', '1', 'red']], mark: ['outbox'] },
+          ),
+          M(
+            'Both copies carry the same event ID, so consumers can drop the second. This lab uses PostgreSQL and a small polling relay, to make the crash visible; it is not a Debezium deployment.',
+            'Las dos copias llevan el mismo ID de evento, así que los consumidores pueden descartar la segunda. Este laboratorio usa PostgreSQL y un relay chico que consulta la tabla, para que la caída se vea; no es un despliegue de Debezium.',
+            { go: ['E42', [620.5, 330.5], 'consumer', 'purple'], at: 'consumer' },
+          ),
+        ],
         B('An outbox solves atomic event creation; delivery still needs a policy.', 'El outbox resuelve crear el evento atómicamente; la entrega sigue necesitando una política.'),
       ),
     ],
-    B('Crash between the database commit and publication, then replay the outbox. The event remains recoverable.', 'Caé entre el commit de base y la publicación; después releé el outbox. El evento sigue recuperable.'),
+    B('Crash the relay after it publishes and before it marks the row as sent. The row stays pending, so the event goes out again, with the same ID.', 'Hacé caer el relay después de publicar y antes de marcar la fila como enviada. La fila queda pendiente, así que el evento sale otra vez, con el mismo ID.'),
     [
       Q(
         B('What must be in one database transaction for an outbox?', '¿Qué tiene que estar en una misma transacción de base para un outbox?'),
@@ -2152,21 +3387,79 @@ window.KAFKA_COURSE = (() => {
     'streams',
     B('A stream becomes a table', 'Un flujo se convierte en tabla'),
     B('Kafka Streams is a library inside your application.', 'Kafka Streams es una biblioteca dentro de tu aplicación.'),
-    'streams',
+    'streams-topology',
     [
       F(
         B('Describe a topology', 'Describí una topología'),
-        B('A KStream is a sequence of events; a KTable reads keyed updates as a changing table. A topology connects operators; stateless ones (filter, map, flatMap, selectKey, merge, peek) need no store. A Serde, serializer plus deserializer, tells Streams how to read and write keys and values. It runs in your Java process.', 'Un KStream es una secuencia de eventos; una KTable lee las actualizaciones por clave como una tabla. Una topología conecta operadores; los que no tienen estado (filter, map, flatMap, selectKey, merge, peek) no necesitan store. Un Serde, serializador más deserializador, define cómo se leen y escriben claves y valores. Corre en tu proceso Java.'),
+        [
+          M(
+            'At the top, a KStream: the events of the café, one after another, A, A and B.',
+            'Arriba, un KStream: los eventos del café, uno tras otro, A, A y B.',
+            { mark: ['s0', 's1', 's2'], at: 's1' },
+          ),
+          M(
+            'A record with key A arrives, and the topology hands it to its next operator. Stateless operators, like filter, map or selectKey, need nothing else.',
+            'Llega un mensaje con clave A, y la topología se lo pasa a su operador siguiente. Los operadores sin estado, como filter, map o selectKey, no necesitan nada más.',
+            { go: ['A', 's1', 'op1', 'purple'], mark: ['op2'] },
+          ),
+          M(
+            'groupByKey().count() keeps a count per key, and the result reads as a KTable, a table of current values: A → 2.',
+            'groupByKey().count() lleva una cuenta por clave, y el resultado se lee como una KTable, una tabla de valores actuales: A → 2.',
+            { go: ['A → 2', 'store', 'table', 'purple'], mark: ['op2'] },
+          ),
+          M(
+            'Serdes, a serializer with its deserializer, say how each key and value is read and written. All of this runs inside your Java process, not in the broker.',
+            'Los Serdes, un serializador con su deserializador, dicen cómo se lee y se escribe cada clave y cada valor. Todo esto corre adentro de tu proceso Java, no en el broker.',
+            { mark: ['serdes', 'app'], at: 'serdes' },
+          ),
+        ],
         B('Kafka Streams is not a separate broker service.', 'Kafka Streams no es otro servicio del broker.'),
       ),
       F(
         B('Back up local state', 'Respaldá el estado local'),
-        B('Stateful operators use local stores and changelog topics. A task can restore its store from the changelog after losing local state. application.id identifies the application’s group and internal topic namespace.', 'Los operadores con estado usan stores locales y tópicos changelog. Una tarea puede restaurar su store desde el changelog si pierde el estado local. application.id identifica el grupo y el espacio de nombres de tópicos internos.'),
+        [
+          M(
+            'The count lives in a local state store, on the disk of the instance.',
+            'La cuenta vive en un state store local, en el disco de la instancia.',
+            { mark: ['store'], at: 'store' },
+          ),
+          M(
+            'Every change of the store is also written to a changelog topic, in Kafka.',
+            'Cada cambio del store también se escribe en un tópico changelog, en Kafka.',
+            { go: ['A → 2', 'store', 'changelog', 'green'] },
+          ),
+          M(
+            'If the instance loses its disk, a task rebuilds the store by reading the changelog, and goes on counting where it was.',
+            'Si la instancia pierde su disco, una tarea reconstruye el store leyendo el changelog, y sigue contando donde estaba.',
+            { go: [B('restore', 'restaurar'), 'changelog', 'store', 'purple'] },
+          ),
+          M(
+            'application.id names the group of the application and prefixes its internal topics, like course-count-24-order-counts-changelog.',
+            'application.id le da nombre al grupo de la aplicación y prefijo a sus tópicos internos, como course-count-24-order-counts-changelog.',
+            { mark: ['changelog'], at: 'changelog' },
+          ),
+        ],
         B('Local state is useful; a changelog makes it recoverable.', 'El estado local es útil; el changelog lo hace recuperable.'),
       ),
       F(
         B('Changing keys changes the plan', 'Cambiar claves cambia el plan'),
-        B('A key-changing operation before grouping or joining can require a repartition topic. Partitions determine task parallelism. The lab builds a real keyed count with exactly_once_v2 and a named store.', 'Cambiar claves antes de agrupar o hacer un join puede requerir un tópico de reparticionado. Las particiones determinan el paralelismo de tareas. El laboratorio arma un conteo real por clave con exactly_once_v2 y un store con nombre.'),
+        [
+          M(
+            'Say the count is by customer instead of by order: selectKey gives each record a new key.',
+            'Supongamos que la cuenta es por cliente en vez de por pedido: selectKey le da a cada mensaje una clave nueva.',
+            { go: ['c1', 's0', 'op1', 'purple'], mark: ['op1'] },
+          ),
+          M(
+            'Before grouping, the records go through a repartition topic, so that each new key lands in its partition, and are read back.',
+            'Antes de agrupar, los mensajes pasan por un tópico de reparto, para que cada clave nueva caiga en su partición, y se vuelven a leer.',
+            { go: ['c1', 'op1', 'repartition'], mark: ['repartition'] },
+          ),
+          M(
+            'The partitions decide how many tasks can work in parallel. The lab runs a real count with exactly_once_v2 and a named store: look at its topology and its internal topics, not only at its output.',
+            'Las particiones deciden cuántas tareas pueden trabajar en paralelo. El laboratorio corre una cuenta real con exactly_once_v2 y un store con nombre: mirá su topología y sus tópicos internos, no solo su salida.',
+            { mark: ['repartition', 'changelog'], at: 'repartition' },
+          ),
+        ],
         B('Inspect the topology and internal topics, not just the output.', 'Inspeccioná topología y tópicos internos, además de la salida.'),
       ),
     ],
@@ -2232,25 +3525,73 @@ window.KAFKA_COURSE = (() => {
     'streams-state',
     B('State, aggregations and joins', 'Estado, agregaciones y joins'),
     B('Reduce many records to one answer. Enrich a stream with a table.', 'Reducí muchos mensajes a una respuesta. Enriquecé un flujo con una tabla.'),
-    'streams',
+    'streams-stateful',
     [
       F(
         B('Aggregate into a store', 'Agregá en un store'),
-        B('count, reduce and aggregate fold the records of each key into one value kept in a state store. reduce combines values and cannot change their type. aggregate starts from an initializer and may return another type: a Long total from text amounts. The result is a KTable, and its store has a changelog topic.', 'count, reduce y aggregate reducen los mensajes de cada clave a un valor guardado en un state store. reduce combina valores y no puede cambiar su tipo. aggregate arranca de un inicializador y puede devolver otro tipo: un total Long a partir de montos en texto. El resultado es una KTable, y su store tiene un tópico changelog.'),
+        [
+          M(
+            'count, reduce and aggregate fold the records of each key into one value, kept in a state store.',
+            'count, reduce y aggregate juntan los mensajes de cada clave en un solo valor, guardado en un state store.',
+            { go: ['o1', 'so0', 'agg', 'purple'], mark: ['store'] },
+          ),
+          M(
+            'reduce combines values of one type and returns that same type; aggregate starts from an initializer and can return another, like a Long total from text amounts.',
+            'reduce combina valores de un tipo y devuelve ese mismo tipo; aggregate empieza de un inicializador y puede devolver otro, como un total Long a partir de montos de texto.',
+            { go: [B('total 300', 'total 300'), 'agg', 'store', 'green'] },
+          ),
+          M(
+            'The result is a KTable, and its store has a changelog. To total by customer the records are grouped by a new key, and that adds a repartition topic.',
+            'El resultado es una KTable, y su store tiene un changelog. Para totalizar por cliente los mensajes se agrupan por una clave nueva, y eso suma un tópico de reparto.',
+            { go: ['c1 → 300', 'store', 'changelog', 'green'], mark: ['repartition'] },
+          ),
+        ],
         B('Grouping by a new key adds a repartition topic.', 'Agrupar por una clave nueva agrega un tópico de reparticionado.'),
       ),
       F(
         B('Three joins, three rules', 'Tres joins, tres reglas'),
-        B('A stream to stream join is always windowed: two events match when they are close in time. A stream to table join is a lookup that only a stream record triggers. Both need co-partitioned inputs: same partition count, same partitioner. A GlobalKTable keeps the whole topic on every instance, so it needs no co-partitioning.', 'Un join entre flujos siempre lleva ventana: dos eventos coinciden si están cerca en el tiempo. Un join de flujo con tabla es una consulta que solo dispara un mensaje del flujo. Los dos piden entradas co-particionadas: igual cantidad de particiones, igual particionador. Una GlobalKTable tiene todo el tópico en cada instancia y no lo pide.'),
+        [
+          M(
+            'A stream with a stream: two events join only when they are close in time, inside a window.',
+            'Un stream con un stream: dos eventos se unen solo cuando están cerca en el tiempo, adentro de una ventana.',
+            { go: [B('o1 + payment', 'o1 + pago'), 'so0', 'join', 'purple'] },
+          ),
+          M(
+            'A stream with a table: each order looks up its customer in the table, and only a stream record triggers the lookup. If the table changes later, earlier results are not emitted again.',
+            'Un stream con una tabla: cada pedido busca a su cliente en la tabla, y solo un mensaje del stream dispara la búsqueda. Si la tabla cambia después, los resultados anteriores no se vuelven a emitir.',
+            { go: [B('lookup c1', 'buscar c1'), 'join', 'cu0', 'purple'] },
+          ),
+          M(
+            'Both need co-partitioned inputs, with the same partition count and the same partitioner. A GlobalKTable keeps the whole topic on every instance, so it needs no co-partitioning.',
+            'Los dos necesitan entradas co-particionadas, con la misma cantidad de particiones y el mismo particionador. Una GlobalKTable guarda el tópico entero en cada instancia, así que no necesita co-particionado.',
+            { mark: ['customers', 'orders'], at: 'customers' },
+          ),
+        ],
         B('An update to the table does not emit old join results again.', 'Una actualización de la tabla no vuelve a emitir resultados anteriores del join.'),
       ),
       F(
         B('Ask the application', 'Preguntale a la aplicación'),
-        B('An interactive query reads a state store from your own code, without waiting for an output topic. It is read only. Each instance holds the stores of its own tasks, so with several instances the state is split among them and a query for one key must go to the instance that has it.', 'Una consulta interactiva lee un state store desde tu propio código, sin esperar un tópico de salida. Es de solo lectura. Cada instancia tiene los stores de sus propias tareas: con varias instancias el estado queda repartido y la consulta por una clave tiene que ir a la instancia que la tiene.'),
+        [
+          M(
+            'An interactive query reads the store from your own code, without waiting for an output topic: c1 has spent 300.',
+            'Una consulta interactiva lee el store desde tu propio código, sin esperar un tópico de salida: c1 gastó 300.',
+            { go: [B('query c1', 'consulta c1'), 'query', 'store', 'blue'] },
+          ),
+          M(
+            'It is read only: the store changes only through the topology.',
+            'Es de solo lectura: el store cambia solo a través de la topología.',
+            { mark: ['store'], at: 'store' },
+          ),
+          M(
+            'Each instance holds the stores of its own tasks. With several instances the state is split among them, and a query for one key has to go to the instance that holds it.',
+            'Cada instancia tiene los stores de sus propias tareas. Con varias instancias el estado queda repartido entre ellas, y una consulta por una clave tiene que ir a la instancia que la tiene.',
+            { go: [B('query c3', 'consulta c3'), 'query', 'storeB', 'blue'], mark: ['storeB'] },
+          ),
+        ],
         B('A local store answers for its partitions, not for the whole application.', 'Un store local responde por sus particiones, no por toda la aplicación.'),
       ),
     ],
-    B('Apply events to a keyed count and rebuild the state from its changelog. A count is the simplest aggregation.', 'Aplicá eventos a un conteo por clave y reconstruí el estado desde su changelog. Un conteo es la agregación más simple.'),
+    B('Select the store, the repartition topic, the changelog and the join. Which live in Kafka, and which only on an instance?', 'Seleccioná el store, el tópico de reparto, el changelog y el join. ¿Cuáles viven en Kafka y cuáles solo en una instancia?'),
     [
       Q(
         B('Amounts arrive as text and you need a numeric total per customer. Which operator fits?', 'Los montos llegan como texto y necesitás un total numérico por cliente. ¿Qué operador sirve?'),
@@ -2321,21 +3662,74 @@ window.KAFKA_COURSE = (() => {
     'time-windows',
     B('Which minute does it belong to?', '¿A qué minuto pertenece?'),
     B('Event time, stream time, grace and joins.', 'Hora del evento, hora del flujo, tolerancia y joins.'),
-    'windows',
+    'windows-grace',
     [
       F(
         B('Use the event’s clock', 'Usá el reloj del evento'),
-        B('Processing time is when your code runs. Event time is when the event happened. Kafka Streams uses record timestamps by default. Its stream time advances with the maximum observed timestamp for the task; wall-clock waiting alone does not advance it.', 'La hora de procesamiento es cuando corre tu código. La del evento es cuando ocurrió el hecho. Streams usa por defecto los timestamps del mensaje. Su hora de flujo avanza con el máximo timestamp observado por la tarea; esperar al reloj de pared no la avanza.'),
+        [
+          M(
+            'An order happens at second 1, and the app processes it a little later. Kafka Streams goes by the time of the event, the timestamp of the record, not by when the code runs.',
+            'Un pedido pasa en el segundo 1, y la app lo procesa un poco después. Kafka Streams se guía por la hora del evento, el timestamp del mensaje, no por cuándo corre el código.',
+            { go: ['t = 1s', [380, 440], [57, 216]] },
+          ),
+          M(
+            'A record with event time 12 s belongs to the window [10, 20), and stream time, the highest timestamp the task has seen, moves to 12.',
+            'Un mensaje con hora de evento 12 s pertenece a la ventana [10, 20), y el tiempo del flujo, el timestamp más alto que vio la tarea, pasa a 12.',
+            { go: ['t = 12s', [380, 440], [244, 216]], mark: ['w1'] },
+          ),
+          M(
+            'Waiting does not move stream time; only newer records do. Late is measured against that time, not against the clock on the wall.',
+            'Esperar no mueve el tiempo del flujo; solo lo mueven mensajes más nuevos. Tarde se mide contra ese tiempo, no contra el reloj de la pared.',
+            { mark: ['w1'], at: [244, 314] },
+          ),
+        ],
         B('Late arrival is measured relative to stream progress.', 'La llegada tardía se mide contra el avance del flujo.'),
       ),
       F(
         B('Give late events a budget', 'Dale un margen a lo tardío'),
-        B('A tumbling window is fixed-size with no overlap. Hopping windows are fixed-size and overlap; session windows grow with activity and close after a gap of inactivity. Grace accepts out-of-order events until the window closes in stream time; after that, a late record is dropped from the aggregation.', 'Una ventana fija (tumbling) tiene tamaño fijo y no se solapa. Las hopping tienen tamaño fijo y se solapan; las de sesión crecen con la actividad y cierran tras un intervalo sin eventos. La tolerancia acepta desorden hasta que la ventana cierra según la hora del flujo; después, un mensaje tardío se descarta de la agregación.'),
+        [
+          M(
+            'These are tumbling windows, ten seconds each, with no overlap. Hopping windows overlap; session windows grow with activity and close after a gap.',
+            'Estas son ventanas tumbling, de diez segundos cada una, sin superponerse. Las hopping se superponen; las de sesión crecen con la actividad y cierran después de un silencio.',
+            { mark: ['w0', 'w1', 'w2', 'w3'], at: 'w1' },
+          ),
+          M(
+            'A record at 4 s arrives late, but [0, 10) is still open: it closes at its end, 10 s, plus a grace of 5 s, in stream time.',
+            'Un mensaje a los 4 s llega tarde, pero [0, 10) sigue abierta: cierra en su final, 10 s, más una tolerancia de 5 s, en tiempo del flujo.',
+            { go: ['t = 4s', [380, 440], [108, 216]], add: [['dot', 108, 216, 6, 'orange']], mark: ['w0'] },
+          ),
+          M(
+            'A record at 30 s moves stream time to 30: [0, 10) and [10, 20) close.',
+            'Un mensaje a los 30 s lleva el tiempo del flujo a 30: [0, 10) y [10, 20) se cierran.',
+            { go: ['t = 30s', [380, 440], [550, 216]], add: [['dot', 550, 216, 6, 'orange'], ['gone', 44, 130, 162, 100], ['gone', 214, 130, 162, 100]] },
+          ),
+          M(
+            'A record at 2 s that arrives now is dropped from the count: its window already closed. A longer grace accepts more late records, and makes the final result wait longer.',
+            'Un mensaje a los 2 s que llega ahora queda afuera de la cuenta: su ventana ya cerró. Una tolerancia más larga acepta más mensajes tardíos, y hace esperar más al resultado final.',
+            { go: ['t = 2s', [380, 440], [74, 216], 'red'], add: [['cross', 74, 216]] },
+          ),
+        ],
         B('A longer grace period trades result finality for completeness.', 'Más tolerancia intercambia rapidez del resultado final por completitud.'),
       ),
       F(
         B('Join on key and time', 'Hacé joins por clave y tiempo'),
-        B('Stream-stream joins need matching keys and a time window. Stream-table joins enrich an event from table state under the chosen semantics. Co-partitioning and compatible key serializers matter. Unbounded waits create unbounded state.', 'Un join entre flujos necesita claves coincidentes y una ventana. Un join flujo-tabla enriquece con el estado de la tabla según la semántica elegida. Importan el coparticionado y serializadores compatibles. Esperar sin límite acumula estado sin límite.'),
+        [
+          M(
+            'Now a join of two streams: an order and its payment join when they share the key and fall within the window, here at most 10 s apart.',
+            'Ahora un join de dos streams: un pedido y su pago se unen cuando comparten la clave y caen dentro de la ventana, acá a 10 s como mucho.',
+            { go: [B('order o1 · 3s', 'pedido o1 · 3s'), [380, 440], [91, 155]] },
+          ),
+          M(
+            'The payment of o1 arrives at 8 s: same key, inside the window, and they join.',
+            'El pago de o1 llega a los 8 s: misma clave, dentro de la ventana, y se unen.',
+            { go: [B('payment o1 · 8s', 'pago o1 · 8s'), [380, 440], [176, 225]], add: [['dot', 176, 225, 6, 'orange']], mark: ['joined'] },
+          ),
+          M(
+            'The join keeps state until the window closes, so an unbounded wait would need unbounded state. And both inputs have to be co-partitioned, with compatible key serializers.',
+            'El join guarda estado hasta que la ventana cierra, así que una espera sin límite necesitaría estado sin límite. Y las dos entradas tienen que estar co-particionadas, con serializadores de clave compatibles.',
+            { mark: ['window'], at: 'window' },
+          ),
+        ],
         B('A join is a state and time design, not just a SQL word.', 'Un join requiere diseñar estado y tiempo; no alcanza con la palabra SQL.'),
       ),
     ],
@@ -2397,25 +3791,73 @@ window.KAFKA_COURSE = (() => {
     'streams-internals',
     B('Streams from the inside', 'Streams por dentro'),
     B('Tasks, threads, standby copies, and what happens to a bad record.', 'Tareas, hilos, copias standby y qué pasa con un mensaje malo.'),
-    'rebalance',
+    'streams-scaling',
     [
       F(
         B('Partitions become tasks', 'Las particiones se vuelven tareas'),
-        B('Kafka Streams creates a fixed number of tasks from the input partitions: three partitions, three tasks, named 0_0, 0_1 and 0_2. Each task owns its partitions and its state store. Stream threads execute the tasks; num.stream.threads sets how many per instance. More threads or instances share the same tasks, never create new ones.', 'Kafka Streams crea una cantidad fija de tareas a partir de las particiones de entrada: tres particiones, tres tareas, llamadas 0_0, 0_1 y 0_2. Cada tarea es dueña de sus particiones y de su state store. Los stream threads las ejecutan; num.stream.threads dice cuántos hay por instancia. Más hilos o instancias se reparten las mismas tareas, nunca crean otras.'),
+        [
+          M(
+            'The input has three partitions, so Kafka Streams creates three tasks: 0_0, 0_1 and 0_2. Each task owns its partition and its state store.',
+            'La entrada tiene tres particiones, así que Kafka Streams crea tres tareas: 0_0, 0_1 y 0_2. Cada tarea es dueña de su partición y de su state store.',
+            { mark: ['task0', 'task1', 'task2'], at: 'task1' },
+          ),
+          M(
+            'Stream threads run the tasks; num.stream.threads sets how many each instance has. Here the two boxes on the right are threads: thread 1 takes 0_0 and 0_2, thread 2 takes 0_1.',
+            'Los hilos de Streams corren las tareas; num.stream.threads dice cuántos tiene cada instancia. Acá los dos recuadros de la derecha son hilos: el hilo 1 toma 0_0 y 0_2, el hilo 2 toma 0_1.',
+            { go: ['0_0', 'task0', 'thread0', 'blue'], mark: ['thread1'] },
+          ),
+          M(
+            'More threads or more instances share those same three tasks and never create new ones: a fourth thread would have nothing to do.',
+            'Más hilos o más instancias se reparten esas mismas tres tareas y nunca crean nuevas: un cuarto hilo no tendría nada que hacer.',
+            { add: [['card', 352, 260, 372, 40, B('Thread 4 · no task', 'Hilo 4 · sin tarea'), '', 'red']], at: [538, 280] },
+          ),
+        ],
         B('Partitions set the ceiling of parallelism; threads and instances fill it.', 'Las particiones fijan el techo del paralelismo; hilos e instancias lo ocupan.'),
       ),
       F(
         B('Keep a warm copy', 'Tené una copia lista'),
-        B('When a task moves to another instance, its store is rebuilt there by replaying the changelog topic, and that takes time. With num.standby.replicas the application keeps standby copies of each store on other instances, always up to date. When a task has to move, Streams prefers the instance that holds its standby.', 'Cuando una tarea se muda a otra instancia, su store se reconstruye ahí releyendo el tópico changelog, y eso lleva tiempo. Con num.standby.replicas la aplicación mantiene copias standby de cada store en otras instancias, siempre actualizadas. Cuando una tarea tiene que mudarse, Streams prefiere la instancia que ya tiene su standby.'),
+        [
+          M(
+            'A second instance joins, and task 0_2 moves to it.',
+            'Entra una segunda instancia, y la tarea 0_2 pasa a ella.',
+            { go: ['0_2', 'task2', 'instB', 'blue'], mark: ['instB'] },
+          ),
+          M(
+            'There its store has to be rebuilt, by replaying the changelog topic, and that takes time.',
+            'Ahí su store se tiene que reconstruir, repasando el tópico changelog, y eso lleva tiempo.',
+            { mark: ['task2'], at: [538, 410] },
+          ),
+          M(
+            'With num.standby.replicas=1, B was already keeping an up to date copy of that store, a standby, so the move is quick: Streams prefers the instance that holds the standby.',
+            'Con num.standby.replicas=1, B ya tenía una copia al día de ese store, un standby, así que el cambio es rápido: Streams prefiere la instancia que tiene el standby.',
+            { mark: ['instB'], at: 'instB' },
+          ),
+        ],
         B('A standby trades disk and network for a faster recovery.', 'Un standby cambia disco y red por una recuperación más rápida.'),
       ),
       F(
         B('Decide what a bad record does', 'Decidí qué hace un mensaje malo'),
-        B('deserialization.exception.handler receives a record that cannot be read: by default the application stops; LogAndContinueExceptionHandler skips it. processing.exception.handler and production.exception.handler cover your code and the writes. errors.dead.letter.queue.topic.name copies the bad record to a topic.', 'deserialization.exception.handler recibe el mensaje ilegible: por defecto la aplicación se detiene; LogAndContinueExceptionHandler lo saltea. processing.exception.handler y production.exception.handler cubren tu código y las escrituras. errors.dead.letter.queue.topic.name copia el mensaje malo a un tópico.'),
+        [
+          M(
+            'A record in P0 cannot be read: not-a-number, where a number should be.',
+            'Un mensaje de P0 no se puede leer: not-a-number, donde debería haber un número.',
+            { go: ['not-a-number', 'g0-1', 'thread0', 'red'] },
+          ),
+          M(
+            'deserialization.exception.handler decides: by default the application stops; LogAndContinueExceptionHandler skips the record and goes on.',
+            'Decide deserialization.exception.handler: por defecto la aplicación se detiene; LogAndContinueExceptionHandler saltea el mensaje y sigue.',
+            { add: [['cross', 700, 142]], at: 'thread0' },
+          ),
+          M(
+            'processing.exception.handler and production.exception.handler cover your own code and the writes. errors.dead.letter.queue.topic.name copies the bad record to a topic, so skipping it leaves a trace.',
+            'processing.exception.handler y production.exception.handler cubren tu propio código y las escrituras. errors.dead.letter.queue.topic.name copia el mensaje malo a un tópico, así saltearlo deja un rastro.',
+            { go: ['not-a-number', 'thread0', 'dlq'], mark: ['dlq'] },
+          ),
+        ],
         B('Skipping is a decision, and the skipped record has to be kept somewhere.', 'Saltear es una decisión, y el mensaje salteado tiene que quedar en algún lado.'),
       ),
     ],
-    B('Add or remove a member and watch partitions move. Stream tasks move with their partitions in the same way.', 'Agregá o quitá un miembro y mirá cómo se mueven las particiones. Las tareas de Streams se mueven con sus particiones del mismo modo.'),
+    B('Change the number of stream threads. Three partitions make three tasks: a fourth thread has nothing to do.', 'Cambiá la cantidad de hilos. Tres particiones hacen tres tareas: un cuarto hilo no tiene nada que hacer.'),
     [
       Q(
         B('A Streams application reads one topic with three partitions and runs four instances with one thread each. How many instances process records?', 'Una aplicación Streams lee un tópico con tres particiones y corre cuatro instancias con un hilo cada una. ¿Cuántas instancias procesan mensajes?'),
@@ -2487,21 +3929,69 @@ window.KAFKA_COURSE = (() => {
     'security',
     B('Identity, permission, privacy', 'Identidad, permiso, privacidad'),
     B('Authentication, authorization and encryption answer different questions.', 'Autenticación, autorización y cifrado responden preguntas distintas.'),
-    'security',
+    'security-acl',
     [
       F(
         B('Know who is connecting', 'Sabé quién se conecta'),
-        B('TLS can encrypt connections and optionally authenticate clients with certificates. SASL authenticates a principal using mechanisms such as SCRAM or OAuth. A password on a plaintext connection is not confidentiality.', 'TLS puede cifrar conexiones y opcionalmente autenticar clientes con certificados. SASL autentica un principal con mecanismos como SCRAM u OAuth. Una contraseña en una conexión sin cifrar no da confidencialidad.'),
+        [
+          M(
+            'writer connects and authenticates with SASL, with a mechanism such as SCRAM or OAuth: now the cluster knows who is asking.',
+            'writer se conecta y se autentica con SASL, con un mecanismo como SCRAM u OAuth: ahora el clúster sabe quién pide.',
+            { go: ['User:writer', 'writer', 'authn', 'blue'], mark: ['authn'] },
+          ),
+          M(
+            'TLS is a separate layer: it encrypts the connection, and it can also authenticate a client by its certificate.',
+            'TLS es otra capa: cifra la conexión, y también puede autenticar a un cliente por su certificado.',
+            { mark: ['writer'], at: [380, 330] },
+          ),
+          M(
+            'A password sent over a plaintext connection travels in clear: authenticating is not keeping secrets.',
+            'Una contraseña enviada por una conexión sin cifrar viaja en claro: autenticarse no es guardar secretos.',
+            { go: [B('password', 'contraseña'), 'writer', 'authn', 'red'], add: [['text', 100, 199, B('in clear', 'en claro'), 12, 'red']] },
+          ),
+        ],
         B('Authentication asks “who are you?”', 'La autenticación pregunta «¿quién sos?».'),
       ),
       F(
         B('Grant the smallest useful permission', 'Otorgá el permiso mínimo útil'),
-        B('ACLs decide whether a principal can perform an operation on a resource: read a topic, write a topic, use a group. Authentication alone does not authorize those operations.', 'Las ACL deciden si un principal puede operar sobre un recurso: leer un tópico, escribirlo o usar un grupo. Autenticarse no autoriza por sí solo esas operaciones.'),
+        [
+          M(
+            'The ACL gives writer WRITE on the topic orders: the write is allowed.',
+            'La ACL le da WRITE sobre el tópico orders a writer: la escritura se permite.',
+            { go: ['WRITE', 'acl', 'topic', 'green'], mark: ['acltable'] },
+          ),
+          M(
+            'reader authenticates too, with a valid identity, but has only READ: its write is denied with TopicAuthorizationException.',
+            'reader también se autentica, con una identidad válida, pero solo tiene READ: su escritura se rechaza con TopicAuthorizationException.',
+            { go: ['User:reader', 'reader', 'acl', 'red'], add: [['cross', 582, 190], ['card', 20, 304, 370, 56, 'TopicAuthorizationException', B('reader is known, but may not write', 'reader es conocido, pero no puede escribir'), 'red']] },
+          ),
+          M(
+            'Each permission names an operation on a resource: read a topic, write a topic, use a group. Give each principal the smallest set it needs.',
+            'Cada permiso nombra una operación sobre un recurso: leer un tópico, escribir un tópico, usar un grupo. Dale a cada principal el conjunto más chico que necesite.',
+            { mark: ['acltable'], at: 'acltable' },
+          ),
+        ],
         B('Authorization asks “what may you do?”', 'La autorización pregunta «¿qué podés hacer?».'),
       ),
       F(
         B('Configure the client to match', 'Configurá el cliente a juego'),
-        B('The client declares its side with security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL. SASL adds sasl.mechanism and credentials; TLS adds a truststore to verify the broker and, for mutual TLS, a keystore. This lab’s ACL broker uses SASL_PLAINTEXT with public demo credentials: no TLS.', 'El cliente declara su lado con security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL. SASL suma sasl.mechanism y credenciales; TLS suma un truststore para verificar al broker y, con TLS mutuo, un keystore. El broker de ACL de este laboratorio usa SASL_PLAINTEXT con credenciales públicas de demo: sin TLS.'),
+        [
+          M(
+            'The client says which side it speaks with security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL.',
+            'El cliente dice qué lado habla con security.protocol: PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL.',
+            { go: ['security.protocol', 'config', 'authn', 'blue'] },
+          ),
+          M(
+            'SASL adds sasl.mechanism and the credentials; TLS adds a truststore to verify the broker and, for mutual TLS, a keystore.',
+            'SASL agrega sasl.mechanism y las credenciales; TLS agrega un truststore para verificar al broker y, para TLS mutuo, un keystore.',
+            { mark: ['config'], at: 'config' },
+          ),
+          M(
+            'This lab uses SASL_PLAINTEXT with public demo credentials and no TLS. Production needs TLS, managed secrets, rotation and least privilege, audited.',
+            'Este laboratorio usa SASL_PLAINTEXT con credenciales de demo públicas y sin TLS. En producción hacen falta TLS, secretos gestionados, rotación y mínimo privilegio, auditado.',
+            { mark: ['authn'], at: [577, 420] },
+          ),
+        ],
         B('Production needs TLS, secret management, rotation and audited least privilege.', 'Producción necesita TLS, gestión y rotación de secretos, y mínimo privilegio auditado.'),
       ),
     ],
@@ -2569,21 +4059,74 @@ window.KAFKA_COURSE = (() => {
     'operations',
     B('Observe the system, not one light', 'Observá el sistema, no una luz'),
     B('Use metrics, logs and a business-level probe together.', 'Combiná métricas, logs y una prueba de negocio.'),
-    'metrics',
+    'operations-metrics',
     [
       F(
         B('Start with a user-visible question', 'Empezá con una pregunta visible para el usuario'),
-        B('“Did this order arrive within our target?” is more useful than “is the process running?” Measure end-to-end latency and correctness, then use broker and client metrics to explain the result.', '«¿Llegó este pedido dentro del objetivo?» sirve más que «¿está vivo el proceso?». Medí latencia de punta a punta y corrección; después usá métricas de brokers y clientes para explicar el resultado.'),
+        [
+          M(
+            'Start with what a customer would ask: did order-42 reach the kitchen within our target, say two seconds?',
+            'Empezá por lo que preguntaría un cliente: ¿order-42 llegó a la cocina dentro de nuestra meta, digamos dos segundos?',
+            { go: ['order-42', 'producer', 'consumer'], mark: ['probe'] },
+          ),
+          M(
+            'Measure that end to end, with a probe that sends a known order and times its arrival. An uptime check says only that a process is running.',
+            'Medilo de punta a punta, con una sonda que manda un pedido conocido y mide cuándo llega. Un chequeo de que el proceso está arriba solo dice eso.',
+            { add: [['text', 380, 176, B('probe: sent 10:42:03 · arrived 10:42:04', 'sonda: enviado 10:42:03 · llegó 10:42:04'), 12, 'green']], mark: ['probe'], at: 'probe' },
+          ),
+          M(
+            'Then use the metrics of brokers and clients to explain the result.',
+            'Después usá las métricas de brokers y clientes para explicar el resultado.',
+            { mark: ['producer', 'topic', 'consumer'], at: 'topic' },
+          ),
+        ],
         B('An uptime check is not a delivery check.', 'Verificar disponibilidad no verifica entrega.'),
       ),
       F(
         B('Look at pressure and replication', 'Mirá presión y replicación'),
-        B('Clients expose their metrics over JMX. On a producer, watch record-error-rate, record-retry-rate and request-latency-avg; on a consumer, records-lag-max, rebalance-rate-per-hour and time-between-poll-avg. On brokers, under-replicated and offline partitions tell you whether the copies are healthy.', 'Los clientes exponen sus métricas por JMX. En un productor, mirá record-error-rate, record-retry-rate y request-latency-avg; en un consumidor, records-lag-max, rebalance-rate-per-hour y time-between-poll-avg. En los brokers, las particiones subreplicadas o sin líder dicen si las copias están sanas.'),
+        [
+          M(
+            'Producers write 1000 events per second and consumers read 800: the difference stays in the log, and the lag grows by 200 each second.',
+            'Los productores escriben 1000 eventos por segundo y los consumidores leen 800: la diferencia queda en el log, y el lag crece 200 por segundo.',
+            { go: ['1000/s', 'producer', 'topic'], at: [380, 410] },
+          ),
+          M(
+            'Clients expose their metrics over JMX. On a producer, watch record-error-rate, record-retry-rate and request-latency-avg.',
+            'Los clientes exponen sus métricas por JMX. En un productor, mirá record-error-rate, record-retry-rate y request-latency-avg.',
+            { mark: ['producer'], at: 'producer' },
+          ),
+          M(
+            'On a consumer, records-lag-max, rebalance-rate-per-hour and time-between-poll-avg.',
+            'En un consumidor, records-lag-max, rebalance-rate-per-hour y time-between-poll-avg.',
+            { mark: ['consumer'], at: 'consumer' },
+          ),
+          M(
+            'On the brokers, under-replicated and offline partitions say whether the copies are healthy. A trend with a symptom tells you more than one threshold.',
+            'En los brokers, las particiones subreplicadas y fuera de línea dicen si las copias están sanas. Una tendencia con un síntoma dice más que un umbral.',
+            { mark: ['topic'], at: 'topic' },
+          ),
+        ],
         B('A trend plus a symptom is more actionable than one threshold.', 'Una tendencia junto con un síntoma orienta más que un umbral aislado.'),
       ),
       F(
         B('Diagnose before scaling', 'Diagnosticá antes de escalar'),
-        B('Growing lag might come from a slow dependency, a hot partition, repeated failures or insufficient consumer capacity. Adding consumers cannot fix one hot partition or a failing database.', 'El lag creciente puede venir de una dependencia lenta, una partición caliente, errores repetidos o capacidad insuficiente. Agregar consumidores no arregla una única partición caliente ni una base caída.'),
+        [
+          M(
+            'The lag keeps growing. Adding consumers is the first idea, but first find what is slow.',
+            'El lag sigue creciendo. Sumar consumidores es la primera idea, pero primero buscá qué está lento.',
+            { mark: ['topic'], at: [380, 410] },
+          ),
+          M(
+            'It can be a slow dependency, like the database of the kitchen; a hot partition that gets most of the keys; or records that keep failing.',
+            'Puede ser una dependencia lenta, como la base de la cocina; una partición caliente que recibe la mayoría de las claves; o mensajes que fallan una y otra vez.',
+            { mark: ['dep', 'hot', 'fail'], at: 'hot' },
+          ),
+          M(
+            'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding workers.',
+            'Más consumidores no arreglan una partición caliente ni una base que falla: encontrá el recurso que limita antes de sumar trabajadores.',
+            { go: [B('more consumers', 'más consumidores'), [748, 160], 'consumer', 'red'], mark: ['hot', 'dep'] },
+          ),
+        ],
         B('Find the constrained resource before adding more workers.', 'Encontrá el recurso limitado antes de agregar workers.'),
       ),
     ],
@@ -2655,21 +4198,69 @@ window.KAFKA_COURSE = (() => {
     'admin-console',
     B('Looking is not touching', 'Mirar no es tocar'),
     B('A team console shows the cluster; permissions decide what can change.', 'Una consola de equipo muestra el clúster; los permisos deciden qué puede cambiar.'),
-    'console',
+    'admin-ui',
     [
       F(
         B('A console for the whole team', 'Una consola para todo el equipo'),
-        B('Kafbat UI is an open source web console (Apache 2.0) for managing Kafka clusters. It shows brokers, topics, partitions, consumer groups with their lag, and the messages themselves. It reads them through the same Admin and consumer APIs as the command-line tools: it adds a shared screen, not new information.', 'Kafbat UI es una consola web open source (Apache 2.0) para administrar clústeres de Kafka. Muestra brokers, tópicos, particiones, grupos de consumidores con su lag y los mensajes mismos. Los lee con las mismas APIs de administración y de consumo que las herramientas de línea de comandos: suma una pantalla compartida, no información nueva.'),
+        [
+          M(
+            'The team opens Kafbat UI in a browser: one shared screen with brokers, topics, partitions, consumer groups with their lag, and the messages.',
+            'El equipo abre Kafbat UI en un navegador: una pantalla compartida con brokers, tópicos, particiones, grupos de consumidores con su lag, y los mensajes.',
+            { go: [B('the team', 'el equipo'), 'browser', 'console', 'purple'] },
+          ),
+          M(
+            'The console reads the cluster with the same Admin and consumer APIs as the command-line tools.',
+            'La consola lee el clúster con las mismas APIs de Admin y de consumidor que las herramientas de línea de comandos.',
+            { go: [B('read', 'leer'), 'console', 'cluster', 'purple'] },
+          ),
+          M(
+            'It adds a screen, not new information: every number it shows comes from the same offsets and metadata you can read yourself. Kafbat UI is open source, under Apache 2.0.',
+            'Agrega una pantalla, no información nueva: cada número que muestra sale de los mismos offsets y metadatos que podés leer vos. Kafbat UI es de código abierto, con licencia Apache 2.0.',
+            { mark: ['cluster'], at: 'console' },
+          ),
+        ],
         B('A console shows the cluster; it does not replace knowing what each number means.', 'Una consola muestra el clúster; no reemplaza saber qué significa cada número.'),
       ),
       F(
         B('Read-only is a console setting', 'Solo lectura es una opción de la consola'),
-        B('With KAFKA_CLUSTERS_0_READONLY=true the console refuses its own write actions: no new topics, no produced messages, no offset resets. The broker never sees that setting. Any client with the same credentials can still write; what protects the cluster is authentication plus ACLs on the broker, as in lesson 28.', 'Con KAFKA_CLUSTERS_0_READONLY=true la consola rechaza sus propias acciones de escritura: no crea tópicos, no publica mensajes, no reinicia offsets. El broker nunca ve esa opción. Cualquier cliente con las mismas credenciales puede seguir escribiendo; lo que protege el clúster es la autenticación con ACL en el broker, como en la lección 28.'),
+        [
+          M(
+            'With KAFKA_CLUSTERS_0_READONLY=true, a delete from the browser stops at the console: it refuses its own write actions.',
+            'Con KAFKA_CLUSTERS_0_READONLY=true, un borrado desde el navegador se frena en la consola: rechaza sus propias acciones de escritura.',
+            { go: [B('delete', 'borrar'), 'browser', 'console', 'red'], add: [['cross', 214, 170]] },
+          ),
+          M(
+            'The broker never sees that setting.',
+            'El broker nunca ve esa configuración.',
+            { mark: ['cluster'], at: 'cluster' },
+          ),
+          M(
+            'A script with the same credentials goes around the console and writes. What protects the cluster is authentication plus ACLs on the broker, as in lesson 28.',
+            'Un script con las mismas credenciales pasa por fuera de la consola y escribe. Lo que protege al clúster es la autenticación más las ACL del broker, como en la lección 28.',
+            { go: [B('write', 'escribir'), 'script', 'cluster'] },
+          ),
+        ],
         B('A read-only console is a convenience; least privilege lives in the broker.', 'Una consola de solo lectura es una comodidad; el mínimo privilegio vive en el broker.'),
       ),
       F(
         B('The same lag through another window', 'El mismo lag por otra ventana'),
-        B('The console computes lag as the command-line tool does: log end offset minus the group’s committed offset, per partition, and adds the partitions for a total. It shows a snapshot that refreshes, so between refreshes it can be behind. Browsing messages joins no group and commits nothing: looking moves no bookmark.', 'La consola calcula el lag como la herramienta de línea de comandos: offset de fin del log menos el offset confirmado del grupo, por partición, y suma las particiones para el total. Muestra una foto que se refresca, así que entre refrescos puede estar atrasada. Mirar mensajes no se une a ningún grupo ni confirma nada: mirar no mueve ningún señalador.'),
+        [
+          M(
+            'The console computes lag like the command line: the end of the log minus the committed offset of the group, per partition, added up for a total.',
+            'La consola calcula el lag como la línea de comandos: el final del log menos el offset confirmado del grupo, por partición, y los suma para un total.',
+            { go: ['lag 6', 'cluster', 'console', 'blue'], mark: ['lag'] },
+          ),
+          M(
+            'It shows a snapshot that refreshes, so between refreshes it can be a little behind.',
+            'Muestra una foto que se actualiza, así que entre una actualización y otra puede estar un poco atrasada.',
+            { mark: ['console'], at: 'console' },
+          ),
+          M(
+            'Browsing messages joins no group and commits nothing: looking moves no bookmark. Both tools agree because both read the same offsets.',
+            'Mirar mensajes no entra en ningún grupo ni confirma nada: mirar no mueve ningún señalador. Las dos herramientas coinciden porque las dos leen los mismos offsets.',
+            { go: [B('browse', 'mirar'), 'browser', 'cluster', 'purple'] },
+          ),
+        ],
         B('Two tools agree because they read the same offsets, not because one checks the other.', 'Dos herramientas coinciden porque leen los mismos offsets, no porque una verifique a la otra.'),
       ),
     ],
@@ -2762,21 +4353,69 @@ window.KAFKA_COURSE = (() => {
     'admin-cli',
     B('Admin API and command line', 'Admin API y línea de comandos'),
     B('The same cluster operations, from a terminal or from code.', 'Las mismas operaciones del clúster, desde una terminal o desde código.'),
-    'cluster',
+    'admin-scripts',
     [
       F(
         B('One script per resource', 'Un script por recurso'),
-        B('Kafka ships scripts in its bin folder. kafka-topics.sh creates, describes, alters and deletes topics. kafka-configs.sh reads and changes configuration. kafka-consumer-groups.sh shows lag and resets offsets. kafka-acls.sh manages permissions. All of them take --bootstrap-server to find the cluster.', 'Kafka trae scripts en su carpeta bin. kafka-topics.sh crea, describe, modifica y borra tópicos. kafka-configs.sh lee y cambia configuración. kafka-consumer-groups.sh muestra el lag y reinicia offsets. kafka-acls.sh administra permisos. Todos reciben --bootstrap-server para encontrar el clúster.'),
+        [
+          M(
+            'Kafka ships its scripts in the bin folder of each broker. kafka-topics.sh creates, describes, changes and deletes topics.',
+            'Kafka trae sus scripts en la carpeta bin de cada broker. kafka-topics.sh crea, describe, cambia y borra tópicos.',
+            { go: ['kafka-topics.sh', 'topics', 'node0', 'blue'] },
+          ),
+          M(
+            'kafka-configs.sh reads and changes configuration, kafka-consumer-groups.sh shows lag and resets offsets, and kafka-acls.sh manages permissions.',
+            'kafka-configs.sh lee y cambia configuración, kafka-consumer-groups.sh muestra el lag y reinicia offsets, y kafka-acls.sh maneja permisos.',
+            { go: ['kafka-configs.sh', 'configs', 'node0', 'blue'], mark: ['groups', 'acls'] },
+          ),
+          M(
+            'All of them take --bootstrap-server: the address of one broker is enough to reach the whole cluster.',
+            'Todos reciben --bootstrap-server: la dirección de un broker alcanza para llegar a todo el clúster.',
+            { go: [B('the cluster', 'el clúster'), 'node0', 'node2', 'green'], mark: ['node1'] },
+          ),
+        ],
         B('The address of one broker is enough to reach the whole cluster.', 'Con la dirección de un broker alcanza para llegar a todo el clúster.'),
       ),
       F(
         B('Console clients for a quick look', 'Clientes de consola para mirar rápido'),
-        B('kafka-console-producer.sh sends each input line as a record. kafka-console-consumer.sh prints what a topic holds: --group names its group and --from-beginning starts at the oldest record when that group has no bookmark. Keys are off by default; parse.key and print.key turn them on.', 'kafka-console-producer.sh manda cada línea de entrada como un mensaje. kafka-console-consumer.sh imprime lo que hay en un tópico: --group le pone nombre a su grupo y --from-beginning arranca en el mensaje más viejo si ese grupo no tiene señalador. Las claves vienen apagadas; parse.key y print.key las activan.'),
+        [
+          M(
+            'kafka-console-producer.sh sends each line you type as a record; with parse.key, order-1:created goes with the key order-1.',
+            'kafka-console-producer.sh manda cada línea que escribís como un mensaje; con parse.key, order-1:created va con la clave order-1.',
+            { go: ['order-1:created', 'cprod', 'node0'] },
+          ),
+          M(
+            'kafka-console-consumer.sh prints what the topic holds. --group names its group, and --from-beginning starts at the oldest record when that group has no bookmark yet.',
+            'kafka-console-consumer.sh imprime lo que tiene el tópico. --group nombra su grupo, y --from-beginning empieza en el mensaje más viejo cuando ese grupo todavía no tiene señalador.',
+            { go: ['order-1 created', 'node0', 'output', 'purple'] },
+          ),
+          M(
+            'Keys are hidden by default; print.key shows them. These clients are for looking and testing, not for running a system.',
+            'Las claves no se muestran por defecto; print.key las muestra. Estos clientes son para mirar y probar, no para correr un sistema.',
+            { mark: ['output', 'ccons'], at: 'output' },
+          ),
+        ],
         B('Console clients are for looking and testing, not for running a system.', 'Los clientes de consola son para mirar y probar, no para operar un sistema.'),
       ),
       F(
         B('The same operations from Java', 'Las mismas operaciones desde Java'),
-        B('Admin is the Java client for the same work: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets and more. Each call returns futures. After createTopics succeeds, it may take several seconds until every broker knows the topic. Partitions can be added, never removed.', 'Admin es el cliente Java para el mismo trabajo: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets y más. Cada llamada devuelve futures. Después de que createTopics sale bien, pueden pasar varios segundos hasta que todos los brokers conozcan el tópico. Las particiones se agregan, nunca se quitan.'),
+        [
+          M(
+            'Admin is the Java client for the same work: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets and more.',
+            'Admin es el cliente Java para el mismo trabajo: createTopics, describeTopics, createPartitions, alterConsumerGroupOffsets y más.',
+            { go: ['createTopics', 'client', 'node0', 'blue'] },
+          ),
+          M(
+            'Each call returns futures. After createTopics succeeds, it can take a few seconds until every broker knows the new topic.',
+            'Cada llamada devuelve futures. Después de que createTopics sale bien, pueden pasar unos segundos hasta que todos los brokers conozcan el tópico nuevo.',
+            { go: [B('metadata', 'metadatos'), 'node0', 'node2', 'blue'], mark: ['node1'] },
+          ),
+          M(
+            'Partitions can be added, never removed. Scripts are for people; Admin is for programs.',
+            'Las particiones se pueden agregar, nunca quitar. Los scripts son para personas; Admin es para programas.',
+            { go: ['createPartitions', 'client', 'node0', 'blue'] },
+          ),
+        ],
         B('Scripts for people; Admin for programs.', 'Scripts para personas; Admin para programas.'),
       ),
     ],
@@ -2867,25 +4506,73 @@ window.KAFKA_COURSE = (() => {
     'testing',
     B('Test without a cluster', 'Probar sin clúster'),
     B('Mocks for the clients, a driver for the topology, and what they cannot tell you.', 'Mocks para los clientes, un driver para la topología, y lo que no te pueden decir.'),
-    'method',
+    'testing-layers',
     [
       F(
         B('Mock the clients', 'Simulá los clientes'),
-        B('MockProducer and MockConsumer implement the same interfaces as the real clients, with no broker. MockProducer keeps what you send in history() and completes or fails each send when the test says. On a MockConsumer the test assigns partitions, sets offsets and adds records. Your code only has to accept Producer and Consumer.', 'MockProducer y MockConsumer implementan las mismas interfaces que los clientes reales, sin broker. MockProducer guarda lo que mandás en history() y completa o hace fallar cada envío cuando el test lo dice. En un MockConsumer el test asigna particiones, fija offsets y agrega mensajes. Tu código solo tiene que aceptar Producer y Consumer.'),
+        [
+          M(
+            'A unit test adds a third place to check an idea: your own code, with no cluster at all.',
+            'Un test unitario suma un tercer lugar para probar una idea: tu propio código, sin ningún clúster.',
+            { mark: ['code'], at: 'code' },
+          ),
+          M(
+            'MockProducer takes the place of the real producer, with the same interface: what your code sends stays in history(), and the test decides when each send completes or fails.',
+            'MockProducer ocupa el lugar del productor real, con la misma interfaz: lo que manda tu código queda en history(), y el test decide cuándo cada envío termina o falla.',
+            { go: ['send()', 'code', 'mockp'], mark: ['mockp'] },
+          ),
+          M(
+            'On a MockConsumer the test assigns partitions, sets offsets and adds records. Your code only has to accept the Producer and Consumer interfaces.',
+            'En un MockConsumer el test asigna particiones, fija offsets y agrega mensajes. Tu código solo tiene que aceptar las interfaces Producer y Consumer.',
+            { go: [B('records', 'mensajes'), 'mockc', 'code', 'purple'], mark: ['mockc'] },
+          ),
+        ],
         B('Depend on the interface and the mock fits.', 'Dependé de la interfaz y el mock entra.'),
       ),
       F(
         B('Drive the topology', 'Manejá la topología'),
-        B('TopologyTestDriver runs a Kafka Streams topology without a broker. You pipe records into a TestInputTopic, one at a time, and read what comes out of a TestOutputTopic; you can also open its state stores. Wall-clock time only moves when the test advances it. It comes in the kafka-streams-test-utils artifact.', 'TopologyTestDriver corre una topología de Kafka Streams sin broker. Metés mensajes en un TestInputTopic, de a uno, y leés lo que sale por un TestOutputTopic; también podés abrir sus state stores. El tiempo de reloj solo avanza cuando el test lo mueve. Viene en el artefacto kafka-streams-test-utils.'),
+        [
+          M(
+            'TopologyTestDriver runs a Kafka Streams topology with no broker: the test pipes records into a TestInputTopic, one at a time.',
+            'TopologyTestDriver corre una topología de Kafka Streams sin broker: el test mete mensajes en un TestInputTopic, de a uno.',
+            { go: ['o1', 'tin', 'topo'] },
+          ),
+          M(
+            'The topology processes them, and the test reads what comes out of a TestOutputTopic; it can also open the state stores.',
+            'La topología los procesa, y el test lee lo que sale de un TestOutputTopic; también puede abrir los state stores.',
+            { go: ['c1 → 300', 'topo', 'tout', 'purple'] },
+          ),
+          M(
+            'Time moves only when the test advances it. The driver comes in the kafka-streams-test-utils artifact, and runs the same topology with the same Serdes.',
+            'El tiempo se mueve solo cuando el test lo adelanta. El driver viene en el artefacto kafka-streams-test-utils, y corre la misma topología con los mismos Serdes.',
+            { mark: ['topo'], at: 'topo' },
+          ),
+        ],
         B('Same topology, same Serdes, no cluster.', 'La misma topología, los mismos Serdes, sin clúster.'),
       ),
       F(
         B('Know what a mock cannot tell you', 'Sabé qué no te dice un mock'),
-        B('A mock answers what the test told it to answer. It has no replicas, no group coordinator and no network: rebalances, timeouts, authorization and delivery under failure need a real broker. Here the driver shows that a bad record is skipped, but not its copy in the dead letter topic; the lab on the cluster shows that.', 'Un mock contesta lo que el test le dijo que conteste. No tiene réplicas, ni coordinador de grupos, ni red: rebalanceos, timeouts, autorización y entrega bajo fallas necesitan un broker real. Acá el driver muestra que un mensaje malo se saltea, pero no su copia en el tópico de mensajes muertos; eso lo muestra el laboratorio sobre el clúster.'),
+        [
+          M(
+            'A mock answers what the test told it to answer. Replicas, the group coordinator and the network live on the right, in a real cluster.',
+            'Un mock responde lo que el test le dijo que responda. Las réplicas, el coordinador del grupo y la red viven a la derecha, en un clúster real.',
+            { mark: ['docker'], at: 'docker' },
+          ),
+          M(
+            'So rebalances, timeouts, authorization and delivery under failure need a real broker.',
+            'Así que los rebalanceos, los timeouts, la autorización y la entrega cuando algo falla necesitan un broker real.',
+            { mark: ['coord', 'net'], at: 'net' },
+          ),
+          M(
+            'Here the driver shows that a bad record is skipped, but not its copy in the dead letter topic: the lab on the cluster shows that part.',
+            'Acá el driver muestra que un mensaje malo se saltea, pero no su copia en el tópico de descarte: esa parte la muestra el laboratorio sobre el clúster.',
+            { go: ['lab27-dlq', 'topo', 'dlq'], mark: ['dlq'] },
+          ),
+        ],
         B('Unit tests for your logic; a real broker for the behavior of Kafka.', 'Tests unitarios para tu lógica; un broker real para el comportamiento de Kafka.'),
       ),
     ],
-    B('Select the browser and Docker planes. A unit test adds a third place to check an idea: your own code, with no cluster at all.', 'Seleccioná los planos del navegador y de Docker. Un test unitario suma un tercer lugar donde comprobar una idea: tu propio código, sin ningún clúster.'),
+    B('Select each piece: on the left, what the test controls; on the right, what only a real cluster shows.', 'Seleccioná cada pieza: a la izquierda, lo que controla el test; a la derecha, lo que solo muestra un clúster real.'),
     [
       Q(
         B('Your method takes a KafkaProducer parameter. What must change before a MockProducer can be passed to it?', 'Tu método recibe un parámetro KafkaProducer. ¿Qué tiene que cambiar para poder pasarle un MockProducer?'),
@@ -2954,21 +4641,69 @@ window.KAFKA_COURSE = (() => {
     'deploy-clients',
     B('Deploy a client application', 'Desplegá una aplicación cliente'),
     B('One image, several instances, restarts that nobody notices.', 'Una imagen, varias instancias y reinicios que nadie nota.'),
-    'groups',
+    'deploy-instances',
     [
       F(
         B('One image, many environments', 'Una imagen, muchos entornos'),
-        B('A client application is deployed like any other: one image, and the settings that change between environments come from outside, here from environment variables. bootstrap.servers says where the cluster is. client.id is a name the brokers attach to each request and metric, so every instance should carry its own.', 'Una aplicación cliente se despliega como cualquier otra: una imagen, y lo que cambia entre entornos viene de afuera, acá de variables de entorno. bootstrap.servers dice dónde está el clúster. client.id es un nombre que los brokers le pegan a cada pedido y a cada métrica: conviene que cada instancia lleve el suyo.'),
+        [
+          M(
+            'The kitchen worker is built once, as one image.',
+            'El worker de la cocina se construye una vez, como una imagen.',
+            { mark: ['image'], at: 'image' },
+          ),
+          M(
+            'Each instance gets its settings when it starts, from environment variables: bootstrap.servers says where the cluster is.',
+            'Cada instancia recibe su configuración al arrancar, de variables de entorno: bootstrap.servers dice dónde está el clúster.',
+            { go: ['bootstrap.servers', 'env', 'member0', 'blue'], mark: ['env'] },
+          ),
+          M(
+            'client.id is a name the brokers attach to each request and each metric, so every instance should carry its own: worker-1, worker-2.',
+            'client.id es un nombre que los brokers ponen en cada pedido y cada métrica, así que cada instancia tendría que llevar el suyo: worker-1, worker-2.',
+            { go: ['client.id worker-2', 'env', 'member1', 'blue'] },
+          ),
+        ],
         B('Build once; configure at start.', 'Construí una vez; configurá al arrancar.'),
       ),
       F(
         B('Instances are group members', 'Las instancias son miembros del grupo'),
-        B('Scaling out is starting more instances with the same group.id, or the same application.id in Kafka Streams: they find each other and share the partitions. The partition count is the ceiling; an extra instance waits with nothing assigned. Stopping an instance hands its partitions to the others.', 'Escalar es levantar más instancias con el mismo group.id, o el mismo application.id en Kafka Streams: se encuentran solas y se reparten las particiones. La cantidad de particiones es el techo; una instancia de más espera sin nada asignado. Detener una instancia les pasa sus particiones a las otras.'),
+        [
+          M(
+            'Scaling out is starting more instances with the same group.id, or the same application.id in Kafka Streams: they find each other and share the partitions.',
+            'Escalar es arrancar más instancias con el mismo group.id, o el mismo application.id en Kafka Streams: se encuentran y se reparten las particiones.',
+            { go: ['P1', 'lane1', 'member1', 'blue'] },
+          ),
+          M(
+            'A third instance takes P2.',
+            'Una tercera instancia toma P2.',
+            { go: ['P2', 'lane2', 'member2', 'blue'] },
+          ),
+          M(
+            'A fourth waits with nothing assigned: the partition count is the ceiling, and the extra instance is only spare capacity. When an instance stops, its partitions go to the others.',
+            'Una cuarta espera sin nada asignado: la cantidad de particiones es el techo, y la instancia de más es solo capacidad de reserva. Cuando una instancia se detiene, sus particiones pasan a las demás.',
+            { mark: ['member3'], at: 'member3' },
+          ),
+        ],
         B('More instances than partitions adds standby capacity, not throughput.', 'Más instancias que particiones suma reserva, no capacidad.'),
       ),
       F(
         B('Restart without a rebalance', 'Reiniciá sin rebalanceo'),
-        B('Each restart of a dynamic member moves partitions twice. With group.instance.id the member is static: back within session.timeout.ms, it keeps its partitions and nobody else notices. Stop with a signal and let close() finish in the grace period. A Streams instance that keeps its state directory restores only what it missed.', 'Cada reinicio de un miembro dinámico mueve particiones dos veces. Con group.instance.id el miembro es estático: si vuelve dentro de session.timeout.ms conserva sus particiones y nadie más lo nota. Detené con una señal y dejá que close() termine en el período de gracia. Una instancia de Streams que conserva su directorio de estado restaura solo lo que le faltó.'),
+        [
+          M(
+            'A dynamic member that restarts moves partitions twice: away when it leaves, and back when it returns.',
+            'Un miembro dinámico que se reinicia mueve particiones dos veces: se van cuando sale, y vuelven cuando regresa.',
+            { go: ['P0', 'member0', 'member1', 'red'] },
+          ),
+          M(
+            'With group.instance.id the member is static: back within session.timeout.ms, it keeps its partitions and nobody else notices.',
+            'Con group.instance.id el miembro es estático: si vuelve dentro de session.timeout.ms, conserva sus particiones y nadie más se entera.',
+            { go: [B('back', 'vuelve'), [748, 147], 'member0', 'blue'] },
+          ),
+          M(
+            'Stop it with a signal and let close() finish within the grace period. A Streams instance that keeps its state directory restores only what it missed.',
+            'Detenela con una señal y dejá que close() termine dentro del período de gracia. Una instancia de Streams que conserva su directorio de estado restaura solo lo que se perdió.',
+            { mark: ['member0'], at: 'member0' },
+          ),
+        ],
         B('A stable identity turns a restart into a pause.', 'Una identidad estable convierte un reinicio en una pausa.'),
       ),
     ],
@@ -3044,21 +4779,74 @@ window.KAFKA_COURSE = (() => {
     'capstone',
     B('Ship an order. Survive a failure.', 'Entregá un pedido. Sobreviví a una falla.'),
     B('Bring the pieces together and defend your choices.', 'Juntá las piezas y defendé tus decisiones.'),
-    'capstone',
+    'capstone-pipeline',
     [
       F(
         B('Start from a contract', 'Empezá por un contrato'),
-        B('The café needs every accepted order transformed into one ready-for-kitchen event in Kafka. Order IDs are keys. Input and output have three partitions and replication factor three. External kitchen side effects remain outside the Kafka transaction.', 'El café necesita transformar cada pedido aceptado en un evento listo para cocina en Kafka. Los IDs de pedido son claves. Entrada y salida tienen tres particiones y tres réplicas. Los efectos externos de la cocina quedan fuera de la transacción Kafka.'),
+        [
+          M(
+            'The contract of the café: every accepted order becomes exactly one ready-for-kitchen event in Kafka.',
+            'El contrato del café: cada pedido aceptado se convierte en exactamente un evento listo para la cocina en Kafka.',
+            { go: ['order-42', 'input', 'output'], mark: ['contract'] },
+          ),
+          M(
+            'The order ID is the key, so the events of each order keep their order. Input and output have three partitions and three replicas each.',
+            'El ID del pedido es la clave, así que los eventos de cada pedido mantienen su orden. La entrada y la salida tienen tres particiones y tres réplicas cada una.',
+            { mark: ['input', 'output'], at: 'input' },
+          ),
+          M(
+            'What the kitchen does with the event, cooking or printing a ticket, stays outside the Kafka transaction. State these boundaries before writing code.',
+            'Lo que la cocina hace con el evento, cocinar o imprimir una comanda, queda fuera de la transacción de Kafka. Fijá estos límites antes de escribir código.',
+            { go: [B('kitchen', 'cocina'), 'output', 'kitchen', 'purple'], mark: ['kitchen'] },
+          ),
+        ],
         B('State the ordering, durability and processing boundaries before coding.', 'Definí los límites de orden, durabilidad y procesamiento antes de programar.'),
       ),
       F(
         B('Inject a failure with a prediction', 'Inyectá una falla con una predicción'),
-        B('A transactional processor writes output, then aborts before committing input progress. Predict what read_committed will show. Restart the processor, stop one broker, then read the output and inspect ISR.', 'Un procesador transaccional escribe salida y aborta antes de confirmar avance. Predecí qué verá read_committed. Reinicialo, detené un broker, leé la salida e inspeccioná el ISR.'),
+        [
+          M(
+            'Predict first: if the processor writes its output and aborts before committing the progress of the input, what will a read_committed reader see?',
+            'Predecí primero: si el procesador escribe su salida y aborta antes de confirmar el avance de la entrada, ¿qué va a ver un lector read_committed?',
+            { mark: ['tx'], at: 'tx' },
+          ),
+          M(
+            'The processor reads E1, writes its output inside the transaction, and aborts.',
+            'El procesador lee E1, escribe su salida adentro de la transacción, y aborta.',
+            { go: ['E1', 'tx', 'output'], add: [['cross', 564, 155]] },
+          ),
+          M(
+            'The read_committed reader sees none of it, and the bookmark did not move: when the processor restarts, it reads E1 again.',
+            'El lector read_committed no ve nada de eso, y el señalador no se movió: cuando el procesador vuelve, lee E1 otra vez.',
+            { go: ['E1', 'input', 'tx', 'purple'], mark: ['commit'] },
+          ),
+          M(
+            'Then stop one broker, read the output again and look at the ISR: the committed results have to be there still.',
+            'Después detené un broker, volvé a leer la salida y mirá el ISR: los resultados confirmados tienen que seguir ahí.',
+            { mark: ['output', 'brokers'], at: 'brokers' },
+          ),
+        ],
         B('A useful experiment starts with an expected observation.', 'Un experimento útil empieza con una observación esperada.'),
       ),
       F(
         B('Explain what the result proves', 'Explicá qué prueba el resultado'),
-        B('Verify one committed output per input event ID, no remaining group lag and availability after one broker failure. This demonstrates the stated Kafka boundary on this lab, not universal exactly-once delivery, production capacity or disaster recovery.', 'Verificá una salida confirmada por ID de entrada, ningún lag pendiente y disponibilidad tras la caída de un broker. Esto demuestra el límite Kafka de este laboratorio, no entrega universal exactamente una vez, capacidad productiva ni recuperación de desastres.'),
+        [
+          M(
+            'Check one committed output per input event ID: six orders in, six ready-for-kitchen events out.',
+            'Comprobá una salida confirmada por cada ID de evento de entrada: seis pedidos entran, seis eventos listos para la cocina salen.',
+            { go: ['6 → 6', 'input', 'output', 'green'], mark: ['checks'] },
+          ),
+          M(
+            'Check that the group has no lag left, and that everything still reads after a broker failed.',
+            'Comprobá que al grupo no le queda lag, y que todo se sigue leyendo después de que falló un broker.',
+            { go: ['lag 0', 'commit', 'tx', 'blue'] },
+          ),
+          M(
+            'That proves the Kafka boundary you stated, on this lab. It does not prove exactly once for the kitchen, production capacity or disaster recovery: name the guarantee and its limit.',
+            'Eso prueba el límite de Kafka que fijaste, en este laboratorio. No prueba exactamente una vez para la cocina, ni capacidad de producción, ni recuperación ante desastres: nombrá la garantía y su límite.',
+            { mark: ['checks'], at: 'checks' },
+          ),
+        ],
         B('Good engineers can name both the guarantee and its limit.', 'Un buen diseño puede nombrar tanto la garantía como su límite.'),
       ),
     ],
@@ -3143,21 +4931,69 @@ window.KAFKA_COURSE = (() => {
     'spring-java',
     B('Read and write with Spring', 'Leé y escribí con Spring'),
     B('A complete Java application. The same Kafka concepts.', 'Una aplicación Java completa. Los mismos conceptos de Kafka.'),
-    'spring',
+    'spring-app',
     [
       F(
         B('Write with KafkaTemplate', 'Escribí con KafkaTemplate'),
-        B('POST /orders/order-42 receives a JSON event. OrderProducer calls KafkaTemplate.send(topic, orderId, event). The key is the order ID; JsonSerializer turns the Java record into bytes. The HTTP response waits for the broker acknowledgment and includes partition and offset.', 'POST /orders/order-42 recibe un evento JSON. OrderProducer llama a KafkaTemplate.send(topic, orderId, event). La clave es el ID del pedido; JsonSerializer convierte el record Java en bytes. La respuesta HTTP espera la confirmación del broker e incluye partición y offset.'),
+        [
+          M(
+            'POST /orders/order-42 arrives with a JSON event, and the controller hands it to OrderProducer.',
+            'Llega POST /orders/order-42 con un evento JSON, y el controlador se lo pasa a OrderProducer.',
+            { go: ['POST', 'client', 'http'] },
+          ),
+          M(
+            'OrderProducer calls KafkaTemplate.send(topic, orderId, event): the key is the order ID, and JsonSerializer turns the Java record into bytes.',
+            'OrderProducer llama a KafkaTemplate.send(topic, orderId, event): la clave es el ID del pedido, y JsonSerializer convierte el record de Java en bytes.',
+            { go: ['order-42', 'http', 'template'] },
+          ),
+          M(
+            'The broker stores it in lab35 and acknowledges, with partition and offset; only then does the controller answer 202. That confirms storage, under acks=all, not that the kitchen did anything.',
+            'El broker lo guarda en lab35 y confirma, con partición y offset; recién ahí el controlador responde 202. Eso confirma el almacenamiento, con acks=all, no que la cocina haya hecho algo.',
+            { go: ['order-42', 'template', 'topic'], mark: ['http'] },
+          ),
+        ],
         B('A successful send confirms storage under acks=all, not kitchen processing.', 'Un send exitoso confirma almacenamiento con acks=all, no procesamiento en cocina.'),
       ),
       F(
         B('Read with @KafkaListener', 'Leé con @KafkaListener'),
-        B('OrderConsumer receives a ConsumerRecord<String, OrderPlaced>. Spring manages polling and the spring-kitchen group. With auto-commit disabled and AckMode.RECORD, a normal listener return triggers committing the next offset. earliest applies only when the group has no valid committed position.', 'OrderConsumer recibe un ConsumerRecord<String, OrderPlaced>. Spring administra poll y el grupo spring-kitchen. Con auto-commit desactivado y AckMode.RECORD, el retorno normal del listener dispara el commit del próximo offset. earliest se aplica solo si el grupo no tiene una posición confirmada válida.'),
+        [
+          M(
+            'Spring polls for the group spring-kitchen, and OrderConsumer receives a ConsumerRecord<String, OrderPlaced>.',
+            'Spring hace el poll para el grupo spring-kitchen, y OrderConsumer recibe un ConsumerRecord<String, OrderPlaced>.',
+            { go: ['order-42', 'topic', 'listener', 'purple'] },
+          ),
+          M(
+            'Auto-commit is off and AckMode is RECORD: when the listener returns normally, the container commits the next offset.',
+            'El auto-commit está apagado y AckMode es RECORD: cuando el listener termina bien, el contenedor confirma el offset siguiente.',
+            { go: ['commit', 'listener', 'commit', 'green'] },
+          ),
+          M(
+            'A crash after the effect and before that commit repeats the effect. And earliest applies only when the group has no valid committed position.',
+            'Una caída después del efecto y antes de ese commit repite el efecto. Y earliest se aplica solo cuando el grupo no tiene una posición confirmada válida.',
+            { add: [['cross', 490, 315]], at: 'listener' },
+          ),
+        ],
         B('A crash after the effect and before the commit can repeat the effect.', 'Una caída entre el efecto y el commit puede repetir el efecto.'),
       ),
       F(
         B('Connect code to guarantees', 'Conectá código y garantías'),
-        B('KafkaConfig declares a NewTopic with three partitions, three replicas and min ISR 2. A second HTTP request is a new send, even with the same event ID. The in-memory /received list is only an observation tool. On a listener error, this example stops the listener without committing the failed record.', 'KafkaConfig declara un NewTopic con tres particiones, tres réplicas e ISR mínimo 2. Otro pedido HTTP es un nuevo send, aunque tenga el mismo ID de evento. La lista /received en memoria solo sirve para observar. Ante un error, este ejemplo detiene el listener sin confirmar el mensaje fallido.'),
+        [
+          M(
+            'KafkaConfig declares the topic as a NewTopic: three partitions, three replicas and a minimum ISR of 2.',
+            'KafkaConfig declara el tópico como un NewTopic: tres particiones, tres réplicas y un ISR mínimo de 2.',
+            { mark: ['config', 'topic'], at: 'config' },
+          ),
+          M(
+            'A second HTTP request with the same event is a new send: lab35 gets a second record, at another offset.',
+            'Un segundo pedido HTTP con el mismo evento es un envío nuevo: lab35 recibe un segundo mensaje, en otro offset.',
+            { go: [B('order-42 again', 'order-42 otra vez'), 'client', 'topic', 'red'] },
+          ),
+          M(
+            'The /received list in memory is only for watching. If the listener fails, this example stops it without committing the failed record. Spring simplifies the code; it does not change the boundaries of Kafka.',
+            'La lista /received en memoria es solo para mirar. Si el listener falla, este ejemplo lo detiene sin confirmar el mensaje que falló. Spring simplifica el código; no cambia los límites de Kafka.',
+            { add: [['cross', 490, 315]], mark: ['listener'], at: 'listener' },
+          ),
+        ],
         B('Spring simplifies the client code; it does not erase Kafka’s transaction boundaries.', 'Spring simplifica el cliente; no elimina los límites transaccionales de Kafka.'),
       ),
     ],
@@ -3254,5 +5090,5 @@ window.KAFKA_COURSE = (() => {
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.6.0', kit: '3.0.0', kafka: '4.4.0', date: '2026-12-07', units, lessons, B };
+  return { version: '2.7.0', kit: '3.0.0', kafka: '4.4.0', date: '2026-12-08', units, lessons, B };
 })();
