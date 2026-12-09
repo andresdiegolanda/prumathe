@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-09]
+
+### Agregado
+
+- El sitio suma un historial de aprendizaje para quien entra con GitHub, en `/historial`: cinco números, el avance de cada curso en el tiempo, la actividad por día, los últimos eventos y cada curso lección por lección. El servidor fecha cada laboratorio y cada control desde ahora, y el historial es privado o público, con su enlace en `/u/<login>`. El panel de la portada dice para qué sirve entrar y enlaza el historial. Detalle en [`site/README.md`](site/README.md).
+
 ## [2026-12-08]
 
 ### Cambiado

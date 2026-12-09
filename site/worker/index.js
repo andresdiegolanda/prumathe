@@ -1,6 +1,6 @@
 /* The Worker of the published site. Every file of site/dist is served by the assets layer; only the
-   addresses under /api reach this code (run_worker_first in wrangler.jsonc). They keep the progress
-   of each course for the learners who sign in with GitHub:
+   addresses under /api and /u reach this code (run_worker_first in wrangler.jsonc). They keep the
+   progress of each course for the learners who sign in with GitHub, and its history:
 
      GET    /api/auth/login?return=/path   starts the sign-in at GitHub
      GET    /api/auth/callback             GitHub comes back here; a session cookie is set
@@ -9,12 +9,19 @@
      DELETE /api/me                        erases the learner and everything kept about them
      GET    /api/progress/<course>         the progress kept for a course
      PUT    /api/progress/<course>         joins the progress of the browser with the one kept
+     GET    /api/history                   the history of the learner: progress, events, visibility
+     PUT    /api/history                   makes the history public or private
+     GET    /api/history/u/<login>         the history of a learner who made it public
+     GET    /u/<login>                     the page of that public history, historial.html
 
    What is kept, in the D1 database DB: the GitHub numeric id and login, the progress of each course
-   (which labs and checkpoints are done) and the sessions, by a hash of their token. No email, no
-   access token: the token GitHub gives is used once, to ask who signed in, and dropped.
+   (which labs and checkpoints are done), the history (each mark that arrives, with its date, and
+   whether the history is public) and the sessions, by a hash of their token. No email, no access
+   token: the token GitHub gives is used once, to ask who signed in, and dropped.
    Progress is joined, never replaced: a mark that is done in the browser or on the server stays
-   done. Sign-in needs the secret GITHUB_CLIENT_SECRET; without it, /api/me says that sign-in is not
+   done. The history starts with the marks made after it was published: marks of unknown date, the
+   ones kept before or the ones a browser had before signing in, are part of the progress and not
+   of the events. Sign-in needs the secret GITHUB_CLIENT_SECRET; without it, /api/me says that sign-in is not
    available, the rest of /api answers 503, and the site works as before, with the progress in each
    browser. */
 
@@ -27,6 +34,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, login TEXT NOT NULL, created_at TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS progress (user_id INTEGER NOT NULL, course TEXT NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (user_id, course))',
+  'CREATE TABLE IF NOT EXISTS events (user_id INTEGER NOT NULL, course TEXT NOT NULL, lesson TEXT NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, course, lesson, mark))',
+  'CREATE TABLE IF NOT EXISTS profiles (user_id INTEGER PRIMARY KEY, since INTEGER NOT NULL, public INTEGER NOT NULL DEFAULT 0)',
 ];
 let ready = false;
 async function schema(env) {
@@ -69,6 +78,8 @@ function clean(progress) {
   }
   return out;
 }
+// The marks of a progress object, as course lesson and mark.
+const marksOf = (progress) => Object.entries(progress).flatMap(([slug, m]) => Object.keys(m).map((k) => [slug, k]));
 function join(a, b) {
   const out = clean(a);
   for (const [slug, marks] of Object.entries(clean(b))) out[slug] = { ...out[slug], ...marks };
@@ -83,6 +94,21 @@ async function user(request, env) {
     .first();
   if (!row || row.expires_at < Date.now()) return null;
   return { id: row.id, login: row.login };
+}
+
+async function history(env, id) {
+  const [profile, progress, events] = await env.DB.batch([
+    env.DB.prepare('SELECT since, public FROM profiles WHERE user_id = ?').bind(id),
+    env.DB.prepare('SELECT course, data FROM progress WHERE user_id = ?').bind(id),
+    env.DB.prepare('SELECT course, lesson, mark, at FROM events WHERE user_id = ? ORDER BY at').bind(id),
+  ]);
+  const p = profile.results[0];
+  return {
+    since: p ? p.since : null,
+    public: !!p?.public,
+    progress: Object.fromEntries(progress.results.map((r) => [r.course, clean(JSON.parse(r.data))])),
+    events: events.results,
+  };
 }
 
 function login(env, url) {
@@ -135,6 +161,8 @@ async function callback(env, url, request) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // A public history has an address of its own; its page reads the login from the address.
+    if (url.pathname.startsWith('/u/')) return env.ASSETS.fetch(new Request(new URL('/historial', url), request));
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     // /api/me always answers, so a page can ask without filling the console with errors.
     const available = !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.DB);
@@ -151,16 +179,39 @@ export default {
       if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
       return json({ ok: true }, 200, { 'Set-Cookie': cookie('pm_session', '', 0) });
     }
+    const pub = path.match(/^\/api\/history\/u\/([A-Za-z0-9-]{1,39})$/)?.[1];
+    if (pub && request.method === 'GET') {
+      const owner = await env.DB.prepare('SELECT u.id, u.login FROM users u JOIN profiles p ON p.user_id = u.id WHERE u.login = ? COLLATE NOCASE AND p.public = 1').bind(pub).first();
+      if (!owner) return json({ error: 'not found' }, 404);
+      return json({ login: owner.login, ...(await history(env, owner.id)), own: false });
+    }
     const me = await user(request, env);
     if (path === '/api/me' && request.method === 'GET') return json({ available: true, login: me ? me.login : null });
     if (!me) return json({ error: 'not signed in' }, 401);
     if (path === '/api/me' && request.method === 'DELETE') {
       await env.DB.batch([
+        env.DB.prepare('DELETE FROM events WHERE user_id = ?').bind(me.id),
+        env.DB.prepare('DELETE FROM profiles WHERE user_id = ?').bind(me.id),
         env.DB.prepare('DELETE FROM progress WHERE user_id = ?').bind(me.id),
         env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(me.id),
         env.DB.prepare('DELETE FROM users WHERE id = ?').bind(me.id),
       ]);
       return json({ ok: true }, 200, { 'Set-Cookie': cookie('pm_session', '', 0) });
+    }
+    if (path === '/api/history' && request.method === 'GET') return json({ login: me.login, ...(await history(env, me.id)), own: true });
+    if (path === '/api/history' && request.method === 'PUT') {
+      let body;
+      try {
+        body = JSON.parse(await request.text());
+      } catch {
+        return json({ error: 'not JSON' }, 400);
+      }
+      if (typeof body.public !== 'boolean') return json({ error: 'public must be true or false' }, 400);
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO profiles (user_id, since) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING').bind(me.id, Date.now()),
+        env.DB.prepare('UPDATE profiles SET public = ? WHERE user_id = ?').bind(body.public ? 1 : 0, me.id),
+      ]);
+      return json({ public: body.public });
     }
     const course = path.match(/^\/api\/progress\/([a-z0-9-]{1,64})$/)?.[1];
     if (course && request.method === 'GET') {
@@ -170,19 +221,28 @@ export default {
     if (course && request.method === 'PUT') {
       const text = await request.text();
       if (text.length > MAX_BODY) return json({ error: 'too large' }, 413);
-      let sent;
+      let sent, joining;
       try {
-        sent = JSON.parse(text).progress;
+        ({ progress: sent, join: joining } = JSON.parse(text));
       } catch {
         return json({ error: 'not JSON' }, 400);
       }
       const row = await env.DB.prepare('SELECT data FROM progress WHERE user_id = ? AND course = ?').bind(me.id, course).first();
-      const joined = join(row ? JSON.parse(row.data) : {}, sent);
-      await env.DB.prepare(
-        'INSERT INTO progress (user_id, course, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, course) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at',
-      )
-        .bind(me.id, course, JSON.stringify(joined), new Date().toISOString())
-        .run();
+      const kept = row ? clean(JSON.parse(row.data)) : {};
+      const joined = join(kept, sent);
+      // Each mark that the server did not have is an event of the history, dated now. A page that
+      // joins what its browser already had, when it opens (join: true), brings marks of unknown
+      // date: they enter the progress and not the history.
+      const known = new Set(marksOf(kept).map(([l, m]) => l + ':' + m));
+      const fresh = joining ? [] : marksOf(joined).filter(([l, m]) => !known.has(l + ':' + m));
+      const now = Date.now();
+      await env.DB.batch([
+        env.DB.prepare(
+          'INSERT INTO progress (user_id, course, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id, course) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at',
+        ).bind(me.id, course, JSON.stringify(joined), new Date(now).toISOString()),
+        env.DB.prepare('INSERT INTO profiles (user_id, since) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING').bind(me.id, now),
+        ...fresh.map(([lesson, mark]) => env.DB.prepare('INSERT OR IGNORE INTO events (user_id, course, lesson, mark, at) VALUES (?, ?, ?, ?, ?)').bind(me.id, course, lesson, mark, now)),
+      ]);
       return json({ progress: joined });
     }
     return json({ error: 'not found' }, 404);

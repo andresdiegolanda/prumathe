@@ -94,7 +94,21 @@ if (!published.includes('<script src="assets/site.js"></script>')) throw new Err
 published = published.replace('<script src="assets/site.js"></script>', '<script src="assets/site.js"></script>\n<script src="assets/progress.js"></script>');
 fs.writeFileSync(path.join(dist, 'index.html'), withPublished(published, 'index.html'));
 fs.copyFileSync(path.join(site, '404.html'), path.join(dist, '404.html'));
+// The learning history: its page, at /historial and, through the Worker, at /u/<login>.
+fs.copyFileSync(path.join(site, 'historial.html'), path.join(dist, 'historial.html'));
 fs.cpSync(path.join(site, 'assets'), path.join(dist, 'assets'), { recursive: true });
+
+// What the history needs of each course, in the order of the home page: its title and its lessons,
+// with their unit and title, read from the course's own curriculum.
+const coursesJson = page.courses.map((c) => {
+  const ctx = { window: {} };
+  ctx.window.window = ctx.window;
+  vm.runInNewContext(fs.readFileSync(path.join(repo, c.slug, 'assets', 'curriculum.js'), 'utf8'), ctx);
+  const cur = Object.values(ctx.window).find((v) => v && Array.isArray(v.lessons));
+  if (!cur) throw new Error(`${c.slug}/assets/curriculum.js exposes no lessons`);
+  return { slug: c.slug, title: c.title, lessons: cur.lessons.map((l) => ({ slug: l.slug, unit: l.unit, title: l.title })) };
+});
+fs.writeFileSync(path.join(dist, 'assets', 'courses.json'), JSON.stringify({ courses: coursesJson }));
 
 // Each course: build it, then copy its dist/ under its folder name.
 for (const course of courses) {
@@ -138,7 +152,7 @@ const walk = (dir) => {
   }
 };
 walk(dist);
-pages.splice(0, pages.length, 'index.html', ...pages.filter((p) => p !== 'index.html' && !p.split('/').includes('labs')));
+pages.splice(0, pages.length, 'index.html', ...pages.filter((p) => p !== 'index.html' && p !== 'historial.html' && !p.split('/').includes('labs')));
 const loc = (p) => `${origin}/${p === 'index.html' ? '' : p.endsWith('/index.html') ? p.slice(0, -'index.html'.length) : p}`;
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${esc(loc(p))}</loc></url>`).join('\n')}\n</urlset>\n`);

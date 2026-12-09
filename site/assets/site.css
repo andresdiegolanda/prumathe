@@ -484,3 +484,322 @@ button.btn {
 .account-privacy p {
   margin: 0.6rem 0 0;
 }
+
+/* The learning history (historial.html, assets/history.js): one color per course, in the order of
+   the home page, and one green from faint to full for the activity and the lessons. The colors of
+   the courses come from a palette checked for color blindness in both appearances. */
+.history {
+  --grid: #e3e7dc;
+  --c1: #257de0;
+  --c2: #f47230;
+  --c3: #00b894;
+  --c4: #f2a600;
+  --c5: #ee7fac;
+  --c6: #008a17;
+  --h0: #edf0e6;
+  --h2: #a9d2b4;
+  --h3: #6fae86;
+  --h4: #3d8c63;
+  --h5: #21664e;
+}
+html[data-theme='dark'] .history {
+  --grid: #2d463f;
+  --c1: #338ced;
+  --c2: #e76624;
+  --c3: #00a888;
+  --c4: #d28e05;
+  --c5: #e24d8b;
+  --c6: #0aac23;
+  --h0: #1c342e;
+  --h2: #2f6b55;
+  --h3: #3f8f6e;
+  --h4: #5ec79c;
+  --h5: #9fe3c4;
+}
+.history section {
+  border-top: 0;
+}
+.hist-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 2.5rem 0 1.5rem;
+}
+.hist-head h1 {
+  font: 2.6rem/1.1 var(--serif);
+  margin: 0 0 0.4rem;
+}
+.hist-head .who {
+  color: var(--muted);
+  margin: 0;
+}
+.hist-head .who a {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+}
+.hist-share {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  width: min(100%, 24rem);
+}
+.hist-share .seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.hist-share .seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+.hist-share .seg button.on {
+  background: var(--green);
+  color: var(--on-green);
+}
+.hist-share .link {
+  margin-top: 0.7rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font: 0.85rem var(--mono);
+}
+.hist-share .link.off {
+  opacity: 0.55;
+}
+.hist-share .link code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--soft);
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+}
+.hist-share small {
+  display: block;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+}
+.hist-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.5rem 0 1.25rem;
+}
+.hist-tile {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+.hist-tile .n {
+  font: 2.2rem/1 var(--serif);
+}
+.hist-tile .of {
+  font: 0.85rem var(--mono);
+  color: var(--muted);
+}
+.hist-tile .lab {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.history .hist-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem 1.4rem 1.1rem;
+  margin-bottom: 1.25rem;
+}
+.hist-card h2 {
+  font: 1.35rem var(--serif);
+  margin: 0 0 0.2rem;
+}
+.hist-card .sub {
+  color: var(--muted);
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+}
+.hist-grid2 {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+}
+.history svg text {
+  font-family: var(--sans);
+  fill: var(--ink);
+}
+.history svg .axis {
+  font: 11px var(--mono);
+  fill: var(--muted);
+}
+.hist-plot,
+.hist-heat {
+  position: relative;
+}
+.hist-plot svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.hist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+}
+.hist-legend i,
+.hist-events i,
+.hist-row .name i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.hist-tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  z-index: 5;
+}
+.hist-tip[hidden] {
+  display: none;
+}
+.hist-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+  margin-top: 0.6rem;
+}
+.hist-key span {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.hist-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hist-events li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  gap: 0.8rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  align-items: baseline;
+}
+.hist-events li:first-child {
+  border-top: 0;
+}
+.hist-events time {
+  font: 0.8rem var(--mono);
+  color: var(--muted);
+}
+.hist-events small {
+  display: block;
+  margin-left: 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.hist-events .what {
+  font: 0.75rem var(--mono);
+  border-radius: 4px;
+  padding: 1px 7px;
+  background: var(--mint);
+  color: var(--green-dark);
+}
+.hist-events .what.lab {
+  background: var(--soft);
+  color: var(--ink);
+}
+.hist-row {
+  display: grid;
+  grid-template-columns: 12rem 1fr 4.5rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.hist-row:first-child {
+  border-top: 0;
+}
+.hist-row .name {
+  font-size: 0.92rem;
+}
+.hist-row .cells {
+  max-width: 100%;
+  height: auto;
+}
+.hist-row .count {
+  font: 0.85rem var(--mono);
+  text-align: right;
+  color: var(--muted);
+}
+.hist-row.idle .name {
+  color: var(--muted);
+}
+.hist-table {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+}
+.hist-table summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.hist-table table {
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+.hist-table th,
+.hist-table td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.hist-empty {
+  color: var(--muted);
+}
+.hist-foot {
+  padding: 1.5rem 0 3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+@media (max-width: 900px) {
+  .hist-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hist-grid2 {
+    grid-template-columns: 1fr;
+  }
+  .hist-row {
+    grid-template-columns: 1fr 4rem;
+  }
+  .hist-row .cells {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
