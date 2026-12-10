@@ -129,6 +129,14 @@ header {
   text-decoration: none;
   flex-shrink: 0;
 }
+/* The mark goes to the Prumathe home page; the name, to the home page of this course. */
+.brand a {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
 .brand svg {
   width: 18px;
   height: 36px;

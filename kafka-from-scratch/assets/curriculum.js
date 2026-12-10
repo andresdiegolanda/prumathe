@@ -5161,5 +5161,5 @@ window.KAFKA_COURSE = (() => {
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.8.1', kit: '3.1.0', kafka: '4.4.0', date: '2026-12-10', units, lessons, faq, B };
+  return { version: '2.8.2', kit: '3.1.0', kafka: '4.4.0', date: '2026-12-10', units, lessons, faq, B };
 })();

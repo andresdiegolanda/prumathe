@@ -67,9 +67,12 @@ const OTHER = [
 // The big picture is measured in both languages on the screen its scene was designed for.
 const SCENE = ['es', 'en'].map((lang) => ({ lang, theme: 'light', width: 1440, height: 900 }));
 
+// The learning history of the site loads only when the Worker of the site serves it, with its
+// assets from the root and its data from /api, so it cannot open from a file (site/README.md).
+const serverOnly = { site: ['historial.html'] };
 const pagesOf = (folder) => {
   const dir = path.join(repo, folder);
-  const html = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.html')).sort() : []);
+  const html = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.html') && !(serverOnly[folder] || []).includes(f)).sort() : []);
   return [...html(dir), ...html(path.join(dir, 'lessons')).map((f) => 'lessons/' + f)];
 };
 const label = (c) => `${c.lang} ${c.theme} ${c.width}x${c.height}`;

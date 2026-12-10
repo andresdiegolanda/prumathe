@@ -4,8 +4,13 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ## [2026-12-10]
 
+### Cambiado
+
+- En los seis cursos, la marca del encabezado lleva a la portada de prumathe.com y el nombre del curso sigue llevando al inicio del curso; el cambio está en el `assets/app.js` y el `assets/course.css` de cada uno. Suben de parche: Cloudflare 1.3.1, Docker y Kubernetes 1.7.1, Microsoft Entra 1.5.1, GitHub 1.7.1, Kafka 2.8.2 y LLMs, RAG y MCP 1.3.1; ningún kit cambia de contenido, y el de Cloudflare, que lleva la versión del curso, solo la actualiza.
+
 ### Corregido
 
+- [`scripts/test-visual.mjs`](scripts/test-visual.mjs) deja afuera `site/historial.html`: abre las páginas desde los archivos, y el historial solo carga servido por el Worker del sitio, así que fallaba como página sin dibujar.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.8.1, kit sin cambios: el enlace que abre el visor se explica. Al usarlo, una nota al lado dice que el visor corre en la máquina de quien cursa, qué paso del laboratorio lo levanta y cómo levantarlo, porque con el visor parado la pestaña nueva solo mostraba un error de conexión. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-12-09]
