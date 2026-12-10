@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-10]
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.8.1, kit sin cambios: el enlace que abre el visor se explica. Al usarlo, una nota al lado dice que el visor corre en la máquina de quien cursa, qué paso del laboratorio lo levanta y cómo levantarlo, porque con el visor parado la pestaña nueva solo mostraba un error de conexión. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-09]
 
 ### Agregado

@@ -502,6 +502,29 @@ header {
   font-size: 0.875rem;
   vertical-align: baseline;
 }
+/* Beside the viewer link once it is used: where the viewer runs and which step starts it. */
+.visor-hint {
+  margin: 8px 0 0;
+  padding: 9px 12px;
+  border: 1px solid var(--info-border);
+  border-left: 3px solid var(--orange);
+  border-radius: 6px;
+  background: var(--info-bg);
+  color: var(--text-soft);
+  font: 0.75rem/1.6 var(--sans);
+}
+.visor-hint code {
+  font: 0.6875rem var(--mono);
+  color: var(--ink);
+}
+.document .visor-hint {
+  max-width: none;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.document .visor-hint code {
+  font-size: 0.9375rem;
+}
 .frame-label .steps {
   display: flex;
   gap: 5px;

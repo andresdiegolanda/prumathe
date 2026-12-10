@@ -20,7 +20,8 @@
     glossarySearch = '',
     mapUnit = id === undefined ? 0 : course.lessons[Number(id)].unit,
     lastFocus = null,
-    homeUnit = 0;
+    homeUnit = 0,
+    visorOpened = false;
   try {
     lang = localStorage.getItem('kafka-course-language') || 'en';
     progress = JSON.parse(localStorage.getItem('kafka-course-progress') || '{}');
@@ -255,7 +256,7 @@
   }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div><h2>${e(L(s.title))}</h2><p>${gloss(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('I ran & understood it', 'Lo ejecuté y entendí') : t('Next step', 'Siguiente paso')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${gloss(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('I ran & understood it', 'Lo ejecuté y entendí') : t('Next step', 'Siguiente paso')} →</button></div>`;
   }
   // What each part of the command does, line by line, with a drawing of what it connects. A step
   // of several lines opens the first one; the others open on a click.
@@ -290,6 +291,22 @@
     return topic
       ? `<a class="btn visor-link" href="http://localhost:18090/?topic=${topic}&amp;lang=${lang}" target="_blank" rel="noopener noreferrer" title="${t('Opens the live viewer of your lab on the topic of this lesson', 'Abre el visor en vivo de tu laboratorio en el tópico de esta lección')}">${t('Open', 'Abrí')} <strong>${topic}</strong> ${t('in the viewer', 'en el visor')} ↗</a>`
       : '';
+  }
+  // Shown once the viewer link is used: where the viewer runs and which step of this lab starts it.
+  // The new tab cannot say why it does not connect, and the page cannot ask localhost itself
+  // without a browser permission prompt, so the hint says what to check instead.
+  function visorHint() {
+    const n = lesson.lab.findIndex((s) => /up -d.*\bvisor\b/.test(s.command || '')) + 1;
+    if (!visorLink() || !n) return '';
+    const up = '<code>docker compose up -d visor</code>';
+    const notYet =
+      n === 1
+        ? t(`if you have not run step 1 yet, start there`, `si todavía no hiciste el paso 1, empezá por ahí`)
+        : t(`if you have not reached step ${n} yet, follow the lab up to it`, `si todavía no llegaste al paso ${n}, seguí el laboratorio hasta ahí`);
+    return `<p class="visor-hint" role="status"${visorOpened ? '' : ' hidden'}>${t(
+      `The viewer runs on your machine, at localhost:18090, and step ${n} of this lab starts it. If the new tab cannot connect, the viewer is not running: ${notYet}; if you have, start the viewer with ${up} from the labs folder and open it again.`,
+      `El visor corre en tu máquina, en localhost:18090, y lo levanta el paso ${n} de este laboratorio. Si la pestaña nueva no se puede conectar, el visor no está corriendo: ${notYet}; si ya lo hiciste, levantalo con ${up} desde la carpeta labs y abrilo de nuevo.`,
+    )}</p>`;
   }
   function quizQuestion(q, qi) {
     const chosen = answers[qi],
@@ -327,7 +344,7 @@
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
-    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}</div></section>`;
+    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}</div></section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
     return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}</main></div>`;
@@ -386,6 +403,15 @@
     document
       .querySelectorAll('[data-copy]')
       .forEach((el) => (el.onclick = () => copyText(lesson.lab[+el.dataset.copy].command)));
+    // The link opens the viewer in a new tab as usual; the page only adds the hint beside it.
+    document.querySelectorAll('.visor-link').forEach((el) => {
+      const show = () => {
+        visorOpened = true;
+        document.querySelectorAll('.visor-hint').forEach((h) => (h.hidden = false));
+      };
+      el.onclick = show;
+      el.onauxclick = (event) => event.button === 1 && show();
+    });
     document.querySelectorAll('[data-lang]').forEach(
       (el) =>
         (el.onclick = () => {
