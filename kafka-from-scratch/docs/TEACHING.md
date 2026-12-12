@@ -102,7 +102,11 @@ Una apariencia es un valor de `html[data-theme]`: `light` (Clásico), `dark`, `r
 
 `labs/src/main/java/course/Lab.java` is only the dispatcher: one `case` per command. Each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), and `Kafka.java` holds what they share (addresses, client settings, the ACK and record lines). `npm run check` verifies that every command the lessons use has a `case` in `Lab.java`. Keep the output lines (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`) stable: the lessons and `scripts/test-labs.mjs` match them. Format with google-java-format before committing.
 
+Each step shows, under "What this command does", the code that each of its lines runs: `scripts/build.mjs` reads it from the kit into `assets/code.js`, the method that the `case` of `Lab.java` calls, with the comment above it, or the block of a service in `compose.yaml`. What the reader sees is the kit itself, so its comments are written for that reader: what each part does and why, short, without repeating the code.
+
 `labs/src/main/java/course/Lab.java` es solo el despachador: un `case` por comando. Cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), y `Kafka.java` tiene lo que comparten (direcciones, configuración de clientes, las líneas ACK y de mensaje). `npm run check` verifica que todo comando que usan las lecciones tenga un `case` en `Lab.java`. Mantené estables las líneas de salida (`ACK`, `RECORDS n`, `PROCESSED n`, `PASS: ...`, `INTENTIONAL CRASH`): las lecciones y `scripts/test-labs.mjs` las buscan. Formateá con google-java-format antes de confirmar.
+
+Cada paso muestra, en "Qué hace este comando", el código que corre cada una de sus líneas: `scripts/build.mjs` lo lee del kit y lo deja en `assets/code.js`, el método al que llama el `case` de `Lab.java`, con el comentario de arriba, o el bloque de un servicio en `compose.yaml`. Lo que se ve es el kit mismo, así que sus comentarios se escriben para quien lo lee: qué hace cada parte y por qué, cortos, sin repetir el código.
 
 ## The live viewer / El visor en vivo
 

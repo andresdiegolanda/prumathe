@@ -189,8 +189,10 @@ final class Streaming {
       throw new IllegalArgumentException("Use task-seed 27");
     }
     var props = producerProps(BOOT);
+    // The values are numbers, so the value serializer writes Longs, not text.
     props.put("value.serializer", "org.apache.kafka.common.serialization.LongSerializer");
     try (KafkaProducer<String, Long> p = new KafkaProducer<>(props)) {
+      // The partition is given explicitly (i % 3): two records land in each of the three.
       for (int i = 0; i < 6; i++) {
         var m =
             p.send(new ProducerRecord<>(topic(n), i % 3, "sensor-" + (i % 3), 10L * (i + 1)))

@@ -510,16 +510,20 @@ header {
   font-size: 0.875rem;
   vertical-align: baseline;
 }
-/* Beside the viewer link once it is used: where the viewer runs and which step starts it. */
+/* Beside the viewer link once it is used: where the viewer runs and which step starts it. It warns,
+   so it wears the colors of an error, with a sign and a title so that color is not the only cue. */
 .visor-hint {
   margin: 8px 0 0;
   padding: 9px 12px;
-  border: 1px solid var(--info-border);
-  border-left: 3px solid var(--orange);
+  border: 1px solid var(--wrong-border);
+  border-left: 4px solid var(--wrong-border);
   border-radius: 6px;
-  background: var(--info-bg);
-  color: var(--text-soft);
+  background: var(--wrong-bg);
+  color: var(--ink);
   font: 0.75rem/1.6 var(--sans);
+}
+.visor-hint strong span {
+  color: var(--wrong-border);
 }
 .visor-hint code {
   font: 0.6875rem var(--mono);
@@ -796,6 +800,51 @@ header {
   .cmd-parts > div {
     grid-template-columns: 1fr;
   }
+}
+/* The code a command runs, read from the kit: closed until asked for, it scrolls inside its frame. */
+.cmd-code {
+  margin-top: 8px;
+}
+.cmd-code summary {
+  cursor: pointer;
+  font: 600 0.6875rem var(--sans);
+  color: var(--green);
+}
+.cmd-code summary code {
+  font: 0.6875rem var(--mono);
+}
+.cmd-code-body {
+  position: relative;
+  margin-top: 6px;
+}
+.cmd-code-body .btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  font-size: 0.625rem;
+}
+.cmd-code pre {
+  max-height: 24rem;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: 0.6875rem/1.55 var(--mono);
+  tab-size: 2;
+}
+.cmd-code .cc {
+  color: var(--terminal-muted);
+  font-style: italic;
+}
+.document .cmd-code summary,
+.document .cmd-code summary code {
+  font-size: 0.9375rem;
+}
+.document .cmd-code pre {
+  font-size: 0.8125rem;
 }
 .lab-context {
   font-size: 0.6875rem;

@@ -45,6 +45,8 @@ final class Integrations {
         compatible
             ? "{\"type\":\"record\",\"name\":\"Order\",\"fields\":[{\"name\":\"amount\",\"type\":\"string\"},{\"name\":\"currency\",\"type\":\"string\",\"default\":\"ARS\"}]}"
             : "{\"type\":\"record\",\"name\":\"Order\",\"fields\":[{\"name\":\"amount\",\"type\":{\"type\":\"record\",\"name\":\"Money\",\"fields\":[{\"name\":\"cents\",\"type\":\"long\"}]}}]}";
+    // The compatible version adds a field with a default; the other one changes the type of amount.
+    // The question asked: can the new schema, as reader, read data written with the old one?
     var result =
         SchemaCompatibility.checkReaderWriterCompatibility(
             new Schema.Parser().parse(next), new Schema.Parser().parse(old));
@@ -57,6 +59,8 @@ final class Integrations {
 
   /** Connector and task state from the standalone worker's REST API. */
   static void connectStatus() throws Exception {
+    // The worker answers on its REST port, inside the Docker network: the state of the connector
+    // and of each of its tasks, RUNNING or FAILED with the trace of the error.
     var response =
         HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))

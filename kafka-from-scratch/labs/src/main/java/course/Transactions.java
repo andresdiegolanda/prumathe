@@ -48,6 +48,7 @@ final class Transactions {
   /** One committed transaction and one that is flushed to the log and then aborted. */
   static void transactions(int n) throws Exception {
     var props = producerProps(BOOT);
+    // A stable transactional.id: after a restart, the coordinator fences the old instance.
     props.put("transactional.id", "course-tx-" + n);
     try (KafkaProducer<String, String> p = new KafkaProducer<>(props)) {
       p.initTransactions();
@@ -56,6 +57,7 @@ final class Transactions {
       p.commitTransaction();
       p.beginTransaction();
       send(p, topic(n), null, null, "aborted", "ABORTED");
+      // flush() puts the record in the log: abort does not remove it, it adds an abort marker.
       p.flush();
       p.abortTransaction();
       System.out.println("One committed transaction and one flushed then aborted transaction.");
@@ -114,6 +116,7 @@ final class Transactions {
 
   /** The capstone proof: six inputs, one committed output per input, no lag left for the group. */
   static void verify(int n) throws Exception {
+    // Both topics read with read_committed: what an aborted transaction wrote does not count.
     var input = Consuming.read(topic(n), "read_committed");
     var out = Consuming.read(topic(n) + "-output", "read_committed");
     Map<String, Long> expected =
@@ -122,6 +125,7 @@ final class Transactions {
     Map<String, Long> observed =
         out.stream().collect(Collectors.groupingBy(ConsumerRecord::value, Collectors.counting()));
     long backlog = Consuming.lag(n, "eos-" + n);
+    // Exactly once: six inputs, one output for each, none repeated, and nothing left to read.
     if (input.size() != 6
         || !expected.equals(observed)
         || observed.values().stream().anyMatch(x -> x != 1)

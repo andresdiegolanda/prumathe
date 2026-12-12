@@ -2,6 +2,13 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-12]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.9.0 y kit 3.1.1: en "Qué hace este comando", cada línea muestra el código que corre, leído del kit por el build, y el código de los comandos del cliente del laboratorio suma comentarios para quien lo lee. Los modelos de las lecciones 03, 14, 15 y 20 suman controles para cambiar datos, la clave escrita en la 05 cae como mensaje en su partición, y la nota del visor y el estado del visor sin conexión se ven en rojo. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El sitio publicado pone en el encabezado de cada curso si se entró con GitHub, con el usuario y el enlace al historial o el enlace para entrar. El primer número del historial cuenta sobre las lecciones de los cursos en marcha, y sus avisos de error se ven en rojo. Detalle en [`site/README.md`](site/README.md).
+
 ## [2026-12-10]
 
 ### Cambiado

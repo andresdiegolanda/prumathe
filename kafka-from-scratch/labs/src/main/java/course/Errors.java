@@ -77,6 +77,8 @@ final class Errors {
     check(n);
     var numbers = producerProps(BOOT);
     numbers.put("value.serializer", "org.apache.kafka.common.serialization.IntegerSerializer");
+    // Two producers on the same topic: one writes Integers, the other one text. The broker stores
+    // bytes and checks neither; only the consumer's deserializer will notice.
     try (KafkaProducer<String, Integer> good = new KafkaProducer<>(numbers);
         KafkaProducer<String, String> bad = new KafkaProducer<>(producerProps(BOOT))) {
       String name = topic(n) + "-numbers";

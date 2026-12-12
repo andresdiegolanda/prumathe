@@ -8,9 +8,10 @@
    server, in both directions: a mark done in either place stays done. If the server brought marks
    that this browser did not have, the page is drawn again once, from the joined progress. A change
    that the course writes is sent as such, and the server dates it in the history; what the browser
-   had when the page opened is sent as a join (join: true), with no date. Without
-   a server that answers /api (a local copy, or a site where sign-in is not set up), it does
-   nothing. */
+   had when the page opened is sent as a join (join: true), with no date. On a course page it also
+   puts in the header where the progress goes: the GitHub user, with the way to the history, or
+   the way to sign in. Without a server that answers /api (a local copy, or a site where sign-in
+   is not set up), it does nothing. */
 (() => {
   // Only a page served over the network can reach a server.
   if (!/^https?:$/.test(location.protocol)) return;
@@ -43,9 +44,41 @@
       }
     };
     addEventListener('pagehide', () => timer && send(true));
+    // The header of the course says where the progress goes: with a session, the user name and the
+    // way to the history; without one, the way to sign in, back to this same page. The course draws
+    // its header again on every change, so the mark is put back each time.
+    const badge = (login) => {
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      const css = document.createElement('style');
+      css.textContent =
+        '.pm-account{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}' +
+        '.pm-account i{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}' +
+        '.pm-account.in i{background:var(--green,#21664e);border-color:var(--green,#21664e);opacity:1}' +
+        '@media (max-width:760px){.pm-account span{display:none}}';
+      document.head.append(css);
+      const put = () => {
+        const bar = document.querySelector('header .header-actions');
+        if (!bar || bar.querySelector('.pm-account')) return;
+        const es = (document.documentElement.lang || '').startsWith('es');
+        const a = document.createElement('a');
+        a.className = 'btn pm-account' + (login ? ' in' : '');
+        a.href = login ? `/historial?lang=${es ? 'es' : 'en'}` : `/api/auth/login?return=${encodeURIComponent(location.pathname + location.search)}`;
+        a.title = login
+          ? es ? `Entraste como ${login}: tu progreso se guarda en el servidor. Abrí tu historial.` : `Signed in as ${login}: your progress is kept on the server. Open your history.`
+          : es ? 'Tu progreso se guarda solo en este navegador. Entrá con GitHub para guardarlo también en el servidor.' : 'Your progress is kept only in this browser. Sign in with GitHub to keep it on the server too.';
+        a.setAttribute('aria-label', a.title);
+        a.innerHTML = `<i aria-hidden="true"></i><span>${login ? esc(login) : es ? 'Entrá con GitHub' : 'Sign in with GitHub'}</span>`;
+        bar.prepend(a);
+      };
+      put();
+      new MutationObserver(put).observe(document.body, { childList: true, subtree: true });
+    };
     api('me')
       .then((r) => (r.ok ? r.json() : null))
-      .then((who) => (who?.login ? api('progress/' + course) : null))
+      .then((who) => {
+        if (who?.available) badge(who.login || '');
+        return who?.login ? api('progress/' + course) : null;
+      })
       .then((r) => (r?.ok ? r.json() : null))
       .then((server) => {
         if (!server) return;

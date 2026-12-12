@@ -45,8 +45,10 @@ final class Producing {
     }
   }
 
+  /** One record with the key and value you type. The partitioner chooses the partition by key. */
   static void put(int n, String key, String value) throws Exception {
     try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
+      // No partition given: Murmur2 of the key bytes, modulo the partition count, chooses it.
       send(p, topic(n), null, null, key, value);
     }
   }
@@ -58,15 +60,18 @@ final class Producing {
    */
   static void sendModes(int n) throws Exception {
     try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
+      // 1. Fire and forget: send() returns a Future that nobody looks at.
       p.send(new ProducerRecord<>(topic(n), "order-1", "created"));
       System.out.println("FIRE-AND-FORGET key=order-1 result ignored");
 
+      // 2. Synchronous: get() blocks this thread until the broker answers.
       RecordMetadata m =
           p.send(new ProducerRecord<>(topic(n), "order-2", "created")).get(25, TimeUnit.SECONDS);
       System.out.printf(
           "SYNC key=order-2 partition=%d offset=%d thread=%s%n",
           m.partition(), m.offset(), Thread.currentThread().getName());
 
+      // 3. Asynchronous: the callback runs later, with the metadata or the error.
       p.send(
           new ProducerRecord<>(topic(n), "order-3", "created"),
           (metadata, error) -> {
@@ -79,6 +84,7 @@ final class Producing {
             }
           });
       System.out.println("RETURNED key=order-3 send() came back without a result");
+      // flush() waits until every record in the buffer has its answer.
       p.flush();
       System.out.println("FLUSHED every pending send has completed");
     }
@@ -90,6 +96,7 @@ final class Producing {
    */
   static void benchmark(int n, int linger, int size) throws Exception {
     var props = producerProps(BOOT);
+    // linger.ms: how long a batch waits for more records; batch.size: how big it can grow.
     props.put("linger.ms", "" + linger);
     props.put("batch.size", "" + size);
     props.put("compression.type", "lz4");
@@ -99,6 +106,7 @@ final class Producing {
       for (int i = 0; i < 2000; i++) {
         sent.add(p.send(new ProducerRecord<>(topic(n), "key-" + (i % 20), "x".repeat(300))));
       }
+      // The time counts until the last answer arrives, not until the last send() returns.
       for (var f : sent) {
         f.get(30, TimeUnit.SECONDS);
       }
@@ -121,6 +129,7 @@ final class Producing {
   /** Two separate send calls with the same key and value: two logical records. */
   static void duplicate(int n) throws Exception {
     try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
+      // Idempotence removes the retries of one send(), not a second send() of the same fact.
       for (int i = 0; i < 2; i++) {
         send(p, topic(n), null, null, "order-42", "event-E42");
       }
@@ -134,6 +143,7 @@ final class Producing {
       send(p, name, null, null, "A", "10");
       send(p, name, null, null, "B", "20");
       send(p, name, null, null, "A", "30");
+      // A null value is a tombstone: compaction will remove B altogether.
       send(p, name, null, null, "B", null);
     }
   }

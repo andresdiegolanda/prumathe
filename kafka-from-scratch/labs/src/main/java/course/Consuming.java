@@ -88,16 +88,20 @@ final class Consuming {
     }
   }
 
+  /** Prints every record of a topic, from the first one kept, and how many there were. */
   static void readAndPrint(String name, String isolation) throws Exception {
+    // A read outside any group: it starts at the beginning and moves no bookmark.
     var records = read(name, isolation);
     records.forEach(Kafka::print);
     System.out.println("RECORDS " + records.size());
   }
 
+  /** Both ends of each partition: the first offset still kept and the next offset to write. */
   static void offsets(int n) {
     try (KafkaConsumer<String, String> c =
         new KafkaConsumer<>(consumerProps(BOOT, "inspect", "read_uncommitted"))) {
       var ps = partitions(c, topic(n));
+      // beginning moves forward when retention deletes a segment; end grows with each append.
       var starts = c.beginningOffsets(ps, WAIT);
       var ends = c.endOffsets(ps, WAIT);
       for (var p : ps) {
@@ -114,6 +118,7 @@ final class Consuming {
       var ps = partitions(c, topic(n));
       var ends = c.endOffsets(ps, WAIT);
       var starts = c.beginningOffsets(ps, WAIT);
+      // What the group committed: for each partition, the next offset it will read.
       var committed =
           a.listConsumerGroupOffsets(group)
               .partitionsToOffsetAndMetadata()
@@ -122,6 +127,7 @@ final class Consuming {
       for (var tp : ps) {
         var off = committed.get(tp);
         long position = off == null ? starts.get(tp) : off.offset();
+        // Lag: records already written that the group has not committed yet.
         long gap = ends.get(tp) - position;
         sum += gap;
         System.out.printf(
@@ -144,6 +150,7 @@ final class Consuming {
       // The broker also refuses altering offsets of an active group.
       var ps = partitions(c, topic(n));
       var starts = c.beginningOffsets(ps, WAIT);
+      // The new bookmark of each partition: its first offset still kept.
       Map<TopicPartition, OffsetAndMetadata> next = new HashMap<>();
       starts.forEach((p, o) -> next.put(p, new OffsetAndMetadata(o)));
       a.alterConsumerGroupOffsets(group, next).all().get(30, TimeUnit.SECONDS);
@@ -155,8 +162,10 @@ final class Consuming {
   static void consume(int n, String group) throws Exception {
     try (KafkaConsumer<String, String> c =
         new KafkaConsumer<>(consumerProps(BOOT, group, "read_committed"))) {
+      // Subscribed with the group: it starts where the group's bookmark is and reads to the end.
       var records = snapshot(c, topic(n), true);
       records.forEach(Kafka::print);
+      // Commits the offset after the last record read in each partition: the next run starts there.
       c.commitSync();
       System.out.println(
           "PROCESSED "
@@ -174,6 +183,7 @@ final class Consuming {
     try (KafkaConsumer<String, String> c =
         new KafkaConsumer<>(consumerProps(BOOT, "course-inspect", "read_uncommitted"))) {
       TopicPartition tp = new TopicPartition(topic(n), 0);
+      // assign() takes the partition without a group; seek() sets the next offset to read.
       c.assign(List.of(tp));
       c.seek(tp, offset);
       long end = c.endOffsets(List.of(tp), WAIT).get(tp);
@@ -213,6 +223,7 @@ final class Consuming {
             });
     Runtime.getRuntime().addShutdownHook(hook);
     try (c) {
+      // The listener prints each rebalance: the partitions this member loses and the ones it gets.
       c.subscribe(
           List.of(topic(n)),
           new ConsumerRebalanceListener() {
@@ -229,6 +240,7 @@ final class Consuming {
         for (var r : rows) {
           print(r);
         }
+        // Commits after each batch is printed: a crash repeats at most that batch.
         if (!rows.isEmpty()) {
           c.commitSync();
         }
@@ -241,6 +253,7 @@ final class Consuming {
     System.out.println("STOPPED by wakeup(): the loop ended and the consumer closed.");
   }
 
+  /** The state of a group as the broker sees it: its members and the partitions of each. */
   static void describeGroup(String group) throws Exception {
     try (Admin a = admin()) {
       System.out.println(a.describeConsumerGroups(List.of(group)).all().get(30, TimeUnit.SECONDS));
@@ -251,6 +264,7 @@ final class Consuming {
   static void table(int n) throws Exception {
     Map<String, String> table = new LinkedHashMap<>();
     for (var r : read(topic(n), "read_committed")) {
+      // A null value is a tombstone: the key leaves the table.
       if (r.value() == null) {
         table.remove(r.key());
       } else {
@@ -264,6 +278,7 @@ final class Consuming {
   static void dedup(int n) throws Exception {
     Set<String> seen = new HashSet<>();
     for (var r : read(topic(n), "read_committed")) {
+      // add() is false when the value was already seen: that record is a repeat and is skipped.
       System.out.println((seen.add(r.value()) ? "APPLY " : "SKIP ") + r.value());
     }
     System.out.println("DEMO ONLY: the deduplication set is in memory, not a durable sink.");

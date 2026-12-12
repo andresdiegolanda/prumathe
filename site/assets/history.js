@@ -28,7 +28,7 @@
     copied: B('Copied', 'Copiado'),
     shareOn: B('Public: anyone with the link sees this same page.', 'Público: cualquiera con el enlace ve esta misma página.'),
     shareOff: B('Private: only you see it, signed in. Make it public to share the link.', 'Privado: solo vos lo ves, con tu sesión. Hacelo público para compartir el enlace.'),
-    lessons: B('complete lessons', 'lecciones completas'),
+    lessons: B('complete lessons, in the courses under way', 'lecciones completas, en los cursos en marcha'),
     labs: B('labs done', 'laboratorios hechos'),
     quizzes: B('checkpoints passed', 'controles aprobados'),
     days: B('days with activity', 'días con actividad'),
@@ -113,7 +113,8 @@
     const count = (k) => courses.reduce((n, c) => n + Object.values(c.progress).filter((m) => m[k]).length, 0);
     return {
       courses, now, since, perDay, streak,
-      total: courses.reduce((n, c) => n + c.lessons.length, 0),
+      // Out of the lessons of the courses under way: a course not started says nothing about the learner.
+      total: courses.filter((c) => c.started).reduce((n, c) => n + c.lessons.length, 0),
       complete: courses.reduce((n, c) => n + c.complete, 0),
       labs: count('lab'),
       quizzes: count('quiz'),
@@ -124,7 +125,7 @@
 
   function tiles(f) {
     const t = [
-      [f.complete, `${L(T.of)} ${f.total}`, L(T.lessons)],
+      [f.complete, f.total ? `${L(T.of)} ${f.total}` : '', L(T.lessons)],
       [f.labs, '', L(T.labs)],
       [f.quizzes, '', L(T.quizzes)],
       [f.activeDays, `${L(T.of)} ${f.spanDays}`, L(T.days)],
@@ -277,7 +278,7 @@
     document.title = `${L(T.title)} · Prumathe`;
     const app = document.getElementById('app');
     if (!data) {
-      const msg = failure === 'out' ? `<p>${e(L(T.signedOut))}</p><p><a class="btn primary" href="/api/auth/login?return=${encodeURIComponent('/historial?lang=' + lang)}">${e(L(T.signIn))}</a></p>` : failure ? `<p>${e(L(failure === 'missing' ? T.notFound : T.unavailable))}</p>` : '';
+      const msg = failure === 'out' ? `<p>${e(L(T.signedOut))}</p><p><a class="btn primary" href="/api/auth/login?return=${encodeURIComponent('/historial?lang=' + lang)}">${e(L(T.signIn))}</a></p>` : failure ? `<p class="hist-error" role="alert"><span aria-hidden="true">⚠</span> ${e(L(failure === 'missing' ? T.notFound : T.unavailable))}</p>` : '';
       app.innerHTML = `<div class="page history">${header()}<main id="main" class="hist-head"><div><h1>${e(L(T.title))}</h1>${msg}</div></main></div>`;
       bindHeader();
       return;

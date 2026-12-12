@@ -260,7 +260,7 @@ window.KAFKA_COURSE = (() => {
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.1.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.1.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.1.1 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.1.1. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -537,7 +537,7 @@ window.KAFKA_COURSE = (() => {
         B('Use a separate event ID when business deduplication matters.', 'Usá un ID de evento propio si necesitás deduplicar hechos de negocio.'),
       ),
     ],
-    B('Select each field to inspect its purpose. Advance to reveal the broker-assigned address.', 'Seleccioná cada campo para ver su función. Avanzá para revelar la dirección asignada por el broker.'),
+    B('Select each field to inspect its purpose. Change the key and the type of timestamp, and advance to reveal the broker-assigned address.', 'Seleccioná cada campo para ver su función. Cambiá la clave y el tipo de timestamp, y avanzá para revelar la dirección asignada por el broker.'),
     [
       Q(
         B('Can two records have the same key?', '¿Dos mensajes pueden tener la misma clave?'),
@@ -2086,7 +2086,7 @@ window.KAFKA_COURSE = (() => {
         B('One bad record blocks its partition until you decide.', 'Un mensaje malo bloquea su partición hasta que decidas.'),
       ),
     ],
-    B('Switch the error between retriable and permanent. Watch what reaches the callback.', 'Cambiá el error entre reintentable y permanente. Mirá qué le llega al callback.'),
+    B('Make the record bigger than max.request.size, 1 MB by default. Watch what reaches the callback: RecordTooLarge, a permanent error that no retry fixes.', 'Hacé el mensaje más grande que max.request.size, 1 MB por omisión. Mirá qué le llega al callback: RecordTooLarge, un error permanente que ningún reintento arregla.'),
     [
       Q(
         B('A send fails with NotEnoughReplicasException. What does the producer do by default?', 'Un envío falla con NotEnoughReplicasException. ¿Qué hace el productor por defecto?'),
@@ -2224,7 +2224,7 @@ window.KAFKA_COURSE = (() => {
         B('Your recovery plan must finish before the history disappears.', 'La recuperación tiene que terminar antes de que desaparezca la historia.'),
       ),
     ],
-    B('Expire the oldest segment. Notice that surviving offsets keep their numbers.', 'Vencé el segmento más viejo. Fijate que los offsets restantes conservan su número.'),
+    B('Lower the retention below the age of the closed segment. It is deleted whole, the log start moves, and the surviving offsets keep their numbers.', 'Bajá la retención por debajo de la edad del segmento cerrado. Se borra entero, el inicio del log se mueve y los offsets restantes conservan su número.'),
     [
       Q(
         B('A record was deleted by retention. Can resetting to earliest restore it?', 'La retención borró un mensaje. ¿Resetear a earliest lo recupera?'),
@@ -2879,7 +2879,7 @@ window.KAFKA_COURSE = (() => {
         B('A compatible schema change can still change business meaning.', 'Un cambio compatible de esquema igual puede cambiar el significado de negocio.'),
       ),
     ],
-    B('Switch from an optional field with a default to an incompatible type change. Inspect the reader/writer contract.', 'Pasá de un campo con valor por defecto a un cambio incompatible de tipo. Inspeccioná el contrato entre lector y escritor.'),
+    B('From scene 2 on, choose the change of v2 and the compatibility rule. A field with a default passes all three rules, removing a field passes only BACKWARD, and a change of type passes none.', 'Desde la escena 2, elegí el cambio de v2 y la regla de compatibilidad. Un campo con valor por defecto pasa las tres reglas, quitar un campo pasa solo BACKWARD, y un cambio de tipo no pasa ninguna.'),
     [
       Q(
         B('Backward compatibility asks whether…', 'La compatibilidad hacia atrás pregunta si…'),
@@ -5161,5 +5161,5 @@ window.KAFKA_COURSE = (() => {
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.8.2', kit: '3.1.0', kafka: '4.4.0', date: '2026-12-10', units, lessons, faq, B };
+  return { version: '2.9.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-12', units, lessons, faq, B };
 })();

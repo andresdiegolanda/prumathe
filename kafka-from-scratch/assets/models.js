@@ -141,22 +141,30 @@ window.KAFKA_MODELS = (() => {
 
   // 03 Inside a record: key, value, headers and timestamp, and the address the broker gives it.
   M['inside-record'] = (k) => {
-    const { step, t, C } = k;
-    let s = head(k, 'INSIDE A RECORD · ORDER-42', 'ADENTRO DE UN MENSAJE · ORDER-42', [
+    const { step, state, t, C } = k;
+    // The reader can write another key and choose which clock the timestamp keeps: CreateTime, the
+    // producer's, or LogAppendTime, the broker's when it appends the record.
+    const key = String(state.key || 'order-42').slice(0, 30);
+    const append = state.ts === 'LogAppendTime';
+    // The key chooses the partition: Murmur2 of its bytes, modulo the three partitions of orders.
+    const p = k.murmur2(key) % 3;
+    let s = head(k, `INSIDE A RECORD · ${key.toUpperCase()}`, `ADENTRO DE UN MENSAJE · ${key.toUpperCase()}`, [
       ['Four fields, four jobs.', 'Cuatro campos, cuatro trabajos.'],
       ['Context travels with the fact.', 'El contexto viaja con el hecho.'],
       ['The address arrives after the append.', 'La dirección llega después de agregarlo.'],
     ]);
     s += k.box(20, 150, 130, 80, t('Café', 'Café'), t('producer', 'productor'), C.orange, 'producer', t('The producer builds the record and its serializers turn key and value into bytes.', 'El productor arma el mensaje y sus serializadores convierten clave y valor en bytes.'));
     s += k.zone(172, 92, 410, 230, t('RECORD', 'MENSAJE'));
-    s += k.box(190, 120, 374, 50, t('key · order-42', 'clave · order-42'), t('the entity the fact is about', 'la entidad de la que habla el hecho'), C.orange, 'key', t('The key often names an entity. It chooses the partition and can repeat in many records.', 'La clave suele nombrar una entidad. Elige la partición y puede repetirse en muchos mensajes.'));
+    s += k.box(190, 120, 374, 50, t(`key · ${key}`, `clave · ${key}`), t('the entity the fact is about', 'la entidad de la que habla el hecho'), C.orange, 'key', t('The key often names an entity. It chooses the partition and can repeat in many records.', 'La clave suele nombrar una entidad. Elige la partición y puede repetirse en muchos mensajes.'));
     s += k.box(190, 180, 374, 58, t('value', 'valor'), '{"event":"OrderPlaced","eventId":"E42","amount":120}', C.green, 'value', t('The value holds the fact, as bytes. Kafka imposes no format: the consumer must read the one the producer wrote.', 'El valor tiene el hecho, como bytes. Kafka no impone formato: el consumidor tiene que leer el que escribió el productor.'));
     s += k.box(190, 248, 180, 56, t('headers', 'cabeceras'), 'trace-id · schema', C.blue, 'headers', t('Context beside the fact, such as a trace ID. Headers do not choose the partition.', 'Contexto al lado del hecho, como un ID de traza. Las cabeceras no eligen la partición.'));
-    s += k.box(384, 248, 180, 56, 'timestamp', '10:42:03 · CreateTime', C.blue, 'timestamp', t('By default the time the producer created the record; message.timestamp.type can make it the append time.', 'Por defecto la hora en que el productor creó el mensaje; message.timestamp.type puede hacerla la hora de ingreso.'));
+    s += k.box(384, 248, 180, 56, 'timestamp', append ? '10:42:05 · LogAppendTime' : '10:42:03 · CreateTime', C.blue, 'timestamp', append ? t('With message.timestamp.type=LogAppendTime the broker writes its own time when it appends the record, two seconds after the producer created it here.', 'Con message.timestamp.type=LogAppendTime el broker escribe su propia hora cuando agrega el mensaje, acá dos segundos después de que el productor lo creó.') : t('By default the time the producer created the record; message.timestamp.type can make it the append time.', 'Por defecto la hora en que el productor creó el mensaje; message.timestamp.type puede hacerla la hora de ingreso.'));
     s += k.arrow(150, 190, 170, 190, C.orange) + k.arrow(584, 200, 608, 200, C.green);
-    s += k.box(610, 150, 130, 100, 'Broker', t('orders · P0', 'orders · P0'), C.green, 'broker', t('The broker appends the record to the partition and only then gives it an offset.', 'El broker agrega el mensaje a la partición y recién ahí le da un offset.'));
-    if (step === 2) s += k.box(190, 340, 374, 50, t('orders · P0 · offset 7', 'orders · P0 · offset 7'), t('given by the broker, after the append', 'lo da el broker, después de agregarlo'), C.green, 'address', t('Topic, partition and offset name a place in the log, not the business fact.', 'Tópico, partición y offset nombran un lugar del log, no el hecho de negocio.'));
+    s += k.box(610, 150, 130, 100, 'Broker', `orders · P${p}`, C.green, 'broker', t('The broker appends the record to the partition and only then gives it an offset.', 'El broker agrega el mensaje a la partición y recién ahí le da un offset.'));
+    if (step === 2) s += k.box(190, 340, 374, 50, `orders · P${p} · offset 7`, t('given by the broker, after the append', 'lo da el broker, después de agregarlo'), C.green, 'address', t('Topic, partition and offset name a place in the log, not the business fact.', 'Tópico, partición y offset nombran un lugar del log, no el hecho de negocio.'));
     else s += k.txt(377, 370, [t('Kafka keeps key and value as bytes.', 'Kafka guarda clave y valor como bytes.'), t('Which clock does a timestamp describe?', '¿Qué reloj describe un timestamp?')][step], 13, C.muted, 'middle');
+    k.field('key', 'Record key', 'Clave', key, 30);
+    k.choice('ts', 'Timestamp', 'Timestamp', ['CreateTime', 'LogAppendTime'], append ? 'LogAppendTime' : 'CreateTime');
     return s;
   };
 
@@ -196,7 +204,9 @@ window.KAFKA_MODELS = (() => {
       ['The key decides what stays in order.', 'La clave decide qué queda en orden.'],
       ['Adding partitions moves keys, not old records.', 'Agregar particiones mueve claves, no mensajes viejos.'],
     ]);
-    s += k.box(20, 92, 180, 58, key, t('key · UTF-8 bytes', 'clave · bytes UTF-8'), C.orange, 'key', t('The producer serializes the key; the partitioner hashes those bytes.', 'El productor serializa la clave; el particionador procesa esos bytes.'));
+    // A long key is cut to fit its box and its record; the whole key is in their detail.
+    const cut = (x, max) => (x.length > max ? x.slice(0, max - 1) + '…' : x);
+    s += k.box(20, 92, 180, 58, cut(key, 16), t('key · UTF-8 bytes', 'clave · bytes UTF-8'), C.orange, 'key', t(`The producer serializes the key, ${key}; the partitioner hashes those bytes.`, `El productor serializa la clave, ${key}; el particionador procesa esos bytes.`));
     s += k.arrow(200, 121, 236, 121, C.orange);
     s += k.box(238, 92, 230, 58, `Murmur2 % ${n}`, `= ${target}`, C.blue, 'hash', t('A positive Murmur2 hash of the key bytes, modulo the number of partitions. Same bytes and same count give the same partition.', 'Un hash Murmur2 positivo de los bytes de la clave, módulo la cantidad de particiones. Mismos bytes y misma cantidad dan la misma partición.'));
     // The history was written with up to three partitions; a fourth one starts empty.
@@ -204,13 +214,27 @@ window.KAFKA_MODELS = (() => {
     const lanes = Array.from({ length: n }, () => []);
     ['order-42', 'order-1', 'order-2', 'store-1', 'order-42', 'order-1', 'store-3', 'order-2'].forEach((x) => lanes[k.murmur2(x) % written].push(x));
     const gap = n > 3 ? 68 : 80;
+    // Once the reader changes the key or the count, the record with that key lands at the end of its
+    // partition, with the next offset; the scenes are told without it, and they draw their own records
+    // there. A lane shows its last five records, with their real offsets, and then that one.
+    const tried = state.key !== undefined || state.n !== undefined;
+    const next = lanes[target].length;
+    let slot = 0;
     for (let p = 0; p < n; p++) {
       const y = 176 + gap * p;
+      const from = Math.max(0, lanes[p].length - 5);
+      const shown = lanes[p].slice(from).map((x, i) => ({ label: x, offset: from + i, id: `k${p}-${from + i}`, info: t(`Key ${x}, offset ${from + i} of P${p}.`, `Clave ${x}, offset ${from + i} de P${p}.`) }));
+      if (p === target && tried) {
+        shown.push({ label: cut(key, 8), offset: next, fill: 'amber', stroke: 'orange', id: 'yours', info: t(`The record with key ${key} goes to P${p}, at offset ${next}: Murmur2 of its bytes, modulo ${n}, gives ${p}.`, `El mensaje con clave ${key} va a P${p}, en el offset ${next}: Murmur2 de sus bytes, módulo ${n}, da ${p}.`) });
+        slot = shown.length - 1;
+      }
       s += k.txt(160, y + 36, 'P' + p, 14, p === target ? C.orange : C.muted, 'end', 'font-weight="650"');
-      s += k.log(180, y, 420, '', lanes[p].map((x, i) => ({ label: x, id: `k${p}-${i}`, info: t(`Key ${x}, offset ${i} of P${p}.`, `Clave ${x}, offset ${i} de P${p}.`) })), 'lane' + p, t(`Partition P${p}: records keep the partition they were written to.`, `Partición P${p}: los mensajes se quedan en la partición donde se escribieron.`));
-      if (p === 3) s += k.chip(500, y + 20, t('new, empty', 'nueva, vacía'), C.amber);
+      s += k.log(180, y, 420, '', shown, 'lane' + p, t(`Partition P${p}: records keep the partition they were written to.`, `Partición P${p}: los mensajes se quedan en la partición donde se escribieron.`));
+      if (p === 3 && p !== target) s += k.chip(500, y + 20, t('new, empty', 'nueva, vacía'), C.amber);
     }
-    s += k.route([[353, 150], [353, 164], [610, 164], [610, 176 + gap * target + 30], [602, 176 + gap * target + 30]], C.orange, true);
+    const ty = 176 + gap * target + 30;
+    s += k.route([[353, 150], [353, 164], [610, 164], [610, ty], [tried ? 180 + 12 + 69 * slot + 63 : 602, ty]], C.orange, true);
+    if (tried) s += k.txt(380, n > 3 ? 456 : 432, t(`Your record with key ${cut(key, 16)} goes to P${target}, at offset ${next}.`, `Tu mensaje con clave ${cut(key, 16)} va a P${target}, en el offset ${next}.`), 13, C.orange, 'middle', 'font-weight="600"');
     k.field('key', 'Record key', 'Clave', key);
     k.range('n', 'Partitions', 'Particiones', 1, 4, n);
     return s;
@@ -460,8 +484,11 @@ window.KAFKA_MODELS = (() => {
 
   // 14 Retry or give up: retriable errors, size limits on two sides, and a record nobody can read.
   M['errors-dlq'] = (k) => {
-    const { step, t, C } = k;
-    const permanent = !!k.value('toggle', false);
+    const { step, state, t, C } = k;
+    // The size of the record, chosen by the reader, against max.request.size, 1 MB by default: a bigger
+    // record fails in the producer itself, with a permanent error that no retry fixes.
+    const size = Math.max(100, Math.min(2000, Number(state.size) || 300));
+    const permanent = size > 1024;
     let s = head(k, 'RETRY OR GIVE UP', 'REINTENTAR O RENDIRSE', [
       ['Some errors pass if you wait.', 'Algunos errores pasan si esperás.'],
       ['Too large, in two places.', 'Demasiado grande, en dos lugares.'],
@@ -485,14 +512,19 @@ window.KAFKA_MODELS = (() => {
       s += k.route([[90, 287], [90, 381], [468, 381]], C.orange, true);
       s += k.box(470, 352, 270, 58, t('dead letter topic', 'tópico de descarte'), 'orders.dlq', C.green, 'dlq', t('Where a consumer copies a record it decided to skip, to look at it later.', 'Donde un consumidor copia un mensaje que decidió saltear, para revisarlo después.'));
     } else s += k.txt(380, 340, [t('Retriable: NotLeaderOrFollower, timeouts. Permanent: too large, no permission.', 'Reintentables: NotLeaderOrFollower, timeouts. Permanentes: muy grande, sin permiso.'), t('Both limits are about 1 MB by default.', 'Los dos límites son de alrededor de 1 MB por omisión.')][step], 13, C.muted, 'middle');
-    k.button('toggle', 'Switch the error', 'Cambiá el error');
+    s += k.chip(20, 184, t(`record of ${size} KB`, `mensaje de ${size} KB`), permanent ? C.ghost : C.mint);
+    k.range('size', 'Record size, KB', 'Tamaño del mensaje, KB', 100, 2000, size);
     return s;
   };
 
   // 15 History has a horizon: segments, retention, and the first offset still readable.
   M['retention-segments'] = (k) => {
-    const { step, t, C } = k;
-    const expired = !!k.value('toggle', step === 2);
+    const { step, state, t, C } = k;
+    // retention.ms in days, chosen by the reader, against the age of the newest record of the closed
+    // segment: 5 days in the first two scenes, 8 in the last. Older than the retention, it is deleted whole.
+    const days = Math.max(1, Math.min(10, Number(state.days) || 7));
+    const age = step === 2 ? 8 : 5;
+    const expired = age > days;
     const at = (o) => 71.5 + 69 * o;
     let s = head(k, 'HISTORY HAS A HORIZON', 'LA HISTORIA TIENE UN HORIZONTE', [
       ['Records go into segments.', 'Los mensajes van a segmentos.'],
@@ -510,12 +542,13 @@ window.KAFKA_MODELS = (() => {
     const start = expired ? 3 : 0;
     s += k.marker(at(start), 200, `${t('log start', 'inicio del log')} ${start}`, C.blue);
     if (step === 1) s += k.marker(at(1), 246, t('slow group: 1', 'grupo lento: 1'), C.purple);
-    if (step < 2) s += k.chip(560, 140, t('retention.ms = 7 days', 'retention.ms = 7 días'), C.panelAlt) + k.chip(560, 172, 'retention.bytes = -1', C.panelAlt);
+    const ret = t(`retention.ms = ${days} days`, `retention.ms = ${days} días`);
+    if (step < 2) s += k.chip(560, 140, ret, C.panelAlt) + k.chip(560, 172, 'retention.bytes = -1', C.panelAlt) + k.chip(560, 204, t(`closed segment: ${age} days old`, `segmento cerrado: ${age} días`), expired ? C.ghost : C.mint);
     else {
-      s += `<rect x="40" y="300" width="680" height="30" rx="8" fill="${C.mint}" stroke="${C.green}"/>` + k.txt(380, 320, t('retention.ms = 7 days', 'retention.ms = 7 días'), 12, C.ink, 'middle');
+      s += `<rect x="40" y="300" width="680" height="30" rx="8" fill="${C.mint}" stroke="${C.green}"/>` + k.txt(380, 320, ret, 12, C.ink, 'middle');
       for (let d = 0; d <= 7; d++) s += k.txt(40 + (680 / 7) * d, 400, d + (d === 7 ? t(' days', ' días') : ''), 11, C.muted, 'middle');
     }
-    k.button('toggle', 'Expire the closed segment', 'Vencé el segmento cerrado');
+    k.range('days', 'Retention, days', 'Retención, días', 1, 10, days);
     return s;
   };
 
@@ -640,8 +673,20 @@ window.KAFKA_MODELS = (() => {
 
   // 20 A contract that can evolve: the registry keeps versions; the broker keeps bytes.
   M['schema-registry'] = (k) => {
-    const { step, t, C } = k;
-    const breaking = !!k.value('toggle', false);
+    const { step, state, t, C } = k;
+    // From scene 2 on the reader chooses the change of v2 and the rule of the subject. As the schema
+    // registry defines them: BACKWARD lets the new reader read the old data, FORWARD lets the old
+    // reader read the new data, FULL asks for both. Each change says which of the three accept it.
+    const changes = [
+      ['add currency = "EUR"', 'agregar currency = "EUR"', 'v2  { amount, currency = "EUR" }', [true, true, true]],
+      ['add currency, no default', 'agregar currency sin default', 'v2  { amount, currency }', [false, true, false]],
+      ['amount: string to int', 'amount: de string a int', 'v2  { amount: int }', [false, false, false]],
+      ['remove amount', 'quitar amount', 'v2  { }', [true, false, false]],
+    ];
+    const modes = ['BACKWARD', 'FORWARD', 'FULL'];
+    const ci = Math.max(0, changes.findIndex((c) => c[0] === state.change || c[1] === state.change));
+    const mi = Math.max(0, modes.indexOf(state.mode));
+    const breaking = !changes[ci][3][mi];
     let s = head(k, 'A CONTRACT THAT CAN EVOLVE', 'UN CONTRATO QUE PUEDE EVOLUCIONAR', [
       ['Kafka stores bytes; a schema gives them meaning.', 'Kafka guarda bytes; un esquema les da sentido.'],
       ['Compatibility says who reads whose data.', 'La compatibilidad dice quién lee los datos de quién.'],
@@ -655,14 +700,18 @@ window.KAFKA_MODELS = (() => {
     s += k.route([[95, 178], [95, 270], [248, 270]], C.blue, true) + k.route([[665, 178], [665, 270], [512, 270]], C.blue, true);
     s += k.box(250, 230, 260, 80, t('Schema registry', 'Registro de esquemas'), t('subject orders-value', 'subject orders-value'), C.blue, 'registry', t('A separate service, not the broker: it keeps the versions of each subject and checks each new one.', 'Un servicio aparte, no el broker: guarda las versiones de cada subject y revisa cada versión nueva.'));
     s += k.chip(250, 324, 'v1  { amount: string }', C.mint);
-    if (step >= 1) s += k.chip(250, 354, breaking ? 'v2  { amount: int }' : 'v2  { amount, currency = "EUR" }', breaking ? C.ghost : C.mint);
-    if (step >= 1) s += k.box(540, 330, 200, 70, 'BACKWARD', breaking ? 'INCOMPATIBLE' : t('compatible: v2 reads v1', 'compatible: v2 lee v1'), breaking ? C.red : C.green, 'check', t('The rule of the subject: can the new reader read the data of the earlier version?', 'La regla del subject: ¿el lector nuevo puede leer los datos de la versión anterior?'));
+    if (step >= 1) s += k.chip(250, 354, changes[ci][2], breaking ? C.ghost : C.mint);
+    const reads = [t('compatible: v2 reads v1', 'compatible: v2 lee v1'), t('compatible: v1 reads v2', 'compatible: v1 lee v2'), t('compatible both ways', 'compatible en los dos sentidos')][mi];
+    if (step >= 1) s += k.box(540, 330, 200, 70, modes[mi], breaking ? t('INCOMPATIBLE · rejected', 'INCOMPATIBLE · rechazada') : reads, breaking ? C.red : C.green, 'check', t('The rule of the subject: can the new reader read the data of the earlier version?', 'La regla del subject: ¿el lector nuevo puede leer los datos de la versión anterior?'));
     if (step === 2) {
       k.details('wire', t('Each value on the wire: a magic byte, the schema ID, then the encoded value.', 'Cada valor en el cable: un byte mágico, el ID del esquema, y después el valor codificado.'));
       s += `<g class="selectable" tabindex="0" role="button" aria-label="wire" data-node="wire"><rect x="20" y="404" width="470" height="34" rx="6" fill="${C.white}" stroke="${C.line}"/></g>`;
       s += `<rect x="20" y="404" width="70" height="34" rx="6" fill="${C.panelAlt}"/><rect x="90" y="404" width="120" height="34" fill="${C.amber}"/>` + k.txt(55, 426, '0', 12, C.ink, 'middle') + k.txt(150, 426, t('schema ID 2', 'ID de esquema 2'), 12, C.ink, 'middle') + k.txt(350, 426, t('value, encoded', 'valor, codificado'), 12, C.ink, 'middle');
     }
-    k.button('toggle', 'Compatible or not', 'Compatible o no');
+    if (step >= 1) {
+      k.choice('change', 'Change in v2', 'Cambio en v2', changes.map((c) => t(c[0], c[1])), t(changes[ci][0], changes[ci][1]));
+      k.choice('mode', 'Compatibility', 'Compatibilidad', modes, modes[mi]);
+    }
     return s;
   };
 
@@ -752,7 +801,8 @@ window.KAFKA_MODELS = (() => {
       s += k.route([[551, 362], [551, 412], [222, 412]], C.purple);
       s += k.box(20, 384, 200, 56, t('Consumer', 'Consumidor'), t('drops a repeated event ID', 'descarta un ID de evento repetido'), C.purple, 'consumer', t('It keeps the event IDs it applied, so a second E42 changes nothing.', 'Guarda los IDs de evento que aplicó, así que un segundo E42 no cambia nada.'));
     }
-    k.button('toggle', 'Crash the relay', 'Hacé caer el relay');
+    // The relay exists from scene 2 on; before it, there is nothing to crash.
+    if (step >= 1) k.button('toggle', 'Crash the relay', 'Hacé caer el relay');
     return s;
   };
 

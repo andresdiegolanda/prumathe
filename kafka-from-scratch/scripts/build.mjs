@@ -34,7 +34,7 @@ const html = (lesson, page = null) => {
       ? `${about.lead.en} English and Rioplatense Spanish.`
       : `Learn Apache Kafka from zero through ${course.lessons.length} interactive visual lessons and Docker activities. English and Rioplatense Spanish. Works offline.`;
   const bodyAttr = lesson ? ` data-lesson="${lesson.id}"` : page ? ` data-page="${page}"` : '';
-  const extraScript = page === 'about' ? `<script src="${p}assets/about.js"></script>` : '';
+  const extraScript = page === 'about' ? `<script src="${p}assets/about.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
 <body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
@@ -161,6 +161,62 @@ end.writeUInt16LE(files.length, 10);
 end.writeUInt32LE(cd.length, 12);
 end.writeUInt32LE(offset, 16);
 fs.writeFileSync(path.join(root, 'downloads/kafka-labs.zip'), Buffer.concat([...local, cd, end]));
+
+/** The code that each lab command runs, read from the kit so that it never drifts from it:
+    assets/code.js, for "See the code" in the explanation of each command. A command of the lab
+    client is the method its case of Lab.java calls, with the comment above it; a service of
+    Compose is its block of compose.yaml. */
+const javaDir = path.join(root, 'labs/src/main/java/course');
+// The end of a Java block that opens at index i: braces counted outside strings, characters and comments.
+const blockEnd = (src, i) => {
+  let depth = 0;
+  for (; i < src.length; i++) {
+    const c = src[i], two = src.slice(i, i + 2);
+    if (two === '//') i = src.indexOf('\n', i);
+    else if (two === '/*') i = src.indexOf('*/', i) + 1;
+    else if (src.startsWith('"""', i)) i = src.indexOf('"""', i + 3) + 2;
+    else if (c === '"' || c === "'") {
+      for (i++; src[i] !== c; i++) if (src[i] === '\\') i++;
+    } else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return i;
+  }
+  return -1;
+};
+const lineOf = (src, i) => src.slice(0, i).split('\n').length;
+const code = {};
+const lab = fs.readFileSync(path.join(javaDir, 'Lab.java'), 'utf8');
+for (const m of lab.matchAll(/case "([\w-]+)" ->\s*([A-Z]\w*)\.(\w+)\(/g)) {
+  const [, command, cls, method] = m;
+  const file = cls + '.java';
+  const src = fs.readFileSync(path.join(javaDir, file), 'utf8');
+  const decl = new RegExp(`^ {2}(?:(?:public|private|protected|static|final|synchronized)\\s+)*[\\w<>\\[\\], ]+\\s${method}\\(`, 'm').exec(src);
+  if (!decl) throw new Error(`build: ${file} has no method ${method} for the command ${command}`);
+  // The comment right above the method belongs to it.
+  let start = decl.index;
+  const before = src.slice(0, start).replace(/\s+$/, '');
+  if (before.endsWith('*/')) start = before.lastIndexOf('/**') >= 0 ? before.lastIndexOf('/**') : before.lastIndexOf('/*');
+  start = src.lastIndexOf('\n', start) + 1;
+  const end = blockEnd(src, src.indexOf('{', decl.index));
+  const text = src.slice(start, end + 1).replace(/^ {2}/gm, '');
+  code['lab:' + command] = { file: 'labs/src/main/java/course/' + file, from: lineOf(src, start), to: lineOf(src, end), lang: 'java', text };
+}
+const compose = fs.readFileSync(path.join(root, 'labs/compose.yaml'), 'utf8').split('\n');
+const services = compose.indexOf('services:');
+for (let i = services + 1; i < compose.length && !/^\S/.test(compose[i]); i++) {
+  const m = /^ {2}([\w-]+):\s*$/.exec(compose[i]);
+  if (!m) continue;
+  let j = i + 1;
+  while (j < compose.length && (compose[j] === '' || compose[j].startsWith('    '))) j++;
+  while (compose[j - 1] === '') j--;
+  code['service:' + m[1]] = { file: 'labs/compose.yaml', from: i + 1, to: j, lang: 'yaml', text: compose.slice(i, j).map((x) => x.slice(2)).join('\n') };
+}
+// `up` with no service starts the three brokers, written one after the other.
+const [b1, b3] = [code['service:kafka1'], code['service:kafka3']];
+code['service:brokers'] = { file: 'labs/compose.yaml', from: b1.from, to: b3.to, lang: 'yaml', text: compose.slice(b1.from - 1, b3.to).map((x) => x.slice(2)).join('\n') };
+fs.writeFileSync(
+  path.join(root, 'assets/code.js'),
+  `/* Generated by scripts/build.mjs from the kit: the code each lab command runs. Do not edit it here;\n   edit the kit and build again. */\nwindow.KAFKA_CODE = ${JSON.stringify(code, null, 1)};\n`,
+);
 
 /** dist/ is the static site as Cloudflare Pages serves it. */
 const dist = path.join(root, 'dist');

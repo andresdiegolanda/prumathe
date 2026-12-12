@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. N
 
 ## First run / Primera ejecución
 
-Course kit 3.1.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 3.1.1. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 3.1.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 3.1.1. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
 Coming from an earlier kit: the first step of every lab erases the containers and the data that an earlier kit left, so its practice topics, numbered for other lessons, and a cluster created before Kafka 4.4, which keeps the feature levels it was created with, are gone when the lab starts. Only the volumes of the two services this kit no longer has, `mirror` and `share`, stay; the cleanup at the end of this guide removes them with the rest.
 

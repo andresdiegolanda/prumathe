@@ -55,6 +55,7 @@ final class Topics {
   static void prepare(int n) throws Exception {
     String name = topic(n);
     try (Admin a = admin()) {
+      // 1. The groups of this lesson: refused if one still has members, deleted if idle.
       Set<String> existingGroups =
           a.listConsumerGroups().all().get(30, TimeUnit.SECONDS).stream()
               .map(ConsumerGroupListing::groupId)
@@ -70,6 +71,7 @@ final class Topics {
           a.deleteConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS);
         }
       }
+      // 2. The topics of this lesson, and the internal topics of its Streams application, deleted.
       Set<String> all = a.listTopics().names().get(30, TimeUnit.SECONDS);
       List<String> remove =
           all.stream()
@@ -84,6 +86,7 @@ final class Topics {
               .toList();
       if (!remove.isEmpty()) {
         a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);
+        // Deletion finishes in the background: wait until the names are gone before creating them.
         long end = System.nanoTime() + WAIT.toNanos();
         while (!Collections.disjoint(a.listTopics().names().get(30, TimeUnit.SECONDS), remove)) {
           if (System.nanoTime() > end) {
@@ -100,9 +103,12 @@ final class Topics {
                 + " lesson's Kafka data was reset.");
         return;
       }
+      // 3. The topic again, empty: three partitions where the lesson compares them, one otherwise,
+      // always three replicas, and the configuration its experiment needs.
       int count = Set.of(4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35).contains(n) ? 3 : 1;
       Map<String, String> config = new HashMap<>();
       config.put("min.insync.replicas", n == 13 ? "3" : "2");
+      // Retention and compaction in seconds, not days, so that the lesson sees them happen.
       if (n == 15) {
         config.put("retention.ms", "10000");
         config.put("segment.ms", "1000");
@@ -123,6 +129,7 @@ final class Topics {
       } else {
         ensure(a, name, count, (short) 3, config);
       }
+      // 4. The other topics some lessons use: outputs, tables, dead letters.
       if (n == 17) {
         ensure(a, "lab17-effects", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
@@ -177,7 +184,9 @@ final class Topics {
     try (Admin a = admin()) {
       for (var d :
           a.describeTopics(List.of(topic(n))).allTopicNames().get(30, TimeUnit.SECONDS).values()) {
+        // Each partition with its leader, its replicas and its ISR.
         System.out.println(d);
+        // The configuration of the topic, reduced to the keys the lessons talk about.
         var cr = new ConfigResource(ConfigResource.Type.TOPIC, d.name());
         System.out.println(
             a
@@ -200,6 +209,10 @@ final class Topics {
     }
   }
 
+  /**
+   * Raises the partition count; it can never go down. The new partitions start empty, and from then
+   * on the default partitioner sends some keys to a different partition.
+   */
   static void expand(int n, int partitions) throws Exception {
     try (Admin a = admin()) {
       a.createPartitions(Map.of(topic(n), NewPartitions.increaseTo(partitions)))
@@ -209,6 +222,7 @@ final class Topics {
     }
   }
 
+  /** Who answers: the ID of the cluster and the brokers that the bootstrap address leads to. */
   static void cluster() throws Exception {
     try (Admin a = admin()) {
       System.out.println("CLUSTER " + a.describeCluster().clusterId().get(30, TimeUnit.SECONDS));

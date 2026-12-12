@@ -783,6 +783,27 @@ html[data-theme='dark'] .history {
 .hist-empty {
   color: var(--muted);
 }
+/* A history that cannot be shown: the colors of an error, with a sign so that color is not the only cue. */
+.hist-error {
+  max-width: 42rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b9524d;
+  border-left: 4px solid #b9524d;
+  border-radius: 8px;
+  background: #f6e2dc;
+  color: var(--ink);
+}
+.hist-error span {
+  color: #b9524d;
+  font-weight: 700;
+}
+html[data-theme='dark'] .hist-error {
+  border-color: #e0827a;
+  background: #3a2220;
+}
+html[data-theme='dark'] .hist-error span {
+  color: #e0827a;
+}
 .hist-foot {
   padding: 1.5rem 0 3rem;
   color: var(--muted);

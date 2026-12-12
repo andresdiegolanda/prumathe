@@ -38,9 +38,15 @@ final class Visor {
 
   private Visor() {}
 
+  /**
+   * Serves the viewer page and its state on one port, and reads the cluster every half second in a
+   * thread of its own. It only reads, so the lab commands print the same with the viewer open.
+   */
   static void run() throws Exception {
     int port = Integer.parseInt(System.getenv().getOrDefault("VISOR_PORT", "18090"));
+    // The reader of the cluster: Admin API calls and a consumer without a group.
     ClusterWatch watch = new ClusterWatch(Kafka.BOOT);
+    // The JDK's own HTTP server: the page, its files and /api/state.
     HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
     server.createContext("/", Visor::handle);
     server.setExecutor(Executors.newFixedThreadPool(4));
@@ -49,6 +55,7 @@ final class Visor {
     Thread loop = new Thread(() -> poll(watch, stop), "visor-poll");
     loop.setDaemon(true);
     loop.start();
+    // On Ctrl+C or docker compose stop: stop the loop, the server and the reader, in that order.
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(

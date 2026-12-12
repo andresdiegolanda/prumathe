@@ -263,13 +263,47 @@
   function commandParts(s) {
     const lines = window.KAFKA_COMMANDS ? window.KAFKA_COMMANDS.explainCommand(s.command) : [];
     if (!lines.length) return '';
-    const body = (x) => `<div class="cmd-figure">${x.figure[lang]}</div><dl class="cmd-parts">${x.parts.map((p) => `<div><dt><code>${e(p.text)}</code></dt><dd>${gloss(L(p.about))}</dd></div>`).join('')}</dl>`;
+    const body = (x) => `<div class="cmd-figure">${x.figure[lang]}</div><dl class="cmd-parts">${x.parts.map((p) => `<div><dt><code>${e(p.text)}</code></dt><dd>${gloss(L(p.about))}</dd></div>`).join('')}</dl>${codeBlock(x.line)}`;
     const title = t('What this command does', 'Qué hace este comando');
     return `<section class="cmd-explain" aria-label="${title}"><strong class="cmd-explain-title">${title}</strong>${
       lines.length === 1
         ? `<div class="cmd-line">${body(lines[0])}</div>`
         : lines.map((x, i) => `<details class="cmd-line"${i === 0 ? ' open' : ''}><summary><code>${e(x.line)}</code></summary>${body(x)}</details>`).join('')
     }</section>`;
+  }
+  // The code a line runs, from assets/code.js, which the build reads from the kit: the method of the
+  // lab client that a command calls, and the block of compose.yaml of each service it starts or runs.
+  function codeKeys(line) {
+    const C = window.KAFKA_CODE || {}, keys = [];
+    const run = /\brun\s+(?:--rm\s+)?(?:-d\s+)?([\w-]+)(?:\s+([\w-]+))?/.exec(line);
+    if (run) keys.push(run[1] === 'lab' ? 'lab:' + run[2] : 'service:' + run[1]);
+    // up or start with no service named: the services without a profile, the three brokers.
+    const up = /\b(?:up|start|restart)\b(.*)$/.exec(line);
+    const named = up ? up[1].trim().split(/\s+/).filter((s) => s && !s.startsWith('-')) : [];
+    if (up) keys.push(...(named.length ? named.map((s) => 'service:' + s) : ['service:brokers']));
+    return [...new Set(keys)].filter((k) => C[k]);
+  }
+  // Comments dimmed, as an editor shows them: whole comment lines, and a comment at the end of a line
+  // when it starts outside quotes.
+  function highlight(c) {
+    const mark = c.lang === 'yaml' ? '#' : '//';
+    return c.text
+      .split('\n')
+      .map((l) => {
+        if (c.lang === 'java' ? /^\s*(\/\/|\/\*|\*)/.test(l) : /^\s*#/.test(l)) return `<span class="cc">${e(l)}</span>`;
+        for (let i = l.indexOf(' ' + mark); i >= 0; i = l.indexOf(' ' + mark, i + 1))
+          if ((l.slice(0, i).match(/"/g) || []).length % 2 === 0) return e(l.slice(0, i)) + `<span class="cc">${e(l.slice(i))}</span>`;
+        return e(l);
+      })
+      .join('\n');
+  }
+  function codeBlock(line) {
+    return codeKeys(line)
+      .map((key) => {
+        const c = window.KAFKA_CODE[key];
+        return `<details class="cmd-code"><summary>${t('See the code', 'Ver el código')} · <code>${e(c.file.split('/').pop())}</code>, ${t('lines', 'líneas')} ${c.from} ${t('to', 'a')} ${c.to}</summary><div class="cmd-code-body"><button class="btn" data-copy-code="${e(key)}">${t('Copy', 'Copiar')} ⧉</button><pre><code>${highlight(c)}</code></pre></div></details>`;
+      })
+      .join('');
   }
   // What to observe after the step, in each place it shows: the terminal, the viewer, the console.
   function observeBlock(s) {
@@ -303,7 +337,7 @@
       n === 1
         ? t(`if you have not run step 1 yet, start there`, `si todavía no hiciste el paso 1, empezá por ahí`)
         : t(`if you have not reached step ${n} yet, follow the lab up to it`, `si todavía no llegaste al paso ${n}, seguí el laboratorio hasta ahí`);
-    return `<p class="visor-hint" role="status"${visorOpened ? '' : ' hidden'}>${t(
+    return `<p class="visor-hint" role="status"${visorOpened ? '' : ' hidden'}><strong><span aria-hidden="true">⚠</span> ${t('Viewer not opening?', '¿El visor no abre?')}</strong> ${t(
       `The viewer runs on your machine, at localhost:18090, and step ${n} of this lab starts it. If the new tab cannot connect, the viewer is not running: ${notYet}; if you have, start the viewer with ${up} from the labs folder and open it again.`,
       `El visor corre en tu máquina, en localhost:18090, y lo levanta el paso ${n} de este laboratorio. Si la pestaña nueva no se puede conectar, el visor no está corriendo: ${notYet}; si ya lo hiciste, levantalo con ${up} desde la carpeta labs y abrilo de nuevo.`,
     )}</p>`;
@@ -403,6 +437,7 @@
     document
       .querySelectorAll('[data-copy]')
       .forEach((el) => (el.onclick = () => copyText(lesson.lab[+el.dataset.copy].command)));
+    document.querySelectorAll('[data-copy-code]').forEach((el) => (el.onclick = () => copyText(window.KAFKA_CODE[el.dataset.copyCode].text)));
     // The link opens the viewer in a new tab as usual; the page only adds the hint beside it.
     document.querySelectorAll('.visor-link').forEach((el) => {
       const show = () => {
