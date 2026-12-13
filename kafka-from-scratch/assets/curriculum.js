@@ -1264,7 +1264,7 @@ window.KAFKA_COURSE = (() => {
       ),
       S(
         B('Start team A', 'Arrancá el equipo A'),
-        B('Keep this terminal running. Open a second terminal in the same labs folder and run the same command. Watch the assignment messages. Stop both with Ctrl+C when done.', 'Dejá esta terminal funcionando. Abrí otra en la misma carpeta labs y ejecutá el mismo comando. Mirá las asignaciones. Al terminar, detené ambas con Ctrl+C.'),
+        B('This command does not end on its own: it is a member of the group kitchen that reads the records and keeps waiting for new ones until you press Ctrl+C. Keep this terminal running. Open a second terminal in the same labs folder and run the same command: the first one prints REVOKED and a new ASSIGNED, the second one its own ASSIGNED, and the three partitions end up split between the two members. Stop both with Ctrl+C when done: each member leaves the group before it closes.', 'Este comando no termina solo: es un miembro del grupo kitchen que lee los mensajes y se queda esperando los nuevos hasta que apretes Ctrl+C. Dejá esta terminal funcionando. Abrí otra en la misma carpeta labs y ejecutá el mismo comando: la primera imprime REVOKED y un ASSIGNED nuevo, la segunda su propio ASSIGNED, y las tres particiones quedan repartidas entre los dos miembros. Al terminar, detené ambas con Ctrl+C: cada miembro sale del grupo antes de cerrarse.'),
         run('watch 8 kitchen'),
         B('The two members divide the three partitions after a rebalance.', 'Los dos miembros se reparten las tres particiones después del rebalanceo.'),
         V(
@@ -1274,7 +1274,7 @@ window.KAFKA_COURSE = (() => {
       ),
       S(
         B('Start an independent team', 'Arrancá un equipo independiente'),
-        B('In a third terminal use a different group ID. Stop it with Ctrl+C after observing records.', 'En una tercera terminal usá otro ID de grupo. Detenelo con Ctrl+C después de ver los mensajes.'),
+        B('In a third terminal use a different group ID: billing reads the three partitions by itself and takes none from kitchen. It does not end on its own either; stop it with Ctrl+C after observing records.', 'En una tercera terminal usá otro ID de grupo: billing lee solo las tres particiones y no le saca ninguna a kitchen. Tampoco termina solo; detenelo con Ctrl+C después de ver los mensajes.'),
         run('watch 8 billing'),
         B('Billing reads every partition independently of kitchen.', 'Billing lee todas las particiones independientemente de kitchen.'),
         V(
@@ -1682,7 +1682,7 @@ window.KAFKA_COURSE = (() => {
       prep(11),
       S(
         B('Start member one', 'Arrancá el primer miembro'),
-        B('Leave it running in terminal A.', 'Dejalo funcionando en la terminal A.'),
+        B('Leave it running in terminal A: like every watch, it does not end until Ctrl+C.', 'Dejalo funcionando en la terminal A: como todo watch, no termina hasta Ctrl+C.'),
         run('watch 11 team'),
         B('One member is assigned all three partitions.', 'Un miembro recibe las tres particiones.'),
         V(
@@ -3492,7 +3492,7 @@ window.KAFKA_COURSE = (() => {
       prep(24),
       S(
         B('Run the topology', 'Ejecutá la topología'),
-        B('Keep the process in terminal A. It counts events per key and writes updates to lab24-counts.', 'Dejá el proceso en la terminal A. Cuenta eventos por clave y escribe actualizaciones en lab24-counts.'),
+        B('Keep the process in terminal A: a Streams application does not end on its own, it runs until Ctrl+C. It counts events per key and writes updates to lab24-counts.', 'Dejá el proceso en la terminal A: una aplicación de Streams no termina sola, corre hasta Ctrl+C. Cuenta eventos por clave y escribe actualizaciones en lab24-counts.'),
         run('streams 24'),
         B('Topology description and eventually RUNNING.', 'Descripción de topología y, después, RUNNING.'),
         V(
@@ -3630,7 +3630,7 @@ window.KAFKA_COURSE = (() => {
       ),
       S(
         B('Run the topology', 'Corré la topología'),
-        B('Leave it running in terminal A. Its code is joins() in src/main/java/course/Streaming.java: a join against a GlobalKTable, an aggregate, and a query of its own store every second.', 'Dejala corriendo en la terminal A. El código es joins() en src/main/java/course/Streaming.java: un join contra una GlobalKTable, un aggregate y una consulta a su propio store cada segundo.'),
+        B('Leave it running in terminal A; it does not end until Ctrl+C. Its code is joins() in src/main/java/course/Streaming.java: a join against a GlobalKTable, an aggregate, and a query of its own store every second.', 'Dejala corriendo en la terminal A; no termina hasta Ctrl+C. El código es joins() en src/main/java/course/Streaming.java: un join contra una GlobalKTable, un aggregate y una consulta a su propio store cada segundo.'),
         run('joins 25'),
         B('The topology with its repartition topic, RUNNING, and QUERY spend-by-customer {c1=300, c2=50, c3=70}. Warnings about the new repartition topic may print first.', 'La topología con su tópico de reparticionado, RUNNING y QUERY spend-by-customer {c1=300, c2=50, c3=70}. Antes pueden aparecer avisos por el tópico de reparticionado recién creado.'),
         V(
@@ -3762,7 +3762,7 @@ window.KAFKA_COURSE = (() => {
       prep(26),
       S(
         B('Start a windowed count', 'Arrancá un conteo por ventana'),
-        B('In terminal A, run a real Streams topology with 10-second windows and 5-second grace.', 'En A ejecutá una topología Streams real con ventanas de 10 segundos y tolerancia de 5.'),
+        B('In terminal A, run a real Streams topology with 10-second windows and 5-second grace. It keeps running until Ctrl+C.', 'En A ejecutá una topología Streams real con ventanas de 10 segundos y tolerancia de 5. Sigue corriendo hasta Ctrl+C.'),
         run('windows 26'),
         B('The topology becomes RUNNING.', 'La topología queda RUNNING.'),
         V(
@@ -3896,7 +3896,7 @@ window.KAFKA_COURSE = (() => {
       ),
       S(
         B('One instance, two threads', 'Una instancia, dos hilos'),
-        B('In terminal A, run the application with two stream threads. Its code is tasks() in src/main/java/course/Streaming.java.', 'En la terminal A, corré la aplicación con dos stream threads. El código es tasks() en src/main/java/course/Streaming.java.'),
+        B('In terminal A, run the application with two stream threads; it runs until Ctrl+C. Its code is tasks() in src/main/java/course/Streaming.java.', 'En la terminal A, corré la aplicación con dos stream threads; corre hasta Ctrl+C. El código es tasks() en src/main/java/course/Streaming.java.'),
         run('tasks 27 2'),
         B('Two THREAD lines share the tasks 0_0, 0_1 and 0_2. No standby yet: there is no other instance.', 'Dos líneas THREAD se reparten las tareas 0_0, 0_1 y 0_2. Todavía sin standby: no hay otra instancia.'),
         V(
@@ -5122,6 +5122,14 @@ window.KAFKA_COURSE = (() => {
       see: ['partitions', 'replication'],
     },
     {
+      question: B('Inside a group, what does it mean that each partition has one owner?', 'Adentro de un grupo, ¿qué quiere decir que cada partición tiene un solo dueño?'),
+      answer: B(
+        'The owner of a partition is the member of the group that has it assigned: of all the consumers with that group.id, only that one reads it. That is how the group splits the work without two members processing the same record, and how each partition keeps its order, because one reader goes through it from start to end. A member can own several partitions; a partition never has two owners in the same group, so a group with more members than partitions leaves some of them idle. Another group reads the same partition with an owner of its own. When a member joins, leaves or fails, the group rebalances and a partition can change owner: the new one starts at the offset that the group committed.',
+        'El dueño de una partición es el miembro del grupo que la tiene asignada: de todos los consumidores con ese group.id, solo ese la lee. Así el grupo se reparte el trabajo sin que dos miembros procesen el mismo mensaje, y cada partición conserva su orden, porque la recorre un solo lector de principio a fin. Un miembro puede ser dueño de varias particiones; una partición nunca tiene dos dueños en el mismo grupo, así que un grupo con más miembros que particiones deja a algunos sin trabajo. Otro grupo lee la misma partición con un dueño propio. Cuando un miembro entra, sale o cae, el grupo se rebalancea y una partición puede cambiar de dueño: el nuevo empieza en el offset que el grupo confirmó.',
+      ),
+      see: ['consumer-groups', 'rebalances'],
+    },
+    {
       question: B('The viewer shows my topic under another lesson. Why?', 'El visor muestra mi tópico bajo otra lección. ¿Por qué?'),
       answer: B(
         'The viewer that is running comes from an earlier kit, which numbered the topics differently: each viewer knows the lessons of its own kit. The first step of every lab removes what an earlier kit left, containers and data, and starts the viewer of the current kit; if the kit you extracted is not the current one, download it again from the course.',
@@ -5161,5 +5169,5 @@ window.KAFKA_COURSE = (() => {
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.9.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-12', units, lessons, faq, B };
+  return { version: '2.10.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-13', units, lessons, faq, B };
 })();

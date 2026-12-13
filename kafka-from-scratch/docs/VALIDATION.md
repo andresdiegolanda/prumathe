@@ -4,6 +4,16 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.10.0 and kit 3.1.1, 13 December 2026 / 2.10.0 y kit 3.1.1, 13 de diciembre de 2026
+
+The glossary adds the owner of a partition, 107 terms and 70 with a figure, and the frequently asked questions explain what it means that, inside a group, each partition has one owner: nine questions. The word is marked where it means that (lessons 08 and 11), and not where it means the person in charge of a dead letter topic or the thread that owns a consumer. The steps whose command runs until Ctrl+C say so: the watch commands of lessons 08 and 11 and the Streams applications of lessons 24 to 27; the one of lesson 08 says what the two terminals print when a second member joins. The kit did not change.
+
+On Windows 11 with Chrome and Node.js 24.11.0: `npm run build`, `npm run check`, the build of the site, the root check and `node scripts/test-visual.mjs kafka-from-scratch` pass. A browser pass checked, in both languages, the marked word in lessons 08 and 11 and nowhere else, the text of the step of lesson 08 and the new question, opened with the key F. Not executed: the suites, because the kit did not change; the published site, until the push.
+
+El glosario suma el dueño de una partición, 107 términos y 70 con figura, y las preguntas frecuentes explican qué quiere decir que, adentro de un grupo, cada partición tiene un solo dueño: nueve preguntas. La palabra se marca donde quiere decir eso (lecciones 08 y 11), y no donde nombra al responsable de un tópico de descarte o al hilo dueño de un consumidor. Los pasos cuyo comando corre hasta Ctrl+C lo dicen: los watch de las lecciones 08 y 11 y las aplicaciones de Streams de las lecciones 24 a 27; el de la lección 08 dice qué imprimen las dos terminales cuando entra un segundo miembro. El kit no cambió.
+
+En Windows 11 con Chrome y Node.js 24.11.0: `npm run build`, `npm run check`, la construcción del sitio, el control de la raíz y `node scripts/test-visual.mjs kafka-from-scratch` pasan. Una pasada de navegador revisó, en los dos idiomas, la palabra marcada en las lecciones 08 y 11 y en ninguna otra, el texto del paso de la lección 08 y la pregunta nueva, abierta con la tecla F. No ejecutado: las suites, porque el kit no cambió; el sitio publicado, hasta el push.
+
 ## 2.9.0 and kit 3.1.1, 12 December 2026 / 2.9.0 y kit 3.1.1, 12 de diciembre de 2026
 
 Each line of a step shows, under What this command does, the code it runs. `scripts/build.mjs` reads it from the kit into `assets/code.js`: for a command of the lab client, the method that its `case` of `Lab.java` calls, with the comment above it; for a line that starts or runs a service, its block of `compose.yaml`, the three brokers when it names none; each with its file and lines. Kit 3.1.1 adds short comments to those methods and writes the status of the viewer in red when it has no connection; nothing else in the kit changes.
