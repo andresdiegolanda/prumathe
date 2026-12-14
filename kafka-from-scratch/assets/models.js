@@ -558,7 +558,7 @@ window.KAFKA_MODELS = (() => {
     if (step === 2) {
       s += k.marker(369.5, 292, t('position 2', 'posición 2'), C.red);
       s += k.route([[90, 287], [90, 381], [468, 381]], C.orange, true);
-      s += k.box(470, 352, 270, 58, t('dead letter topic', 'tópico de descarte'), 'orders.dlq', C.green, 'dlq', t('Where a consumer copies a record it decided to skip, to look at it later.', 'Donde un consumidor copia un mensaje que decidió saltear, para revisarlo después.'));
+      s += k.box(470, 352, 270, 58, t('dead letter topic', 'tópico de mensajes muertos'), 'orders.dlq', C.green, 'dlq', t('Where a consumer copies a record it decided to skip, to look at it later.', 'Donde un consumidor copia un mensaje que decidió saltear, para revisarlo después.'));
     } else s += k.txt(380, 340, [t('Retriable: NotLeaderOrFollower, timeouts. Permanent: too large, no permission.', 'Reintentables: NotLeaderOrFollower, timeouts. Permanentes: muy grande, sin permiso.'), t('Both limits are about 1 MB by default.', 'Los dos límites son de alrededor de 1 MB por omisión.')][step], 13, C.muted, 'middle');
     s += k.chip(20, 184, t(`record of ${size} KB`, `mensaje de ${size} KB`), permanent ? C.ghost : C.mint);
     k.range('size', 'Record size, KB', 'Tamaño del mensaje, KB', 100, 2000, size);
@@ -622,38 +622,98 @@ window.KAFKA_MODELS = (() => {
     s += k.line(140, 298, 140, 196, C.blue, true);
     s += k.chip(300, 316, step === 2 ? 'cleanup.policy=compact,delete' : 'cleanup.policy=compact', C.panelAlt);
     if (step >= 1) s += k.chip(300, 348, 'delete.retention.ms', C.panelAlt);
-    k.button('toggle', 'Run the cleaner', 'Corré el limpiador');
+    k.toggle('toggle', 'Cleaner', 'Limpiador', [[false, 'Not run yet', 'Sin correr'], [true, 'Ran', 'Corrió']], cleaned);
     return s;
   };
 
   // 17 The crash between two actions: the order of commit and effect decides the guarantee.
   M['crash-timeline'] = (k) => {
     const { step, t, C } = k;
-    const crash = !k.value('toggle', false);
-    const labels = step === 2 ? ['E6', 'E7', 'E8'] : ['E1', 'E2', 'E3'];
     let s = head(k, 'THE CRASH BETWEEN TWO ACTIONS', 'LA CAÍDA ENTRE DOS ACCIONES', [
       ['Commit first: at most once.', 'Primero el commit: como mucho una vez.'],
       ['Effect first: at least once.', 'Primero el efecto: al menos una vez.'],
       ['A poison event needs a plan.', 'Un evento venenoso necesita un plan.'],
     ]);
-    s += k.log(30, 112, 240, 'orders · P0', labels.map((label, i) => ({ label, id: 'r' + i, stroke: step === 2 && i === 1 ? 'red' : '' })), 'p0', t('Partition P0 of orders.', 'La partición P0 de orders.'));
-    s += k.line(272, 142, 298, 142, C.purple);
-    s += k.box(300, 112, 170, 61, t('Kitchen', 'Cocina'), t('consumer', 'consumidor'), C.purple, 'consumer', t('The kitchen consumer: it cooks each order, and commits its position.', 'El consumidor de la cocina: cocina cada pedido, y confirma su posición.'));
-    s += k.line(470, 142, 518, 142, C.green, true);
-    s += k.cyl(520, 106, 220, 72, '__consumer_offsets', t('where the group resumes', 'donde sigue el grupo'), C.green, 'offsets', t('The bookmark of the group: after a restart it resumes here, whatever was cooked.', 'El señalador del grupo: después de un reinicio sigue acá, se haya cocinado lo que se haya cocinado.'));
-    const commit = [t('1. commit', '1. commit'), t('next: E2', 'siguiente: E2'), C.green];
-    const cook = [t('2. cook E1', '2. cocinar E1'), t('the effect', 'el efecto'), C.orange];
-    const [a, b] = step === 0 ? [commit, cook] : step === 1 ? [[t('1. cook E1', '1. cocinar E1'), t('the effect', 'el efecto'), C.orange], [t('2. commit', '2. commit'), t('next: E2', 'siguiente: E2'), C.green]] : [[t('1. retry E7', '1. reintentar E7'), t('a bounded number of times', 'una cantidad acotada de veces'), C.red], [t('2. publish, then commit', '2. publicar, después commit'), t('dead letter topic first', 'primero el tópico de descarte'), C.green]];
-    s += k.box(30, 230, 210, 70, a[0], a[1], a[2], 'first', t('What the consumer does first.', 'Lo que el consumidor hace primero.'));
-    s += area(k, 275, 230, 210, 70, crash ? t('CRASH, THEN RESTART', 'CAÍDA, DESPUÉS REINICIO') : t('NO CRASH', 'SIN CAÍDA'), 'gap', t('Where the process can die: between the two actions.', 'Donde el proceso se puede morir: entre las dos acciones.'));
-    s += k.line(240, 265, 273, 265, C.muted) + k.line(485, 265, 518, 265, C.muted);
-    s += k.box(520, 230, 220, 70, b[0], b[1], b[2], 'second', t('What the consumer does second, if it gets there.', 'Lo que el consumidor hace segundo, si llega.'));
+    // Three columns in each row: x 40 (190 wide), x 270 (180) and x 490 (230).
+    const X = [40, 270, 490], W = [190, 180, 230];
+    const cell = (c, y, label, sub, color, id, info) => k.box(X[c], y, W[c], 56, label, sub, color, id, info);
+    // A step that never happens: drawn in grey, with a dashed border.
+    const never = (c, y, label, sub, id, info) => cell(c, y, label, sub, C.muted, id, info).replace('stroke-width="1.5"', 'stroke-width="1.5" stroke-dasharray="6 5"');
+    const link = (c, y, color = C.muted, dash = false) => k.line(X[c] + W[c], y + 28, X[c + 1] - 2, y + 28, color, dash);
+    const top = (labels, strokes, committed) => {
+      let r = k.log(30, 112, 240, 'orders · P0', labels.map((label, i) => ({ label, id: 'r' + i, stroke: strokes[i] || '' })), 'p0', t('Partition P0 of orders.', 'La partición P0 de orders.'));
+      r += k.line(272, 142, 298, 142, C.purple);
+      r += k.box(300, 112, 170, 61, t('Kitchen', 'Cocina'), t('consumer', 'consumidor'), C.purple, 'consumer', t('The kitchen consumer: it cooks each order, and commits its position.', 'El consumidor de la cocina: cocina cada pedido, y confirma su posición.'));
+      r += k.line(470, 142, 518, 142, C.green, true);
+      r += k.cyl(520, 106, 220, 72, '__consumer_offsets', `kitchen · P0 → ${committed}`, C.green, 'offsets', t(`The bookmark of the group: the next offset to read is ${committed}. After a restart the group resumes there, whatever was cooked.`, `El señalador del grupo: el próximo offset a leer es ${committed}. Después de un reinicio el grupo sigue ahí, se haya cocinado lo que se haya cocinado.`));
+      return r;
+    };
+    // Two rows: what happens before the crash, and what the group does when it comes back.
+    const rows = (a, b) =>
+      area(k, 20, 196, 720, 104, a, 'before', t('The two actions, in the order the code runs them.', 'Las dos acciones, en el orden en que las corre el código.')) +
+      area(k, 20, 316, 720, 104, b, 'after', t('What the group does next: it reads from the offset it committed.', 'Lo que hace el grupo después: lee desde el offset que confirmó.'));
     if (step < 2) {
-      const times = crash ? (step === 0 ? 0 : 2) : 1;
-      s += k.metric(200, 380, times, t('times E1 was cooked', 'veces que se cocinó E1'), times === 1 ? C.green : C.red);
-      s += k.txt(560, 386, crash ? (step === 0 ? t('at most once', 'como mucho una vez') : t('at least once', 'al menos una vez')) : t('no crash: once', 'sin caída: una vez'), 18, times === 1 ? C.green : C.red, 'middle', 'font-weight="650"');
-    } else s += k.box(520, 350, 220, 60, t('dead letter topic', 'tópico de descarte'), t('E7 + its error', 'E7 + su error'), C.green, 'dlq', t('Where E7 goes, with its error, so that someone owns it and can replay it.', 'Donde va E7, con su error, para que alguien sea dueño y lo pueda repasar.')) + k.route([[630, 300], [630, 348]], C.orange, true);
-    k.button('toggle', 'Crash or not', 'Con o sin caída');
+      const crash = !k.value('toggle', false);
+      const commitFirst = step === 0;
+      // The offset of the bookmark, the times E1 is cooked and what the restart reads.
+      const committed = commitFirst || !crash ? 1 : 0;
+      const times = crash ? (commitFirst ? 0 : 2) : 1;
+      s += top(['E1', 'E2', 'E3'], [crash ? (commitFirst ? 'red' : 'orange') : ''], committed);
+      s += rows(t('BEFORE THE CRASH', 'ANTES DE LA CAÍDA'), crash ? t('AFTER THE RESTART', 'DESPUÉS DEL REINICIO') : t('THE NEXT POLL', 'EL PRÓXIMO POLL'));
+      const commit = [t('commit', 'commit'), t('offset 1: next is E2', 'offset 1: sigue E2'), C.green, t('Saves offset 1 in __consumer_offsets: the group will resume at E2.', 'Guarda el offset 1 en __consumer_offsets: el grupo va a seguir en E2.')];
+      const cook = [t('cook E1', 'cocinar E1'), t('the effect', 'el efecto'), C.orange, t('The work of the application: the order of E1 is cooked.', 'El trabajo de la aplicación: se cocina el pedido de E1.')];
+      const [a, b] = commitFirst ? [commit, cook] : [cook, commit];
+      s += cell(0, 226, '1. ' + a[0], a[1], a[2], 'first', a[3]);
+      if (crash) {
+        s += link(0, 226);
+        s += cell(1, 226, t('crash', 'caída'), commitFirst ? t('before the effect', 'antes del efecto') : t('before the commit', 'antes del commit'), C.red, 'gap', t('The process dies between the two actions.', 'El proceso se muere entre las dos acciones.'));
+        s += k.cross(X[1] + 28, 254);
+        s += link(1, 226, C.muted, true);
+        s += never(2, 226, '2. ' + b[0], t('never happens', 'nunca pasa'), 'second', t('The process died before it got here.', 'El proceso se murió antes de llegar acá.'));
+      } else {
+        s += k.line(X[0] + W[0], 254, X[2] - 2, 254, C.muted);
+        s += k.chip(X[1] + 52, 243, t('no crash', 'sin caída'), C.mint);
+        s += cell(2, 226, '2. ' + b[0], b[1], b[2], 'second', b[3]);
+      }
+      s += cell(0, 346, t(`reads from offset ${committed}`, `lee desde el offset ${committed}`), t('what the bookmark says', 'lo que dice el señalador'), C.purple, 'resume', t('The consumer asks the group for its committed offset and polls from there.', 'El consumidor le pide al grupo su offset confirmado y hace poll desde ahí.'));
+      s += link(0, 346);
+      const again = crash && !commitFirst;
+      s += cell(1, 346, again ? t('cook E1 again', 'cocinar E1 otra vez') : t('cook E2', 'cocinar E2'), again ? t('a duplicate', 'un duplicado') : crash ? t('E1 was skipped', 'E1 quedó salteado') : t('E1 was cooked', 'E1 se cocinó'), C.orange, 'next', again ? t('E1 is read and cooked a second time: the effect has to tolerate it.', 'E1 se lee y se cocina por segunda vez: el efecto lo tiene que tolerar.') : t('The next order. Nobody comes back for E1.', 'El pedido siguiente. Nadie vuelve a buscar E1.'));
+      s += link(1, 346);
+      const guarantee = crash ? (commitFirst ? t('at most once', 'como mucho una vez') : t('at least once', 'al menos una vez')) : t('once, with no crash', 'una vez, sin caída');
+      s += cell(2, 346, t(`E1 cooked: ${times}`, `E1 cocinado: ${times}`), guarantee, times === 1 ? C.green : C.red, 'result', t('How many times the order of E1 was cooked, and the guarantee that gives.', 'Cuántas veces se cocinó el pedido de E1, y la garantía que eso da.'));
+      k.toggle('toggle', 'Between the two actions', 'Entre las dos acciones', [[false, 'Crash', 'Con caída'], [true, 'No crash', 'Sin caída']], !crash);
+      return s;
+    }
+    // Scene 3: E7 fails every time. After the retries, the consumer sends it to the dead letter topic
+    // and then commits, or retries without end.
+    const dlt = String(k.value('plan', 'dlt')) === 'dlt';
+    s += top(['E6', 'E7', 'E8'], ['', 'red'], dlt ? 2 : 1);
+    // The key of each event: E7 and E8 belong to the same order.
+    ['order-3', 'order-7', 'order-7'].forEach((key, i) => (s += k.chip(71.5 + 69 * i - 31, 170, key, i ? C.amber : C.mint)));
+    s += rows(t('E7 FAILS EVERY TIME', 'E7 FALLA SIEMPRE'), t('THEN', 'DESPUÉS'));
+    s += cell(0, 226, t('1. retry E7', '1. reintentar E7'), t('a bounded number of times', 'una cantidad acotada de veces'), C.red, 'first', t('E7 cannot be applied: no retry will fix it.', 'E7 no se puede aplicar: ningún reintento lo arregla.'));
+    s += link(0, 226);
+    if (dlt) {
+      s += cell(1, 226, t('2. publish E7', '2. publicar E7'), t('with its error', 'con su error'), C.orange, 'publish', t('The consumer writes E7 and its error to another topic.', 'El consumidor escribe E7 y su error en otro tópico.'));
+      s += link(1, 226, C.orange);
+      s += k.cyl(X[2], 220, W[2], 68, t('dead letter topic', 'tópico de mensajes muertos'), t('E7 + its error', 'E7 + su error'), C.green, 'dlq', t('Where E7 goes, with its error, so that someone owns it and can replay it.', 'Donde va E7, con su error, para que alguien sea su dueño y lo pueda reprocesar.'));
+      s += cell(0, 346, t('3. commit', '3. commit'), t('offset 2, after publishing', 'offset 2, después de publicar'), C.green, 'commit', t('The bookmark moves past E7 once E7 is safe in the dead letter topic.', 'El señalador pasa E7 cuando E7 ya está a salvo en el tópico de mensajes muertos.'));
+      s += link(0, 346);
+      s += cell(1, 346, t('cook E8', 'cocinar E8'), t('order-7, before E7', 'order-7, antes que E7'), C.orange, 'next', t('E8 is the same order as E7, and it is cooked first.', 'E8 es del mismo pedido que E7, y se cocina primero.'));
+      s += link(1, 346);
+      s += cell(2, 346, t('order-7 out of order', 'order-7 fuera de orden'), t('decide it on purpose', 'decidilo a propósito'), C.red, 'result', t('The partition moves on, but the events of order-7 no longer arrive in order.', 'La partición sigue, pero los eventos de order-7 ya no llegan en orden.'));
+    } else {
+      s += cell(1, 226, t('2. retry', '2. reintentar'), t('again, without end', 'otra vez, sin fin'), C.red, 'publish', t('Each retry fails the same way.', 'Cada reintento falla igual.'));
+      s += link(1, 226, C.muted, true);
+      s += never(2, 226, t('publish', 'publicar'), t('never happens', 'nunca pasa'), 'dlq', t('Nothing leaves P0: E7 stays where it is.', 'Nada sale de P0: E7 se queda donde está.'));
+      s += never(0, 346, t('commit', 'commit'), t('the bookmark stays at 1', 'el señalador sigue en 1'), 'commit', t('No commit moves the bookmark past E7.', 'Ningún commit mueve el señalador más allá de E7.'));
+      s += link(0, 346);
+      s += never(1, 346, t('E8 waits', 'E8 espera'), t('order kept', 'el orden se mantiene'), 'next', t('E8 waits behind E7, like every record after it.', 'E8 espera detrás de E7, como cada mensaje que viene después.'));
+      s += link(1, 346);
+      s += cell(2, 346, t('P0 stuck', 'P0 trabada'), t('the lag grows', 'el lag crece'), C.red, 'result', t('The whole partition stops behind one event.', 'Toda la partición se frena detrás de un evento.'));
+    }
+    k.toggle('plan', 'After the retries', 'Después de los reintentos', [['dlt', 'Dead letter topic', 'Tópico de mensajes muertos'], ['retry', 'Retry without end', 'Reintentar sin fin']], dlt ? 'dlt' : 'retry');
     return s;
   };
 
@@ -681,7 +741,7 @@ window.KAFKA_MODELS = (() => {
       s += k.line(410, 370, 468, 370, C.green);
       s += k.cyl(470, 334, 270, 72, t('Database', 'Base de datos'), 'eventId UNIQUE', C.green, 'db', t('A unique constraint on the event ID: a second E42 is rejected, and its effect is not applied.', 'Una restricción única sobre el ID del evento: un segundo E42 se rechaza, y su efecto no se aplica.'));
     } else s += k.txt(380, 360, twice ? t('Two send() calls: two records, sequences 0 and 1.', 'Dos llamadas a send(): dos mensajes, secuencias 0 y 1.') : t('A retry with the same sequence: one record.', 'Un reintento con la misma secuencia: un mensaje.'), 14, twice ? C.red : C.green, 'middle');
-    k.button('toggle', 'Retry or second send', 'Reintento o segundo envío');
+    k.toggle('toggle', 'The duplicate', 'El duplicado', [[false, 'Producer retry', 'Reintento del productor'], [true, 'Second send', 'Segundo envío']], twice);
     return s;
   };
 
@@ -714,7 +774,7 @@ window.KAFKA_MODELS = (() => {
       s += k.route([[290, 196], [270, 196], [270, 368], [262, 368]], C.red, true);
       s += k.box(30, 340, 230, 60, 'Email', t('outside Kafka', 'fuera de Kafka'), C.red, 'email', t('An external effect: a Kafka transaction cannot take it back.', 'Un efecto externo: una transacción de Kafka no lo puede deshacer.'));
     }
-    k.button('toggle', 'Commit or abort', 'Commit o abort');
+    k.toggle('toggle', 'Transaction', 'Transacción', [[false, 'Commit', 'Commit'], [true, 'Abort', 'Abort']], aborted);
     k.choice('isolation', 'Reader isolation', 'Aislamiento del lector', ['read_committed', 'read_uncommitted'], iso);
     return s;
   };
@@ -785,7 +845,7 @@ window.KAFKA_MODELS = (() => {
       s += k.box(290, 334, 230, 56, t('Source offset', 'Offset de origen'), t('a local file, in standalone', 'un archivo local, en standalone'), C.blue, 'offsets', t('How far the source read the file. Distributed workers keep it in an internal Kafka topic instead.', 'Hasta dónde leyó el origen el archivo. Los workers distribuidos lo guardan en un tópico interno de Kafka.'));
       s += k.chip(540, 352, t('distributed: connect-offsets', 'distribuido: connect-offsets'), C.panelAlt);
     }
-    k.button('toggle', 'Fail the task', 'Hacé fallar la tarea');
+    k.toggle('toggle', 'Task', 'Tarea', [[false, 'Running', 'Andando'], [true, 'Failed', 'Fallada']], failed);
     return s;
   };
 
@@ -819,9 +879,9 @@ window.KAFKA_MODELS = (() => {
     if (step === 2) {
       s += k.route([[700, 328], [700, 270]], C.purple);
       s += k.route([[708, 252], [748, 252], [748, 424], [742, 424]], C.orange, true);
-      s += k.box(520, 400, 220, 48, t('dead letter topic', 'tópico de descarte'), 'lab22-dlq', C.green, 'dlq', t('errors.deadletterqueue.topic.name: each skipped record lands here, with its error in the headers.', 'errors.deadletterqueue.topic.name: cada mensaje salteado cae acá, con su error en las cabeceras.'));
+      s += k.box(520, 400, 220, 48, t('dead letter topic', 'tópico de mensajes muertos'), 'lab22-dlq', C.green, 'dlq', t('errors.deadletterqueue.topic.name: each skipped record lands here, with its error in the headers.', 'errors.deadletterqueue.topic.name: cada mensaje salteado cae acá, con su error en las cabeceras.'));
     }
-    k.button('toggle', 'Fail the task', 'Hacé fallar la tarea');
+    k.toggle('toggle', 'Task', 'Tarea', [[false, 'Running', 'Andando'], [true, 'Failed', 'Fallada']], failed);
     return s;
   };
 
@@ -850,7 +910,7 @@ window.KAFKA_MODELS = (() => {
       s += k.box(20, 384, 200, 56, t('Consumer', 'Consumidor'), t('drops a repeated event ID', 'descarta un ID de evento repetido'), C.purple, 'consumer', t('It keeps the event IDs it applied, so a second E42 changes nothing.', 'Guarda los IDs de evento que aplicó, así que un segundo E42 no cambia nada.'));
     }
     // The relay exists from scene 2 on; before it, there is nothing to crash.
-    if (step >= 1) k.button('toggle', 'Crash the relay', 'Hacé caer el relay');
+    if (step >= 1) k.toggle('toggle', 'Relay', 'Relay', [[false, 'Running', 'Andando'], [true, 'Crashed', 'Caído']], crashed);
     return s;
   };
 
@@ -998,7 +1058,7 @@ window.KAFKA_MODELS = (() => {
       s += k.arrow(306, 302, 350, 366, C.blue);
       s += k.txt(352, 410, t('changelog of 0_2: replayed only from where the standby was', 'changelog de 0_2: se repasa solo desde donde estaba el standby'), 11, C.muted, 'start');
     }
-    if (step === 2) s += k.box(20, 372, 286, 56, t('dead letter topic', 'tópico de descarte'), 'lab27-dlq', C.green, 'dlq', t('Where a skipped record is copied, so that skipping leaves a trace.', 'Donde se copia un mensaje salteado, para que saltearlo deje rastro.'));
+    if (step === 2) s += k.box(20, 372, 286, 56, t('dead letter topic', 'tópico de mensajes muertos'), 'lab27-dlq', C.green, 'dlq', t('Where a skipped record is copied, so that skipping leaves a trace.', 'Donde se copia un mensaje salteado, para que saltearlo deje rastro.'));
     k.range('n', 'Stream threads in A', 'Hilos en A', 1, 4, n);
     return s;
   };
@@ -1032,7 +1092,7 @@ window.KAFKA_MODELS = (() => {
       s += k.box(20, 376, 370, 64, t('Client configuration', 'Configuración del cliente'), 'security.protocol · sasl.mechanism · truststore', C.ink, 'config', t('security.protocol picks PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL; SASL adds the mechanism and credentials, TLS a truststore.', 'security.protocol elige PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL; SASL agrega el mecanismo y las credenciales, TLS un truststore.'));
       s += k.txt(577, 428, t('lab: SASL_PLAINTEXT, demo credentials, no TLS', 'lab: SASL_PLAINTEXT, credenciales de demo, sin TLS'), 12, C.red, 'middle');
     }
-    k.button('toggle', 'Writer or reader', 'Writer o reader');
+    k.toggle('toggle', 'Principal', 'Principal', [[false, 'Writer', 'Writer'], [true, 'Reader', 'Reader']], asReader);
     return s;
   };
 
@@ -1091,7 +1151,7 @@ window.KAFKA_MODELS = (() => {
     }
     if (step === 2) s += k.box(240, 380, 500, 56, t('lag of kitchen: 6', 'lag de kitchen: 6'), t('end of the log minus committed offset, per partition, added up', 'fin del log menos offset confirmado, por partición, sumado'), C.blue, 'lag', t('The console and the command line compute it the same way, from the same offsets.', 'La consola y la línea de comandos lo calculan igual, con los mismos offsets.'));
     s += k.txt(380, step === 2 ? 290 : 420, change ? t('Request: change. A read-only console refuses it; the broker would decide with ACLs.', 'Pedido: cambiar. Una consola de solo lectura lo rechaza; el broker decidiría con ACLs.') : t('Request: look. Browsing joins no group and commits nothing.', 'Pedido: mirar. Mirar no entra a ningún grupo ni confirma nada.'), 12, change ? C.red : C.muted, 'middle');
-    k.button('toggle', 'Look or change', 'Mirar o cambiar');
+    k.toggle('toggle', 'Request', 'Pedido', [[false, 'Look', 'Mirar'], [true, 'Change', 'Cambiar']], change);
     return s;
   };
 
@@ -1147,7 +1207,7 @@ window.KAFKA_MODELS = (() => {
     s += k.box(506, 124, 218, 50, t('replicas', 'réplicas'), t('and leader election', 'y elección de líder'), C.green, 'replicas', t('Copies on other brokers: a mock has none.', 'Copias en otros brokers: un mock no tiene.'));
     s += k.box(506, 186, 218, 50, t('group coordinator', 'coordinador del grupo'), t('rebalances', 'rebalanceos'), C.blue, 'coord', t('Membership, heartbeats and rebalances happen in the broker.', 'Membresía, latidos y rebalanceos pasan en el broker.'));
     s += k.box(506, 248, 218, 50, t('network and failures', 'red y fallas'), t('timeouts · authorization', 'timeouts · autorización'), C.red, 'net', t('Timeouts, lost answers, permissions: delivery under failure.', 'Timeouts, respuestas perdidas, permisos: la entrega cuando algo falla.'));
-    if (step === 2) s += k.box(506, 310, 218, 50, t('dead letter topic', 'tópico de descarte'), 'lab27-dlq', C.green, 'dlq', t('The copy of a skipped record: the driver does not show it; the lab on the cluster does.', 'La copia de un mensaje salteado: el driver no la muestra; el lab en el clúster sí.'));
+    if (step === 2) s += k.box(506, 310, 218, 50, t('dead letter topic', 'tópico de mensajes muertos'), 'lab27-dlq', C.green, 'dlq', t('The copy of a skipped record: the driver does not show it; the lab on the cluster does.', 'La copia de un mensaje salteado: el driver no la muestra; el lab en el clúster sí.'));
     s += k.txt(380, 428, [t('A unit test checks your code, with no cluster at all.', 'Un test unitario prueba tu código, sin ningún clúster.'), t('Time moves only when the test advances it.', 'El tiempo avanza solo cuando el test lo avanza.'), t('Unit tests for your logic; a real broker for Kafka.', 'Tests unitarios para tu lógica; un broker real para Kafka.')][step], 13, C.muted, 'middle');
     return s;
   };
@@ -1212,7 +1272,7 @@ window.KAFKA_MODELS = (() => {
       s += `<g class="selectable" tabindex="0" role="button" aria-label="checks" data-node="checks"><rect x="20" y="292" width="330" height="150" rx="12" fill="${C.white}" stroke="${C.green}"/></g>`;
       [[t('6 orders in, 6 events out', '6 pedidos entran, 6 eventos salen'), C.green], [t('lag 0', 'lag 0'), C.green], [t('reads after a broker failed', 'se lee después de caer un broker'), C.green], [t('not proven: the kitchen, capacity,', 'no probado: la cocina, la capacidad,'), C.red], [t('disaster recovery', 'la recuperación ante desastres'), C.red]].forEach(([x, c], i) => (s += k.txt(36, 318 + 26 * i, x, 13, c)));
     }
-    k.button('toggle', 'Commit or abort', 'Commit o abort');
+    k.toggle('toggle', 'Transaction', 'Transacción', [[false, 'Commit', 'Commit'], [true, 'Abort', 'Abort']], aborted);
     return s;
   };
 
@@ -1239,7 +1299,7 @@ window.KAFKA_MODELS = (() => {
     s += k.cyl(560, 278, 180, 60, '__consumer_offsets', 'spring-kitchen', C.green, 'commit', t('The committed offset of spring-kitchen.', 'El offset confirmado de spring-kitchen.'));
     s += k.box(206, 372, 298, 50, 'KafkaConfig', 'NewTopic · 3 · 3 · min ISR 2', C.ink, 'config', t('The configuration: the topic as a NewTopic, serializers, AckMode RECORD.', 'La configuración: el tópico como NewTopic, serializadores, AckMode RECORD.'));
     s += k.chip(540, 400, listened ? t('listener done: commit', 'listener terminó: commit') : t('ack: P0 · offset 7', 'confirmación: P0 · offset 7'), listened ? C.mint : C.amber);
-    k.button('toggle', 'Ack or listener', 'Confirmación o listener');
+    k.toggle('toggle', 'Show', 'Mostrá', [[false, 'Send acknowledged', 'Envío confirmado'], [true, 'Listener done', 'Listener terminado']], listened);
     return s;
   };
 

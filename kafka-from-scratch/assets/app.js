@@ -228,7 +228,9 @@
             ? `<label>${e(c.label)} <input type="range" data-sim="${c.key}" min="${c.min}" max="${c.max}" value="${c.value}" aria-label="${e(c.label)}"><output>${c.value}</output></label>`
             : c.kind === 'text'
               ? `<label>${e(c.label)} <input type="text" data-sim="${c.key}" value="${e(c.value)}" maxlength="40" spellcheck="false"></label>`
-              : `<label>${e(c.label)} <select data-sim="${c.key}">${c.options.map((x) => `<option ${x === c.value ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
+              : c.kind === 'toggle'
+                ? `<fieldset class="seg"><legend>${e(c.label)}</legend><span class="seg-options">${c.options.map((o) => `<label><input type="radio" name="seg-${c.key}" data-seg="${c.key}" value="${e(JSON.stringify(o.value))}"${o.value === c.value ? ' checked' : ''}><span>${e(o.label)}</span></label>`).join('')}</span></fieldset>`
+                : `<label>${e(c.label)} <select data-sim="${c.key}">${c.options.map((x) => `<option ${x === c.value ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`,
       )
       .join('');
   }
@@ -539,7 +541,6 @@
           Object.assign(sim, { ...KafkaVisuals.render(lesson.visual, frame, sim, lang, theme).values, ...sim });
           undoSim = null;
           const before = sim.pos || 0;
-          if (a === 'toggle') sim.toggle = !sim.toggle;
           if (a === 'append') sim.count = Math.min(8, (sim.count || 4) + 1);
           if (a === 'read') sim.pos = Math.min(sim.count || 4, (sim.pos || 0) + 1);
           if (a === 'commit') sim.commit = sim.pos || 0;
@@ -557,6 +558,14 @@
           sim[el.dataset.sim] = el.type === 'range' ? +el.value : el.value;
           const out = el.nextElementSibling;
           if (out?.tagName === 'OUTPUT') out.textContent = el.value;
+          refreshSVG();
+        }),
+    );
+    document.querySelectorAll('[data-seg]').forEach(
+      (el) =>
+        (el.onchange = () => {
+          undoSim = null;
+          sim[el.dataset.seg] = JSON.parse(el.value);
           refreshSVG();
         }),
     );

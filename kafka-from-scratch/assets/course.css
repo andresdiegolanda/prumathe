@@ -474,6 +474,59 @@ header {
   font-size: 0.6875rem;
   padding: 6px 9px;
 }
+/* A control with all its states in view: a row of radio buttons, the current one filled. */
+.diagram-tools .seg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.diagram-tools .seg legend {
+  float: left;
+  padding: 0;
+}
+.seg-options {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+}
+.diagram-tools .seg-options label {
+  position: relative;
+  display: block;
+}
+.seg-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.seg-options span {
+  display: block;
+  padding: 6px 9px;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-options label + label span {
+  border-left: 1px solid var(--line);
+}
+.seg-options input:checked + span {
+  background: var(--green);
+  color: var(--on-green);
+  font-weight: 600;
+}
+.seg-options input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
 .model-note {
   font-size: 0.625rem;
   color: var(--muted);

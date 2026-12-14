@@ -2122,7 +2122,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
           M(
             'The consumer has to decide: stop, or seek to the next offset. A record it skips is usually copied first to a dead letter topic.',
-            'El consumidor tiene que decidir: detenerse, o hacer seek al offset siguiente. Un mensaje que saltea se suele copiar antes a un tópico de descarte.',
+            'El consumidor tiene que decidir: detenerse, o hacer seek al offset siguiente. Un mensaje que saltea se suele copiar antes a un tópico de mensajes muertos.',
             { go: ['not-a-number', 'consumer', 'dlq'], mark: ['dlq'] },
           ),
         ],
@@ -2474,17 +2474,22 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'The kitchen consumer reads E1 and commits first: the group will resume after E1.',
             'El consumidor de la cocina lee E1 y confirma primero: el grupo va a seguir después de E1.',
-            { go: ['commit', 'first', 'offsets', 'green'], mark: ['r0'] },
+            { go: ['commit 1', 'first', [630, 188], 'green'], mark: ['r0', 'first', 'offsets'] },
           ),
           M(
             'It crashes before applying the effect: the order of E1 is never cooked.',
             'Se cae antes de aplicar el efecto: el pedido de E1 nunca se cocina.',
-            { go: ['E1', 'first', 'gap'], add: [['cross', 380, 272]] },
+            { mark: ['gap', 'second'], at: 'gap' },
           ),
           M(
-            'After the restart it resumes after E1, as the bookmark says. E1 was processed zero times: that is at most once.',
-            'Después del reinicio sigue después de E1, como dice el señalador. E1 se procesó cero veces: eso es como mucho una vez.',
-            { mark: ['second'], at: [200, 360] },
+            'After the restart it resumes after E1, as the bookmark says.',
+            'Después del reinicio sigue después de E1, como dice el señalador.',
+            { go: ['offset 1', [630, 188], [135, 412], 'purple'], mark: ['resume', 'r1'], at: 'resume' },
+          ),
+          M(
+            'E1 was processed zero times: that is at most once.',
+            'E1 se procesó cero veces: eso es como mucho una vez.',
+            { mark: ['r0', 'next', 'result'], at: 'result' },
           ),
         ],
         B('A bookmark ahead of work can lose work.', 'Un señalador adelantado al trabajo puede hacer perder trabajo.'),
@@ -2495,49 +2500,49 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'Now the other order: the consumer cooks E1 first.',
             'Ahora el otro orden: el consumidor cocina E1 primero.',
-            { go: [B('cook E1', 'cocinar E1'), 'consumer', 'first'] },
+            { go: [B('cook E1', 'cocinar E1'), 'consumer', [135, 292]], mark: ['r0', 'first'] },
           ),
           M(
             'It crashes before committing.',
             'Se cae antes de confirmar.',
-            { go: ['commit', 'first', 'gap', 'red'], add: [['cross', 380, 272]] },
+            { mark: ['gap', 'second'], at: 'gap' },
           ),
           M(
             'After the restart nothing was committed past E1, so the group reads E1 again and cooks it twice: at least once. Duplicates have to be safe.',
             'Después del reinicio no se confirmó nada después de E1, así que el grupo vuelve a leer E1 y lo cocina dos veces: al menos una vez. Los duplicados tienen que ser seguros.',
-            { go: ['E1', 'r0', 'consumer', 'purple'], at: [200, 360] },
+            { go: ['offset 0', [630, 188], [135, 412], 'purple'], mark: ['r0', 'resume', 'next', 'result'], at: 'result' },
           ),
           M(
             'Auto-commit does not change that: committing the offset and writing the effect are two separate transactions.',
             'El auto-commit no cambia eso: confirmar el offset y escribir el efecto son dos transacciones separadas.',
-            { mark: ['second'], at: 'second' },
+            { mark: ['first', 'second'], at: 'second' },
           ),
         ],
         B('An offset commit and a database write are separate transactions.', 'Un commit de offset y una escritura en una base son transacciones distintas.'),
       ),
       F(
-        B('Plan for poison events', 'Prepará el manejo de eventos problemáticos'),
+        B('Plan for poison events', 'Prepará un plan para los eventos venenosos'),
         [
           M(
             'Some event fails every time: E7 cannot be applied, however often it is retried.',
             'Algún evento falla siempre: E7 no se puede aplicar, por más que se reintente.',
-            { go: ['E7', 'r1', 'first', 'red'], mark: ['first'] },
+            { go: ['E7', 'r1', [135, 292], 'red'], mark: ['r1', 'first'] },
           ),
           M(
             'After a bounded number of retries, the consumer publishes E7 to a dead letter topic, with the error, and only then commits: the two steps have to be coordinated.',
-            'Después de una cantidad acotada de reintentos, el consumidor publica E7 en un tópico de descarte, con el error, y recién ahí confirma: los dos pasos tienen que estar coordinados.',
-            { go: ['E7', 'first', 'dlq'], mark: ['second'] },
+            'Después de una cantidad acotada de reintentos, el consumidor publica E7 en un tópico de mensajes muertos, con el error, y recién ahí confirma: los dos pasos tienen que estar coordinados.',
+            { go: ['E7', [360, 292], [605, 296]], mark: ['publish', 'dlq', 'commit', 'offsets'] },
           ),
           M(
             'Skipping E7 lets the next events of the same order pass it: that breaks the order of the entity. Decide it on purpose, and give the dead letter topic an owner and a way to replay.',
-            'Saltear E7 deja que los eventos siguientes del mismo pedido lo pasen: eso rompe el orden de la entidad. Decidilo a propósito, y dale al tópico de descarte un dueño y una forma de repasarlo.',
-            { go: ['E8', 'r2', 'consumer', 'purple'], at: 'r2' },
+            'Saltear E7 deja que los eventos siguientes del mismo pedido lo pasen: eso rompe el orden de la entidad. Decidilo a propósito, y dale al tópico de mensajes muertos un dueño y una forma de reprocesarlo.',
+            { go: ['E8', 'r2', [360, 412], 'purple'], mark: ['r2', 'next', 'result'], at: 'result' },
           ),
         ],
-        B('A dead-letter topic needs an owner and a replay procedure.', 'Un tópico de fallas necesita un responsable y un procedimiento de reproceso.'),
+        B('A dead letter topic needs an owner and a replay procedure.', 'Un tópico de mensajes muertos necesita un dueño y un procedimiento de reproceso.'),
       ),
     ],
-    B('Turn the crash on and off. Compare how many times E1 is cooked.', 'Activá y desactivá la caída. Compará cuántas veces se cocina E1.'),
+    B('Switch between a crash and no crash, and in the third scene between the dead letter topic and retrying without end. Compare what the restart reads and how many times E1 is cooked.', 'Alterná entre con caída y sin caída, y en la tercera escena entre el tópico de mensajes muertos y reintentar sin fin. Compará qué lee el reinicio y cuántas veces se cocina E1.'),
     [
       Q(
         B('An effect succeeds, then the process crashes before committing. What is the risk?', 'El efecto funciona y el proceso cae antes de confirmar. ¿Cuál es el riesgo?'),
@@ -2554,11 +2559,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         [null, B('The commit already moved past the record, so the restart never sees it again.', 'El commit ya pasó el mensaje, así que el reinicio no lo vuelve a ver.'), B('Kafka knows nothing about your effect, so it has nothing to wait for.', 'Kafka no sabe nada de tu efecto, así que no tiene nada que esperar.')],
       ),
       Q(
-        B('Why is a dead-letter topic not a complete answer to poison events?', '¿Por qué un tópico de fallas no es una respuesta completa a los eventos problemáticos?'),
-        [B('Kafka cannot write to two different topics from one and the same application', 'Kafka no puede escribir en dos tópicos distintos desde una misma aplicación a la vez'), B('Dead-letter topics are not retained, so their events are lost a while after they arrive', 'Los tópicos de fallas no se retienen, así que sus eventos se pierden al rato de llegar'), B('Skipping it can break per-key order, and someone must own and replay that topic', 'Saltearlo puede romper el orden por clave, y alguien tiene que cuidar y reprocesar ese tópico')],
+        B('Why is a dead letter topic not a complete answer to poison events?', '¿Por qué un tópico de mensajes muertos no es una respuesta completa a los eventos venenosos?'),
+        [B('Kafka cannot write to two different topics from one and the same application', 'Kafka no puede escribir en dos tópicos distintos desde una misma aplicación a la vez'), B('Dead letter topics are not retained, so their events are lost a while after they arrive', 'Los tópicos de mensajes muertos no se retienen, así que sus eventos se pierden al rato de llegar'), B('Skipping it can break per-key order, and someone must own and replay that topic', 'Saltearlo puede romper el orden por clave, y alguien tiene que cuidar y reprocesar ese tópico')],
         2,
         B('The mechanism is easy; the policy is the work: what to skip, who looks, how it comes back.', 'El mecanismo es fácil; la política es el trabajo: qué se saltea, quién lo mira, cómo vuelve.'),
-        [B('One producer can write to any number of topics. The limits of a dead-letter topic lie elsewhere.', 'Un productor puede escribir en cualquier cantidad de tópicos. Los límites de un tópico de descarte están en otro lado.'), B('A dead-letter topic is a topic like any other, with the retention you give it.', 'Un tópico de descarte es un tópico como cualquier otro, con la retención que le des.'), null],
+        [B('One producer can write to any number of topics. The limits of a dead letter topic lie elsewhere.', 'Un productor puede escribir en cualquier cantidad de tópicos. Los límites de un tópico de mensajes muertos están en otro lado.'), B('A dead letter topic is a topic like any other, with the retention you give it.', 'Un tópico de mensajes muertos es un tópico como cualquier otro, con la retención que le des.'), null],
       ),
     ],
     [
@@ -4666,7 +4671,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
           M(
             'Here the driver shows that a bad record is skipped, but not its copy in the dead letter topic: the lab on the cluster shows that part.',
-            'Acá el driver muestra que un mensaje malo se saltea, pero no su copia en el tópico de descarte: esa parte la muestra el laboratorio sobre el clúster.',
+            'Acá el driver muestra que un mensaje malo se saltea, pero no su copia en el tópico de mensajes muertos: esa parte la muestra el laboratorio sobre el clúster.',
             { go: ['lab27-dlq', 'topo', 'dlq'], mark: ['dlq'] },
           ),
         ],
@@ -5125,10 +5130,10 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       Q(
         B('The listener throws. What does this example do?', 'El listener lanza una excepción. ¿Qué hace este ejemplo?'),
-        [B('Skips the record and commits its offset anyway', 'Saltea el mensaje y confirma su offset igual'), B('Stops the listener and leaves the failed record uncommitted', 'Detiene el listener y deja el mensaje fallido sin confirmar'), B('Sends the record to a dead-letter topic automatically and goes on', 'Manda el mensaje a un tópico de fallas automáticamente y sigue')],
+        [B('Skips the record and commits its offset anyway', 'Saltea el mensaje y confirma su offset igual'), B('Stops the listener and leaves the failed record uncommitted', 'Detiene el listener y deja el mensaje fallido sin confirmar'), B('Sends the record to a dead letter topic automatically and goes on', 'Manda el mensaje a un tópico de mensajes muertos automáticamente y sigue')],
         1,
         B('CommonContainerStoppingErrorHandler makes the failure visible and keeps the bookmark honest. Retries and a DLT are a separate design decision.', 'CommonContainerStoppingErrorHandler hace visible la falla y mantiene honesto el señalador. Reintentos y DLT son otra decisión de diseño.'),
-        [B('Committing a failed record would lose it silently, and nothing in this example does that.', 'Confirmar un mensaje fallido lo perdería en silencio, y nada en este ejemplo hace eso.'), null, B('A dead-letter topic needs a recoverer set up on purpose; nothing sends records there by default.', 'Un tópico de descarte necesita un recoverer configurado a propósito; nada manda mensajes ahí por defecto.')],
+        [B('Committing a failed record would lose it silently, and nothing in this example does that.', 'Confirmar un mensaje fallido lo perdería en silencio, y nada en este ejemplo hace eso.'), null, B('A dead letter topic needs a recoverer set up on purpose; nothing sends records there by default.', 'Un tópico de mensajes muertos necesita un recoverer configurado a propósito; nada manda mensajes ahí por defecto.')],
       ),
     ],
     [
@@ -5278,5 +5283,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.11.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-13', units, lessons, faq, B };
+  return { version: '2.12.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-14', units, lessons, faq, B };
 })();

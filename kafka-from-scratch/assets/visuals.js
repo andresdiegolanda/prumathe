@@ -213,9 +213,12 @@ window.KafkaVisuals = (() => {
       // A model drawn for one lesson, from assets/models.js.
       const field = (key, en, es, value, max = 40) => controls.push({ kind: 'text', key, label: t(en, es), value, max });
       const choice = (key, en, es, options, value) => controls.push({ kind: 'select', key, label: t(en, es), options, value });
+      // Two or more states of the model, all in view, the current one checked: [[value, en, es], ...].
+      const toggle = (key, en, es, options, value) =>
+        controls.push({ kind: 'toggle', key, label: t(en, es), options: options.map(([v, oen, oes]) => ({ value: v, label: t(oen, oes) })), value });
       // A model can tell its scene over the state the reader chose: k.story(beats), with the same
       // shape as the beats of curriculum.js and the values of that state in its texts.
-      s = own({ step, state, value, t, C, box, rec, log, slotOf, cyl, chip, marker, pill, arrow, line, route, zone, ghost, cross, txt, heading, metric, button, range, field, choice, murmur2, details: (id, text) => (details[id] = text), story: (list) => (story = list) });
+      s = own({ step, state, value, t, C, box, rec, log, slotOf, cyl, chip, marker, pill, arrow, line, route, zone, ghost, cross, txt, heading, metric, button, range, field, choice, toggle, murmur2, details: (id, text) => (details[id] = text), story: (list) => (story = list) });
     }
     const defs = Object.values(C)
       .filter((x) => /^#[0-9a-f]{6}$/i.test(x))

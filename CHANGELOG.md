@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-14]
+
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.12.0, kit sin cambios: el modelo de la lección 17 dibuja antes y después de la caída, con la acción que no llega a pasar, el offset guardado y lo que lee el reinicio; su tercera escena compara el tópico de mensajes muertos con reintentar sin fin. Los once controles de dos estados muestran los dos, con el actual marcado, y en español el tópico de mensajes muertos y el evento venenoso tienen un solo nombre. Detalle en [`kafka-from-scratch/docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-13]
 
 ### Agregado
