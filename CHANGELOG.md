@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.11.0, kit sin cambios: en el control, cada opción incorrecta de las 108 preguntas dice por qué no es e invita a probar otra, y la correcta da la explicación. Escenas de las lecciones 05, 12 y 13 se cuentan sobre lo que eligió el lector en el modelo; en las demás, reproducir una escena ofrece volver a los cambios, y Poll one y Commit position de la lección 10 se ven moverse. La nota del visor se puede cerrar; detalle en [`kafka-from-scratch/docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.10.0, kit sin cambios: el glosario suma el dueño de una partición y las preguntas frecuentes explican qué quiere decir que cada partición tiene un solo dueño en un grupo. Los pasos cuyo comando corre hasta Ctrl+C lo dicen, y el de la lección 08 cuenta qué se ve al sumar un segundo miembro. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-12-12]

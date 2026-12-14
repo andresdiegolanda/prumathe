@@ -30,7 +30,8 @@ window.KAFKA_COURSE = (() => {
     Array.isArray(text)
       ? { title, text: B(text.map((b) => b.en).join(' '), text.map((b) => b.es).join(' ')), rule, beats: text }
       : { title, text, rule };
-  const Q = (question, options, correct, explanation) => ({ question, options, correct, explanation });
+  // why: for each option, why it is wrong (B) or null for the right one.
+const Q = (question, options, correct, explanation, why) => ({ question, options, correct, explanation, why });
   // A lab step: what to do, the command, and what to observe after it, in each place it shows: the
   // terminal (T), the live viewer (V) or the console of lesson 30 (W). A bare B is the terminal.
   const T = (en, es) => ({ where: 'terminal', en, es });
@@ -108,18 +109,21 @@ window.KAFKA_COURSE = (() => {
         [B('That your local Kafka cluster passed the same experiment for real', 'Que tu clúster local de Kafka pasó de verdad el mismo experimento'), B('The mechanism being illustrated, within the stated assumptions', 'El mecanismo ilustrado, dentro de los supuestos declarados'), B('That the guarantee holds for every external effect of the system', 'Que la garantía vale para cualquier efecto externo del sistema')],
         1,
         B('A diagram explains a model. Run the lab to test the mechanism on real Kafka, and name what that experiment does not prove.', 'Un diagrama explica un modelo. Ejecutá el lab para probar el mecanismo en Kafka real y nombrá lo que ese experimento no demuestra.'),
+        [B('A diagram runs in the browser, with no broker behind it. Only the lab puts the claim to the test on your cluster.', 'Un diagrama corre en el navegador, sin ningún broker detrás. Solo el lab pone a prueba la afirmación en tu clúster.'), null, B('An experiment shows one case under stated assumptions. External effects, like an email or a payment, are outside what it shows.', 'Un experimento muestra un caso bajo supuestos declarados. Los efectos externos, como un mail o un pago, quedan fuera de lo que muestra.')],
       ),
       Q(
         B('Which topics does the command prepare N delete and create again?', '¿Qué tópicos borra y vuelve a crear el comando prepare N?'),
         [B('Only that lesson’s practice topics', 'Solo los tópicos de práctica de esa lección'), B('All topics in the course cluster', 'Todos los tópicos del clúster del curso'), B('Only topics that no consumer has read yet', 'Solo los tópicos que ningún consumidor leyó todavía')],
         0,
         B('prepare N resets only that lesson’s practice topics and known inactive groups; stop its consumers first. Clearing everything is the job of the first line of each lab, down --volumes. Lesson 00 prepares lab0, its own topic, to show how every lesson starts.', 'prepare N reinicia solo los tópicos de práctica y grupos inactivos conocidos de esa lección; detené antes sus consumidores. Borrar todo es tarea de la primera línea de cada laboratorio, down --volumes. La lección 00 prepara lab0, su propio tópico, para mostrar cómo empieza cada lección.'),
+        [null, B('Resetting the whole cluster would wipe the work of other lessons. Clearing everything is the job of down --volumes, not of prepare.', 'Reiniciar todo el clúster borraría el trabajo de otras lecciones. Limpiar todo es tarea de down --volumes, no de prepare.'), B('Whether a consumer read a topic does not matter to prepare. It works by lesson, not by reading history.', 'A prepare no le importa si un consumidor leyó un tópico. Trabaja por lección, no por historial de lectura.')],
       ),
       Q(
         B('What does marking a lab as done mean?', '¿Qué significa marcar un laboratorio como hecho?'),
         [B('The lab client verified that every command of the lab ran', 'Que el cliente del lab verificó que corrió cada comando'), B('You declare that you ran and understood it; nothing checks it', 'Que declarás que lo ejecutaste y entendiste; nada lo comprueba'), B('The checkpoint proved that the lab ran without errors', 'Que el control probó que el lab corrió sin errores')],
         1,
         B('The mark is your declaration: checkpoint answers do not detect Docker runs, and nothing checks the lab. It is kept in your browser, and on the course server too if you sign in.', 'La marca es tu declaración: las respuestas al control no detectan ejecuciones de Docker y nada comprueba el lab. Se guarda en tu navegador, y también en el servidor del curso si entrás.'),
+        [B('The commands run in your terminal, out of the page’s sight. The page has no way to watch them.', 'Los comandos corren en tu terminal, fuera de la vista de la página. La página no tiene forma de verlos.'), null, B('The checkpoint asks about ideas; it never touches your cluster. Answering it says nothing about the lab.', 'El control pregunta por ideas; nunca toca tu clúster. Contestarlo no dice nada del lab.')],
       ),
     ],
     [
@@ -235,18 +239,21 @@ window.KAFKA_COURSE = (() => {
         [B('localhost:19092', 'localhost:19092'), B('localhost:9092', 'localhost:9092'), B('kafka1:9092', 'kafka1:9092')],
         2,
         B('The internal listener advertises names on the Docker network. The published host port is for clients outside that network.', 'El listener interno anuncia nombres de la red de Docker. El puerto publicado es para clientes fuera de esa red.'),
+        [B('Inside a container, localhost is the container itself. Port 19092 is published for clients on your machine, outside Docker.', 'Dentro de un contenedor, localhost es el propio contenedor. El puerto 19092 se publica para los clientes de tu máquina, fuera de Docker.'), B('Inside a container, localhost points back to that same container, where no broker listens.', 'Dentro de un contenedor, localhost apunta a ese mismo contenedor, donde no escucha ningún broker.'), null],
       ),
       Q(
         B('You run docker compose stop and later up -d --wait. What happens to the records in the course topics?', 'Ejecutás docker compose stop y más tarde up -d --wait. ¿Qué pasa con los mensajes de los tópicos del curso?'),
         [B('They are kept: broker data lives in named volumes', 'Se conservan: los datos del broker viven en volúmenes con nombre'), B('They are deleted when the containers stop running', 'Se borran cuando los contenedores dejan de correr'), B('They are kept only if a consumer was still running', 'Se conservan solo si todavía había un consumidor funcionando')],
         0,
         B('stop ends the processes; the named volumes survive until you deliberately run down --volumes.', 'stop termina los procesos; los volúmenes con nombre sobreviven hasta que ejecutes down --volumes a propósito.'),
+        [null, B('Stopping a container ends its processes, not its storage. Look at where the broker writes its data.', 'Detener un contenedor termina sus procesos, no su almacenamiento. Mirá dónde escribe el broker sus datos.'), B('Consumers do not hold the data; the brokers do. Whether anyone was reading changes nothing about what is stored.', 'Los consumidores no guardan los datos; los guardan los brokers. Que alguien estuviera leyendo no cambia nada de lo almacenado.')],
       ),
       Q(
         B('Why does the course run three nodes with both broker and controller roles?', '¿Por qué el curso usa tres nodos con los roles de broker y controlador juntos?'),
         [B('To keep the lab small; production usually isolates controllers', 'Para achicar el lab; en producción los controladores suelen ir aparte'), B('Because KRaft requires every broker to be a controller', 'Porque KRaft exige que todo broker sea controlador'), B('Because a controller cannot run unless it is also a broker of the cluster', 'Porque un controlador no puede correr si no es también un broker del clúster')],
         0,
         B('Combined roles are a teaching shortcut. Dedicated controllers isolate metadata work from data traffic and failures.', 'Los roles combinados son un atajo didáctico. Los controladores dedicados aíslan el trabajo de metadatos del tráfico de datos y de las fallas.'),
+        [null, B('KRaft lets a node be a broker, a controller or both. Only a few nodes need the controller role.', 'KRaft permite que un nodo sea broker, controlador o las dos cosas. Solo unos pocos nodos necesitan el rol de controlador.'), B('Dedicated controllers, with no broker role, are a supported layout.', 'Los controladores dedicados, sin rol de broker, son una disposición soportada.')],
       ),
     ],
     [
@@ -405,18 +412,21 @@ window.KAFKA_COURSE = (() => {
         [B('It stays until the cleanup policy removes it', 'Queda hasta que la política de limpieza lo elimine'), B('It is deleted as soon as the group commits its offset', 'Se borra apenas el grupo confirma su offset'), B('It moves to another topic for the consumers that remain', 'Se mueve a otro tópico para los consumidores que quedan')],
         0,
         B('The broker cleans data according to retention and compaction policies, independently of an ordinary consumer reading it.', 'El broker limpia según las políticas de retención y compactación, independientemente de que un consumidor común lo lea.'),
+        [null, B('A commit only records where one group is. Other groups may still need the record, so reading never removes it.', 'Un commit solo registra dónde está un grupo. Otros grupos pueden necesitar el mensaje, así que leerlo nunca lo borra.'), B('Kafka does not move records after they are read. Each group keeps its own position over the same log.', 'Kafka no mueve los mensajes después de leerlos. Cada grupo lleva su propia posición sobre el mismo log.')],
       ),
       Q(
         B('Which of these names is an event, in the sense this lesson uses?', '¿Cuál de estos nombres es un evento, en el sentido que usa esta lección?'),
         [B('ShipOrder', 'ShipOrder'), B('GetOrderStatus', 'GetOrderStatus'), B('OrderPlaced', 'OrderPlaced')],
         2,
         B('An event states a fact in the past tense. ShipOrder is a command; GetOrderStatus is a query.', 'Un evento afirma un hecho en pasado. ShipOrder es un comando; GetOrderStatus es una consulta.'),
+        [B('ShipOrder asks for something to happen: it is a command. An event states a fact that already happened.', 'ShipOrder pide que algo pase: es un comando. Un evento enuncia un hecho que ya pasó.'), B('GetOrderStatus asks a question: it is a query. An event states a fact that already happened.', 'GetOrderStatus hace una pregunta: es una consulta. Un evento enuncia un hecho que ya pasó.'), null],
       ),
       Q(
         B('A new consumer group starts reading a topic from the beginning. What can it see?', 'Un grupo de consumidores nuevo empieza a leer un tópico desde el principio. ¿Qué puede ver?'),
         [B('Every record ever written, since the topic was created', 'Todos los mensajes escritos desde que se creó el tópico'), B('Only the records still retained; what retention removed is gone', 'Solo los mensajes todavía retenidos; lo que la retención borró ya no está'), B('Only the records written after the group was created, nothing older', 'Solo los mensajes escritos después de crear el grupo, nada anterior')],
         1,
         B('Replay reaches back to the earliest retained offset, not to the first record ever written.', 'El replay llega hasta el primer offset retenido, no hasta el primer mensaje que se escribió.'),
+        [B('Retention removes old segments, whatever any group has read. Reading from the beginning starts at what is left.', 'La retención borra segmentos viejos, haya leído lo que haya leído cada grupo. Leer desde el principio es empezar por lo que queda.'), null, B('That happens to a group without an offset only when the reset is latest. Reading from the beginning reaches older records too.', 'Eso le pasa a un grupo sin offset solo cuando el reset es latest. Leer desde el principio también alcanza mensajes más viejos.')],
       ),
     ],
     [
@@ -544,18 +554,21 @@ window.KAFKA_COURSE = (() => {
         [B('No; the broker rejects the second record with that key', 'No; el broker rechaza el segundo mensaje con esa clave'), B('Only if their values differ, so that each one is unique', 'Solo si sus valores difieren, así cada uno es único'), B('Yes; a key can identify an entity across many events', 'Sí; puede identificar una entidad a lo largo de varios eventos')],
         2,
         B('Keys guide partitioning and compaction. They do not reject duplicate writes.', 'Las claves orientan el particionado y la compactación. No rechazan escrituras duplicadas.'),
+        [B('A key is not a primary key. The broker appends every record, whatever its key.', 'Una clave no es una clave primaria. El broker agrega cada mensaje, sea cual sea su clave.'), B('The broker never compares values. Two identical records are simply two records.', 'El broker nunca compara valores. Dos mensajes idénticos son, simplemente, dos mensajes.'), null],
       ),
       Q(
         B('Where does the offset of a record come from?', '¿De dónde sale el offset de un mensaje?'),
         [B('The producer chooses it before sending, and the broker checks it', 'Lo elige el productor antes de enviar, y el broker lo verifica'), B('It is derived from the record timestamp, in milliseconds', 'Se deriva del timestamp del mensaje, en milisegundos'), B('The broker assigns it when it appends the record to a partition', 'Lo asigna el broker al agregar el mensaje a una partición')],
         2,
         B('The address arrives after the append. That is why the same fact can be republished at another position.', 'La dirección llega después de agregar. Por eso el mismo hecho puede publicarse otra vez en otra posición.'),
+        [B('The producer cannot know where the log ends when its record arrives. The position is decided where the record is written.', 'El productor no puede saber dónde termina el log cuando llega su mensaje. La posición se decide donde se escribe el mensaje.'), B('Timestamps can repeat and even go backwards; offsets cannot. An offset counts positions, not time.', 'Los timestamps pueden repetirse y hasta ir para atrás; los offsets no. Un offset cuenta posiciones, no tiempo.'), null],
       ),
       Q(
         B('You must recognize the same business fact published twice at different positions. What identifies it?', 'Tenés que reconocer el mismo hecho de negocio publicado dos veces en posiciones distintas. ¿Qué lo identifica?'),
         [B('Its topic, partition and offset, which never change', 'Su tópico, partición y offset, que nunca cambian'), B('An event ID inside the record, chosen by the application', 'Un ID de evento dentro del mensaje, elegido por la aplicación'), B('The broker timestamp, which is the same for both copies', 'El timestamp del broker, que es el mismo en las dos copias')],
         1,
         B('Topic, partition and offset identify a log position. Business identity has to travel inside the record.', 'Tópico, partición y offset identifican una posición del log. La identidad de negocio tiene que viajar dentro del mensaje.'),
+        [B('Those coordinates do not change, but each copy has its own. Two publications of one fact sit at two different offsets.', 'Esas coordenadas no cambian, pero cada copia tiene las suyas. Dos publicaciones del mismo hecho quedan en dos offsets distintos.'), null, B('Each copy is written at its own moment, so each one gets its own timestamp. Time cannot tell a duplicate from a new fact.', 'Cada copia se escribe en su propio momento, así que cada una tiene su timestamp. El tiempo no distingue un duplicado de un hecho nuevo.')],
       ),
     ],
     [
@@ -686,18 +699,21 @@ window.KAFKA_COURSE = (() => {
         [B('One total order for the topic', 'Un orden total para el tópico'), B('Order by the customer’s clock', 'El orden del reloj del cliente'), B('Order within each partition', 'El orden dentro de cada partición')],
         2,
         B('The partition is the ordering boundary. Timestamps do not create cross-partition ordering.', 'La partición es el límite del orden. Los timestamps no crean un orden entre particiones.'),
+        [B('Partitions are written in parallel, with no shared counter. Nothing orders a record in P0 against one in P1.', 'Las particiones se escriben en paralelo, sin un contador común. Nada ordena un mensaje de P0 respecto de uno de P1.'), B('Kafka never looks at a client’s clock to order records. Order comes from the position in the log.', 'Kafka nunca mira el reloj de un cliente para ordenar mensajes. El orden sale de la posición en el log.'), null],
       ),
       Q(
         B('Offset 4 exists in partition 0 and offset 4 exists in partition 1. Are they the same record?', 'El offset 4 existe en la partición 0 y en la partición 1. ¿Son el mismo mensaje?'),
         [B('Yes: offsets are unique across all the partitions of a topic', 'Sí: los offsets son únicos entre todas las particiones del tópico'), B('No: an offset only has meaning inside its partition', 'No: un offset solo tiene sentido dentro de su partición'), B('Only if both records share the same key and value', 'Solo si los dos mensajes tienen la misma clave y valor')],
         1,
         B('Each partition counts its own offsets from zero. Two partitions have two independent sequences.', 'Cada partición cuenta sus offsets desde cero. Dos particiones son dos secuencias independientes.'),
+        [B('Each partition counts from zero on its own. The same number appears in every partition.', 'Cada partición cuenta desde cero por su cuenta. El mismo número aparece en todas las particiones.'), null, B('Equal contents do not make two positions one. Each partition is a separate log with its own numbering.', 'Que el contenido sea igual no hace de dos posiciones una. Cada partición es un log aparte, con su propia numeración.')],
       ),
       Q(
         B('What does adding partitions buy, and what does it cost?', '¿Qué se gana agregando particiones, y qué cuesta?'),
         [B('A total order across the whole topic, with no extra cost of any kind', 'Un orden total en todo el tópico, sin ningún costo extra para nadie'), B('More parallelism, at the cost of more metadata, files and recovery work', 'Más paralelismo, a costa de más metadatos, archivos y trabajo de recuperación'), B('More copies of each record, so the data survive more broker failures', 'Más copias de cada mensaje, así los datos resisten más fallas de broker')],
         1,
         B('Partitions divide work; replicas copy it. Neither creates an order across partitions.', 'Las particiones reparten trabajo; las réplicas lo copian. Ninguna crea un orden entre particiones.'),
+        [B('More partitions are more independent logs: less total order, not more. And each one has a cost.', 'Más particiones son más logs independientes: menos orden total, no más. Y cada una tiene un costo.'), null, B('Copies come from the replication factor, not from the partition count. A new partition holds other records, not copies.', 'Las copias salen del factor de replicación, no de la cantidad de particiones. Una partición nueva guarda otros mensajes, no copias.')],
       ),
     ],
     [
@@ -827,18 +843,21 @@ window.KAFKA_COURSE = (() => {
         [B('They stay in their original partitions, with their offsets', 'Quedan en sus particiones originales, con sus offsets'), B('They are rehashed and moved to the partitions their keys now map to', 'Se recalcula su hash y se mueven a las particiones que ahora les tocan'), B('They lose their offsets and are numbered again', 'Pierden sus offsets y se numeran de nuevo')],
         0,
         B('Only subsequent partition choices use the new count. Old data does not move to preserve key ordering for you.', 'Solo las nuevas decisiones de particionado usan la cantidad nueva. Kafka no mueve los datos viejos para conservarte el orden por clave.'),
+        [null, B('Kafka never moves records between partitions. Only new records follow the new mapping.', 'Kafka nunca mueve mensajes entre particiones. Solo los mensajes nuevos siguen el reparto nuevo.'), B('An offset is fixed when a record is appended and never changes. Adding partitions does not touch the existing logs.', 'Un offset queda fijo cuando se agrega el mensaje y no cambia nunca. Agregar particiones no toca los logs existentes.')],
       ),
       Q(
         B('Two records with the same key, the same partition count and the same partitioner. Where do they go?', 'Dos mensajes con la misma clave, la misma cantidad de particiones y el mismo particionador. ¿A dónde van?'),
         [B('To the same partition', 'A la misma partición'), B('To consecutive partitions, round-robin', 'A particiones consecutivas, round-robin'), B('To whichever partition has fewer records', 'A la partición que tenga menos mensajes')],
         0,
         B('Same key bytes, same count, same hash, same modulo. The partitioner does not look at load.', 'Mismos bytes de clave, misma cantidad, mismo hash, mismo módulo. El particionador no mira la carga.'),
+        [null, B('Round robin is for records without a key. With a key, the partitioner hashes it, and the same input gives the same output.', 'El round robin es para mensajes sin clave. Con clave, el particionador le aplica un hash, y la misma entrada da la misma salida.'), B('For keyed records, the default partitioner never checks partition sizes. It only hashes the key.', 'Para mensajes con clave, el particionador por defecto nunca mira el tamaño de las particiones. Solo calcula el hash de la clave.')],
       ),
       Q(
         B('You want all the events of one order to stay ordered, and you also want to spread load. Which key?', 'Querés que todos los eventos de un pedido mantengan su orden, y también repartir la carga. ¿Qué clave?'),
         [B('The store ID: it groups more events of one place under a single key', 'El ID del local: agrupa más eventos de un mismo lugar bajo una clave'), B('A null key: the client spreads those records best of all', 'Una clave nula: el cliente reparte mejor esos mensajes'), B('The order ID: the smallest entity whose events need ordering', 'El ID del pedido: la entidad más chica cuyos eventos necesitan orden')],
         2,
         B('A larger entity concentrates load on one partition; a null key gives up ordering altogether.', 'Una entidad más grande concentra la carga en una partición; una clave nula renuncia al orden.'),
+        [B('A busy store would pile all its events into one partition. A wider key than needed concentrates load.', 'Una tienda con mucho movimiento amontonaría todos sus eventos en una partición. Una clave más amplia de lo necesario concentra la carga.'), B('A null key spreads load, but the events of one order could land in different partitions and lose their order.', 'Una clave nula reparte la carga, pero los eventos de un pedido podrían caer en particiones distintas y perder su orden.'), null],
       ),
     ],
     [
@@ -971,18 +990,21 @@ window.KAFKA_COURSE = (() => {
         [B('That the record is already replicated to every in-sync replica', 'Que el mensaje ya está replicado en todas las réplicas sincronizadas'), B('That the consumer has already received and processed it', 'Que el consumidor ya lo recibió y lo procesó'), B('Only that the asynchronous send was accepted; inspect completion', 'Solo que se aceptó el envío asíncrono; hay que mirar su finalización')],
         2,
         B('The returned future or callback carries the broker result. Buffering is not durable delivery.', 'El future o callback trae el resultado del broker. Estar en un buffer no es entrega durable.'),
+        [B('send() returns before the batch even leaves the client. Replication is reported later, on completion.', 'send() vuelve antes de que el lote salga del cliente. La replicación se informa después, al completarse.'), B('The producer never hears from consumers. Even a successful acknowledgment speaks only about the brokers.', 'El productor nunca recibe noticias de los consumidores. Incluso una confirmación exitosa habla solo de los brokers.'), null],
       ),
       Q(
         B('Which two settings decide how full a batch gets before it is sent?', '¿Qué dos configuraciones deciden cuánto se llena un lote antes del envío?'),
         [B('batch.size and linger.ms', 'batch.size y linger.ms'), B('acks and retries', 'acks y retries'), B('max.poll.records and fetch.min.bytes', 'max.poll.records y fetch.min.bytes')],
         0,
         B('batch.size bounds the bytes per batch; linger.ms is how long the producer waits for more records. The other pairs belong to acknowledgment and to the consumer.', 'batch.size acota los bytes por lote; linger.ms es cuánto espera el productor a que lleguen más mensajes. Los otros pares son de la confirmación y del consumidor.'),
+        [null, B('Those decide when a write counts and how a failure is retried, not how full a batch gets before it is sent.', 'Esas deciden cuándo cuenta una escritura y cómo se reintenta un fallo, no cuánto se llena un lote antes de enviarlo.'), B('Those are consumer settings: they shape reading, not the batches a producer sends.', 'Esas son configuraciones del consumidor: dan forma a la lectura, no a los lotes que envía un productor.')],
       ),
       Q(
         B('A send fails after delivery.timeout.ms. What do you know about that record?', 'Un envío falla después de delivery.timeout.ms. ¿Qué sabés de ese mensaje?'),
         [B('It was certainly not written, so retrying it is always safe', 'Seguro no se escribió, así que reintentarlo siempre es seguro'), B('It was written exactly once, so a retry would duplicate it', 'Se escribió exactamente una vez, así que un reintento lo duplicaría'), B('The outcome is uncertain: it may or may not have reached Kafka', 'El resultado es incierto: pudo haber llegado a Kafka o no')],
         2,
         B('A timeout is the absence of an answer, not a negative answer. The retry strategy has to live with duplicates.', 'Un timeout es la ausencia de respuesta, no una respuesta negativa. La estrategia de reintento tiene que convivir con duplicados.'),
+        [B('The timeout can expire after the broker wrote the record and before the answer arrived. A retry may duplicate it.', 'El timeout puede vencer después de que el broker escribió el mensaje y antes de que llegara la respuesta. Un reintento puede duplicarlo.'), B('A failure says nothing certain about the write. The record may be in the log, or not at all.', 'Un fallo no dice nada seguro de la escritura. El mensaje puede estar en el log, o no estar.'), null],
       ),
     ],
     [
@@ -1105,18 +1127,21 @@ window.KAFKA_COURSE = (() => {
         [B('Nothing: the failure is only in the Future and the callback', 'Nada: la falla solo está en el Future y en el callback'), B('An exception thrown at once by that same call to send() in your code', 'Una excepción lanzada enseguida por esa misma llamada a send() en tu código'), B('The producer closes itself and the next send() fails', 'El productor se cierra solo y el próximo send() falla')],
         0,
         B('send() returned before the broker answered. The result travels in the Future and the callback; ignore both and a failed record goes unnoticed.', 'send() volvió antes de que el broker respondiera. El resultado viaja en el Future y en el callback; si ignorás los dos, un mensaje fallido pasa inadvertido.'),
+        [null, B('send() is asynchronous: the broker answers after the call has returned. Its errors cannot be thrown from that call.', 'send() es asíncrono: el broker contesta después de que la llamada volvió. Sus errores no pueden lanzarse desde esa llamada.'), B('A rejected record fails that send only. The producer keeps running and keeps sending.', 'Un mensaje rechazado hace fallar solo ese envío. El productor sigue andando y sigue enviando.')],
       ),
       Q(
         B('Where does a send callback run?', '¿Dónde corre el callback de un envío?'),
         [B('On the thread that called send()', 'En el hilo que llamó a send()'), B('On a broker, before it acknowledges', 'En un broker, antes de confirmar'), B('On the producer’s I/O thread', 'En el hilo de I/O del productor')],
         2,
         B('The I/O thread runs the callbacks. A slow callback delays the sending of the other records.', 'El hilo de I/O corre los callbacks. Un callback lento demora el envío de los demás mensajes.'),
+        [B('That thread has long moved on when the answer arrives. The callback runs where responses are handled.', 'Ese hilo ya siguió de largo cuando llega la respuesta. El callback corre donde se procesan las respuestas.'), B('A callback is code of your application; brokers never run client code.', 'Un callback es código de tu aplicación; los brokers nunca corren código de los clientes.'), null],
       ),
       Q(
         B('Four threads need to produce. How many KafkaProducer instances?', 'Cuatro hilos necesitan producir. ¿Cuántas instancias de KafkaProducer?'),
         [B('Four: one per thread, since it is not thread safe', 'Cuatro: una por hilo, porque no es thread safe'), B('Eight: one per thread and per partition', 'Ocho: una por hilo y por partición'), B('One, shared: the producer is thread safe', 'Una, compartida: el productor es thread safe')],
         2,
         B('Sharing one instance across threads is generally faster than having several.', 'Compartir una instancia entre hilos suele ser más rápido que tener varias.'),
+        [B('That rule belongs to the consumer, not to the producer. Check what the documentation says about sharing a KafkaProducer.', 'Esa regla es del consumidor, no del productor. Fijate qué dice la documentación sobre compartir un KafkaProducer.'), B('One producer already writes to every partition of every topic. Partitions never call for extra producers.', 'Un productor ya escribe en todas las particiones de todos los tópicos. Las particiones nunca piden productores extra.'), null],
       ),
     ],
     [
@@ -1233,18 +1258,21 @@ window.KAFKA_COURSE = (() => {
         [B('All five read every record', 'Los cinco leen todos los mensajes'), B('At most three', 'Como máximo tres'), B('Exactly one', 'Exactamente uno')],
         1,
         B('Ordinary consumer groups assign whole partitions. The extra members remain idle until the assignment changes.', 'Los grupos comunes asignan particiones enteras. Los miembros extra quedan libres hasta que cambie la asignación.'),
+        [B('Within one group, records are shared out, not copied to each member.', 'Dentro de un grupo, los mensajes se reparten, no se copian a cada miembro.'), null, B('A group spreads its partitions among its members; one member alone would waste the others.', 'Un grupo reparte sus particiones entre sus miembros; un solo miembro desperdiciaría a los demás.')],
       ),
       Q(
         B('Kitchen and billing both need every order. How do they subscribe?', 'Cocina y caja necesitan todos los pedidos. ¿Cómo se suscriben?'),
         [B('Each with its own group.id, so each reads the whole retained history', 'Cada una con su propio group.id, así cada una lee toda la historia retenida'), B('Both with the same group.id, so they share the work of reading every order', 'Las dos con el mismo group.id, así comparten el trabajo de leer cada pedido'), B('One group, with two partitions assigned to each application', 'Un solo grupo, con dos particiones para cada aplicación')],
         0,
         B('Same group divides work; different groups read independently. Two applications that both need everything are two groups.', 'Mismo grupo reparte trabajo; grupos distintos leen por separado. Dos aplicaciones que necesitan todo son dos grupos.'),
+        [null, B('Sharing a group splits the orders: each one would reach only one of the two applications.', 'Compartir un grupo divide los pedidos: cada uno llegaría a una sola de las dos aplicaciones.'), B('Inside one group a partition has one owner, so the two applications would see different orders.', 'Dentro de un grupo una partición tiene un solo dueño, así que las dos aplicaciones verían pedidos distintos.')],
       ),
       Q(
         B('Within one ordinary group, how many members can read the same partition at the same time?', 'Dentro de un grupo común, ¿cuántos miembros pueden leer la misma partición al mismo tiempo?'),
         [B('As many as the replication factor', 'Tantos como el factor de replicación'), B('Any number, taking turns', 'Cualquier cantidad, por turnos'), B('At most one', 'Como máximo uno')],
         2,
         B('Whole-partition assignment is what keeps per-partition order inside a group. Share groups change this rule, with other guarantees.', 'La asignación de particiones enteras es lo que conserva el orden por partición dentro del grupo. Los share groups cambian esta regla, con otras garantías.'),
+        [B('Replicas are copies kept by brokers; they say nothing about how many consumers read.', 'Las réplicas son copias que guardan los brokers; no dicen nada de cuántos consumidores leen.'), B('A group does not rotate a partition among its members. The assignment keeps it with one member until the next rebalance.', 'Un grupo no rota una partición entre sus miembros. La asignación la deja en un miembro hasta el próximo rebalanceo.'), null],
       ),
     ],
     [
@@ -1364,18 +1392,21 @@ window.KAFKA_COURSE = (() => {
         [B('2', '2'), B('3', '3'), B('Either 2 or 3; both resume correctly', '2 o 3; los dos retoman bien')],
         1,
         B('A committed offset identifies the next record to resume from. Committing 2 would replay record 2.', 'El offset confirmado identifica el próximo mensaje desde el que retomar. Confirmar 2 haría releer el mensaje 2.'),
+        [B('The committed offset is the next one to read, not the last one done. Committing 2 makes a restart process 2 again.', 'El offset confirmado es el próximo a leer, no el último procesado. Confirmar 2 hace que un reinicio procese 2 otra vez.'), null, B('They resume at different places: with one of them, a record is processed a second time.', 'Retoman en lugares distintos: con uno de los dos, un mensaje se procesa por segunda vez.')],
       ),
       Q(
         B('What does lag measure for an ordinary consumer group?', '¿Qué mide el lag de un grupo de consumidores común?'),
         [B('The seconds that went by since the group last committed', 'Los segundos que pasaron desde el último commit del grupo'), B('The exact number of business events that are still waiting to be processed', 'La cantidad exacta de eventos de negocio que todavía esperan ser procesados'), B('The distance in offsets between the log end and the committed position', 'La distancia en offsets entre el final del log y la posición confirmada')],
         2,
         B('Lag counts offsets, and offsets can have gaps from compaction or transaction markers. It is not time and not business completion.', 'El lag cuenta offsets, y los offsets pueden tener huecos por compactación o marcadores de transacción. No es tiempo ni trabajo de negocio terminado.'),
+        [B('Lag is counted in offsets, not in time. A group can commit often and still be far behind.', 'El lag se cuenta en offsets, no en tiempo. Un grupo puede confirmar seguido y seguir muy atrasado.'), B('Offsets also count things that are no business events, such as transaction markers or duplicates. Lag is a distance, not a count of pending work.', 'Los offsets también cuentan cosas que no son eventos de negocio, como marcadores de transacción o duplicados. El lag es una distancia, no una cuenta del trabajo pendiente.'), null],
       ),
       Q(
         B('A group has valid committed offsets and auto.offset.reset=earliest. On restart it...', 'Un grupo tiene offsets confirmados válidos y auto.offset.reset=earliest. Al reiniciar...'),
         [B('Starts again from offset 0, because earliest always means the beginning', 'Empieza otra vez desde el offset 0, porque earliest siempre es el principio'), B('Skips to the latest offset and ignores the one the group committed', 'Salta al último offset y deja de lado el offset que confirmó el grupo'), B('Resumes from its committed offset; earliest applies only without one', 'Retoma desde su offset confirmado; earliest se aplica solo si no tiene uno')],
         2,
         B('The reset policy answers "where do I start when there is no bookmark". A valid bookmark wins.', 'La política de reset contesta "dónde empiezo cuando no hay señalador". Un señalador válido manda.'),
+        [B('auto.offset.reset only applies when the group has no valid offset. A committed offset always wins.', 'auto.offset.reset solo se aplica cuando el grupo no tiene un offset válido. Un offset confirmado siempre gana.'), B('Nothing makes a group ignore a valid commit, and earliest points the other way anyway.', 'Nada hace que un grupo ignore un commit válido, y earliest además apunta para el otro lado.'), null],
       ),
     ],
     [
@@ -1516,18 +1547,21 @@ window.KAFKA_COURSE = (() => {
         [B('They split the partitions between them', 'Se reparten las particiones entre los dos'), B('Reading becomes twice as fast, one thread per partition', 'La lectura es el doble de rápida, un hilo por partición'), B('It is an error: the consumer is not thread safe', 'Es un error: el consumidor no es thread safe')],
         2,
         B('One thread owns a consumer. To read in parallel, add consumers to the group. wakeup() is the only call that is safe from another thread.', 'Un consumidor es de un solo hilo. Para leer en paralelo, sumá consumidores al grupo. wakeup() es la única llamada segura desde otro hilo.'),
+        [B('Partitions are split among the consumers of a group, not among the threads of one consumer.', 'Las particiones se reparten entre los consumidores de un grupo, no entre los hilos de un consumidor.'), B('One KafkaConsumer holds one connection state and one position per partition; a second thread adds no capacity.', 'Un KafkaConsumer tiene un solo estado de conexión y una posición por partición; un segundo hilo no agrega capacidad.'), null],
       ),
       Q(
         B('Processing one batch takes longer than max.poll.interval.ms. What happens?', 'Procesar un lote tarda más que max.poll.interval.ms. ¿Qué pasa?'),
         [B('The consumer leaves the group and its partitions are reassigned', 'El consumidor sale del grupo y sus particiones se reasignan'), B('Nothing: heartbeats keep the member in the group', 'Nada: los latidos mantienen al miembro en el grupo'), B('The broker deletes the batch and the consumer moves on to the next one', 'El broker borra el lote y el consumidor sigue con el próximo')],
         0,
         B('Heartbeats show the process is alive, not that it advances. Ask for less work per poll with max.poll.records, or allow a longer interval.', 'Los latidos muestran que el proceso vive, no que avanza. Pedí menos trabajo por poll con max.poll.records, o permití un intervalo más largo.'),
+        [null, B('Heartbeats prove the process is alive, not that it polls. The time between polls is checked separately.', 'Los heartbeats prueban que el proceso está vivo, no que hace poll. El tiempo entre polls se controla aparte.'), B('Brokers never delete records because a consumer is slow. The records stay in the log, whatever happens to the consumer.', 'Los brokers nunca borran mensajes porque un consumidor sea lento. Los mensajes siguen en el log, pase lo que pase con el consumidor.')],
       ),
       Q(
         B('What does seek(partition, 0) do to the committed offset of the group?', '¿Qué le hace seek(partición, 0) al offset confirmado del grupo?'),
         [B('Nothing, until a commit stores a new offset', 'Nada, hasta que un commit guarde un offset nuevo'), B('It sets the committed offset to 0 at once, for the whole group', 'Pone el offset confirmado en 0 enseguida, para todo el grupo'), B('It deletes it, so the group starts over', 'Lo borra, así el grupo empieza de nuevo')],
         0,
         B('seek() only changes the position this consumer will fetch from next. The bookmark is what a commit stores.', 'seek() solo cambia la posición desde la que este consumidor va a leer. El señalador es lo que guarda un commit.'),
+        [null, B('seek moves the position of this consumer, in its memory. The offset stored for the group is another thing.', 'seek mueve la posición de este consumidor, en su memoria. El offset guardado para el grupo es otra cosa.'), B('seek never touches stored offsets; deleting them is a separate admin operation.', 'seek nunca toca los offsets guardados; borrarlos es otra operación de administración.')],
       ),
     ],
     [
@@ -1664,18 +1698,21 @@ window.KAFKA_COURSE = (() => {
         [B('Kafka adds partitions automatically', 'Kafka agrega particiones automáticamente'), B('Its records are deleted from the partition', 'Se borran sus mensajes de la partición'), B('Its assignment can be revoked', 'Puede perder su asignación')],
         2,
         B('Exceeding max.poll.interval.ms can remove a member from active ownership. Work and offset commits must account for that.', 'Superar max.poll.interval.ms puede quitarle la asignación. El procesamiento y los commits tienen que contemplarlo.'),
+        [B('The partition count only changes when someone changes it. A slow consumer never triggers that.', 'La cantidad de particiones solo cambia si alguien la cambia. Un consumidor lento nunca lo provoca.'), B('Records stay in the log whatever a consumer does. What a slow consumer puts at risk is its place in the group.', 'Los mensajes siguen en el log haga lo que haga un consumidor. Lo que arriesga un consumidor lento es su lugar en el grupo.'), null],
       ),
       Q(
         B('Who tracks membership and triggers a rebalance for a consumer group?', '¿Quién lleva la lista de miembros y dispara el rebalanceo de un grupo?'),
         [B('The producer that writes the topic', 'El productor que escribe el tópico'), B('The group coordinator, a broker', 'El coordinador del grupo, que es un broker'), B('The consumer with the lowest member ID', 'El consumidor con el ID de miembro más bajo')],
         1,
         B('Each group has a coordinator broker. Members heartbeat to it and it drives reassignment.', 'Cada grupo tiene un broker coordinador. Los miembros le mandan latidos y él conduce la reasignación.'),
+        [B('Producers know nothing about consumer groups; they only write.', 'Los productores no saben nada de los grupos de consumidores; solo escriben.'), null, B('In the classic protocol one member computes the assignment, but it neither tracks membership nor starts the rebalance.', 'En el protocolo clásico un miembro calcula la asignación, pero no lleva la membresía ni dispara el rebalanceo.')],
       ),
       Q(
         B('The lab sets group.protocol=classic. What does the newer protocol (group.protocol=consumer) change?', 'El laboratorio fija group.protocol=classic. ¿Qué cambia el protocolo nuevo (group.protocol=consumer)?'),
         [B('Several members of one group can read the same partition at once', 'Varios miembros de un grupo pueden leer la misma partición a la vez'), B('Assignment moves to the server side; clients opt in explicitly', 'La asignación pasa al servidor; los clientes la eligen a propósito'), B('Offsets stop being committed to Kafka and move to the client', 'Los offsets dejan de confirmarse en Kafka y pasan al cliente')],
         1,
         B('The server-side protocol reduces disruptive rebalances. Sharing a partition is what share groups do, a different model.', 'El protocolo del lado del servidor reduce los rebalanceos disruptivos. Compartir una partición es lo que hacen los share groups, otro modelo.'),
+        [B('The new protocol keeps one owner per partition inside a group. That rule did not change.', 'El protocolo nuevo mantiene un solo dueño por partición dentro de un grupo. Esa regla no cambió.'), null, B('Both protocols commit offsets to Kafka, in __consumer_offsets. The change is about membership and assignment.', 'Los dos protocolos confirman offsets en Kafka, en __consumer_offsets. El cambio es sobre membresía y asignación.')],
       ),
     ],
     [
@@ -1802,18 +1839,21 @@ window.KAFKA_COURSE = (() => {
         [B('Three copies of each partition', 'Tres copias de cada partición'), B('Three independent consumer groups', 'Tres grupos independientes'), B('Three total-order streams', 'Tres flujos con orden total')],
         0,
         B('Replicas are copies of a partition. They do not increase that partition’s consumer parallelism.', 'Las réplicas son copias de una partición. No aumentan su paralelismo de consumo.'),
+        [null, B('Replication is about brokers keeping copies; any number of groups can read any topic.', 'La replicación trata de brokers que guardan copias; cualquier cantidad de grupos puede leer cualquier tópico.'), B('Replicas copy the same partition in the same order; they add no new order.', 'Las réplicas copian la misma partición en el mismo orden; no agregan ningún orden nuevo.')],
       ),
       Q(
         B('A follower stops keeping up with the leader. What happens to it?', 'Una seguidora deja de seguirle el ritmo al líder. ¿Qué le pasa?'),
         [B('It becomes leader to relieve the load', 'Pasa a ser líder para aliviar la carga'), B('It leaves the ISR until it catches up', 'Sale del ISR hasta que se pone al día'), B('The partition stops accepting writes at once', 'La partición deja de aceptar escrituras de inmediato')],
         1,
         B('The ISR is the set of replicas considered in sync. Leaving it does not stop writes by itself; min.insync.replicas decides that.', 'El ISR es el conjunto de réplicas consideradas sincronizadas. Salir de él no detiene escrituras por sí solo; eso lo decide min.insync.replicas.'),
+        [B('A lagging follower is the worst choice for leader: it misses records. Leaders come from replicas that are in sync.', 'Un seguidor atrasado es la peor opción para líder: le faltan mensajes. Los líderes salen de las réplicas sincronizadas.'), null, B('Writes go on at the leader; whether acks=all still succeeds depends on how many replicas remain in sync.', 'Las escrituras siguen en el líder; que acks=all todavía funcione depende de cuántas réplicas sigan sincronizadas.')],
       ),
       Q(
         B('Three replicas in three containers on one laptop. Which failure can they survive?', 'Tres réplicas en tres contenedores de una misma laptop. ¿Qué falla soportan?'),
         [B('Any failure, because there are three copies', 'Cualquier falla, porque hay tres copias'), B('One container stopping; not the laptop itself', 'Que se detenga un contenedor; no la laptop'), B('Only a disk failure, not a process failure', 'Solo una falla de disco, no de proceso')],
         1,
         B('Copies protect against the failure domains they do not share. Three copies on one machine share that machine.', 'Las copias protegen contra los dominios de falla que no comparten. Tres copias en una máquina comparten esa máquina.'),
+        [B('Three copies on one machine share the fate of that machine. A power cut takes all three.', 'Tres copias en una máquina comparten la suerte de esa máquina. Un corte de luz se lleva las tres.'), null, B('Stopping one container is precisely a process failure, and the lab shows the cluster survives it.', 'Detener un contenedor es justamente una falla de proceso, y el lab muestra que el clúster la sobrevive.')],
       ),
     ],
     [
@@ -1946,18 +1986,21 @@ window.KAFKA_COURSE = (() => {
         [B('The write succeeds on the one copy that is left', 'La escritura funciona con la única copia que queda'), B('The write succeeds as soon as the leader has it', 'La escritura funciona apenas la recibe el líder'), B('The write is rejected or retries until timeout', 'La escritura se rechaza o reintenta hasta el timeout')],
         2,
         B('The current ISR cannot meet the configured minimum. The producer must handle the error.', 'El ISR actual no alcanza el mínimo configurado. El productor tiene que manejar el error.'),
+        [B('min.insync.replicas=2 is a floor for acks=all writes: one in-sync copy is below it.', 'min.insync.replicas=2 es un piso para las escrituras con acks=all: una sola copia sincronizada queda por debajo.'), B('That is acks=1. With acks=all, the leader waits for the in-sync replicas, and checks that there are enough.', 'Eso es acks=1. Con acks=all, el líder espera a las réplicas sincronizadas, y controla que haya suficientes.'), null],
       ),
       Q(
         B('acks=1, min.insync.replicas=2 and the ISR has one member. What happens to the write?', 'acks=1, min.insync.replicas=2 y el ISR tiene un miembro. ¿Qué pasa con la escritura?'),
         [B('It is accepted: with acks=1 only the leader has to acknowledge', 'Se acepta: con acks=1 solo tiene que confirmar el líder'), B('It is rejected with NotEnoughReplicas, the same as with acks=all', 'Se rechaza con NotEnoughReplicas, lo mismo que con acks=all'), B('It waits until a second replica joins the ISR again', 'Espera a que una segunda réplica vuelva a entrar al ISR')],
         0,
         B('min.insync.replicas is enforced for acks=all writes. With acks=1 the setting does not protect the write.', 'min.insync.replicas se aplica a las escrituras con acks=all. Con acks=1 la configuración no protege la escritura.'),
+        [null, B('min.insync.replicas only applies to writes with acks=all. The other acks settings ignore it.', 'min.insync.replicas solo se aplica a las escrituras con acks=all. Las otras configuraciones de acks lo ignoran.'), B('Nothing in acks=1 waits for followers.', 'Nada en acks=1 espera a los seguidores.')],
       ),
       Q(
         B('What does a successful acks=all acknowledgment tell you?', '¿Qué te dice una confirmación exitosa con acks=all?'),
         [B('A consumer of the topic already processed and committed the record', 'Un consumidor del tópico ya procesó y confirmó el mensaje'), B('The required in-sync replicas stored the record', 'Las réplicas sincronizadas requeridas guardaron el mensaje'), B('The record can never be lost now, whatever happens next', 'El mensaje ya no puede perderse, pase lo que pase después')],
         1,
         B('It is a storage guarantee bounded by the ISR and the minimum you configured. Not a business receipt, not an absolute.', 'Es una garantía de almacenamiento acotada por el ISR y el mínimo que configuraste. No es un recibo de negocio ni un absoluto.'),
+        [B('The acknowledgment comes from brokers, maybe before any consumer has even read the record.', 'La confirmación viene de los brokers, tal vez antes de que algún consumidor haya leído el mensaje.'), null, B('Losing every in-sync replica, or a disk with a write not yet flushed, can still lose it. The guarantee has conditions.', 'Perder todas las réplicas sincronizadas, o un disco con una escritura todavía sin bajar, puede perderlo igual. La garantía tiene condiciones.')],
       ),
     ],
     [
@@ -2093,18 +2136,21 @@ window.KAFKA_COURSE = (() => {
         [B('It retries until delivery.timeout.ms expires', 'Reintenta hasta que vence delivery.timeout.ms'), B('It fails the send at once and reports the error', 'Falla el envío enseguida e informa el error'), B('It writes the record to another topic instead', 'Escribe el mensaje en otro tópico en su lugar')],
         0,
         B('It is a retriable error: the replicas may come back. Your callback sees a failure only when the delivery timeout passes. Tune that timeout, not retries.', 'Es un error reintentable: las réplicas pueden volver. Tu callback ve la falla recién cuando pasa el delivery timeout. Ajustá ese tiempo, no retries.'),
+        [null, B('NotEnoughReplicas is a retriable error: the ISR may grow back. The producer does not give up on the first one.', 'NotEnoughReplicas es un error reintentable: el ISR puede volver a crecer. El productor no se rinde con el primero.'), B('A producer never changes topics by itself. Any fallback topic would be a decision of your code.', 'Un productor nunca cambia de tópico por su cuenta. Cualquier tópico alternativo sería una decisión de tu código.')],
       ),
       Q(
         B('A record weighs 2 MB. You raise max.request.size to 3 MB and nothing else. What happens?', 'Un mensaje pesa 2 MB. Subís max.request.size a 3 MB y nada más. ¿Qué pasa?'),
         [B('It is accepted, since the producer limit allows it', 'Se acepta, porque el límite del productor lo permite'), B('The broker refuses it: the topic limit is still about 1 MB', 'El broker lo rechaza: el límite del tópico sigue cerca de 1 MB'), B('The producer splits it into two records of about 1 MB each', 'El productor lo parte en dos mensajes de cerca de 1 MB cada uno')],
         1,
         B('max.message.bytes on the topic is a separate limit. The answer is still RecordTooLargeException, now from the broker.', 'max.message.bytes del tópico es otro límite. La respuesta sigue siendo RecordTooLargeException, ahora desde el broker.'),
+        [B('The producer limit is only the first check on the way to the log.', 'El límite del productor es solo el primer control en el camino al log.'), null, B('Kafka never splits a record. Splitting a large payload is a decision of the application.', 'Kafka nunca divide un mensaje. Dividir un contenido grande es una decisión de la aplicación.')],
       ),
       Q(
         B('poll() throws RecordDeserializationException at offset 7 and the code just calls poll() again. What happens?', 'poll() lanza RecordDeserializationException en el offset 7 y el código simplemente vuelve a llamar a poll(). ¿Qué pasa?'),
         [B('The consumer skips the record by itself', 'El consumidor saltea el mensaje solo'), B('The broker deletes the record that cannot be read', 'El broker borra el mensaje que no se puede leer'), B('The same exception, at offset 7, every time', 'La misma excepción, en el offset 7, todas las veces')],
         2,
         B('The position does not move past a record that failed. seek(partition, 8) is the explicit way to continue.', 'La posición no pasa de un mensaje que falló. seek(partición, 8) es la forma explícita de seguir.'),
+        [B('Nothing moves the position past a record that cannot be read, unless your code does it.', 'Nada mueve la posición más allá de un mensaje que no se puede leer, salvo que lo haga tu código.'), B('The broker never inspects values; deserialization happens in the client. The record stays as it is.', 'El broker nunca inspecciona los valores; la deserialización pasa en el cliente. El mensaje queda como está.'), null],
       ),
     ],
     [
@@ -2231,18 +2277,21 @@ window.KAFKA_COURSE = (() => {
         [B('Yes, earliest means offset zero forever', 'Sí, earliest siempre es el offset cero'), B('Only with a new group ID, which reads from zero', 'Solo con otro ID de grupo, que lee desde cero'), B('No, earliest means the first retained offset', 'No, earliest es el primer offset retenido')],
         2,
         B('Resetting changes the reader position. It cannot recreate data the broker has removed.', 'Resetear cambia la posición del lector. No recrea datos que el broker eliminó.'),
+        [B('earliest points to the oldest offset still in the log, and retention moves that point forward.', 'earliest apunta al offset más viejo que sigue en el log, y la retención corre ese punto hacia adelante.'), B('Any group reads what the log still has. A new group cannot reach deleted segments.', 'Cualquier grupo lee lo que el log todavía tiene. Un grupo nuevo no puede alcanzar segmentos borrados.'), null],
       ),
       Q(
         B('Which unit does time retention delete?', '¿Qué unidad borra la retención por tiempo?'),
         [B('Whole log segments, once they are eligible', 'Segmentos enteros del log, cuando quedan habilitados'), B('Individual records, as each one expires', 'Mensajes individuales, a medida que vence cada uno'), B('The whole partition at once, with all its segments', 'La partición entera de una vez, con todos sus segmentos')],
         0,
         B('Kafka works on segments. A record is deleted when its segment is, which is why the beginning moves in jumps.', 'Kafka trabaja con segmentos. Un mensaje se borra cuando se borra su segmento; por eso el comienzo avanza a saltos.'),
+        [null, B('Retention works on files, not on records. A record can outlive its retention time while its segment is still active.', 'La retención trabaja sobre archivos, no sobre mensajes. Un mensaje puede pasar su tiempo de retención mientras su segmento siga activo.'), B('Retention trims the oldest end of the log; the partition and its newer data stay.', 'La retención recorta el extremo más viejo del log; la partición y sus datos más nuevos se quedan.')],
       ),
       Q(
         B('Old segments were deleted. What happens to the offsets of the surviving records?', 'Se borraron segmentos viejos. ¿Qué pasa con los offsets de los mensajes que quedan?'),
         [B('They keep their numbers; only the earliest offset advances', 'Conservan su número; solo avanza el primer offset'), B('They are renumbered from zero to keep them contiguous', 'Se renumeran desde cero para que queden seguidos'), B('They shift down by as many places as records were deleted', 'Bajan tantos lugares como mensajes se borraron')],
         0,
         B('Offsets are stable addresses. A committed bookmark stays meaningful even after retention runs.', 'Los offsets son direcciones estables. Un señalador confirmado sigue teniendo sentido después de la retención.'),
+        [null, B('Offsets are never rewritten; consumers rely on them as stable positions. Gaps at the start are normal.', 'Los offsets nunca se reescriben; los consumidores dependen de ellos como posiciones estables. Los huecos al principio son normales.'), B('Shifting them would break every committed offset. An offset, once assigned, belongs to its record.', 'Correrlos rompería cada offset confirmado. Un offset, una vez asignado, le pertenece a su mensaje.')],
       ),
     ],
     [
@@ -2359,18 +2408,21 @@ window.KAFKA_COURSE = (() => {
         [B('The JSON text {"deleted":true}', 'El texto JSON {"deleted":true}'), B('A null value with a non-null key', 'Un valor nulo con clave no nula'), B('An empty string on any key', 'Un texto vacío con cualquier clave')],
         1,
         B('Null is a protocol-level missing value, not a JSON string or a conventional deleted field.', 'Null es un valor ausente a nivel de protocolo, no un texto JSON ni un campo deleted convencional.'),
+        [B('To Kafka that JSON is an ordinary value; the cleaner never reads JSON. A tombstone is recognized without parsing anything.', 'Para Kafka ese JSON es un valor común; el limpiador nunca lee JSON. Un tombstone se reconoce sin interpretar nada.'), null, B('An empty string is still a value, of zero characters.', 'Un string vacío sigue siendo un valor, de cero caracteres.')],
       ),
       Q(
         B('When does compaction remove an older value for a key?', '¿Cuándo elimina la compactación un valor anterior de una clave?'),
         [B('At write time, as soon as the newer value for the key arrives', 'Al escribir, apenas llega el valor nuevo de esa clave al broker'), B('When a consumer of the topic reads past it', 'Cuando un consumidor del tópico lo lee y lo pasa de largo'), B('Asynchronously, when the cleaner runs over closed segments', 'De forma asíncrona, cuando el limpiador recorre segmentos cerrados')],
         2,
         B('Compaction is cleanup, not an upsert. Until it runs, a reader applying the log in order still gets the right table.', 'La compactación es limpieza, no un upsert. Hasta que corra, un lector que aplica el log en orden igual obtiene la tabla correcta.'),
+        [B('Writes only append. Older values stay until a later pass, in the background.', 'Las escrituras solo agregan. Los valores viejos quedan hasta una pasada posterior, en segundo plano.'), B('Reading never changes the log. Compaction knows nothing about consumers.', 'Leer nunca cambia el log. La compactación no sabe nada de los consumidores.'), null],
       ),
       Q(
         B('cleanup.policy=compact,delete. Can the latest value of a key disappear?', 'cleanup.policy=compact,delete. ¿Puede desaparecer el último valor de una clave?'),
         [B('Yes: retention can delete segments, including a key’s latest value', 'Sí: la retención puede borrar segmentos, incluso el último valor de una clave'), B('No: compaction always preserves the latest value', 'No: la compactación siempre conserva el último valor'), B('Only if that latest value is a tombstone; never in any other case', 'Solo si ese último valor es un tombstone; en ningún otro caso puede pasar')],
         0,
         B('With both policies, time or size retention still applies to segments. Compaction alone keeps the latest value; the combination does not promise it.', 'Con las dos políticas, la retención por tiempo o tamaño sigue aplicando a los segmentos. La compactación sola conserva el último valor; la combinación no lo promete.'),
+        [null, B('With delete in the policy too, retention by time or size removes whole segments, whatever they hold.', 'Con delete también en la política, la retención por tiempo o tamaño borra segmentos enteros, tengan lo que tengan.'), B('A tombstone is one way for a key to go, but not the only one once delete is in the policy.', 'Un tombstone es una forma de que una clave se vaya, pero no la única cuando delete está en la política.')],
       ),
     ],
     [
@@ -2492,18 +2544,21 @@ window.KAFKA_COURSE = (() => {
         [B('Kafka deletes the input record to avoid repeating it', 'Kafka borra el mensaje de entrada para no repetirlo'), B('The broker rolls back the external effect', 'El broker revierte el efecto externo'), B('The input may be processed again', 'La entrada puede procesarse otra vez')],
         2,
         B('The durable bookmark still points before that record. The external effect is outside Kafka’s offset transaction.', 'El señalador durable sigue antes del mensaje. El efecto externo está fuera de la transacción de offsets de Kafka.'),
+        [B('Kafka never deletes a record because of what a consumer did. The record waits at the position that was not committed.', 'Kafka nunca borra un mensaje por lo que hizo un consumidor. El mensaje espera en la posición que no se confirmó.'), B('The broker cannot see or undo effects outside Kafka, like an email or a payment.', 'El broker no puede ver ni deshacer efectos fuera de Kafka, como un mail o un pago.'), null],
       ),
       Q(
         B('The application commits the offset and then crashes before applying the effect. The restart...', 'La aplicación confirma el offset y después cae antes de aplicar el efecto. El reinicio...'),
         [B('Skips that record: at-most-once', 'Saltea ese mensaje: como máximo una vez'), B('Repeats the effect: at-least-once', 'Repite el efecto: al menos una vez'), B('Blocks until the effect is confirmed', 'Se bloquea hasta confirmar el efecto')],
         0,
         B('The bookmark already points past the record, so nobody comes back for it. Committing first trades duplicates for loss.', 'El señalador ya apunta después del mensaje, así que nadie vuelve por él. Confirmar primero cambia duplicados por pérdida.'),
+        [null, B('The commit already moved past the record, so the restart never sees it again.', 'El commit ya pasó el mensaje, así que el reinicio no lo vuelve a ver.'), B('Kafka knows nothing about your effect, so it has nothing to wait for.', 'Kafka no sabe nada de tu efecto, así que no tiene nada que esperar.')],
       ),
       Q(
         B('Why is a dead-letter topic not a complete answer to poison events?', '¿Por qué un tópico de fallas no es una respuesta completa a los eventos problemáticos?'),
         [B('Kafka cannot write to two different topics from one and the same application', 'Kafka no puede escribir en dos tópicos distintos desde una misma aplicación a la vez'), B('Dead-letter topics are not retained, so their events are lost a while after they arrive', 'Los tópicos de fallas no se retienen, así que sus eventos se pierden al rato de llegar'), B('Skipping it can break per-key order, and someone must own and replay that topic', 'Saltearlo puede romper el orden por clave, y alguien tiene que cuidar y reprocesar ese tópico')],
         2,
         B('The mechanism is easy; the policy is the work: what to skip, who looks, how it comes back.', 'El mecanismo es fácil; la política es el trabajo: qué se saltea, quién lo mira, cómo vuelve.'),
+        [B('One producer can write to any number of topics. The limits of a dead-letter topic lie elsewhere.', 'Un productor puede escribir en cualquier cantidad de tópicos. Los límites de un tópico de descarte están en otro lado.'), B('A dead-letter topic is a topic like any other, with the retention you give it.', 'Un tópico de descarte es un tópico como cualquier otro, con la retención que le des.'), null],
       ),
     ],
     [
@@ -2625,18 +2680,21 @@ window.KAFKA_COURSE = (() => {
         [B('Two logical records', 'Dos mensajes lógicos'), B('Always one: the second is a duplicate', 'Siempre uno: el segundo es un duplicado'), B('Zero; duplicate keys are rejected', 'Cero; se rechazan claves repetidas')],
         0,
         B('Idempotence recognizes protocol retries, not the semantic equality of two application sends.', 'La idempotencia reconoce reintentos del protocolo, no la igualdad semántica de dos envíos de la aplicación.'),
+        [null, B('Idempotence spots retries of one batch, not equal values sent twice.', 'La idempotencia detecta reintentos de un mismo lote, no valores iguales enviados dos veces.'), B('Keys are never unique in Kafka, with idempotence or without it.', 'En Kafka las claves nunca son únicas, con idempotencia o sin ella.')],
       ),
       Q(
         B('What does the idempotent producer use to recognize a retried batch?', '¿Qué usa el productor idempotente para reconocer un lote reintentado?'),
         [B('The record key, compared with the last one written', 'La clave del mensaje, comparada con la última escrita'), B('A producer ID and sequence numbers', 'Un ID de productor y números de secuencia'), B('The event ID inside the value', 'El ID de evento dentro del valor')],
         1,
         B('The broker tracks sequences per producer and partition. It never looks inside your payload.', 'El broker lleva las secuencias por productor y partición. Nunca mira dentro de tu contenido.'),
+        [B('Many records share a key on purpose; a key cannot tell a retry from a new event.', 'Muchos mensajes comparten clave a propósito; una clave no distingue un reintento de un evento nuevo.'), null, B('The broker never reads values. Recognizing retries uses data that the producer adds to each batch.', 'El broker nunca lee los valores. Reconocer reintentos usa datos que el productor agrega a cada lote.')],
       ),
       Q(
         B('An idempotent sink must...', 'Un destino idempotente tiene que...'),
         [B('Record the event ID and apply the effect in one atomic transaction', 'Guardar el ID del evento y aplicar el efecto en una misma transacción atómica'), B('Keep a set of the IDs it has already seen, in the memory of the process', 'Mantener en la memoria del proceso un set con los IDs que ya vio antes'), B('Rely on the sequence numbers of the idempotent producer', 'Confiar en los números de secuencia del productor idempotente')],
         0,
         B('If the deduplication record and the effect can succeed separately, a crash between them reopens the duplicate.', 'Si el registro de deduplicación y el efecto pueden funcionar por separado, una caída entre ambos reabre el duplicado.'),
+        [null, B('A restart empties that set, and two instances keep two sets. The record of what was done must outlive the process.', 'Un reinicio vacía ese conjunto, y dos instancias llevan dos conjuntos. El registro de lo hecho tiene que sobrevivir al proceso.'), B('Those only cover retries between one producer and the broker. A sink sees redeliveries that the producer never knew about.', 'Esos solo cubren reintentos entre un productor y el broker. Un sink ve reentregas que el productor nunca conoció.')],
       ),
     ],
     [
@@ -2758,18 +2816,21 @@ window.KAFKA_COURSE = (() => {
         [B('Any external payment automatically', 'Cualquier pago externo automáticamente'), B('Kafka output records and consumer offsets', 'Mensajes de salida Kafka y offsets de consumo'), B('All the HTTP calls that the application makes', 'Todas las llamadas HTTP que hace la aplicación')],
         1,
         B('External effects require a separate coordination pattern. Kafka’s atomic boundary covers Kafka records and transactional offset commits.', 'Los efectos externos necesitan otro patrón de coordinación. El límite atómico de Kafka cubre mensajes Kafka y commits transaccionales de offsets.'),
+        [B('A Kafka transaction ends at the edge of Kafka; a payment system does not join it.', 'Una transacción de Kafka termina en el borde de Kafka; un sistema de pagos no se suma.'), null, B('An HTTP call happens the moment it is made; an abort cannot take it back.', 'Una llamada HTTP sucede en el momento en que se hace; un abort no puede deshacerla.')],
       ),
       Q(
         B('A read_committed consumer reaches an open transaction. What does it see?', 'Un consumidor read_committed llega a una transacción abierta. ¿Qué ve?'),
         [B('The uncommitted records, each one flagged as still pending', 'Los mensajes sin confirmar, cada uno marcado como todavía pendiente'), B('Only the records of the transactions that were aborted before', 'Solo los mensajes de las transacciones que se abortaron antes'), B('It waits at the last stable offset until the transaction ends', 'Espera en el último offset estable hasta que termine la transacción')],
         2,
         B('That waiting is why read_committed can show more apparent lag and latency than read_uncommitted.', 'Esa espera es la razón por la que read_committed puede mostrar más lag aparente y latencia que read_uncommitted.'),
+        [B('read_committed never hands out records whose outcome is unknown; there is no pending flag.', 'read_committed nunca entrega mensajes cuyo resultado no se conoce; no hay ninguna marca de pendiente.'), B('Aborted records are exactly what read_committed filters out.', 'Los mensajes abortados son justamente lo que read_committed filtra.'), null],
       ),
       Q(
         B('What does a stable transactional.id give you across restarts?', '¿Qué te da un transactional.id estable entre reinicios?'),
         [B('Automatic deduplication of business requests', 'Deduplicación automática de pedidos de negocio'), B('Exactly-once delivery to any external system that it calls', 'Entrega exactamente una vez a cualquier sistema externo que llame'), B('Fencing: an older instance with the same ID is rejected', 'Exclusión: una instancia anterior con el mismo ID queda rechazada')],
         2,
         B('Fencing protects the Kafka boundary from a zombie writer. Business deduplication and external effects remain your design.', 'La exclusión protege el límite de Kafka de un escritor zombi. La deduplicación de negocio y los efectos externos siguen siendo tu diseño.'),
+        [B('A transactional.id identifies a producer, not a business request. Two requests for the same thing are still two.', 'Un transactional.id identifica a un productor, no a un pedido de negocio. Dos pedidos por lo mismo siguen siendo dos.'), B('Transactions cover Kafka writes and offsets only. External systems need idempotency of their own.', 'Las transacciones cubren solo escrituras y offsets de Kafka. Los sistemas externos necesitan su propia idempotencia.'), null],
       ),
     ],
     [
@@ -2886,18 +2947,21 @@ window.KAFKA_COURSE = (() => {
         [B('The old reader can read new data', 'El lector viejo puede leer datos nuevos'), B('The new reader can read old data', 'El lector nuevo puede leer datos viejos'), B('The broker can parse JSON', 'El broker puede interpretar JSON')],
         1,
         B('Backward: new reader, old writer data. The lab uses Avro’s compatibility checker directly so no registry account is needed.', 'Hacia atrás: lector nuevo, datos del escritor viejo. El laboratorio usa directamente el verificador de Avro y no necesita una cuenta de registro.'),
+        [B('That is the other direction, called forward compatibility.', 'Esa es la otra dirección, que se llama compatibilidad forward.'), null, B('Compatibility is about the readers and writers of a schema; the broker parses no values.', 'La compatibilidad trata de lectores y escritores de un esquema; el broker no interpreta valores.')],
       ),
       Q(
         B('You add a field with a default to an Avro record. Can the new reader read old data?', 'Agregás un campo con valor por defecto a un record Avro. ¿El lector nuevo puede leer datos viejos?'),
         [B('Yes: the default fills the field that old data lack', 'Sí: el valor por defecto completa el campo que no tienen los datos viejos'), B('No: any new field breaks compatibility with old data', 'No: cualquier campo nuevo rompe la compatibilidad con los datos viejos'), B('Only if the registry is in FORWARD compatibility mode', 'Solo si el registro está en modo de compatibilidad FORWARD')],
         0,
         B('That is the classic safe evolution. Removing the default, or changing a type, is where it breaks.', 'Esa es la evolución segura clásica. Sacar el valor por defecto, o cambiar un tipo, es donde se rompe.'),
+        [null, B('A new field breaks old data only when the reader has no value to put there.', 'Un campo nuevo rompe los datos viejos solo cuando el lector no tiene qué valor poner ahí.'), B('The registry mode only decides which changes it accepts; reading old data depends on the schemas themselves.', 'El modo del registro solo decide qué cambios acepta; leer datos viejos depende de los propios esquemas.')],
       ),
       Q(
         B('You produce bytes that do not match the schema straight to a topic. What does the broker do?', 'Publicás bytes que no cumplen el esquema directo en un tópico. ¿Qué hace el broker?'),
         [B('It stores them: the checks live in serializers and consumers', 'Los guarda: los controles viven en los serializadores y los consumidores'), B('It rejects them with a schema error before writing', 'Los rechaza con un error de esquema antes de escribir'), B('It converts them to the schema registered for that topic first', 'Los convierte primero al esquema que está registrado para el tópico')],
         0,
         B('The broker stores bytes. A registry and validating serializers are ecosystem components, not the broker.', 'El broker guarda bytes. Un registro y serializadores que validan son componentes del ecosistema, no el broker.'),
+        [null, B('A broker never looks up a schema before writing; to it, a value is bytes.', 'Un broker nunca consulta un esquema antes de escribir; para él, un valor son bytes.'), B('A broker never rewrites the bytes it receives; converting them would need the schema, which it does not use.', 'Un broker nunca reescribe los bytes que recibe; convertirlos requeriría el esquema, que no usa.')],
       ),
     ],
     [
@@ -3019,18 +3083,21 @@ window.KAFKA_COURSE = (() => {
         [B('Always: RUNNING means that records are flowing through it', 'Siempre: RUNNING quiere decir que pasan mensajes'), B('Not necessarily; inspect tasks and data progress', 'No necesariamente; revisá tareas y avance'), B('Only if the cluster has a single worker', 'Solo si el clúster tiene un único worker')],
         1,
         B('Connector lifecycle and task execution have separate status. Real data progress is the end-to-end check.', 'El ciclo de vida del conector y la ejecución de tareas tienen estados separados. El avance real verifica el flujo completo.'),
+        [B('A connector can be RUNNING while a task failed or no new data arrive. Status is not throughput.', 'Un conector puede estar RUNNING mientras una tarea falló o no llegan datos nuevos. El estado no es el caudal.'), null, B('The number of workers does not change what RUNNING means. The question is the same with one worker or ten.', 'La cantidad de workers no cambia lo que significa RUNNING. La pregunta es la misma con un worker o con diez.')],
       ),
       Q(
         B('Where does a distributed Connect cluster keep connector configurations and source progress?', '¿Dónde guarda un clúster Connect distribuido las configuraciones de conectores y el avance de origen?'),
         [B('In a local file on each worker', 'En un archivo local de cada worker'), B('In the consumer group of the sink', 'En el grupo de consumidores del sink'), B('In internal Kafka topics', 'En tópicos internos de Kafka')],
         2,
         B('Standalone mode uses local files, which is what this lab runs. Distributed workers coordinate through Kafka itself.', 'El modo standalone usa archivos locales, que es lo que corre este laboratorio. Los workers distribuidos se coordinan a través del propio Kafka.'),
+        [B('That is standalone mode. Distributed workers must share their state, so a local file would not do.', 'Ese es el modo standalone. Los workers distribuidos tienen que compartir su estado, así que un archivo local no sirve.'), B('The group of a sink only holds its read offsets. Configurations and source progress need a shared store.', 'El grupo de un sink guarda solo sus offsets de lectura. Las configuraciones y el avance de las fuentes necesitan un almacén compartido.'), null],
       ),
       Q(
         B('What does a converter do?', '¿Qué hace un convertidor?'),
         [B('Splits a connector into tasks that run on the workers', 'Divide un conector en tareas que corren en los workers'), B('Translates between Connect’s data representation and Kafka bytes', 'Traduce entre la representación de datos de Connect y los bytes de Kafka'), B('Reads lines from the source file and sends each one as a record', 'Lee líneas del archivo de origen y manda cada una como un mensaje')],
         1,
         B('Connector, task and converter are three roles. Mixing them up is the usual source of debugging confusion.', 'Conector, tarea y convertidor son tres funciones. Confundirlas es la fuente habitual de confusión al depurar.'),
+        [B('The connector itself decides its tasks. A converter works on each record, not on the division of work.', 'El propio conector decide sus tareas. Un converter trabaja sobre cada mensaje, no sobre el reparto del trabajo.'), null, B('Reading the source is the job of the connector. The converter only deals with the format of each record.', 'Leer la fuente es trabajo del conector. El converter solo se ocupa del formato de cada mensaje.')],
       ),
     ],
     [
@@ -3163,18 +3230,21 @@ window.KAFKA_COURSE = (() => {
         [B('The remaining workers take them over', 'Los workers que quedan se hacen cargo'), B('They wait until that worker comes back', 'Esperan a que ese worker vuelva'), B('Their source offsets are lost', 'Se pierden sus posiciones de origen')],
         0,
         B('Configuration, offsets and status live in Kafka topics, so another worker continues from the stored position.', 'Configuración, posiciones y estado viven en tópicos de Kafka: otro worker sigue desde la posición guardada.'),
+        [null, B('Waiting for one worker would turn a distributed cluster into a single point of failure.', 'Esperar a un worker convertiría a un clúster distribuido en un punto único de falla.'), B('Source offsets live in a Kafka topic, not in the worker, so they outlive it.', 'Los offsets de las fuentes viven en un tópico de Kafka, no en el worker, así que lo sobreviven.')],
       ),
       Q(
         B('A connector has tasks.max=4 and reads one file. How many tasks run?', 'Un conector tiene tasks.max=4 y lee un archivo. ¿Cuántas tareas corren?'),
         [B('One: the connector decides how far its work can be split', 'Una: el conector decide cuánto se puede dividir su trabajo'), B('Four, always: tasks.max is the number of tasks that run', 'Cuatro, siempre: tasks.max es la cantidad de tareas que corren'), B('None until there are four files to read', 'Ninguna hasta que haya cuatro archivos para leer')],
         0,
         B('tasks.max is a ceiling. A source that cannot be split creates a single task.', 'tasks.max es un techo. Un origen que no se puede dividir crea una sola tarea.'),
+        [null, B('tasks.max is a ceiling, not a target. Four tasks cannot read one file in parallel.', 'tasks.max es un techo, no una meta. Cuatro tareas no pueden leer un archivo en paralelo.'), B('A connector starts with the work it has; tasks.max never waits to be filled.', 'Un conector arranca con el trabajo que tiene; tasks.max nunca espera a llenarse.')],
       ),
       Q(
         B('A sink task is FAILED because of one malformed record. You add errors.tolerance=all and nothing else. What changes?', 'Una tarea sink está FAILED por un mensaje mal formado. Agregás errors.tolerance=all y nada más. ¿Qué cambia?'),
         [B('The record is retried again and again until it is valid', 'El mensaje se reintenta una y otra vez hasta que sea válido'), B('The worker deletes the record from its topic', 'El worker borra el mensaje de su tópico'), B('The task skips such records and nothing keeps them', 'La tarea saltea esos mensajes y nada los guarda')],
         2,
         B('The record stays in its topic, but the sink never delivers it. A dead letter topic keeps a copy with the reason.', 'El mensaje sigue en su tópico, pero el sink nunca lo entrega. Un tópico de mensajes muertos guarda una copia con el motivo.'),
+        [B('A malformed record never becomes valid by retrying. Tolerance is about moving past it.', 'Un mensaje mal formado nunca se vuelve válido reintentando. La tolerancia trata de pasarlo de largo.'), B('Connect never deletes records from a Kafka topic; the record stays in the topic it came from.', 'Connect nunca borra mensajes de un tópico de Kafka; el mensaje sigue en el tópico del que vino.'), null],
       ),
     ],
     [
@@ -3326,18 +3396,21 @@ window.KAFKA_COURSE = (() => {
         [B('The business change and the outbox row', 'El cambio de negocio y la fila de outbox'), B('Every consumer downstream of the topic', 'Todos los consumidores que siguen al tópico'), B('The Kafka broker’s entire log', 'El log completo del broker Kafka')],
         0,
         B('The database commits both rows together. Publication is a separate, retryable stage that can produce duplicates.', 'La base confirma ambas filas juntas. La publicación es otra etapa, reintentable y capaz de duplicar.'),
+        [null, B('Consumers are not part of a database transaction; they read later, from Kafka.', 'Los consumidores no forman parte de una transacción de la base; leen después, desde Kafka.'), B('The outbox exists precisely so that Kafka stays out of the database transaction.', 'El outbox existe justamente para que Kafka quede fuera de la transacción de la base.')],
       ),
       Q(
         B('Why does writing a row and then publishing to Kafka need an outbox?', '¿Por qué escribir una fila y después publicar en Kafka necesita un outbox?'),
         [B('Kafka cannot be called from inside a transaction of the database', 'Kafka no se puede llamar desde adentro de una transacción de la base de datos'), B('A crash between the two writes loses one of them; the outbox makes it atomic', 'Una caída entre las dos escrituras pierde una de ellas; el outbox lo vuelve atómico'), B('To make publishing faster, by writing to Kafka in batches from the table', 'Para publicar más rápido, escribiendo en Kafka en lotes desde la tabla')],
         1,
         B('The dual-write gap is a crash window. The outbox closes it by making the event a row in the same transaction.', 'El hueco de la doble escritura es una ventana de falla. El outbox lo cierra haciendo del evento una fila de la misma transacción.'),
+        [B('Kafka can be called; the trouble is that it does not commit or roll back together with the database.', 'Kafka se puede llamar; el problema es que no confirma ni deshace junto con la base.'), null, B('An outbox adds a step; it is about not losing a write, not about speed.', 'Un outbox agrega un paso; se trata de no perder una escritura, no de velocidad.')],
       ),
       Q(
         B('The relay crashed after Kafka acknowledged and before marking the row sent. What happens next?', 'El relay cayó después de la confirmación de Kafka y antes de marcar la fila como enviada. ¿Qué pasa después?'),
         [B('Kafka notices the duplicate and deletes the first copy of the event', 'Kafka se da cuenta del duplicado y borra la primera copia del evento'), B('The retry publishes the event again; consumers deduplicate by event ID', 'El reintento vuelve a publicarlo; los consumidores deduplican por ID de evento'), B('The database rolls back the order, so the event was never published', 'La base revierte el pedido, así que el evento nunca se publicó')],
         1,
         B('An outbox solves atomic creation; delivery is still at-least-once and needs a policy on the reading side.', 'El outbox resuelve la creación atómica; la entrega sigue siendo al menos una vez y necesita una política del lado que lee.'),
+        [B('Kafka never deletes a record for being a duplicate. Duplicates are handled by whoever reads.', 'Kafka nunca borra un mensaje por ser un duplicado. Los duplicados los maneja quien lee.'), null, B('The order was committed long before the relay ran; a relay crash cannot undo it.', 'El pedido se confirmó mucho antes de que corriera el relay; una caída del relay no puede deshacerlo.')],
       ),
     ],
     [
@@ -3474,18 +3547,21 @@ window.KAFKA_COURSE = (() => {
         [B('From its changelog, when configured for logging', 'Desde su changelog, si tiene logging configurado'), B('From the input topic, by reprocessing everything from offset 0', 'Desde el tópico de entrada, reprocesando todo desde el offset 0'), B('It cannot recover; the state is lost for good', 'No puede recuperarlo; el estado se pierde para siempre')],
         0,
         B('Changelog topics back the state store. Restore time depends on retained state size and available resources.', 'Los tópicos changelog respaldan el store. El tiempo de restauración depende del estado retenido y los recursos disponibles.'),
+        [null, B('The input may no longer hold everything, and replaying it all would be slow. The state has a log of its own.', 'La entrada puede no tener ya todo, y reprocesarla entera sería lento. El estado tiene un log propio.'), B('Local state is a cache of something kept in Kafka; losing the disk is not losing the state.', 'El estado local es una caché de algo que se guarda en Kafka; perder el disco no es perder el estado.')],
       ),
       Q(
         B('Where does Kafka Streams run?', '¿Dónde corre Kafka Streams?'),
         [B('As a separate service on the broker', 'Como un servicio aparte en el broker'), B('Inside the Kafka Connect workers of the cluster', 'Dentro de los workers de Kafka Connect del clúster'), B('Inside your application process, as a library', 'Dentro del proceso de tu aplicación, como biblioteca')],
         2,
         B('No cluster to install: the topology, its tasks and their local stores live in your JVM.', 'No hay clúster que instalar: la topología, sus tareas y sus stores locales viven en tu JVM.'),
+        [B('Brokers run no user processing. Kafka Streams is not a cluster you deploy.', 'Los brokers no corren procesamiento de usuario. Kafka Streams no es un clúster que se despliega.'), B('Connect runs connectors, a different framework. Streams needs no cluster besides Kafka.', 'Connect corre conectores, que es otro framework. Streams no necesita ningún clúster además de Kafka.'), null],
       ),
       Q(
         B('You change the key before groupByKey. What may the topology need?', 'Cambiás la clave antes de groupByKey. ¿Qué puede necesitar la topología?'),
         [B('A repartition topic', 'Un tópico de reparticionado'), B('A second application.id', 'Un segundo application.id'), B('A larger replication factor', 'Un factor de replicación mayor')],
         0,
         B('Grouping needs records with the same key on the same partition; a key change breaks that, so Streams reshuffles through Kafka.', 'Agrupar necesita que los mensajes de una misma clave estén en la misma partición; cambiar la clave rompe eso, así que Streams los reacomoda a través de Kafka.'),
+        [null, B('One application can change keys many times. The issue is that records with the new key sit in the wrong partitions.', 'Una aplicación puede cambiar la clave muchas veces. El problema es que los mensajes con la clave nueva están en particiones equivocadas.'), B('Replication adds copies, not a new placement by key. Grouping needs the records of one key together.', 'La replicación agrega copias, no una ubicación nueva por clave. Agrupar necesita juntos los mensajes de una misma clave.')],
       ),
     ],
     [
@@ -3602,18 +3678,21 @@ window.KAFKA_COURSE = (() => {
         [B('reduce, because it adds the values that arrive', 'reduce, porque suma los valores que llegan'), B('filter, because it drops the records that are text', 'filter, porque descarta los mensajes que son texto'), B('aggregate, because its result can have another type', 'aggregate, porque su resultado puede tener otro tipo')],
         2,
         B('reduce returns the same type it receives. aggregate starts from an initializer of the type you want.', 'reduce devuelve el mismo tipo que recibe. aggregate arranca de un inicializador del tipo que querés.'),
+        [B('reduce keeps the type of its input: text in, text out. A numeric total needs a result of another type.', 'reduce mantiene el tipo de su entrada: entra texto, sale texto. Un total numérico necesita un resultado de otro tipo.'), B('Every amount arrives as text, so filtering would drop them all; and filter never adds anything up.', 'Todos los montos llegan como texto, así que filtrar los descartaría a todos; y filter nunca suma nada.'), null],
       ),
       Q(
         B('Orders are joined with a table of customers. A customer changes name. What happens to the orders already joined?', 'Los pedidos se unen con una tabla de clientes. Un cliente cambia de nombre. ¿Qué pasa con los pedidos ya unidos?'),
         [B('They are emitted again with the new name', 'Se emiten otra vez con el nombre nuevo'), B('Nothing: only a new order triggers the join', 'Nada: solo un pedido nuevo dispara el join'), B('The application stops until the table is consistent', 'La aplicación se detiene hasta que la tabla sea consistente')],
         1,
         B('In a stream to table join the table side only updates the lookup state. Results already written stay as they are.', 'En un join de flujo con tabla, el lado de la tabla solo actualiza el estado de consulta. Los resultados ya escritos quedan como están.'),
+        [B('A stream-table join is triggered from the stream side. A table update does not revisit past orders.', 'Un join entre stream y tabla se dispara del lado del stream. Una actualización de la tabla no revisa los pedidos pasados.'), null, B('Tables change all the time; that is their nature. Streams never waits for one to settle.', 'Las tablas cambian todo el tiempo; es su naturaleza. Streams nunca espera a que una se asiente.')],
       ),
       Q(
         B('Why does a join with a GlobalKTable need no co-partitioning?', '¿Por qué un join con una GlobalKTable no pide co-partición?'),
         [B('Its topic always has one partition', 'Su tópico siempre tiene una partición'), B('The brokers perform the join', 'El join lo hacen los brokers'), B('Every instance holds the whole table', 'Cada instancia tiene toda la tabla')],
         2,
         B('That is also why the lookup key can come from the value. The price: every instance reads and stores the entire topic.', 'Por eso mismo la clave de búsqueda puede salir del valor. El precio: cada instancia lee y guarda todo el tópico.'),
+        [B('The topic of a GlobalKTable can have any number of partitions. What matters is where the table is loaded.', 'El tópico de una GlobalKTable puede tener cualquier cantidad de particiones. Lo que importa es dónde se carga la tabla.'), B('Brokers never run joins; joins happen in the application.', 'Los brokers nunca hacen joins; los joins pasan en la aplicación.'), null],
       ),
     ],
     [
@@ -3744,18 +3823,21 @@ window.KAFKA_COURSE = (() => {
         [B('Yes, stream time follows the wall clock', 'Sí, el tiempo del stream sigue al reloj de pared'), B('No, event timestamps advance stream time', 'No, la avanzan los timestamps de eventos'), B('Only if the consumer keeps polling', 'Solo si el consumidor sigue haciendo poll')],
         1,
         B('Event-time operations progress with observed record timestamps. Wall-clock punctuation is a separate mechanism.', 'Las operaciones por hora de evento avanzan con timestamps observados. La puntuación por reloj de pared es otro mecanismo.'),
+        [B('Stream time ignores the clock on the wall. With no new records, it stays where it was.', 'La hora del stream ignora el reloj de pared. Sin mensajes nuevos, se queda donde estaba.'), null, B('A poll with no records brings no timestamps, so nothing moves stream time.', 'Un poll sin mensajes no trae timestamps, así que nada mueve la hora del stream.')],
       ),
       Q(
         B('Window [0, 10 s) with 5 s grace. Stream time is 12 s and a record with t = 4 s arrives.', 'Ventana [0, 10 s) con 5 s de tolerancia. La hora del flujo es 12 s y llega un mensaje con t = 4 s.'),
         [B('It is accepted and updates the window', 'Se acepta y actualiza la ventana'), B('It is dropped as late, after the window end', 'Se descarta por tardío, después del fin de la ventana'), B('It opens a new window that starts at 4 s', 'Abre una ventana nueva que empieza en 4 s')],
         0,
         B('The window closes at 10 + 5 = 15 s of stream time. At 12 s it is still open.', 'La ventana cierra a los 10 + 5 = 15 s de hora del flujo. A los 12 s sigue abierta.'),
+        [null, B('Past the end of the window is not yet closed: the grace period keeps it open until 15 s, and stream time is 12 s.', 'Pasado el final de la ventana no quiere decir cerrada: la gracia la mantiene abierta hasta 15 s, y la hora del stream es 12 s.'), B('Tumbling windows are fixed in advance, aligned to their size. A record goes to the window that contains its timestamp.', 'Las ventanas tumbling están fijadas de antemano, alineadas a su tamaño. Un mensaje va a la ventana que contiene su timestamp.')],
       ),
       Q(
         B('A stream-stream join needs...', 'Un join entre dos flujos necesita...'),
         [B('Only matching keys, no matter when the two records arrive', 'Solo claves coincidentes, sin importar cuándo llegan los dos mensajes'), B('A table on one of the two sides, always kept up to date', 'Una tabla de uno de los dos lados, que se mantiene siempre al día'), B('Matching keys within a time window, with co-partitioned inputs', 'Claves iguales dentro de una ventana de tiempo, con entradas coparticionadas')],
         2,
         B('Without a window the state to hold is unbounded. Without co-partitioning the matching records may never meet in the same task.', 'Sin ventana, el estado a guardar no tiene límite. Sin coparticionado, los mensajes que coinciden pueden no encontrarse nunca en la misma tarea.'),
+        [B('Two endless streams cannot be joined over all time; the join needs a time limit.', 'Dos streams sin fin no se pueden juntar sobre todo el tiempo; el join necesita un límite de tiempo.'), B('With a table it would be a stream-table join. Here both sides are streams.', 'Con una tabla sería un join entre stream y tabla. Acá los dos lados son streams.'), null],
       ),
     ],
     [
@@ -3868,18 +3950,21 @@ window.KAFKA_COURSE = (() => {
         [B('Four: the tasks are split further', 'Cuatro: las tareas se subdividen'), B('Three: there are only three tasks', 'Tres: hay solo tres tareas'), B('One: the others wait as backups', 'Una: las demás esperan como respaldo')],
         1,
         B('The input partitions fix the number of tasks. The fourth instance has no active task; it can hold standby copies if they are configured.', 'Las particiones de entrada fijan la cantidad de tareas. La cuarta instancia no tiene tarea activa; puede guardar copias standby si están configuradas.'),
+        [B('A task is the unit of work, one per input partition; it is never split.', 'Una tarea es la unidad de trabajo, una por partición de entrada; nunca se divide.'), null, B('Tasks are spread over the instances, not all given to one.', 'Las tareas se reparten entre las instancias, no se le dan todas a una.')],
       ),
       Q(
         B('What does num.standby.replicas=1 buy?', '¿Qué se gana con num.standby.replicas=1?'),
         [B('A faster takeover: another instance already has the store', 'Un relevo más rápido: otra instancia ya tiene el store'), B('Twice the processing capacity for the same input', 'El doble de capacidad de procesamiento para la misma entrada'), B('A second copy of the input topic, kept on another broker', 'Una segunda copia del tópico de entrada, en otro broker')],
         0,
         B('Without a standby the new owner has to replay the changelog before it can process.', 'Sin standby, el nuevo dueño tiene que releer el changelog antes de poder procesar.'),
+        [null, B('A standby processes no input; it only follows a changelog.', 'Un standby no procesa entrada; solo sigue un changelog.'), B('Standbys copy a state store, not a topic; copies of a topic come from replication.', 'Los standbys copian un state store, no un tópico; las copias de un tópico salen de la replicación.')],
       ),
       Q(
         B('An exception escapes a stream thread. What can the uncaught exception handler choose?', 'Una excepción se escapa de un stream thread. ¿Qué puede elegir el uncaught exception handler?'),
         [B('Only write a log line and let the thread die', 'Solo escribir una línea de log y dejar morir el hilo'), B('Send the record back to the broker so that it is read again', 'Devolverle el mensaje al broker para que se vuelva a leer'), B('Replace the thread or shut down the client or the application', 'Reemplazar el hilo, o apagar el cliente o la aplicación entera')],
         2,
         B('The three answers are REPLACE_THREAD, SHUTDOWN_CLIENT and SHUTDOWN_APPLICATION. Replacing the thread retries the same record, so it only helps when the failure is transient.', 'Las tres respuestas son REPLACE_THREAD, SHUTDOWN_CLIENT y SHUTDOWN_APPLICATION. Reemplazar el hilo reintenta el mismo mensaje: solo sirve si la falla es pasajera.'),
+        [B('The handler returns a decision, not just a log line. Letting the thread die quietly is not one of its choices.', 'El handler devuelve una decisión, no solo una línea de log. Dejar morir el hilo en silencio no es una de sus opciones.'), B('Records are never sent back; after a restart they are read again from the committed offsets.', 'Los mensajes nunca se devuelven; después de un reinicio se leen de nuevo desde los offsets confirmados.'), null],
       ),
     ],
     [
@@ -4006,18 +4091,21 @@ window.KAFKA_COURSE = (() => {
         [B('Yes; a known client may write any topic', 'Sí; un cliente conocido puede escribir en cualquier tópico'), B('Only for topics it has already read from', 'Solo en los tópicos de los que ya leyó'), B('No; authorization is a separate check', 'No; la autorización es otra verificación')],
         2,
         B('A valid identity still needs permission for each requested resource and operation.', 'Una identidad válida igual necesita permiso para cada recurso y operación.'),
+        [B('Knowing who a client is still says nothing about what it may do.', 'Saber quién es un cliente todavía no dice nada de qué puede hacer.'), B('Kafka grants by ACL, not by history. Reading a topic gives no right to write it.', 'Kafka otorga por ACL, no por historial. Leer un tópico no da derecho a escribirlo.'), null],
       ),
       Q(
         B('What does SASL/PLAIN on a plaintext listener give you, and what does it not?', '¿Qué te da SASL/PLAIN en un listener sin cifrar, y qué no?'),
         [B('Both authentication and encryption of the traffic', 'Autenticación y también cifrado del tráfico'), B('Authorization for every topic of the cluster', 'Autorización sobre todos los tópicos del clúster'), B('Authentication, but credentials travel unencrypted', 'Autenticación, pero las credenciales viajan sin cifrar')],
         2,
         B('Who you are, what you may do and who can read the wire are three separate questions. Only TLS answers the third.', 'Quién sos, qué podés hacer y quién puede leer el cable son tres preguntas distintas. Solo TLS contesta la tercera.'),
+        [B('PLAIN means the mechanism sends credentials as they are. Encryption would come from TLS, which is absent here.', 'PLAIN quiere decir que el mecanismo manda las credenciales tal cual. El cifrado vendría de TLS, que acá no está.'), B('SASL says who you are; what you may touch is decided by ACLs.', 'SASL dice quién sos; qué podés tocar lo deciden las ACL.'), null],
       ),
       Q(
         B('A principal has READ on a topic and no WRITE. It tries to produce.', 'Un principal tiene READ sobre un tópico y no tiene WRITE. Intenta publicar.'),
         [B('TopicAuthorizationException', 'TopicAuthorizationException'), B('The write succeeds: READ implies WRITE', 'La escritura funciona: READ implica WRITE'), B('The broker creates the missing ACL automatically', 'El broker crea la ACL que falta automáticamente')],
         0,
         B('Permissions are per operation and resource. In this lab the client also turns off idempotence so the denial shows at the topic check.', 'Los permisos son por operación y recurso. En este laboratorio el cliente además desactiva la idempotencia para que el rechazo aparezca en el control del tópico.'),
+        [null, B('Kafka operations are granted one by one. READ gives no WRITE.', 'Las operaciones de Kafka se otorgan una por una. READ no da WRITE.'), B('A broker never grants permissions on its own; an administrator has to add the ACL.', 'Un broker nunca otorga permisos por su cuenta; un administrador tiene que agregar la ACL.')],
       ),
     ],
     [
@@ -4141,18 +4229,21 @@ window.KAFKA_COURSE = (() => {
         [B('Skewed keys or a partition-specific bottleneck', 'Claves desbalanceadas o un cuello de botella de esa partición'), B('Not enough consumer groups reading that topic in parallel', 'Faltan grupos de consumidores que lean ese tópico en paralelo'), B('The replication factor of the topic is too low', 'El factor de replicación del tópico es bajo')],
         0,
         B('Partition-level evidence matters. More idle consumers cannot split ownership of one ordinary-group partition.', 'Importa la evidencia por partición. Más consumidores libres no dividen la propiedad de una partición en un grupo común.'),
+        [null, B('More groups are more readers of everything, not help for one partition.', 'Más grupos son más lectores de todo, no ayuda para una partición.'), B('Replication affects durability, not how fast a group drains one partition.', 'La replicación afecta la durabilidad, no lo rápido que un grupo vacía una partición.')],
       ),
       Q(
         B('Which question is the better starting point for an alert?', '¿Qué pregunta es mejor punto de partida para una alerta?'),
         [B('Is the consumer process running?', '¿Está corriendo el proceso consumidor?'), B('Did this order arrive within our target?', '¿Llegó este pedido dentro del objetivo?'), B('Is the log of the broker quiet this morning?', '¿Está tranquilo esta mañana el log del broker?')],
         1,
         B('Start from what the user sees, then use metrics and logs to explain it. A running process delivers nothing by itself.', 'Partí de lo que ve el usuario y después explicalo con métricas y logs. Un proceso vivo no entrega nada por sí solo.'),
+        [B('A process can be running and still stuck. Running is not the same as doing its job.', 'Un proceso puede estar corriendo y aun así trabado. Correr no es lo mismo que hacer su trabajo.'), null, B('A quiet log can mean that nothing is happening at all. Silence is no evidence of health.', 'Un log tranquilo puede querer decir que no pasa nada en absoluto. El silencio no prueba salud.')],
       ),
       Q(
         B('Lag grows on every partition and the consumer waits on a slow database. Adding consumers will...', 'El lag crece en todas las particiones y el consumidor espera a una base lenta. Agregar consumidores va a...'),
         [B('Not help: the constrained resource is the database', 'No ayudar: el recurso limitado es la base'), B('Drain the backlog in proportion to the consumers added', 'Bajar el pendiente en proporción a los consumidores sumados'), B('Reduce the lag on the busiest partition', 'Reducir el lag de la partición más cargada')],
         0,
         B('Find the constraint before scaling. More workers waiting on the same dependency wait together.', 'Encontrá el límite antes de escalar. Más workers esperando a la misma dependencia esperan juntos.'),
+        [null, B('More consumers only help when consumers are the limit. Here every one of them would wait on the same database.', 'Más consumidores solo ayudan cuando el límite son ellos. Acá todos esperarían a la misma base.'), B('A partition has one owner in the group; extra members cannot share it, and the database stays slow.', 'Una partición tiene un solo dueño en el grupo; los miembros extra no pueden compartirla, y la base sigue lenta.')],
       ),
     ],
     [
@@ -4275,18 +4366,21 @@ window.KAFKA_COURSE = (() => {
         [B('The read-only setting, which the broker enforces for those credentials', 'La opción de solo lectura, que el broker aplica a esas credenciales'), B('Nothing, unless the broker denies it with ACLs for that principal', 'Nada, salvo que el broker se lo niegue con ACL para ese principal'), B('The console, which intercepts every connection to the cluster', 'La consola, que intercepta toda conexión al clúster')],
         1,
         B('Read-only lives in the console and filters only the console’s own actions. Authorization is the broker’s job: give the console’s principal read and describe permissions only.', 'El solo lectura vive en la consola y filtra solo sus propias acciones. Autorizar es tarea del broker: dale al principal de la consola solo permisos de lectura y descripción.'),
+        [B('READONLY is a setting of the console’s own interface. The broker never hears of it.', 'READONLY es una configuración de la propia interfaz de la consola. El broker nunca se entera.'), null, B('A script with the same credentials connects to the brokers directly, not through the console.', 'Un script con las mismas credenciales se conecta directo a los brokers, no a través de la consola.')],
       ),
       Q(
         B('The console shows total lag 6 for a group; kafka-consumer-groups.sh --describe shows 2, 2 and 2. What does that mean?', 'La consola muestra lag total 6 para un grupo; kafka-consumer-groups.sh --describe muestra 2, 2 y 2. ¿Qué significa?'),
         [B('The group is six seconds behind the end of the log, on average', 'El grupo está seis segundos atrás del final del log, en promedio'), B('One of them is wrong: lag must be the same number in both', 'Una de las dos está mal: el lag tiene que ser el mismo número en ambas'), B('Both read the same offsets; the console adds the three partitions', 'Las dos leen los mismos offsets; la consola suma las tres particiones')],
         2,
         B('Lag is counted per partition, in offsets. The total is a sum, and neither tool measures time.', 'El lag se cuenta por partición y en offsets. El total es una suma, y ninguna de las dos mide tiempo.'),
+        [B('Lag is counted in offsets, not in seconds. Neither view shows time.', 'El lag se cuenta en offsets, no en segundos. Ninguna de las dos vistas muestra tiempo.'), B('Look at the numbers: 2, 2 and 2 against 6. Check how each view groups the partitions.', 'Mirá los números: 2, 2 y 2 contra 6. Fijate cómo agrupa las particiones cada vista.'), null],
       ),
       Q(
         B('You browse the messages of lab30 in the console. What happens to the committed offsets of the group console?', 'Mirás los mensajes de lab30 en la consola. ¿Qué pasa con los offsets confirmados del grupo console?'),
         [B('They stay the same: browsing joins no group and commits nothing', 'Quedan iguales: mirar no se une a ningún grupo ni confirma nada'), B('They move to the end, because the console read the messages', 'Avanzan al final, porque la consola leyó todos los mensajes'), B('They go back to the beginning, so the group can read again', 'Vuelven al principio, así el grupo puede leer otra vez')],
         0,
         B('Only a member of a group commits that group’s offsets. Reading to inspect is not consuming on behalf of a team.', 'Solo un miembro del grupo confirma sus offsets. Leer para inspeccionar no es consumir en nombre de un equipo.'),
+        [null, B('Offsets only move when a group commits. Ask whether browsing is done by a group at all.', 'Los offsets solo se mueven cuando un grupo confirma. Preguntate si navegar lo hace un grupo.'), B('Nothing resets the offsets of a group except a commit or an explicit reset. Browsing is neither.', 'Nada reinicia los offsets de un grupo salvo un commit o un reset explícito. Navegar no es ninguna de las dos cosas.')],
       ),
     ],
     [
@@ -4430,18 +4524,21 @@ window.KAFKA_COURSE = (() => {
         [B('Console tools cannot read records that have a key set', 'Las herramientas de consola no leen mensajes con clave'), B('The topic needs more partitions for a new group', 'Al tópico le faltan particiones para un grupo nuevo'), B('Without --from-beginning it starts at the end and waits', 'Sin --from-beginning arranca al final y espera')],
         2,
         B('With no bookmark, the console consumer starts at the latest offset. --from-beginning makes it start at the earliest one.', 'Sin señalador, el consumidor de consola arranca en el último offset. --from-beginning lo hace arrancar en el primero.'),
+        [B('Console tools read any record; printing the key is just an option.', 'Las herramientas de consola leen cualquier mensaje; imprimir la clave es solo una opción.'), B('Any group can read a topic of any size. The partition count is not the issue.', 'Cualquier grupo puede leer un tópico de cualquier tamaño. La cantidad de particiones no es el problema.'), null],
       ),
       Q(
         B('A topic must go from three partitions to two. What does Kafka offer?', 'Un tópico tiene que pasar de tres particiones a dos. ¿Qué ofrece Kafka?'),
         [B('An alter command that removes the last partition of the topic', 'Un comando alter que quita la última partición del tópico'), B('It happens by itself when a partition is empty', 'Pasa solo cuando una partición queda vacía'), B('Nothing direct: create a new topic and move the traffic', 'Nada directo: creá un tópico nuevo y pasá el tráfico')],
         2,
         B('The partition count only grows. Fewer partitions means a new topic and a planned migration.', 'La cantidad de particiones solo crece. Menos particiones implica un tópico nuevo y una migración planificada.'),
+        [B('kafka-topics.sh --alter can only add partitions. Removing one would drop its records and break the mapping of keys.', 'kafka-topics.sh --alter solo puede agregar particiones. Sacar una perdería sus mensajes y rompería el reparto de las claves.'), B('Kafka never shrinks a topic on its own, empty partitions included.', 'Kafka nunca achica un tópico por su cuenta, ni con particiones vacías.'), null],
       ),
       Q(
         B('Admin.createTopics() completed without error. What can you rely on?', 'Admin.createTopics() terminó sin error. ¿Con qué podés contar?'),
         [B('Every running producer already has the new metadata in hand', 'Todos los productores en ejecución ya tienen la metadata nueva'), B('It was created; some brokers may need seconds to know it', 'Se creó; algunos brokers pueden tardar segundos en conocerlo'), B('The topic already holds the records of the lesson', 'El tópico ya tiene los mensajes de la lección')],
         1,
         B('Creation spreads through the cluster. For a moment, listing or describing topics may not show the new one.', 'La creación se propaga por el clúster. Por un momento, listar o describir tópicos puede no mostrar el nuevo.'),
+        [B('Producers refresh metadata on their own schedule; creating a topic does not push it to them.', 'Los productores refrescan los metadatos a su propio ritmo; crear un tópico no se los empuja.'), null, B('A new topic is empty until someone writes to it.', 'Un tópico nuevo está vacío hasta que alguien escribe en él.')],
       ),
     ],
     [
@@ -4583,18 +4680,21 @@ window.KAFKA_COURSE = (() => {
         [B('Nothing: MockProducer extends KafkaProducer, so it already fits', 'Nada: MockProducer extiende KafkaProducer, así que ya encaja'), B('The parameter type: Producer, the interface both implement', 'El tipo del parámetro: Producer, la interfaz que implementan los dos'), B('The broker address, so it points to no cluster', 'La dirección del broker, para que no apunte a ningún clúster')],
         1,
         B('MockProducer implements Producer; it is not a KafkaProducer. The same holds for MockConsumer and Consumer.', 'MockProducer implementa Producer; no es un KafkaProducer. Lo mismo vale para MockConsumer y Consumer.'),
+        [B('MockProducer does not extend KafkaProducer; the two are siblings, not parent and child.', 'MockProducer no extiende KafkaProducer; los dos son hermanos, no padre e hijo.'), null, B('A mock never connects anywhere. The problem is the Java type that the method accepts.', 'Un mock nunca se conecta a nada. El problema es el tipo de Java que acepta el método.')],
       ),
       Q(
         B('What does TopologyTestDriver need from the cluster?', '¿Qué necesita TopologyTestDriver del clúster?'),
         [B('One broker for the changelog topics', 'Un broker para los tópicos changelog'), B('The input topics, created beforehand in a cluster', 'Los tópicos de entrada, creados de antemano en un clúster'), B('Nothing: it runs the topology inside the test', 'Nada: corre la topología dentro del test')],
         2,
         B('The driver simulates the runtime: it feeds the records you pipe in, captures the output and exposes the state stores.', 'El driver simula el entorno de ejecución: procesa los mensajes que le pasás, captura la salida y expone los state stores.'),
+        [B('The driver keeps its stores and changelogs in memory; no broker takes part.', 'El driver guarda sus stores y changelogs en memoria; no participa ningún broker.'), B('The input topics of the driver are objects in the test, not topics in a cluster.', 'Los tópicos de entrada del driver son objetos del test, no tópicos de un clúster.'), null],
       ),
       Q(
         B('Which of these needs a real broker to be tested?', '¿Cuál de estas cosas necesita un broker real para probarse?'),
         [B('That a consumer group rebalances when a member leaves', 'Que un grupo consumidor rebalancea cuando sale un miembro'), B('That a join drops an order without a customer', 'Que un join descarta un pedido sin cliente'), B('That send() puts the right key in the record it builds', 'Que send() pone la clave correcta en el mensaje que arma')],
         0,
         B('A rebalance is the work of the group coordinator, which lives in a broker. The other two are your own logic.', 'Un rebalanceo es trabajo del coordinador de grupos, que vive en un broker. Las otras dos cosas son lógica tuya.'),
+        [null, B('The logic of a join is logic of the topology, and the test driver runs topologies without a cluster.', 'La lógica de un join es lógica de la topología, y el driver de pruebas corre topologías sin clúster.'), B('MockProducer records what you send; checking the key needs no cluster.', 'MockProducer registra lo que enviás; controlar la clave no necesita clúster.')],
       ),
     ],
     [
@@ -4718,18 +4818,21 @@ window.KAFKA_COURSE = (() => {
         [B('They read the same partitions as the others', 'Leen las mismas particiones que las otras'), B('They wait with no partition, ready to take over', 'Esperan sin partición, listas para tomar el relevo'), B('They fail to start until a partition is added', 'No arrancan hasta que se agregue una partición')],
         1,
         B('In a consumer group a partition has one owner. Extra members are spare capacity until someone leaves.', 'En un grupo consumidor una partición tiene un solo dueño. Los miembros de más son reserva hasta que alguien salga.'),
+        [B('Within one group a partition has one owner. Two members never share it.', 'Dentro de un grupo una partición tiene un solo dueño. Dos miembros nunca la comparten.'), null, B('Extra members join the group normally; Kafka never refuses them for lack of partitions.', 'Los miembros extra se unen al grupo normalmente; Kafka nunca los rechaza por falta de particiones.')],
       ),
       Q(
         B('A static member restarts and is back in ten seconds, with session.timeout.ms at 45 seconds. What do the other members see?', 'Un miembro estático se reinicia y vuelve en diez segundos, con session.timeout.ms en 45 segundos. ¿Qué ven los otros miembros?'),
         [B('Two rebalances, one for the exit and one for the return', 'Dos rebalanceos, uno por la salida y otro por la vuelta'), B('Nothing: no rebalance happens', 'Nada: no hay rebalanceo'), B('Its partitions, until it returns', 'Sus particiones, hasta que vuelva')],
         1,
         B('The group keeps the place of a static member until its session expires. Its partitions simply wait for it.', 'El grupo le guarda el lugar a un miembro estático hasta que vence su sesión. Sus particiones simplemente lo esperan.'),
+        [B('Static membership exists to avoid that: within the session timeout, the group keeps the member’s place.', 'La membresía estática existe para evitar eso: dentro del session timeout, el grupo le guarda el lugar al miembro.'), null, B('Its partitions stay assigned to it while it is away; no one else picks them up in ten seconds.', 'Sus particiones siguen asignadas a él mientras no está; nadie más las toma en diez segundos.')],
       ),
       Q(
         B('Why give each instance its own client.id?', '¿Para qué darle a cada instancia su propio client.id?'),
         [B('Because two clients with the same client.id cannot connect to one cluster', 'Porque dos clientes con el mismo client.id no pueden conectarse al mismo clúster'), B('To tell instances apart in broker logs, metrics and group listings', 'Para distinguirlas en los logs del broker, las métricas y los listados de grupos'), B('Because it decides which partitions the instance gets', 'Porque decide qué particiones recibe la instancia')],
         1,
         B('client.id is a label for tracing requests. It does not have to be unique and it plays no part in the assignment.', 'client.id es una etiqueta para rastrear pedidos. No tiene que ser único y no interviene en la asignación.'),
+        [B('Kafka accepts repeated client.id values; it is a label, not an identity check.', 'Kafka acepta valores de client.id repetidos; es una etiqueta, no un control de identidad.'), null, B('The assignment comes from the group protocol; client.id plays no part in it.', 'La asignación sale del protocolo del grupo; client.id no participa.')],
       ),
     ],
     [
@@ -4861,18 +4964,21 @@ window.KAFKA_COURSE = (() => {
         [B('Yes, the guarantee crosses every API that the processor calls', 'Sí, la garantía cruza cualquier API que llame el procesador'), B('No; that effect needs its own idempotency or coordination', 'No; ese efecto necesita idempotencia o coordinación propia'), B('Only if the API is called inside the Kafka transaction', 'Solo si la API se llama dentro de la transacción Kafka')],
         1,
         B('Kafka’s transaction includes Kafka writes and input offsets. A downstream API is another transaction boundary.', 'La transacción Kafka incluye escrituras Kafka y offsets de entrada. Una API posterior pertenece a otro límite transaccional.'),
+        [B('The guarantee of Kafka covers Kafka writes and offsets. An HTTP call is outside that boundary.', 'La garantía de Kafka cubre escrituras y offsets de Kafka. Una llamada HTTP queda fuera de ese límite.'), null, B('Calling an API inside a transaction does not let an abort take that call back.', 'Llamar una API dentro de una transacción no hace que un abort pueda deshacer esa llamada.')],
       ),
       Q(
         B('The processor writes its output and aborts before committing the input offsets. read_committed shows...', 'El procesador escribe su salida y aborta antes de confirmar los offsets de entrada. read_committed muestra...'),
         [B('None of that run’s output', 'Nada de la salida de esa corrida'), B('The output, marked as aborted', 'La salida, marcada como abortada'), B('Half of the output', 'La mitad de la salida')],
         0,
         B('Aborted records can exist on disk, but a read_committed reader never sees them. The input stays unconsumed for the next run.', 'Los mensajes abortados pueden existir en disco, pero un lector read_committed nunca los ve. La entrada queda sin consumir para la próxima corrida.'),
+        [null, B('read_committed never passes aborted records to the application, flagged or not.', 'read_committed nunca le pasa mensajes abortados a la aplicación, marcados o no.'), B('A transaction is all or nothing; a read_committed reader never sees part of one.', 'Una transacción es todo o nada; un lector read_committed nunca ve una parte.')],
       ),
       Q(
         B('One broker stops and verify still passes. What did that prove?', 'Un broker se detiene y verify sigue pasando. ¿Qué probó eso?'),
         [B('The whole system survives any outage, whatever its size', 'Todo el sistema sobrevive a cualquier caída, sea del tamaño que sea'), B('Committed data and availability survive one broker loss here', 'Los datos confirmados y la disponibilidad resisten perder un broker acá'), B('Exactly-once delivery to the kitchen API as well, in this lab', 'Entrega exactamente una vez también a la API de cocina, en este lab')],
         1,
         B('Name both the guarantee and its limit: three replicas, min ISR 2, one failure, this topology, this laptop.', 'Nombrá la garantía y su límite: tres réplicas, ISR mínimo 2, una falla, esta topología, esta laptop.'),
+        [B('One broker on one laptop is one failure in one place. It says nothing about larger outages.', 'Un broker en una laptop es una falla en un lugar. No dice nada de cortes más grandes.'), null, B('The kitchen API sits outside Kafka. Stopping a broker tests the cluster, not that call.', 'La API de la cocina está fuera de Kafka. Detener un broker pone a prueba el clúster, no esa llamada.')],
       ),
     ],
     [
@@ -5008,18 +5114,21 @@ window.KAFKA_COURSE = (() => {
         [B('Every consumer of the topic processed the event', 'Todos los consumidores del tópico procesaron el evento'), B('The broker acknowledged the write under the producer settings', 'El broker confirmó la escritura según la configuración del productor'), B('The business event can never be duplicated downstream from here', 'El evento de negocio ya no puede duplicarse más adelante en ningún caso')],
         1,
         B('The producer future describes the write. Consumer processing and business deduplication are separate concerns.', 'El future del productor describe la escritura. Procesamiento y deduplicación de negocio son responsabilidades distintas.'),
+        [B('The producer gets its answer from the broker, not from consumers.', 'El productor recibe su respuesta del broker, no de los consumidores.'), null, B('A retry or a reprocessing further on can still duplicate it; the send says nothing about that.', 'Un reintento o un reprocesamiento más adelante todavía puede duplicarlo; el envío no dice nada de eso.')],
       ),
       Q(
         B('With enable-auto-commit=false and AckMode.RECORD, when is the next offset committed?', 'Con enable-auto-commit=false y AckMode.RECORD, ¿cuándo se confirma el próximo offset?'),
         [B('After the listener returns normally for that record', 'Después de que el listener retorna normalmente para ese mensaje'), B('Before the listener runs, as soon as the record arrives with poll', 'Antes de que corra el listener, apenas el mensaje llega con poll'), B('Every five seconds, by the broker on its own', 'Cada cinco segundos, por el broker solo')],
         0,
         B('The container commits per record on a normal return. A crash between the effect and that commit can repeat the effect.', 'El contenedor confirma por mensaje cuando el retorno es normal. Una caída entre el efecto y ese commit puede repetir el efecto.'),
+        [null, B('Committing before processing would lose the record if the listener fails.', 'Confirmar antes de procesar perdería el mensaje si el listener falla.'), B('That resembles auto-commit, which is off here. And commits always come from the client, never from the broker.', 'Eso se parece al autocommit, que acá está apagado. Y los commits siempre salen del cliente, nunca del broker.')],
       ),
       Q(
         B('The listener throws. What does this example do?', 'El listener lanza una excepción. ¿Qué hace este ejemplo?'),
         [B('Skips the record and commits its offset anyway', 'Saltea el mensaje y confirma su offset igual'), B('Stops the listener and leaves the failed record uncommitted', 'Detiene el listener y deja el mensaje fallido sin confirmar'), B('Sends the record to a dead-letter topic automatically and goes on', 'Manda el mensaje a un tópico de fallas automáticamente y sigue')],
         1,
         B('CommonContainerStoppingErrorHandler makes the failure visible and keeps the bookmark honest. Retries and a DLT are a separate design decision.', 'CommonContainerStoppingErrorHandler hace visible la falla y mantiene honesto el señalador. Reintentos y DLT son otra decisión de diseño.'),
+        [B('Committing a failed record would lose it silently, and nothing in this example does that.', 'Confirmar un mensaje fallido lo perdería en silencio, y nada en este ejemplo hace eso.'), null, B('A dead-letter topic needs a recoverer set up on purpose; nothing sends records there by default.', 'Un tópico de descarte necesita un recoverer configurado a propósito; nada manda mensajes ahí por defecto.')],
       ),
     ],
     [
@@ -5169,5 +5278,5 @@ window.KAFKA_COURSE = (() => {
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.10.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-13', units, lessons, faq, B };
+  return { version: '2.11.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-13', units, lessons, faq, B };
 })();

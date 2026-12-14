@@ -234,6 +234,14 @@ window.KAFKA_MODELS = (() => {
     }
     const ty = 176 + gap * target + 30;
     s += k.route([[353, 150], [353, 164], [610, 164], [610, ty], [tried ? 180 + 12 + 69 * slot + 63 : 602, ty]], C.orange, true);
+    // Scene 1 told over the key and the count the reader chose.
+    if (tried && step === 0)
+      k.story([
+        { en: `The producer takes the key, ${key}, and serializes it: as text, its UTF-8 bytes.`, es: `El productor toma la clave, ${key}, y la serializa: como texto, sus bytes UTF-8.`, mark: ['key'], at: 'key' },
+        { en: `It hashes those bytes with Murmur2, keeps the value positive and takes it modulo the partition count, ${n}. Here that gives ${target}.`, es: `Procesa esos bytes con Murmur2, deja el valor positivo y le aplica el módulo de la cantidad de particiones, ${n}. Acá da ${target}.`, go: [cut(key, 10), 'key', 'hash'], mark: ['hash'] },
+        { en: `So the record goes to P${target}, at offset ${next}, after the records already there.`, es: `Así que el mensaje va a P${target}, en el offset ${next}, después de los mensajes que ya estaban.`, go: [cut(key, 10), 'hash', 'yours'], mark: ['lane' + target] },
+        { en: `The same bytes and the same count always give the same partition: every event of ${key} lands in P${target}, in the order it was sent.`, es: `Los mismos bytes y la misma cantidad dan siempre la misma partición: cada evento de ${key} cae en P${target}, en el orden en que se envió.`, mark: ['yours'], at: 'yours' },
+      ]);
     if (tried) s += k.txt(380, n > 3 ? 456 : 432, t(`Your record with key ${cut(key, 16)} goes to P${target}, at offset ${next}.`, `Tu mensaje con clave ${cut(key, 16)} va a P${target}, en el offset ${next}.`), 13, C.orange, 'middle', 'font-weight="600"');
     k.field('key', 'Record key', 'Clave', key);
     k.range('n', 'Partitions', 'Particiones', 1, 4, n);
@@ -446,13 +454,25 @@ window.KAFKA_MODELS = (() => {
     s += k.txt(20, 220, 'ISR', 12, C.muted, 'start', 'font-weight="700" letter-spacing="1.5"') + k.txt(20, 240, isr.map((i) => 'B' + (i + 1)).join(' · '), 13, C.green);
     if (step === 2) s += k.box(20, 390, 240, 54, t('KRaft controller', 'Controlador KRaft'), t('elects leaders from the ISR', 'elige líderes del ISR'), C.blue, 'controller', t('The controller quorum keeps the metadata, and picks a new leader from the ISR when the leader is lost.', 'El quórum de controladores guarda los metadatos, y elige un líder nuevo del ISR cuando se pierde el líder.'));
     else s += k.txt(380, 420, [t('Replication factor 3: three copies of one partition.', 'Factor de replicación 3: tres copias de una partición.'), t('Copies on one machine share the fate of that machine.', 'Las copias en una sola máquina comparten la suerte de esa máquina.')][step], 13, C.muted, 'middle');
+    // Scene 1 told over the broker the reader stopped: who leads, who copies, who left the ISR.
+    if (step === 0 && fail >= 0) {
+      const name = (i) => `Broker ${i + 1}`, listEn = isr.map(name).join(' and '), listEs = isr.map(name).join(' y ');
+      const cy = (i) => 148.5 + 92 * i, follower = isr.find((i) => i !== leader);
+      const beats = [
+        { en: `orders P0 has three copies, on three brokers. ${name(fail)} is stopped: its copy no longer follows, and the ISR is now ${listEn}.`, es: `orders P0 tiene tres copias, en tres brokers. ${name(fail)} está detenido: su copia ya no sigue al líder, y el ISR queda en ${listEs}.`, mark: ['replica0', 'replica1', 'replica2'], at: 'broker' + fail },
+        { en: `The leader is ${name(leader)}${fail === 0 ? ', elected from the ISR because Broker 1 is stopped' : ''}: the writes of the café go to it.`, es: `El líder es ${name(leader)}${fail === 0 ? ', elegido del ISR porque Broker 1 está detenido' : ''}: las escrituras del café van a él.`, go: ['E5', 'cafe', [597.5, cy(leader)]], add: [['rec', 568, 127 + 92 * leader, 'E5', '4', 'orange']] },
+      ];
+      if (follower !== undefined)
+        beats.push({ en: `${name(follower)} fetches from the leader and appends E5. ${name(fail)} copies nothing until it comes back and catches up.`, es: `${name(follower)} trae del líder y agrega E5. ${name(fail)} no copia nada hasta que vuelva y se ponga al día.`, go: ['E5', [597.5, cy(leader)], [597.5, cy(follower)], 'green'], add: [['rec', 568, 127 + 92 * follower, 'E5', '4', 'green']], mark: ['replica' + follower] });
+      k.story(beats);
+    }
     k.choice('fail', 'Stopped broker', 'Broker detenido', [none, 'Broker 1', 'Broker 2', 'Broker 3'], fail >= 0 ? `Broker ${fail + 1}` : none);
     return s;
   };
 
   // 13 What does saved mean: acks, the ISR and min.insync.replicas decide whether a write is accepted.
   M['acks-isr'] = (k) => {
-    const { step, t, C } = k;
+    const { step, state, t, C } = k;
     const acks = String(k.value('acks', 'all'));
     const n = Math.max(1, Math.min(3, Number(k.value('n', step === 0 ? 3 : 2))));
     const ok = acks !== 'all' || n >= 2;
@@ -477,6 +497,34 @@ window.KAFKA_MODELS = (() => {
     const verdict = acks === '0' ? [t('no answer', 'sin respuesta'), t('nobody confirms it', 'nadie lo confirma'), C.muted] : ok ? [t('accepted', 'aceptada'), acks === '1' ? t('by the leader alone', 'solo por el líder') : t(`${n} copies in the ISR`, `${n} copias en el ISR`), C.green] : ['NotEnoughReplicas', t('refused, and visible', 'rechazada, y visible'), C.red];
     s += k.box(550, 290, 190, 70, verdict[0], verdict[1], verdict[2], 'result', t('What the producer learns about this write.', 'Lo que el productor sabe de esta escritura.'));
     s += k.txt(380, 430, [t('An acknowledgment is about storage, not processing.', 'Una confirmación habla de guardar, no de procesar.'), t('acks=all asks min.insync.replicas copies in the ISR.', 'acks=all pide min.insync.replicas copias en el ISR.'), t('It is not a backup: recovery needs copies of its own.', 'No es un backup: recuperar necesita copias propias.')][step], 13, C.muted, 'middle');
+    // Scenes 2 and 3 told over the acks and the in-sync replicas the reader chose.
+    if (step >= 1 && (state.acks !== undefined || state.n !== undefined)) {
+      const isr = Array.from({ length: n }, (_, i) => 'broker' + i);
+      const beats = [
+        { en: `The topic sets min.insync.replicas=2, and the ISR has ${n === 1 ? 'one copy, the leader' : n + ' copies'}. The producer sends E6 with acks=${acks}.`, es: `El tópico fija min.insync.replicas=2, y el ISR tiene ${n === 1 ? 'una copia, la del líder' : n + ' copias'}. El productor manda E6 con acks=${acks}.`, mark: ['config', ...isr], at: 'config' },
+      ];
+      if (acks === '0')
+        beats.push(
+          { en: 'With acks=0 the producer waits for no answer: E6 leaves, and nobody confirms it, whatever the ISR.', es: 'Con acks=0 el productor no espera ninguna respuesta: E6 sale, y nadie lo confirma, sea cual sea el ISR.', go: ['E6', 'producer', 'broker0', 'red'] },
+          { en: 'If E6 never arrives, the producer does not learn it.', es: 'Si E6 nunca llega, el productor no se entera.', mark: ['result'], at: 'result' },
+        );
+      else if (acks === '1')
+        beats.push(
+          { en: 'E6 reaches the leader. With acks=1 the floor of copies does not apply: the leader answers as soon as it writes E6.', es: 'E6 llega al líder. Con acks=1 el piso de copias no se aplica: el líder responde apenas escribe E6.', go: ['E6', 'producer', 'broker0'], mark: ['broker0'] },
+          { en: n > 1 ? 'The answer arrives before the followers copy E6: if the leader fails now, an acknowledged write can be lost.' : 'The answer arrives with no other copy of E6: if this broker fails, an acknowledged write can be lost.', es: n > 1 ? 'La respuesta llega antes de que los seguidores copien E6: si el líder cae ahora, una escritura confirmada se puede perder.' : 'La respuesta llega sin ninguna otra copia de E6: si este broker cae, se puede perder una escritura confirmada.', go: ['acks=1', 'broker0', 'producer', 'green'], mark: ['result'] },
+        );
+      else if (ok)
+        beats.push(
+          { en: `E6 reaches the leader, and the ${n - 1 === 1 ? 'follower' : 'followers'} in the ISR copy it.`, es: `E6 llega al líder, y ${n - 1 === 1 ? 'el seguidor' : 'los seguidores'} del ISR lo copian.`, go: ['E6', 'producer', 'broker0'], mark: isr },
+          { en: `${n} copies in the ISR reach the floor of two: the leader answers. The acknowledgment is about storage, not processing.`, es: `${n} copias en el ISR alcanzan el piso de dos: el líder responde. La confirmación habla de guardar, no de procesar.`, go: ['acks=all', 'broker0', 'producer', 'green'], mark: ['result'] },
+        );
+      else
+        beats.push(
+          { en: 'E6 reaches the leader with acks=all. The ISR has one copy, below the floor of two: the write fails with NotEnoughReplicas.', es: 'E6 llega al líder con acks=all. El ISR tiene una copia, por debajo del piso de dos: la escritura falla con NotEnoughReplicas.', go: ['E6', 'producer', 'broker0', 'red'], mark: ['broker0'] },
+          { en: 'The refusal is visible, and nothing gets acknowledged that only one copy holds.', es: 'El rechazo se ve, y no se confirma nada que tenga una sola copia.', mark: ['result'], at: 'result' },
+        );
+      k.story(beats);
+    }
     k.range('n', 'In-sync replicas', 'Réplicas sincronizadas', 1, 3, n);
     k.choice('acks', 'acks', 'acks', ['0', '1', 'all'], acks);
     return s;

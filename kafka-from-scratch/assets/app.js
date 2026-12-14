@@ -21,7 +21,9 @@
     mapUnit = id === undefined ? 0 : course.lessons[Number(id)].unit,
     lastFocus = null,
     homeUnit = 0,
-    visorOpened = false;
+    visorOpened = false,
+    // What the reader had changed in the model when a scene went back to its own drawing to be told.
+    undoSim = null;
   try {
     lang = localStorage.getItem('kafka-course-language') || 'en';
     progress = JSON.parse(localStorage.getItem('kafka-course-progress') || '{}');
@@ -215,7 +217,7 @@
     if (currentTab === 'check') return quizView();
     if (currentTab === 'sources') return sourcesView();
     const data = window.KafkaVisuals.render(lesson.visual, frame, sim, lang, theme);
-    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Docker activity', 'Actividad Docker') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
+    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Docker activity', 'Actividad Docker') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
   }
   function controlsHTML(controls) {
     return controls
@@ -231,14 +233,29 @@
       .join('');
   }
   // The text of a scene: its beats, each one a button that shows that moment in the model.
+  // The beats of scene i: those of curriculum.js or, once the reader changed the model of the scene on
+  // screen, the ones the model tells over that state, when it can (k.story in assets/models.js).
+  function storyOf(i) {
+    if (i === frame && Object.keys(sim).length) {
+      const own = KafkaVisuals.render(lesson.visual, i, sim, lang, theme).story;
+      if (own) return own;
+    }
+    return lesson.frames[i].beats;
+  }
   function story(f, i) {
     if (!f.beats) return `<p>${gloss(L(f.text))}</p>`;
     // A term is marked once per scene; inside a beat, which is a control, it takes no focus of its own.
     const seen = new Set();
-    return `<p class="story">${f.beats.map((b, k) => `<span class="beat" role="button" tabindex="0" data-scene="${i}" data-beat="${k}">${gloss(L(b), { seen, inside: true })}</span>`).join(' ')}</p>`;
+    return `<p class="story">${storyOf(i).map((b, k) => `<span class="beat" role="button" tabindex="0" data-scene="${i}" data-beat="${k}">${gloss(L(b), { seen, inside: true })}</span>`).join(' ')}</p>`;
   }
   function playLabel() {
     return t('Watch the scene', 'Mirá la escena');
+  }
+  // After a scene was told from its own drawing, the way back to what the reader had changed.
+  function restoreButton() {
+    return undoSim && undoSim.frame === frame
+      ? `<button class="btn" data-action="restore-model" title="${t('The scene was told from its own drawing; this brings back what you had changed', 'La escena se contó desde su propio dibujo; esto vuelve a lo que habías cambiado')}">↩ ${t('Back to my changes', 'Volver a mis cambios')}</button>`
+      : '';
   }
   function frameView() {
     const f = lesson.frames[frame];
@@ -337,7 +354,7 @@
       n === 1
         ? t(`if you have not run step 1 yet, start there`, `si todavía no hiciste el paso 1, empezá por ahí`)
         : t(`if you have not reached step ${n} yet, follow the lab up to it`, `si todavía no llegaste al paso ${n}, seguí el laboratorio hasta ahí`);
-    return `<p class="visor-hint" role="status"${visorOpened ? '' : ' hidden'}><strong><span aria-hidden="true">⚠</span> ${t('Viewer not opening?', '¿El visor no abre?')}</strong> ${t(
+    return `<p class="visor-hint" role="status"${visorOpened ? '' : ' hidden'}><button type="button" class="visor-hint-close" data-visor-close aria-label="${t('Close the note', 'Cerrá la nota')}" title="${t('Close the note', 'Cerrá la nota')}">×</button><strong><span aria-hidden="true">⚠</span> ${t('Viewer not opening?', '¿El visor no abre?')}</strong> ${t(
       `The viewer runs on your machine, at localhost:18090, and step ${n} of this lab starts it. If the new tab cannot connect, the viewer is not running: ${notYet}; if you have, start the viewer with ${up} from the labs folder and open it again.`,
       `El visor corre en tu máquina, en localhost:18090, y lo levanta el paso ${n} de este laboratorio. Si la pestaña nueva no se puede conectar, el visor no está corriendo: ${notYet}; si ya lo hiciste, levantalo con ${up} desde la carpeta labs y abrilo de nuevo.`,
     )}</p>`;
@@ -346,7 +363,10 @@
     const chosen = answers[qi],
       done = chosen !== undefined,
       correct = chosen === q.correct;
-    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${gloss(L(q.explanation))}</div>` : ''}</div>`;
+    // A wrong option says why it is wrong and invites another try; the right one gets the explanation.
+    const why = correct ? null : q.why?.[chosen];
+    const feedback = why ? `${gloss(L(why))} <span class="quiz-retry">${t('Try another option.', 'Probá otra opción.')}</span>` : gloss(L(q.explanation));
+    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${feedback}</div>` : ''}</div>`;
   }
   function quizCompletion() {
     return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? '✓' : '○'} ${t('Docker lab', 'Laboratorio Docker')} &nbsp; ${progress[lesson.slug]?.quiz ? '✓' : '○'} ${t('Checkpoint', 'Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to lab', 'Volvé al laboratorio')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
@@ -376,7 +396,7 @@
       ['sources', t('Go deeper', 'Profundizá')],
     ];
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
-    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
+    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}</div></section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
@@ -447,6 +467,15 @@
       el.onclick = show;
       el.onauxclick = (event) => event.button === 1 && show();
     });
+    // Closed, the note stays away until the link is used again.
+    document.querySelectorAll('[data-visor-close]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          visorOpened = false;
+          document.querySelectorAll('.visor-hint').forEach((h) => (h.hidden = true));
+          document.querySelector('.visor-link')?.focus();
+        }),
+    );
     document.querySelectorAll('[data-lang]').forEach(
       (el) =>
         (el.onclick = () => {
@@ -464,14 +493,7 @@
           updatePanel();
         }),
     );
-    document.querySelectorAll('.beat').forEach((el) => {
-      el.onclick = () => playScene(+el.dataset.scene, +el.dataset.beat);
-      el.onkeydown = (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        playScene(+el.dataset.scene, +el.dataset.beat);
-      };
-    });
+    bindBeats();
     document.querySelectorAll('[data-play-scene]').forEach((el) => (el.onclick = () => playScene(+el.dataset.playScene, 0)));
     document.querySelectorAll('[data-frame]').forEach(
       (el) =>
@@ -515,16 +537,23 @@
           const a = el.dataset.simAction;
           // A scene's model can start from a state of its own: the action moves from there.
           Object.assign(sim, { ...KafkaVisuals.render(lesson.visual, frame, sim, lang, theme).values, ...sim });
+          undoSim = null;
+          const before = sim.pos || 0;
           if (a === 'toggle') sim.toggle = !sim.toggle;
           if (a === 'append') sim.count = Math.min(8, (sim.count || 4) + 1);
           if (a === 'read') sim.pos = Math.min(sim.count || 4, (sim.pos || 0) + 1);
           if (a === 'commit') sim.commit = sim.pos || 0;
           refreshModel();
+          // A poll and a commit are shown moving: the record read, or nothing at the end of the log;
+          // the offset that goes to __consumer_offsets, even when it is the same one again.
+          if (a === 'read') flash(sim.pos > before ? 'E' + sim.pos : t('0 records', '0 mensajes'), sim.pos > before ? 'r' + (sim.pos - 1) : 'p0', 'poll');
+          if (a === 'commit') flash('commit ' + sim.commit, 'commit', 'offsets');
         }),
     );
     document.querySelectorAll('[data-sim]').forEach(
       (el) =>
         (el.oninput = () => {
+          undoSim = null;
           sim[el.dataset.sim] = el.type === 'range' ? +el.value : el.value;
           const out = el.nextElementSibling;
           if (out?.tagName === 'OUTPUT') out.textContent = el.value;
@@ -552,6 +581,14 @@
     const v = KafkaVisuals.render(lesson.visual, frame, sim, lang, theme);
     $('#diagram').innerHTML = v.svg;
     bindObjects();
+    refreshStory();
+  }
+  // The text of the scene follows the model when the model tells it over what the reader changed.
+  function refreshStory() {
+    const told = document.querySelector(`.beat[data-scene="${frame}"]`)?.closest('.story');
+    if (!told) return;
+    told.outerHTML = story(lesson.frames[frame], frame);
+    bindBeats();
   }
   // ------------------------------------------------------------------ the story of a scene
   // The beats of the scene on screen, from KafkaVisuals.beats(): in each one a token moves from one
@@ -569,15 +606,43 @@
     document.querySelectorAll('.beat.active').forEach((n) => n.classList.remove('active'));
     anim = null;
   }
+  // A token that travels once between two objects of the model, in the color of the one it reaches;
+  // nothing when the model has no such objects or the reader asked for reduced motion.
+  function flash(label, from, to) {
+    const svg = $('#diagram svg');
+    const box = (id) => svg?.querySelector(`[data-node="${id}"] rect`);
+    if (!box(from) || !box(to) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const mid = (r) => [Number(r.getAttribute('x')) + Number(r.getAttribute('width')) / 2, Number(r.getAttribute('y')) + Number(r.getAttribute('height')) / 2];
+    const [x1, y1] = mid(box(from)), [x2, y2] = mid(box(to));
+    const g = document.createElementNS(SVG_NS, 'g'), w = 16 + label.length * 7.2;
+    g.setAttribute('class', 'anim-token');
+    g.innerHTML = `<rect x="${-w / 2}" y="-12" width="${w}" height="24" rx="12" fill="${box(to).getAttribute('stroke') || '#21664e'}"/><text y="4.5" text-anchor="middle">${e(label)}</text>`;
+    g.style.transform = `translate(${x1}px, ${y1}px)`;
+    svg.appendChild(g);
+    g.getBoundingClientRect();
+    g.style.transform = `translate(${x2}px, ${y2}px)`;
+    setTimeout(() => g.classList.add('arrived'), 1200);
+    setTimeout(() => g.remove(), 2000);
+  }
   function sceneMoments() {
-    return KafkaVisuals.beats(lesson.frames[frame].beats || [], lang, theme);
+    return KafkaVisuals.beats(storyOf(frame) || [], lang, theme);
   }
   // Shows a scene of the story from one of its beats; a scene that is not on screen is drawn first.
   function playScene(i, beat) {
-    // The story is told over the model as the scene draws it, so a model the reader changed is reset.
-    if (i !== frame || (lesson.frames[i].beats && Object.keys(sim).length)) {
+    // Another scene starts from its own drawing. In the scene on screen, a model the reader changed
+    // keeps that state when the model can tell the scene over it, and its text follows; otherwise the
+    // model goes back to the drawing of the scene, and the reader can return to the changes.
+    const changed = Object.keys(sim).length > 0;
+    if (i !== frame) {
       frame = i;
       sim = {};
+      undoSim = null;
+      updatePanel();
+    } else if (lesson.frames[i].beats && changed) {
+      if (!KafkaVisuals.render(lesson.visual, i, sim, lang, theme).story) {
+        undoSim = { state: { ...sim }, frame };
+        sim = {};
+      }
       updatePanel();
     }
     if (!lesson.frames[frame].beats) return;
@@ -698,12 +763,23 @@
     a.bubble.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     $('#announce').textContent = m.text;
   }
+  function bindBeats() {
+    document.querySelectorAll('.beat').forEach((el) => {
+      el.onclick = () => playScene(+el.dataset.scene, +el.dataset.beat);
+      el.onkeydown = (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        playScene(+el.dataset.scene, +el.dataset.beat);
+      };
+    });
+  }
   function refreshModel() {
     stopAnimation();
     const focused = document.activeElement?.dataset.simAction;
     const v = KafkaVisuals.render(lesson.visual, frame, sim, lang, theme);
     $('#diagram').innerHTML = v.svg;
     bindObjects();
+    refreshStory();
     if (focused) document.querySelector(`[data-sim-action="${focused}"]`)?.focus();
   }
   function inspect(key, model = null, area = null, el = null) {
@@ -803,6 +879,12 @@
       if (currentTab === 'learn') playScene(frame, 0);
     } else if (a === 'reset-model') {
       sim = {};
+      undoSim = null;
+      updatePanel();
+    } else if (a === 'restore-model') {
+      if (undoSim) sim = undoSim.state;
+      undoSim = null;
+      stopAnimation();
       updatePanel();
     } else if (a === 'copy') {
       copyText(lesson.lab[labStep].command);

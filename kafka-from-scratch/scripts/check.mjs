@@ -73,7 +73,8 @@ function bilingual(v, where) {
 
 let frames = 0,
   steps = 0,
-  questions = 0;
+  questions = 0,
+  feedbacks = 0;
 const rightAt = [0, 0, 0], rightIsLongest = { en: 0, es: 0 };
 for (const l of lessons) {
   assert.equal(l.id, lessons.indexOf(l));
@@ -127,6 +128,17 @@ for (const l of lessons) {
       assert.ok(len[q.correct] <= other * 1.3, `${l.slug}: the right option is far longer than the others (${lang})`);
       if (len[q.correct] === Math.max(...len)) rightIsLongest[lang]++;
     }
+    // Each wrong option says why it is wrong: briefly, in both languages, without naming the right option.
+    assert.ok(Array.isArray(q.why) && q.why.length === q.options.length, l.slug + ' needs one feedback entry per option');
+    q.why.forEach((w, i) => {
+      if (i === q.correct) return assert.equal(w, null, l.slug + ': the right option keeps the explanation, not a feedback of its own');
+      bilingual(w, l.slug + ' option feedback');
+      for (const lang of ['en', 'es']) {
+        assert.ok(w[lang].length <= 200, `${l.slug}: option feedback longer than 200 characters (${lang})`);
+        assert.ok(!w[lang].includes(q.options[q.correct][lang]), `${l.slug}: option feedback quotes the right option (${lang})`);
+      }
+      feedbacks++;
+    });
     rightAt[q.correct]++;
     questions++;
   }
@@ -490,5 +502,5 @@ assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes(
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions, ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );
