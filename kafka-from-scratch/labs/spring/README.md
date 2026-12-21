@@ -1,16 +1,16 @@
 # Spring Boot + Kafka / Spring Boot + Kafka
 
-A complete Java 21 / Spring Boot 3.5.16 application that writes and reads `lab35`, the topic of lesson 35. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.4.0. Client and broker versions do not have to be identical.
+A complete Java 21 / Spring Boot 4.2.1 application that writes and reads `lab35`, the topic of lesson 35. Docker builds it; no local Java or Maven installation is required. Boot manages its compatible Spring Kafka and Kafka client versions; the broker is Kafka 4.4.0. Client and broker versions do not have to be identical.
 
-Spring Boot 3.5.16 is the last open-source release of the 3.5 line, whose open-source support ended on 30 June 2026; the current line is Spring Boot 4.x. The example stays on 3.5.16 because that is the version the course validated; everything it uses (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) exists unchanged in Spring Kafka 4, and moving the lesson to Boot 4.x is planned.
+The course pins Spring Boot 4.2.1. Open-source support for the 4.2 line ends on 31 December 2027, according to [spring.io](https://spring.io/projects/spring-boot#support), consulted on 21 December 2026. That version manages Spring for Apache Kafka 4.2.1 and `kafka-clients` 4.4.0.
 
-Una aplicación completa con Java 21 y Spring Boot 3.5.16 que escribe y lee `lab35`, el tópico de la lección 35. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.4.0. Cliente y broker no necesitan tener la misma versión.
+Una aplicación completa con Java 21 y Spring Boot 4.2.1 que escribe y lee `lab35`, el tópico de la lección 35. Docker la compila; no necesitás instalar Java ni Maven. Boot administra las versiones compatibles de Spring Kafka y su cliente Kafka; el broker es Kafka 4.4.0. Cliente y broker no necesitan tener la misma versión.
 
-Spring Boot 3.5.16 es la última versión open source de la línea 3.5, cuyo soporte open source terminó el 30 de junio de 2026; la línea actual es Spring Boot 4.x. El ejemplo sigue en 3.5.16 porque es la versión que el curso validó; todo lo que usa (`KafkaTemplate`, `@KafkaListener`, `TopicBuilder`, `CommonContainerStoppingErrorHandler`, `JsonSerializer`) existe sin cambios en Spring Kafka 4, y pasar la lección a Boot 4.x está planificado.
+El curso fija Spring Boot 4.2.1. El soporte open source de la línea 4.2 termina el 31 de diciembre de 2027, según [spring.io](https://spring.io/projects/spring-boot#support), consultado el 21 de diciembre de 2026. Esa versión administra Spring for Apache Kafka 4.2.1 y `kafka-clients` 4.4.0.
 
-Course kit 3.1.1; image `kafka-course-spring:3.1.1`.
+Course kit 3.2.0; image `kafka-course-spring:3.2.0`.
 
-Kit del curso 3.1.1; imagen `kafka-course-spring:3.1.1`.
+Kit del curso 3.2.0; imagen `kafka-course-spring:3.2.0`.
 
 ## Run it / Ejecutalo
 
@@ -105,4 +105,4 @@ The HTTP port binds only to localhost. This is an unauthenticated local teaching
 
 El puerto HTTP se publica solo en localhost. Es una aplicación didáctica local sin autenticación, no un despliegue público. Para producción usá conexiones autenticadas con TLS, contratos validados y una política explícita de fallas y reintentos.
 
-Primary references / Referencias oficiales: [Spring Boot Kafka integration](https://docs.spring.io/spring-boot/3.5/reference/messaging/kafka.html), [sending messages](https://docs.spring.io/spring-kafka/reference/kafka/sending-messages.html), [listener containers and offset commits](https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages/message-listener-container.html).
+Primary references / Referencias oficiales: [Spring Boot Kafka integration](https://docs.spring.io/spring-boot/4.2/reference/messaging/kafka.html), [sending messages](https://docs.spring.io/spring-kafka/reference/4.2/kafka/sending-messages.html), [listener containers and offset commits](https://docs.spring.io/spring-kafka/reference/4.2/kafka/receiving-messages/message-listener-container.html).

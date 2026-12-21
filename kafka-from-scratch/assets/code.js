@@ -314,28 +314,28 @@ window.KAFKA_CODE = {
   "from": 65,
   "to": 72,
   "lang": "yaml",
-  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.1.1\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
+  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.2.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
  },
  "service:tests": {
   "file": "labs/compose.yaml",
   "from": 76,
   "to": 83,
   "lang": "yaml",
-  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.1.1\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
+  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.2.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
  },
  "service:worker": {
   "file": "labs/compose.yaml",
   "from": 87,
   "to": 96,
   "lang": "yaml",
-  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.1.1\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
+  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.2.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
  },
  "service:visor": {
   "file": "labs/compose.yaml",
   "from": 100,
   "to": 108,
   "lang": "yaml",
-  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.1.1\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
+  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.2.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
  },
  "service:kafbat": {
   "file": "labs/compose.yaml",
@@ -349,7 +349,7 @@ window.KAFKA_CODE = {
   "from": 123,
   "to": 135,
   "lang": "yaml",
-  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.1.1\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
+  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.2.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
  },
  "service:http": {
   "file": "labs/compose.yaml",

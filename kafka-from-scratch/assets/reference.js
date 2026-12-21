@@ -5,7 +5,7 @@ window.KAFKA_REFERENCE = {
     docker: ['Docker · Compose', 'https://docs.docker.com/compose/'],
     spring: [
       'Spring Boot · Apache Kafka integration',
-      'https://docs.spring.io/spring-boot/3.5/reference/messaging/kafka.html',
+      'https://docs.spring.io/spring-boot/4.2/reference/messaging/kafka.html',
     ],
     quickstart: [
       'Apache Kafka · Quick start',

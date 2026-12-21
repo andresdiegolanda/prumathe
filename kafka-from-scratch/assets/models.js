@@ -1290,7 +1290,7 @@ window.KAFKA_MODELS = (() => {
     s += k.zone(190, 92, 330, 340, 'SPRING BOOT');
     s += k.box(206, 124, 298, 50, 'OrderController', '@PostMapping → 202', C.blue, 'http', t('It answers 202 only after the broker acknowledged the send.', 'Contesta 202 solo después de que el broker confirmó el envío.'));
     s += k.line(355, 174, 355, 186, C.orange);
-    s += k.box(206, 188, 298, 50, 'OrderProducer', 'KafkaTemplate.send(topic, orderId, event)', C.orange, 'template', t('kafkaTemplate.send("lab35", orderId, event): the key is the order ID; JsonSerializer writes the bytes.', 'kafkaTemplate.send("lab35", orderId, event): la clave es el ID del pedido; JsonSerializer escribe los bytes.'));
+    s += k.box(206, 188, 298, 50, 'OrderProducer', 'KafkaTemplate.send(topic, orderId, event)', C.orange, 'template', t('kafkaTemplate.send("lab35", orderId, event): the key is the order ID; JacksonJsonSerializer writes the bytes.', 'kafkaTemplate.send("lab35", orderId, event): la clave es el ID del pedido; JacksonJsonSerializer escribe los bytes.'));
     s += k.line(504, 213, 558, 213, C.orange);
     s += k.box(560, 188, 180, 60, 'lab35', t('partition · offset', 'partición · offset'), C.green, 'topic', t('NewTopic lab35: three partitions, three replicas, min.insync.replicas=2.', 'NewTopic lab35: tres particiones, tres réplicas, min.insync.replicas=2.'));
     s += k.route([[650, 248], [650, 266], [530, 266], [530, 315], [506, 315]], C.purple);

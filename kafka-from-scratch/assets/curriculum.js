@@ -267,7 +267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.1.1 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.1.1. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.2.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.2.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -5057,8 +5057,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['POST', 'client', 'http'] },
           ),
           M(
-            'OrderProducer calls KafkaTemplate.send(topic, orderId, event): the key is the order ID, and JsonSerializer turns the Java record into bytes.',
-            'OrderProducer llama a KafkaTemplate.send(topic, orderId, event): la clave es el ID del pedido, y JsonSerializer convierte el record de Java en bytes.',
+            'OrderProducer calls KafkaTemplate.send(topic, orderId, event): the key is the order ID, and JacksonJsonSerializer turns the Java record into bytes.',
+            'OrderProducer llama a KafkaTemplate.send(topic, orderId, event): la clave es el ID del pedido, y JacksonJsonSerializer convierte el record de Java en bytes.',
             { go: ['order-42', 'http', 'template'] },
           ),
           M(
@@ -5139,7 +5139,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     [
       S(
         B('Build and start the example', 'Construí y arrancá el ejemplo'),
-        B('Finish lesson 00 first. From labs, like every lab, start from zero: the first line removes everything the course left in Docker, then the cluster and the viewer start empty. Prepare lab35, the topic of this lesson, with the three partitions that the project’s NewTopic bean declares; prepare also clears the group spring-kitchen of an earlier run, and refuses while the app is running. Then build the included Spring Boot 3.5.16 / Java 21 project and start it beside the cluster.', 'Hacé primero la lección 00. Desde labs, como en todo laboratorio, arrancá de cero: la primera línea borra todo lo que el curso dejó en Docker, y después el clúster y el visor arrancan vacíos. Prepará lab35, el tópico de esta lección, con las tres particiones que declara el bean NewTopic del proyecto; prepare además limpia el grupo spring-kitchen de una corrida anterior, y se niega mientras la app está corriendo. Después construí el proyecto incluido de Spring Boot 3.5.16 / Java 21 y levantalo junto al clúster.'),
+        B('Finish lesson 00 first. From labs, like every lab, start from zero: the first line removes everything the course left in Docker, then the cluster and the viewer start empty. Prepare lab35, the topic of this lesson, with the three partitions that the project’s NewTopic bean declares; prepare also clears the group spring-kitchen of an earlier run, and refuses while the app is running. Then build the included Spring Boot 4.2.1 / Java 21 project and start it beside the cluster.', 'Hacé primero la lección 00. Desde labs, como en todo laboratorio, arrancá de cero: la primera línea borra todo lo que el curso dejó en Docker, y después el clúster y el visor arrancan vacíos. Prepará lab35, el tópico de esta lección, con las tres particiones que declara el bean NewTopic del proyecto; prepare además limpia el grupo spring-kitchen de una corrida anterior, y se niega mientras la app está corriendo. Después construí el proyecto incluido de Spring Boot 4.2.1 / Java 21 y levantalo junto al clúster.'),
         FRESH + '\n' + VISOR + '\n' + run('prepare 35') + '\ndocker compose --profile spring up -d --build --wait spring',
         B('Compose removes the course containers, network and volumes; then the brokers and the viewer start, READY lab35 partitions=3 replicas=3, and spring is healthy. HTTP is available at localhost:18080; Docker clients use spring:8080.', 'Compose borra los contenedores, la red y los volúmenes del curso; después arrancan los brokers y el visor, READY lab35 partitions=3 replicas=3, y spring está saludable. HTTP está en localhost:18080; los clientes Docker usan spring:8080.'),
         V(
@@ -5283,5 +5283,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.12.0', kit: '3.1.1', kafka: '4.4.0', date: '2026-12-14', units, lessons, faq, B };
+  return { version: '2.13.0', kit: '3.2.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

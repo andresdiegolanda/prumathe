@@ -313,7 +313,7 @@ window.KAFKA_GLOSSARY = (() => {
       { figure: F.groups, see: ['poll', 'consumer-group', 'committed-offset'], lessons: ['consumer-groups'] }),
     T('serializer', B('Serializer', 'Serializador'),
       B('Turns the key or the value into bytes before the producer sends them, for example as JSON or Avro. The reader needs the matching deserializer.', 'Convierte la clave o el valor en bytes antes de que el productor los mande, por ejemplo como JSON o Avro. Quien lee necesita el deserializador que corresponde.'),
-      null, { en: ['serializer', 'serializers', 'JsonSerializer', 'serializes', 'serialized'], es: ['serializador', 'serializadores', 'JsonSerializer', 'serializa', 'serializado'] },
+      null, { en: ['serializer', 'serializers', 'JacksonJsonSerializer', 'serializes', 'serialized'], es: ['serializador', 'serializadores', 'JacksonJsonSerializer', 'serializa', 'serializado'] },
       { see: ['deserializer', 'schema', 'value'], lessons: ['schemas'] }),
     T('deserializer', B('Deserializer', 'Deserializador'),
       B('Turns the bytes of a key or a value back into an object when a consumer reads. If it fails, poll() throws RecordDeserializationException, and the position stays on that record.', 'Vuelve a convertir en objeto los bytes de una clave o de un valor cuando un consumidor lee. Si falla, poll() lanza RecordDeserializationException, y la posición queda en ese mensaje.'),

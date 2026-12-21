@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`tablero.md`](tablero.md): card en curso para la evidencia de aprendizaje, con su propuesta aprobada: en los siete cursos, lo que dice cada marca de avance, y en Kafka, un caso sin guía al final de la lección 34, que comprueba el kit.
 - Java SE 21 Developer: [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md) suma la corrida del kit en Linux. El workflow del curso volvió a correr los 71 programas en un runner de GitHub y ningún registro ni grabación cambió.
 - [`java-developer-certification/`](java-developer-certification/) 0.2.0 y kit 0.2.0, publicado: las lecciones 00 a 07, cada una con su modelo dibujado desde una grabación de su código en el JDK fijado, su laboratorio y su control, y el grabador del kit (`lab trace`). Suma su tarjeta en la portada, su workflow, que vuelve a correr cada programa en Linux, y su [revisión](reviews/2026-12-21-java-developer-certification-v0.2.0.md). Lo ejecutado está en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): el curso de Java se construye entero sin paradas de aprobación y se publica por partes; las cards de las lecciones de las unidades 0 y 1 pasan a "Hecho". El [`README.md`](README.md) dice que el curso se publica unidad por unidad y nombra su workflow.
@@ -13,6 +14,11 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 - [`tablero.md`](tablero.md): la card del curso de Java pasa a la fase 1, con sus cards en "Para empezar" y las fases 2 y 3 y el anexo del examen de Java 25 en "Esperando". El [`README.md`](README.md) suma la carpeta a "Estructura".
 - [`metodo/aprendizaje/versiones-y-fuentes.md`](metodo/aprendizaje/versiones-y-fuentes.md): regla nueva, el temario de un examen se lee en su página oficial con un navegador y se guarda con su dirección y su día.
 - [`tablero.md`](tablero.md): card en curso para un curso nuevo, la preparación del examen Java SE 21 Developer de Oracle (1Z0-830). Es un cambio grande y empieza por su propuesta: la ficha y el temario oficial, el lenguaje visual, los mockups, el índice, el panorama, la matriz de cobertura y las fases. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md).
+
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.13.0 y kit 3.2.0: el ejemplo de Spring de la lección 35 pasa a Spring Boot 4.2.1, una línea con soporte abierto hasta el 31 de diciembre de 2027, con los starters y los serializadores JSON vigentes. La lección enseña lo mismo y se corrió de punta a punta, con la suite `spring`. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la card del paso de la lección de Spring a Spring Boot 4.x pasa a "Hecho", y la de las cuatro lecciones más de Spring, que lo esperaba, pasa a "Para empezar".
 
 ## [2026-12-14]
 
