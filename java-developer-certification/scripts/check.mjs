@@ -9,6 +9,9 @@
    whose every beat names a step of its recording and objects that are in it, a lab whose commands
    name programs of the kit, and a checkpoint whose right answers agree with the records; and when
    a recording does not end as the record of its program says.
+   It also validates the big picture with its own engine, and compares it with the recordings: every
+   cell of the scene with the instant it says it draws, what every step of a magnifier states with
+   its step of the recording, and the line every stop names with the line that ran.
    It needs no Docker: scripts/verify.mjs is the one that runs the fragments. Run
    scripts/build.mjs first. Node.js only, no packages. */
 import crypto from 'node:crypto';
@@ -288,9 +291,86 @@ for (const [key, r] of results) {
   if (!shown[key] || shown[key].kind !== r.kind || sha(shown[key].code + '\n') !== r.sha256) fail('assets/fragments.js', `is behind ${key}; run node scripts/build.mjs`);
 }
 
+// 6. The big picture. The shared engine validates its data; what it says of memory is compared
+//    with the recordings, and every lesson and command it names with the lessons.
+const bp = { window: {} };
+for (const name of ['curriculum', 'figures', 'glossary', 'memory', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'lupas', 'big-picture-data', 'big-picture']) vm.runInNewContext(read(`assets/${name}.js`), bp);
+const { BIG_PICTURE: picture, BigPicture: engine } = bp.window;
+const commandsOf = (slug) => new Set((course.lessons.find((l) => l.slug === slug)?.lab ?? []).flatMap((s) => s.command.split('\n').map((x) => x.trim())));
+const at = 'assets/big-picture-data.js';
+for (const e of engine.validate(picture, bp.window.JAVA_COURSE, { icons: engine.icons() })) fail(at, e);
+(function slugsOnly(node, where) {
+  if (Array.isArray(node)) return node.forEach((x, i) => slugsOnly(x, `${where}[${i}]`));
+  if (!node || typeof node !== 'object') return;
+  for (const [k, v] of Object.entries(node)) {
+    if (k !== 'lesson' && k !== 'lessons') slugsOnly(v, `${where}.${k}`);
+    else for (const s of [].concat(v)) if (!written.has(s)) fail(at, `${where} sends to ${s}, which is not the slug of a written lesson`);
+  }
+})({ zones: picture.zones, nodes: picture.nodes, items: picture.items, journeys: picture.journeys }, 'picture');
+// What every step of a magnifier says of memory, compared with its step of the recording.
+const look = picture.lupas.look;
+let facts = 0;
+for (const [id, m] of Object.entries(picture.lupas))
+  m.steps.forEach((s, i) => {
+    if (!s.run) return;
+    const where = `assets/lupas.js ${id}, step ${i + 1}`, t = traces[s.run.key];
+    const step = s.run.step === undefined ? null : t.steps[s.run.step];
+    for (const [p, v] of Object.entries(s.run.sees)) {
+      facts++;
+      const real = step ? look(step, p) : t.errors[0].message;
+      if (real !== v) fail(where, `says that ${p} is ${JSON.stringify(v)} and the recording has ${JSON.stringify(real)}`);
+    }
+  });
+// The lines a text names: "line 4", "lines 5 and 6". The last one is the line that has just run.
+const linesOf = (text) => [...text.matchAll(/\b(?:lines?|líneas?) (\d+)(?: (?:and|y) (\d+))?/gi)].flatMap((m) => (m[2] ? [Number(m[1]), Number(m[2])] : [Number(m[1])]));
+let recorded = 0;
+for (const j of picture.journeys)
+  j.stops.forEach((s, i) => {
+    const where = `${at} journey ${j.id} stop ${i + 1}`;
+    if (s.lab && !commandsOf(s.lesson).has(s.lab)) fail(where, `shows a command that its lesson does not give: ${s.lab}`);
+    if (s.lab && s.tag !== 'lab') fail(where, 'shows a command and is not tagged lab');
+    const run = s.lupa && picture.lupas[s.lupa[0]]?.steps[s.lupa[1]]?.run;
+    if (!run) return;
+    recorded++;
+    const t = traces[run.key], line = run.step === undefined ? t.errors[0].line : run.line;
+    const en = linesOf(s.text.en), es = linesOf(s.text.es);
+    if (en.join() !== es.join()) fail(where, `names lines ${en} in English and ${es} in Spanish`);
+    if (line > 0 && !en.includes(line)) fail(where, `opens the recording after line ${line} and names ${en.length ? 'line ' + en : 'no line'}`);
+    for (const n of [...en, ...es]) if (n > t.source.length) fail(where, `names line ${n}, and ${t.file} has ${t.source.length}`);
+  });
+for (const id of Object.keys(picture.lupas)) if (!picture.journeys.some((j) => j.stops.some((s) => s.lupa?.[0] === id))) fail('assets/lupas.js', `no stop opens the magnifier ${id}`);
+// The instant of the scene: every frame, field, element, literal, wrapper and static field drawn.
+const scene = traces[picture.instant.program], now = scene.steps[memory.stepOf(scene, { after: picture.instant.after })];
+const shownAs = (v) => {
+  const o = typeof v === 'string' && v[0] === '@' && now.heap.find((x) => '@' + x.id === v);
+  if (!o) return v;
+  return '→ ' + (o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.text !== undefined && !o.fields ? `"${o.text}"` : o.type === 'Integer' ? o.fields[0][2] : o.type);
+};
+const drawn = (node, lane = 0) => picture.nodes[node].lanes[lane].cells.map((c) => `${c.top}=${c.text}`).join(' ');
+const same = (what, drawing, real) => drawing === real || fail(at, `the scene draws ${what} as ${drawing} and the recording has ${real}`);
+same('the frames', picture.nodes.stack.lanes.map((l) => l.name).join(' '), now.stack.map((f) => f.method).join(' '));
+now.stack.forEach((f, i) => same(`the frame of ${f.method}`, drawn('stack', i), f.vars.map((v) => `${v[0]}=${shownAs(v[2])}`).join(' ')));
+const one = (test) => now.heap.find(test);
+same('the object', drawn('object'), one((o) => o.type === 'Book').fields.map((f) => `${f[0]}=${shownAs(f[2])}`).join(' '));
+same('the array', drawn('array'), one((o) => o.items).items.map((v, k) => `${k}=${v}`).join(' '));
+same('the pool', drawn('pool'), now.heap.filter((o) => o.pool).map((o) => `String="${o.text}"`).join(' '));
+for (const o of now.heap.filter((x) => x.cache)) if (!picture.nodes.cache.lanes[0].cells.some((c) => c.text === o.fields[0][2])) fail(at, `the scene does not draw the Integer ${o.fields[0][2]} of the cache`);
+same('the classes', picture.nodes.classes.table.rows.map((r) => r.join(' ')).join(), now.statics.map((k) => `${k[0]}.${k[1]} ${k[2]} ${k[3]}`).join());
+// The table of the primitive types: eight rows, and ranges that are the ones of their bits.
+const types = picture.nodes.primitives.table;
+if (types.rows.length !== 8) fail(at, `the table of the primitive types has ${types.rows.length} rows`);
+for (const [type, bits] of [['byte', 8n], ['short', 16n], ['int', 32n], ['long', 64n]]) {
+  const top = 2n ** (bits - 1n), range = `-${top} to ${top - 1n}`, f = types.fields.find((x) => x[0] === type), row = types.rows.find((x) => x[0] === type);
+  if (f[1].en !== range || (type !== 'long' && row[3].en !== range) || row[1] !== String(bits)) fail(at, `the range of ${type} is ${range}`);
+}
+if (!refs.picture?.length || refs.picture.some(([title, url, day]) => !title || !/^https:\/\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day))) fail('assets/reference.js', 'needs the sources of the big picture, each with its address and the day it was read');
+if (!fs.existsSync(rel('big-picture.html')) || !read('big-picture.html').includes('<noscript>')) fail('big-picture.html', 'is missing; run node scripts/build.mjs');
+if (!read('assets/app.js').includes('${pictureLink()}')) fail('assets/app.js', 'the home page does not link the big picture');
+const stops = picture.journeys.reduce((n, j) => n + j.stops.length, 0);
+
 if (failures.length > 0) {
   for (const f of failures) console.error('FAIL  ' + f);
   console.error(`\n${failures.length} problem${failures.length === 1 ? '' : 's'} found.`);
   process.exit(1);
 }
-console.log(`PASS: ${text.size} text files, ${course.lessons.length} of ${all.length} lessons written in ${course.units.length} units, ${ids.size} objectives of the exam covered, ${questions} checkpoint questions, ${fragments} programs in ${folders.size} folders with a record of JDK ${course.jdk}.`);
+console.log(`PASS: ${text.size} text files, ${course.lessons.length} of ${all.length} lessons written in ${course.units.length} units, ${ids.size} objectives of the exam covered, ${questions} checkpoint questions, ${fragments} programs in ${folders.size} folders with a record of JDK ${course.jdk}. Big picture: ${Object.keys(picture.nodes).length} pieces, ${picture.journeys.length} journeys, ${stops} stops (${recorded} on a recording), ${Object.keys(picture.lupas).length} magnifiers with ${Object.values(picture.lupas).reduce((n, m) => n + m.steps.length, 0)} steps, ${facts} statements compared with the recordings.`);

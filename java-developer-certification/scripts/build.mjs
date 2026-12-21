@@ -1,6 +1,7 @@
 /* Generates everything derived from assets/curriculum.js: one HTML shell per written lesson, the
-   home page, the page of the exam, the bilingual text notes, the lab ZIP, assets/fragments.js (the
-   code of every question with the record of what it does) and dist/ for static hosting.
+   home page, the page of the exam, the big picture, the bilingual text notes, the lab ZIP,
+   assets/fragments.js (the code of every question with the record of what it does) and dist/ for
+   static hosting.
    Run `node scripts/build.mjs` after any content change; `node scripts/check.mjs` then verifies
    the result. The recordings of the models (assets/traces) are written by scripts/verify.mjs. */
 import fs from 'node:fs';
@@ -70,6 +71,22 @@ fs.writeFileSync(path.join(root, 'the-exam.html'), html(null, 'about'));
 for (const f of fs.readdirSync(path.join(root, 'lessons'))) if (f.endsWith('.html')) fs.unlinkSync(path.join(root, 'lessons', f));
 for (const l of course.lessons) fs.writeFileSync(path.join(root, 'lessons', l.slug + '.html'), html(l));
 
+/** The big picture: one page drawn by assets/big-picture.js, with the recordings its magnifiers
+    draw. For readers without JavaScript, the same picture as text, in both languages. The data and
+    the engine are checked by check.mjs. */
+const PICTURE = ['curriculum', 'figures', 'glossary', 'memory', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'lupas', 'big-picture-data', 'big-picture'];
+const bp = { window: {} };
+for (const name of PICTURE) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
+const picture = bp.window.BIG_PICTURE;
+const pictureText = (lang) => bp.window.BigPicture.outline(picture, course, lang, { query: `?lang=${lang}` });
+fs.writeFileSync(
+  path.join(root, 'big-picture.html'),
+  `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(picture.title.en)} · ${NAME}</title><meta name="description" content="${esc(picture.subtitle.en)}: the stack, the heap and the classes on one scene, and journeys that follow a real program line by line. English and Rioplatense Spanish."><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/java.css"><link rel="stylesheet" href="assets/big-picture.css"></head>
+<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${pictureText('en')}<hr>${pictureText('es')}</main></noscript>${PICTURE.map((name) => `<script src="assets/${name}.js"></script>`).join('')}</body></html>
+`,
+);
+
 /** Plain-text notes, one file per language, for reading without a browser. */
 for (const lang of ['en', 'es']) {
   const en = lang === 'en';
@@ -93,6 +110,11 @@ for (const lang of ['en', 'es']) {
     }
     text += '\n';
   }
+  text += `${picture.title[lang].toUpperCase()}\n${'='.repeat(65)}\n${picture.subtitle[lang]}\n\n`;
+  for (const j of picture.journeys) {
+    text += `${j.id}. ${j.title[lang]}\n${j.stops.map((s, i) => `  ${i + 1}. ${picture.nodes[s.node].label[lang]}: ${s.text[lang]}`).join('\n')}\n  → ${j.outcome[lang]}\n\n`;
+  }
+  text += '\n';
   if (course.planned.length) {
     text += `${en ? 'LESSONS TO COME' : 'LECCIONES QUE VIENEN'}\n${'='.repeat(65)}\n${course.planned.map((l) => `${two(l.id)}. ${l.title[lang]}: ${l.intro[lang]}`).join('\n')}\n`;
   }
@@ -162,7 +184,7 @@ fs.writeFileSync(path.join(root, 'downloads/java-labs.zip'), Buffer.concat([...l
 const dist = path.join(root, 'dist');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
-for (const entry of ['index.html', 'the-exam.html', 'assets', 'lessons', 'downloads', '_headers', '404.html']) {
+for (const entry of ['index.html', 'the-exam.html', 'big-picture.html', 'assets', 'lessons', 'downloads', '_headers', '404.html']) {
   if (fs.existsSync(path.join(root, entry))) fs.cpSync(path.join(root, entry), path.join(dist, entry), { recursive: true });
 }
 for (const f of files) {
@@ -170,4 +192,4 @@ for (const f of files) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(f, target);
 }
-console.log(`Built ${course.lessons.length} independent lesson pages, bilingual text notes, a ${files.length}-file lab ZIP, and dist/ for static hosting.`);
+console.log(`Built ${course.lessons.length} independent lesson pages, the big picture, bilingual text notes, a ${files.length}-file lab ZIP, and dist/ for static hosting.`);

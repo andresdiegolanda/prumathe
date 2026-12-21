@@ -138,6 +138,7 @@
         links: [
           ['index.html', B('Open the course', 'Abrir el curso'), true],
           ['the-exam.html', B('The exam', 'El examen'), false],
+          ['big-picture.html', B('Big picture', 'Panorama'), false],
         ],
       },
     ],

@@ -1,5 +1,5 @@
-/* The course glossary: one entry per concept, in English and Rioplatense Spanish. The lessons open
-   it with G (assets/app.js) and mark the first mention of each term in their texts.
+/* The course glossary: one entry per concept, in English and Rioplatense Spanish. The lessons and
+   the big picture open it with G and mark the first mention of each term in their texts.
    An entry: id; term, the name in each language; short, what it is in one or two sentences; more,
    what follows from it; match, the words that name it in each language, its own name among them
    (a word with a capital letter matches only as written); skip, phrases that contain one of those
@@ -26,7 +26,9 @@ window.JAVA_GLOSSARY = (() => {
       B('What a variable of a class type holds: an arrow to an object, or null. It says where the object is; it is not the object.', 'Lo que guarda una variable de un tipo de clase: una flecha hacia un objeto, o null. Dice dónde está el objeto; no es el objeto.'),
       B('The drawing shows a reference as a dot in the box of the variable and an arrow to the object.', 'El dibujo muestra una referencia como un punto en la caja de la variable y una flecha hasta el objeto.'),
       ['reference', 'references', 'arrow', 'arrows'], ['referencia', 'referencias', 'flecha', 'flechas']),
-    G('null', 'primitive-and-object', B('null', 'null'),
+    // Its id is not "null": the big picture reads the term to open from its address, and an address
+    // that names none gives null.
+    G('null-reference', 'primitive-and-object', B('null', 'null'),
       B('The reference that points at no object. A variable of a class type that holds null has a box and no arrow.', 'La referencia que no apunta a ningún objeto. Una variable de un tipo de clase que guarda null tiene caja y no tiene flecha.'),
       B('Asking null for a field or a method throws a NullPointerException while the program runs; the compiler does not stop it.', 'Pedirle un campo o un método a null tira una NullPointerException mientras el programa corre; el compilador no lo frena.'),
       ['null'], ['null']),
@@ -58,6 +60,18 @@ window.JAVA_GLOSSARY = (() => {
       B('javac: the program that reads the source, checks it and writes the class files that the JVM runs.', 'javac: el programa que lee el fuente, lo comprueba y escribe los archivos de clase que corre la JVM.'),
       B('When it finds an error it writes no class file, so nothing runs: that is one of the three ways a fragment can end.', 'Cuando encuentra un error no escribe ningún archivo de clase, así que nada corre: es uno de los tres finales que puede tener un fragmento.'),
       ['compiler', 'javac'], ['compilador', 'javac']),
+    G('class-file', 'before-you-start', B('Class file', 'Archivo de clase'),
+      B('What javac writes for each class: its binary form, with the extension .class.', 'Lo que javac escribe para cada clase: su forma binaria, con la extensión .class.'),
+      B('It is what the JVM loads and runs. With no class file, nothing runs.', 'Es lo que la JVM carga y corre. Sin archivo de clase, nada corre.'),
+      ['class file', 'class files'], ['archivo de clase', 'archivos de clase']),
+    G('jvm', 'before-you-start', B('JVM', 'JVM'),
+      B('The Java Virtual Machine: the program that loads the classes, runs their code and manages the memory.', 'La máquina virtual de Java: el programa que carga las clases, corre su código y administra la memoria.'),
+      B('It creates the stack of each thread and the heap that all of them share.', 'Crea la pila de cada hilo y el montón que comparten todos.'),
+      ['JVM'], ['JVM']),
+    G('literal', 'string', B('Literal', 'Literal'),
+      B('A value written as it is in the code: 310, true, "Dune".', 'Un valor escrito tal cual en el código: 310, true, "Dune".'),
+      B('A String literal is an arrow to an object of the String pool, always the same one for the same text.', 'Un literal de String es una flecha hacia un objeto del pool de Strings, siempre el mismo para el mismo texto.'),
+      ['literal', 'literals'], ['literal', 'literales']),
     G('exception', 'before-you-start', B('Exception', 'Excepción'),
       B('An object that signals a failure while the program runs. If nothing catches it, the thread ends there and the JVM prints what happened.', 'Un objeto que señala una falla mientras el programa corre. Si nada la captura, el hilo termina ahí y la JVM imprime qué pasó.'),
       B('What the program printed before the exception stays printed.', 'Lo que el programa imprimió antes de la excepción queda impreso.'),
@@ -110,10 +124,11 @@ window.JAVA_GLOSSARY = (() => {
       B('The number that chooses one box of an array, from 0 to its length minus 1.', 'El número que elige una caja de un arreglo, de 0 a su largo menos 1.'),
       B('An index outside that range throws an ArrayIndexOutOfBoundsException while the program runs.', 'Un índice fuera de ese rango tira una ArrayIndexOutOfBoundsException mientras el programa corre.'),
       ['index', 'indexes'], ['índice', 'índices']),
-    G('reachable', 'no-arrows', B('Reachable', 'Alcanzable'),
+    // Unreachable code is another thing: a line that can never run, not an object with no arrows.
+    { skip: { en: ['unreachable code'], es: ['código inalcanzable'] }, ...G('reachable', 'no-arrows', B('Reachable', 'Alcanzable'),
       B('An object the program can still get to: from a variable, directly or through other objects.', 'Un objeto al que el programa todavía puede llegar: desde una variable, directamente o a través de otros objetos.'),
       B('An object that is not reachable cannot be used again, and it is eligible for garbage collection.', 'Un objeto que no es alcanzable no se puede volver a usar, y es elegible para el recolector de basura.'),
-      ['reachable', 'unreachable'], ['alcanzable', 'alcanzables', 'inalcanzable']),
+      ['reachable', 'unreachable'], ['alcanzable', 'alcanzables', 'inalcanzable']) },
     G('garbage-collector', 'no-arrows', B('Garbage collector', 'Recolector de basura'),
       B('The part of the JVM that takes back the memory of the objects nothing reaches.', 'La parte de la JVM que recupera la memoria de los objetos a los que nada llega.'),
       B('It runs when the JVM decides. System.gc() asks for it and guarantees nothing.', 'Corre cuando la JVM lo decide. System.gc() lo pide y no garantiza nada.'),

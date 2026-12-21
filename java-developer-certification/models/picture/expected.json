@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Boxes.java","sha256":"3cd5a9ac0271679fb02dc4fe8057534e2f97882e11734fc765689ada8928109d","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"none\" is null","line":11,"out":"true\nfalse\ntrue\n"},
+    {"file":"Cells.java","sha256":"ccd5d3b0b3cd4b2839fff5670e1325084b621ff8469d02aa01cee033dde62995","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 3 out of bounds for length 3","line":9,"out":"3\nnull\n"},
+    {"file":"Frames.java","sha256":"0123d80d9d2e1e6a43418a3d47ef752505b13f2ef1f948b03081c021ac27bb3f","kind":"prints","out":"310\n310\n"},
+    {"file":"IntoList.java","sha256":"444ecddd75410127756d0e59b6314a1043b118a2eb14ef6735829bd00b0b4510","kind":"prints","out":"true\n127\n"},
+    {"file":"Library.java","sha256":"1f3dc70040071f2e78a795d0ec2e2fc9585f0b754a5bd98b926ec2202b521330","kind":"prints","out":"310\n1\n"},
+    {"file":"Roots.java","sha256":"8ce67daf13e85102416da4e90f9e3dc5e3a93da26042309c02edf989d91698c6","kind":"prints","out":"done\n"},
+    {"file":"Texts.java","sha256":"26260068b498e0f9afef1517ea264e87379c54c39a462aafb57d63f33490e7be","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"}
+  ]
+}

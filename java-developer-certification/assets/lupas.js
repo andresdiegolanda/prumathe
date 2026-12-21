@@ -1,0 +1,321 @@
+/* The magnifiers of the big picture: a piece opened to show how it works inside, step by step.
+   A magnifier sits on its piece; a stop can open it on one of its steps (lupa: [id, step] in
+   assets/big-picture-data.js). Almost every step is one step of a recording (assets/traces): the
+   code with the line that has just run, the stack, the heap, the classes and the console, drawn
+   small. So a magnifier cannot show something the pinned JDK did not do. A step is
+   run(program, which, sees, en, es): which chooses the step of the recording as a beat of a model
+   does (after, calling, start: assets/memory.js), and sees lists what its text says, as path and
+   value, for scripts/check.mjs to compare with the recording. Drawn with the lm- classes of
+   assets/java.css, with no ids and no inline styles. Runs in Node too, for the build and the check. */
+window.JAVA_LUPAS = (() => {
+  const { B, svg, box, label, arrow, fig } = window.JAVA_FIGURES;
+  const traces = window.JAVA_TRACES || {}, stepOf = window.JavaMemory.stepOf;
+  const X = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const isRef = (v) => typeof v === 'string' && v[0] === '@';
+  const W = 440, CODE = { x: 2, w: 206 }, STACK = { x: 214, w: 104 }, HEAP = { x: 328, w: 100 }, TOP = 14;
+  const LINE = 10.6, ROW = 16, HEAD = 13, WIDE = 0.6;
+  const txt = (x, y, s, size, cls, more = '') => `<text x="${r1(x)}" y="${r1(y)}" font-size="${r1(size)}" class="${cls}"${more}>${X(s)}</text>`;
+  const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+
+  /* The lines worth their room, because the box has to fit beside its piece on a small screen:
+     everything but blank lines, lone braces, the import, the header of the main class, the
+     signature of main and the classes after it, whose fields the objects show; a brace stays when a
+     step of the magnifier is on it. The body of main loses its four spaces, and a method or a field
+     of the class its two. */
+  function rowsOf(trace, used) {
+    const rows = [];
+    let inMain = false, inClass = true;
+    trace.source.forEach((s, k) => {
+      const n = k + 1, main = /static void main\(/.test(s);
+      if (/^class /.test(s)) inClass = false;
+      if (!used.has(n) && (main || !inClass || /^\s*\}?$/.test(s) || /^(import|public class) /.test(s))) {
+        if (main) inMain = true;
+        else if (/^ {2}\}$/.test(s)) inMain = false;
+        return;
+      }
+      rows.push([n, s.slice(inMain ? 4 : inClass ? 2 : 0)]);
+      if (/^ {2}\}$/.test(s)) inMain = false;
+    });
+    return rows;
+  }
+  // The console: what the program printed, and the error in red, cut in lines that fit.
+  function consoleOf(trace, s) {
+    const fold = (l, cls) => {
+      const out = [];
+      let rest = l;
+      while (rest.length > 40) {
+        const at = rest.lastIndexOf(' ', 40), k = at > 14 ? at : 40;
+        out.push([rest.slice(0, k), cls]);
+        rest = rest.slice(k).trimStart();
+      }
+      return [...out, [rest, cls]];
+    };
+    if (trace.kind === 'compile-error') return trace.errors.flatMap((x) => fold(`${trace.file}:${x.line}: error: ${x.message.split('\n')[0]}`, 'lm-bad'));
+    const out = s.out ? s.out.replace(/\n$/, '').split('\n').map((l) => [l, 'lm-out']) : [];
+    return s.exception ? [...out, ...fold(`${s.exception.type}: ${s.exception.message}`, 'lm-bad')] : out;
+  }
+  const shown = (s) => s.heap.filter((o) => !(s.exception && s.exception.ref === o.id));
+  const tall = (o) => HEAD + (o.items ? 26 : o.fields ? 3 + ROW * o.fields.length : 16);
+
+  /* What the steps of one program share, so that nothing moves from one to the next: the rows of
+     the code, the place of every object and the height of the drawing. */
+  function layout(trace, steps) {
+    const used = new Set(steps.map((s) => s.line));
+    const rows = rowsOf(trace, used), chars = Math.max(...rows.map((r) => r[1].length));
+    const size = Math.min(9.2, (CODE.w - 22) / (chars * WIDE));
+    const place = new Map();
+    const objects = new Map(steps.flatMap(shown).map((o) => [o.id, o]));
+    let y = TOP;
+    for (const o of [...objects.values()].sort((a, b) => a.id - b.id)) {
+      place.set(o.id, { x: HEAP.x, y, w: HEAP.w, h: tall(o) });
+      y += tall(o) + 9;
+    }
+    const statics = Math.max(0, ...steps.map((s) => s.statics.length)), classes = y;
+    if (statics) y += 15 + ROW * statics + 9;
+    const lines = Math.max(1, ...steps.map((s) => consoleOf(trace, s).length));
+    const code = TOP + rows.length * LINE + 8, stack = Math.max(...steps.map((s) => TOP + s.stack.reduce((h, f) => h + HEAD + 4 + ROW * f.vars.length + 6, 0)));
+    const h = Math.max(code + 6 + lines * 10.5 + 8, stack, y - 9) + 3;
+    return { rows, size, place, classes, code, h };
+  }
+
+  function codeOf(trace, lay, line, waiting, bad) {
+    const at = (k) => TOP + 11 + k * LINE;
+    return `<g data-box="" class="lm-panel"><rect x="${CODE.x}" y="${TOP}" width="${CODE.w}" height="${lay.code - TOP}" rx="4"/>${lay.rows.map(([n, s], k) => {
+      const cls = n === line ? (bad ? 'lm-row-bad' : 'lm-row-on') : waiting.has(n) ? 'lm-row-wait' : '';
+      return `${cls ? `<rect class="${cls}" x="${CODE.x + 1}" y="${r1(at(k) - 8.4)}" width="${CODE.w - 2}" height="${r1(LINE)}"/>` : ''}${txt(CODE.x + 14, at(k), n, 7.5, 'lm-num', ' text-anchor="end"')}${txt(CODE.x + 19, at(k), s, lay.size, 'lm-code')}`;
+    }).join('')}</g>`;
+  }
+  function consoleBox(trace, s, lay, t) {
+    const y = lay.code + 6, h = lay.h - y - 1, lines = consoleOf(trace, s);
+    return `<g data-box="" class="lm-console"><rect x="${CODE.x}" y="${r1(y)}" width="${CODE.w}" height="${r1(h)}" rx="4"/>${lines.length ? lines.map(([l, cls], k) => txt(CODE.x + 7, y + 11.5 + k * 10.5, l, 8.4, cls)).join('') : txt(CODE.x + 7, y + 11.5, t('nothing printed yet', 'todavía no imprimió nada'), 8.4, 'lm-mute')}</g>`;
+  }
+
+  function memory(trace, s, prev, lay, t) {
+    let out = codeOf(trace, lay, s.line, new Set(s.stack.slice(0, -1).map((f) => f.line))) + consoleBox(trace, s, lay, t);
+    const arrows = [];
+    const value = (x, y, w, h, v, fresh, owner) => {
+      const cls = fresh ? 'lm-new' : v === 'null' ? 'lm-null' : 'lm-val';
+      if (isRef(v)) arrows.push([x + w / 2, y + h / 2, +v.slice(1), owner]);
+      const inner = isRef(v) ? `<circle class="lm-dot" cx="${r1(x + w / 2)}" cy="${r1(y + h / 2)}" r="3"/>` : txt(x + w / 2, y + h / 2 + 3, v, w < 26 ? 7.8 : 8.6, v === 'null' ? 'lm-mute' : 'lm-code', ' text-anchor="middle"');
+      return `<g data-box="" class="${cls}"><rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${h}" rx="3"/>${inner}</g>`;
+    };
+    // The stack: the oldest frame on top, one box per variable.
+    let y = TOP;
+    s.stack.forEach((f, i) => {
+      const old = prev?.stack[i]?.method === f.method ? prev.stack[i] : null, h = HEAD + 4 + ROW * f.vars.length;
+      out += `<g data-box="" class="lm-frame${i === s.stack.length - 1 ? ' lm-top' : ''}"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${h}" rx="4"/>${txt(STACK.x + 6, y + 10, f.method, 8.8, 'lm-method')}</g>`;
+      f.vars.forEach(([name, , v], k) => {
+        const ry = y + HEAD + k * ROW, before = old?.vars.find((p) => p[0] === name);
+        out += txt(STACK.x + 6, ry + 10, name, 8.8, 'lm-code') + value(STACK.x + STACK.w - 49, ry + 1, 44, 13, v, !!prev && before?.[2] !== v);
+      });
+      y += h + 6;
+    });
+    // The heap: one box per object, with its class in the header.
+    for (const o of shown(s)) {
+      const p = lay.place.get(o.id), old = prev?.heap.find((q) => q.id === o.id), shared = o.pool ? 'pool' : o.cache ? t('cache', 'caché') : '';
+      const cls = o.gone ? 'lm-lost' : prev && !old ? 'lm-born' : shared ? 'lm-shared' : 'lm-obj';
+      const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
+      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      if (o.items) {
+        const cw = Math.min(30, (p.w - 8) / o.items.length);
+        o.items.forEach((v, k) => {
+          out += txt(p.x + 4 + k * cw + cw / 2, p.y + HEAD + 7, k, 7, 'lm-num', ' text-anchor="middle"') + value(p.x + 5 + k * cw, p.y + HEAD + 9, cw - 2, 14, v, !!old && old.items[k] !== v, p);
+        });
+      } else if (o.fields) {
+        o.fields.forEach(([field, , v], k) => {
+          const ry = p.y + HEAD + 1 + k * ROW;
+          out += txt(p.x + 6, ry + 10, field, 8.8, 'lm-code') + value(p.x + p.w - 47, ry + 1, 42, 13, v, !!old && old.fields[k][2] !== v, p);
+        });
+      }
+    }
+    // The classes: one box per static field, for the class and not for an object.
+    if (s.statics.length) {
+      out += `<g data-box="" class="lm-statics"><rect x="${HEAP.x}" y="${r1(lay.classes)}" width="${HEAP.w}" height="${15 + ROW * s.statics.length}" rx="4"/>${txt(HEAP.x + 6, lay.classes + 10, t('class ', 'clase ') + s.statics[0][0], 8.4, 'lm-type')}</g>`;
+      s.statics.forEach(([type, name, , v], k) => {
+        const ry = lay.classes + 12 + k * ROW, before = prev?.statics.find((q) => q[0] === type && q[1] === name);
+        out += txt(HEAP.x + 6, ry + 10, name, 8.8, 'lm-code') + value(HEAP.x + HEAP.w - 47, ry + 1, 42, 13, v, !!prev && before?.[3] !== v, { x: HEAP.x, y: lay.classes, w: HEAP.w, h: 15 });
+      });
+    }
+    // An arrow enters its object by the left from the stack; from the heap, straight down to the
+    // object right below a row of boxes, or around by the right.
+    for (const [x, y0, id, owner] of arrows) {
+      const p = lay.place.get(id);
+      if (!p) continue;
+      const ty = p.y + 6.5;
+      if (!owner) out += `<path class="lm-arrow" d="M${r1(x)} ${r1(y0)}C${r1(x + 24)} ${r1(y0)},${p.x - 18} ${r1(ty)},${p.x - 6} ${r1(ty)}"/><path class="lm-tip" d="M${p.x - 1} ${r1(ty)}l-6.5 -3v6z"/>`;
+      else if (p.y > owner.y && p.y - owner.y - owner.h < 12 && y0 > owner.y + 24 && x < p.x + 40) out += `<path class="lm-arrow" d="M${r1(x)} ${r1(y0)}V${r1(p.y - 6)}"/><path class="lm-tip" d="M${r1(x)} ${r1(p.y - 1)}l-3 -6.5h6z"/>`;
+      else out += `<path class="lm-arrow" d="M${r1(x)} ${r1(y0)}C${r1(x + 38)} ${r1(y0)},${r1(p.x + p.w + 14)} ${r1(ty)},${p.x + p.w + 6} ${r1(ty)}"/><path class="lm-tip" d="M${p.x + p.w + 1} ${r1(ty)}l6.5 -3v6z"/>`;
+    }
+    return out;
+  }
+  const heads = (t, compile) => label(CODE.x + 4, 9, t('CODE', 'CÓDIGO'), 'gl-s gl-m') + (compile ? label(STACK.x + 4, 9, t('COMPILER', 'COMPILADOR'), 'gl-s gl-m') : label(STACK.x + 4, 9, t('STACK', 'PILA'), 'gl-s gl-m') + label(HEAP.x + 4, 9, t('HEAP', 'MONTÓN'), 'gl-s gl-m'));
+
+  const run = (key, which, sees, en, es) => ({ key, which, sees, caption: B(en, es) });
+  // The steps of a magnifier, drawn: the ones of the same program share their layout.
+  function drawn(steps) {
+    const at = (s) => traces[s.key].steps[stepOf(traces[s.key], s.which)];
+    return steps.map((st, i) => {
+      if (!st.key) return st;
+      const trace = traces[st.key];
+      if (trace.kind === 'compile-error') {
+        const line = trace.errors[0].line, empty = { line, out: '', stack: [], heap: [], statics: [] }, lay = layout(trace, [empty]);
+        lay.h = Math.max(lay.h, 110);
+        return {
+          ...fig((t) => svg(W, r1(lay.h), heads(t, true) + codeOf(trace, lay, line, new Set(), true) + consoleBox(trace, empty, lay, t) + `<g data-box="" class="lm-stop"><rect x="${STACK.x}" y="${TOP}" width="${W - STACK.x - 4}" height="${r1(lay.h - TOP - 1)}" rx="4"/>${txt((STACK.x + W - 4) / 2, 50, t('Does not compile', 'No compila'), 13, 'lm-red', ' text-anchor="middle"')}${txt((STACK.x + W - 4) / 2, 68, t('no class file is written', 'no se escribe ningún archivo de clase'), 9.2, 'lm-mute', ' text-anchor="middle"')}${txt((STACK.x + W - 4) / 2, 82, t('and nothing runs', 'y nada corre'), 9.2, 'lm-mute', ' text-anchor="middle"')}</g>`), st.caption),
+          run: { key: st.key, sees: st.sees },
+        };
+      }
+      const lay = layout(trace, steps.filter((x) => x.key === st.key).map(at)), index = stepOf(trace, st.which), s = trace.steps[index];
+      const before = steps[i - 1]?.key === st.key ? at(steps[i - 1]) : index > 0 ? trace.steps[index - 1] : null;
+      return { ...fig((t) => svg(W, r1(lay.h), heads(t) + memory(trace, s, before, lay, t)), st.caption), run: { key: st.key, step: index, line: s.line, sees: st.sees } };
+    });
+  }
+
+  /* What a step of a recording holds at a path, as text, for scripts/check.mjs: a variable of a
+     frame (main.pages), of a field (main.book.pages) or of a box of an array (main.days[0]), a
+     static field (Library.loans); out, the console; frames, the calls in progress; lost, how many
+     objects nothing reaches; heap.Book, how many objects of that class there are; and a == b, for
+     whether two places hold the same arrow. An arrow reads as what is at its end. */
+  function look(s, path) {
+    if (path === 'out') return s.out;
+    if (path === 'frames') return s.stack.map((f) => f.method).join(' > ');
+    if (path === 'lost') return String(s.heap.filter((o) => o.gone).length);
+    if (path === 'exception') return s.exception?.type.replace(/^.*\./, '');
+    if (path.startsWith('heap.')) return String(s.heap.filter((o) => o.type === path.slice(5)).length);
+    const raw = (p) => {
+      const parts = p.match(/[^.[\]]+|\[\d+\]/g), frame = s.stack.find((f) => f.method === parts[0]);
+      let v = frame ? frame.vars.find((x) => x[0] === parts[1])?.[2] : s.statics.find((x) => x[0] === parts[0] && x[1] === parts[1])?.[3];
+      for (const part of parts.slice(2)) {
+        const o = s.heap.find((x) => '@' + x.id === v);
+        v = part[0] === '[' ? o?.items?.[+part.slice(1, -1)] : o?.fields?.find((f) => f[0] === part)?.[2];
+      }
+      return v;
+    };
+    if (path.includes(' == ')) return String(new Set(path.split(' == ').map(raw)).size === 1);
+    const v = raw(path), o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
+    if (!o) return v;
+    if (o.text !== undefined && !o.fields) return `"${o.text}"${o.pool ? ' in the pool' : ''}`;
+    return o.type === 'Integer' ? `Integer ${o.fields[0][2]}${o.cache ? ' in the cache' : ''}` : o.type;
+  }
+
+  /* The way from the source to a running program. */
+  const way = (s, en, es) => ({
+    ...fig((t) => {
+      let out = box(8, 20, 118, 44, [['Hello.java', 'gl-m gl-b'], [t('the source, text', 'el fuente, texto'), 'gl-s']], s.at === 0 ? 'gl-warn' : '');
+      out += arrow(126, 42, 158, 42) + box(160, 20, 118, 44, [['javac', 'gl-m'], [t('the compiler', 'el compilador'), 'gl-s']], 'gl-key');
+      out += arrow(278, 42, 310, 42) + box(312, 20, 120, 44, [['Hello.class', 'gl-m gl-b'], [t('the class file', 'el archivo de clase'), 'gl-s']], s.at === 0 ? 'gl-next' : 'gl-warn');
+      const rows = [[t('names and types', 'nombres y tipos'), t('each name exists; each value fits its variable', 'cada nombre existe; cada valor entra en su variable')], [t('assigned locals', 'locales asignadas'), t('no line reads a local before one assigns it', 'ninguna línea lee una local antes de asignarla')]];
+      rows.forEach(([a, b], i) => { out += box(8, 82 + i * 28, 118, 22, [[a, 'gl-s']], 'gl-hot') + label(134, 96 + i * 28, b, 'gl-s'); });
+      return svg(W, 140, out);
+    }, B(en, es)),
+  });
+
+  const lupa = (node, title, steps) => ({ node, title, steps: drawn(steps) });
+  return Object.defineProperty({
+    start: lupa('compiler', B('From the source to main', 'Del fuente a main'), [
+      way({ at: 0 }, 'javac reads the source and checks it before it writes anything. Two of its checks: every name and every type makes sense, and no line reads a local variable that may have no value.', 'javac lee el fuente y lo comprueba antes de escribir nada. Dos de sus comprobaciones: que cada nombre y cada tipo tenga sentido, y que ninguna línea lea una variable local que puede no tener valor.'),
+      run('00/Stops', {}, { error: 'variable total might not have been initialized' }, 'Line 4 reads total, and no line gave it a value. javac prints the error and stops: with no class file there is no stack and no heap to draw.', 'La línea 4 lee total, y ninguna línea le dio un valor. javac imprime el error y se frena: sin archivo de clase no hay pila ni montón que dibujar.'),
+      way({ at: 1 }, 'Hello.java passes, and javac writes Hello.class. That file, and not the source, is what the JVM loads.', 'Hello.java pasa, y javac escribe Hello.class. Ese archivo, y no el fuente, es lo que carga la JVM.'),
+      run('00/Hello', { start: true }, { frames: 'main', out: '', 'heap.String': '0' }, 'The JVM has called main: its frame is on the stack, with no variable yet. No line has run.', 'La JVM llamó a main: su marco está en la pila, todavía sin variables. No corrió ninguna línea.'),
+      run('00/Hello', { after: 3 }, { 'main.version': '21' }, 'Line 3 has run. version is a primitive variable: the 21 is in its box, in the frame of main.', 'Corrió la línea 3. version es una variable primitiva: el 21 está en su caja, en el marco de main.'),
+      run('00/Hello', { after: 4 }, { 'main.name': '"Java" in the pool' }, 'Line 4 has run. "Java" is an object on the heap, and name holds the arrow to it.', 'Corrió la línea 4. "Java" es un objeto del montón, y name guarda la flecha hacia él.'),
+      run('00/Hello', { after: 6 }, { out: 'Java\n21\n' }, 'Lines 5 and 6 have printed. The program reaches the end of main, and it is over.', 'Las líneas 5 y 6 imprimieron. El programa llega al final de main, y termina.'),
+    ]),
+    value: lupa('stack', B('A value is copied, an arrow too', 'Un valor se copia, una flecha también'), [
+      run('03/ByValue', { after: 3 }, { 'main.pages': '310' }, 'Line 3: pages holds 310, in the frame of main.', 'Línea 3: pages guarda 310, en el marco de main.'),
+      run('03/ByValue', { calling: 4 }, { frames: 'main > grow', 'main.pages': '310', 'grow.n': '310' }, 'Line 4 calls grow. Its parameter n is another box, in another frame, with a copy of the 310.', 'La línea 4 llama a grow. Su parámetro n es otra caja, en otro marco, con una copia del 310.'),
+      run('03/ByValue', { after: 9 }, { 'main.pages': '310', 'grow.n': '400' }, 'Line 9 stores 400 in n. Only that box changes: pages still holds 310.', 'La línea 9 guarda 400 en n. Cambia solo esa caja: pages sigue guardando 310.'),
+      run('03/ByValue', { after: 5 }, { frames: 'main', 'main.pages': '310', out: '310\n' }, 'The frame of grow is gone, with n in it. Line 5 prints pages: 310.', 'El marco de grow se fue, con n adentro. La línea 5 imprime pages: 310.'),
+      run('03/ByArrow', { calling: 5 }, { frames: 'main > grow', 'main.book == grow.b': 'true', 'main.book.pages': '310', 'heap.Book': '1' }, 'Line 5 of another program: the variable holds an arrow, so the arrow is what is copied. Two frames, two arrows, one Book.', 'Línea 5 de otro programa: la variable guarda una flecha, así que lo que se copia es la flecha. Dos marcos, dos flechas, un Book.'),
+      run('03/ByArrow', { after: 10 }, { 'grow.b.pages': '400', 'main.book.pages': '400' }, 'Line 10 follows the copy of the arrow and stores 400 in the Book. There is only one, so main will see it.', 'La línea 10 sigue la copia de la flecha y guarda 400 en el Book. Hay uno solo, así que main lo va a ver.'),
+      run('03/ByArrow', { after: 6 }, { out: '400\n', frames: 'main' }, 'Line 6 prints 400. The frame of grow went away; the object it changed did not.', 'La línea 6 imprime 400. El marco de grow se fue; el objeto que cambió, no.'),
+    ]),
+    frame: lupa('stack', B('A frame of the stack, inside', 'Un marco de la pila por dentro'), [
+      run('picture/Frames', { start: true }, { frames: 'main' }, 'main has just been called, and none of its variables has a value. The drawing shows the box of a local variable from the line that gives it one.', 'Acaban de llamar a main, y ninguna de sus variables tiene valor. El dibujo muestra la caja de una variable local desde la línea que le da uno.'),
+      run('picture/Frames', { after: 3 }, { 'main.pages': '310' }, 'Line 3. A primitive variable holds its value: the 310 is in the box.', 'Línea 3. Una variable primitiva guarda su valor: el 310 está en la caja.'),
+      run('picture/Frames', { after: 4 }, { 'main.book': 'Book', 'main.book.pages': '0' }, 'Line 4. A reference variable holds an arrow: the Book is on the heap, not in the frame.', 'Línea 4. Una variable de referencia guarda una flecha: el Book está en el montón, no en el marco.'),
+      run('picture/Frames', { after: 5 }, { 'main.other': 'null', 'heap.Book': '1' }, 'Line 5. Or it holds null: the box is there, with no arrow.', 'Línea 5. O guarda null: la caja está, sin flecha.'),
+      run('picture/Frames', { calling: 6 }, { frames: 'main > lend', 'main.book == lend.b': 'true', 'lend.n': '310' }, 'Line 6 calls lend: a new frame. Its parameters are copies of what the two boxes held, an arrow and a 310.', 'La línea 6 llama a lend: un marco nuevo. Sus parámetros son copias de lo que había en las dos cajas, una flecha y un 310.'),
+      run('picture/Frames', { after: 12 }, { 'main.book.pages': '310' }, 'Line 12 follows the arrow of b: the field pages of the Book goes from 0 to 310.', 'La línea 12 sigue la flecha de b: el campo pages del Book pasa de 0 a 310.'),
+      run('picture/Frames', { after: 13 }, { 'lend.n': '0', 'main.pages': '310' }, 'Line 13 stores 0 in n, its own box. pages still holds 310.', 'La línea 13 guarda 0 en n, su propia caja. pages sigue en 310.'),
+      run('picture/Frames', { after: 14 }, { 'lend.b': 'null', 'main.book': 'Book' }, 'Line 14 stores null in b. That erases the copy: book, in main, keeps its arrow.', 'La línea 14 guarda null en b. Eso borra la copia: book, en main, conserva su flecha.'),
+      run('picture/Frames', { after: 15 }, { frames: 'main', 'main.book.pages': '310' }, 'Line 15 ends lend. Its frame goes away with b and n; the change to the Book stays.', 'La línea 15 termina lend. Su marco se va con b y n; el cambio en el Book queda.'),
+      run('picture/Frames', { after: 8 }, { out: '310\n310\n' }, 'Lines 7 and 8 print the two values: 310 in the frame, 310 in the object.', 'Las líneas 7 y 8 imprimen los dos valores: 310 en el marco, 310 en el objeto.'),
+    ]),
+    object: lupa('object', B('An object, inside', 'Un objeto por dentro'), [
+      run('01/Arrow', { after: 3 }, { 'main.pages': '310', 'heap.Book': '0' }, 'Line 3 has run. The heap is still empty: a primitive in a local variable needs no object.', 'Corrió la línea 3. El montón sigue vacío: una primitiva en una variable local no necesita ningún objeto.'),
+      run('01/Arrow', { calling: 4 }, { 'heap.Book': '1', 'new Book.this.title': 'null', 'new Book.this.pages': '0', 'main.book': undefined }, 'Line 4, halfway: new Book() has made the object, one box per field, each at its default value. book does not hold the arrow yet.', 'Línea 4, a mitad de camino: new Book() creó el objeto, una caja por campo, cada una en su valor por defecto. book todavía no guarda la flecha.'),
+      run('01/Arrow', { after: 4 }, { 'main.book': 'Book', 'main.book.title': 'null', 'main.book.pages': '0' }, 'Line 4 has finished: book holds the arrow. No line has assigned a field, and still none is empty: null and 0.', 'Terminó la línea 4: book guarda la flecha. Ninguna línea asignó un campo, y aun así ninguno está vacío: null y 0.'),
+      run('01/Arrow', { after: 5 }, { 'main.book.pages': '310' }, 'Line 5 copies the 310 into the field. An int field holds its value inside the object, on the heap.', 'La línea 5 copia el 310 en el campo. Un campo int guarda su valor adentro del objeto, en el montón.'),
+      run('01/Arrow', { after: 6 }, { 'main.book.title': '"Dune" in the pool' }, 'Line 6 stores an arrow in title: the text is another object. An object never holds another one inside, only its arrow.', 'La línea 6 guarda una flecha en title: el texto es otro objeto. Un objeto nunca tiene a otro adentro, solo su flecha.'),
+      run('01/Arrow', { after: 7 }, { out: 'Dune\n' }, 'Line 7 follows two arrows, book and then title, and prints Dune.', 'La línea 7 sigue dos flechas, book y después title, e imprime Dune.'),
+    ]),
+    array: lupa('array', B('An array, inside', 'Un arreglo por dentro'), [
+      run('picture/Cells', { after: 3 }, { 'main.days': 'int[]', 'main.days[0]': '0', 'main.days[1]': '0', 'main.days[2]': '0' }, 'Line 3 creates one object: a row of three boxes, numbered 0, 1 and 2, each at the default value of int, 0.', 'La línea 3 crea un objeto: una fila de tres cajas, numeradas 0, 1 y 2, cada una en el valor por defecto de int, 0.'),
+      run('picture/Cells', { after: 4 }, { 'main.days[0]': '21', 'main.days[1]': '0' }, 'Line 4 stores 21 in box 0. The boxes hold the values themselves, because the type of the row is a primitive.', 'La línea 4 guarda 21 en la caja 0. Las cajas guardan los valores mismos, porque el tipo de la fila es una primitiva.'),
+      run('picture/Cells', { after: 5 }, { 'main.shelf': 'Book[]', 'main.shelf[0]': 'null', 'main.shelf[1]': 'null', 'heap.Book': '0' }, 'Line 5 creates a row for arrows: two boxes at null, and no Book at all.', 'La línea 5 crea una fila para flechas: dos cajas en null, y ningún Book.'),
+      run('picture/Cells', { after: 6 }, { 'main.shelf[0]': 'Book', 'main.shelf[1]': 'null', 'heap.Book': '1' }, 'Line 6 creates a Book and stores its arrow in box 0. The Book is outside the row.', 'La línea 6 crea un Book y guarda su flecha en la caja 0. El Book está afuera de la fila.'),
+      run('picture/Cells', { after: 7 }, { out: '3\n' }, 'Line 7 reads the length of days, 3. It was fixed when the array was created.', 'La línea 7 lee el largo de days, 3. Quedó fijo cuando se creó el arreglo.'),
+      run('picture/Cells', { after: 8 }, { out: '3\nnull\n', 'main.shelf[1]': 'null' }, 'Line 8 reads box 1 of shelf and prints what it holds: null.', 'La línea 8 lee la caja 1 de shelf e imprime lo que guarda: null.'),
+      run('picture/Cells', { after: 9 }, { exception: 'ArrayIndexOutOfBoundsException', out: '3\nnull\n' }, 'Line 9 asks for box 3, and the last one is 2. The index is checked while running: an exception, and line 10 never prints.', 'La línea 9 pide la caja 3, y la última es la 2. El índice se comprueba al correr: una excepción, y la línea 10 nunca imprime.'),
+    ]),
+    pool: lupa('pool', B('The String pool, inside', 'El pool de Strings por dentro'), [
+      run('picture/Texts', { after: 3 }, { 'main.a': '"Dune" in the pool' }, 'Line 3: the literal "Dune" is a String object in the pool, and a holds an arrow to it.', 'Línea 3: el literal "Dune" es un objeto String del pool, y a guarda una flecha hacia él.'),
+      run('picture/Texts', { after: 4 }, { 'main.a == main.b': 'true', 'heap.String': '1' }, 'Line 4 writes the same literal: no new object. a and b hold the same arrow.', 'La línea 4 escribe el mismo literal: ningún objeto nuevo. a y b guardan la misma flecha.'),
+      run('picture/Texts', { after: 5 }, { 'main.c': '"Dune"', 'main.a == main.c': 'false', 'heap.String': '2' }, 'Line 5: new always creates an object. Same characters, another String, outside the pool.', 'Línea 5: new siempre crea un objeto. Los mismos caracteres, otro String, fuera del pool.'),
+      run('picture/Texts', { after: 6 }, { 'main.part': '"Du" in the pool' }, 'Line 6: another literal, "Du", and its own object in the pool.', 'Línea 6: otro literal, "Du", y su propio objeto en el pool.'),
+      run('picture/Texts', { after: 7 }, { 'main.d': '"Dune"', 'main.a == main.d': 'false', 'main.part': '"Du" in the pool' }, 'Line 7 joins a variable and a literal while the program runs: a new String, outside the pool. "Du" has not changed.', 'La línea 7 une una variable y un literal mientras el programa corre: un String nuevo, fuera del pool. "Du" no cambió.'),
+      run('picture/Texts', { after: 8 }, { out: 'true\n', 'main.a == main.b': 'true' }, 'Line 8: a == b compares two arrows. They are the same: true.', 'Línea 8: a == b compara dos flechas. Son la misma: true.'),
+      run('picture/Texts', { after: 10 }, { out: 'true\nfalse\nfalse\n' }, 'Lines 9 and 10: c and d are other objects, so == gives false twice, though the text is the same.', 'Líneas 9 y 10: c y d son otros objetos, así que == da false dos veces, aunque el texto sea el mismo.'),
+      run('picture/Texts', { after: 11 }, { out: 'true\nfalse\nfalse\ntrue\n' }, 'Line 11: equals compares the characters: true.', 'Línea 11: equals compara los caracteres: true.'),
+    ]),
+    cache: lupa('cache', B('The wrapper cache, inside', 'La caché de envoltorios por dentro'), [
+      run('picture/Boxes', { after: 3 }, { 'main.a': 'Integer 127 in the cache' }, 'Line 3 boxes 127. Integer always keeps an object for that value, and a gets the arrow to it.', 'La línea 3 envuelve 127. Integer siempre guarda un objeto para ese valor, y a recibe la flecha hacia él.'),
+      run('picture/Boxes', { after: 4 }, { 'main.a == main.b': 'true', 'heap.Integer': '1' }, 'Line 4 boxes 127 again and gets the same object.', 'La línea 4 vuelve a envolver 127 y recibe el mismo objeto.'),
+      run('picture/Boxes', { after: 6 }, { 'main.c': 'Integer 128', 'main.d': 'Integer 128', 'main.c == main.d': 'false', 'heap.Integer': '3' }, 'Lines 5 and 6 box 128, outside the range that is always kept. Here each one got an object of its own.', 'Las líneas 5 y 6 envuelven 128, fuera del rango que siempre se guarda. Acá cada una recibió un objeto propio.'),
+      run('picture/Boxes', { after: 7 }, { out: 'true\n' }, 'Line 7 compares the arrows of a and b: the same one, true.', 'La línea 7 compara las flechas de a y b: la misma, true.'),
+      run('picture/Boxes', { after: 8 }, { out: 'true\nfalse\n' }, 'Line 8 compares the arrows of c and d: two objects, false.', 'La línea 8 compara las flechas de c y d: dos objetos, false.'),
+      run('picture/Boxes', { after: 9 }, { out: 'true\nfalse\ntrue\n' }, 'Line 9: equals compares the numbers inside: true.', 'Línea 9: equals compara los números de adentro: true.'),
+      run('picture/Boxes', { after: 10 }, { 'main.none': 'null' }, 'Line 10: an Integer variable holds an arrow, so it can hold null.', 'Línea 10: una variable Integer guarda una flecha, así que puede guardar null.'),
+      run('picture/Boxes', { after: 11 }, { exception: 'NullPointerException', 'main.n': undefined }, 'Line 11 needs an int, so none is unboxed, and there is no object to ask: NullPointerException. n never gets its box.', 'La línea 11 necesita un int, así que hay que desenvolver none, y no hay objeto al que pedírselo: NullPointerException. n nunca recibe su caja.'),
+    ]),
+    boxing: lupa('cache', B('An int goes into a list', 'Un int entra en una lista'), [
+      run('picture/IntoList', { after: 5 }, { 'main.n': '127' }, 'Line 5: n is an int, and its 127 is in its box.', 'Línea 5: n es un int, y su 127 está en su caja.'),
+      run('picture/IntoList', { after: 6 }, { 'main.list': 'ArrayList' }, 'Line 6 creates the list, one more object on the heap. The recording does not open it: the dots stand for what it holds.', 'La línea 6 crea la lista, un objeto más del montón. La grabación no la abre: los puntos están por lo que guarda.'),
+      run('picture/IntoList', { after: 7 }, { 'main.boxed': 'Integer 127 in the cache' }, 'Line 7 boxes the 127: boxed holds an arrow to an Integer object, the one in the cache.', 'La línea 7 envuelve el 127: boxed guarda una flecha hacia un objeto Integer, el de la caché.'),
+      run('picture/IntoList', { after: 8 }, { 'heap.Integer': '1', 'heap.ArrayList': '1' }, 'Line 8 hands the arrow to the list. No object is created.', 'La línea 8 le entrega la flecha a la lista. No se crea ningún objeto.'),
+      run('picture/IntoList', { after: 9 }, { 'main.first == main.boxed': 'true' }, 'Line 9 gets the arrow back: first and boxed reach the same Integer.', 'La línea 9 recibe la flecha de vuelta: first y boxed llegan al mismo Integer.'),
+      run('picture/IntoList', { after: 10 }, { 'main.back': '127' }, 'Line 10 unboxes: back is an int with its own copy of the 127.', 'La línea 10 desenvuelve: back es un int con su propia copia del 127.'),
+      run('picture/IntoList', { after: 12 }, { out: 'true\n127\n' }, 'Line 11 printed true, one object; line 12 prints 127.', 'La línea 11 imprimió true, un solo objeto; la línea 12 imprime 127.'),
+    ]),
+    classes: lupa('classes', B('The class area, inside', 'La zona de clases por dentro'), [
+      run('picture/Library', { start: true }, { 'Library.loans': '0', frames: 'main', out: '' }, 'main has not run a line, and the class Library already has the box of its static field: loans, at the default value of int, 0.', 'main no corrió ninguna línea, y la clase Library ya tiene la caja de su campo estático: loans, en el valor por defecto de int, 0.'),
+      run('picture/Library', { calling: 12 }, { 'Library.loans': '0', frames: 'main > lend' }, 'Line 12 calls lend. The new frame has b and n, and no box for loans: there is one, the one of the class, still at 0.', 'La línea 12 llama a lend. El marco nuevo tiene b y n, y ninguna caja para loans: hay una sola, la de la clase, todavía en 0.'),
+      run('picture/Library', { after: 19 }, { 'Library.loans': '1', frames: 'main > lend' }, 'Line 19, in lend, stores a 1 in the box of the class.', 'La línea 19, en lend, guarda un 1 en la caja de la clase.'),
+      run('picture/Library', { after: 20 }, { 'Library.loans': '1', frames: 'main' }, 'Line 20 ends lend. Its frame goes away with b and n; loans is not in it, and still holds 1.', 'La línea 20 termina lend. Su marco se va con b y n; loans no está ahí, y sigue guardando 1.'),
+      run('picture/Library', { after: 14 }, { 'Library.loans': '1', out: '310\n1\n' }, 'Line 14, in main, reads the same box and prints 1.', 'La línea 14, en main, lee la misma caja e imprime 1.'),
+    ]),
+    program: lupa('source', B('Library.java, line by line', 'Library.java, línea por línea'), [
+      run('picture/Library', { start: true }, { 'Library.loans': '0', frames: 'main' }, 'Before the first line of main, the static field loans already has its box, at its default value, 0.', 'Antes de la primera línea de main, el campo estático loans ya tiene su caja, en su valor por defecto, 0.'),
+      run('picture/Library', { after: 5 }, { 'main.pages': '310' }, 'Line 5: a value in the frame of main.', 'Línea 5: un valor en el marco de main.'),
+      run('picture/Library', { after: 6 }, { 'main.title': '"Dune" in the pool' }, 'Line 6: an arrow to the literal, in the pool.', 'Línea 6: una flecha hacia el literal, en el pool.'),
+      run('picture/Library', { after: 7 }, { 'main.copies': 'Integer 3 in the cache' }, 'Line 7: an arrow to the Integer of the cache with a 3 inside.', 'Línea 7: una flecha hacia el Integer de la caché con un 3 adentro.'),
+      run('picture/Library', { after: 8 }, { 'main.book': 'Book', 'main.book.title': 'null', 'main.book.pages': '0' }, 'Line 8: a new Book, with null and 0, and its arrow in book.', 'Línea 8: un Book nuevo, con null y 0, y su flecha en book.'),
+      run('picture/Library', { after: 9 }, { 'main.book.title == main.title': 'true' }, 'Line 9 copies the arrow of title into the field: two arrows to the same text.', 'La línea 9 copia la flecha de title en el campo: dos flechas hacia el mismo texto.'),
+      run('picture/Library', { after: 11 }, { 'main.days[0]': '21', 'main.days[1]': '0' }, 'Lines 10 and 11: a row of three boxes, and 21 in the first one.', 'Líneas 10 y 11: una fila de tres cajas, y 21 en la primera.'),
+      run('picture/Library', { calling: 12 }, { frames: 'main > lend', 'main.book == lend.b': 'true', 'lend.n': '310' }, 'Line 12 calls lend: a frame with its two copies, the arrow in b and the 310 in n.', 'La línea 12 llama a lend: un marco con sus dos copias, la flecha en b y el 310 en n.'),
+      run('picture/Library', { after: 18 }, { 'main.book.pages': '310' }, 'Line 18 stores 310 in the object that both frames reach.', 'La línea 18 guarda 310 en el objeto al que llegan los dos marcos.'),
+      run('picture/Library', { after: 19 }, { 'Library.loans': '1', frames: 'main > lend' }, 'Line 19 changes the box of the class: loans goes from 0 to 1. It is in no frame and in no object.', 'La línea 19 cambia la caja de la clase: loans pasa de 0 a 1. No está en ningún marco ni en ningún objeto.'),
+      run('picture/Library', { after: 14 }, { out: '310\n1\n', 'Library.loans': '1', frames: 'main' }, 'lend ended and its frame is gone; the box of the class stays. Line 14, in main, prints the 1 that lend stored.', 'lend terminó y su marco se fue; la caja de la clase queda. La línea 14, en main, imprime el 1 que guardó lend.'),
+    ]),
+    collector: lupa('collector', B('What the collector can take', 'Qué puede llevarse el recolector'), [
+      run('picture/Roots', { after: 6 }, { 'heap.Book': '2', lost: '0' }, 'Lines 5 and 6: two Books, each one reached from a variable of the stack.', 'Líneas 5 y 6: dos Books, a cada uno se llega desde una variable de la pila.'),
+      run('picture/Roots', { after: 7 }, { lost: '1', 'main.a == main.b': 'true' }, 'Line 7 copies the arrow of b into a. Nothing leads to the first Book any more: the collector may take its memory back.', 'La línea 7 copia la flecha de b en a. Ya nada lleva al primer Book: el recolector puede recuperar su memoria.'),
+      run('picture/Roots', { after: 8 }, { 'Roots.best == main.b': 'true', lost: '1' }, 'Line 8 stores the arrow in best, a static field. The second Book is reached from the stack and from the class.', 'La línea 8 guarda la flecha en best, un campo estático. Al segundo Book se llega desde la pila y desde la clase.'),
+      run('picture/Roots', { after: 10 }, { 'main.a': 'null', 'main.b': 'null', 'Roots.best': 'Book', lost: '1' }, 'After lines 9 and 10 no variable of the stack leads to the second Book. The static field does: it stays.', 'Después de las líneas 9 y 10 ninguna variable de la pila lleva al segundo Book. El campo estático sí: se queda.'),
+      run('picture/Roots', { after: 11 }, { 'Roots.best': 'null', lost: '2' }, 'Line 11 erases the last arrow: now both can be collected.', 'La línea 11 borra la última flecha: ahora los dos se pueden recolectar.'),
+      run('picture/Roots', { after: 12 }, { out: 'done\n', lost: '2' }, 'Line 12 prints, as if nothing had happened: the program cannot reach the two objects, nor tell when their memory is taken back.', 'La línea 12 imprime como si nada: el programa no puede llegar a los dos objetos, ni saber cuándo se recupera su memoria.'),
+    ]),
+  }, 'look', { value: look });
+})();

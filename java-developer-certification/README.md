@@ -10,6 +10,10 @@ Un curso visual, en **inglés y español rioplatense**, para preparar el examen 
 
 **Se publica unidad por unidad.** Están escritas las unidades 0 y 1: las lecciones 00 a 07, sobre la memoria. Cada una tiene su modelo de tres escenas, dibujado desde una grabación de su código, su laboratorio y sus tres preguntas de control. Falta: las unidades 2 a 8, y la capa de examen de cada unidad, con el banco de preguntas, el catálogo de trampas, las tarjetas de repaso y las dos formas de examen. [El plan](docs/PLAN.md) dice qué va a traer cada parte.
 
+The [big picture](big-picture.html) puts the course on one scene, with memory in the middle: the stack, the heap and the class area, and journeys that follow a real program line by line.
+
+El [panorama](big-picture.html) pone el curso en una escena, con la memoria en el medio: la pila, el montón y la zona de clases, y recorridos que siguen un programa real línea por línea.
+
 Open `index.html` in a browser: the course needs no server and no account.
 
 Abrí `index.html` en un navegador: el curso no necesita servidor ni cuenta.
@@ -66,9 +70,9 @@ El orden sigue lo que cada concepto necesita, no el orden del temario. Completar
 
 ## Versions / Versiones
 
-Course 0.2.0, lab kit 0.2.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on that same day; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
+Course 0.3.0, lab kit 0.2.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on that same day; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
 
-Curso 0.2.0, kit de laboratorio 0.2.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle ese mismo día; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
+Curso 0.3.0, kit de laboratorio 0.2.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle ese mismo día; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
 
 ## Develop / Editá
 
@@ -82,9 +86,9 @@ node scripts/build.mjs
 node scripts/check.mjs
 ```
 
-`verify` needs Docker: it runs every program with the pinned JDK, writes its record again and records the programs of the models step by step. `build` generates the pages, the notes, the ZIP of the kit and `dist/`. `check` reads the course and fails when something disagrees: the files, the curriculum against the topics of the exam, the versions, the record of every fragment, and every written lesson against its recordings and its records. See [how the course is taught and maintained](docs/TEACHING.md) and [what was executed](docs/VALIDATION.md).
+`verify` needs Docker: it runs every program with the pinned JDK, writes its record again and records the programs of the models step by step. `build` generates the pages, the big picture, the notes, the ZIP of the kit and `dist/`. `check` reads the course and fails when something disagrees: the files, the curriculum against the topics of the exam, the versions, the record of every fragment, every written lesson against its recordings and its records, and the big picture against its recordings. See [how the course is taught and maintained](docs/TEACHING.md) and [what was executed](docs/VALIDATION.md).
 
-`verify` necesita Docker: corre cada programa con el JDK fijado, vuelve a escribir su registro y graba paso a paso los programas de los modelos. `build` genera las páginas, los apuntes, el ZIP del kit y `dist/`. `check` lee el curso y falla cuando algo no coincide: los archivos, el currículo contra el temario del examen, las versiones, el registro de cada fragmento, y cada lección escrita contra sus grabaciones y sus registros. Mirá [cómo se enseña y se mantiene el curso](docs/TEACHING.md) y [qué se ejecutó](docs/VALIDATION.md).
+`verify` necesita Docker: corre cada programa con el JDK fijado, vuelve a escribir su registro y graba paso a paso los programas de los modelos. `build` genera las páginas, el panorama, los apuntes, el ZIP del kit y `dist/`. `check` lee el curso y falla cuando algo no coincide: los archivos, el currículo contra el temario del examen, las versiones, el registro de cada fragmento, cada lección escrita contra sus grabaciones y sus registros, y el panorama contra sus grabaciones. Mirá [cómo se enseña y se mantiene el curso](docs/TEACHING.md) y [qué se ejecutó](docs/VALIDATION.md).
 
 ## Folder independence / Independencia
 

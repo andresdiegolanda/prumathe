@@ -1,6 +1,7 @@
-/* What this course adds to course.css: the drawing of memory, the steps of a scene, a list of
-   lessons that scrolls, the code of a question and the page of the exam. Loaded after course.css;
-   every color is one of its variables, so the four skins apply here too. */
+/* What this course adds to course.css: the drawing of memory, the magnifiers of the big picture,
+   the steps of a scene, a list of lessons that scrolls, the code of a question and the page of the
+   exam. Loaded after course.css; every color is one of its variables, or one of the four that the
+   magnifiers take from the palettes of assets/visuals.js, so the four skins apply here too. */
 
 /* The drawing of memory (assets/memory.js). */
 .mem-pre {
@@ -11,6 +12,155 @@
 }
 .selectable.anim-mark > rect {
   stroke: var(--orange);
+}
+
+/* The memory drawn small in the magnifiers of the big picture (assets/lupas.js), with the colors
+   of the drawing of the lessons: orange, what changes; green, what is stored; purple, the arrows;
+   blue, the types and what is shared; red, what fails; dashed grey, what has no arrows left. */
+:root {
+  --mem-arrow: #7364b0;
+  --mem-type: #4d82ae;
+  --mem-red: #b9524d;
+  --mem-new: #f7dba7;
+}
+html[data-theme='dark'] {
+  --mem-arrow: #a79ae0;
+  --mem-type: #7fb0da;
+  --mem-red: #e07f78;
+  --mem-new: #6e5a26;
+}
+html[data-theme='reading'] {
+  --mem-arrow: #6a5ba8;
+  --mem-type: #45779f;
+  --mem-red: #b04a45;
+}
+html[data-theme='projector'] {
+  --mem-arrow: #5a4a9c;
+  --mem-type: #356a95;
+  --mem-red: #a8403b;
+  --mem-new: #f3d08a;
+}
+.gl-fig .lm-code,
+.gl-fig .lm-num,
+.gl-fig .lm-method,
+.gl-fig .lm-class,
+.gl-fig .lm-type,
+.gl-fig .lm-out,
+.gl-fig .lm-bad,
+.gl-fig .lm-mute {
+  font-family: var(--mono);
+  white-space: pre;
+}
+.gl-fig .lm-num,
+.gl-fig .lm-mute {
+  fill: var(--muted);
+}
+.gl-fig .lm-method {
+  fill: var(--muted);
+}
+.gl-fig .lm-top .lm-method {
+  fill: var(--green);
+  font-weight: 700;
+}
+.gl-fig .lm-class {
+  fill: var(--white);
+  font-weight: 600;
+}
+.gl-fig .lm-type {
+  fill: var(--mem-type);
+}
+.gl-fig .lm-red {
+  fill: var(--mem-red);
+  font-weight: 600;
+}
+.lm-panel > rect:first-child,
+.lm-frame > rect,
+.lm-obj > rect,
+.lm-born > rect,
+.lm-shared > rect,
+.lm-lost > rect,
+.lm-statics > rect {
+  fill: var(--white);
+  stroke: var(--line);
+}
+.lm-frame.lm-top > rect {
+  stroke: var(--green);
+}
+.lm-obj > rect {
+  stroke: var(--green);
+}
+.lm-obj > .lm-head {
+  fill: var(--green);
+}
+.lm-shared > rect,
+.lm-statics > rect {
+  stroke: var(--mem-type);
+  stroke-dasharray: 4 3;
+}
+.lm-shared > .lm-head {
+  fill: var(--mem-type);
+}
+.lm-born > rect {
+  stroke: var(--orange);
+  stroke-width: 1.8;
+}
+.lm-born > .lm-head {
+  fill: var(--orange);
+}
+.lm-lost > rect {
+  stroke: var(--muted);
+  stroke-dasharray: 3 2;
+}
+.lm-lost > .lm-head {
+  fill: var(--muted);
+}
+.lm-row-on {
+  fill: var(--mem-new);
+}
+.lm-row-wait {
+  fill: var(--mint);
+}
+.lm-row-bad {
+  fill: color-mix(in srgb, var(--mem-red) 28%, var(--white));
+}
+.lm-val > rect {
+  fill: var(--mint);
+  stroke: var(--line);
+}
+.lm-null > rect {
+  fill: var(--soft);
+  stroke: var(--line);
+}
+.lm-new > rect {
+  fill: var(--mem-new);
+  stroke: var(--orange);
+  stroke-width: 1.6;
+}
+.lm-stop > rect {
+  fill: none;
+  stroke: var(--mem-red);
+  stroke-dasharray: 6 5;
+}
+.lm-dot,
+.lm-tip {
+  fill: var(--mem-arrow);
+}
+.lm-arrow {
+  fill: none;
+  stroke: var(--mem-arrow);
+  stroke-width: 1.4;
+}
+.lm-console > rect {
+  fill: #17362f;
+}
+.gl-fig .lm-out {
+  fill: #e7efdc;
+}
+.gl-fig .lm-bad {
+  fill: #f3b2a6;
+}
+.gl-fig .lm-console .lm-mute {
+  fill: #a6bda9;
 }
 
 /* The beats of a scene are a numbered list: one beat, one step of the recording. */

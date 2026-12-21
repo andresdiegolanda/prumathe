@@ -42,33 +42,14 @@ Falta resolver en el grabador: no mira adentro de los objetos del JDK, así que 
 
 ## The big picture / El panorama
 
-From the source file to the running program, in one scene.
+The scene is built, with its five areas and all its pieces, and so are the journeys and the magnifiers of units 0 and 1: [TEACHING.md](TEACHING.md) says how they work. Each unit that is written adds what is left here. The pieces of the units to come are on the scene with their card and with no link; their lessons, their journeys and their magnifiers give them one.
 
-Del archivo fuente al programa corriendo, en una escena.
+La escena está construida, con sus cinco zonas y todas sus piezas, y también los recorridos y las lupas de las unidades 0 y 1: [TEACHING.md](TEACHING.md) dice cómo funcionan. Cada unidad que se escribe suma lo que queda acá. Las piezas de las unidades que vienen están en la escena con su ficha y sin enlace; se lo dan sus lecciones, sus recorridos y sus lupas.
 
-- **What you write**: a source file, `module-info.java`, a properties file.
-- **The compiler**: `javac` with its checks (names and types, overloading, definite assignment, unreachable code, checked exceptions, exhaustiveness); the class file; the JAR; the image of `jlink`.
-- **The launch**: the `java` launcher, the class path and the module path, the loading and the initialization of a class.
-- **Memory while running**: the stack of the main thread; other stacks, of platform and virtual threads, with their carriers; the heap, with an object, an array, the String pool, the cache of wrappers and a lambda object; the class area with its statics; the collector.
-- **Outwards**: the console, a file, the bytes of a serialized object, a bundle of messages, a logging handler.
-
-- **Lo que escribís**: un archivo fuente, `module-info.java`, un archivo de propiedades.
-- **El compilador**: `javac` con sus comprobaciones (nombres y tipos, sobrecarga, asignación definitiva, código inalcanzable, excepciones verificadas, exhaustividad); el archivo de clase; el JAR; la imagen de `jlink`.
-- **El arranque**: el lanzador `java`, el classpath y el module path, la carga y la inicialización de una clase.
-- **La memoria al correr**: la pila del hilo principal; otras pilas, de plataforma y virtuales, con sus portadores; el montón, con un objeto, un arreglo, el pool de String, la caché de envoltorios y un objeto lambda; la zona de clases con sus estáticos; el recolector.
-- **Hacia afuera**: la consola, un archivo, los bytes de un objeto serializado, un bundle de mensajes, un manejador de logging.
-
-Sixteen journeys, one per mechanism / Dieciséis recorridos, uno por mecanismo:
+Journeys still to build, with the letters kept for them / Recorridos por construir, con las letras que tienen reservadas:
 
 | | Journey | Recorrido | Lessons / Lecciones |
 |---|---|---|---|
-| A | From the source to `main`: compiling and running a program | Del fuente a `main`: compilar y correr un programa | 00, 51 |
-| B | Following a value passed as an argument | Seguir un valor que se pasa como argumento | 01, 03 |
-| C | Following a call to a method | Seguir una llamada a un método | 03 |
-| D | An object is born | Nace un objeto | 15, 22 |
-| E | An object is left with no arrows | Un objeto queda sin flechas | 07 |
-| F | A literal String and a built one | Un String literal y uno construido | 04 |
-| G | An `int` goes into a collection | Un `int` entra en una colección | 05, 35 |
 | H | A polymorphic call: what the compiler chooses and what is chosen while running | Una llamada polimórfica: qué elige el compilador y qué se elige al correr | 17, 23 |
 | I | An exception goes up the stack | Una excepción sube por la pila | 29, 30, 31 |
 | J | An element travels a stream | Un elemento recorre un stream | 38, 39, 40 |
@@ -79,9 +60,13 @@ Sixteen journeys, one per mechanism / Dieciséis recorridos, uno por mecanismo:
 | O | A message in another language | Un mensaje en otro idioma | 52 |
 | P | What the compiler stops | Lo que el compilador frena | 08, 13, 14, 17, 27, 28 |
 
-Fourteen magnifiers: a `String` inside; an `Integer` and its cache; an `ArrayList` that grows; a `HashMap` with its buckets; a `Deque` as a stack and as a queue; a stream pipeline; the checks of the compiler; the initialization of a class and of an object; the dispatch of a method; try-with-resources inside; the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
+Three of the built journeys gain stops when their other lessons are written: A, the class path and the packages, with lesson 51; D, the constructor and the numbered steps in which an object is built, with lessons 15 and 22; G, what the list keeps inside, with lesson 35.
 
-Catorce lupas: un `String` por dentro; un `Integer` y su caché; un `ArrayList` que crece; un `HashMap` con sus cubetas; un `Deque` como pila y como cola; una cadena de streams; las comprobaciones del compilador; la inicialización de una clase y de un objeto; el despacho de un método; try-with-resources por dentro; el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
+Tres de los recorridos construidos suman paradas cuando se escriban sus otras lecciones: A, el classpath y los paquetes, con la lección 51; D, el constructor y los pasos numerados en los que se arma un objeto, con las lecciones 15 y 22; G, lo que la lista guarda adentro, con la lección 35.
+
+Twelve magnifiers still to build: an `ArrayList` that grows; a `HashMap` with its buckets; a `Deque` as a stack and as a queue; a stream pipeline; the checks of the compiler; the initialization of a class and of an object; the dispatch of a method; try-with-resources inside; the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
+
+Doce lupas por construir: un `ArrayList` que crece; un `HashMap` con sus cubetas; un `Deque` como pila y como cola; una cadena de streams; las comprobaciones del compilador; la inicialización de una clase y de un objeto; el despacho de un método; try-with-resources por dentro; el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
 
 A fact that is not in the language specification, in the API documentation or in a JEP does not go into a step of a magnifier. The documentation of `ArrayList` does not say by how much its array grows: the magnifier shows that it grows and that it copies, with no factor. The glossary is one for the lessons and the big picture, with a figure where a drawing explains, and it is written before the lessons of its unit.
 
