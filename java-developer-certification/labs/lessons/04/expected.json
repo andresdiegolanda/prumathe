@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Literals.java","sha256":"d397d0503f4cb8cee6140b846b44cf00831e483eab9cf3156a92ac572a0b79e6","kind":"prints","out":"true\ntrue\nfalse\ntrue\n"},
+    {"file":"Methods.java","sha256":"e4edee18fc06967cf0462bfdab45fa1acf4fd46dd0851221a836dc455fa33a4a","kind":"prints","out":"[  Dune ]\n[Tune]\n"},
+    {"file":"Plus.java","sha256":"df5a93bc08c2522063304219ae88e1c01bc18f6c29646c4f166be52ccb672254","kind":"prints","out":"Dune Du\nfalse\n"}
+  ]
+}

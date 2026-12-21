@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Append.java","sha256":"32ebfa642f8cf7a9efdd9b7c75159abe30273b503c9d383061816d0bce666560","kind":"prints","out":"Dune\nDu\n"},
+    {"file":"Pool.java","sha256":"a0f2d14a29ce31065e939eb6cad08d604fbbf487df727f9b26b09514d565feb3","kind":"prints","out":"true\nfalse\ntrue\n"},
+    {"file":"PoolConst.java","sha256":"30b9d176671fbd33240ad8723771fed5fb2d6b1792c1b550eb92044774eb63a4","kind":"prints","out":"true\ntrue\ntrue\n"},
+    {"file":"PoolRun.java","sha256":"f3b7fa0df9b324b28cf0b66e451a18a2fa13de706d0a0267e9f142545a7690f6","kind":"prints","out":"false\ntrue\n"},
+    {"file":"Upper.java","sha256":"def4b9910e3012e70dbfdba6ab36833494af4349e9c456fbebf46c2b2d6b9254","kind":"prints","out":"dune\nDUNE\n"}
+  ]
+}

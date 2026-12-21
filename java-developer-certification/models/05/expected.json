@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Boxed.java","sha256":"e88735272dd433d0e4c75ce052c43c48d82d698d3e140ee2d5c39ebc4d3a4a6b","kind":"prints","out":"1400\n"},
+    {"file":"Cache.java","sha256":"477da2acb7737a70bc46149b79adbae980ec7d959ba6dd1fd25ca4fe3d076529","kind":"prints","out":"true\nfalse\ntrue\n"},
+    {"file":"Mixed.java","sha256":"c21a353d1996443d99b82c0c963103a85058999eef7496a7628e073489caa51c","kind":"prints","out":"false\ntrue\n"},
+    {"file":"Unbox.java","sha256":"7f9b21c55b3f0b76e6bbeb4c2838816ba84fa72e819b6ed01d3ed331c2f9a33c","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"count\" is null","line":5,"out":"before\n"}
+  ]
+}

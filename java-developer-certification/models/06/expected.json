@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Grid.java","sha256":"a34d0dd71f8adc4e2f754f131705e7f7d7d1dcf67c1c0009fbedc6dffbcc8e53","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 2 out of bounds for length 2","line":8,"out":"3\n"},
+    {"file":"Row.java","sha256":"0291fde02cd19e7719b21f2444635ddb9ab2cdf92b796d538cfc1b5958f3a9b9","kind":"prints","out":"500\n3\n"},
+    {"file":"Shelf.java","sha256":"8a9d73e53076a61d8359183167959e79d391b39241d09a406b241f74085224d3","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot read field \"pages\" because \"shelf[1]\" is null","line":8,"out":"null\n310\n"}
+  ]
+}

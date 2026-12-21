@@ -108,7 +108,10 @@ final class Runner {
   /** The names the file declares: its package, its public type, its first type and the type with main. */
   private record Names(String pack, String publicType, String firstType, String mainType) {}
 
-  static Result run(Path file) throws Exception {
+  /** A source file compiled into a folder of its own: its classes and its main class, or its errors. */
+  record Compiled(String name, String sha256, String source, Path work, String main, List<Problem> errors) {}
+
+  static Compiled compile(Path file) throws Exception {
     String name = file.getFileName().toString();
     // The same text on every platform: a checkout with CRLF is the same fragment.
     String source = Files.readString(file, StandardCharsets.UTF_8).replace("\r\n", "\n");
@@ -118,26 +121,36 @@ final class Runner {
     String unit = names.publicType() != null ? names.publicType() : names.firstType() != null ? names.firstType() : name.replaceFirst("\\.java$", "");
     String qualified = names.pack().isEmpty() ? unit : names.pack() + "." + unit;
     Path work = Files.createTempDirectory("lab");
+    DiagnosticCollector<JavaFileObject> seen = new DiagnosticCollector<>();
+    boolean compiled;
+    try (StandardJavaFileManager files = javac.getStandardFileManager(seen, Locale.ENGLISH, StandardCharsets.UTF_8)) {
+      files.setLocationFromPaths(StandardLocation.CLASS_OUTPUT, List.of(work));
+      compiled = javac.getTask(null, files, seen, List.of("-g"), null, List.of(new Source(qualified, source))).call();
+    }
+    List<Problem> errors = new ArrayList<>();
+    if (!compiled) {
+      for (Diagnostic<? extends JavaFileObject> d : seen.getDiagnostics()) {
+        if (d.getKind() == Diagnostic.Kind.ERROR) errors.add(new Problem(d.getCode(), d.getLineNumber(), d.getMessage(Locale.ENGLISH)));
+      }
+    }
+    String main = names.mainType() == null ? null : names.pack().isEmpty() ? names.mainType() : names.pack() + "." + names.mainType();
+    return new Compiled(name, sha, source, work, main, errors);
+  }
+
+  static void delete(Path work) throws IOException {
+    try (var walk = Files.walk(work)) {
+      walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+    }
+  }
+
+  static Result run(Path file) throws Exception {
+    Compiled c = compile(file);
     try {
-      DiagnosticCollector<JavaFileObject> seen = new DiagnosticCollector<>();
-      boolean compiled;
-      try (StandardJavaFileManager files = javac.getStandardFileManager(seen, Locale.ENGLISH, StandardCharsets.UTF_8)) {
-        files.setLocationFromPaths(StandardLocation.CLASS_OUTPUT, List.of(work));
-        compiled = javac.getTask(null, files, seen, List.of("-g"), null, List.of(new Source(qualified, source))).call();
-      }
-      if (!compiled) {
-        List<Problem> errors = new ArrayList<>();
-        for (Diagnostic<? extends JavaFileObject> d : seen.getDiagnostics()) {
-          if (d.getKind() == Diagnostic.Kind.ERROR) errors.add(new Problem(d.getCode(), d.getLineNumber(), d.getMessage(Locale.ENGLISH)));
-        }
-        return new Result(name, sha, "compile-error", "", null, null, 0, 0, errors);
-      }
-      if (names.mainType() == null) return new Result(name, sha, "no-main", "", null, null, 0, 0, List.of());
-      return execute(name, sha, work, names.pack().isEmpty() ? names.mainType() : names.pack() + "." + names.mainType());
+      if (!c.errors().isEmpty()) return new Result(c.name(), c.sha256(), "compile-error", "", null, null, 0, 0, c.errors());
+      if (c.main() == null) return new Result(c.name(), c.sha256(), "no-main", "", null, null, 0, 0, List.of());
+      return execute(c.name(), c.sha256(), c.work(), c.main());
     } finally {
-      try (var walk = Files.walk(work)) {
-        walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
-      }
+      delete(c.work());
     }
   }
 

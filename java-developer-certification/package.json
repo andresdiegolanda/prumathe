@@ -1,9 +1,10 @@
 {
   "name": "java-developer-certification",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A visual, bilingual course to prepare the Java SE 21 Developer exam, where every code fragment is compiled and run",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "verify": "node scripts/verify.mjs"
   },

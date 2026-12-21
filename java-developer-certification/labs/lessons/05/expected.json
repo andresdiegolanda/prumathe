@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Compare.java","sha256":"946447ebdf3d48ff6a4c40bf795cd5f364df5829dace025e3a6561ba1fabfe6d","kind":"prints","out":"false\ntrue\ntrue\n"},
+    {"file":"Parse.java","sha256":"9bf4ef78fe010bc77724a726311f2cf09915de7550ab77a665afcfacf7b7c429","kind":"prints","out":"true\ntrue\ntrue\n"},
+    {"file":"Unboxed.java","sha256":"82d6fe7301f08f5403cbf6f75a6f8e21d318840222fc93c9ed08ecdf336482d6","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"late\" is null","line":5,"out":"null\n"}
+  ]
+}

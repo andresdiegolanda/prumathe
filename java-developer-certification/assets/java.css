@@ -1,0 +1,156 @@
+/* What this course adds to course.css: the drawing of memory, the steps of a scene, a list of
+   lessons that scrolls, the code of a question and the page of the exam. Loaded after course.css;
+   every color is one of its variables, so the four skins apply here too. */
+
+/* The drawing of memory (assets/memory.js). */
+.mem-pre {
+  white-space: pre;
+}
+.mem-step.off {
+  display: none;
+}
+.selectable.anim-mark > rect {
+  stroke: var(--orange);
+}
+
+/* The beats of a scene are a numbered list: one beat, one step of the recording. */
+.story {
+  counter-reset: beat;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.story .beat {
+  display: block;
+  position: relative;
+  padding: 5px 9px 5px 28px;
+  border-radius: 5px;
+}
+.story .beat::before {
+  counter-increment: beat;
+  content: counter(beat);
+  position: absolute;
+  left: 9px;
+  top: 7px;
+  font: 0.6875rem var(--mono);
+  color: var(--green);
+}
+.step-count {
+  font: 0.6875rem var(--mono);
+  color: var(--muted);
+}
+/* Beside the model, the text of the scene marks the step and the buttons move it: the bubble is
+   for a phone, where the model and the text take turns. */
+@media (min-width: 761px) {
+  .anim-bubble {
+    display: none;
+  }
+}
+
+/* A unit can have more lessons than a small screen shows: the list scrolls, the rest stays. */
+.sidebar nav {
+  flex: 0 1 auto;
+  min-height: 5rem;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* The code of a checkpoint question, as the exam shows it. */
+.quiz-code {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: 0.75rem/1.55 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+/* Its lines are numbered, as in the drawing: a question can name a line. */
+.quiz-code code {
+  counter-reset: line;
+}
+.quiz-code .ln::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 2ch;
+  text-align: right;
+  opacity: 0.55;
+  user-select: none;
+}
+
+/* The home page: a unit that is not written yet. */
+.unit-row.unit-later {
+  cursor: default;
+  opacity: 0.62;
+}
+.unit-row.unit-later:hover {
+  background: none;
+}
+.unit-soon {
+  font: 0.625rem var(--mono);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The page of the exam. */
+.about .about-grid {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  margin-bottom: 1rem;
+}
+.about .about-grid h3 {
+  font: 1.5rem/1.2 var(--serif);
+  font-weight: 400;
+}
+.exam-topic {
+  font: 600 0.9375rem var(--sans);
+  margin: 1.5rem 0 0.6rem;
+}
+.exam-table {
+  display: grid;
+  grid-template-columns: 1fr 9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--white);
+}
+.exam-table > div {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.exam-table .head {
+  font: 600 0.625rem var(--mono);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--soft);
+}
+.exam-table .why {
+  font: 0.75rem/1.9 var(--mono);
+}
+.exam-table .why a {
+  color: var(--green);
+}
+.exam-table .later {
+  color: var(--muted);
+  opacity: 0.65;
+}
+@media (max-width: 560px) {
+  .exam-table {
+    grid-template-columns: 1fr 5.5rem;
+  }
+}
+
+/* A question opens its model: the button under its feedback, and the model in the dialog. */
+.question-model-btn {
+  margin-top: 10px;
+}
+#q-caption {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+}

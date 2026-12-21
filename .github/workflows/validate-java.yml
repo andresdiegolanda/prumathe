@@ -1,0 +1,56 @@
+# Construye el sitio del curso y corre sus verificaciones estáticas en cada push que lo toque.
+# El segundo trabajo es la ruta de Linux del kit: vuelve a correr cada programa del curso con el
+# JDK fijado, en Docker Engine, y falla si un registro o una grabación dejan de coincidir con los
+# del repositorio.
+name: Validar java-developer-certification
+on:
+  push:
+    paths:
+      - 'java-developer-certification/**'
+      - '.github/workflows/validate-java.yml'
+  pull_request:
+    paths:
+      - 'java-developer-certification/**'
+      - '.github/workflows/validate-java.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java-developer-certification
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm run check
+      - run: docker compose -f labs/compose.yaml config --quiet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: java-developer-certification-dist
+          path: java-developer-certification/dist
+  kit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: java-developer-certification
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Versiones
+        run: docker version --format 'Docker Engine {{.Server.Version}}' && docker compose version
+      - name: Correr cada programa con el JDK fijado
+        run: npm run verify
+      - name: Los registros y las grabaciones no cambiaron
+        run: git diff --exit-code -- .
+      - run: npm run build
+      - run: npm run check

@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Island.java","sha256":"ab47201a0a9ddfcfac97997a1ebeff61a2b10ec9e293ddcec31e5f75babbf9a9","kind":"prints","out":"true\nnull null\n"},
+    {"file":"Message.java","sha256":"cdcb7d7e114201d29f8fbe8266f367ef235dbe1d6498f9e1e1a94cb1a7f9fc90","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"String.length()\" because \"book.title\" is null","line":4,"out":""},
+    {"file":"NullCall.java","sha256":"e9390af1c79ac09152932df0168c548a1662ce1d8a905fedd1b18348a563ed8b","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot read field \"name\" because \"nothing\" is null","line":7,"out":"static: no object needed\n"},
+    {"file":"Reassign.java","sha256":"1fd441661d8d2719506d739f37f893bc88aebac333e202b22b49d0d8611bbc7d","kind":"prints","out":"Emma Emma\n"}
+  ]
+}

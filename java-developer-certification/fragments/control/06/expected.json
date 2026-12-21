@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"c1.java","sha256":"0d1958620ab9feeab119ad26419f45697f39b4bed3ec664d5759135eda430906","kind":"prints","out":"9 1 false\n"},
+    {"file":"c2.java","sha256":"f502190f26a601434b4a6b6064fa6de227145726bb3882dbc0d0fc7d8f421505","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"String.length()\" because \"names[0]\" is null","line":5,"out":"2\n"}
+  ]
+}

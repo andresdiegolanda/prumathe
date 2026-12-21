@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Alias.java","sha256":"ea6e2f72115e219bae1525dd6b059f3b63df83f1cdc3bf7c3d0e7f90e95ec42c","kind":"prints","out":"500\n"},
+    {"file":"Equal.java","sha256":"b7272aa5087f0b7fd741baa1780dcdc7c59113a0c291e6e73c467b23e0aad40f","kind":"prints","out":"false\nfalse\ntrue\n"},
+    {"file":"Same.java","sha256":"8daea7a7ca85a330b93f7c9bbc8240ba0cb2f870f10d22649ff2314c48ac782b","kind":"prints","out":"true\nfalse\n"},
+    {"file":"TwoBooks.java","sha256":"63bbef9032d1749789e7fe7d7a790aa4ea9691d933b932664939daabfa136739","kind":"prints","out":"310\n"}
+  ]
+}

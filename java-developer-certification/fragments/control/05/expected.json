@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"c1.java","sha256":"d83a2831e7894531398e96ed3a1c4c859de8b84cbced84b48e806dd6ffebea74","kind":"prints","out":"true true\n"},
+    {"file":"c2.java","sha256":"bdcfb6b70d9904b98a970f8eed2f1fb70cba1569951f9681a4ccca2f27a1adb5","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"total\" is null","line":4,"out":""}
+  ]
+}

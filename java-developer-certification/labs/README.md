@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El kit usa **Eclipse Temurin 21.0.13.1
 
 ## First run / Primera ejecución
 
-Kit 0.1.0. You need Docker Desktop or Docker Engine with Compose, and internet for the first download of the JDK image, which takes about 210 MB on disk. No JDK is needed on your machine.
+Kit 0.2.0. You need Docker Desktop or Docker Engine with Compose, and internet for the first download of the JDK image: about 210 MB to download, and about 680 MB on disk once built. No JDK is needed on your machine.
 
-Kit 0.1.0. Necesitás Docker Desktop o Docker Engine con Compose, e internet para la primera descarga de la imagen del JDK, que ocupa unos 210 MB en disco. No hace falta un JDK en tu máquina.
+Kit 0.2.0. Necesitás Docker Desktop o Docker Engine con Compose, e internet para la primera descarga de la imagen del JDK: unos 210 MB de descarga, y unos 680 MB en disco una vez construida. No hace falta un JDK en tu máquina.
 
 ```sh
 docker compose build
@@ -36,18 +36,19 @@ Inside the container you type the tools of the JDK as they are: `javac`, `java`,
 
 Adentro del contenedor se escriben las herramientas del JDK tal cual: `javac`, `java`, `jar`, `jdeps`, `jlink`. El examen pregunta por ellas con sus opciones, así que ningún comando del kit las envuelve. `java Archivo.java` compila un archivo fuente en memoria y corre la primera clase que declara; por eso cada programa del kit declara primero la clase que le da nombre.
 
-The kit adds one command of its own:
+The kit adds one command of its own, `lab`:
 
-El kit suma un solo comando propio:
+El kit suma un solo comando propio, `lab`:
 
 | Command / Comando | What it does / Qué hace |
 |---|---|
 | `lab check N` | Runs every program of lesson N and compares what it does with the record of the kit, `lessons/NN/expected.json`. One line per program: `PASS` or `FAIL`. / Corre cada programa de la lección N y compara lo que hace con el registro del kit, `lessons/NN/expected.json`. Una línea por programa: `PASS` o `FAIL`. |
+| `lab trace File.java` | Runs one program step by step and prints its recording: what memory holds after each line, as the models of the course draw it. / Corre un programa paso a paso e imprime su grabación: lo que hay en memoria después de cada línea, como lo dibujan los modelos del curso. |
 | `lab help` | Lists the commands and the JDK in use. / Lista los comandos y el JDK en uso. |
 
-A program does one of three things, and the record says which: it prints, it throws an exception, or it does not compile. `lab check` runs each program with the language, the country and the time zone fixed (English, US, UTC), so a date or a number prints the same on every machine. A program you run by hand uses the settings of the container, which are the same ones.
+A program does one of three things, and the record says which: it prints, it throws an exception, or it does not compile. `lab check` runs each program with the language, the country and the time zone fixed (English, US, UTC), so a date or a number prints the same on every machine. A program you run by hand uses the settings of the container, which are the same ones. One difference shows in the message of a `NullPointerException`: `lab check` compiles with `-g`, which keeps the names of the local variables, so its message names the variable (`"book" is null`); `java File.java` does not, and its message numbers it (`"<local1>" is null`).
 
-Un programa hace una de tres cosas, y el registro dice cuál: imprime, tira una excepción o no compila. `lab check` corre cada programa con el idioma, el país y la zona horaria fijos (inglés, Estados Unidos, UTC), así una fecha o un número se imprimen igual en cualquier máquina. Un programa que corrés a mano usa la configuración del contenedor, que es la misma.
+Un programa hace una de tres cosas, y el registro dice cuál: imprime, tira una excepción o no compila. `lab check` corre cada programa con el idioma, el país y la zona horaria fijos (inglés, Estados Unidos, UTC), así una fecha o un número se imprimen igual en cualquier máquina. Un programa que corrés a mano usa la configuración del contenedor, que es la misma. Una diferencia se ve en el mensaje de una `NullPointerException`: `lab check` compila con `-g`, que guarda los nombres de las variables locales, así que su mensaje nombra la variable (`"book" is null`); `java Archivo.java` no, y su mensaje la numera (`"<local1>" is null`).
 
 ## Lesson numbers / Números de lección
 
@@ -86,6 +87,6 @@ No reemplaces esta línea por una limpieza global de Docker: alcanza solo lo que
 
 ## Maintenance / Mantenimiento
 
-`lab record FOLDER` writes the record of a folder again; `node scripts/verify.mjs`, from the course folder, does it for every folder. The tool is in `tools/course/lab`: `Lab.java` dispatches the commands and `Runner.java` compiles one file with the compiler of the JDK, runs it in another JVM and says what happened.
+`lab record FOLDER` writes the record of a folder again, and `lab traces FOLDER OUT` records every program of a folder step by step into one file; `node scripts/verify.mjs`, from the course folder, does both for every folder. The tool is in `tools/course/lab`: `Lab.java` dispatches the commands, `Runner.java` compiles one file with the compiler of the JDK, runs it in another JVM and says what happened, and `Tracer.java` runs it under the debugging interface of the JDK and records what memory holds after each line.
 
-`lab record CARPETA` vuelve a escribir el registro de una carpeta; `node scripts/verify.mjs`, desde la carpeta del curso, lo hace con todas. La herramienta está en `tools/course/lab`: `Lab.java` deriva los comandos y `Runner.java` compila un archivo con el compilador del JDK, lo corre en otra JVM y dice qué pasó.
+`lab record CARPETA` vuelve a escribir el registro de una carpeta, y `lab traces CARPETA SALIDA` graba paso a paso cada programa de una carpeta en un solo archivo; `node scripts/verify.mjs`, desde la carpeta del curso, hace las dos cosas con todas. La herramienta está en `tools/course/lab`: `Lab.java` deriva los comandos, `Runner.java` compila un archivo con el compilador del JDK, lo corre en otra JVM y dice qué pasó, y `Tracer.java` lo corre bajo la interfaz de depuración del JDK y graba lo que hay en memoria después de cada línea.

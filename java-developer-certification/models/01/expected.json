@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Arrow.java","sha256":"7518da3cf41466e7171d77431ea59cfe2ba2d88b686e7aebe80722f6702e529a","kind":"prints","out":"Dune\n"},
+    {"file":"ArrowNull.java","sha256":"76ae6a6247de1dc3f08f4f9680d28fc3778607059a55acd8ee185054826b2fbb","kind":"prints","out":"null\n"},
+    {"file":"Defaults.java","sha256":"a94f50fa8d7ed81220aa314a51c1f6753b19452b3c6781c00520783b65b434ef","kind":"prints","out":"0\nnull\n"},
+    {"file":"Local.java","sha256":"3aedee66eb07fd7bede1be150942976f21d44e27c67d9c9008233840a3ade1bb","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":4,"message":"variable pages might not have been initialized"}]},
+    {"file":"Values.java","sha256":"b93bfee3474fc32f2150b0090d6f2167cdc24eb30e755fc59c54e72d67bfb1f2","kind":"prints","out":"310\n500\n"}
+  ]
+}

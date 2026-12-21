@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Copy.java","sha256":"e3d6154a92bb1a542afec0679bb3d6dccf6e963fd848c0eb96665426c0a89ed4","kind":"prints","out":"false\ntrue\n96\n"},
+    {"file":"Defaults.java","sha256":"e85bd8f37e5f82eb236baa06c3f4a5c636a1c481699733cf03ab13fd9e766591","kind":"prints","out":"0 false null\n4\n"},
+    {"file":"Jagged.java","sha256":"ba5e77b64a366f55c67abe67787d5b6bfd79f5b53d6a17c87d553321bf952f0a","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 1 out of bounds for length 1","line":7,"out":"2 4\n"},
+    {"file":"Store.java","sha256":"26cbc45c73360b80d6e5ed8933be7b1bfd0b23d0413ff4d64461d7a94f2ac7b1","kind":"throws","exception":"java.lang.ArrayStoreException","message":"java.lang.Integer","line":5,"out":"1\n"}
+  ]
+}

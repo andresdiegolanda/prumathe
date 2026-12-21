@@ -10,23 +10,14 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-Every lesson has its model with three scenes, its lab with the same number, three checkpoint questions with feedback for every option, its traps and its part of the bank. A reader who gets the first checkpoint question right may skip the lesson: it is marked as known, a state apart from completed.
+A lesson is built with its model of three scenes, its lab and its three checkpoint questions ([TEACHING.md](TEACHING.md)). Still to build in every lesson: its traps and its part of the bank; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish; and the choice between the fragment of a question and the whole program that wraps it. The home page of the course will add the entrance to the exam layer.
 
-Cada lección tiene su modelo con tres escenas, su laboratorio con el mismo número, tres preguntas de control con una devolución por opción, sus trampas y su parte del banco. Quien acierta la primera pregunta de control puede saltear la lección: queda marcada como sabida, un estado aparte del de completada.
-
-A question can open its model: the recording of its own fragment, with the drawing of the course. Every question can be seen in English while the course is read in Spanish. The reader sees the fragment and can ask for the whole program that wraps it.
-
-Una pregunta puede abrir su modelo: la grabación de su propio fragmento, con el dibujo del curso. Toda pregunta se puede ver en inglés aunque el curso se lea en español. Quien cursa ve el fragmento y puede pedir el programa completo que lo envuelve.
-
-The units have up to seven lessons, so the list of lessons in the sidebar scrolls on a small screen. The home page of the course adds the entrance to the exam layer.
-
-Las unidades tienen hasta siete lecciones, así que la lista de lecciones de la barra lateral se desplaza en una pantalla chica. La portada del curso suma la entrada a la capa de examen.
+Una lección se construye con su modelo de tres escenas, su laboratorio y sus tres preguntas de control ([TEACHING.md](TEACHING.md)). Falta construir en cada lección: sus trampas y su parte del banco; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve. La portada del curso va a sumar la entrada a la capa de examen.
 
 ## What each unit adds to the drawing / Qué le suma cada unidad al dibujo
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 1 | Boxes, arrows and frames; the String pool inside the heap; the cache of wrappers; arrays; what has no arrows left | Cajas, flechas y marcos; el pool de String adentro del montón; la caché de envoltorios; los arreglos; lo que queda sin flechas |
 | 2 | The evaluation tape, where an expression is reduced step by step with the type of every result; the timeline; the pointer that branches | La cinta de evaluación, donde una expresión se reduce paso a paso con el tipo de cada resultado; la línea de tiempo; el puntero que se bifurca |
 | 3 | The object built in numbered steps; the class area, with the statics and the constants of an enum; the gate of the compiler with its candidates | El objeto que se arma por pasos numerados; la zona de clases, con los estáticos y las constantes de un enum; la puerta del compilador con sus candidatos |
 | 4 | The object in layers; the type label on every arrow; the type tree, open or closed; the compile plane for generics | El objeto por capas; la etiqueta de tipo en cada flecha; el árbol de tipos, abierto o cerrado; el plano de compilación para los genéricos |
@@ -39,19 +30,15 @@ Six figures are not memory and are drawn by hand: the evaluation tape, the timel
 
 Seis figuras no son memoria y se dibujan a mano: la cinta de evaluación, la línea de tiempo, el árbol de tipos, la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles.
 
-## The recorder and the live viewer / El grabador y el visor en vivo
+## The live viewer / El visor en vivo
 
-A scene of memory is its code, a recording of that code running on the pinned JDK, and the steps that tell it. A data control is a choice between variants of the code, each with its own recording: 127 or 128, with `static` or without it, a `catch` before or after. Writing a scene costs the text of its steps and the positions, not the drawing. For a question about memory, the record is the recording: how many objects there are, what points to what, which ones have no arrows left.
+The recorder of the kit is built: `lab trace File.java` prints the recording of a program, and [TEACHING.md](TEACHING.md) says what it records. The live viewer is the same mechanism on the reader's machine: a page served by the kit at `127.0.0.1:18099` that draws a recording with the drawing of the course and steps forward and back. It also takes a file of the reader's own. The lab of lesson 00 will end by opening it, and each lab will say what to look at in it.
 
-Una escena de memoria es su código, una grabación de ese código corriendo en el JDK fijado y los pasos que la cuentan. Un control de datos es una elección entre variantes del código, cada una con su grabación: 127 o 128, con `static` o sin él, un `catch` antes o después. Escribir una escena cuesta el texto de sus pasos y las posiciones, no el dibujo. Para una pregunta de memoria, el registro es la grabación: cuántos objetos hay, quién apunta a quién, cuáles quedaron sin flechas.
+El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
 
-The recorder is a command of the kit, `lab trace File.java`. It runs the program under the debugging interface of the JDK (JDI, the module `jdk.jdi`, with no dependencies) and records, line by line, the frames, the variables, the statics, the objects that can be reached and the ones that no longer can. The live viewer is the same mechanism on the reader's machine: a page served by the kit at `127.0.0.1:18099` that draws a recording with the drawing of the course and steps forward and back. It also takes a file of the reader's own. Each lab says what to look at in the viewer.
+Still to solve in the recorder: it does not look inside the objects of the JDK, so what is reached only through a collection is recorded as unreachable; and it has not been tried with several threads, virtual threads or lambdas.
 
-El grabador es un comando del kit, `lab trace Archivo.java`. Corre el programa bajo la interfaz de depuración del JDK (JDI, el módulo `jdk.jdi`, sin dependencias) y graba, línea por línea, los marcos, las variables, los estáticos, los objetos a los que se llega y los que dejaron de alcanzarse. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. Cada laboratorio dice qué mirar en el visor.
-
-Known limits, from a first trial ([VALIDATION.md](VALIDATION.md)): an object that is returned and discarded, such as the result of `s.toUpperCase()` that nobody stores, is seen only by listening to the exit of every method; and the names of local variables are seen only when the program is compiled with `-g`, as the kit already does.
-
-Límites conocidos, de una primera prueba ([VALIDATION.md](VALIDATION.md)): un objeto devuelto y descartado, como el resultado de `s.toUpperCase()` que nadie guarda, se ve solo escuchando la salida de cada método; y los nombres de las variables locales se ven solo si el programa se compila con `-g`, como ya hace el kit.
+Falta resolver en el grabador: no mira adentro de los objetos del JDK, así que aquello a lo que se llega solo a través de una colección queda grabado como inalcanzable; y no se probó con varios hilos, hilos virtuales ni lambdas.
 
 ## The big picture / El panorama
 
@@ -211,96 +198,50 @@ For each lesson: its scope, its model, its lab and its traps. The title, the obj
 
 De cada lección: su alcance, su modelo, su laboratorio y sus trampas. El título, los objetivos y la cantidad de preguntas están en [`assets/curriculum.js`](../assets/curriculum.js).
 
-### Unit 0. Start here / Unidad 0. Antes de empezar
+### Units 0 and 1 / Unidades 0 y 1
+
+Lessons 00 to 07 are written. What is left of each one is its traps, for the catalog and the bank.
+
+Las lecciones 00 a 07 están escritas. De cada una quedan sus trampas, para el catálogo y el banco.
 
 **00 · Before you start / Antes de empezar**
 
-- Scope: how the drawing is read (code, stack, heap, console) and the three ways any fragment can end: it does not compile, it throws an exception or it prints.
-- Model: the empty drawing, labeled part by part, and the gate of the compiler.
-- Lab: getting into the pinned JDK, `java -version`, the first `lab check` and opening the viewer.
 - Traps: none; it presents the catalog and the five official assumptions of the exam.
-- Alcance: cómo se lee el dibujo (código, pila, montón, consola) y los tres finales de cualquier fragmento: no compila, tira una excepción o imprime.
-- Modelo: el dibujo vacío, que se rotula parte por parte, y la puerta del compilador.
-- Laboratorio: entrar al JDK fijado, `java -version`, el primer `lab check` y abrir el visor.
 - Trampas: ninguna; presenta el catálogo y las cinco suposiciones oficiales del examen.
-
-### Unit 1. Memory / Unidad 1. La memoria
 
 **01 · A primitive and an object / Una primitiva y un objeto**
 
-- Scope: what a variable holds: a value or an arrow. Fields start with a default value; locals do not.
-- Model: a box with a value and a box with an arrow; the value, the line that assigns and where the variable lives can be changed.
-- Lab: copying a primitive, creating an object, reading default values and a file that does not compile.
 - Traps: the local with no value assigned; the field that looks empty; the copy that does not link.
-- Alcance: qué guarda una variable: un valor o una flecha. Los campos arrancan con valor por defecto; las locales, no.
-- Modelo: una caja con un valor y una caja con una flecha; se cambia el valor, la línea que asigna y dónde vive la variable.
-- Laboratorio: copiar una primitiva, crear un objeto, leer valores por defecto y un archivo que no compila.
 - Trampas: la local sin asignar; el campo que parece vacío; la copia que no une.
 
 **02 · Two arrows, one object / Dos flechas, un objeto**
 
-- Scope: assigning a reference copies the arrow. `==` compares what the boxes hold; `equals` compares what the class decides, and the one inherited from `Object` compares arrows.
-- Model: two variables and one or two objects; the choice is between `= a` and another `new`.
-- Lab: an alias that changes the object of the other; `==` and `equals` on equal objects.
 - Traps: `==` between objects with the same content; `equals` not overridden; the change read through the other arrow.
-- Alcance: asignar una referencia copia la flecha. `==` compara lo que hay en las cajas; `equals` compara lo que decide la clase, y el heredado de `Object` compara flechas.
-- Modelo: dos variables y uno o dos objetos; se elige entre `= a` y otro `new`.
-- Laboratorio: un alias que cambia el objeto del otro; `==` y `equals` sobre objetos iguales.
 - Trampas: `==` entre objetos con el mismo contenido; `equals` sin sobrescribir; el cambio que se lee por la otra flecha.
 
 **03 · What travels in a call / Lo que viaja en una llamada**
 
-- Scope: every call opens a frame; the parameters are its local variables and get a copy of what the box holds: a value or an arrow.
-- Model: two stacked frames; the choice is between reassigning the parameter and changing the object.
-- Lab: passing an `int`, passing an object, reassigning the parameter.
 - Traps: reassigning the parameter does not change the caller; "objects are passed by reference"; the returned value nobody stores.
-- Alcance: cada llamada abre un marco; los parámetros son sus variables locales y reciben una copia de lo que hay en la caja: un valor o una flecha.
-- Modelo: dos marcos apilados; se elige entre reasignar el parámetro y cambiar el objeto.
-- Laboratorio: pasar un `int`, pasar un objeto, reasignar el parámetro.
 - Trampas: reasignar el parámetro no cambia al que llamó; "los objetos se pasan por referencia"; el valor devuelto que nadie guarda.
 
 **04 · A String does not change / Un String no cambia**
 
-- Scope: a `String` is immutable: its methods return another object. Literals share one object in the pool.
-- Model: the pool inside the heap; the choice is between a literal, `new String`, concatenation of constants and concatenation while running.
-- Lab: methods that do not change the original; `==` between literals and between results.
 - Traps: the result nobody stored; `==` with literals and with concatenation; `+=` creates another object.
-- Alcance: un `String` es inmutable: sus métodos devuelven otro objeto. Los literales comparten objeto en el pool.
-- Modelo: el pool adentro del montón; se elige entre literal, `new String`, concatenación de constantes y concatenación al correr.
-- Laboratorio: métodos que no cambian el original; `==` entre literales y entre resultados.
 - Trampas: el resultado que nadie guardó; `==` con literales y con concatenación; `+=` crea otro objeto.
 
 **05 · Boxes for primitives / Cajas para primitivas**
 
-- Scope: wrappers are objects. Autoboxing and unboxing are calls the compiler writes; `Integer.valueOf` reuses objects within a range.
-- Model: an `int` in its box and an `Integer` with its arrow; the value changes between 127 and 128.
-- Lab: comparing wrappers with `==` and with `equals`; unboxing a `null`.
 - Traps: 127 and 128; the `null` that is unboxed; `==` between `int` and `Integer`; `parseInt` versus `valueOf`.
-- Alcance: los envoltorios son objetos. Autoboxing y unboxing son llamadas que escribe el compilador; `Integer.valueOf` reusa objetos en un rango.
-- Modelo: un `int` en su caja y un `Integer` con su flecha; se cambia el valor entre 127 y 128.
-- Laboratorio: comparar envoltorios con `==` y con `equals`; desenvolver un `null`.
 - Trampas: 127 y 128; el `null` que se desenvuelve; `==` entre `int` e `Integer`; `parseInt` frente a `valueOf`.
 
 **06 · An array is an object / Un arreglo es un objeto**
 
-- Scope: an array lives on the heap, with its `length` and its default values. An array of objects holds arrows; a matrix is an array of arrays.
-- Model: a row of boxes on the heap; the choice is between primitives and references, and between one and two dimensions.
-- Lab: default values, an array of references at `null`, a jagged matrix, an index out of range.
 - Traps: declarations that do not compile; `length` versus `length()`; `ArrayStoreException`; `==` between arrays; `clone` copies arrows.
-- Alcance: un arreglo vive en el montón, con su `length` y sus valores por defecto. Un arreglo de objetos guarda flechas; una matriz es un arreglo de arreglos.
-- Modelo: una fila de cajas en el montón; se elige entre primitivas y referencias, y entre una y dos dimensiones.
-- Laboratorio: valores por defecto, un arreglo de referencias en `null`, una matriz irregular, un índice fuera de rango.
 - Trampas: declaraciones que no compilan; `length` frente a `length()`; `ArrayStoreException`; `==` entre arreglos; `clone` copia flechas.
 
 **07 · No arrows left / Sin flechas**
 
-- Scope: `null` is a box with no arrow. An object that cannot be reached from any live variable is eligible for the collector, which does not promise when it happens.
-- Model: objects that turn grey when they lose their last arrow; it counts the eligible ones line by line.
-- Lab: reassigning, setting to `null`, leaving the method, an island of objects, a `NullPointerException` with its message.
 - Traps: counting the eligible objects at a given line; the island of references; `System.gc()` forces nothing; calling a static method through a `null` reference.
-- Alcance: `null` es una caja sin flecha. Un objeto al que no se llega desde ninguna variable viva es elegible para el recolector, que no promete cuándo pasa.
-- Modelo: objetos que quedan en gris al perder su última flecha; cuenta los elegibles línea por línea.
-- Laboratorio: reasignar, anular, salir del método, una isla de objetos, una `NullPointerException` con su mensaje.
 - Trampas: contar los objetos elegibles en una línea dada; la isla de referencias; `System.gc()` no fuerza nada; llamar a un método estático con una referencia `null`.
 
 ### Unit 2. Values and flow / Unidad 2. Valores y flujo
