@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-21]
+
+### Agregado
+
+- [`tablero.md`](tablero.md): card en curso para un curso nuevo, la preparación del examen Java SE 21 Developer de Oracle (1Z0-830). Es un cambio grande y empieza por su propuesta: la ficha y el temario oficial, el lenguaje visual, los mockups, el índice, el panorama, la matriz de cobertura y las fases. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md).
+
 ## [2026-12-14]
 
 ### Cambiado

@@ -11,6 +11,8 @@ Las columnas:
 
 ## En curso
 
+- [ ] **Curso nuevo: preparación del examen Java SE 21 Developer de Oracle (1Z0-830)**: Tamaño grande. La primera tarea es solo la propuesta, con commit y push autorizados para esta card y su entrada en [`CHANGELOG.md`](CHANGELOG.md), y para nada más. La propuesta trae la ficha del examen y el temario oficial con su fuente y su fecha, el lenguaje visual, los mockups de una lección y de una pregunta, el índice, el panorama, la matriz de cobertura, el banco con el control que compila y ejecuta cada fragmento, y las fases; queda sin versionar en `tmp/java-developer-certification/` hasta que se apruebe. No se escribe contenido ni código del curso antes de aprobar el índice ([`metodo/arranque.md`](metodo/arranque.md)). **Andrés**
+
 ## Para empezar
 
 - [ ] **La suite de noche de Docker y Kubernetes falla en el paso Versiones**: la corrida programada del 14/12 de [`suites.yml`](.github/workflows/suites.yml) terminó con el trabajo `docker-kubernetes` en falla en el paso que imprime las versiones (`kind version`, `kubectl version`), antes de correr las prácticas; la del 12/12 había pasado y los trabajos de Kafka y del control visual pasan. Mirar el log de esa corrida, que pide sesión en GitHub, y ver si el runner ya no trae kind o kubectl. **Andrés**
