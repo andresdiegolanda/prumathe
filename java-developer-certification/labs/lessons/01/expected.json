@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"Arrow.java","sha256":"6f19d2b1d5c4922631c54998ad0c0d95657fb5dcafa7a1d90bdb86a67ebfc78f","kind":"prints","out":"310 Dune\n"},
+    {"file":"Defaults.java","sha256":"a8881967d9b1aff9267388b15570884f77f8fbe73530fa0e0008a8d698c395d0","kind":"prints","out":"0 null\n"},
+    {"file":"Local.java","sha256":"45470b90523c3695be62862103660e55c0648e3bb6680e18536f1215eb075920","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":4,"message":"variable total might not have been initialized"}]},
+    {"file":"Values.java","sha256":"f7985b3e9ee3b65ccdb39714fa2a350d3f64d75e0f102ed625bbac782c799439","kind":"prints","out":"310 500\n"}
+  ]
+}

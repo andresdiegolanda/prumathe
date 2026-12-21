@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-21",
+  "fragments": [
+    {"file":"c1.java","sha256":"5de8e89b51cc235be847636f9893b8f560b4d35dbb586593ae391f2fff5f383c","kind":"prints","out":"310 500\n"},
+    {"file":"c2.java","sha256":"567587ff48c5aba9961bd1912dcec99fdf4278a52bce7d5db7084669755cff24","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":10,"message":"variable total might not have been initialized"}]},
+    {"file":"c3.java","sha256":"30564021f7f3d5a7d7bca911a5657b4b28ca0c2f187cba29e84d0b565cecba10","kind":"prints","out":"true false 3\n"}
+  ]
+}

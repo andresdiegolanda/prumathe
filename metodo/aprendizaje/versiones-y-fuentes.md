@@ -74,3 +74,10 @@ Un estado, una configuración o una operación se nombra como lo nombra la docum
 
 Origen: Kafka 2.5.0. La maqueta de la lupa de transacciones usó los nombres de estado del código del coordinador (Ongoing, PrepareCommit, CompleteCommit); KIP-98, el diseño publicado, escribe PREPARE_COMMIT y COMMITTED, y no nombra el estado de una transacción abierta. La lupa usa los nombres de KIP-98 y describe el resto ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la entrada de VALIDATION de cada versión nombra la fuente de los datos que agrega; el contraste de cada nombre con su fuente es revisión.
+
+### El temario de un examen se lee en su página oficial, con un navegador, y se guarda con dirección y día
+
+Los datos de un examen (preguntas, tiempo, nota, temas y objetivos) salen de la página de quien lo toma y se guardan en el curso con su dirección y el día de lectura. Si la página solo se arma en un navegador, se abre en uno y se copia el texto de cada tema; lo que no dice ese día se anota como no confirmado, nada se completa de memoria, y se relee antes de cada publicación.
+
+Origen: java-developer-certification 0.1.0. La página del examen de Oracle arma la ficha con JavaScript y despliega cada tema con un clic: un pedido sin navegador devuelve una página vacía, y la dirección anterior del examen estaba en mantenimiento. El precio, el idioma, el peso de cada tema y la política de reintentos no figuraban ese día ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
+Control: `assets/exam.js` lleva `source` y `read`, y el `check.mjs` del curso falla si una lección nombra un objetivo que el temario no tiene o si un objetivo queda sin lección.

@@ -6,6 +6,9 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`java-developer-certification/`](java-developer-certification/) 0.1.0 y kit 0.1.0, sin publicar: la base del curso de preparación del examen Java SE 21 Developer, con el currículo, el temario oficial, el kit con el JDK fijado y la herramienta que compila y ejecuta cada fragmento y guarda su registro, probados con los programas de la lección 01. Lo decidido y sin construir está en [`docs/PLAN.md`](java-developer-certification/docs/PLAN.md); lo ejecutado, en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la card del curso de Java pasa a la fase 1, con sus cards en "Para empezar" y las fases 2 y 3 y el anexo del examen de Java 25 en "Esperando". El [`README.md`](README.md) suma la carpeta a "Estructura".
+- [`metodo/aprendizaje/versiones-y-fuentes.md`](metodo/aprendizaje/versiones-y-fuentes.md): regla nueva, el temario de un examen se lee en su página oficial con un navegador y se guarda con su dirección y su día.
 - [`tablero.md`](tablero.md): card en curso para un curso nuevo, la preparación del examen Java SE 21 Developer de Oracle (1Z0-830). Es un cambio grande y empieza por su propuesta: la ficha y el temario oficial, el lenguaje visual, los mockups, el índice, el panorama, la matriz de cobertura y las fases. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md).
 
 ## [2026-12-14]

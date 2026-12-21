@@ -1,0 +1,16 @@
+name: java-developer-certification
+
+# Teaching kit, not a deployment template. One service: a terminal with the JDK of the course,
+# where javac, java, jar, jdeps and jlink are typed as they are. It has no network and publishes
+# no port. The lessons folder is the one beside this file, so a program can be read and edited
+# from the host; whatever a command writes anywhere else is gone when the container ends.
+services:
+  jdk:
+    build: .
+    image: java-certification-lab:0.1.0
+    working_dir: /lab
+    network_mode: none
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./lessons:/lab/lessons
