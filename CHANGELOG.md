@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md) y [`metodo/aprendizaje/laboratorios.md`](metodo/aprendizaje/laboratorios.md): dos reglas nuevas. Una marca de avance dice quién afirma qué, y una práctica sin guía se comprueba por su resultado, con arreglos equivocados en su suite.
+- [`tablero.md`](tablero.md): la card de evidencia de aprendizaje pasa a "Hecho", y la prueba del caso con personas queda en "Esperando". Entran dos: la ayuda de Microsoft Entra nombra flechas que sus lecciones no atienden, y en Java la barra lateral no muestra todas las lecciones de la unidad 1.
 - [`java-developer-certification/`](java-developer-certification/) 0.3.0: el panorama, con la memoria en el centro (pila, montón, zona de clases y recolector), la tabla de los ocho tipos primitivos, 10 recorridos que siguen programas reales línea por línea y 11 lupas dibujadas desde sus grabaciones. El control compara la escena, las lupas y la línea de cada parada con lo que hizo el JDK fijado, y la tarjeta de la portada suma el enlace. Lo ejecutado está en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): la card del panorama de Java pasa a "Hecho", y entra una por la lupa que tapa su pieza en la apariencia Lectura en una ventana chica.
 - [`tablero.md`](tablero.md): card en curso para la evidencia de aprendizaje, con su propuesta aprobada: en los siete cursos, lo que dice cada marca de avance, y en Kafka, un caso sin guía al final de la lección 34, que comprueba el kit.
@@ -19,6 +21,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Cambiado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.14.0 y kit 3.3.0: la lección 34 suma un caso sin guía, una venta con dos tickets de cocina, que `tickets verify` comprueba desde afuera, con su suite `case`. Seguir ya no marca el laboratorio, y un control aprobado muestra su marca separada del intento; [`scripts/test-visual.mjs`](scripts/test-visual.mjs) recorre las dos marcas en cada curso. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- Cloudflare 1.3.2, Docker y Kubernetes 1.7.2, Microsoft Entra 1.5.2, GitHub 1.7.2, LLMs, RAG y MCP 1.3.2 y Java SE 21 Developer 0.3.1: cada marca de avance dice lo que sabe. Seguir y marcar la práctica son dos botones, y un control ya aprobado muestra la marca y el intento en curso por separado. Lo ejecutado está en el `docs/VALIDATION.md` de cada curso.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.13.0 y kit 3.2.0: el ejemplo de Spring de la lección 35 pasa a Spring Boot 4.2.1, una línea con soporte abierto hasta el 31 de diciembre de 2027, con los starters y los serializadores JSON vigentes. La lección enseña lo mismo y se corrió de punta a punta, con la suite `spring`. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): la card del paso de la lección de Spring a Spring Boot 4.x pasa a "Hecho", y la de las cuatro lecciones más de Spring, que lo esperaba, pasa a "Para empezar".
 

@@ -111,11 +111,11 @@ final class Consuming {
   }
 
   /** Committed position, log end and their difference, per partition; returns the total. */
-  static long lag(int n, String group) throws Exception {
+  static long lag(String name, String group) throws Exception {
     try (Admin a = admin();
         KafkaConsumer<String, String> c =
             new KafkaConsumer<>(consumerProps(BOOT, "inspect", "read_committed"))) {
-      var ps = partitions(c, topic(n));
+      var ps = partitions(c, name);
       var ends = c.endOffsets(ps, WAIT);
       var starts = c.beginningOffsets(ps, WAIT);
       // What the group committed: for each partition, the next offset it will read.
@@ -143,12 +143,12 @@ final class Consuming {
   }
 
   /** Moves an idle group's bookmark back to the beginning of each partition. */
-  static void reset(int n, String group) throws Exception {
+  static void reset(String name, String group) throws Exception {
     try (Admin a = admin();
         KafkaConsumer<String, String> c =
             new KafkaConsumer<>(consumerProps(BOOT, "inspect", "read_uncommitted"))) {
       // The broker also refuses altering offsets of an active group.
-      var ps = partitions(c, topic(n));
+      var ps = partitions(c, name);
       var starts = c.beginningOffsets(ps, WAIT);
       // The new bookmark of each partition: its first offset still kept.
       Map<TopicPartition, OffsetAndMetadata> next = new HashMap<>();

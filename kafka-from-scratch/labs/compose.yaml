@@ -65,7 +65,7 @@ services:
   lab:
     profiles: [tools]
     build: .
-    image: kafka-course-lab:3.2.0
+    image: kafka-course-lab:3.3.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     stdin_open: true
@@ -78,7 +78,7 @@ services:
     build:
       context: .
       target: build
-    image: kafka-course-tests:3.2.0
+    image: kafka-course-tests:3.3.0
     entrypoint: ["mvn", "-o", "-B", "test"]
     network_mode: none
 
@@ -86,7 +86,7 @@ services:
   # scaled with --scale, each instance a static member named after its container.
   worker:
     profiles: [deploy]
-    image: kafka-course-lab:3.2.0
+    image: kafka-course-lab:3.3.0
     command: ["watch", "33", "workers"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -95,12 +95,23 @@ services:
     init: true
     stop_grace_period: 15s
 
+  # The kitchen of the case in lesson 34: a small HTTP service outside Kafka. It runs
+  # case/KitchenApi.java straight from the source, with the image that builds the lab client, so a
+  # change needs only a new container: docker compose --profile case up -d --force-recreate kitchen.
+  # Only the lab client talks to it: no port is published. KITCHEN_DIR runs the file of another folder.
+  kitchen:
+    profiles: [case]
+    image: maven:3.9.9-eclipse-temurin-21
+    entrypoint: ["java", "/case/KitchenApi.java"]
+    volumes: ["${KITCHEN_DIR:-./case}:/case:ro"]
+    init: true
+
   # The live viewer (lesson 01): http://localhost:18090. Same image as lab; it only reads the
   # cluster. Started by naming it, docker compose up -d visor; stopped with docker compose stop visor.
   visor:
     profiles: [visor]
     build: .
-    image: kafka-course-lab:3.2.0
+    image: kafka-course-lab:3.3.0
     command: ["visor"]
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -123,7 +134,7 @@ services:
   spring:
     profiles: [spring]
     build: ./spring
-    image: kafka-course-spring:3.2.0
+    image: kafka-course-spring:3.3.0
     environment:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
     ports: ["127.0.0.1:18080:8080"]

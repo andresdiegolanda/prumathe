@@ -231,9 +231,14 @@
     if (!step.command) return '';
     return `<details class="command-reference"><summary>${t('Command reference (no memorization needed)', 'Comando de apoyo (no hace falta memorizarlo)')}</summary><div class="lab-command"><div class="command-title"><span>TERMINAL / labs</span><button data-copy="${index}">${t('Copy','Copiar')} ⧉</button></div><pre><code>${e(step.command)}</code></pre></div></details>`;
   }
+  /* The lab is marked only with its own button: the page cannot see what ran. */
+  const markNote = () => `<span class="mark-note">${t('You mark it: the site cannot see your terminal or your GitHub account.', 'La marcás vos: el sitio no ve tu terminal ni tu cuenta de GitHub.')}</span>`;
+  function labMark() {
+    return `<div class="lab-mark">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Activity declared complete', 'Actividad declarada completa')}</span>` : `<button class="btn" data-action="lab-done">${t('Mark the activity as done', 'Marcá la actividad como hecha')}</button>`}${markNote()}</div>`;
+  }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span><span>${lesson.mode === 'local' ? 'GIT / LOCAL' : 'GITHUB / ' + t('CASE','CASO')}</span></div><h2>${e(L(s.title))}</h2><p>${e(L(s.text))}</p>${commandBlock(s, labStep)}<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(s.expected))}</div>${visorNote()}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('I completed it and can explain it', 'Lo completé y puedo explicarlo') : t('Next step', 'Siguiente paso')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span><span>${lesson.mode === 'local' ? 'GIT / LOCAL' : 'GITHUB / ' + t('CASE','CASO')}</span></div><h2>${e(L(s.title))}</h2><p>${e(L(s.text))}</p>${commandBlock(s, labStep)}<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(s.expected))}</div>${visorNote()}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() : ''}`;
   }
   /* Every lesson says what to follow in the live viewer (labs/visor.mjs), opened in lesson 00. */
   function visorNote() {
@@ -246,7 +251,11 @@
     return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter">${String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback" aria-live="polite"><strong>${correct ? t('That’s the distinction.', 'Esa es la distinción.') : t('Revisit the boundary.', 'Revisá el límite.')}</strong>${e(L(q.explanation))}</div>` : ''}</div>`;
   }
   function quizCompletion() {
-    return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? '✓' : '○'} ${t('Activity', 'Actividad')} &nbsp; ${progress[lesson.slug]?.quiz ? '✓' : '○'} ${t('Checkpoint', 'Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to the activity', 'Volvé a la actividad')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
+    return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? '✓ ' + t('Activity, marked by you', 'Actividad, marcada por vos') : '○ ' + t('Activity', 'Actividad')} &nbsp; ${progress[lesson.slug]?.quiz ? '✓ ' + t('Checkpoint, passed', 'Control, aprobado') : '○ ' + t('Checkpoint', 'Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to the activity', 'Volvé a la actividad')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
+  }
+  /* A checkpoint already passed: the mark, and below it the attempt under way. */
+  function quizMark() {
+    return `<div class="quiz-mark"><span class="eyebrow">${t('YOUR MARK', 'TU MARCA')}</span><strong>✓ ${t('Checkpoint passed', 'Control aprobado')}</strong><span class="mark-note">${t('You passed it once. A new attempt does not change the mark.', 'Lo aprobaste una vez. Un intento nuevo no cambia la marca.')}</span></div><span class="eyebrow">${t('THIS ATTEMPT', 'ESTE INTENTO')}</span>`;
   }
   function quizView() {
     const total = lesson.quiz.length,
@@ -260,7 +269,7 @@
           : answered < total
             ? t('Keep going.', 'Seguí.')
             : t('Revisit the boundaries you missed.', 'Revisá los límites que fallaste.');
-    return `<div class="quiz-layout"><section><span class="eyebrow">${t('RETRIEVE IT. THEN EXPLAIN IT.', 'RECORDALO. DESPUÉS EXPLICALO.')}</span>${lesson.quiz.map(quizQuestion).join('')}${quizCompletion()}</section><aside class="feedback"><p class="quiz-score" aria-live="polite">${right} / ${total}</p><h2>${headline}</h2><p>${t('Choose an answer before looking back at the model. The explanation matters more than the score; a wrong answer can be tried again.', 'Elegí una respuesta antes de volver al modelo. La explicación importa más que el puntaje; una respuesta incorrecta se puede volver a intentar.')}</p><p>${t('Afterward, explain your answers aloud as if you were teaching a teammate.', 'Después, explicá tus respuestas en voz alta como si se las enseñaras a alguien de tu equipo.')}</p>${reading() ? '' : `<button class="btn" data-tab="learn">${t('Revisit the model', 'Volvé al modelo')} ↗</button>`}</aside></div>`;
+    return `<div class="quiz-layout"><section><span class="eyebrow">${t('RETRIEVE IT. THEN EXPLAIN IT.', 'RECORDALO. DESPUÉS EXPLICALO.')}</span>${lesson.quiz.map(quizQuestion).join('')}${quizCompletion()}</section><aside class="feedback">${progress[lesson.slug]?.quiz ? quizMark() : ''}<p class="quiz-score" aria-live="polite">${right} / ${total}</p><h2>${headline}</h2><p>${t('Choose an answer before looking back at the model. The explanation matters more than the score; a wrong answer can be tried again.', 'Elegí una respuesta antes de volver al modelo. La explicación importa más que el puntaje; una respuesta incorrecta se puede volver a intentar.')}</p><p>${t('Afterward, explain your answers aloud as if you were teaching a teammate.', 'Después, explicá tus respuestas en voz alta como si se las enseñaras a alguien de tu equipo.')}</p>${reading() ? '' : `<button class="btn" data-tab="learn">${t('Revisit the model', 'Volvé al modelo')} ↗</button>`}</aside></div>`;
   }
   function documentView() {
     const data = GitHubVisuals.render(lesson.visual, frame, sim, lang, theme);
@@ -275,7 +284,7 @@
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${e(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model is illustrative. The activity distinguishes local Git, GitHub and case-study evidence.', 'Este es un modelo ilustrativo. La actividad identifica su evidencia: Git local, GitHub o caso de estudio.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3><p>${e(L(f.text))}</p><div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${e(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${e(L(lesson.experiment))}</div></section>`;
-    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Activity', 'Actividad')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/github-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>${visorNote()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${e(L(st.text))}</p>${commandBlock(st, i)}<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(st.expected))}</div></article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Activity declared complete', 'Actividad declarada completa')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I completed it and can explain it', 'Lo completé y puedo explicarlo')} ✓</button>`}</div></section>`;
+    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Activity', 'Actividad')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/github-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>${visorNote()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${e(L(st.text))}</p>${commandBlock(st, i)}<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(st.expected))}</div></article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Activity declared complete', 'Actividad declarada completa')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I completed it and can explain it', 'Lo completé y puedo explicarlo')} ✓</button>`}${markNote()}</div></section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
     return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}</main></div>`;
@@ -478,6 +487,8 @@
       progress[lesson.slug] = { ...progress[lesson.slug], lab: true };
       save();
       updatePanel();
+      // The panel is drawn again from its top: keep in view the mark that was just set.
+      $('.lab-mark')?.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (a === 'next') {
@@ -491,11 +502,7 @@
         }
       } else if (currentTab === 'lab') {
         if (labStep < lesson.lab.length - 1) labStep++;
-        else {
-          progress[lesson.slug] = { ...progress[lesson.slug], lab: true };
-          save();
-          currentTab = 'check';
-        }
+        else currentTab = 'check';
       }
       updatePanel();
     } else if (a === 'prev') {

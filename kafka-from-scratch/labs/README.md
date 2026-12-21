@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El curso usa **Apache Kafka 4.4.0**. N
 
 ## First run / Primera ejecución
 
-Course kit 3.2.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
+Course kit 3.3.0. Lesson 00, Before you start, walks through this setup step by step with the expected output of each command; this is the short version for the kit on its own.
 
-Kit del curso 3.2.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
+Kit del curso 3.3.0. La lección 00, Antes de empezar, recorre esta puesta a punto paso a paso con la salida esperada de cada comando; esta es la versión corta para usar el kit solo.
 
 Coming from an earlier kit: the first step of every lab erases the containers and the data that an earlier kit left, so its practice topics, numbered for other lessons, and a cluster created before Kafka 4.4, which keeps the feature levels it was created with, are gone when the lab starts. Only the volumes of the two services this kit no longer has, `mirror` and `share`, stay; the cleanup at the end of this guide removes them with the rest.
 
@@ -77,10 +77,33 @@ Cada laboratorio arranca de cero. Su primer paso borra todo lo que el curso dej�
 | `kafbat` | Kafbat UI team console in read-only mode at http://localhost:18081 (lesson 30) / Consola de equipo Kafbat UI en solo lectura en http://localhost:18081 (lección 30) | +0.4 GB |
 | `tests` | Unit tests of the lab client, in a container with no network / Tests unitarios del cliente del laboratorio, en un contenedor sin red | Maven, for a few seconds / Maven, unos segundos |
 | `deploy` | The watch command as a service that scales / El comando watch como servicio que escala | one JVM per instance / una JVM por instancia |
+| `case` | The kitchen of the case in lesson 34, a small HTTP service outside Kafka / La cocina del caso de la lección 34, un servicio HTTP chico fuera de Kafka | one JVM / una JVM |
 
 Start only the profile the lesson requests, then stop it afterward. In the ACL lab, SASL/PLAIN is deliberately restricted to the internal Docker network with public demo passwords; there is **no TLS**. Production requires encrypted listeners and managed secrets. The outbox exercise is **not Debezium**. The schema exercise uses real Avro compatibility checking without a registry server. These boundaries are also explicit in the lessons.
 
 Levantá solo el perfil que pida la lección y detenelo después. En ACL, SASL/PLAIN queda dentro de la red Docker con contraseñas públicas de demo; **no hay TLS**. Producción necesita listeners cifrados y secretos administrados. El outbox **no usa Debezium**. El ejercicio de esquemas usa validación Avro real sin servidor de registro. Las lecciones también explicitan estos límites.
+
+## The case of lesson 34 / El caso de la lección 34
+
+`case/KitchenApi.java` is the one file of the kit that a lesson asks you to change: the kitchen of the café, a single Java file without dependencies that prints a ticket for each request it gets. The service `kitchen` runs it straight from the source with the Maven image of the build, reads the folder without writing to it and publishes no port; its tickets live in memory. After saving the file, create the container again:
+
+`case/KitchenApi.java` es el único archivo del kit que una lección te pide cambiar: la cocina del café, un solo archivo Java sin dependencias que imprime un ticket por cada pedido que recibe. El servicio `kitchen` lo corre directo desde el fuente con la imagen de Maven de la compilación, lee la carpeta sin escribir en ella y no publica ningún puerto; sus tickets viven en memoria. Después de guardar el archivo, volvé a crear el contenedor:
+
+```sh
+docker compose --profile case up -d --force-recreate kitchen
+docker compose logs kitchen
+```
+
+| Command / Comando | What it does / Qué hace |
+|---|---|
+| `docker compose run --rm lab tickets crash` | The group `tickets-34` reads `lab34-output`, gets the ticket of the first event and fails on purpose before it commits its position / El grupo `tickets-34` lee `lab34-output`, recibe el ticket del primer evento y falla a propósito antes de confirmar su posición |
+| `docker compose run --rm lab tickets resume` | The same group reads from its position, asks for one ticket per event and commits / El mismo grupo lee desde su posición, pide un ticket por evento y confirma |
+| `docker compose run --rm lab tickets list` | The tickets of the kitchen and the events that have more than one / Los tickets de la cocina y los eventos que tienen más de uno |
+| `docker compose run --rm lab tickets verify` | Empties the kitchen, repeats the crash and the restart and checks the tickets: PASS, or FAIL with what it saw and a nonzero status / Vacía la cocina, repite la caída y el reinicio y comprueba los tickets: PASS, o FAIL con lo que vio y un código de salida distinto de cero |
+
+`verify` needs the six committed events that steps 1 to 4 of the lesson leave in `lab34-output`. `KITCHEN_URL` changes the address where the lab client looks for the kitchen, and `KITCHEN_DIR`, the folder that the service mounts. To go back to the file as it came, take it from the ZIP again.
+
+`verify` necesita los seis eventos confirmados que los pasos 1 a 4 de la lección dejan en `lab34-output`. `KITCHEN_URL` cambia la dirección donde el cliente del laboratorio busca la cocina, y `KITCHEN_DIR`, la carpeta que monta el servicio. Para volver al archivo como vino, sacalo otra vez del ZIP.
 
 ## Useful native Kafka commands / Comandos nativos útiles
 
@@ -92,9 +115,9 @@ docker compose exec kafka1 /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-s
 docker compose logs --tail 60 kafka1
 ```
 
-The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
+The client source is in `src/main/java/course/`: `Lab.java` dispatches each command, and each experiment lives in the class named after its subject (`Topics`, `Producing`, `Consuming`, `Transactions`, `Tickets`, `Integrations`, `Streaming`, `Errors`, `Security`), with the shared settings in `Kafka.java`. `Dockerfile` builds it inside a JDK image and runs the packaged JAR inside a JRE image. No host Java is required. The client waits for acknowledgments, bounds snapshots, checks transaction outcomes and fails with a nonzero status when its expectation is not met. `read` assigns partitions directly and reads a snapshot without committing a group bookmark; `consume` uses group subscription and commits processed progress.
 
-El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Integrations`, `Streaming`, `Errors`, `Security`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
+El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada comando, y cada experimento vive en la clase que lleva el nombre de su tema (`Topics`, `Producing`, `Consuming`, `Transactions`, `Tickets`, `Integrations`, `Streaming`, `Errors`, `Security`), con la configuración compartida en `Kafka.java`. El Dockerfile compila con un JDK y ejecuta con un JRE. `read` se asigna particiones y lee una instantánea sin confirmar avance de grupo; `consume` se suscribe con grupo y confirma el avance procesado.
 
 ## Troubleshooting / Si algo falla
 
@@ -108,6 +131,7 @@ El código del cliente está en `src/main/java/course/`: `Lab.java` deriva cada 
 | Topic exists or group active / Tópico existente o grupo activo | Stop prior consumers, then rerun that lesson’s preparation / Detené consumidores y repetí la preparación |
 | Streams produces no output / Streams no produce salida | Wait for RUNNING, seed from a second terminal, inspect process logs and internal topics / Esperá RUNNING y publicá desde otra terminal |
 | Native dependency fails on your architecture / Falla nativa | Check upstream ARM support for RocksDB/images. Use a compatible Linux x86 runtime if needed / Verificá soporte ARM o usá Linux x86 |
+| `The kitchen does not answer` / La cocina no contesta | Start it with `docker compose --profile case up -d kitchen`; if it stopped, `docker compose logs kitchen` shows the compiler error / Levantala con ese comando; si se detuvo, sus logs muestran el error del compilador |
 | `INTENTIONAL CRASH` / Caída intencional | Follow the next recovery step; this is the experiment / Seguí el paso de recuperación |
 | Retention/compaction did not happen yet / Todavía no limpió | Cleanup is asynchronous. Roll the active segment, wait and inspect again / Rotá el segmento, esperá y volvé a mirar |
 | Maven TLS trust error / Error de confianza TLS | Use the included Docker build. On a managed network, configure the approved CA in the build environment; do not disable certificate verification / Usá Docker y configurá la CA aprobada sin desactivar validación |
@@ -128,9 +152,9 @@ docker volume prune --all --force --filter label=com.docker.compose.project=kafk
 docker image prune --all --force --filter label=com.docker.compose.project=kafka-from-scratch
 ```
 
-Then delete the folder you extracted. Docker keeps two kinds of things that other projects may share: the base images of the builds, `maven:3.9.9-eclipse-temurin-21` and `eclipse-temurin:21-jre`, which `docker image rm` removes by name, and its build cache, which `docker builder prune` empties for every project on the machine.
+Then delete the folder you extracted. Docker keeps two things that other projects may share: the base image `eclipse-temurin:21-jre`, which `docker image rm` removes by name, and its build cache, which `docker builder prune` empties for every project on the machine. The first command does remove `maven:3.9.9-eclipse-temurin-21`, the image of the builds, because the kitchen of lesson 34 runs on it; a project that shares it downloads it again.
 
-Después borrá la carpeta que descomprimiste. Docker conserva dos cosas que otros proyectos pueden compartir: las imágenes base de las compilaciones, `maven:3.9.9-eclipse-temurin-21` y `eclipse-temurin:21-jre`, que `docker image rm` borra por nombre, y su caché de compilación, que `docker builder prune` vacía para todos los proyectos de la máquina.
+Después borrá la carpeta que descomprimiste. Docker conserva dos cosas que otros proyectos pueden compartir: la imagen base `eclipse-temurin:21-jre`, que `docker image rm` borra por nombre, y su caché de compilación, que `docker builder prune` vacía para todos los proyectos de la máquina. El primer comando sí borra `maven:3.9.9-eclipse-temurin-21`, la imagen de las compilaciones, porque la cocina de la lección 34 corre sobre ella; un proyecto que la comparta la vuelve a descargar.
 
 Never substitute a system-wide prune command for the three above: the two `prune` lines reach only what carries the label of this Compose project.
 

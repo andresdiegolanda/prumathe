@@ -3,15 +3,15 @@
 window.KAFKA_CODE = {
  "lab:cluster": {
   "file": "labs/src/main/java/course/Topics.java",
-  "from": 225,
-  "to": 231,
+  "from": 226,
+  "to": 232,
   "lang": "java",
   "text": "/** Who answers: the ID of the cluster and the brokers that the bootstrap address leads to. */\nstatic void cluster() throws Exception {\n  try (Admin a = admin()) {\n    System.out.println(\"CLUSTER \" + a.describeCluster().clusterId().get(30, TimeUnit.SECONDS));\n    System.out.println(\"BROKERS \" + a.describeCluster().nodes().get(30, TimeUnit.SECONDS));\n  }\n}"
  },
  "lab:prepare": {
   "file": "labs/src/main/java/course/Topics.java",
-  "from": 50,
-  "to": 178,
+  "from": 51,
+  "to": 179,
   "lang": "java",
   "text": "/**\n * Deletes and recreates only this lesson's topics (labN, labN-*, and its Streams internals) with\n * the configuration the lesson needs. Refuses to run while a known lab group still has members.\n * Lesson 31 creates its topic with Kafka's own script, so for it preparation only deletes.\n */\nstatic void prepare(int n) throws Exception {\n  String name = topic(n);\n  try (Admin a = admin()) {\n    // 1. The groups of this lesson: refused if one still has members, deleted if idle.\n    Set<String> existingGroups =\n        a.listConsumerGroups().all().get(30, TimeUnit.SECONDS).stream()\n            .map(ConsumerGroupListing::groupId)\n            .collect(Collectors.toSet());\n    for (String g : knownGroups(n)) {\n      if (existingGroups.contains(g)) {\n        ConsumerGroupDescription d =\n            a.describeConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS).get(g);\n        if (!d.members().isEmpty()) {\n          throw new IllegalStateException(\n              \"Stop all members of \" + g + \" before preparing this lesson.\");\n        }\n        a.deleteConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS);\n      }\n    }\n    // 2. The topics of this lesson, and the internal topics of its Streams application, deleted.\n    Set<String> all = a.listTopics().names().get(30, TimeUnit.SECONDS);\n    List<String> remove =\n        all.stream()\n            .filter(\n                x ->\n                    x.equals(name)\n                        || x.startsWith(name + \"-\")\n                        || (n == 24 && x.startsWith(\"course-count-24-\"))\n                        || (n == 26 && x.startsWith(\"course-window-26-\"))\n                        || (n == 25 && x.startsWith(\"course-joins-25-\"))\n                        || (n == 27 && x.startsWith(\"course-tasks-27-\")))\n            .toList();\n    if (!remove.isEmpty()) {\n      a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);\n      // Deletion finishes in the background: wait until the names are gone before creating them.\n      long end = System.nanoTime() + WAIT.toNanos();\n      while (!Collections.disjoint(a.listTopics().names().get(30, TimeUnit.SECONDS), remove)) {\n        if (System.nanoTime() > end) {\n          throw new TimeoutException(\"Wait for topic deletion, then repeat prepare.\");\n        }\n        Thread.sleep(250);\n      }\n    }\n    if (n == 31) {\n      System.out.println(\n          \"READY \"\n              + name\n              + \" does not exist now. This lesson creates it with kafka-topics.sh. Only this\"\n              + \" lesson's Kafka data was reset.\");\n      return;\n    }\n    // 3. The topic again, empty: three partitions where the lesson compares them, one otherwise,\n    // always three replicas, and the configuration its experiment needs.\n    int count = Set.of(4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35).contains(n) ? 3 : 1;\n    Map<String, String> config = new HashMap<>();\n    config.put(\"min.insync.replicas\", n == 13 ? \"3\" : \"2\");\n    // Retention and compaction in seconds, not days, so that the lesson sees them happen.\n    if (n == 15) {\n      config.put(\"retention.ms\", \"10000\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"file.delete.delay.ms\", \"1000\");\n    }\n    if (n == 16) {\n      config.put(\"cleanup.policy\", \"compact\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"min.cleanable.dirty.ratio\", \"0.01\");\n      config.put(\"max.compaction.lag.ms\", \"10000\");\n      config.put(\"delete.retention.ms\", \"60000\");\n    }\n    if (n == 12) {\n      // Explicit placement so the lesson knows which broker starts as leader.\n      a.createTopics(List.of(new NewTopic(name, Map.of(0, List.of(1, 2, 3))).configs(config)))\n          .all()\n          .get(30, TimeUnit.SECONDS);\n    } else {\n      ensure(a, name, count, (short) 3, config);\n    }\n    // 4. The other topics some lessons use: outputs, tables, dead letters.\n    if (n == 17) {\n      ensure(a, \"lab17-effects\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 19 || n == 34) {\n      ensure(a, name + \"-output\", count, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 24) {\n      ensure(\n          a,\n          \"lab24-counts\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n    }\n    if (n == 26) {\n      ensure(a, \"lab26-windows\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 25) {\n      ensure(\n          a,\n          \"lab25-customers\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-enriched\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-totals\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 27) {\n      ensure(a, \"lab27-sums\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab27-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 14) {\n      ensure(a, \"lab14-numbers\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab14-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 22) {\n      ensure(a, \"lab22-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    System.out.println(\n        \"READY \"\n            + name\n            + \" partitions=\"\n            + count\n            + \" replicas=3. Only this lesson's Kafka data was reset.\");\n  }\n}"
  },
@@ -24,8 +24,8 @@ window.KAFKA_CODE = {
  },
  "lab:describe": {
   "file": "labs/src/main/java/course/Topics.java",
-  "from": 180,
-  "to": 210,
+  "from": 181,
+  "to": 211,
   "lang": "java",
   "text": "/**\n * Partitions, leaders, replicas and ISR, plus the four configuration keys the lessons discuss.\n */\nstatic void describe(int n) throws Exception {\n  try (Admin a = admin()) {\n    for (var d :\n        a.describeTopics(List.of(topic(n))).allTopicNames().get(30, TimeUnit.SECONDS).values()) {\n      // Each partition with its leader, its replicas and its ISR.\n      System.out.println(d);\n      // The configuration of the topic, reduced to the keys the lessons talk about.\n      var cr = new ConfigResource(ConfigResource.Type.TOPIC, d.name());\n      System.out.println(\n          a\n              .describeConfigs(List.of(cr))\n              .all()\n              .get(30, TimeUnit.SECONDS)\n              .get(cr)\n              .entries()\n              .stream()\n              .filter(\n                  x ->\n                      Set.of(\n                              \"min.insync.replicas\",\n                              \"cleanup.policy\",\n                              \"retention.ms\",\n                              \"segment.ms\")\n                          .contains(x.name()))\n              .toList());\n    }\n  }\n}"
  },
@@ -66,8 +66,8 @@ window.KAFKA_CODE = {
  },
  "lab:expand": {
   "file": "labs/src/main/java/course/Topics.java",
-  "from": 212,
-  "to": 223,
+  "from": 213,
+  "to": 224,
   "lang": "java",
   "text": "/**\n * Raises the partition count; it can never go down. The new partitions start empty, and from then\n * on the default partitioner sends some keys to a different partition.\n */\nstatic void expand(int n, int partitions) throws Exception {\n  try (Admin a = admin()) {\n    a.createPartitions(Map.of(topic(n), NewPartitions.increaseTo(partitions)))\n        .all()\n        .get(30, TimeUnit.SECONDS);\n    System.out.println(\"EXPANDED\");\n  }\n}"
  },
@@ -97,14 +97,14 @@ window.KAFKA_CODE = {
   "from": 145,
   "to": 159,
   "lang": "java",
-  "text": "/** Moves an idle group's bookmark back to the beginning of each partition. */\nstatic void reset(int n, String group) throws Exception {\n  try (Admin a = admin();\n      KafkaConsumer<String, String> c =\n          new KafkaConsumer<>(consumerProps(BOOT, \"inspect\", \"read_uncommitted\"))) {\n    // The broker also refuses altering offsets of an active group.\n    var ps = partitions(c, topic(n));\n    var starts = c.beginningOffsets(ps, WAIT);\n    // The new bookmark of each partition: its first offset still kept.\n    Map<TopicPartition, OffsetAndMetadata> next = new HashMap<>();\n    starts.forEach((p, o) -> next.put(p, new OffsetAndMetadata(o)));\n    a.alterConsumerGroupOffsets(group, next).all().get(30, TimeUnit.SECONDS);\n    System.out.println(\"RESET \" + group + \" \" + next);\n  }\n}"
+  "text": "/** Moves an idle group's bookmark back to the beginning of each partition. */\nstatic void reset(String name, String group) throws Exception {\n  try (Admin a = admin();\n      KafkaConsumer<String, String> c =\n          new KafkaConsumer<>(consumerProps(BOOT, \"inspect\", \"read_uncommitted\"))) {\n    // The broker also refuses altering offsets of an active group.\n    var ps = partitions(c, name);\n    var starts = c.beginningOffsets(ps, WAIT);\n    // The new bookmark of each partition: its first offset still kept.\n    Map<TopicPartition, OffsetAndMetadata> next = new HashMap<>();\n    starts.forEach((p, o) -> next.put(p, new OffsetAndMetadata(o)));\n    a.alterConsumerGroupOffsets(group, next).all().get(30, TimeUnit.SECONDS);\n    System.out.println(\"RESET \" + group + \" \" + next);\n  }\n}"
  },
  "lab:lag": {
   "file": "labs/src/main/java/course/Consuming.java",
   "from": 113,
   "to": 143,
   "lang": "java",
-  "text": "/** Committed position, log end and their difference, per partition; returns the total. */\nstatic long lag(int n, String group) throws Exception {\n  try (Admin a = admin();\n      KafkaConsumer<String, String> c =\n          new KafkaConsumer<>(consumerProps(BOOT, \"inspect\", \"read_committed\"))) {\n    var ps = partitions(c, topic(n));\n    var ends = c.endOffsets(ps, WAIT);\n    var starts = c.beginningOffsets(ps, WAIT);\n    // What the group committed: for each partition, the next offset it will read.\n    var committed =\n        a.listConsumerGroupOffsets(group)\n            .partitionsToOffsetAndMetadata()\n            .get(30, TimeUnit.SECONDS);\n    long sum = 0;\n    for (var tp : ps) {\n      var off = committed.get(tp);\n      long position = off == null ? starts.get(tp) : off.offset();\n      // Lag: records already written that the group has not committed yet.\n      long gap = ends.get(tp) - position;\n      sum += gap;\n      System.out.printf(\n          \"%s P%d committed=%s end=%d lag=%d%n\",\n          group,\n          tp.partition(),\n          off == null ? \"UNSET (using earliest for estimate)\" : position,\n          ends.get(tp),\n          gap);\n    }\n    return sum;\n  }\n}"
+  "text": "/** Committed position, log end and their difference, per partition; returns the total. */\nstatic long lag(String name, String group) throws Exception {\n  try (Admin a = admin();\n      KafkaConsumer<String, String> c =\n          new KafkaConsumer<>(consumerProps(BOOT, \"inspect\", \"read_committed\"))) {\n    var ps = partitions(c, name);\n    var ends = c.endOffsets(ps, WAIT);\n    var starts = c.beginningOffsets(ps, WAIT);\n    // What the group committed: for each partition, the next offset it will read.\n    var committed =\n        a.listConsumerGroupOffsets(group)\n            .partitionsToOffsetAndMetadata()\n            .get(30, TimeUnit.SECONDS);\n    long sum = 0;\n    for (var tp : ps) {\n      var off = committed.get(tp);\n      long position = off == null ? starts.get(tp) : off.offset();\n      // Lag: records already written that the group has not committed yet.\n      long gap = ends.get(tp) - position;\n      sum += gap;\n      System.out.printf(\n          \"%s P%d committed=%s end=%d lag=%d%n\",\n          group,\n          tp.partition(),\n          off == null ? \"UNSET (using earliest for estimate)\" : position,\n          ends.get(tp),\n          gap);\n    }\n    return sum;\n  }\n}"
  },
  "lab:describe-group": {
   "file": "labs/src/main/java/course/Consuming.java",
@@ -174,7 +174,14 @@ window.KAFKA_CODE = {
   "from": 117,
   "to": 143,
   "lang": "java",
-  "text": "/** The capstone proof: six inputs, one committed output per input, no lag left for the group. */\nstatic void verify(int n) throws Exception {\n  // Both topics read with read_committed: what an aborted transaction wrote does not count.\n  var input = Consuming.read(topic(n), \"read_committed\");\n  var out = Consuming.read(topic(n) + \"-output\", \"read_committed\");\n  Map<String, Long> expected =\n      input.stream()\n          .collect(Collectors.groupingBy(r -> \"ready:\" + r.value(), Collectors.counting()));\n  Map<String, Long> observed =\n      out.stream().collect(Collectors.groupingBy(ConsumerRecord::value, Collectors.counting()));\n  long backlog = Consuming.lag(n, \"eos-\" + n);\n  // Exactly once: six inputs, one output for each, none repeated, and nothing left to read.\n  if (input.size() != 6\n      || !expected.equals(observed)\n      || observed.values().stream().anyMatch(x -> x != 1)\n      || backlog != 0) {\n    throw new IllegalStateException(\n        \"VERIFY FAILED input=\"\n            + input.size()\n            + \" output=\"\n            + out.size()\n            + \" lag=\"\n            + backlog\n            + \". Prepare and run the complete capstone sequence.\");\n  }\n  System.out.println(\"PASS: six unique committed outputs, exact input/output match, zero lag.\");\n}"
+  "text": "/** The capstone proof: six inputs, one committed output per input, no lag left for the group. */\nstatic void verify(int n) throws Exception {\n  // Both topics read with read_committed: what an aborted transaction wrote does not count.\n  var input = Consuming.read(topic(n), \"read_committed\");\n  var out = Consuming.read(topic(n) + \"-output\", \"read_committed\");\n  Map<String, Long> expected =\n      input.stream()\n          .collect(Collectors.groupingBy(r -> \"ready:\" + r.value(), Collectors.counting()));\n  Map<String, Long> observed =\n      out.stream().collect(Collectors.groupingBy(ConsumerRecord::value, Collectors.counting()));\n  long backlog = Consuming.lag(topic(n), \"eos-\" + n);\n  // Exactly once: six inputs, one output for each, none repeated, and nothing left to read.\n  if (input.size() != 6\n      || !expected.equals(observed)\n      || observed.values().stream().anyMatch(x -> x != 1)\n      || backlog != 0) {\n    throw new IllegalStateException(\n        \"VERIFY FAILED input=\"\n            + input.size()\n            + \" output=\"\n            + out.size()\n            + \" lag=\"\n            + backlog\n            + \". Prepare and run the complete capstone sequence.\");\n  }\n  System.out.println(\"PASS: six unique committed outputs, exact input/output match, zero lag.\");\n}"
+ },
+ "lab:tickets": {
+  "file": "labs/src/main/java/course/Tickets.java",
+  "from": 94,
+  "to": 145,
+  "lang": "java",
+  "text": "/**\n * The consumer of the kitchen: it asks for one ticket per event and then commits its position.\n * With crash, it exits right after the first ticket and before any commit, so the restart asks\n * for that ticket again. list prints what the kitchen printed; verify repeats the crash and the\n * restart, and checks the tickets.\n */\nstatic void tickets(String action) throws Exception {\n  waitForKitchen();\n  switch (action) {\n    case \"list\" -> {\n      list();\n      return;\n    }\n    case \"verify\" -> {\n      verify();\n      return;\n    }\n    case \"crash\", \"resume\" -> {}\n    default -> throw new IllegalArgumentException(\"tickets crash, resume, list or verify\");\n  }\n  try (KafkaConsumer<String, String> c =\n      new KafkaConsumer<>(consumerProps(BOOT, GROUP, \"read_committed\"))) {\n    var records = Consuming.snapshot(c, OUTPUT, true);\n    if (records.isEmpty()) {\n      System.out.println(\"NO EVENTS LEFT for \" + GROUP + \" in \" + OUTPUT);\n      return;\n    }\n    // Three partitions have no order between them: by event ID, every run asks in the same order.\n    records.sort(Comparator.comparing(r -> Event.of(r).id()));\n    for (var r : records) {\n      Event event = Event.of(r);\n      Reply reply = ask(event);\n      answers.put(event.id(), reply);\n      if (!reply.ok()) {\n        throw new IllegalStateException(\n            \"The kitchen gave \"\n                + event.id()\n                + \" \"\n                + reply.problem()\n                + \". Nothing was committed.\");\n      }\n      System.out.println(\"TICKET FOR \" + event.id() + \": \" + reply.ticket().line());\n      if (action.equals(\"crash\")) {\n        throw new IllegalStateException(\n            CRASH + \" before the position was committed. Run tickets resume.\");\n      }\n    }\n    c.commitSync();\n    System.out.println(\n        \"COMMITTED the position of \" + GROUP + \" after \" + records.size() + \" events.\");\n  }\n}"
  },
  "lab:schema": {
   "file": "labs/src/main/java/course/Integrations.java",
@@ -314,75 +321,82 @@ window.KAFKA_CODE = {
   "from": 65,
   "to": 72,
   "lang": "yaml",
-  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.2.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
+  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.3.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
  },
  "service:tests": {
   "file": "labs/compose.yaml",
   "from": 76,
   "to": 83,
   "lang": "yaml",
-  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.2.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
+  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.3.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
  },
  "service:worker": {
   "file": "labs/compose.yaml",
   "from": 87,
   "to": 96,
   "lang": "yaml",
-  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.2.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
+  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.3.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
+ },
+ "service:kitchen": {
+  "file": "labs/compose.yaml",
+  "from": 102,
+  "to": 107,
+  "lang": "yaml",
+  "text": "kitchen:\n  profiles: [case]\n  image: maven:3.9.9-eclipse-temurin-21\n  entrypoint: [\"java\", \"/case/KitchenApi.java\"]\n  volumes: [\"${KITCHEN_DIR:-./case}:/case:ro\"]\n  init: true"
  },
  "service:visor": {
   "file": "labs/compose.yaml",
-  "from": 100,
-  "to": 108,
+  "from": 111,
+  "to": 119,
   "lang": "yaml",
-  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.2.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
+  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.3.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
  },
  "service:kafbat": {
   "file": "labs/compose.yaml",
-  "from": 113,
-  "to": 121,
+  "from": 124,
+  "to": 132,
   "lang": "yaml",
   "text": "kafbat:\n  profiles: [kafbat]\n  image: ghcr.io/kafbat/kafka-ui:v1.5.0@sha256:7cda86a33344160309fdb65146332e4da65db81a945614f2fe32e210803f6fd1\n  environment:\n    KAFKA_CLUSTERS_0_NAME: course\n    KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    KAFKA_CLUSTERS_0_READONLY: \"true\"\n    JAVA_OPTS: -Xmx256m\n  ports: [\"127.0.0.1:18081:8080\"]"
  },
  "service:spring": {
   "file": "labs/compose.yaml",
-  "from": 123,
-  "to": 135,
+  "from": 134,
+  "to": 146,
   "lang": "yaml",
-  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.2.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
+  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.3.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
  },
  "service:http": {
   "file": "labs/compose.yaml",
-  "from": 137,
-  "to": 142,
+  "from": 148,
+  "to": 153,
   "lang": "yaml",
   "text": "http:\n  profiles: [spring, connect]\n  image: curlimages/curl:8.12.1\n  volumes:\n    - ./spring/requests:/requests:ro\n    - ./connect/requests:/connect:ro"
  },
  "service:connect": {
   "file": "labs/compose.yaml",
-  "from": 144,
-  "to": 153,
+  "from": 155,
+  "to": 164,
   "lang": "yaml",
   "text": "connect:\n  profiles: [connect]\n  image: apache/kafka:4.4.0\n  user: \"0:0\"\n  entrypoint: [\"sh\", \"/course/connect/start.sh\"]\n  environment:\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n  volumes:\n    - ./connect:/course/connect:ro\n    - connect-data:/data"
  },
  "service:workers": {
   "file": "labs/compose.yaml",
-  "from": 157,
-  "to": 166,
+  "from": 168,
+  "to": 177,
   "lang": "yaml",
   "text": "workers:\n  profiles: [connect]\n  image: apache/kafka:4.4.0\n  user: \"0:0\"\n  entrypoint: [\"sh\", \"/course/connect/start-distributed.sh\"]\n  environment:\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n  volumes:\n    - ./connect:/course/connect:ro\n    - workers-data:/data"
  },
  "service:postgres": {
   "file": "labs/compose.yaml",
-  "from": 168,
-  "to": 180,
+  "from": 179,
+  "to": 191,
   "lang": "yaml",
   "text": "postgres:\n  profiles: [database]\n  image: postgres:17.4\n  environment:\n    POSTGRES_USER: course\n    POSTGRES_PASSWORD: course-demo-only\n    POSTGRES_DB: course\n  volumes: [\"postgres-data:/var/lib/postgresql/data\"]\n  healthcheck:\n    test: [\"CMD-SHELL\", \"pg_isready -U course -d course\"]\n    interval: 5s\n    timeout: 5s\n    retries: 20"
  },
  "service:secure": {
   "file": "labs/compose.yaml",
-  "from": 182,
-  "to": 220,
+  "from": 193,
+  "to": 231,
   "lang": "yaml",
   "text": "secure:\n  <<: *broker\n  profiles: [security]\n  environment:\n    CLUSTER_ID: \"U2VjdXJlQ291cnNlMDAwMQ\"\n    KAFKA_NODE_ID: 1\n    KAFKA_PROCESS_ROLES: broker,controller\n    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@secure:9093\n    KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://secure:9092\n    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:SASL_PLAINTEXT,CONTROLLER:SASL_PLAINTEXT\n    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER\n    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL\n    KAFKA_SASL_ENABLED_MECHANISMS: PLAIN\n    KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN\n    KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN\n    KAFKA_LISTENER_NAME_INTERNAL_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\" user_admin=\"admin-demo\" user_writer=\"writer-demo\" user_reader=\"reader-demo\";'\n    KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\";'\n    KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer\n    KAFKA_SUPER_USERS: \"User:broker;User:admin\"\n    KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: \"false\"\n    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1\n    KAFKA_DEFAULT_REPLICATION_FACTOR: 1\n    KAFKA_MIN_INSYNC_REPLICAS: 1\n    KAFKA_AUTO_CREATE_TOPICS_ENABLE: \"false\"\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n    KAFKA_LOG_DIRS: /var/lib/kafka/data\n  volumes:\n    - secure-data:/var/lib/kafka/data\n    - ./security:/course/security:ro\n  healthcheck:\n    test: [\"CMD-SHELL\", \"/opt/kafka/bin/kafka-topics.sh --bootstrap-server secure:9092 --command-config /course/security/admin.properties --list >/dev/null 2>&1\"]\n    interval: 30s\n    timeout: 10s\n    start_period: 60s\n    start_interval: 5s\n    retries: 6"
  },

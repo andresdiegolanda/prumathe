@@ -7,8 +7,10 @@
    and its drawing, and the summary of a term, under the mouse, inside the window and clear of
    its word. A big picture with magnifiers opens each one and walks its steps: every text of
    every drawing inside its box and its drawing, and the box inside the scene and clear of the
-   piece it magnifies. Run from anywhere, for every course and the home page or only for the
-   folders named:
+   piece it magnifies. In one lesson of each course, with an empty storage, it also walks the two
+   marks of a lesson: moving on marks nothing, the button of the lab marks the lab, a passed
+   checkpoint marks the checkpoint, and a new attempt is shown apart from its mark. Run from
+   anywhere, for every course and the home page or only for the folders named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
    Chrome or an Edge (CHROME, or the usual places). It opens the pages from the files, as a
@@ -224,6 +226,108 @@ const measureLupas = async () => {
   return { problems: [...new Set(problems)], lupas: badges.length, steps };
 };
 
+// The two marks of a lesson, walked in the first lesson page of a course with an empty storage. It
+// supposes of a course only this: the key of its progress ends in -course-progress and keeps, by
+// lesson slug, { lab, quiz }; the tabs are [data-tab="lab"] and [data-tab="check"]; and the controls
+// and panels are [data-action="lab-done"], .lab-mark, [data-answer="question:option"], .quiz-score
+// and .quiz-mark. The right answers are not written here: an option is right when it raises the score.
+async function walkMarks(browser, folder, file) {
+  const context = await browser.createBrowserContext();
+  const tab = await context.newPage();
+  const slug = path.basename(file, '.html');
+  const at = (step, what) => new Error(`${folder}/${file}, marks, step ${step}: ${what}`);
+  const marks = () =>
+    tab.evaluate((s) => {
+      const key = Object.keys(localStorage).find((k) => k.endsWith('-course-progress'));
+      return (key && JSON.parse(localStorage.getItem(key) || '{}')[s]) || {};
+    }, slug);
+  const has = (sel) => tab.evaluate((s) => !!document.querySelector(s), sel);
+  // Found and clicked in one evaluation, because every click draws the page again. The focus is
+  // left on no control: on a tab, an arrow would move between tabs.
+  const click = async (step, sel) => {
+    const done = await tab.evaluate((s) => {
+      const el = document.querySelector(s);
+      if (!el) return false;
+      el.click();
+      document.activeElement?.blur();
+      return true;
+    }, sel);
+    if (!done) throw at(step, `there is no ${sel}`);
+    await new Promise((r) => setTimeout(r, 60));
+  };
+  const score = async (step) => {
+    const text = await tab.evaluate(() => document.querySelector('.quiz-score')?.textContent || '');
+    const m = /(\d+)\s*\/\s*(\d+)/.exec(text);
+    if (!m) throw at(step, `.quiz-score shows "${text}", not a score`);
+    return { right: Number(m[1]), total: Number(m[2]) };
+  };
+  try {
+    await tab.setViewport({ width: DESK.width, height: DESK.height });
+    await tab.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?lang=es&theme=light`, { waitUntil: 'load' });
+    // 1. With the right arrow, from the first step of the lab until the checkpoint: no mark. A course
+    // whose app.js does not listen to the arrows moves on with its button.
+    const arrows = fs.readFileSync(path.join(repo, folder, 'assets', 'app.js'), 'utf8').includes('ArrowRight');
+    await click(1, '[data-tab="lab"]');
+    if (await has('.lab-mark')) throw at(1, 'the first step of the lab already shows .lab-mark');
+    let lastStep = false;
+    for (let i = 0; i < 80 && !(await has('[data-answer]')); i++) {
+      lastStep = await has('.lab-mark [data-action="lab-done"]');
+      if (arrows) await tab.keyboard.press('ArrowRight');
+      else await click(1, '[data-action="next"]');
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    if (!(await has('[data-answer]'))) throw at(1, `${arrows ? 'the right arrow' : 'the button that moves on'} does not reach the checkpoint`);
+    let now = await marks();
+    if (now.lab) throw at(1, `moving on marked the lab: ${JSON.stringify(now)}`);
+    if (!lastStep) throw at(1, 'the last step of the lab has no .lab-mark with its button');
+    // 2. Back in the last step, the button marks it and the block shows the mark.
+    await click(2, '[data-tab="lab"]');
+    await click(2, '.lab-mark [data-action="lab-done"]');
+    now = await marks();
+    if (now.lab !== true) throw at(2, `the button did not mark the lab: ${JSON.stringify(now)}`);
+    const block = await tab.evaluate(() => {
+      const el = document.querySelector('.lab-mark');
+      return el ? { text: el.textContent.trim(), button: !!el.querySelector('[data-action="lab-done"]') } : null;
+    });
+    if (!block || block.button || !block.text.includes('✓')) throw at(2, `.lab-mark does not show the mark: ${JSON.stringify(block)}`);
+    // 3. Every answer right: the checkpoint is marked.
+    await click(3, '[data-tab="check"]');
+    if (await has('.quiz-mark')) throw at(3, '.quiz-mark is there before the checkpoint is passed');
+    const options = await tab.evaluate(() => [...document.querySelectorAll('[data-answer]')].map((b) => b.dataset.answer));
+    const right = [];
+    for (const answer of options) {
+      const [q] = answer.split(':').map(Number);
+      if (right[q]) continue;
+      const before = (await score(3)).right;
+      await click(3, `[data-answer="${answer}"]`);
+      if ((await score(3)).right > before) right[q] = answer;
+    }
+    const full = await score(3);
+    if (full.right !== full.total) throw at(3, `after trying every option the score is ${full.right} / ${full.total}`);
+    now = await marks();
+    if (now.quiz !== true) throw at(3, `every answer is right and the checkpoint has no mark: ${JSON.stringify(now)}`);
+    // 4. One answer changed to a wrong one: the mark stays and the attempt loses one.
+    const wrong = options.find((a) => a.split(':')[0] === '0' && a !== right[0]);
+    await click(4, `[data-answer="${wrong}"]`);
+    const less = await score(4);
+    if (!(await has('.quiz-mark'))) throw at(4, 'a new attempt does not show .quiz-mark');
+    if (less.right !== full.total - 1) throw at(4, `.quiz-score shows ${less.right} / ${less.total}, not one less than ${full.total}`);
+    if ((await marks()).quiz !== true) throw at(4, 'a wrong answer removed the mark');
+    // 5. Reload: the mark and an empty attempt.
+    await tab.reload({ waitUntil: 'load' });
+    await click(5, '[data-tab="check"]');
+    if (!(await has('.quiz-mark'))) throw at(5, 'after a reload there is no .quiz-mark');
+    const empty = await score(5);
+    if (empty.right !== 0) throw at(5, `after a reload .quiz-score shows ${empty.right} / ${empty.total}, not zero`);
+    return null;
+  } catch (err) {
+    await tab.screenshot({ path: shot('FALLA', folder, 'marcas') }).catch(() => {});
+    return err.message;
+  } finally {
+    await context.close();
+  }
+}
+
 fs.mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const page = await browser.newPage();
@@ -292,8 +396,13 @@ try {
         }
       }
     }
+    const marked = pages.find((f) => f.startsWith('lessons/'));
+    if (marked) {
+      const problem = await walkMarks(browser, folder, marked);
+      if (problem) failures.push(problem);
+    }
     const bad = failures.length - before;
-    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
+    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${marked ? ', the two marks of a lesson walked' : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
   }
 } finally {
   await browser.close();

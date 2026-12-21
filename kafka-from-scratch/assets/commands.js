@@ -42,16 +42,18 @@ window.KAFKA_COMMANDS = (() => {
     workers: B('The service workers: a Kafka Connect worker in distributed mode, managed through its REST API at workers:8083.', 'El servicio workers: un worker de Kafka Connect en modo distribuido, que se maneja con su API REST en workers:8083.'),
     postgres: B('The service postgres: the PostgreSQL database of the outbox.', 'El servicio postgres: la base PostgreSQL del outbox.'),
     secure: B('The service secure: a separate one-node broker with SASL/PLAIN and ACLs, apart from the cluster of the course.', 'El servicio secure: un broker aparte, de un solo nodo, con SASL/PLAIN y ACL, separado del clúster del curso.'),
+    kitchen: B('The service kitchen: a small HTTP service outside Kafka, at kitchen:8080 inside the network, with no port published. It runs case/KitchenApi.java straight from the source, compiling it each time it starts, and keeps its tickets in memory.', 'El servicio kitchen: un servicio HTTP chico fuera de Kafka, en kitchen:8080 adentro de la red, sin ningún puerto publicado. Corre case/KitchenApi.java directo desde el fuente, que compila cada vez que arranca, y guarda sus tickets en memoria.'),
     worker: B('The service worker: the lab image running watch 33 workers, one consumer of the group workers per instance.', 'El servicio worker: la imagen del laboratorio corriendo watch 33 workers, un consumidor del grupo workers por instancia.'),
   };
   const PROFILES = {
-    spring: 'spring', connect: 'connect', database: 'postgres', deploy: 'worker', security: 'secure',
+    spring: 'spring', connect: 'connect', database: 'postgres', deploy: 'worker', security: 'secure', case: 'kitchen',
   };
   const flag = {
     '--rm': B('Removes the container when the command ends, so no stopped container is left behind.', 'Borra el contenedor cuando termina el comando, así no queda ningún contenedor detenido.'),
     '-d@run': B('Runs the container in the background and prints its ID: the terminal stays free.', 'Corre el contenedor en segundo plano e imprime su ID: la terminal queda libre.'),
     '-d@up': B('Detached: starts the containers in the background and gives the terminal back.', 'En segundo plano: arranca los contenedores y te devuelve la terminal.'),
     '--wait': B('Waits until the services are running or, when they have a health check, healthy. The brokers pass theirs when kafka-topics.sh gets an answer.', 'Espera a que los servicios estén corriendo o, si tienen un health check, saludables. Los brokers pasan el suyo cuando kafka-topics.sh recibe una respuesta.'),
+    '--force-recreate': B('Creates the container again even if its configuration did not change: the new one reads the file as it is now and starts with nothing in memory.', 'Vuelve a crear el contenedor aunque su configuración no haya cambiado: el nuevo lee el archivo como está ahora y arranca sin nada en memoria.'),
     '--build': B('Builds the image again before starting, so a change in its source is included.', 'Vuelve a construir la imagen antes de arrancar, así entra cualquier cambio en su código.'),
     '-T': B('Allocates no terminal (TTY) inside the container: the command reads the text that comes through the pipe.', 'No asigna una terminal (TTY) adentro del contenedor: el comando lee el texto que llega por el pipe.'),
     '--volumes': B('Also removes the named volumes of the project: the data of the three brokers and of the optional services. The next up starts an empty cluster.', 'Borra también los volúmenes con nombre del proyecto: los datos de los tres brokers y de los servicios opcionales. El próximo up arranca un clúster vacío.'),
@@ -109,6 +111,12 @@ window.KAFKA_COMMANDS = (() => {
     transactions: ([n]) => [B('transactions: one transaction that commits and one that is written to the log and then aborted.', 'transactions: una transacción que se confirma y otra que se escribe en el log y después se aborta.'), number(n)],
     eos: ([n, a]) => [B('eos: read-process-write in a transaction: the output records and the next input offsets commit together.', 'eos: leer, procesar y escribir en una transacción: los mensajes de salida y los offsets de entrada siguientes se confirman juntos.'), number(n), ...(a === 'abort' ? [B('abort: aborts that transaction instead: outputs and offsets are discarded together.', 'abort: en cambio aborta esa transacción: salidas y offsets se descartan juntos.')] : [])],
     verify: ([n]) => [B('verify: checks the result of the capstone: six inputs, one committed output per input, and no lag left for the group.', 'verify: comprueba el resultado del cierre: seis entradas, una salida confirmada por entrada y ningún lag pendiente para el grupo.'), number(n)],
+    tickets: ([m]) => [({
+      crash: B('tickets crash: a consumer of the group tickets-34 reads the committed events of lab34-output, asks the kitchen for the ticket of the first one and exits on purpose before it commits its position.', 'tickets crash: un consumidor del grupo tickets-34 lee los eventos confirmados de lab34-output, le pide a la cocina el ticket del primero y termina a propósito antes de confirmar su posición.'),
+      resume: B('tickets resume: the same group reads again from its last committed position, asks for one ticket per event, and commits at the end.', 'tickets resume: el mismo grupo vuelve a leer desde su última posición confirmada, pide un ticket por evento y confirma al final.'),
+      list: B('tickets list: prints the tickets of the kitchen, one per line, and the events that have more than one. It does not connect to Kafka.', 'tickets list: imprime los tickets de la cocina, uno por línea, y los eventos que tienen más de uno. No se conecta a Kafka.'),
+      verify: B('tickets verify: empties the kitchen, returns the group tickets-34 to the beginning, repeats the crash and the restart, and checks the tickets from outside. It prints PASS, or FAIL with what it saw.', 'tickets verify: vacía la cocina, lleva el grupo tickets-34 al principio, repite la caída y el reinicio, y comprueba los tickets desde afuera. Imprime PASS, o FAIL con lo que vio.'),
+    })[m]],
     schema: ([m]) => [B(`schema ${m}: checks a reader schema against a writer schema with Avro’s own compatibility checker; no registry server is involved.`, `schema ${m}: compara un esquema de lectura con uno de escritura con el verificador de compatibilidad de Avro; no participa ningún servidor de registro.`)],
     'connect-status': () => [B('connect-status: asks the REST API of the standalone Connect worker for the state of its connector and its task.', 'connect-status: le pregunta a la API REST del worker standalone de Connect el estado de su conector y de su tarea.')],
     outbox: ([m]) => [({
@@ -227,7 +235,7 @@ window.KAFKA_COMMANDS = (() => {
     let i = 2;
     while (ws[i] === '--profile') {
       const p = ws[i + 1];
-      if (unquote(p) === '*') parts.push({ text: '--profile ' + p, about: B('Enables every profile, so the command also reaches the services that are left out by default: the viewer, Kafbat UI, Connect, PostgreSQL, the security broker, the Spring app and the workers. The quotes keep the shell from reading the asterisk as file names.', 'Habilita todos los perfiles, así el comando alcanza también a los servicios que quedan afuera por defecto: el visor, Kafbat UI, Connect, PostgreSQL, el broker de seguridad, la app de Spring y los workers. Las comillas evitan que la terminal lea el asterisco como nombres de archivo.') });
+      if (unquote(p) === '*') parts.push({ text: '--profile ' + p, about: B('Enables every profile, so the command also reaches the services that are left out by default: the viewer, Kafbat UI, Connect, PostgreSQL, the security broker, the Spring app, the workers and the kitchen. The quotes keep the shell from reading the asterisk as file names.', 'Habilita todos los perfiles, así el comando alcanza también a los servicios que quedan afuera por defecto: el visor, Kafbat UI, Connect, PostgreSQL, el broker de seguridad, la app de Spring, los workers y la cocina. Las comillas evitan que la terminal lea el asterisco como nombres de archivo.') });
       else parts.push({ text: '--profile ' + p, about: B(`Enables the profile ${p}: the services in it, like ${PROFILES[p] || p}, are left out until the profile is enabled or the service is named.`, `Habilita el perfil ${p}: sus servicios, como ${PROFILES[p] || p}, quedan afuera hasta que se habilita el perfil o se nombra el servicio.`) });
       i += 2;
     }
@@ -269,6 +277,7 @@ window.KAFKA_COMMANDS = (() => {
       scene.connect = cmd === 'connect-status';
       scene.postgres = cmd === 'outbox';
       scene.local = cmd === 'help' || cmd === 'schema';
+      scene.kitchen = cmd === 'tickets' ? args[0] : '';
     } else if (verb === 'run' && service === 'tests') {
       rest.forEach((a) => parts.push({ text: a, about: B(`A Maven option: run only the test class ${a.split('=')[1]}.`, `Una opción de Maven: corré solo la clase de test ${a.split('=')[1]}.`) }));
       scene.program = rest.length ? rest.join(' ') : 'mvn test';
@@ -366,6 +375,13 @@ window.KAFKA_COMMANDS = (() => {
         } else if (scene.connect || scene.postgres) {
           toSide();
           side([[scene.connect ? 'connect:8083' : 'postgres:5432', 'gl-b gl-m'], [scene.connect ? t('REST API of Connect', 'API REST de Connect') : t('then lab23', 'después lab23'), 'gl-s']], 'gl-hot');
+        } else if (scene.kitchen === 'list') {
+          toSide();
+          side([['kitchen:8080', 'gl-b gl-m'], [t('outside Kafka', 'fuera de Kafka'), 'gl-s']], 'gl-hot');
+        } else if (scene.kitchen) {
+          toCluster();
+          cluster();
+          under(t('then kitchen:8080', 'después kitchen:8080'));
         } else {
           toCluster();
           cluster();
@@ -391,6 +407,11 @@ window.KAFKA_COMMANDS = (() => {
           s.push(F.arrow(192, 64, CX, 64));
           const port = { visor: 'localhost:18090', kafbat: 'localhost:18081', spring: 'localhost:18080' }[scene.service];
           container([[t('starts', 'arranca'), 'gl-s'], [scene.service, 'gl-b gl-m'], [port || t('in the background', 'en segundo plano'), 'gl-s gl-m'], [t('stays until stopped', 'queda hasta que lo detenés'), 'gl-s']], 'gl-hot');
+          if (scene.service === 'kitchen') {
+            cluster([], 'gl-dim');
+            under(t('not contacted', 'no se contacta'));
+            return F.svg(W, H, s.join(''));
+          }
           toCluster('gl-plain');
           cluster();
           under(port ? t('open it in your browser', 'abrilo en tu navegador') : t('it talks to the cluster', 'habla con el clúster'));

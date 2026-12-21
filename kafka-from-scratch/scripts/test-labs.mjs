@@ -1,7 +1,7 @@
 /* Integration checks against the isolated kafka-from-scratch Compose project.
    Resets course practice topics. Never point BOOTSTRAP_SERVERS at another cluster. */
 import {spawnSync} from 'node:child_process';
-import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {writeFixes} from './case-fixes.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),cwd=path.join(root,'labs');
 const suite=process.argv[2]||'core',log=[];fs.mkdirSync(path.join(root,'.qa'),{recursive:true});
 function docker(args,{allowFailure=false,match=null,timeout=90000}={}){const r=spawnSync('docker',['compose',...args],{cwd,encoding:'utf8',timeout,maxBuffer:8*1024*1024});const out=(r.stdout||'')+(r.stderr||'');log.push({args,status:r.status,output:out});fs.writeFileSync(path.join(root,'.qa',`labs-${suite}.json`),JSON.stringify(log,null,2));if(r.error)throw r.error;if(!allowFailure&&r.status!==0)throw new Error(`docker compose ${args.join(' ')} failed:\n${out}`);if(match&&!match.test(out))throw new Error(`Missing ${match} in:\n${out}`);console.log(`${r.status===0?'PASS':'EXPECTED FAILURE'} ${args.join(' ')}`);return out;}
@@ -182,5 +182,27 @@ else if(suite==='integrations'){
     if((await json(api+'/course/consumer-groups/console')).consumerLag!==6)throw new Error('Browsing moved the group console');
     console.log('PASS read-only console: three brokers, lag 2+2+2 in console and tool, writes refused with 405, six records browsed, no new group, bookmark unchanged');
   }finally{docker(['stop','kafbat']);}
-}else throw new Error('Suite must be core, failures, integrations, spring, visor or kafbat');
+}else if(suite==='case'){
+  // The case of lesson 34: tickets verify against the kitchen of the kit and four fixes, three wrong
+  // and one right. KITCHEN_DIR mounts each one; the file of the kit is never touched.
+  const kitchen=dir=>{if(dir)process.env.KITCHEN_DIR=dir;else delete process.env.KITCHEN_DIR;docker(['--profile','case','up','-d','--force-recreate','kitchen'],{timeout:180000});};
+  const kitFile=path.join(cwd,'case','KitchenApi.java'),before=fs.readFileSync(kitFile,'utf8');
+  const fixes=writeFixes(kitFile,path.join(root,'.qa','case'));
+  lab('prepare',34);docker(['--profile','case','rm','-sf','kitchen']);failure(['tickets','list'],/The kitchen does not answer[\s\S]*docker compose --profile case up -d kitchen/);
+  try{
+    kitchen();failure(['tickets','verify'],/lab34-output has 0 committed events[\s\S]*steps 1 to 4/);
+    lab('seed',34);lab('eos',34,'abort');expect(['read-topic','lab34-output','read_committed'],/RECORDS 0/);lab('eos',34);expect(['eos',34],/NO REMAINING INPUT/);expect(['verify',34],/PASS: six unique/);
+    // Step 7, as the lesson gives it.
+    failure(['tickets','crash'],/ticket=1 event=E1 order=order-0[\s\S]*INTENTIONAL CRASH/);expect(['tickets','resume'],/ticket=2 event=E1[\s\S]*ticket=7 event=E6[\s\S]*COMMITTED/);expect(['tickets','list'],/7 tickets for 6 events\. Events with more than one ticket: E1 \(1 and 2\)\./);
+    failure(['tickets','verify'],/^FAIL: E1 has 2 tickets \(1 and 2\)\. The kitchen printed again/m);
+    kitchen(fixes.byOrder);failure(['tickets','verify'],/^FAIL: order-0 has 1 ticket for 2 events \(E1, E4\): E4 was lost\./m);
+    // Eight, unless the machine starts one of the requests after the first ticket is out.
+    kitchen(fixes.twoMoments);failure(['tickets','verify'],/^FAIL: 8 simultaneous requests for one event got [2-8] tickets\./m);
+    kitchen(fixes.refuses);failure(['tickets','verify'],/^FAIL: the retry of E1 got HTTP 409, not its ticket\./m);
+    // The right one passes twice in a row: verify empties the kitchen first.
+    kitchen(fixes.good);for(let i=0;i<2;i++)expect(['tickets','verify'],/^PASS: six tickets for six events, the retry of E1 got ticket 1 again, 8 simultaneous requests got one ticket, zero lag\./m);
+    if(fs.readFileSync(kitFile,'utf8')!==before)throw new Error('labs/case/KitchenApi.java changed during the suite');
+    console.log('PASS the kitchen of the kit and three wrong fixes fail, each with its message, and the right one passes. Left up: the cluster, with the topics of lesson 34; the kitchen is removed');
+  }finally{delete process.env.KITCHEN_DIR;docker(['--profile','case','rm','-sf','kitchen']);}
+}else throw new Error('Suite must be core, failures, integrations, spring, visor, kafbat or case');
 console.log(`SUITE ${suite} PASSED (${log.length} operations). Evidence: .qa/labs-${suite}.json`);

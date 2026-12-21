@@ -1888,7 +1888,8 @@ html[data-theme='projector'] .glossary-art svg {
   .tabs,
   .footer,
   .diagram-tools,
-  .scene-navigation {
+  .scene-navigation,
+  .lab-mark {
     display: none;
   }
   .workspace,
@@ -2055,6 +2056,47 @@ html[data-theme='projector'] .glossary-art svg {
 .quiz-retry {
   font-weight: 600;
   white-space: nowrap;
+}
+/* The two marks of a lesson: the lab, marked by the learner, and the checkpoint, marked by the page. */
+.lab-mark,
+.document .lab-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+.lab-mark {
+  margin-top: 0.85rem;
+  padding: 0.85rem 0 0.2rem;
+  border-top: 1px solid var(--line);
+}
+.mark-note {
+  flex: 1;
+  min-width: 11rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+.quiz-mark {
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-mark .quiz-mark-title {
+  margin: 0.4rem 0 0.25rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--green);
+}
+.quiz-mark .mark-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.quiz-attempt {
+  display: block;
+  margin-bottom: 0.4rem;
 }
 .feedback .quiz-score {
   font: 2.25rem/1 var(--mono);

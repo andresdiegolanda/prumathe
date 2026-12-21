@@ -202,3 +202,10 @@ Una palabra del glosario muestra su resumen al pasar el puntero o llegar con Tab
 
 Origen: Kafka 2.8.0, haciendo los laboratorios: el glosario solo se explicaba al pasar el mouse en el panorama ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
 Control: pasada de navegador sobre una escena, un laboratorio, las preguntas frecuentes y una página aparte, en los dos idiomas.
+
+### Una marca de avance dice quién afirma qué
+
+El sitio no ve la terminal de nadie. Lo que marca quien cursa se marca con un botón que solo sirve para eso, y el botón lo dice; avanzar nunca marca. Lo que comprueba la página, como un control aprobado, se muestra aparte del intento en curso.
+
+Origen: hasta el 21/12/2026, en los siete cursos el botón del último paso del laboratorio llevaba al control y además marcaba el laboratorio, la flecha del teclado hacía lo mismo, y un control aprobado mostraba "0 / 3" junto a su marca al volver a abrirlo ([CHANGELOG](../../CHANGELOG.md), 2026-12-21).
+Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) recorre las dos marcas en una lección de cada curso: avanzar no marca, el botón marca, y la marca del control sigue aparte del puntaje después de cambiar una respuesta y de recargar.

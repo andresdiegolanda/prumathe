@@ -1446,7 +1446,8 @@ html[data-theme='projector'] .glossary-art svg {
   .tabs,
   .footer,
   .diagram-tools,
-  .scene-navigation {
+  .scene-navigation,
+  .lab-mark {
     display: none;
   }
   .workspace,
@@ -1612,6 +1613,49 @@ html[data-theme='projector'] .glossary-art svg {
   font: 2.25rem/1 var(--mono);
   color: var(--green);
   margin: 0 0 0.75rem;
+}
+
+/* What each mark says: the lab is marked by whoever takes the course, with its own button; the
+   checkpoint, by the page. The mark and the attempt under way are shown apart. */
+.lab-mark,
+.lab-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+}
+.lab-mark {
+  margin-top: 0.875rem;
+  padding: 0.875rem 0 2px;
+  border-top: 1px solid var(--line);
+}
+.lab-mark .btn {
+  font-size: 0.6875rem;
+}
+.mark-note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.lab-mark .mark-note,
+.lab-done .mark-note {
+  flex: 1 1 11rem;
+}
+.quiz-mark {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-mark strong {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--green);
+}
+.feedback > .eyebrow {
+  display: block;
+  margin-bottom: 0.35rem;
 }
 
 /* The lesson as one scrolling page: model, the three scenes, every lab step, the checkpoint and

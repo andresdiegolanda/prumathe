@@ -267,7 +267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.2.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.2.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.3.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.3.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -2590,9 +2590,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Restart and inspect', 'Reiniciá e inspeccioná'),
-        B('Run without the injected crash, then read the output.', 'Ejecutá sin la caída inyectada y leé la salida.'),
-        run('delivery resume') + '\n' + run('read-topic lab17-effects'),
-        B('The first event ID appears twice. At-least-once delivery needs duplicate handling.', 'El primer ID de evento aparece dos veces. La entrega al menos una vez necesita manejar duplicados.'),
+        B('Run without the injected crash, then compare three things: the input events, the effects and the position of the group. Before you run it: three events went in; how many effects will there be?', 'Ejecutá sin la caída inyectada y compará tres cosas: los eventos de entrada, los efectos y la posición del grupo. Antes de correrlo: entraron tres eventos; ¿cuántos efectos va a haber?'),
+        run('delivery resume') + '\n' + run('read 17') + '\n' + run('read-topic lab17-effects') + '\n' + run('lag 17 delivery-demo'),
+        B('read 17: three input events, RECORDS 3. read-topic lab17-effects: four effects, RECORDS 4, with E1 twice. lag: committed=3 end=3 lag=0, so the position alone does not show the duplicate. At-least-once delivery needs duplicate handling.', 'read 17: tres eventos de entrada, RECORDS 3. read-topic lab17-effects: cuatro efectos, RECORDS 4, con E1 dos veces. lag: committed=3 end=3 lag=0, así que la posición sola no muestra el duplicado. La entrega al menos una vez necesita manejar duplicados.'),
         V(
           'delivery-demo comes back with one member, lab17-effects receives three more records, four in all, with order-1 at offsets 0 and 1, and the group saves its bookmark at 3 in lab17 before it is left with no consumers.',
           'delivery-demo vuelve con un miembro, lab17-effects recibe tres mensajes más, cuatro en total, con order-1 en los offsets 0 y 1, y el grupo guarda su señalador en 3 en lab17 antes de quedarse sin consumidores.',
@@ -2852,7 +2852,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Compare isolation', 'Compará el aislamiento'),
-        B('Read first without transaction filtering, then with read_committed.', 'Leé primero sin filtrar transacciones y después con read_committed.'),
+        B('Read first without transaction filtering, then with read_committed. Before you run them: one transaction committed and one aborted; what will each reader print?', 'Leé primero sin filtrar transacciones y después con read_committed. Antes de correrlos: una transacción se confirmó y otra se abortó; ¿qué va a imprimir cada lector?'),
         run('read 19 read_uncommitted') + '\n' + run('read 19 read_committed'),
         B('Uncommitted sees both values. Committed sees only COMMITTED. Offsets may have gaps from control records.', 'Uncommitted ve ambos valores. Committed solo ve COMMITTED. Puede haber huecos de offsets por mensajes de control.'),
         V(
@@ -5033,9 +5033,38 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Defend the design', 'Defendé el diseño'),
-        B('Explain: why this key, why three replicas, why min ISR 2, why read_committed, what happens if the kitchen API times out, and what evidence would trigger an alert. Mark the lab complete only after you can explain each.', 'Explicá: por qué esa clave, tres réplicas, ISR mínimo 2 y read_committed; qué pasa si la API de cocina da timeout; qué evidencia dispara una alerta. Marcá el laboratorio completo solo cuando puedas explicar cada punto.'),
+        B('Explain: why this key, why three replicas, why min ISR 2, why read_committed, what happens if the kitchen API times out, and what evidence would trigger an alert.', 'Explicá: por qué esa clave, tres réplicas, ISR mínimo 2 y read_committed; qué pasa si la API de cocina da timeout; qué evidencia dispara una alerta.'),
         run('describe 34') + '\n' + run('lag 34 eos-34'),
         B('Your explanation connects configuration, observed evidence and the limits of the guarantee.', 'Tu explicación conecta configuración, evidencia observada y límites de la garantía.'),
+      ),
+      // The case: no guide for the fix, and its solution is not published in the lesson (docs/TEACHING.md).
+      S(
+        B('The case: one sale, two kitchen tickets', 'El caso: una venta, dos tickets de cocina'),
+        B('The café calls: the kitchen printed two tickets for one sale, and the owner wants to refund the customer. Step 4 proved that Kafka holds exactly one ready-for-kitchen event for each event that came in: six in, six out. Before you run anything, write down what you would look at before authorizing the refund. Then start the kitchen, a small service outside Kafka, and repeat the failure: its consumer prints the first ticket and stops before it saves its bookmark, and the restart reads from the same place.', 'Llaman del café: la cocina imprimió dos tickets para una sola venta, y el dueño quiere devolverle la plata al cliente. El paso 4 probó que Kafka tiene exactamente un evento listo para cocina por cada evento que entró: seis y seis. Antes de correr nada, anotá qué mirarías antes de autorizar la devolución. Después levantá la cocina, un servicio chico que está fuera de Kafka, y repetí la falla: su consumidor imprime el primer ticket y se detiene antes de guardar su señalador, y el reinicio lee desde el mismo lugar.'),
+        'docker compose --profile case up -d kitchen' + '\n' + run('tickets crash') + '\n' + run('tickets resume') + '\n' + run('tickets list'),
+        B('crash prints one ticket and an intentional failure; resume prints six more. list shows seven tickets for six events: the first event has two.', 'crash imprime un ticket y una falla intencional; resume imprime seis más. list muestra siete tickets para seis eventos: el primer evento tiene dos.'),
+        V(
+          'The group tickets-34 appears with one member. When crash fails, it is left with no consumers and without a bookmark in lab34-output. resume brings it back with one member, and it saves its bookmarks at the end of each partition, 6, 10 and 0, before it is left with no consumers. The tickets are not in Kafka, so the viewer does not show them.',
+          'Aparece el grupo tickets-34 con un miembro. Cuando crash falla, se queda sin consumidores y sin señalador en lab34-output. resume lo trae de vuelta con un miembro, y guarda sus señaladores al final de cada partición, en 6, 10 y 0, antes de quedarse sin consumidores. Los tickets no están en Kafka, así que el visor no los muestra.',
+        ),
+      ),
+      S(
+        B('The fix is yours', 'El arreglo es tuyo'),
+        B('Open case/KitchenApi.java in the labs folder: a little over a hundred lines of plain Java. Decide what identifies a ticket that was already printed, and make checking and printing one single step. There are no more instructions. Each time you save the file, create the kitchen again; it starts empty.', 'Abrí case/KitchenApi.java en la carpeta labs: poco más de cien líneas de Java, sin bibliotecas. Decidí qué identifica un ticket que ya se imprimió, y hacé que comprobarlo e imprimir sean un solo paso. No hay más instrucciones. Cada vez que guardes el archivo, volvé a crear la cocina; arranca vacía.'),
+        'docker compose --profile case up -d --force-recreate kitchen' + '\n' + 'docker compose logs kitchen',
+        B('KITCHEN READY on 8080. If the file does not compile, the log shows the error of the compiler and its line.', 'KITCHEN READY on 8080. Si el archivo no compila, el log muestra el error del compilador y su línea.'),
+      ),
+      S(
+        B('Let the kit check it', 'Que lo compruebe el kit'),
+        B('The kit repeats the crash and the restart, sends again an event the kitchen already printed, and sends a new one eight times at once. It does not read your code: it counts tickets. If it fails, the line says what it saw; go back to step 8.', 'El kit repite la caída y el reinicio, manda de nuevo un evento que la cocina ya imprimió, y manda ocho veces a la vez uno nuevo. No lee tu código: cuenta tickets. Si falla, la línea dice qué vio; volvé al paso 8.'),
+        run('tickets verify'),
+        B('PASS: six tickets for six events, the retry of E1 got ticket 1 again, 8 simultaneous requests got one ticket, zero lag.', 'PASS: six tickets for six events, the retry of E1 got ticket 1 again, 8 simultaneous requests got one ticket, zero lag.'),
+      ),
+      S(
+        B('Before the refund', 'Antes de devolver la plata'),
+        B('Explain three things. Do two tickets prove two charges? Would your fix prevent two tickets if the till sent the same sale twice, as two different events? What does the kitchen remember after it restarts? Then stop the kitchen. Mark the lab complete only after you can explain each.', 'Explicá tres cosas. ¿Dos tickets prueban dos cobros? ¿Tu arreglo evitaría dos tickets si la caja mandara la misma venta dos veces, como dos eventos distintos? ¿Qué recuerda la cocina después de reiniciarse? Después detené la cocina. Marcá el laboratorio completo solo cuando puedas explicar cada punto.'),
+        'docker compose --profile case rm -sf kitchen',
+        B('No: the charge is another effect, with its own record; ask for the payment ledger before refunding. No: two different event IDs are two events for the kitchen; that duplicate is fixed where the event is born (lesson 18). Nothing: the tickets live in memory; a real service stores the event ID and its effect together, in one transaction of its own database.', 'No: el cobro es otro efecto, con su propio registro; antes de devolver se pide el registro de pagos. No: dos IDs de evento distintos son dos eventos para la cocina; ese duplicado se arregla donde nace el evento (lección 18). Nada: los tickets viven en memoria; un servicio real guarda el ID del evento y su efecto juntos, en una transacción de su propia base.'),
       ),
     ],
     'transactions',
@@ -5283,5 +5312,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   ];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.13.0', kit: '3.2.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.14.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

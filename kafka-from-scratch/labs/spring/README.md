@@ -8,9 +8,9 @@ Una aplicación completa con Java 21 y Spring Boot 4.2.1 que escribe y lee `lab3
 
 El curso fija Spring Boot 4.2.1. El soporte open source de la línea 4.2 termina el 31 de diciembre de 2027, según [spring.io](https://spring.io/projects/spring-boot#support), consultado el 21 de diciembre de 2026. Esa versión administra Spring for Apache Kafka 4.2.1 y `kafka-clients` 4.4.0.
 
-Course kit 3.2.0; image `kafka-course-spring:3.2.0`.
+Course kit 3.3.0; image `kafka-course-spring:3.3.0`.
 
-Kit del curso 3.2.0; imagen `kafka-course-spring:3.2.0`.
+Kit del curso 3.3.0; imagen `kafka-course-spring:3.3.0`.
 
 ## Run it / Ejecutalo
 

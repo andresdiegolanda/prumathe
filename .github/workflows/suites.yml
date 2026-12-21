@@ -158,6 +158,8 @@ jobs:
         run: node scripts/test-labs.mjs visor 2>&1 | tee -a "$RUNNER_TEMP/suite.log"
       - name: Suite kafbat
         run: node scripts/test-labs.mjs kafbat 2>&1 | tee -a "$RUNNER_TEMP/suite.log"
+      - name: Suite case
+        run: node scripts/test-labs.mjs case 2>&1 | tee -a "$RUNNER_TEMP/suite.log"
       - name: Qué falló
         if: failure()
         run: |

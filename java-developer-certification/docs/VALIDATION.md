@@ -4,6 +4,20 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## 0.3.1 and kit 0.2.0, 21 December 2026 / 0.3.1 y kit 0.2.0, 21 de diciembre de 2026
+
+The progress marks say what they know. On the last step of the lab, moving on and marking are two buttons: the one that moves on, and the right arrow of the keyboard, go to the checkpoint without marking, and another one marks the lab, with a line that says that the learner marks it: the site cannot see their terminal. A checkpoint already passed shows the mark and the attempt under way apart, and the line below the checkpoint says who set each mark. The keys stored in the browser do not change, nor does the moment when the checkpoint is marked; the marks that already existed keep their value. The kit did not change.
+
+Las marcas de avance dicen lo que saben. En el último paso del laboratorio, seguir y marcar son dos botones: el que sigue, y la flecha derecha del teclado, llevan al control sin marcar, y otro marca el laboratorio, con una línea que dice que lo marca quien cursa: el sitio no ve su terminal. Un control ya aprobado muestra la marca y el intento en curso por separado, y el renglón al pie del control dice quién puso cada marca. No cambian las claves guardadas en el navegador ni cuándo se pone la marca del control; las marcas que ya existían valen igual. El kit no cambió.
+
+**The browser.** On Windows 11 with headless Chrome, on lesson 01, in both languages, at 1366 by 768 and at 390 px wide, in the four skins: the right arrow and the button reach the checkpoint with no mark; the marking button sets it and it stays in view; with every answer right the checkpoint is passed; with one answer changed, the panel shows the mark and a score with one less; after a reload, the mark and a score of zero. In Reading, which has no steps, the walk starts at its marking button. Every new block stays inside its panel, with no parts over each other, no page overflow and no console error. The recording that a question opens is the same as in 0.3.0. `node scripts/build.mjs`, `node scripts/check.mjs` and `node scripts/test-visual.mjs java-developer-certification` pass.
+
+**El navegador.** En Windows 11 con Chrome sin interfaz, en la lección 01, en los dos idiomas, a 1366 por 768 y a 390 px de ancho, en las cuatro apariencias: con la flecha derecha y con el botón se llega al control sin marca; el botón de marcar la pone y queda a la vista; con todas las respuestas bien queda aprobado el control; con una cambiada, el panel muestra la marca y el puntaje con una menos; al recargar, la marca y el puntaje en cero. En Lectura, que no tiene pasos, el recorrido empieza en su botón de marcar. Cada bloque nuevo queda dentro de su panel, sin partes encimadas, sin desborde de la página ni errores de consola. La grabación que abre una pregunta es la misma que en la 0.3.0. `node scripts/build.mjs`, `node scripts/check.mjs` y `node scripts/test-visual.mjs java-developer-certification` pasan.
+
+**Not executed.** The programs and the labs, which did not change; the printed page; other browsers and the fonts of another system.
+
+**No ejecutado.** Los programas y los laboratorios, que no cambiaron; la página impresa; otros navegadores y las fuentes de otro sistema.
+
 ## 0.3.0 and kit 0.2.0, 21 December 2026 / 0.3.0 y kit 0.2.0, 21 de diciembre de 2026
 
 The big picture: the scene with its five areas, 26 pieces, 10 journeys with 82 stops and 11 magnifiers with 82 steps; seven programs of its own; three new terms in the glossary (class file, JVM, literal); and its entry on the home page. The kit did not change. On Windows 11 with Docker Engine 29.1.3 and Compose 2.40.3, Linux x86 containers, and Node.js 24.11.0.

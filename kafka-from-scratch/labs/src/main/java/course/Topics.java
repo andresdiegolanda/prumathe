@@ -32,7 +32,7 @@ final class Topics {
       case 10 -> Set.of("loop");
       case 11 -> Set.of("team");
       case 17 -> Set.of("delivery-demo");
-      case 19, 34 -> Set.of("eos-" + n);
+      case 19 -> Set.of("eos-19");
       case 22 -> Set.of("connect-orders-sink");
       case 24 -> Set.of("course-count-24");
       case 25 -> Set.of("course-joins-25");
@@ -42,6 +42,7 @@ final class Topics {
       case 30 -> Set.of("console");
       case 31 -> Set.of("cli-readers");
       case 33 -> Set.of("workers");
+      case 34 -> Set.of("eos-34", "tickets-34");
       case 35 -> Set.of("spring-kitchen");
       default -> Set.of();
     };

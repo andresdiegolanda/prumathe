@@ -2,6 +2,14 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Versión 1.3.2, 21 de diciembre de 2026
+
+Las marcas de avance dicen lo que saben. En el último paso del laboratorio, seguir y marcar son dos botones: el que sigue, y la flecha derecha del teclado, llevan al control sin marcar, y otro botón marca el laboratorio, con una línea que dice que lo marca quien cursa: el sitio no ve su terminal. Un control ya aprobado muestra la marca y el intento en curso por separado, y el renglón al pie del control dice quién puso cada marca. No cambian las claves guardadas en el navegador ni cuándo se pone la marca del control; las marcas que ya existían valen igual.
+
+En Windows 11 con Chrome, sobre la lección `one-token-at-a-time`, en los dos idiomas, a 1366x768 y a 390 px de ancho, en las cuatro apariencias: con la flecha derecha y con el botón se llega al control sin marca; el botón de marcar la pone y queda a la vista; con todas las respuestas bien queda aprobado el control; con una cambiada, el panel muestra la marca y el puntaje con una menos; al recargar, la marca y el puntaje en cero. En Lectura, que no tiene pasos, el recorrido empieza en su botón de marcar. Cada bloque nuevo queda dentro de su panel, sin partes encimadas, sin desborde de la página ni errores de consola. `npm run build`, `npm run check` y `node scripts/test-visual.mjs` pasan.
+
+No ejecutado: el laboratorio. El cambio no toca el kit, que sigue en la 1.3.0.
+
 ## Motor del panorama, 7 de diciembre de 2026
 
 El motor común del panorama (`assets/big-picture.js` y `assets/big-picture.css`) suma funciones que este curso no usa: filas con casilleros, tablas y fichas de lo que muestra una pieza, después segmentos y mensajes que un recorrido borra, después un glosario que convierte las palabras de los textos en un resumen y una ficha, y después lupas que abren una pieza y muestran cómo funciona por dentro, paso a paso. Nada cambia a la vista y la versión del curso no cambia.

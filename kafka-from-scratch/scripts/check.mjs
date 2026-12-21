@@ -46,6 +46,7 @@ const supported = new Set([
   'transactions',
   'eos',
   'verify',
+  'tickets',
   'schema',
   'connect-status',
   'outbox',
@@ -228,7 +229,7 @@ assert.equal(lessons[0].source, 'docker');
 assert.equal(lessons[0].lab.length, 5);
 // Lesson N uses lab N: it prepares labN, every numbered lab command it gives carries N, and every
 // topic named labN in its commands is one of its own.
-const unnumbered = new Set(['help', 'cluster', 'read-topic', 'describe-group', 'delivery', 'schema', 'connect-status', 'outbox', 'acl']);
+const unnumbered = new Set(['help', 'cluster', 'read-topic', 'describe-group', 'delivery', 'tickets', 'schema', 'connect-status', 'outbox', 'acl']);
 for (const l of lessons) {
   const commands = l.lab.map((s) => s.command).join('\n');
   assert.ok(commands.includes('docker compose run --rm lab prepare ' + l.id + '\n') || commands.endsWith('docker compose run --rm lab prepare ' + l.id), `lesson ${l.id} does not prepare lab${l.id}`);
@@ -254,7 +255,7 @@ for (const f of course.faq) {
   for (const slug of f.see || []) assert.ok(lessons.some((l) => l.slug === slug), 'a frequently asked question points to an unknown lesson: ' + slug);
   assert.ok(!/\b(lesson|lección) \d/.test(f.answer.en + ' ' + f.answer.es), 'a frequently asked question names a lesson by number');
 }
-assert.equal(steps, 171);
+assert.equal(steps, 175);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)
@@ -407,6 +408,19 @@ assert.ok(/KAFKA_CLUSTERS_0_READONLY: "true"/.test(kafbat), 'kafbat is read-only
 assert.ok(kafbat.includes('ports: ["127.0.0.1:18081:8080"]'), 'kafbat published on 127.0.0.1:18081');
 assert.ok(lessons[30].lab.some((s) => s.command === 'docker compose up -d kafbat'), 'lesson 30 starts the console');
 assert.ok(lessons[30].lab.some((s) => s.command.includes('docker compose stop kafbat')), 'lesson 30 stops the console');
+
+// The case of lesson 34: the kitchen runs from its source, mounted read-only and with no port
+// published. The kit carries one kitchen, the one that fails, and no fix.
+const kitchen = /\n  kitchen:\n([\s\S]*?)(?:\n  [a-z#]|\n[a-z]|$)/.exec(compose)?.[1] || '';
+assert.ok(kitchen.includes('profiles: [case]') && kitchen.includes(':/case:ro') && !kitchen.includes('ports:'), 'compose.yaml kitchen service');
+assert.ok(lessons[34].lab.some((s) => s.command === 'docker compose run --rm lab tickets verify'), 'lesson 34 checks the case');
+const zip = fs.readFileSync(path.join(root, 'downloads/kafka-labs.zip'));
+const zipNames = [];
+for (let i = zip.readUInt32LE(zip.length - 6); zip.readUInt32LE(i) === 0x02014b50; i += 46 + zip.readUInt16LE(i + 28)) zipNames.push(zip.toString('utf8', i + 46, i + 46 + zip.readUInt16LE(i + 28)));
+assert.equal(zipNames.filter((n) => /^labs\/case\/|KitchenApi/.test(n)).join(), 'labs/case/KitchenApi.java', 'the lab ZIP carries one kitchen');
+const kitchenJava = fs.readFileSync(path.join(root, 'labs/case/KitchenApi.java'), 'utf8');
+assert.ok(!/static final (?:Map|Set|ConcurrentHashMap)</.test(kitchenJava), 'labs/case/KitchenApi.java already remembers something: the kit carries the one that fails');
+assert.ok(!DASHES.test(kitchenJava), 'KitchenApi.java contains an en or em dash');
 
 // The big picture: the shared engine validates its data (ids, geometry, both languages, journeys
 // that move only along lines), every lab command it shows is one the lessons give, and the

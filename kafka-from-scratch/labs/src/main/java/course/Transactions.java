@@ -124,7 +124,7 @@ final class Transactions {
             .collect(Collectors.groupingBy(r -> "ready:" + r.value(), Collectors.counting()));
     Map<String, Long> observed =
         out.stream().collect(Collectors.groupingBy(ConsumerRecord::value, Collectors.counting()));
-    long backlog = Consuming.lag(n, "eos-" + n);
+    long backlog = Consuming.lag(topic(n), "eos-" + n);
     // Exactly once: six inputs, one output for each, none repeated, and nothing left to read.
     if (input.size() != 6
         || !expected.equals(observed)

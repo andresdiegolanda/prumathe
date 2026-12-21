@@ -294,3 +294,10 @@ El primer paso de cada laboratorio baja todo lo que el curso dejó, servicios op
 
 Origen: Kafka 2.8.0 y kit 3.1.0, haciendo los laboratorios: un visor de un kit anterior mostraba otra numeración y `prepare` no encontraba a kafka1 con los brokers detenidos ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
 Control: el primer paso de cada laboratorio empieza con la misma línea de borrado; las suites corren el borrado y la limpieza en un proyecto propio.
+
+### Una práctica sin guía se comprueba por su resultado, y su suite corre arreglos equivocados
+
+Cuando una práctica pide resolver algo sin pasos, el kit comprueba desde afuera lo que el arreglo produce, nunca el código, así que acepta cualquier diseño que dé el resultado. Su suite corre lo que se entrega y varios arreglos equivocados: cada uno tiene que fallar con su mensaje, y el bueno, pasar. Los arreglos viven fuera del kit, y un mensaje de falla dice qué se vio y a qué lección volver, sin dar la solución.
+
+Origen: el caso de la lección 34 de Kafka 2.14.0, una venta con dos tickets de cocina. Antes de construirlo, un probador mostró que desde afuera se distinguen recordar por pedido y comprobar e imprimir en dos momentos del arreglo bueno ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite `case` de [`scripts/test-labs.mjs`](../../kafka-from-scratch/scripts/test-labs.mjs), y `check.mjs` del curso, que revisa que el ZIP del kit traiga solo lo que se entrega.
