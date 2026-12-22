@@ -467,7 +467,7 @@ if (!fs.existsSync(rel('practice.html')) || !read('assets/app.js').includes('${p
 // 6. The big picture. The shared engine validates its data; what it says of memory is compared
 //    with the recordings, and every lesson and command it names with the lessons.
 const bp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'memory', 'fragments', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'traces/bytecode', 'lupas', 'big-picture-data', 'big-picture']) vm.runInNewContext(read(`assets/${name}.js`), bp);
+for (const name of ['curriculum', 'figures', 'glossary', 'memory', 'fragments', 'traces/00', 'traces/01', 'traces/03', 'traces/08', 'traces/27', 'traces/28', 'traces/picture', 'traces/bytecode', 'lupas', 'big-picture-data', 'big-picture']) vm.runInNewContext(read(`assets/${name}.js`), bp);
 const { BIG_PICTURE: picture, BigPicture: engine } = bp.window;
 const commandsOf = (slug) => new Set((course.lessons.find((l) => l.slug === slug)?.lab ?? []).flatMap((s) => s.command.split('\n').map((x) => x.trim())));
 const at = 'assets/big-picture-data.js';

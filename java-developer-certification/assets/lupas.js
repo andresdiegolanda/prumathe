@@ -159,10 +159,11 @@ window.JAVA_LUPAS = (() => {
       if (!st.key) return st;
       const trace = traces[st.key];
       if (trace.kind === 'compile-error') {
+        // The message goes beside the code, and not below: the box has to fit next to its piece.
         const line = trace.errors[0].line, empty = { line, out: '', stack: [], heap: [], statics: [] }, lay = layout(trace, [empty]);
-        lay.h = Math.max(lay.h, 110);
+        const w = W - STACK.x - 4, said = consoleOf(trace, empty), y = TOP + said.length * 10.5 + 11, h = Math.max(lay.code, y + 16);
         return {
-          ...fig((t) => svg(W, r1(lay.h), heads(t, true) + codeOf(trace, lay, line, new Set(), true) + consoleBox(trace, empty, lay, t) + `<g data-box="" class="lm-stop"><rect x="${STACK.x}" y="${TOP}" width="${W - STACK.x - 4}" height="${r1(lay.h - TOP - 1)}" rx="4"/>${txt((STACK.x + W - 4) / 2, 50, t('Does not compile', 'No compila'), 13, 'lm-red', ' text-anchor="middle"')}${txt((STACK.x + W - 4) / 2, 68, t('no class file is written', 'no se escribe ningún archivo de clase'), 9.2, 'lm-mute', ' text-anchor="middle"')}${txt((STACK.x + W - 4) / 2, 82, t('and nothing runs', 'y nada corre'), 9.2, 'lm-mute', ' text-anchor="middle"')}</g>`), st.caption),
+          ...fig((t) => svg(W, r1(h + 1), heads(t, true) + codeOf(trace, lay, line, new Set(), true) + `<g data-box="" class="lm-console"><rect x="${STACK.x}" y="${TOP}" width="${w}" height="${r1(y - TOP - 3)}" rx="4"/>${said.map(([l, cls], k) => txt(STACK.x + 7, TOP + 11.5 + k * 10.5, l, 8.4, cls)).join('')}</g><g data-box="" class="lm-stop"><rect x="${STACK.x}" y="${r1(y)}" width="${w}" height="${r1(h - y)}" rx="4"/>${txt(STACK.x + w / 2, (y + h) / 2 + 3, t('Does not compile: there is no class file', 'No compila: no hay archivo de clase'), 9, 'lm-red', ' text-anchor="middle"')}</g>`), st.caption),
           run: { key: st.key, sees: st.sees },
         };
       }
@@ -221,6 +222,19 @@ window.JAVA_LUPAS = (() => {
       run('00/Hello', { after: 3 }, { 'main.version': '21' }, 'Line 3 has run. version is a primitive variable: the 21 is in its box, in the frame of main.', 'Corrió la línea 3. version es una variable primitiva: el 21 está en su caja, en el marco de main.'),
       run('00/Hello', { after: 4 }, { 'main.name': '"Java" in the pool' }, 'Line 4 has run. "Java" is an object on the heap, and name holds the arrow to it.', 'Corrió la línea 4. "Java" es un objeto del montón, y name guarda la flecha hacia él.'),
       run('00/Hello', { after: 6 }, { out: 'Java\n21\n' }, 'Lines 5 and 6 have printed. The program reaches the end of main, and it is over.', 'Las líneas 5 y 6 imprimieron. El programa llega al final de main, y termina.'),
+    ]),
+    checks: lupa('compiler', B('The checks of the compiler', 'Las comprobaciones del compilador'), [
+      run('picture/After', {}, { error: 'cannot find symbol\n  symbol:   variable i\n  location: class After' }, 'Names. i belongs to the for of line 3, and ends with it. On line 6 there is no i.', 'Nombres. i es del for de la línea 3, y termina con él. En la línea 6 no hay ninguna i.'),
+      run('08/SumByte', {}, { error: 'incompatible types: possible lossy conversion from int to byte' }, 'Types. On line 5, byte + byte gives an int, and it does not go into a byte without a cast.', 'Tipos. En la línea 5, byte + byte da un int, y no entra en un byte sin un cast.'),
+      run('27/LabelNever', {}, { error: 'incompatible types: Item cannot be converted to java.lang.String' }, 'Casts. Line 4 wants a String from an Item. No object can be both: String is not in Item\'s tree, and it is final.', 'Casts. La línea 4 quiere un String de un Item. Ningún objeto puede ser las dos cosas: String no está en el árbol de Item, y es final.'),
+      run('28/WildPlain', {}, { error: 'incompatible types: Box<Book> cannot be converted to Box<Item>' }, 'Generics. A Book is an Item. On line 5, a Box<Book> is not a Box<Item>.', 'Genéricos. Un Book es un Item. En la línea 5, un Box<Book> no es un Box<Item>.'),
+      run('picture/Both', {}, { error: 'reference to show is ambiguous\n  both method show(java.lang.String) in Both and method show(java.lang.Integer) in Both match' }, 'Overloading. On line 3, null fits String and Integer, and neither is more specific than the other.', 'Sobrecarga. En la línea 3, null entra en String y en Integer, y ninguno es más específico que el otro.'),
+      run('picture/Half', {}, { error: 'variable days might not have been initialized' }, 'Definite assignment. If the test of line 4 is false, line 6 finds days with no value.', 'Asignación definitiva. Si la condición de la línea 4 es false, la línea 6 encuentra a days sin valor.'),
+      run('picture/Endless', {}, { error: 'unreachable statement' }, 'Unreachable code. The loop of line 4 has no way out, so line 7 can never run.', 'Código inalcanzable. El bucle de la línea 4 no tiene salida, así que la línea 7 no puede correr nunca.'),
+      run('picture/NoCopies', {}, { error: 'unreported exception java.lang.Exception; must be caught or declared to be thrown' }, 'Checked exceptions. Line 7 throws an Exception, and lend neither catches it nor declares it.', 'Excepciones verificadas. La línea 7 tira una Exception, y lend no la captura ni la declara.'),
+      run('picture/Days', {}, { error: 'the switch expression does not cover all possible input values' }, 'Exhaustiveness. The switch of line 4 gives a value, and only 1 and 2 have one. It needs a default.', 'Exhaustividad. El switch de la línea 4 da un valor, y solo el 1 y el 2 tienen uno. Le falta un default.'),
+      run('picture/Turned', { start: true }, { frames: 'main', out: '' }, 'This one passes: an Item can be a Disc, so the cast of line 4 is accepted. No line has run yet.', 'Este pasa: un Item puede ser un Disc, así que el cast de la línea 4 se acepta. Todavía no corrió ninguna línea.'),
+      run('picture/Turned', { after: 4 }, { 'main.item': 'Book', exception: 'ClassCastException' }, 'Line 4 runs, and the object is a Book: ClassCastException. javac knew the type of the variable, not its object.', 'Corre la línea 4, y el objeto es un Book: ClassCastException. javac conocía el tipo de la variable, no su objeto.'),
     ]),
     value: lupa('stack', B('A value is copied, an arrow too', 'Un valor se copia, una flecha también'), [
       run('03/ByValue', { after: 3 }, { 'main.pages': '310' }, 'Line 3: pages holds 310, in the frame of main.', 'Línea 3: pages guarda 310, en el marco de main.'),

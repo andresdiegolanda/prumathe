@@ -1,13 +1,20 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-21",
+  "recorded": "2026-12-22",
   "fragments": [
+    {"file":"After.java","sha256":"d651839566f0274164946b77de053ebe9d6357b322d6d4faee38be55014f0f9a","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable i\n  location: class After"}]},
+    {"file":"Both.java","sha256":"9162bdb497a30e38997720afabf5a3046d0d16f637cb1dbf242e7572748e8895","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to show is ambiguous\n  both method show(java.lang.String) in Both and method show(java.lang.Integer) in Both match"}]},
     {"file":"Boxes.java","sha256":"3cd5a9ac0271679fb02dc4fe8057534e2f97882e11734fc765689ada8928109d","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"none\" is null","line":11,"out":"true\nfalse\ntrue\n"},
     {"file":"Cells.java","sha256":"ccd5d3b0b3cd4b2839fff5670e1325084b621ff8469d02aa01cee033dde62995","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 3 out of bounds for length 3","line":9,"out":"3\nnull\n"},
+    {"file":"Days.java","sha256":"7a156d98975d98139e9addc9992f214dc0289f36f91e0473247edd5aa7ce5114","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"Endless.java","sha256":"6493b98d70dd2bd659f82d7725101949744d9cb91c4acde91461697f4e2b6f5e","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":7,"message":"unreachable statement"}]},
     {"file":"Frames.java","sha256":"0123d80d9d2e1e6a43418a3d47ef752505b13f2ef1f948b03081c021ac27bb3f","kind":"prints","out":"310\n310\n"},
+    {"file":"Half.java","sha256":"7f3024beba9f6774c6875aa85baba91e18dbe865e76f3f3c6d665a216818b03c","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":6,"message":"variable days might not have been initialized"}]},
     {"file":"IntoList.java","sha256":"444ecddd75410127756d0e59b6314a1043b118a2eb14ef6735829bd00b0b4510","kind":"prints","out":"true\n127\n"},
     {"file":"Library.java","sha256":"1f3dc70040071f2e78a795d0ec2e2fc9585f0b754a5bd98b926ec2202b521330","kind":"prints","out":"310\n1\n"},
+    {"file":"NoCopies.java","sha256":"b1c6e94d042ce47d52e62079cf0560f4cdf5588f1ed666747b6dc373512f0fdc","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":7,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
     {"file":"Roots.java","sha256":"8ce67daf13e85102416da4e90f9e3dc5e3a93da26042309c02edf989d91698c6","kind":"prints","out":"done\n"},
-    {"file":"Texts.java","sha256":"26260068b498e0f9afef1517ea264e87379c54c39a462aafb57d63f33490e7be","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"}
+    {"file":"Texts.java","sha256":"26260068b498e0f9afef1517ea264e87379c54c39a462aafb57d63f33490e7be","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"},
+    {"file":"Turned.java","sha256":"7f8d7568b0fb544d821392574c8a390f533af643ffed738cb6538a11db4f9bbc","kind":"throws","exception":"java.lang.ClassCastException","message":"class Book cannot be cast to class Disc (Book and Disc are in unnamed module of loader 'app')","line":4,"out":""}
   ]
 }

@@ -4,6 +4,28 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## 0.14.0 and kit 0.9.0, 22 December 2026 / 0.14.0 y kit 0.9.0, 22 de diciembre de 2026
+
+The big picture gains journey P, "What the compiler stops", with ten stops through lessons 08, 13, 14, 17, 27 and 28, and the magnifier of the checks of the compiler, with eleven steps. In the magnifiers, a program that does not compile is drawn with the message of javac beside its code, and no longer below it. The kit, the scene, the lessons and the exam layer do not change.
+
+El panorama suma el recorrido P, "Lo que el compilador frena", con diez paradas por las lecciones 08, 13, 14, 17, 27 y 28, y la lupa de las comprobaciones del compilador, con once pasos. En las lupas, un programa que no compila se dibuja con el mensaje de javac al lado de su código, y ya no debajo. El kit, la escena, las lecciones y la capa de examen no cambian.
+
+**The records and the recordings.** On Windows 11 with Docker Engine 29.1.3, Linux x86 containers, and Node.js 24.11.0. `node scripts/verify.mjs` ran the 1040 programs of 189 folders, seven of them new, and recorded 135 folders step by step, three times in a row with the programs as they are published: the second and the third run changed none of the files it writes. No record and no recording from before changed.
+
+**Los registros y las grabaciones.** En Windows 11 con Docker Engine 29.1.3, contenedores Linux x86, y Node.js 24.11.0. `node scripts/verify.mjs` corrió los 1040 programas de 189 carpetas, siete de ellos nuevos, y grabó 135 carpetas paso a paso, tres veces seguidas con los programas tal como se publican: la segunda corrida y la tercera no cambiaron ninguno de los archivos que escribe. No cambió ningún registro ni ninguna grabación anterior.
+
+**What the journey says.** Each step of the new magnifier is a recording: nine programs that javac refused, with its message, and one that it accepted and that ended with a ClassCastException. `node scripts/check.mjs` compares the message, the line and the state of memory with the recording, and each command with the lab of its lesson. The rules come from the sections of the language specification that the lessons and the big picture already list. The journey does not say in which order javac makes its checks, because the specification does not.
+
+**Lo que dice el recorrido.** Cada paso de la lupa nueva es una grabación: nueve programas que javac rechazó, con su mensaje, y uno que aceptó y que terminó con una ClassCastException. `node scripts/check.mjs` compara el mensaje, la línea y el estado de la memoria con la grabación, y cada comando con el laboratorio de su lección. Las reglas salen de las secciones de la especificación del lenguaje que las lecciones y el panorama ya listan. El recorrido no dice en qué orden hace javac sus comprobaciones, porque la especificación no lo dice.
+
+**The browser.** With headless Chrome, the whole big picture in English and in Spanish, in Classic, Dark, Reading and Projector, at 1366 by 768, at 1024 by 768 and at 390 by 844: the 92 stops of the 11 journeys and the 93 steps of the 12 magnifiers. No console error, no sideways scroll and no text out of its box. At 1366 by 768 every magnifier is in view and clear of its piece; at 390 px it covers the scene, as it is made to. At 1024 by 768 it is clear in Classic and in Dark. In Reading it covers its piece in 25 of the 92 stops in Spanish and in 24 in English, none of them of journey P; before this change it was 26 and 25 of 82. In Projector, in 68 in Spanish and in 49 in English, eight and seven of them of journey P; before, 60 and 42 of 82. The panel beside the scene repeats the text of the stop.
+
+**El navegador.** Con Chrome sin interfaz, el panorama entero en inglés y en español, en Clásico, Oscuro, Lectura y Proyector, a 1366 por 768, a 1024 por 768 y a 390 por 844: las 92 paradas de los 11 recorridos y los 93 pasos de las 12 lupas. Ningún error de consola, ningún desplazamiento hacia los costados y ningún texto fuera de su caja. A 1366 por 768 cada lupa queda a la vista y sin tapar su pieza; a 390 px tapa la escena, como está hecha. A 1024 por 768 no la tapa en Clásico ni en Oscuro. En Lectura tapa su pieza en 25 de las 92 paradas en español y en 24 en inglés, ninguna del recorrido P; antes de este cambio eran 26 y 25 de 82. En Proyector, en 68 en español y en 49 en inglés, ocho y siete de ellas del recorrido P; antes, 60 y 42 de 82. El panel al lado de la escena repite el texto de la parada.
+
+**Not executed.** Other browsers, a screen reader and the printed page. The fonts of another system, until `suites.yml` runs `scripts/test-visual.mjs` on Linux at night.
+
+**No ejecutado.** Otros navegadores, un lector de pantalla y la página impresa. Las fuentes de otro sistema, hasta que `suites.yml` corra `scripts/test-visual.mjs` en Linux de noche.
+
 ## 0.13.0 and kit 0.9.0, 22 December 2026 / 0.13.0 y kit 0.9.0, 22 de diciembre de 2026
 
 The exam layer of unit 2: the bank of lessons 08 to 14, 62 questions; 38 traps, each one with its rule, its smallest example and, when the example runs, the step of the drawing where it shows; 21 review cards; the page of the unit, with its round, its boss, its catalog and its cards; and the Exam tab of the seven lessons. A question or a trap can now ask for a panel other than the one of its lesson. The kit does not change, and neither do the scenes, the labs and the checkpoints of the lessons, nor the bank of unit 1.
