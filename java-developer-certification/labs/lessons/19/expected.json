@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Child.java","sha256":"3d79176d5f2945fe97de9ff84c82c09c9cd901d0846717fe9ff5173b126b04f5","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":9,"message":"'{' expected"}]},
+    {"file":"Extra.java","sha256":"f43cdbd8ec59575e8c4730f012ec42137d1566eea1e0ec2cae92274300d5ba63","kind":"compile-error","errors":[{"code":"compiler.err.record.cannot.declare.instance.fields","line":9,"message":"field declaration must be static\n  (consider replacing field with record component)"}]},
+    {"file":"Member.java","sha256":"62bf7e50422c425b65b26dd92838c036f47284fccf299c507740ac29b0ffa356","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"number 0","line":13,"out":"Card[name=Ana, number=7]\n3 7\nCard[name=Luis, number=1]\n"},
+    {"file":"NoGet.java","sha256":"1d665e596d308b3cd5b031c8449abb67605d592f75db41cb8834965ace44b499","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method getTitle()\n  location: variable book of type Book"},{"code":"compiler.err.report.access","line":5,"message":"pages has private access in Book"}]},
+    {"file":"Same.java","sha256":"d136d1b4ccccb7ad9cbf3df429e5bf0242164984a4e38e668c2459e75782ecc0","kind":"prints","out":"false true true\nfalse true\n"},
+    {"file":"WithList.java","sha256":"6ce8bae30a051d7bd285872f4b5ec5de1082d7795da53d086e2c9601de5cf204","kind":"prints","out":"Shelf[titles=[Dune, Emma]] Safe[titles=[Dune]]\n"}
+  ]
+}

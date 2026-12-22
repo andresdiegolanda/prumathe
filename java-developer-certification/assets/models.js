@@ -5,9 +5,9 @@
    A beat is M(en, es, moves), as in curriculum.js: after, calling, start or end choose the step of
    the recording, and mark and at name what to point at by its path (pages, book.pages, book->,
    nums[1], grid[1][2], @2, line, out, code, stack, heap, pool, cache, lost). show names what the
-   lesson adds to the drawing: pool, cache, returned, lost, and panel, what is drawn beside memory:
-   tape, ladder, block, time, rulers, flow or turns. A scene with a show of its own does not use the
-   one of the lesson. In a scene with a tape, eval: k shows a line half run, with k parts of its
+   lesson adds to the drawing: pool, cache, returned, lost, classes, and panel, what is drawn beside
+   memory: tape, ladder, block, time, rulers, flow, turns, birth, gate, fences, record or filter. A
+   scene with a show of its own does not use the one of the lesson. In a scene with a tape, eval: k shows a line half run, with k parts of its
    expression evaluated; #name marks a part of the panel. assets/memory.js draws them and reads the
    beats. */
 window.JAVA_MODELS = (() => {
@@ -451,5 +451,356 @@ window.JAVA_MODELS = (() => {
         },
       ],
     },
+    birth: {
+      show: { panel: 'birth' },
+      scenes: [
+        { program: '15/Born' },
+        {
+          program: '15/Order',
+          control: {
+            key: 'first',
+            label: B('In the class, first', 'En la clase, primero'),
+            options: [['15/Order', 'the field', 'el campo'], ['15/OrderSwap', 'the block', 'el bloque'], ['15/OrderRead', 'a block that reads', 'un bloque que lee']],
+            stories: {
+              '15/OrderSwap': [
+                M('Now the block is written before the field. The box pages already exists, with its 0, so the block can store in it: 200.', 'Ahora el bloque está escrito antes que el campo. La caja pages ya existe, con su 0, así que el bloque puede guardar en ella: 200.', { after: 8, mark: ['#2', '@1'] }),
+                M('Then comes the initializer of the field, because it is written below: 100 replaces the 200.', 'Después viene el inicializador del campo, porque está escrito abajo: 100 reemplaza al 200.', { after: 9, mark: ['#3', '@1'] }),
+                M('The constructor prints 100. The same two lines in another order leave another value.', 'El constructor imprime 100. Las mismas dos líneas en otro orden dejan otro valor.', { after: 11, mark: ['out', '#4'] }),
+              ],
+              '15/OrderRead': [
+                M('Here the block, which is above the field, reads pages instead of storing in it.', 'Acá el bloque, que está arriba del campo, lee pages en vez de guardarle algo.', { mark: ['line'] }),
+                M('The compiler does not allow it: an initializer cannot read by its name a field declared further down. Storing in it was allowed.', 'El compilador no lo permite: un inicializador no puede leer por su nombre un campo declarado más abajo. Guardarle algo sí se podía.', { mark: ['stack'] }),
+                M('The message: illegal forward reference.', 'El mensaje: illegal forward reference.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '15/Chain',
+          control: {
+            key: 'call',
+            label: B('this(310) is', 'this(310) está'),
+            options: [['15/Chain', 'the first line', 'en la primera línea'], ['15/ChainLate', 'the second line', 'en la segunda línea']],
+            stories: {
+              '15/ChainLate': [
+                M('The same two lines of the constructor, the other way round: first title = t, then this(310).', 'Las mismas dos líneas del constructor, al revés: primero title = t, después this(310).', { mark: ['line'] }),
+                M('A call to this(...) can only be the first statement of a constructor. The compiler stops here.', 'Una llamada a this(...) solo puede ser la primera sentencia de un constructor. El compilador se frena acá.', { mark: ['stack'] }),
+                M('The message says it: call to this must be first statement in constructor.', 'El mensaje lo dice: call to this must be first statement in constructor.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'class-area': {
+      show: { classes: true },
+      scenes: [
+        {
+          program: '16/Shared',
+          control: {
+            key: 'count',
+            label: B('count is declared', 'count se declara'),
+            options: [['16/Shared', 'static int count', 'static int count'], ['16/Own', 'int count', 'int count']],
+            stories: {
+              '16/Own': [
+                M('Without static, count is one more field of each object. The box of the class Loan has nothing inside.', 'Sin static, count es un campo más de cada objeto. La caja de la clase Loan no tiene nada adentro.', { calling: 3, mark: ['class Loan', 'this.count'] }),
+                M('The second Loan starts with its own count at 0, and takes it to 1. It does not know about the first one.', 'El segundo Loan arranca con su propio count en 0, y lo lleva a 1. Del primero no sabe nada.', { after: [14, 2], mark: ['this.count', 'this.id'] }),
+                M('It prints 1 and 1: two boxes that happen to hold the same number.', 'Imprime 1 y 1: dos cajas que casualmente guardan el mismo número.', { after: 6, mark: ['a.count', 'b.count', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '16/Once',
+          show: { classes: true, panel: 'birth' },
+          control: {
+            key: 'use',
+            label: B('Lines 4 and 5 use', 'Las líneas 4 y 5 usan'),
+            options: [['16/Once', 'new Book()', 'new Book()'], ['16/OnceField', 'Book.made', 'Book.made'], ['16/OnceConst', 'Book.MAX', 'Book.MAX']],
+            stories: {
+              '16/OnceField': [
+                M('Line 3 only declares a variable of type Book. The class does not move.', 'La línea 3 solo declara una variable de tipo Book. La clase no se mueve.', { after: 3, mark: ['a', 'line'] }),
+                M('Reading a static field is using the class: before giving the value, Book is initialized. There is no object, and there will not be one.', 'Leer un campo estático es usar la clase: antes de dar el valor, Book se inicializa. No hay ningún objeto, y no lo va a haber.', { calling: 4, mark: ['class Book', '#1'] }),
+                M('n receives 10: the value that the static block left.', 'n recibe 10: el valor que dejó el bloque estático.', { after: 4, mark: ['n', 'Book.made', '#3'] }),
+                M('Line 5 reads it again. The class is ready, so nothing of it runs a second time.', 'La línea 5 lo lee otra vez. La clase ya está lista, así que nada de ella corre por segunda vez.', { after: 5, mark: ['n', 'class Book'] }),
+              ],
+              '16/OnceConst': [
+                M('MAX is static final and starts with a constant: 50. The compiler already knows its value.', 'MAX es static final y arranca con una constante: 50. El compilador ya conoce su valor.', { after: 3, mark: ['line'] }),
+                M('Line 4 reads it, and Book is not in the class area: using a constant like this one does not initialize the class.', 'La línea 4 la lee, y Book no está en la zona de clases: usar una constante como esta no inicializa la clase.', { after: 4, mark: ['n', 'line'] }),
+                M('Nor does line 5. The program ends and the static block never ran.', 'La línea 5 tampoco. El programa termina y el bloque estático nunca corrió.', { after: 5, mark: ['n', 'line'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '16/NoThis',
+          control: {
+            key: 'body',
+            label: B('Line 14', 'La línea 14'),
+            options: [['16/NoThis', 'return days', 'return days'], ['16/NoThisRead', 'return days + pages', 'return days + pages']],
+            stories: {
+              '16/NoThisRead': [
+                M('Now the static method also reads pages, a field that each object has for itself.', 'Ahora el método estático también lee pages, un campo que cada objeto tiene para sí.', { mark: ['line'] }),
+                M('Pages of which Book? A static method has no this to answer that. The compiler stops here, although the call is written with a variable in front.', '¿Las pages de qué Book? Un método estático no tiene un this que lo conteste. El compilador se frena acá, aunque la llamada esté escrita con una variable adelante.', { mark: ['stack'] }),
+                M('The message: non-static variable pages cannot be referenced from a static context.', 'El mensaje: non-static variable pages cannot be referenced from a static context.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    gate: {
+      show: { panel: 'gate' },
+      scenes: [
+        {
+          program: '17/Widen',
+          control: {
+            key: 'type',
+            label: B('n is a', 'n es un'),
+            options: [['17/Widen', 'int', 'int'], ['17/WidenBox', 'Integer', 'Integer'], ['17/WidenDouble', 'double', 'double']],
+            stories: {
+              '17/WidenBox': [
+                M('Now n is declared Integer. The value is the same, 5, and the call is written the same.', 'Ahora n está declarada Integer. El valor es el mismo, 5, y la llamada se escribe igual.', { after: 3, mark: ['n', '#call'] }),
+                M('Phase 1 finds two that accept an Integer as it is: show(Integer) and show(Object). The more specific wins: every Integer is an Object, and not the other way round.', 'La fase 1 encuentra dos que aceptan un Integer tal cual: show(Integer) y show(Object). Gana el más específico: todo Integer es un Object, y no al revés.', { calling: 4, mark: ['#2', '#3', '#phase1'] }),
+                M('It prints Integer. show(long) would need unboxing, and that is for phase 2.', 'Imprime Integer. show(long) necesitaría unboxing, y eso es de la fase 2.', { after: 10, mark: ['out', '#1'] }),
+              ],
+              '17/WidenDouble': [
+                M('n is a double. In phase 1 nobody can take it: long is a narrower type, and the other two want an object.', 'n es un double. En la fase 1 nadie lo puede recibir: long es un tipo más angosto, y los otros dos quieren un objeto.', { after: 3, mark: ['n', '#phase1'] }),
+                M('Phase 2 allows boxing: the double becomes a Double, and a Double is an Object. It is not an Integer.', 'La fase 2 permite boxing: el double pasa a ser un Double, y un Double es un Object. No es un Integer.', { calling: 4, mark: ['#3', '#phase2', 'x->'] }),
+                M('It prints Object.', 'Imprime Object.', { after: 13, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '17/Last',
+          control: {
+            key: 'object',
+            label: B('show(Object)', 'show(Object)'),
+            options: [['17/Last', 'is there', 'está'], ['17/LastOnly', 'is not there', 'no está']],
+            stories: {
+              '17/LastOnly': [
+                M('Without show(Object), two candidates are left for an int.', 'Sin show(Object), quedan dos candidatos para un int.', { after: 3, mark: ['#call', '#1', '#2'] }),
+                M('Phases 1 and 2 find nobody: an int is boxed into an Integer, never into a Long. Only phase 3 is left, and there show(int...) applies.', 'Las fases 1 y 2 no encuentran a nadie: un int se envuelve en un Integer, nunca en un Long. Queda la fase 3, y ahí se aplica show(int...).', { calling: 4, mark: ['#phase3', '#1'] }),
+                M('The parameter x is an array that the compiler makes for the call, with the 5 inside.', 'El parámetro x es un arreglo que el compilador arma para la llamada, con el 5 adentro.', { calling: 4, mark: ['x', 'x->'] }),
+                M('It prints int...', 'Imprime int...', { after: 7, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '17/Null',
+          control: {
+            key: 'given',
+            label: B('The call', 'La llamada'),
+            options: [['17/Null', 'show(null)', 'show(null)'], ['17/NullTwo', 'and a show(Integer)', 'y un show(Integer)'], ['17/Declared', 'an Object variable', 'una variable Object']],
+            stories: {
+              '17/NullTwo': [
+                M('One more method, show(Integer). null can go to the three of them, all in phase 1.', 'Un método más, show(Integer). null puede ir a los tres, todos en la fase 1.', { mark: ['#1', '#2', '#3'] }),
+                M('String is more specific than Object, and so is Integer. But between String and Integer neither is: a String is not an Integer, nor the other way round.', 'String es más específico que Object, e Integer también. Pero entre String e Integer ninguno lo es: un String no es un Integer, ni al revés.', { mark: ['#2', '#3', '#result'] }),
+                M('The compiler does not toss a coin: reference to show is ambiguous. Nothing runs.', 'El compilador no tira una moneda: reference to show is ambiguous. Nada corre.', { mark: ['line', 'out'] }),
+              ],
+              '17/Declared': [
+                M('title is declared Object, and its arrow goes to a String.', 'title está declarada Object, y su flecha va hacia un String.', { after: 3, mark: ['title', 'title->'] }),
+                M('The compiler looks at the declared type, not at the object: for it, title is an Object, and show(String) does not apply.', 'El compilador mira el tipo declarado, no el objeto: para él, title es un Object, y show(String) no se aplica.', { calling: 4, mark: ['#call', '#1', '#2'] }),
+                M('It prints Object, with a String inside.', 'Imprime Object, con un String adentro.', { after: 7, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    fences: {
+      show: {},
+      scenes: [
+        {
+          program: '18/Shadow',
+          control: {
+            key: 'left',
+            label: B('Line 11', 'La línea 11'),
+            options: [['18/Shadow', 'pages = pages', 'pages = pages'], ['18/ShadowThis', 'this.pages = pages', 'this.pages = pages']],
+            stories: {
+              '18/ShadowThis': [
+                M('The same two boxes with the same name: the parameter, in the frame, and the field, in the object.', 'Las mismas dos cajas con el mismo nombre: el parámetro, en el marco, y el campo, en el objeto.', { calling: 3, mark: ['pages', 'this.pages'] }),
+                M('this.pages follows the arrow of this: it names the field, whatever the parameter is called.', 'this.pages sigue la flecha de this: nombra al campo, se llame como se llame el parámetro.', { after: 11, mark: ['this', 'this.pages'] }),
+                M('It prints 310.', 'Imprime 310.', { after: 4, mark: ['book.pages', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '18/Inside',
+          show: { panel: 'fences' },
+          control: {
+            key: 'ask',
+            label: B('Who asks', 'Quién pide'),
+            options: [['18/Inside', 'subclass', 'subclase'], ['18/Through', 'by ArrayList', 'por ArrayList'], ['18/Outside', 'another', 'otra'], ['18/Private', 'private', 'private']],
+            stories: {
+              '18/Through': [
+                M('Shelf is the same subclass, and asks for the same field. But now it asks for the one of list, declared ArrayList.', 'Shelf es la misma subclase, y pide el mismo campo. Pero ahora pide el de list, declarada ArrayList.', { mark: ['line', '#from'] }),
+                M('Outside the package, protected serves a subclass for its own objects: the reference has to be a Shelf, or a subclass of Shelf. An ArrayList could be any other list.', 'Fuera del paquete, protected le sirve a una subclase para sus propios objetos: la referencia tiene que ser un Shelf, o una subclase de Shelf. Un ArrayList podría ser cualquier otra lista.', { mark: ['#protected', '#result'] }),
+                M('modCount has protected access in java.util.AbstractList.', 'modCount has protected access in java.util.AbstractList.', { mark: ['out'] }),
+              ],
+              '18/Outside': [
+                M('Now the one who asks is Outside, in line 6. It is not in java.util and it does not extend anything.', 'Ahora el que pide es Outside, en la línea 6. No está en java.util y no extiende nada.', { mark: ['line', '#from'] }),
+                M('Its place is outside the fence of protected. It does not matter that shelf is a Shelf: what counts is the class where the line is written.', 'Su lugar está afuera del cerco de protected. No importa que shelf sea un Shelf: lo que cuenta es la clase donde está escrita la línea.', { mark: ['#protected', '#result'] }),
+                M('The compiler stops it.', 'El compilador lo frena.', { mark: ['out'] }),
+              ],
+              '18/Private': [
+                M('room is private: its fence is the smallest one, the class itself.', 'room es private: su cerco es el más chico, la clase misma.', { mark: ['#private', '#member'] }),
+                M('Private is in the same package, even in the same file, and it stays outside.', 'Private está en el mismo paquete, hasta en el mismo archivo, y queda afuera.', { mark: ['#package', '#from'] }),
+                M('room has private access in Shelf.', 'room has private access in Shelf.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '18/Escape',
+          show: {},
+          control: {
+            key: 'store',
+            label: B('Loan', 'Loan'),
+            options: [['18/Escape', 'stores the arrow', 'guarda la flecha'], ['18/EscapeCopy', 'stores a copy', 'guarda una copia'], ['18/EscapeOut', 'hands its array out', 'entrega su arreglo']],
+            stories: {
+              '18/EscapeCopy': [
+                M('d.clone() makes another array with the same numbers, and the object keeps that one.', 'd.clone() hace otro arreglo con los mismos números, y el objeto se queda con ese.', { after: 12, mark: ['this.days', 'this.days->'] }),
+                M('Line 5 writes in the array of main. The one of the object is another.', 'La línea 5 escribe en el arreglo de main. El del objeto es otro.', { after: 5, mark: ['days[0]', 'loan.days->'] }),
+                M('It prints 14: nobody outside has an arrow to the inside.', 'Imprime 14: nadie de afuera tiene una flecha hacia adentro.', { after: 6, mark: ['out'] }),
+              ],
+              '18/EscapeOut': [
+                M('The constructor copies, so the object starts well protected.', 'El constructor copia, así que el objeto arranca bien protegido.', { after: 4, mark: ['days->', 'loan.days->'] }),
+                M('But days() returns the arrow to its own array. out points at the inside of the object.', 'Pero days() devuelve la flecha hacia su propio arreglo. out apunta al interior del objeto.', { after: 5, mark: ['out', 'loan.days'] }),
+                M('Line 6 changes it from outside.', 'La línea 6 lo cambia desde afuera.', { after: 6, mark: ['out[0]'] }),
+                M('It prints 0. A copy when it comes in and another one when it goes out: return days.clone().', 'Imprime 0. Una copia al entrar y otra al salir: return days.clone().', { after: 7, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'record-parts': {
+      show: {},
+      scenes: [
+        { program: '19/Card', show: { panel: 'record' } },
+        {
+          program: '19/Filter',
+          show: { panel: 'filter' },
+          control: {
+            key: 'body',
+            label: B('With pages below 1', 'Con pages menor que 1'),
+            options: [['19/Filter', 'pages = 1', 'pages = 1'], ['19/FilterThrow', 'throw', 'throw'], ['19/FilterThis', 'this.pages = 1', 'this.pages = 1']],
+            stories: {
+              '19/FilterThrow': [
+                M('The same -5 arrives, and the test is true.', 'Llega el mismo -5, y la condición es true.', { after: 10, mark: ['pages', '#pages'] }),
+                M('This filter does not correct: it throws an exception. The constructor is cut before storing anything, and book never receives an arrow.', 'Este filtro no corrige: tira una excepción. El constructor se corta antes de guardar nada, y book nunca recibe una flecha.', { end: true, mark: ['line', 'out', '#pages'] }),
+              ],
+              '19/FilterThis': [
+                M('Line 11 tries to store in the field itself, with this.pages.', 'La línea 11 intenta guardar en el campo mismo, con this.pages.', { mark: ['line'] }),
+                M('In a compact constructor the compiler does that, once, when the body ends. The body can only change the parameters.', 'En un constructor compacto eso lo hace el compilador, una vez, cuando termina el cuerpo. El cuerpo solo puede cambiar los parámetros.', { mark: ['stack'] }),
+                M('cannot assign a value to final variable pages.', 'cannot assign a value to final variable pages.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '19/Open',
+          show: {},
+          control: {
+            key: 'copy',
+            label: B('The constructor', 'El constructor'),
+            options: [['19/Open', 'the one of the compiler', 'el del compilador'], ['19/OpenCopy', 'days = days.clone()', 'days = days.clone()']],
+            stories: {
+              '19/OpenCopy': [
+                M('A compact constructor changes the parameter for a copy: days points at a new array.', 'Un constructor compacto cambia el parámetro por una copia: days apunta a un arreglo nuevo.', { after: 12, mark: ['days', 'days->'] }),
+                M('When the body ends, the field receives that arrow, not the one that came in.', 'Cuando termina el cuerpo, el campo recibe esa flecha, no la que entró.', { after: [11, 2], mark: ['this.days', 'this.days->'] }),
+                M('main changes its array and the one of the record does not notice: 14.', 'main cambia su arreglo y el del record no se entera: 14.', { after: 6, mark: ['days[0]', 'loan.days[0]', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    constants: {
+      show: { classes: true },
+      scenes: [
+        { program: '20/Kinds' },
+        {
+          program: '20/ByName',
+          control: {
+            key: 'name',
+            label: B('Line 4 asks for', 'La línea 4 pide'),
+            options: [['20/ByName', '"MAP"', '"MAP"'], ['20/ByNameNo', '"Map"', '"Map"']],
+            stories: {
+              '20/ByNameNo': [
+                M('The same call with "Map". valueOf looks for a constant with exactly that name.', 'La misma llamada con "Map". valueOf busca una constante con exactamente ese nombre.', { calling: 4, mark: ['name', 'class Kind'] }),
+                M('There is BOOK and there is MAP. It does not answer null: it throws IllegalArgumentException, inside the valueOf that the compiler added to Kind.', 'Está BOOK y está MAP. No contesta null: tira IllegalArgumentException, adentro del valueOf que el compilador le agregó a Kind.', { end: true, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '20/Bodies',
+          control: {
+            key: 'which',
+            label: B('k is', 'k es'),
+            options: [['20/Bodies', 'Kind.MAP', 'Kind.MAP'], ['20/BodiesBook', 'Kind.BOOK', 'Kind.BOOK']],
+            stories: {
+              '20/BodiesBook': [
+                M('Now k points at the object of BOOK, which has no body of its own.', 'Ahora k apunta al objeto de BOOK, que no tiene cuerpo propio.', { after: 3, mark: ['k', 'k->'] }),
+                M('k.days() goes to the method of the enum, in line 13.', 'k.days() va al método del enum, en la línea 13.', { after: 13, mark: ['line'] }),
+                M('It prints 21.', 'Imprime 21.', { after: 4, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'outer-arrow': {
+      show: {},
+      scenes: [
+        {
+          program: '21/Inner',
+          control: {
+            key: 'kind',
+            label: B('Slot is', 'Slot es'),
+            options: [['21/Inner', 'inner', 'interna'], ['21/InnerStatic', 'static', 'static'], ['21/InnerNo', 'inner, with no shelf', 'interna, sin shelf']],
+            stories: {
+              '21/InnerStatic': [
+                M('With static, Slot is only a class whose name is inside another one: new Shelf.Slot(), and no shelf in front.', 'Con static, Slot es solo una clase con el nombre adentro de otra: new Shelf.Slot(), y ningún shelf adelante.', { after: 4, mark: ['slot', 'slot->'] }),
+                M('Its object has its n and nothing else: no arrow to a Shelf. That is why place() cannot use room.', 'Su objeto tiene su n y nada más: ninguna flecha hacia un Shelf. Por eso place() no puede usar room.', { calling: 5, mark: ['this', 'this->'] }),
+                M('It prints 1.', 'Imprime 1.', { after: 5, mark: ['out'] }),
+              ],
+              '21/InnerNo': [
+                M('Slot is inner again, and line 4 creates it as if it were static, without saying from which Shelf.', 'Slot es interna otra vez, y la línea 4 la crea como si fuera static, sin decir desde qué Shelf.', { mark: ['line'] }),
+                M('main is static: there is no this that could be the outer object. The compiler does not guess that shelf would do.', 'main es static: no hay un this que pueda ser el objeto exterior. El compilador no adivina que shelf serviría.', { mark: ['stack'] }),
+                M('an enclosing instance that contains Shelf.Slot is required.', 'an enclosing instance that contains Shelf.Slot is required.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        { program: '21/Names' },
+        {
+          program: '21/Local',
+          control: {
+            key: 'form',
+            label: B('The class', 'La clase'),
+            options: [['21/Local', 'is local', 'es local'], ['21/Anonymous', 'has no name', 'no tiene nombre'], ['21/LocalChange', 'and days changes', 'y days cambia']],
+            stories: {
+              '21/Anonymous': [
+                M('new Rule() with a body: line 4 declares a class with no name that implements Rule, and creates its only object. The JVM calls it Anonymous$1.', 'new Rule() con un cuerpo: la línea 4 declara una clase sin nombre que implementa Rule, y crea su único objeto. La JVM la llama Anonymous$1.', { after: [4, 2], mark: ['rule', 'rule->'] }),
+                M('It captures days in the same way: a copy inside the object.', 'Captura days de la misma manera: una copia adentro del objeto.', { calling: 9, mark: ['this.val$days'] }),
+                M('It prints 28.', 'Imprime 28.', { after: 9, mark: ['out'] }),
+              ],
+              '21/LocalChange': [
+                M('Line 10 stores another value in days, after the object was created.', 'La línea 10 guarda otro valor en days, después de creado el objeto.', { mark: ['code'] }),
+                M('The copy and the variable would say different things. The compiler does not allow that: it stops in line 6, where the class uses days.', 'La copia y la variable dirían cosas distintas. El compilador no lo permite: se frena en la línea 6, donde la clase usa days.', { mark: ['line', 'stack'] }),
+                M('local variables referenced from an inner class must be final or effectively final.', 'local variables referenced from an inner class must be final or effectively final.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
   };
 })();
+

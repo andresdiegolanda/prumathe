@@ -5,9 +5,11 @@
    in its own group; the beats of the scene choose the step on screen. A model of this kind is data
    in assets/models.js: { show, scenes: [{ program, control }] }. show names what a lesson adds to
    the drawing: pool (the String pool, as a part of the heap), cache (the wrappers that boxing
-   reuses), returned (what a call answered and no variable received) and lost (the count of the
-   objects nothing reaches). Its panel, one of PANELS, draws beside memory what a line does with
-   values or where it goes. Runs in Node too, for scripts/check.mjs. */
+   reuses), returned (what a call answered and no variable received), lost (the count of the
+   objects nothing reaches) and classes (the class area, beside the heap: a box per initialized
+   class, with its static fields). Its panel, one of PANELS, draws beside memory what a line does
+   with values, where it goes, or what the compiler decides. Runs in Node too, for
+   scripts/check.mjs. */
 (() => {
   const root = typeof window !== 'undefined' ? window : globalThis;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -70,17 +72,20 @@
      region with its objects inside. The objects go down one column while it has room, so that an
      arrow from the stack crosses no other object; the second column is for what does not fit. */
   function layout(trace, show = {}) {
-    const objects = new Map(), long = new Set();
+    const objects = new Map(), long = new Set(), classes = new Map();
+    // With the class area, the heap is its left half, one column of objects, and the classes the right one.
+    const area = show.classes ? { x: HEAP.x + 134, w: 122 } : null, heapW = area ? 128 : HEAP.w;
     let statics = 0;
     for (const s of trace.steps) {
-      statics = Math.max(statics, s.statics.length);
+      if (area) for (const [name] of s.classes || []) if (!/\.\d+$/.test(name)) classes.set(name, Math.max(classes.get(name) || 0, s.statics.filter((k) => k[0] === name).length));
+      if (!area) statics = Math.max(statics, s.statics.length);
       for (const o of s.heap) {
         if (!objects.has(o.id) && (show.returned || !o.unheld)) objects.set(o.id, o);
         if (o.said && o.text && o.text.length > 18) long.add(o.id);
       }
     }
     // The panel of the lesson: the place of the heap when there is no object, its bottom when there is.
-    const whole = !objects.size && !statics, ph = !show.panel ? 0 : whole ? HEAP.h : PANELS[show.panel].min;
+    const whole = !objects.size && !statics && !area, ph = !show.panel ? 0 : whole ? HEAP.h : PANELS[show.panel].min;
     const heapH = show.panel ? (whole ? 0 : HEAP.h - ph - 6) : HEAP.h;
     const panel = show.panel ? { x: HEAP.x, y: HEAP.y + HEAP.h - ph, w: HEAP.w, h: ph, whole } : null;
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
@@ -103,31 +108,39 @@
     const col = [top, top];
     for (const o of list) {
       if (place.has(o.id)) continue;
-      const wide = (o.items && o.items.length > 4) || long.has(o.id);
+      const wide = !area && ((o.items && o.items.length > 4) || long.has(o.id));
       const h = height(o);
       if (wide) {
         const y = Math.max(col[0], col[1]);
         place.set(o.id, { x: HEAP.x + 4, y, w: OBJ_W * 2 + 8, h });
         col[0] = col[1] = y + h + 8;
       } else {
-        const c = col[0] + h <= bottom ? 0 : 1;
+        const c = area || col[0] + h <= bottom ? 0 : 1;
         place.set(o.id, { x: HEAP.x + 4 + c * (OBJ_W + 8), y: col[c], w: OBJ_W, h });
         col[c] += h + 8;
       }
     }
-    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, overflow: Math.max(col[0], col[1]) - 8 > bottom };
+    let cy = HEAP.y + 8;
+    for (const [name, n] of classes) {
+      const h = 20 + (n ? 24 * n + 3 : 0);
+      classes.set(name, { x: area.x + 4, y: cy, w: area.w - 8, h });
+      cy += h + 7;
+    }
+    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, heapW, area, classes, overflow: Math.max(col[0], col[1]) - 8 > bottom || (!!area && cy - 7 > HEAP.y + heapH) };
   }
 
   /* A path, as the id of what it names in step i: a variable (book), a field of the object it
      points at (book.pages), an element (nums[1], grid[1][2], shelf[0].pages), the object at the
      end of an arrow (book->, shelf[0]->), a static field (count, Main.count), an object by its
-     number in the recording (@2), for the ones no variable leads to, a part of the panel (#int, a
+     number in the recording (@2), for the ones no variable leads to, the box of a class (class Book),
+     a part of the panel (#int, a
      rung of the ladder; #0, a row of the tape), or a part of the drawing (line, out, code, stack,
      heap, pool, cache, lost). */
   function nodeOf(trace, i, path) {
     if (FIXED.includes(path)) return `s${i}:${path}`;
     if (path[0] === '#') return `s${i}:p:${path.slice(1)}`;
     const { s } = stepAt(trace, i);
+    if (path.startsWith('class ')) return (s.classes || []).some((x) => x[0] === path.slice(6)) ? `s${i}:c:${path.slice(6)}` : null;
     if (/^@\d+$/.test(path)) return s.heap.some((x) => '@' + x.id === path) ? `s${i}:o:${path.slice(1)}` : null;
     const object = path.endsWith('->');
     const parts = (object ? path.slice(0, -2) : path).match(/[^.[\]]+|\[\d+\]/g) || [];
@@ -174,7 +187,7 @@
     let step = stepOf(trace, b);
     if (step === undefined) step = last;
     if (step === undefined || step < 0 || !trace || trace.kind !== 'runs') {
-      const fixed = (p) => (FIXED.includes(p) ? 's0:' + p : null);
+      const fixed = (p) => (FIXED.includes(p) ? 's0:' + p : p[0] === '#' ? 's0:p:' + p.slice(1) : null);
       return { step: undefined, mark: (b.mark || []).map(fixed).filter(Boolean), at: b.at ? fixed(b.at) || undefined : undefined, bad: step === -1 ? ['step'] : [] };
     }
     const bad = [];
@@ -204,7 +217,14 @@
     rulers: { min: 116, en: 'RULERS', es: 'REGLAS' },
     flow: { min: 150, en: 'THE WAY TAKEN', es: 'EL CAMINO' },
     turns: { min: 150, en: 'TURNS', es: 'VUELTAS' },
+    birth: { min: 126, en: 'BUILT STEP BY STEP', es: 'SE ARMA PASO A PASO' },
+    gate: { min: 188, en: 'THE COMPILER CHOOSES', es: 'ELIGE EL COMPILADOR' },
+    fences: { min: 196, en: 'WHO CAN USE IT', es: 'QUIÉN LO PUEDE USAR' },
+    record: { min: 124, en: 'WHAT THE RECORD HAS', es: 'LO QUE TIENE EL RECORD' },
+    filter: { min: 104, en: 'THE CONSTRUCTOR FILTERS', es: 'EL CONSTRUCTOR FILTRA' },
   };
+  // The panels about what the compiler decides: they are drawn too when it stops the program.
+  const DECIDES = ['gate', 'fences'];
   const rowsOf = (s) => (s.tape || []).flatMap((r) => r.rows);
   // Text of a fixed width whatever the font: n characters of w each.
   const fixed = (x, y, s, size, w, fill, more = '') => (s ? text(x, y, s, size, fill, `textLength="${(s.length * w).toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="mem-pre" ${MONO} ${more}`) : '');
@@ -622,7 +642,203 @@
     return g;
   };
 
+  /* How an object is built, and how a class is initialized: one row for each thing that ran, in
+     order, with what it left in the fields. It is read from the recording: the lines that ended
+     inside a constructor or a static initialization, and the part of the class each one is in. A
+     row: { key, the object (@1) or the class (Book); n, its number for that key; kind; text; fields }. */
+  function birthOf(trace, i) {
+    const members = trace.members || [], rows = [], count = new Map(), seen = new Set();
+    const target = (f) => {
+      const m = f && /^(new|static) (.+)$/.exec(f.method);
+      if (!m) return null;
+      const self = m[1] === 'new' ? f.vars.find((v) => v[0] === 'this') : null;
+      return { key: self ? self[2] : m[2], type: m[2], made: !!self };
+    };
+    const boxes = (s, t) => (t.made ? ((s.heap.find((o) => '@' + o.id === t.key) || {}).fields || []).map((f) => [f[0], f[2]]) : s.statics.filter((k) => k[0] === t.type).map((k) => [k[1], k[3]])).filter((f) => !/\$/.test(f[0]));
+    const shown = (s, v) => {
+      const o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
+      return !o ? v : o.text !== undefined && !o.fields ? (o.opaque ? o.text : `"${o.text}"`) : o.name || o.type;
+    };
+    const add = (t, k, kind, label, fields) => {
+      const n = (count.get(t.key) || 0) + 1;
+      count.set(t.key, n);
+      rows.push({ key: t.key, made: t.made, type: t.type, n, step: k, kind, text: label, fields });
+    };
+    for (let k = 1; k <= i; k++) {
+      const s = trace.steps[k], prev = trace.steps[k - 1], ran = target(prev.stack.at(-1)), opens = s.call ? target(s.stack.at(-1)) : null;
+      const m = ran && members.filter((x) => x.class === ran.type && s.line >= x.line && s.line <= x.to).sort((a, b) => a.to - a.line - (b.to - b.line))[0];
+      if (m) {
+        const src = trace.source[s.line - 1].trim(), code = brief(src.replace(/^(static )?\{\s*(?=\S)/, '').replace(/\s*\}$/, '')).replace(/[,;]$/, '').replace(/ \{$/, '');
+        const old = new Map(boxes(prev, ran)), fields = boxes(s, ran).filter((f) => old.get(f[0]) !== f[1]);
+        const last = rows.at(-1);
+        if (s.call) {
+          if (opens && opens.key === ran.key && m.kind === 'constructor' && /^this\s*\(/.test(src)) add(ran, k, 'this', code, []);
+        } else if (m.kind === 'constant') add(ran, k, 'constant', code, []);
+        else if (fields.length) add(ran, k, m.kind, fields.map((f) => `${f[0]} = ${shown(s, f[1])}`).join(', '), fields.map((f) => f[0]));
+        else if (m.kind !== 'constructor') add(ran, k, m.kind, code, []);
+        else if ((s.line !== m.line && src !== '}' && !/^this\s*\(/.test(src)) || s.out !== prev.out) add(ran, k, 'constructor', s.line === m.line ? code.replace(/^.*?\{\s*/, '') : code, []);
+      }
+      if (opens && !seen.has(opens.key)) {
+        seen.add(opens.key);
+        // A constant of the class has its value before anything runs: it was never at a default one.
+        const fields = boxes(s, opens).filter((f) => /^(0|0\.0|false|null|'\u0000')$/.test(f[1]));
+        if (fields.length) add(opens, k, 'default', fields.map((f) => `${f[0]} = ${f[1]}`).join(', '), fields.map((f) => f[0]));
+      }
+    }
+    return rows;
+  }
+  const STAGES = {
+    default: ['default values', 'valores por defecto'],
+    field: ['initializer', 'inicializador'],
+    block: ['block', 'bloque'],
+    constructor: ['constructor', 'constructor'],
+    this: ['this(...)', 'this(...)'],
+    'static-field': ['static initializer', 'inicializador static'],
+    'static-block': ['static block', 'bloque static'],
+    constant: ['constant', 'constante'],
+  };
+  const badge = (x, y, n, fill, ink) => `<circle cx="${x}" cy="${y}" r="6.2" fill="${fill}"/>` + text(x, y + 2.9, n, 8.2, ink, `text-anchor="middle" font-weight="700" ${MONO}`);
+  PANEL.birth = (c) => {
+    const { trace, i, env, r, node } = c, { C, t } = env;
+    const rows = birthOf(trace, i), pitch = 17, y0 = r.y + (r.whole ? 12 : 22), room = Math.floor((r.y + r.h - y0 - 2) / pitch);
+    if (!rows.length) return node('p:none', t('Nothing yet', 'Todavía nada'), t('No object of this program is being built yet.', 'Todavía no se está armando ningún objeto de este programa.'), text(r.x + r.w / 2, y0 + 24, t('no object is being built yet', 'todavía no se arma ningún objeto'), 10.5, C.muted, 'text-anchor="middle"'));
+    let g = '';
+    const from = Math.max(0, rows.length - room);
+    rows.slice(from).forEach((row, k) => {
+      const y = y0 + k * pitch, now = row.step === i, [en, es] = STAGES[row.kind], color = now ? C.orange : row.made ? C.green : C.blue;
+      const whose = row.made ? t(`Step ${row.n} of this ${row.type} object`, `Paso ${row.n} de este objeto ${row.type}`) : t(`Step ${row.n} of the initialization of class ${row.type}`, `Paso ${row.n} de la inicialización de la clase ${row.type}`);
+      g += node('p:' + (from + k + 1), row.text, `${whose}: ${t(en, es)}. ${row.text}`, `<rect x="${r.x + 4}" y="${y}" width="${r.w - 8}" height="${pitch - 2}" rx="4" fill="${now ? C.amber : C.white}"/>` + badge(r.x + 13, y + 7.5, row.n, color, C.white) + text(r.x + 23, y + 11, t(en, es), 8.6, C.muted) + text(r.x + 105, y + 11, cut(row.text, 24), 9.8, C.ink, MONO));
+    });
+    return g;
+  };
+
+  // The call or the use of a member a panel talks about: the one of the line that has just run, the last one that ran, or the first one of the program. In a program that does not compile, the one of the error.
+  function about(list, c) {
+    const lines = c.trace.kind === 'runs' ? c.trace.steps.slice(0, c.i + 1).map((s) => s.line).reverse() : c.trace.errors.map((e) => e.line);
+    for (const line of lines) {
+      const found = list.find((x) => x.line === line);
+      if (found) return found;
+    }
+    return list[0];
+  }
+
+  // The gate of the compiler: the methods that have the name of the call, and in which of the three phases each one applies. The first phase with one ends the search.
+  PANEL.gate = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env;
+    const call = about(trace.calls || [], c);
+    if (!call) return node('p:call', t('No call', 'Ninguna llamada'), t('No method of this program has two versions.', 'Ningún método de este programa tiene dos versiones.'), '');
+    const list = call.candidates, chosen = list.find((x) => x.chosen && !(trace.errors || []).some((e) => e.line === call.line));
+    const phase = chosen ? chosen.phase : Math.min(4, ...list.filter((x) => x.phase).map((x) => x.phase)), tied = list.filter((x) => x.phase === phase).length;
+    const y0 = r.y + (r.whole ? 8 : 18), cx = (p) => r.x + 112 + (p - 1) * 46 + 21, given = call.with.join(', ');
+    let g = node('p:call', call.text, t(`The call, with the declared types of its arguments: ${given || 'none'}. The compiler looks at the types, never at the values.`, `La llamada, con los tipos declarados de sus argumentos: ${given || 'ninguno'}. El compilador mira los tipos, nunca los valores.`), `<rect x="${r.x + 6}" y="${y0}" width="${r.w - 12}" height="21" rx="5" fill="${C.white}" stroke="${C.blue}"/>` + text(r.x + 13, y0 + 14, cut(call.text, 20), 10.5, C.ink, `font-weight="700" ${MONO}`) + text(r.x + r.w - 13, y0 + 14, cut(given, 16), 10.5, C.blue, `text-anchor="end" font-weight="700" ${MONO}`));
+    const names = [['as it is', 'tal cual'], ['boxing', 'boxing'], ['varargs', 'varargs']], top = y0 + 27, foot = 24;
+    const says = [
+      ['Phase 1: only subtypes and widening. No boxing and no variable number of arguments.', 'Fase 1: solo subtipos y ensanchamiento. Sin boxing y sin cantidad variable de argumentos.'],
+      ['Phase 2: boxing and unboxing are allowed too. It is reached only when phase 1 found nothing.', 'Fase 2: también se permite boxing y unboxing. Se llega solo si la fase 1 no encontró nada.'],
+      ['Phase 3: a variable number of arguments. It is reached only when the other two found nothing.', 'Fase 3: una cantidad variable de argumentos. Se llega solo si las otras dos no encontraron nada.'],
+    ];
+    const pitch = Math.min(34, (r.y + r.h - top - 30 - foot) / list.length), h = Math.min(26, pitch - 4), rows = top + 30;
+    [1, 2, 3].forEach((p) => {
+      const on = p === phase, dark = p > phase;
+      g += node('p:phase' + p, t(...names[p - 1]), t(...says[p - 1]), `<rect x="${cx(p) - 21}" y="${top}" width="42" height="${30 + list.length * pitch}" rx="5" fill="${on ? C.mint : C.panel}" stroke="${on ? C.green : C.line}" stroke-width="${on ? 1.8 : 1}"${dark ? ' stroke-dasharray="4 3"' : ''}/>` + text(cx(p), top + 13, p, 11.5, dark ? C.muted : C.ink, `text-anchor="middle" font-weight="700" ${MONO}`) + text(cx(p), top + 23, t(...names[p - 1]), 8, C.muted, 'text-anchor="middle"'));
+    });
+    list.forEach((x, n) => {
+      const y = rows + n * pitch, win = x === chosen, mid = y + h / 2 + 3.6;
+      let body = `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${h}" rx="5" fill="${win ? C.amber : C.white}" fill-opacity="${win ? 1 : 0.35}" stroke="${win ? C.orange : C.line}" stroke-width="${win ? 2 : 1}"/>` + text(r.x + 11, mid, cut(x.of, 19), x.of.length > 16 ? 9 : 10, win ? C.ink : C.muted, `${win ? 'font-weight="700"' : ''} ${MONO}`);
+      for (let p = 1; p <= 3; p++) {
+        const [sign, color] = p > phase ? ['·', C.muted] : x.phase === p ? (win ? ['✓', C.green] : chosen ? ['✓', C.muted] : ['?', C.red]) : ['✗', C.red];
+        body += text(cx(p), mid, sign, sign === '·' ? 13 : 11.5, color, 'text-anchor="middle" font-weight="700"');
+      }
+      const why = win ? t('This is the one the compiler chose.', 'Es el que eligió el compilador.') : !x.phase ? t('It does not apply in any phase.', 'No se aplica en ninguna fase.') : x.phase > phase ? t(`It would apply in phase ${x.phase}, and the search ended before.`, `Se aplicaría en la fase ${x.phase}, y la búsqueda terminó antes.`) : chosen ? t('It applies too, but the chosen one is more specific.', 'También se aplica, pero el elegido es más específico.') : t('It applies, and no candidate of this phase is more specific than all the others.', 'Se aplica, y ningún candidato de esta fase es más específico que todos los demás.');
+      g += node('p:' + (n + 1), x.of, `${x.of}, ${t('line', 'línea')} ${x.line}. ${why}`, body);
+    });
+    const end = phase > 3 ? t('no phase finds a method', 'ninguna fase encuentra un método') : !chosen ? t(`phase ${phase}: ${tied} apply, none is more specific`, `fase ${phase}: se aplican ${tied}, ninguno es más específico`) : tied > 1 ? t(`phase ${phase}: ${tied} apply, the most specific wins`, `fase ${phase}: se aplican ${tied}, gana el más específico`) : phase < 3 ? t(`phase ${phase} finds it: the search ends here`, `la fase ${phase} lo encuentra: acá termina la búsqueda`) : t('only phase 3 finds it', 'recién la fase 3 lo encuentra');
+    return g + node('p:result', end, end, `<rect x="${r.x + 6}" y="${r.y + r.h - foot + 1}" width="${r.w - 12}" height="18" rx="5" fill="${C.white}" stroke="${chosen ? C.green : C.red}"/>` + text(r.x + r.w / 2, r.y + r.h - foot + 13.5, end, 9.8, chosen ? C.green : C.red, 'text-anchor="middle" font-weight="650"'));
+  };
+
+  // The fences: how far a member can be seen, by its modifier, and where the class that asks for it stands.
+  const FENCES = [
+    ['public', 'public: everyone', 'public: todos'],
+    ['protected', 'protected: and the subclasses', 'protected: y las subclases'],
+    ['package', 'no modifier: the package', 'sin modificador: el paquete'],
+    ['private', 'private: the class', 'private: la clase'],
+  ];
+  PANEL.fences = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env;
+    const a = about(trace.access || [], c);
+    if (!a) return node('p:none', t('No member of another class', 'Ningún miembro de otra clase'), t('This program uses no member of another class.', 'Este programa no usa ningún miembro de otra clase.'), '');
+    const y0 = r.y + (r.whole ? 10 : 18), foot = 22, h = Math.min(206, r.y + r.h - y0 - foot), top = 15, band = (h - 4 * top - 20) / 3;
+    const open = FENCES.findIndex((f) => f[0] === a.level), at = FENCES.findIndex((f) => f[0] === { package: 'package', subclass: 'protected', other: 'public' }[a.place]);
+    const box = (k) => ({ x: r.x + 6 + k * 8, y: y0 + k * top, w: r.w - 12 - k * 16, h: h - k * (top + band) });
+    let g = '';
+    FENCES.forEach(([level, en, es], k) => {
+      const b = box(k), own = k === open;
+      g += node('p:' + level, t(en, es), t(`The fence of ${en}.`, `El cerco de ${es}.`) + (own ? t(` ${a.owner}.${a.member} has this one: it can be used from any place inside it.`, ` ${a.owner}.${a.member} tiene este: se puede usar desde cualquier lugar de adentro.`) : ''), `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="7" fill="${k >= open ? C.mint : C.panel}" fill-opacity="${k > open ? 0 : 1}" stroke="${own ? C.blue : C.line}" stroke-width="${own ? 2.6 : 1}"${own ? '' : ' stroke-dasharray="4 3"'}/>` + text(b.x + 7, b.y + 11, t(en, es), 8.8, own ? C.blue : C.muted, own ? 'font-weight="700"' : ''));
+    });
+    const inner = box(3), mx = r.x + r.w / 2, name = `${a.owner}.${a.member}`, nw = Math.min(inner.w - 12, name.length * 6 + 12), ny = inner.y + top;
+    g += node('p:member', name, t(`The member ${a.member}, of class ${a.owner}${a.pack ? `, in the package ${a.pack}` : ''}. Its modifier: ${a.level === 'package' ? 'none' : a.level}.`, `El miembro ${a.member}, de la clase ${a.owner}${a.pack ? `, en el paquete ${a.pack}` : ''}. Su modificador: ${a.level === 'package' ? 'ninguno' : a.level}.`), `<rect x="${mx - nw / 2}" y="${ny}" width="${nw}" height="16" rx="4" fill="${C.white}" stroke="${C.ink}"/>` + text(mx, ny + 11.5, cut(name, Math.floor((nw - 6) / 5.9)), 9.8, C.ink, `text-anchor="middle" font-weight="700" ${MONO}`));
+    const b = box(at), cy = b.y + b.h - band / 2, w = a.from.length * 6.2 + 14, color = a.ok ? C.green : C.red;
+    g += `<path d="M${mx} ${cy - 8}V${ny + 18}" fill="none" stroke="${color}" stroke-width="2"${a.ok ? '' : ' stroke-dasharray="5 4"'} marker-end="url(#arrow-${color.slice(1)})"/>`;
+    if (!a.ok) g += text(mx + 7, cy - 10, '✗', 13, C.red, 'font-weight="700"');
+    const where = { package: t('the same package', 'el mismo paquete'), subclass: t(`a subclass, in another package`, `una subclase, en otro paquete`), other: t('another package, and not a subclass', 'otro paquete, y no es una subclase') }[a.place];
+    g += node('p:from', a.from, t(`The class ${a.from} asks for it with ${a.text}. It is in ${where}.`, `La clase ${a.from} lo pide con ${a.text}. Está en ${where}.`), `<rect x="${mx - w / 2}" y="${cy - 8}" width="${w}" height="16" rx="8" fill="${C.amber}" stroke="${C.orange}" stroke-width="1.6"/>` + text(mx, cy + 3.6, a.from, 10, C.ink, `text-anchor="middle" font-weight="700" ${MONO}`));
+    const barred = !a.ok && a.place === 'subclass' && a.level === 'protected';
+    const end = a.ok ? t(`${a.text}: allowed`, `${a.text}: se puede`) : barred ? t(`${a.from} can, but not through ${a.through}`, `${a.from} puede, pero no por ${a.through}`) : t(`${a.text}: not allowed from ${a.from}`, `${a.text}: no se puede desde ${a.from}`);
+    return g + node('p:result', end, end, `<rect x="${r.x + 6}" y="${r.y + r.h - foot + 1}" width="${r.w - 12}" height="17" rx="5" fill="${C.white}" stroke="${color}"/>` + text(r.x + r.w / 2, r.y + r.h - foot + 13, cut(end, 46), 9.6, color, 'text-anchor="middle" font-weight="650"'));
+  };
+
+  // What a record has: the members the compiler writes from its first line, and the ones the program writes itself.
+  PANEL.record = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env, rec = (trace.records || [])[0];
+    if (!rec) return '';
+    const y0 = r.y + (r.whole ? 10 : 19), pitch = Math.min(17, (r.y + r.h - y0 - 3) / rec.has.length);
+    return rec.has
+      .map(([what, line], k) => {
+        const y = y0 + k * pitch, by = line ? t(`line ${line}`, `línea ${line}`) : t('compiler', 'compilador');
+        return node('p:' + what.replace(/^private final \S+ /, ''), what, line ? t(`${what}: the program writes it, in line ${line}.`, `${what}: lo escribe el programa, en la línea ${line}.`) : t(`${what}: the compiler writes it.`, `${what}: lo escribe el compilador.`), `<rect x="${r.x + 5}" y="${y}" width="${r.w - 10}" height="${pitch - 2}" rx="4" fill="${line ? C.white : C.mint}" stroke="${line ? C.ink : 'none'}"/>` + text(r.x + 11, y + pitch / 2 + 2.4, what, 9.4, C.ink, MONO) + text(r.x + r.w - 11, y + pitch / 2 + 2.4, by, 8.6, line ? C.ink : C.green, 'text-anchor="end"'));
+      })
+      .join('');
+  };
+
+  // The constructor of a record as a filter: what arrives in each component, what its body leaves, and what is stored in the field.
+  PANEL.filter = (c) => {
+    const { trace, i, env, r, node } = c, { C, t } = env, rec = (trace.records || [])[0];
+    if (!rec) return '';
+    const frame = (k) => trace.steps[k].stack.find((f) => f.method === 'new ' + rec.name), self = (f) => f && (f.vars.find((v) => v[0] === 'this') || [])[2];
+    let last = -1;
+    for (let k = i; k > 0 && last < 0; k--) if (frame(k)) last = k;
+    const id = last > 0 ? self(frame(last)) : null, first = last > 0 ? trace.steps.findIndex((s, k) => self(frame(k)) === id) : -1;
+    const y0 = r.y + (r.whole ? 34 : 32), pitch = Math.min(30, (r.y + r.h - y0 - 4) / rec.components.length), h = Math.min(20, pitch - 5), X = [58, 124, 192].map((x) => r.x + x), W = 56;
+    const heads = [t('arrives', 'llega'), t('constructor', 'constructor'), t('field', 'campo')];
+    let g = `<rect x="${X[1] - 6}" y="${y0 - 5}" width="${W + 12}" height="${rec.components.length * pitch + 4}" rx="6" fill="${C.panel}" stroke="${C.blue}" stroke-width="1.6" stroke-dasharray="4 3"/>` + heads.map((x, k) => text(X[k] + W / 2, y0 - 9, x, 8.8, k === 1 ? C.blue : C.muted, 'text-anchor="middle" font-weight="650"')).join('');
+    const say = (s, v) => {
+      const o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
+      return !o ? v : o.text !== undefined && !o.fields ? `"${o.text}"` : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type;
+    };
+    rec.components.forEach(([type, name], n) => {
+      const y = y0 + n * pitch, value = (k, where) => {
+        if (k < 0) return null;
+        const s = trace.steps[k];
+        if (where === 'field') {
+          const o = s.heap.find((x) => '@' + x.id === id), f = o && o.fields.find((x) => x[0] === name);
+          return f ? say(s, f[2]) : null;
+        }
+        const v = frame(k).vars.find((x) => x[0] === name);
+        return v ? say(s, v[2]) : null;
+      };
+      const seen = [value(first), value(last), value(last < 0 ? -1 : i, 'field')], changed = [false, seen[0] !== seen[1], false];
+      let body = text(r.x + 8, y + 8, cut(type, 9), 7.6, C.blue, MONO) + text(r.x + 8, y + 18, cut(name, 8), 9.8, C.ink, MONO);
+      seen.forEach((v, k) => {
+        body += `<rect x="${X[k]}" y="${y}" width="${W}" height="${h}" rx="4" fill="${v === null ? C.white : changed[k] ? C.amber : C.mint}" stroke="${changed[k] ? C.orange : C.line}" stroke-width="${changed[k] ? 2 : 1}"/>` + (v === null ? '' : text(X[k] + W / 2, y + h / 2 + 3.4, cut(v, 9), 9.4, C.ink, `text-anchor="middle" ${MONO}`));
+        if (k) body += `<path d="M${X[k - 1] + W + 1} ${y + h / 2}H${X[k] - 3}" stroke="${C.muted}" stroke-width="1.4" marker-end="url(#arrow-${C.muted.slice(1)})"/>`;
+      });
+      g += node('p:' + name, name, seen[0] === null ? t(`The component ${name}: nothing has arrived yet.`, `El componente ${name}: todavía no llegó nada.`) : t(`The component ${name}: ${seen[0]} arrives, the constructor leaves ${seen[1]}, and the field holds ${seen[2]}.`, `El componente ${name}: llega ${seen[0]}, el constructor deja ${seen[1]}, y el campo guarda ${seen[2]}.`), body);
+    });
+    return g;
+  };
+
   function draw(trace, i, lay, env, visible) {
+
     const { C, t, details } = env;
     const { s, prev, i: at } = stepAt(trace, i), half = at !== i;
     const pre = `s${i}:`;
@@ -690,7 +906,25 @@
       fy += h + 8;
     });
     // The heap: one box per object, with its class and one box per field.
-    if (lay.heapH) g += node('heap', t('Heap', 'Montón'), t('The heap: where objects live. An object stays here while something can reach it, whatever method created it.', 'El montón: donde viven los objetos. Un objeto sigue acá mientras algo pueda alcanzarlo, sin importar qué método lo creó.'), `<rect x="${HEAP.x}" y="${HEAP.y}" width="${HEAP.w}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`);
+    if (lay.heapH) g += node('heap', t('Heap', 'Montón'), t('The heap: where objects live. An object stays here while something can reach it, whatever method created it.', 'El montón: donde viven los objetos. Un objeto sigue acá mientras algo pueda alcanzarlo, sin importar qué método lo creó.'), `<rect x="${HEAP.x}" y="${HEAP.y}" width="${lay.heapW}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`);
+    // The class area: one box per class that has been initialized, or is being initialized, with its static fields.
+    if (lay.area) {
+      g += `<rect x="${lay.area.x}" y="${HEAP.y}" width="${lay.area.w}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
+      for (const [name, state] of s.classes || []) {
+        const p = lay.classes.get(name);
+        if (!p) continue;
+        const starting = state === 'starting', fresh = !!prev && !(prev.classes || []).some((x) => x[0] === name), edge = starting || fresh ? C.orange : C.blue;
+        g += node(`c:${name}`, name, starting ? t(`The class ${name} is being initialized: its static fields and blocks run now, once.`, `La clase ${name} se está inicializando: sus campos y bloques estáticos corren ahora, una sola vez.`) : t(`The class ${name}, already initialized. What is static is here, once, however many objects there are.`, `La clase ${name}, ya inicializada. Lo estático está acá, una sola vez, haya los objetos que haya.`), `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh ? 2 : 1.5}"${starting ? ' stroke-dasharray="5 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(name, starting ? 8 : 16), 10.5, C.white, `font-weight="650" ${MONO}`) + (starting ? text(p.x + p.w - 5, p.y + 12.5, t('initializing', 'inicializando'), 7.6, C.white, 'text-anchor="end"') : ''));
+        s.statics.filter((k) => k[0] === name).forEach((k, n) => {
+          const ry = p.y + 20 + n * 24, before = prev && prev.statics.find((x) => x[0] === name && x[1] === k[1]), constant = k[2] === name;
+          g += (constant ? '' : text(p.x + 50, ry + 9, cut(k[2], 11), 8, C.blue, MONO)) + text(p.x + 50, ry + (constant ? 16 : 20), cut(k[1], 9), 10.5, C.ink, MONO);
+          g += node(`k:${name}.${k[1]}`, `${name}.${k[1]}`, t(`Static field ${k[1]} of class ${name}, declared ${k[2]}: one box for the class, shared by all its objects. It holds ${holds(k[3])}.`, `Campo estático ${k[1]} de la clase ${name}, declarado ${k[2]}: una sola caja de la clase, que comparten todos sus objetos. Guarda ${holds(k[3])}.`), valueBox(p.x + 6, ry + 3, 38, 18, k[3], !!prev && (!before || before[3] !== k[3]), 'class'));
+        });
+      }
+    }
+    // In a lesson about how an object is built, each field carries the number of the step that wrote it.
+    const wrote = new Map();
+    if (lay.show.panel === 'birth') for (const row of birthOf(trace, at)) for (const f of row.fields) wrote.set(`${row.key}.${f}`, row);
     if (lay.panel) {
       const r = lay.panel;
       g += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + caption(r, env, lay.show.panel) + PANEL[lay.show.panel]({ trace, i: at, s, prev, env, r, node });
@@ -711,7 +945,7 @@
       const moved = !!old && !!o.said && old.text !== o.text;
       const edge = o.gone ? C.muted : fresh || moved ? C.orange : C.green;
       const state = o.unheld ? t(' A call answered with it and no variable received it: nothing can reach it.', ' Una llamada lo devolvió y ninguna variable lo recibió: nada puede alcanzarlo.') : o.gone ? t(' Nothing reaches it any more: no variable holds an arrow to it.', ' Ya nada lo alcanza: ninguna variable guarda una flecha hacia él.') : o.flight ? t(' The call has just returned it: no variable holds it until its line ends.', ' La llamada acaba de devolverlo: ninguna variable lo guarda hasta que termine su línea.') : '';
-      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh ? 2 : 1.5}"${o.gone || o.flight ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
+      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh ? 2 : 1.5}"${o.gone || o.flight ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
       let inside = '';
       if (o.text !== undefined && !o.fields) {
         if (moved) body += `<rect x="${p.x + 4}" y="${p.y + 20}" width="${p.w - 8}" height="${p.h - 23}" rx="4" fill="${C.amber}"/>`;
@@ -727,8 +961,10 @@
       } else {
         o.fields.forEach((f, k) => {
           const ry = p.y + 20 + k * 24, changed = !!old && old.fields[k][2] !== f[2];
-          inside += text(p.x + 6, ry + 9, cut(f[1], 9), 8, C.blue, MONO) + text(p.x + 6, ry + 20, cut(f[0], 9), 10.5, C.ink, MONO);
-          inside += node(`f:${o.id}:${f[0]}`, `${f[1]} ${f[0]}`, t(`Field ${f[0]} of this ${o.type} object, declared ${f[1]}${f[3] ? ' in ' + f[3] : ''}. It holds ${holds(f[2])}.`, `Campo ${f[0]} de este objeto ${o.type}, declarado ${f[1]}${f[3] ? ' en ' + f[3] : ''}. Guarda ${holds(f[2])}.`), valueBox(p.x + p.w - 59, ry + 3, 54, 18, f[2], changed, p));
+          // What the compiler adds to an object of an inner or a local class: the outer object and the copies of what it captured.
+          const outer = f[0].startsWith('this$'), copy = f[0].startsWith('val$'), name = outer ? `${f[1]}.this` : copy ? f[0].slice(4) : f[0], step = wrote.get(`@${o.id}.${f[0]}`);
+          inside += text(p.x + 6, ry + 9, outer ? t('hidden', 'oculta') : copy ? cut(`${f[1]} ${t('copy', 'copia')}`, 11) : cut(f[1], 9), 8, outer || copy ? C.purple : C.blue, MONO) + text(p.x + 6, ry + 20, cut(name, outer ? 11 : 9), outer ? 8.6 : 10.5, C.ink, MONO);
+          inside += node(`f:${o.id}:${f[0]}`, `${f[1]} ${name}`, outer ? t(`The hidden arrow of an inner object: ${name}, the ${f[1]} it was created from. It holds ${holds(f[2])}.`, `La flecha oculta de un objeto interno: ${name}, el ${f[1]} desde el que se creó. Guarda ${holds(f[2])}.`) : copy ? t(`A copy of the local variable ${name}, made when the object was created. It holds ${holds(f[2])}.`, `Una copia de la variable local ${name}, hecha al crear el objeto. Guarda ${holds(f[2])}.`) : t(`Field ${f[0]} of this ${o.type} object, declared ${f[1]}${f[3] ? ' in ' + f[3] : ''}. It holds ${holds(f[2])}.`, `Campo ${f[0]} de este objeto ${o.type}, declarado ${f[1]}${f[3] ? ' en ' + f[3] : ''}. Guarda ${holds(f[2])}.`), valueBox(p.x + p.w - 59, ry + 3, 54, 18, f[2], changed, p)) + (step ? badge(p.x + p.w - 60, ry + 12, step.n, step.step === at ? C.orange : C.green, C.white) : '');
         });
       }
       const what = o.items ? t(`An array ${o.type} with ${o.items.length} elements: one object on the heap, with one box per element.`, `Un arreglo ${o.type} de ${o.items.length} elementos: un objeto en el montón, con una caja por elemento.`) : o.text !== undefined && !o.fields && !o.opaque ? t(`A String object with the text "${o.text}".`, `Un objeto String con el texto "${o.text}".`) : t(`An object of class ${o.type}, on the heap.`, `Un objeto de la clase ${o.type}, en el montón.`) + (o.said ? t(` Its toString answers ${o.text}`, ` Su toString contesta ${o.text}`) : '');
@@ -741,7 +977,7 @@
       g += node('lost', label, t('An object that no variable reaches, directly or through other objects, cannot be used by the program again. The garbage collector may take its memory back; nothing says when, or that it will.', 'Un objeto al que ninguna variable llega, directamente o a través de otros objetos, no puede volver a ser usado por el programa. El recolector de basura puede recuperar su memoria; nada dice cuándo, ni que lo vaya a hacer.'), `<rect x="${HEAP.x + 6}" y="${y}" width="${HEAP.w - 12}" height="16" rx="5" fill="${n ? C.amber : C.panel}" stroke="${n ? C.orange : C.line}"/>` + text(HEAP.x + HEAP.w / 2, y + 11.5, label, 10, n ? C.ink : C.muted, 'text-anchor="middle" font-weight="650"'));
     }
     // What belongs to a class and not to an object: one box per static field.
-    if (s.statics.length) {
+    if (s.statics.length && !lay.area) {
       const y = lay.staticsTop + 4;
       g += `<rect x="${HEAP.x + 6}" y="${y}" width="${HEAP.w - 12}" height="${HEAP.y + lay.heapH - y - 6}" rx="6" fill="${C.white}" stroke="${C.blue}" stroke-dasharray="5 4"/>` + text(HEAP.x + 14, y + 13, t('CLASSES', 'CLASES'), 8.5, C.blue, `letter-spacing="1.5" font-weight="700" ${MONO}`);
       s.statics.forEach((k, n) => {
@@ -757,6 +993,12 @@
     for (const [x, y, id, owner] of arrows) {
       const p = lay.place.get(id);
       if (!p) continue;
+      if (owner === 'class') {
+        // From the class area, straight to the object at its left.
+        const tx = p.x + p.w + 1, ty = p.y + 9;
+        g += `<path d="M${x} ${y}C${x - 24} ${y},${tx + 24} ${ty},${tx} ${ty}" fill="none" stroke="${C.purple}" stroke-width="1.6" marker-end="url(#arrow-${C.purple.slice(1)})"/>`;
+        continue;
+      }
       const other = owner && owner !== p, column = p.x < x && x < p.x + p.w;
       const below = other && column && p.y >= owner.y + owner.h && p.y - owner.y - owner.h <= 16;
       let d;
@@ -808,11 +1050,11 @@
   function titles(env, compile, lay) {
     const { C, t } = env;
     const head = (x, s) => text(x, 21, s, 9, C.muted, `letter-spacing="1.8" font-weight="700" ${MONO}`);
-    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) : head(STACK.x + 6, t('STACK', 'PILA')) + head(HEAP.x + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)));
+    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : head(STACK.x + 6, t('STACK', 'PILA')) + head(HEAP.x + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
   }
 
   // A program the compiler stops: the code with the line of the error, and nothing in memory.
-  function drawError(trace, env) {
+  function drawError(trace, env, decides) {
     const { C, t, details } = env;
     const pitch = Math.min(15.4, (CODE.h - 12) / trace.source.length), bad = new Set(trace.errors.map((x) => x.line));
     let code = `<rect x="${CODE.x}" y="${CODE.y}" width="${CODE.w}" height="${CODE.h}" rx="8" fill="${C.white}" stroke="${C.line}"/>`;
@@ -824,8 +1066,19 @@
     details('s0:code', t('The code of the program. The red line is where the compiler found the error.', 'El código del programa. La línea roja es donde el compilador encontró el error.'));
     details('s0:line', t(`Line ${trace.errors[0].line}: the compiler stops here.`, `Línea ${trace.errors[0].line}: el compilador se frena acá.`));
     details('s0:stack', t('The compiler stopped the program before it could run: there is no frame, no object and no output.', 'El compilador frenó el programa antes de que pudiera correr: no hay marco, ni objeto, ni salida.'));
-    const x = STACK.x, w = HEAP.x + HEAP.w - STACK.x, y1 = CODE.y + 18 + (trace.errors[0].line - 1) * pitch;
-    return `<g class="mem-step" data-step="0"><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Code', 'Código'))}" data-node="s0:code">${code}</g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('The line of the error', 'La línea del error'))}" data-node="s0:line"><rect x="${CODE.x + 3}" y="${y1 - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none"/></g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Compiler', 'Compilador'))}" data-node="s0:stack"><rect x="${x}" y="${STACK.y}" width="${w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.red}" stroke-dasharray="6 5"/>${text(x + w / 2, STACK.y + 112, t('Does not compile', 'No compila'), 19, C.red, 'text-anchor="middle" font-weight="650"')}${text(x + w / 2, STACK.y + 138, t('javac writes no class file: nothing runs.', 'javac no escribe ningún archivo de clase: nada corre.'), 12, C.muted, 'text-anchor="middle"')}${text(x + w / 2, STACK.y + 158, t('No frame, no object, no output.', 'Ni marco, ni objeto, ni salida.'), 12, C.muted, 'text-anchor="middle"')}</g>${consoleBox(trace, null, env, 's0:')}</g>`;
+    const x = STACK.x, w = (decides ? STACK.x + STACK.w : HEAP.x + HEAP.w) - STACK.x, y1 = CODE.y + 18 + (trace.errors[0].line - 1) * pitch;
+    // What the compiler was deciding when it stopped has its panel beside the message.
+    let panel = '';
+    if (decides) {
+      const r = { x: HEAP.x, y: HEAP.y, w: HEAP.w, h: HEAP.h, whole: true };
+      const node = (id, label, info, body) => {
+        details('s0:' + id, info);
+        return `<g class="selectable" tabindex="0" role="button" aria-label="${esc(label)}" data-node="s0:${id}">${body}</g>`;
+      };
+      panel = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + PANEL[decides]({ trace, i: 0, s: null, prev: null, env, r, node });
+    }
+    const says = decides ? [t('No class file:', 'Sin archivo de clase:'), t('nothing runs.', 'nada corre.')] : [t('javac writes no class file: nothing runs.', 'javac no escribe ningún archivo de clase: nada corre.'), t('No frame, no object, no output.', 'Ni marco, ni objeto, ni salida.')];
+    return `<g class="mem-step" data-step="0"><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Code', 'Código'))}" data-node="s0:code">${code}</g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('The line of the error', 'La línea del error'))}" data-node="s0:line"><rect x="${CODE.x + 3}" y="${y1 - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none"/></g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Compiler', 'Compilador'))}" data-node="s0:stack"><rect x="${x}" y="${STACK.y}" width="${w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.red}" stroke-dasharray="6 5"/>${text(x + w / 2, STACK.y + 112, t('Does not compile', 'No compila'), decides ? 16 : 19, C.red, 'text-anchor="middle" font-weight="650"')}${text(x + w / 2, STACK.y + 138, says[0], 12, C.muted, 'text-anchor="middle"')}${text(x + w / 2, STACK.y + 158, says[1], 12, C.muted, 'text-anchor="middle"')}</g>${panel}${consoleBox(trace, null, env, 's0:')}</g>`;
   }
 
   // The drawing of the scene on screen, with the control of the scene and, for a variant, its own story.
@@ -834,8 +1087,12 @@
     if (sc.control) env.toggle(sc.control.key, sc.control.label.en, sc.control.label.es, sc.control.options, key);
     const story = sc.control && sc.control.stories && key !== sc.program ? sc.control.stories[key] || null : null;
     if (!trace) return { svg: text(380, 190, env.t('This model is drawn in its lesson.', 'Este modelo se dibuja en su lección.'), 14, env.C.muted, 'text-anchor="middle"'), story, view: VIEW };
-    if (trace.kind !== 'runs') return { svg: titles(env, true) + drawError(trace, env), story, view: VIEW };
-    const lay = layout(trace, sc.show || model.show || {}), show = state.__step !== undefined ? state.__step : trace.steps.length - 1;
+    const shows = sc.show || model.show || {};
+    if (trace.kind !== 'runs') {
+      const decides = DECIDES.includes(shows.panel) ? shows.panel : null;
+      return { svg: titles(env, true, { decides }) + drawError(trace, env, decides), story, view: VIEW };
+    }
+    const lay = layout(trace, shows), show = state.__step !== undefined ? state.__step : trace.steps.length - 1;
     return { svg: titles(env, false, lay) + walk(trace, lay.show).map((i) => draw(trace, i, lay, env, i === show)).join(''), story, view: VIEW };
   }
 
@@ -854,7 +1111,10 @@
         }
         if (trace.source.length > CODE_LINES) out.push(`${where}: ${trace.source.length} lines of code, and the panel holds ${CODE_LINES}`);
         trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
+        const wants = sc.show || model.show || {};
+        for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
         if (trace.kind === 'runs') {
+          if (wants.classes && !trace.steps[0].classes) out.push(`${where}: its recording has no classes; run node scripts/verify.mjs`);
           if (trace.truncated) out.push(`${where}: the recording was cut for being too long`);
           const show = sc.show || model.show || {};
           for (const need of ['flow', 'zones']) if (show.panel && NEEDS[show.panel].includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
@@ -870,7 +1130,7 @@
         let last;
         // The parts of a panel are known once it is drawn.
         const drawn = new Set(), C = new Proxy({}, { get: () => '#000000' });
-        if (trace.kind === 'runs') scene(model, frame, state, { C, t: (en) => en, toggle: () => {}, details: (id) => drawn.add(id) });
+        if (trace.kind === 'runs' || DECIDES.includes(wants.panel)) scene(model, frame, state, { C, t: (en) => en, toggle: () => {}, details: (id) => drawn.add(id) });
         (beatsOf(frame, key) || []).forEach((b, k) => {
           const r = beat(b, { visual: name, frame, sim: state }, last);
           if (r.step !== undefined) last = r.step;
@@ -884,7 +1144,10 @@
   }
 
   // What the recorder has to bring for each panel, besides memory: scripts/verify.mjs asks it.
-  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow' };
+  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records' };
+  // Those a recording has once, for the whole program, even when it does not compile.
+  const LISTS = ['members', 'records', 'calls', 'access'];
+  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
-  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, NEEDS };
+  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, needs, NEEDS };
 })();

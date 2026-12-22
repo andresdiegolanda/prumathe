@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"NoThis.java","sha256":"eedbd439525d7b8e0ce93c62a93779b6464bfb373d389df243e161767272e8ef","kind":"prints","out":"14\n"},
+    {"file":"NoThisRead.java","sha256":"4ca96812fc0a07adf8d606153cbfcabac64ff6ae71697d0046d121d03eadd2e4","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":14,"message":"non-static variable pages cannot be referenced from a static context"}]},
+    {"file":"Once.java","sha256":"5f1731f77295467d9590cbc5516011f490c8ac8908c60f179da692ada0303bcb","kind":"prints","out":""},
+    {"file":"OnceConst.java","sha256":"77d0bc03da727e6d7e2ada241f1703c14519a1b057ea2f0b2bfcbf5912675cee","kind":"prints","out":""},
+    {"file":"OnceField.java","sha256":"bd0b43f0ae0a06cf09b220ccbc426fc4997760a7d7323cf3ae7cda2c0d3a4e40","kind":"prints","out":""},
+    {"file":"Own.java","sha256":"0041b3c994a0affd68e4412f5f4ad4b45c120351ea7db91024e9ab4de6be3dce","kind":"prints","out":"1\n1\n"},
+    {"file":"Shared.java","sha256":"70ddfda71064dbac504d816f1edffecca3179bd87e64e02c5dac0d7eac32c24e","kind":"prints","out":"2\n2\n"}
+  ]
+}

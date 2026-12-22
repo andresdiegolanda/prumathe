@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Blocks.java","sha256":"f92e65d89412c077fc4c31f49b73d89f03eddc5b0c86ddd3e04975834b754cce","kind":"prints","out":"static of Blocks\nmain\nstatic one\nstatic two\nblock\nconstructor\nblock\nconstructor\n"},
+    {"file":"Counter.java","sha256":"375d9fc40fae23dfef0af88807f41fcda85d1db397efccbdab696556715d11e3","kind":"prints","out":"1 0\n2 2 2\n"},
+    {"file":"Lazy.java","sha256":"7199d4f31e1872bc11f71c7f39aa22c788eba1c0e2319b3b9bad9b279622ae5b","kind":"prints","out":"3\nnow days\nRules is initialized\n14\n14\n"},
+    {"file":"NoObject.java","sha256":"266ac4a3347e127cf72f237a21c76ab4d46b204628d959c2c9ca87b7e0083efa","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":5,"message":"non-static variable books cannot be referenced from a static context"},{"code":"compiler.err.non-static.cant.be.ref","line":6,"message":"non-static method count() cannot be referenced from a static context"},{"code":"compiler.err.non-static.cant.be.ref","line":7,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"NullCall.java","sha256":"b7625a9f5e6079cd4b0dfb916bb4eb5a1edfd9d24bc5e2f940b970c13961b7c0","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"Shelf.books()\" because \"shelf\" is null","line":5,"out":"40\n"}
+  ]
+}

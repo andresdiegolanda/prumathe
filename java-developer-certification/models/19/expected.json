@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Card.java","sha256":"49000aa13f1767d5a698afb2afe7bc377fbd26f197085b650107aa07c89f035d","kind":"prints","out":"310\ntrue\nBook[title=Dune, pages=310]\n"},
+    {"file":"Filter.java","sha256":"c130f8c7c81163e54070072a1ddb2b8f8421bb7ac6831c88f1f782212bd800b9","kind":"prints","out":"Book[title=Dune, pages=1]\n"},
+    {"file":"FilterThis.java","sha256":"4288f78f3796934f4d7e2a8efa7197aa4fc9b6268068a6af5606de7fb9de3229","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":11,"message":"cannot assign a value to final variable pages"}]},
+    {"file":"FilterThrow.java","sha256":"e2d00d206eb7048074d2e0afb459bb19e9f9709d3150cbcdbbe721a5c7910917","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"pages","line":11,"out":""},
+    {"file":"Open.java","sha256":"9c6f8b57c2ea0fa8fcf8deffc788eaed356828da34f27784db79d83e2cd49dfd","kind":"prints","out":"0\n"},
+    {"file":"OpenCopy.java","sha256":"91467f40f6e96bdd2142e13c1c4633df620c0efbf0d443e65b6bcb43f4dea41d","kind":"prints","out":"14\n"}
+  ]
+}

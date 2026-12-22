@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Capture.java","sha256":"a8b3dd9fe6c92bcdbe8b025560d8bee1d8e8ca6355774b4aaee380a4c188ed24","kind":"prints","out":"14 42\n"},
+    {"file":"Create.java","sha256":"eab198f14769c7601c804259fc8362a38d48bc429183df284e552adcf037794d","kind":"prints","out":"C1 B1\nB2\nred\n"},
+    {"file":"FromStatic.java","sha256":"d03d521729039be2bdfe715a0c9edc87a14cf88170ee7aa16efb20f7b973ed58","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":12,"message":"non-static variable room cannot be referenced from a static context"},{"code":"compiler.err.non-static.cant.be.ref","line":17,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"Moves.java","sha256":"200738e19108a06b87dbf581b58c8b020ca49b18a5d8e258cb9022628c893d5a","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":6,"message":"local variables referenced from an inner class must be final or effectively final"}]},
+    {"file":"NoName.java","sha256":"2a1d386c323ebeac726ba2b9e0d69e9c257e0c8eeb429cce1c4fef534273b6b8","kind":"compile-error","errors":[{"code":"compiler.err.invalid.meth.decl.ret.type.req","line":4,"message":"invalid method declaration; return type required"}]},
+    {"file":"OnTheSpot.java","sha256":"c951a5712d3d6f6ef140c00858b9f069011d6dd58758f77878c7d9e0643a6164","kind":"prints","out":"Dune x3\nEmma\n"},
+    {"file":"ThreeNames.java","sha256":"cd77e4945c9eff2787d14fe1d13a770b9ed77e960e36338b652e61ea7b7093fc","kind":"prints","out":"parameter\ninner\nouter\n"}
+  ]
+}

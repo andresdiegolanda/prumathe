@@ -82,14 +82,20 @@ import java.util.regex.Pattern;
  *
  * <p>A recording can bring more: tape, how the expressions of each line were evaluated, and flow,
  * the lines of each decision and of each loop, both from {@link Evaluator}; and zones, the changes
- * of hour of the zones of the program near its instants, as this JDK has them.
+ * of hour of the zones of the program near its instants, as this JDK has them. With classes, each
+ * step says which classes of the program are initialized or being initialized, and what runs then
+ * is recorded line by line too. The rest comes from {@link Declared}, and is there even when the
+ * program does not compile: members, records, calls and access.
+ *
+ * <p>An object of an inner class keeps the object it was created from in a field that the compiler
+ * adds, and an object of a local class the variables it captured: those are recorded as fields.
  */
 final class Tracer {
   /** A recording stops here: a model shows a few lines, never a long run. */
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "members", "records", "calls", "access");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -112,6 +118,8 @@ final class Tracer {
   private final List<Integer> ended = new ArrayList<>();
   /** The switch expressions of the program, when its flow is recorded. */
   private List<int[]> values = List.of();
+  /** Whether each step says which classes are initialized. */
+  private boolean classes;
   private int count;
 
   /** The recording of one file, as one line of JSON. */
@@ -128,7 +136,7 @@ final class Tracer {
           Runner.Problem p = c.errors().get(i);
           b.append(i == 0 ? "" : ",").append("{\"code\":").append(Runner.quote(p.code())).append(",\"line\":").append(p.line()).append(",\"message\":").append(Runner.quote(p.message())).append('}');
         }
-        return b.append("]}").toString();
+        return b.append(']').append(Declared.json(c, more)).append('}').toString();
       }
       if (c.main() == null) return b.append("\"kind\":\"no-main\"}").toString();
       Tracer tracer = new Tracer();
@@ -139,6 +147,7 @@ final class Tracer {
         }
       }
       if (more.contains("flow")) tracer.values = Evaluator.values(c);
+      tracer.classes = more.contains("classes");
       boolean whole = tracer.run(c.work(), c.main());
       if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
       b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
@@ -146,6 +155,7 @@ final class Tracer {
       b.append(']');
       if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
       if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
+      b.append(Declared.json(c, more));
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
@@ -234,22 +244,47 @@ final class Tracer {
     ClassPrepareRequest prepare = requests.createClassPrepareRequest();
     prepare.addClassFilter(main);
     prepare.enable();
+    // The debugger does not step into the initialization of a class that a static member starts, nor
+    // into what runs inside it: every line of the classes stops the program by itself.
+    if (classes) {
+      for (String type : types) {
+        if (type.equals(main)) continue;
+        ClassPrepareRequest other = requests.createClassPrepareRequest();
+        other.addClassFilter(type);
+        other.enable();
+      }
+    }
+    List<MethodExitRequest> answers = new ArrayList<>();
     int pending = 0, depth = 0;
     boolean whole = true, stepping = false;
+    // The line where each frame waits, by its depth, and the last place where the program stopped.
+    Map<Integer, Integer> waiting = new HashMap<>();
+    Location stopped = null;
     try {
       loop:
       while (true) {
         EventSet set = vm.eventQueue().remove();
+        boolean stepped = set.stream().anyMatch(e -> e instanceof StepEvent);
         for (Event event : set) {
           if (event instanceof ClassPrepareEvent e) {
-            Method entry = e.referenceType().methodsByName("main").get(0);
-            requests.createBreakpointRequest(entry.location()).enable();
+            boolean first = e.referenceType().name().equals(main);
+            for (Location at : first ? List.of(e.referenceType().methodsByName("main").get(0).location()) : e.referenceType().allLineLocations()) requests.createBreakpointRequest(at).enable();
+          } else if (event instanceof BreakpointEvent e && stepping) {
+            Location at = e.location();
+            if (stepped || at.equals(stopped) || at.method().name().equals("$values")) continue;
+            int now = frames(e.thread()).size();
+            if (now > depth) waiting.put(depth, pending);
+            // Back from a call: no step said that its last line ended, and the line that made it has.
+            snapshot(e.thread(), now < depth ? waiting.getOrDefault(now, pending) : pending, now > depth, false, null);
+            depth = now;
+            pending = at.lineNumber();
+            stopped = at;
+            requests.deleteEventRequests(requests.stepRequests());
+            step(requests, e.thread());
           } else if (event instanceof BreakpointEvent e && !stepping) {
             stepping = true;
             ThreadReference thread = e.thread();
-            StepRequest step = requests.createStepRequest(thread, StepRequest.STEP_LINE, StepRequest.STEP_INTO);
-            for (String filter : JDK) step.addClassExclusionFilter(filter);
-            step.enable();
+            step(requests, thread);
             MethodExitRequest exit = requests.createMethodExitRequest();
             exit.addClassFilter(main);
             exit.addThreadFilter(thread);
@@ -259,6 +294,7 @@ final class Tracer {
               answer.addClassFilter(type);
               answer.addThreadFilter(thread);
               answer.enable();
+              answers.add(answer);
             }
             ExceptionRequest thrown = requests.createExceptionRequest(null, false, true);
             thrown.enable();
@@ -267,11 +303,17 @@ final class Tracer {
             pending = e.location().lineNumber();
           } else if (event instanceof StepEvent e) {
             Location at = e.location();
-            if (!types.contains(at.declaringType().name())) continue;
+            // $values is how the compiler collects the constants of an enum: no line of the program.
+            if (!types.contains(at.declaringType().name()) || at.method().name().equals("$values")) continue;
             int now = frames(e.thread()).size();
+            if (now > depth) waiting.put(depth, pending);
             snapshot(e.thread(), pending, now > depth, now < depth, null);
             depth = now;
+            stopped = at;
             pending = line(at, pending);
+            // Inside the equals, hashCode and toString of a record the JDK does thousands of things with Strings, and hands none of them to a line of the program.
+            boolean inside = at.declaringType() instanceof ClassType c && c.superclass() != null && c.superclass().name().equals("java.lang.Record") && Set.of("equals", "hashCode", "toString").contains(at.method().name());
+            for (MethodExitRequest answer : answers) if (answer.isEnabled() == inside) answer.setEnabled(!inside);
             if (count >= MAX_STEPS) {
               whole = false;
               vm.exit(0);
@@ -303,6 +345,13 @@ final class Tracer {
     }
     out.join(2000);
     return whole;
+  }
+
+  /** Asks for one event per line of the program, going into the methods it calls. */
+  private static void step(EventRequestManager requests, ThreadReference thread) {
+    StepRequest step = requests.createStepRequest(thread, StepRequest.STEP_LINE, StepRequest.STEP_INTO);
+    for (String filter : JDK) step.addClassExclusionFilter(filter);
+    step.enable();
   }
 
   /** The line of a place. What happens to the value of a switch expression has no line of its own in the class file and shows up on its last case: it belongs to the line where the switch starts. */
@@ -475,8 +524,11 @@ final class Tracer {
     VirtualMachine vm = thread.virtualMachine();
     List<ReferenceType> loaded = new ArrayList<>();
     for (String type : types) loaded.addAll(vm.classesByName(type));
+    List<String> started = new ArrayList<>();
     for (ReferenceType type : loaded) {
-      if (!type.isInitialized()) continue;
+      boolean starting = classes && own.stream().anyMatch(f -> f.location().method().isStaticInitializer() && f.location().declaringType().equals(type));
+      if (!type.isInitialized() && !starting) continue;
+      started.add("[" + Runner.quote(simple(type.name())) + ",\"" + (type.isInitialized() ? "ready" : "starting") + "\"]");
       for (Field field : type.fields()) {
         if (!field.isStatic() || field.isSynthetic() || field.name().startsWith("$")) continue;
         b.append(first ? "" : ",").append('[').append(Runner.quote(simple(type.name()))).append(',').append(Runner.quote(field.name())).append(',').append(Runner.quote(simple(field.typeName()))).append(',').append(Runner.quote(value(type.getValue(field), todo))).append(']');
@@ -503,6 +555,8 @@ final class Tracer {
           int number = numbers.get(o.uniqueID());
           if (live.add(number)) last.put(number, describe(o, number, inside));
         }
+        // In the middle of a line it is not dropped yet: its constructor may be about to run.
+        if (classes && back) flight.add(numbers.get(object.uniqueID()));
       }
     }
     // What a call has just returned is held by no variable until its line ends: it is in flight,
@@ -514,6 +568,7 @@ final class Tracer {
     }
     flight.removeAll(reached);
     before = reached;
+    if (classes) b.append("],\"classes\":[").append(String.join(",", started));
     b.append("],\"heap\":[");
     first = true;
     for (Map.Entry<Integer, String> entry : last.entrySet()) {
@@ -591,11 +646,14 @@ final class Tracer {
     for (ReferenceType t = object.referenceType(); t != null && !t.name().equals("java.lang.Object"); t = t instanceof ClassType c ? c.superclass() : null) {
       if (box || types.contains(t.name())) chain.add(0, t);
     }
+    String constant = constant(object);
+    if (constant != null) b.append(",\"name\":").append(Runner.quote(constant));
     b.append(",\"fields\":[");
     boolean first = true;
     for (ReferenceType t : chain) {
       for (Field field : t.fields()) {
-        if (field.isStatic() || field.isSynthetic()) continue;
+        // The outer object and the captured variables are fields that the compiler adds.
+        if (field.isStatic() || (field.isSynthetic() && !field.name().matches("(this|val)\\$.+"))) continue;
         if (box && !field.name().equals("value")) continue;
         b.append(first ? "" : ",").append('[').append(Runner.quote(field.name())).append(',').append(Runner.quote(simple(field.typeName()))).append(',').append(Runner.quote(value(object.getValue(field), todo)));
         if (t != object.referenceType()) b.append(',').append(Runner.quote(simple(t.name())));
@@ -607,8 +665,16 @@ final class Tracer {
     return box && cached(object, number) ? b.append(",\"cache\":true").toString() : b.toString();
   }
 
-  /** A type name as the code writes it: no package, and a dot for a nested class. */
+  /** The name of the constant of an enum that an object is, or null. */
+  private static String constant(ObjectReference object) {
+    for (Field field : object.referenceType().allFields()) {
+      if (field.declaringType().name().equals("java.lang.Enum") && field.name().equals("name")) return object.getValue(field) instanceof StringReference s ? s.value() : null;
+    }
+    return null;
+  }
+
+  /** A type name as the code writes it: no package, a dot for a nested class, and a local class by its name alone. */
   static String simple(String name) {
-    return name.replaceAll("\\b(?:[a-z_]\\w*\\.)+", "").replace('$', '.');
+    return name.replaceAll("\\b(?:[a-z_]\\w*\\.)+", "").replaceAll("[\\w$]*\\$\\d+(?=[A-Za-z_])", "").replace('$', '.');
   }
 }

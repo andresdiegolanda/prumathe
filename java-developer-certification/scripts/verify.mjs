@@ -6,7 +6,8 @@
    "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/control-NN.js from
    fragments/control/NN: what memory holds after each line, and what the panel of that lesson
    draws besides (how the expressions were evaluated, the lines of the decisions and the loops, the
-   changes of hour), which its model names in assets/models.js. It also compiles the programs whose
+   changes of hour, the classes that are initialized, what the compiler knows of each class, call
+   and member), which its model names in assets/models.js. It also compiles the programs whose
    bytecode the big picture shows and writes what javap -c -l prints for them in
    assets/traces/bytecode.js. A file changes only when a result or the JDK changed, so "git diff"
    afterwards shows exactly what moved; scripts/build.mjs and scripts/check.mjs then say whether
@@ -51,12 +52,12 @@ const commands = [];
 const recorded = [...withJava('labs/lessons', 'lessons'), ...withJava('fragments', 'fragments'), ...withJava('models', 'models')];
 for (const folder of recorded) commands.push(`echo && echo ${folder} && lab record ${folder}`);
 const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.posix.basename(f)}.js`]), ...withJava('fragments/control', 'fragments/control').map((f) => [f, `traces/control-${path.posix.basename(f)}.js`])];
-// What each lesson adds to the recordings: the panels its model shows, by the number of its programs.
+// What each lesson adds to the recordings: what its model shows, by the number of its programs.
 const more = new Map();
 for (const model of Object.values(ctx.window.JAVA_MODELS)) {
   for (const scene of model.scenes ?? []) {
-    const nn = scene.program.slice(0, 2), panels = [model.show?.panel, scene.show?.panel].filter(Boolean);
-    more.set(nn, new Set([...(more.get(nn) ?? []), ...panels.flatMap((p) => ctx.window.JavaMemory.NEEDS[p].split(',').filter(Boolean))]));
+    const nn = scene.program.slice(0, 2), shows = [model.show, scene.show].filter(Boolean);
+    more.set(nn, new Set([...(more.get(nn) ?? []), ...shows.flatMap((s) => ctx.window.JavaMemory.needs(s))]));
   }
 }
 const extra = (folder) => [...(more.get(path.posix.basename(folder)) ?? [])].sort().join(',');

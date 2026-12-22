@@ -182,6 +182,94 @@ window.JAVA_FRAGMENTS = {
    }
   ]
  },
+ "control/15/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println();\n  }\n}\n\nclass Book {\n  { System.out.print(\"a\"); }\n\n  Book() {\n    this(1);\n    System.out.print(\"d\");\n  }\n\n  Book(int n) {\n    System.out.print(\"c\");\n  }\n\n  { System.out.print(\"b\"); }\n}",
+  "kind": "prints",
+  "out": "abcd\n"
+ },
+ "control/15/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.pages);\n  }\n}\n\nclass Book {\n  int pages;\n\n  Book(int n) {\n    pages = n;\n  }\n\n  void Book() {\n    pages = 310;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 3,
+    "message": "constructor Book in class Book cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "control/16/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book();\n    Book b = new Book();\n    a.pages = 100;\n    b.pages = 200;\n    a.shelf = 1;\n    b.shelf = 2;\n    System.out.print(a.pages + \" \");\n    System.out.println(a.shelf);\n  }\n}\n\nclass Book {\n  int pages;\n  static int shelf;\n}",
+  "kind": "prints",
+  "out": "100 2\n"
+ },
+ "control/16/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = null;\n    System.out.print(\"a\");\n    book.rule();\n    new Book();\n    System.out.println();\n  }\n}\n\nclass Book {\n  static { System.out.print(\"b\"); }\n  { System.out.print(\"c\"); }\n\n  static void rule() {\n    System.out.print(\"d\");\n  }\n}",
+  "kind": "prints",
+  "out": "abdc\n"
+ },
+ "control/17/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short pages = 310;\n    show(pages);\n  }\n\n  static void show(Short x) {\n    System.out.println(\"Short\");\n  }\n\n  static void show(int... x) {\n    System.out.println(\"int...\");\n  }\n\n  static void show(double x) {\n    System.out.println(\"double\");\n  }\n}",
+  "kind": "prints",
+  "out": "double\n"
+ },
+ "control/17/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object a = \"Dune\";\n    String b = \"Dune\";\n    show(a);\n    show(b);\n  }\n\n  static void show(Object x) {\n    System.out.println(\"Object\");\n  }\n\n  static void show(String x) {\n    System.out.println(\"String\");\n  }\n}",
+  "kind": "prints",
+  "out": "Object\nString\n"
+ },
+ "control/18/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n    loan.extend(7);\n    System.out.println(loan.days);\n  }\n}\n\nclass Loan {\n  int days = 14;\n\n  void extend(int days) {\n    days = days + this.days;\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "control/18/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14, 21};\n    Loan loan = new Loan(days);\n    days[0] = 1;\n    loan.days()[1] = 2;\n    int[] d = loan.days();\n    System.out.println(d[0] + \" \" + d[1]);\n  }\n}\n\nfinal class Loan {\n  private final int[] days;\n\n  Loan(int[] d) {\n    days = d.clone();\n  }\n\n  int[] days() {\n    return days;\n  }\n}",
+  "kind": "prints",
+  "out": "14 2\n"
+ },
+ "control/19/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\" Dune\", 310);\n    Book b = new Book(\"Dune\", 310);\n    int n = a.title().length();\n    boolean same = a.equals(b);\n    System.out.println(same + \" \" + n);\n  }\n}\n\nrecord Book(String title, int pages) {\n  Book {\n    title = title.strip();\n  }\n}",
+  "kind": "prints",
+  "out": "true 4\n"
+ },
+ "control/19/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan a = new Loan(days);\n    Loan b = new Loan(days.clone());\n    boolean same = a.equals(b);\n    days[0] = 7;\n    int first = a.days()[0];\n    System.out.println(first + \" \" + same);\n  }\n}\n\nrecord Loan(int[] days) {}",
+  "kind": "prints",
+  "out": "7 false\n"
+ },
+ "control/20/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.print(\"a\");\n    Kind k = Kind.BOOK;\n    System.out.println();\n  }\n}\n\nenum Kind {\n  BOOK,\n  MAP;\n\n  static { System.out.print(\"s\"); }\n\n  Kind() {\n    System.out.print(\"c\");\n  }\n}",
+  "kind": "prints",
+  "out": "accs\n"
+ },
+ "control/20/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    System.out.println(k.days);\n  }\n}\n\nenum Kind {\n  BOOK(21),\n  MAP(7);\n\n  final int days;\n\n  public Kind(int d) {\n    days = d;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 14,
+    "message": "modifier public not allowed here"
+   }
+  ]
+ },
+ "control/21/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    Shelf.Slot slot = shelf.new Slot();\n    slot.add();\n    System.out.print(shelf.books + \" \");\n    System.out.println(slot.books);\n  }\n}\n\nclass Shelf {\n  int books = 3;\n\n  class Slot {\n    int books = 1;\n\n    void add() {\n      books++;\n      Shelf.this.books += 10;\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "13 2\n"
+ },
+ "control/21/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int days = 14;\n    days++;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(days);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 7,
+    "message": "local variables referenced from an inner class must be final or effectively final"
+   }
+  ]
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

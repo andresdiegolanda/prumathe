@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Again.java","sha256":"9bba3f436d20e6d39bab0f6bd8e115d666463e4d3a6ed10b9d9044dd2c741b16","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":5,"message":"variable days is already defined in method main(java.lang.String[])"},{"code":"compiler.err.cant.resolve.location","line":8,"message":"cannot find symbol\n  symbol:   variable extra\n  location: class Again"}]},
+    {"file":"Changes.java","sha256":"892267388448e59bbe57577adc03da6696c2f611640097d677905b50806c19aa","kind":"prints","out":"3 changes\n"},
+    {"file":"Copies.java","sha256":"e0109a76a3596c48ab46e2af98991ebf5eadd77f876edb159473d734883ce45e","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":14,"out":"2 1\n0 1\n"},
+    {"file":"Fixed.java","sha256":"c5af7a42e6386df73d4cdc184053966fb76541dd1d6039041357c18e0eb1ebae","kind":"prints","out":"Dune!\n7\n"},
+    {"file":"Names.java","sha256":"5bf4284602375b5522dab0f2e4fe54bec67c57b75a5a62f796c44c2e528c2e27","kind":"prints","out":"1\n2 1\n4 1\ni 0\ni 5\n"},
+    {"file":"NoAccess.java","sha256":"6f0d55e6609fa4629c9dc2bb9e36f9f0637aab46dba48ed14a43874adb61948a","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":6,"message":"modCount has protected access in java.util.AbstractList"},{"code":"compiler.err.report.access","line":7,"message":"pin has private access in Card"}]}
+  ]
+}

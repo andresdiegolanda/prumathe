@@ -48,7 +48,8 @@ public final class Lab {
     System.out.println("lab check N       run the programs of lesson N and compare them with the record of the kit");
     System.out.println("lab check FOLDER  the same, for any folder with a record");
     System.out.println("lab trace FILE    run one program step by step and print what memory holds after each line, as JSON;");
-    System.out.println("                  add tape (how each expression was evaluated), flow (its decisions and loops) or zones");
+    System.out.println("                  add tape (how each expression was evaluated), flow (its decisions and loops), zones,");
+    System.out.println("                  classes (which ones are initialized), or what the compiler knows: members, records, calls, access");
     System.out.println("lab record FOLDER write the record of a folder (maintenance)");
     System.out.println("lab traces FOLDER OUT [NAME [MORE]]  write the recordings of a folder as one script of the course (maintenance)");
     System.out.println("JDK " + Runtime.version());

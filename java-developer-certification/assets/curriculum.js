@@ -1609,6 +1609,714 @@ window.JAVA_COURSE = (() => {
     'jls-loops',
   );
 
+  // 15 How an object is born
+  add(
+    'object-creation',
+    'birth',
+    [
+      F(
+        B('new, step by step', 'new, paso a paso'),
+        [
+          M('Line 3 says new Book(310). Before any line of Book runs, the object is already on the heap, with its two fields at their default values: 0 and null.', 'La línea 3 dice new Book(310). Antes de que corra ninguna línea de Book, el objeto ya está en el montón, con sus dos campos en sus valores por defecto: 0 y null.', { calling: 3, mark: ['@1', '#1'] }),
+          M('The frame of the constructor is open, but its body waits. First runs the initializer of the field: pages goes from 0 to 100.', 'El marco del constructor está abierto, pero su cuerpo espera. Primero corre el inicializador del campo: pages pasa de 0 a 100.', { after: 9, mark: ['this.pages', '#2'] }),
+          M('Then the block of line 11, a piece of code with no name inside the class. It stores an arrow to "new" in state.', 'Después el bloque de la línea 11, un pedazo de código sin nombre adentro de la clase. Guarda en state una flecha hacia "new".', { after: 11, mark: ['this.state', '#3'] }),
+          M('Only now does the body of the constructor run: pages = n replaces the 100 with 310.', 'Recién ahora corre el cuerpo del constructor: pages = n reemplaza el 100 por 310.', { after: 13, mark: ['this.pages', '#4'] }),
+          M('The constructor ends and book receives the arrow. The number beside each field says which step wrote it last.', 'El constructor termina y book recibe la flecha. El número al lado de cada campo dice qué paso lo escribió último.', { after: 3, mark: ['book', 'book->'] }),
+        ],
+        B('new does four things, always in this order: default values, initializers and blocks, body of the constructor, and the arrow for whoever asked. No field is ever without a value.', 'new hace cuatro cosas, siempre en este orden: valores por defecto, inicializadores y bloques, cuerpo del constructor, y la flecha para quien lo pidió. Ningún campo está nunca sin valor.'),
+      ),
+      F(
+        B('In the order of the text', 'En el orden del texto'),
+        [
+          M('Two lines of the class want to write in pages: the initializer of line 8 and the block of line 9. For now it holds its default value.', 'Dos líneas de la clase quieren escribir en pages: el inicializador de la línea 8 y el bloque de la línea 9. Por ahora guarda su valor por defecto.', { calling: 3, mark: ['this.pages', '#1'] }),
+          M('The one written first runs first: 100.', 'Corre primero la que está escrita primero: 100.', { after: 8, mark: ['this.pages', '#2'] }),
+          M('Then the next one, going down: the block leaves 200.', 'Después la siguiente, hacia abajo: el bloque deja 200.', { after: 9, mark: ['this.pages', '#3'] }),
+          M('The constructor runs at the end, wherever it is written. It prints 200.', 'El constructor corre al final, esté escrito donde esté. Imprime 200.', { after: 11, mark: ['out', '#4'] }),
+        ],
+        B('Initializers and blocks run from top to bottom, as they appear in the class. The constructor comes after all of them, even if it is written above.', 'Los inicializadores y los bloques corren de arriba hacia abajo, como aparecen en la clase. El constructor viene después de todos, aunque esté escrito arriba.'),
+      ),
+      F(
+        B('A constructor that calls another one', 'Un constructor que llama a otro'),
+        [
+          M('new Book("Dune") goes into the constructor with a String. Its first line is this(310): a call to the other constructor, for the same object. There are two frames, and both this point at one Book.', 'new Book("Dune") entra en el constructor con un String. Su primera línea es this(310): una llamada al otro constructor, para el mismo objeto. Hay dos marcos, y los dos this apuntan a un solo Book.', { calling: 10, mark: ['n', '#2', '@1'] }),
+          M('The initializer runs now, inside the constructor that was called: pages is 100.', 'El inicializador corre ahora, adentro del constructor llamado: pages vale 100.', { after: 7, mark: ['this.pages', '#3'] }),
+          M('Then the body of that constructor: 310.', 'Después el cuerpo de ese constructor: 310.', { after: 14, mark: ['this.pages', '#4'] }),
+          M('It goes back to the first one, which does the rest of its body. The initializer does not run again: pages is still 310.', 'Vuelve al primero, que hace el resto de su cuerpo. El inicializador no corre otra vez: pages sigue en 310.', { after: 11, mark: ['this.title', 'this.pages', '#5'] }),
+        ],
+        B('this(...) calls another constructor of the class and has to be the first statement. Whatever the chain, there is one object, and its initializers run once.', 'this(...) llama a otro constructor de la clase y tiene que ser la primera sentencia. Sea cual sea la cadena, hay un solo objeto, y sus inicializadores corren una sola vez.'),
+      ),
+    ],
+    B('Swap the field and the block in the second scene, and move this(310) to the second line in the third one. Before each step, say what pages holds.', 'Cambiá de lugar el campo y el bloque en la segunda escena, y pasá this(310) a la segunda línea en la tercera. Antes de cada paso, decí qué guarda pages.'),
+    [
+      Q(
+        B('A class declares int pages = 100, and its constructor does pages = n. What values does the box pages go through in new Book(310)?', 'Una clase declara int pages = 100, y su constructor hace pages = n. ¿Por qué valores pasa la caja pages en new Book(310)?'),
+        [B('310 and then 100: the field has the last word', '310 y después 100: el campo tiene la última palabra'), B('0, then 100, then 310', '0, después 100, después 310'), B('Only 310: the constructor cancels the 100', 'Solo 310: el constructor anula el 100'), B('100 and then 310: with an initializer, there is no 0', '100 y después 310: con un inicializador, no hay un 0')],
+        1,
+        B('The object is born with default values, then its initializers run and, at the end, the body of the constructor.', 'El objeto nace con valores por defecto, después corren sus inicializadores y, al final, el cuerpo del constructor.'),
+        [B('It is the other way round: initializers run before the body of the constructor.', 'Es al revés: los inicializadores corren antes que el cuerpo del constructor.'), null, B('Nothing cancels an initializer: it runs, and then the constructor writes over it. If the initializer called a method, you would see it run.', 'Nada anula un inicializador: corre, y después el constructor escribe encima. Si el inicializador llamara a un método, lo verías correr.'), B('Every field starts at its default value, whatever its declaration says. A block written above it can even store something there.', 'Todo campo arranca en su valor por defecto, diga lo que diga su declaración. Un bloque escrito más arriba hasta puede guardarle algo.')],
+      ),
+      Q(
+        ASK,
+        [prints('cdab'), prints('abdc'), prints('abcabd'), prints('abcd')],
+        3,
+        B('this(1) sends to the other constructor, and there, before its body, the two blocks run in the order of the text: a and b. Then its body, c, and at the end the rest of the first one, d.', 'this(1) manda al otro constructor, y ahí, antes de su cuerpo, corren los dos bloques en el orden del texto: a y b. Después su cuerpo, c, y al final el resto del primero, d.'),
+        [B('The blocks run before the bodies of the constructors, even the one that is written below them.', 'Los bloques corren antes que los cuerpos de los constructores, también el que está escrito debajo de ellos.'), B('this(1) is a call: its constructor ends before the next line of the first one runs.', 'this(1) es una llamada: su constructor termina antes de que corra la línea siguiente del primero.'), B('There is one object, and its blocks run once: only in the constructor that does not begin with this(...).', 'Hay un solo objeto, y sus bloques corren una vez: solo en el constructor que no empieza con this(...).'), null],
+        'control/15/c1',
+      ),
+      Q(
+        ASK,
+        [noCompile, prints('0'), prints('310')],
+        0,
+        B('Book declares a constructor, the one with an int, so the compiler no longer adds the one without arguments. new Book() has nobody to call.', 'Book declara un constructor, el que tiene un int, así que el compilador ya no agrega el que no lleva argumentos. new Book() no tiene a quién llamar.'),
+        [null, B('That would be the result with the default constructor, and a class has it only when it declares none.', 'Ese sería el resultado con el constructor por defecto, y una clase lo tiene solo cuando no declara ninguno.'), B('void Book() has a return type: it is a method with the name of the class, and new does not call it.', 'void Book() tiene tipo de retorno: es un método con el nombre de la clase, y new no lo llama.')],
+        'control/15/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Write the order down first', 'Escribí el orden antes'),
+        B('Two blocks, a field that calls a method, and the constructor in the middle of the class. Write the eight lines before running it.', 'Dos bloques, un campo que llama a un método, y el constructor en el medio de la clase. Escribí las ocho líneas antes de correrlo.'),
+        'cat lessons/15/Steps.java\njava lessons/15/Steps.java',
+        B('The same four lines twice: block one, limit starts at 3, block two, and then constructor, with limit 4. The constructor is written above the field and runs after it.', 'Dos veces las mismas cuatro líneas: block one, limit starts at 3, block two, y después constructor, con limit 4. El constructor está escrito arriba del campo y corre después.'),
+      ),
+      S(
+        B('Three constructors, one object', 'Tres constructores, un objeto'),
+        B('Each constructor calls the next one with this(...) and then prints its name. In which order do the names come out?', 'Cada constructor llama al siguiente con this(...) y después imprime su nombre. ¿En qué orden salen los nombres?'),
+        'cat lessons/15/Chained.java\njava lessons/15/Chained.java',
+        B('Loan(String, int), Loan(String), Loan(): from the inside out, because this(...) goes first. Then no title, 14.', 'Loan(String, int), Loan(String), Loan(): de adentro hacia afuera, porque this(...) va primero. Después no title, 14.'),
+      ),
+      S(
+        B('A final field needs its value, once', 'Un campo final necesita su valor, una vez'),
+        B('Two programs that do not compile. In the first one a constructor forgets a final field; in the second one the field already has its value.', 'Dos programas que no compilan. En el primero un constructor se olvida de un campo final; en el segundo el campo ya tiene su valor.'),
+        'cat lessons/15/Unset.java\njavac -d /tmp/out lessons/15/Unset.java\ncat lessons/15/Twice.java\njavac -d /tmp/out lessons/15/Twice.java',
+        B('Unset.java:17: variable number might not have been initialized, at the end of the constructor that leaves it out. The other constructor is fine: it calls this(...). Twice.java:11: cannot assign a value to final variable number.', 'Unset.java:17: variable number might not have been initialized, al final del constructor que lo deja afuera. El otro constructor está bien: llama a this(...). Twice.java:11: cannot assign a value to final variable number.'),
+      ),
+      S(
+        B('The constructor that disappears', 'El constructor que desaparece'),
+        B('Shelf declares a constructor with an int. Say which of the two new compiles.', 'Shelf declara un constructor con un int. Decí cuál de los dos new compila.'),
+        'cat lessons/15/NoDefault.java\njavac -d /tmp/out lessons/15/NoDefault.java',
+        B('Line 4: constructor Shelf in class Shelf cannot be applied to given types. The compiler adds a constructor without arguments only to a class that declares none.', 'Línea 4: constructor Shelf in class Shelf cannot be applied to given types. El compilador agrega un constructor sin argumentos solo a una clase que no declara ninguno.'),
+      ),
+      S(
+        B('It looks like a constructor', 'Parece un constructor'),
+        B('void Shelf() has the name of the class. Predict the two numbers.', 'void Shelf() tiene el nombre de la clase. Predecí los dos números.'),
+        'cat lessons/15/NotOne.java\njava lessons/15/NotOne.java',
+        B('0 and then 3. With void it is a method: new does not run it, and it can be called like any other.', '0 y después 3. Con void es un método: new no lo corre, y se lo puede llamar como a cualquier otro.'),
+      ),
+      check(15, 6),
+      LEAVE,
+    ],
+    'jls-creation',
+  );
+
+  // 16 What belongs to the class
+  add(
+    'static',
+    'class-area',
+    [
+      F(
+        B('One box for all of them', 'Una sola caja para todos'),
+        [
+          M('Beside the heap there is a new area: the classes. Loan is there, with its static field count. The object that is being born has only id.', 'Al lado del montón hay una zona nueva: las clases. Ahí está Loan, con su campo estático count. El objeto que está naciendo tiene solo id.', { calling: 3, mark: ['class Loan', 'this.id'] }),
+          M('The constructor adds 1 to count and copies it into id. count is not in the object: the box of the class changed.', 'El constructor le suma 1 a count y lo copia en id. count no está en el objeto: cambió la caja de la clase.', { after: 14, mark: ['Loan.count', 'this.id'] }),
+          M('The second Loan finds count at 1 and leaves it at 2. It has its own id, and shares count with the first one.', 'El segundo Loan encuentra count en 1 y lo deja en 2. Tiene su propio id, y comparte count con el primero.', { after: [14, 2], mark: ['Loan.count', 'this.id'] }),
+          M('a.count and b.count print 2 and 2. They are two ways of writing Loan.count, the only box there is.', 'a.count y b.count imprimen 2 y 2. Son dos formas de escribir Loan.count, la única caja que hay.', { after: 6, mark: ['Loan.count', 'out'] }),
+        ],
+        B('An instance field is one box per object; a static field is one box for the class, however many objects there are, even none. Write it with the name of the class: Loan.count.', 'Un campo de instancia es una caja por objeto; uno estático es una sola caja de la clase, haya los objetos que haya, aunque no haya ninguno. Escribilo con el nombre de la clase: Loan.count.'),
+      ),
+      F(
+        B('Once, and when it is needed', 'Una vez, y cuando hace falta'),
+        [
+          M('Line 3 declares a variable of type Book and stores null. Book is not in the class area: declaring a variable does not use the class.', 'La línea 3 declara una variable de tipo Book y guarda null. Book no está en la zona de clases: declarar una variable no usa la clase.', { after: 3, mark: ['a', 'line'] }),
+          M('Line 4 creates a Book. First the class has to be initialized: what is static runs, with its own frame, before any constructor.', 'La línea 4 crea un Book. Antes hay que inicializar la clase: corre lo estático, con su propio marco, antes que cualquier constructor.', { calling: 4, mark: ['class Book', '#1'] }),
+          M('In the order of the text: made receives 5, and the static block doubles it. The class is ready.', 'En el orden del texto: made recibe 5, y el bloque estático lo duplica. La clase está lista.', { after: 12, mark: ['Book.made', '#2', '#3'] }),
+          M('Only now the object: default value and then its block, which copies 10 into id.', 'Recién ahora el objeto: valor por defecto y después su bloque, que copia el 10 en id.', { after: 14, mark: ['this.id', '#5'] }),
+          M('Line 5 creates another Book, and it starts straight from the object. The static part does not run again.', 'La línea 5 crea otro Book, y arranca directo por el objeto. La parte estática no corre otra vez.', { calling: 5, mark: ['this', '#6'] }),
+        ],
+        B('A class is initialized once, right before its first use: creating an object, calling a static method, or using a static field that is not a constant. First what is static, then what belongs to the object.', 'Una clase se inicializa una sola vez, justo antes de su primer uso: crear un objeto, llamar a un método estático, o usar un campo estático que no sea una constante. Primero lo estático, después lo del objeto.'),
+      ),
+      F(
+        B('A method with no this', 'Un método sin this'),
+        [
+          M('book.grow(310) calls an instance method. Its frame has this, the arrow to the object it was called on: that is how it knows whose pages to change.', 'book.grow(310) llama a un método de instancia. Su marco tiene this, la flecha hacia el objeto sobre el que se lo llamó: así sabe de quién son las pages que cambia.', { calling: 4, mark: ['this', 'this.pages'] }),
+          M('Now book holds null. No object is left within reach.', 'Ahora book guarda null. No queda ningún objeto al alcance.', { after: 5, mark: ['book'] }),
+          M('book.days() looks like a sure NullPointerException. But days() is static: its frame has no this, and nobody follows the arrow of book.', 'book.days() parece una NullPointerException segura. Pero days() es estático: su marco no tiene this, y nadie sigue la flecha de book.', { calling: 6, mark: ['stack', 'book'] }),
+          M('It prints 14. The compiler only looked at the type of book to know that the class is Book.', 'Imprime 14. El compilador solo miró el tipo de book para saber que la clase es Book.', { after: 6, mark: ['out', 'Book.days'] }),
+        ],
+        B('A static method belongs to the class: it has no this, so it cannot use an instance field or method by its name alone. Called through a variable, only the declared type counts, and null does not matter.', 'Un método estático es de la clase: no tiene this, así que no puede usar un campo o un método de instancia solo por su nombre. Llamado desde una variable, cuenta solo el tipo declarado, y null no importa.'),
+      ),
+    ],
+    B('Take static away from count in the first scene, and in the second one use the class without creating objects. Before each step, say whether the box belongs to the class or to the object.', 'Sacale el static a count en la primera escena, y en la segunda usá la clase sin crear objetos. Antes de cada paso, decí si la caja es de la clase o del objeto.'),
+    [
+      Q(
+        B('Loan declares static int count and int id. A program creates three Loan. How many boxes count are there?', 'Loan declara static int count e int id. Un programa crea tres Loan. ¿Cuántas cajas count hay?'),
+        [B('Three, one inside each object', 'Tres, una adentro de cada objeto'), B('Four: one per object and one for the class', 'Cuatro: una por objeto y la de la clase'), B('One, which belongs to the class', 'Una, la de la clase'), B('None, until something assigns it', 'Ninguna, hasta que algo la asigne')],
+        2,
+        B('What is static belongs to the class and exists once. There are three id fields, one per object.', 'Lo estático es de la clase y existe una vez. De id hay tres, una por objeto.'),
+        [B('That is what happens with id, which is an instance field.', 'Eso es lo que pasa con id, que es un campo de instancia.'), B('The objects keep no copy of a static field: loan.count is another way of writing Loan.count.', 'Los objetos no guardan ninguna copia de un campo estático: loan.count es otra forma de escribir Loan.count.'), null, B('A static field has its default value from the start, 0 for an int, even with no object at all.', 'Un campo estático tiene su valor por defecto desde el principio, 0 para un int, aunque no haya ningún objeto.')],
+      ),
+      Q(
+        ASK,
+        [prints('100 2'), prints('100 1'), prints('200 2'), noCompile],
+        0,
+        B('pages is one box per object: the one of a still holds 100. shelf is static: b.shelf = 2 writes in the only box, and a.shelf reads it.', 'pages es una caja por objeto: la de a sigue en 100. shelf es estático: b.shelf = 2 escribe en la única caja, y a.shelf la lee.'),
+        [null, B('a.shelf and b.shelf are the same box. The last one to write was b.', 'a.shelf y b.shelf son la misma caja. La última en escribir fue b.'), B('pages is not static: b.pages = 200 changes another object.', 'pages no es estático: b.pages = 200 cambia otro objeto.'), B('Using a static field through a variable compiles. It is not recommended, because it looks as if it belonged to the object.', 'Usar un campo estático desde una variable compila. No conviene, porque parece que fuera del objeto.')],
+        'control/16/c1',
+      ),
+      Q(
+        ASK,
+        [prints('badc'), R('It prints a, and then throws NullPointerException', 'Imprime a, y después tira NullPointerException', { kind: 'throws', exception: 'java.lang.NullPointerException' }), prints('adbc'), prints('abdc')],
+        3,
+        B('Declaring book does not initialize Book. The call to rule does: the static block runs first, b, and then the method, d. The block of the object waits for new: c.', 'Declarar book no inicializa Book. La llamada a rule sí: primero corre el bloque estático, b, y después el método, d. El bloque del objeto espera al new: c.'),
+        [B('The class is initialized when it is used for the first time, not when the program starts nor when a variable of its type is declared.', 'La clase se inicializa cuando se la usa por primera vez, no cuando arranca el programa ni cuando se declara una variable de su tipo.'), B('rule is static: the arrow of book is not followed, so it does not matter that it is null.', 'rule es estático: la flecha de book no se sigue, así que no importa que sea null.'), B('The initialization ends before the body of the static method starts.', 'La inicialización termina antes de que empiece el cuerpo del método estático.'), null],
+        'control/16/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Of each one and of all', 'De cada uno y de todos'),
+        B('loans belongs to each member; total belongs to the class. Predict the two lines.', 'loans es de cada socio; total es de la clase. Predecí las dos líneas.'),
+        'cat lessons/16/Counter.java\njava lessons/16/Counter.java',
+        B('1 0, and then 2 2 2: three ways of reading the same box.', '1 0, y después 2 2 2: tres formas de leer la misma caja.'),
+      ),
+      S(
+        B('The complete order', 'El orden completo'),
+        B('Static blocks, a block and a constructor, all mixed. Write the eight lines before running it.', 'Bloques estáticos, un bloque y un constructor, todos mezclados. Escribí las ocho líneas antes de correrlo.'),
+        'cat lessons/16/Blocks.java\njava lessons/16/Blocks.java',
+        B('static of Blocks comes out before main: the class with main is initialized first. Then static one and static two, once; and block and constructor, twice.', 'static of Blocks sale antes que main: la clase que tiene main se inicializa primero. Después static one y static two, una vez; y block y constructor, dos veces.'),
+      ),
+      S(
+        B('A constant does not wake the class', 'Una constante no despierta a la clase'),
+        B('MAX is static final with a constant; days is only static. When does Rules is initialized come out?', 'MAX es static final con una constante; days es solo static. ¿Cuándo sale Rules is initialized?'),
+        'cat lessons/16/Lazy.java\njava lessons/16/Lazy.java',
+        B('3, now days, and only then Rules is initialized, followed by 14 and 14.', '3, now days, y recién ahí Rules is initialized, seguido de 14 y 14.'),
+      ),
+      S(
+        B('Two calls on null', 'Dos llamadas sobre null'),
+        B('size() is static and books() is not. Both are called on a variable that holds null.', 'size() es estático y books() no. Los dos se llaman desde una variable que guarda null.'),
+        'cat lessons/16/NullCall.java\njava lessons/16/NullCall.java',
+        B('40, and then NullPointerException on line 5: Cannot invoke "Shelf.books()", because it does need an object.', '40, y después NullPointerException en la línea 5: Cannot invoke "Shelf.books()", porque ese sí necesita un objeto.'),
+      ),
+      S(
+        B('main has no this', 'main no tiene this'),
+        B('main is static, and here it uses a field, a method and this, all of the instance.', 'main es estático, y acá usa un campo, un método y this, todos de la instancia.'),
+        'cat lessons/16/NoObject.java\njavac -d /tmp/out lessons/16/NoObject.java',
+        B('3 errors, and the three end the same way: cannot be referenced from a static context. With new NoObject().books there would be an object to ask.', '3 errores, y los tres terminan igual: cannot be referenced from a static context. Con new NoObject().books habría un objeto al que pedirle.'),
+      ),
+      check(16, 5),
+      LEAVE,
+    ],
+    'jls-static-fields',
+  );
+
+  // 17 Overloading: the compiler chooses
+  add(
+    'overloading',
+    'gate',
+    [
+      F(
+        B('First, without wrapping anything', 'Primero, sin envolver nada'),
+        [
+          M('Three methods are called show, each with another parameter. On the right, what the compiler does with the call of line 4 before anything runs. It has two facts: the name, and that n is declared int.', 'Tres métodos se llaman show, cada uno con otro parámetro. A la derecha, lo que hace el compilador con la llamada de la línea 4 antes de que algo corra. Tiene dos datos: el nombre, y que n está declarada int.', { after: 3, mark: ['#call', 'n'] }),
+          M('Phase 1 allows no boxing. An int goes up to a long by itself, so show(long) applies. The other two would need an Integer object: discarded.', 'La fase 1 no permite boxing. Un int sube solo a long, así que show(long) se aplica. Los otros dos necesitarían un objeto Integer: descartados.', { calling: 4, mark: ['#1', '#phase1', 'x'] }),
+          M('With one found, the search ends. Nobody looks at phase 2, where show(Integer) would have applied. It prints long.', 'Con uno encontrado, la búsqueda termina. Nadie mira la fase 2, donde show(Integer) se habría aplicado. Imprime long.', { after: 7, mark: ['#result', 'out'] }),
+        ],
+        B('The compiler chooses the method with the declared types, in phases. The first one accepts subtypes and widening: long beats Integer when an int arrives.', 'El compilador elige el método con los tipos declarados, por fases. La primera acepta subtipos y ensanchamiento: long le gana a Integer cuando llega un int.'),
+      ),
+      F(
+        B('Then boxing and, last of all, varargs', 'Después boxing y, al final, varargs'),
+        [
+          M('Three other candidates for an int: int..., Long and Object. In phase 1 none applies: there is no int, no long, nothing wider.', 'Otros tres candidatos para un int: int..., Long y Object. En la fase 1 no se aplica ninguno: no hay un int, ni un long, ni nada más ancho.', { after: 3, mark: ['#call', '#phase1'] }),
+          M('Phase 2 boxes the 5 into an Integer. An Integer is an Object, so show(Object) applies. It is not a Long: nobody widens and then boxes.', 'La fase 2 envuelve el 5 en un Integer. Un Integer es un Object, así que show(Object) se aplica. No es un Long: nadie ensancha y después envuelve.', { calling: 4, mark: ['#3', '#2', 'x->'] }),
+          M('show(int...) was the one that looked most like the call, and it was not even tried: a variable number of arguments is phase 3. It prints Object.', 'show(int...) era el que más se parecía a la llamada, y ni se probó: la cantidad variable de argumentos es la fase 3. Imprime Object.', { after: 13, mark: ['#1', '#phase3', 'out'] }),
+        ],
+        B('Phase 2 adds boxing and unboxing; phase 3, varargs. Each one is reached only if the one before found nothing, so varargs always loses against a method that applies without it.', 'La fase 2 suma boxing y unboxing; la fase 3, varargs. A cada una se llega solo si la anterior no encontró nada, así que varargs siempre pierde contra un método que se aplica sin él.'),
+      ),
+      F(
+        B('Two that apply, and one winner or none', 'Dos que se aplican, y un ganador o ninguno'),
+        [
+          M('show(null): null can go to any reference type, so the two methods apply in phase 1.', 'show(null): null puede ir a cualquier tipo de referencia, así que los dos métodos se aplican en la fase 1.', { start: true, mark: ['#call', '#1', '#2'] }),
+          M('With several in the same phase, the most specific one is chosen: every String is an Object, so show(String) is more specific.', 'Con varios en la misma fase, se elige el más específico: todo String es un Object, así que show(String) es más específico.', { calling: 3, mark: ['#2', 'x'] }),
+          M('It prints String.', 'Imprime String.', { after: 9, mark: ['out', '#result'] }),
+        ],
+        B('In one phase, the most specific method wins; if none is more specific than the others, the call is ambiguous and does not compile. And the object does not vote: only the declared type counts.', 'En una misma fase gana el método más específico; si ninguno es más específico que los otros, la llamada es ambigua y no compila. Y el objeto no vota: cuenta solo el tipo declarado.'),
+      ),
+    ],
+    B('Change the type of n in the first scene, take show(Object) out in the second one, and add show(Integer) in the third one. Say which phase ends the search before looking at the panel.', 'Cambiá el tipo de n en la primera escena, sacá show(Object) en la segunda y agregá show(Integer) en la tercera. Decí en qué fase termina la búsqueda antes de mirar el panel.'),
+    [
+      Q(
+        B('n is an int, and a class has show(long) and show(Integer). Which one does show(n) call?', 'n es un int, y una clase tiene show(long) y show(Integer). ¿A cuál llama show(n)?'),
+        [B('show(long): widening is tried before boxing', 'show(long): se prueba ensanchar antes que envolver'), B('show(Integer): it is the wrapper of int', 'show(Integer): es el envoltorio de int'), B('Neither: the call is ambiguous and does not compile', 'A ninguno: la llamada es ambigua y no compila')],
+        0,
+        B('Phase 1 allows widening and not boxing. As it finds show(long), the search ends there.', 'La fase 1 permite ensanchar y no envolver. Como encuentra show(long), la búsqueda termina ahí.'),
+        [null, B('It is the closest type for a person. The compiler reaches boxing only when phase 1 found nothing.', 'Es el tipo más cercano para una persona. El compilador llega al boxing solo cuando la fase 1 no encontró nada.'), B('For an ambiguity, two methods have to apply in the same phase. Here each one is in another.', 'Para una ambigüedad, dos métodos se tienen que aplicar en la misma fase. Acá cada uno está en otra.')],
+      ),
+      Q(
+        ASK,
+        [prints('Short'), prints('int...'), prints('double'), noCompile],
+        2,
+        B('A short widens to double in phase 1, and neither of the others applies there. Short waits in phase 2 and int... in phase 3.', 'Un short se ensancha a double en la fase 1, y ninguno de los otros se aplica ahí. Short espera en la fase 2 e int... en la fase 3.'),
+        [B('Short needs boxing, which is phase 2. The search had already ended.', 'Short necesita boxing, que es la fase 2. La búsqueda ya había terminado.'), B('varargs is the last phase, even when its type is closer than double.', 'varargs es la última fase, aunque su tipo esté más cerca que double.'), null, B('The compiler finds one, and only one, in phase 1.', 'El compilador encuentra uno, y solo uno, en la fase 1.')],
+        'control/17/c1',
+      ),
+      Q(
+        ASK,
+        [R('String and then String', 'String y después String', { kind: 'prints', out: 'String\nString\n' }), R('Object and then String', 'Object y después String', { kind: 'prints', out: 'Object\nString\n' }), R('Object and then Object', 'Object y después Object', { kind: 'prints', out: 'Object\nObject\n' }), noCompile],
+        1,
+        B('The two variables point at the same text. But a is declared Object, and that is what the compiler sees: for it, only show(Object) applies.', 'Las dos variables apuntan al mismo texto. Pero a está declarada Object, y eso es lo que ve el compilador: para ella, solo se aplica show(Object).'),
+        [B('That would be choosing by the object, while running. An overloaded method is chosen while compiling.', 'Eso sería elegir por el objeto, al correr. Un método sobrecargado se elige al compilar.'), null, B('b is declared String. Both apply, and show(String) is more specific.', 'b está declarada String. Se aplican los dos, y show(String) es más específico.'), B('Each call has one most specific method.', 'Cada llamada tiene un método que es el más específico.')],
+        'control/17/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('How far each type goes up', 'Hasta dónde sube cada tipo'),
+        B('show has versions for int, double and Long. A byte, a char, a long and a float are passed to it. Write the four lines.', 'show tiene versiones para int, double y Long. Le pasan un byte, un char, un long y un float. Escribí las cuatro líneas.'),
+        'cat lessons/17/Widening.java\njava lessons/17/Widening.java',
+        B('int 1, int 97, double 1.0 and double 1.5. The long prefers widening to double to being boxed into its own Long.', 'int 1, int 97, double 1.0 y double 1.5. El long prefiere ensancharse a double antes que envolverse en su propio Long.'),
+      ),
+      S(
+        B('Object against varargs', 'Object contra varargs'),
+        B('Four calls to pages, with no argument, one, two, and an array. Say which method takes each one.', 'Cuatro llamadas a pages, sin argumentos, con uno, con dos y con un arreglo. Decí qué método recibe cada una.'),
+        'cat lessons/17/Varargs.java\njava lessons/17/Varargs.java',
+        B('int... 0, Object, int... 2 and int... 3. With one int, boxing it into an Object comes before varargs. The array goes in as it is, in phase 1: an int[] is an Object too, and int[] is more specific.', 'int... 0, Object, int... 2 e int... 3. Con un solo int, envolverlo en un Object está antes que varargs. El arreglo entra tal cual, en la fase 1: un int[] también es un Object, e int[] es más específico.'),
+      ),
+      S(
+        B('From int to Long there is no way', 'De int a Long no hay camino'),
+        B('One single method, lend(Long), and an int. Does it compile?', 'Un solo método, lend(Long), y un int. ¿Compila?'),
+        'cat lessons/17/NoLong.java\njavac -d /tmp/out lessons/17/NoLong.java',
+        B('incompatible types: int cannot be converted to Long. Boxing gives an Integer, and an Integer is not a Long.', 'incompatible types: int cannot be converted to Long. El boxing da un Integer, y un Integer no es un Long.'),
+      ),
+      S(
+        B('A tie', 'Un empate'),
+        B('lend(int, long) and lend(long, int), called with two int. Look for the most specific one.', 'lend(int, long) y lend(long, int), llamados con dos int. Buscá el más específico.'),
+        'cat lessons/17/Ambiguous.java\njavac -d /tmp/out lessons/17/Ambiguous.java',
+        B('reference to lend is ambiguous: each one is more specific in one parameter and less in the other. With lend(1, 2L) there would be only one.', 'reference to lend is ambiguous: cada uno es más específico en un parámetro y menos en el otro. Con lend(1, 2L) habría uno solo.'),
+      ),
+      S(
+        B('What is not overloading', 'Lo que no es sobrecargar'),
+        B('Two methods that only differ in what they return, and a varargs that is not at the end.', 'Dos métodos que solo se distinguen por lo que devuelven, y un varargs que no está al final.'),
+        'cat lessons/17/SameOne.java lessons/17/NotLast.java\njavac -d /tmp/out lessons/17/SameOne.java\njavac -d /tmp/out lessons/17/NotLast.java',
+        B('method days(int) is already defined in class SameOne: the return type does not tell two methods apart. And varargs parameter must be the last parameter.', 'method days(int) is already defined in class SameOne: el tipo de retorno no distingue a dos métodos. Y varargs parameter must be the last parameter.'),
+      ),
+      check(17, 6),
+      LEAVE,
+    ],
+    'jls-overloading',
+  );
+
+  // 18 Scope, access and immutability
+  add(
+    'scope-access-immutability',
+    'fences',
+    [
+      F(
+        B('Two boxes with one name', 'Dos cajas con un mismo nombre'),
+        [
+          M('The constructor is open. There are two boxes called pages: the parameter, in the frame, with 310, and the field, in the object, with its 0.', 'El constructor está abierto. Hay dos cajas que se llaman pages: el parámetro, en el marco, con 310, y el campo, en el objeto, con su 0.', { calling: 3, mark: ['pages', 'this.pages'] }),
+          M('In line 11, pages is the parameter on both sides: the closest declaration covers the field. It copies the 310 onto itself.', 'En la línea 11, pages es el parámetro de los dos lados: la declaración más cercana tapa al campo. Copia el 310 sobre sí mismo.', { after: 11, mark: ['line', 'pages'] }),
+          M('No line wrote in the field. It prints 0, and the compiler said nothing.', 'Ninguna línea escribió en el campo. Imprime 0, y el compilador no dijo nada.', { after: 4, mark: ['book.pages', 'out'] }),
+        ],
+        B('A parameter or a local variable with the name of a field shadows it: the name alone means the closest one. The field is still there, and it is written this.pages.', 'Un parámetro o una variable local con el nombre de un campo lo tapa con su sombra: el nombre solo quiere decir el más cercano. El campo sigue ahí, y se escribe this.pages.'),
+      ),
+      F(
+        B('Four fences', 'Cuatro cercos'),
+        [
+          M('Each member has a fence, and its modifier says which. shelf.changes(), in line 6, calls a method with no modifier: its fence is the package. Inside and Shelf are in the same one.', 'Cada miembro tiene un cerco, y su modificador dice cuál. shelf.changes(), en la línea 6, llama a un método sin modificador: su cerco es el paquete. Inside y Shelf están en el mismo.', { after: 5, mark: ['#package', '#from', '#member'] }),
+          M('Now line 13 asks for modCount, how many times the list has changed. The JDK declares it protected in AbstractList, in the package java.util. The fence is wider: the package and also the subclasses.', 'Ahora la línea 13 pide modCount, cuántas veces cambió la lista. El JDK lo declara protected en AbstractList, en el paquete java.util. El cerco es más grande: el paquete y también las subclases.', { after: 13, mark: ['#protected', '#member'] }),
+          M('Shelf is not in java.util, but it extends ArrayList, which extends AbstractList: it is a subclass, and it asks for its own modCount. Allowed.', 'Shelf no está en java.util, pero extiende ArrayList, que extiende AbstractList: es una subclase, y pide su propio modCount. Se puede.', { after: 13, mark: ['#from', '#result'] }),
+          M('It prints 1: one change, the add of line 5.', 'Imprime 1: un cambio, el add de la línea 5.', { after: 6, mark: ['out'] }),
+        ],
+        B('From the smallest to the biggest: private, the class; no modifier, the package; protected, the package and the subclasses; public, everyone. The one who decides is the class where the line is written.', 'Del más chico al más grande: private, la clase; sin modificador, el paquete; protected, el paquete y las subclases; public, todos. Decide la clase donde está escrita la línea.'),
+      ),
+      F(
+        B('The arrow that escapes', 'La flecha que se escapa'),
+        [
+          M('Loan looks closed: its field is private and final. But the constructor stored the arrow it was given, and main still has it: two arrows, one array.', 'Loan parece cerrado: su campo es private y final. Pero el constructor guardó la flecha que le dieron, y main todavía la tiene: dos flechas, un arreglo.', { after: 4, mark: ['days', 'loan.days', 'days->'] }),
+          M('Line 5 writes through the arrow of main. final did not stop it: it fixes the arrow, not what is at its end.', 'La línea 5 escribe por la flecha de main. final no lo frenó: fija la flecha, no lo que hay en su punta.', { after: 5, mark: ['days[0]', 'loan.days'] }),
+          M('loan.first() prints 0. The object changed without any of its methods running.', 'loan.first() imprime 0. El objeto cambió sin que corriera ninguno de sus métodos.', { after: 6, mark: ['out'] }),
+        ],
+        B('For an object not to change: private final fields, no method that changes them, a class nobody can extend, and a copy of every mutable object that comes in or goes out.', 'Para que un objeto no cambie: campos private final, ningún método que los cambie, una clase que nadie pueda extender, y una copia de todo objeto mutable que entra o que sale.'),
+      ),
+    ],
+    B('Write this.pages in the first scene, move the one who asks in the second one, and in the third one look for the arrow that is left outside.', 'Escribí this.pages en la primera escena, mové a quien pide en la segunda, y en la tercera buscá la flecha que queda afuera.'),
+    [
+      Q(
+        B('A method has no access modifier. Can a subclass that is in another package call it?', 'Un método no tiene modificador de acceso. ¿Lo puede llamar una subclase que está en otro paquete?'),
+        [B('Yes: a subclass reaches everything that is not private', 'Sí: una subclase llega a todo lo que no es private'), B('Yes, but only with super in front', 'Sí, pero solo con super adelante'), B('Yes, but only on its own objects', 'Sí, pero solo sobre sus propios objetos'), B('No: without a modifier, the fence is the package', 'No: sin modificador, el cerco es el paquete')],
+        3,
+        B('No modifier means the package and nothing else. To open it to the subclasses of other packages there is protected.', 'Sin modificador quiere decir el paquete y nada más. Para abrirlo a las subclases de otros paquetes está protected.'),
+        [B('That is only true inside the same package. protected is the level that adds the subclasses.', 'Eso es cierto solo adentro del mismo paquete. protected es el nivel que agrega a las subclases.'), B('super changes which method is looked for, not who may use it.', 'super cambia qué método se busca, no quién lo puede usar.'), B('That is the rule of protected from another package. Without a modifier it does not even get that far.', 'Esa es la regla de protected desde otro paquete. Sin modificador ni siquiera se llega hasta ahí.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('21'), prints('14'), prints('28'), noCompile],
+        1,
+        B('days = days + this.days adds 7 and 14 and stores the 21 in the parameter, which goes away with its frame. The field keeps its 14.', 'days = days + this.days suma 7 y 14 y guarda el 21 en el parámetro, que se va con su marco. El campo sigue en 14.'),
+        [B('For that, the left side had to be this.days. There, days alone is the parameter.', 'Para eso, el lado izquierdo tenía que ser this.days. Ahí, days solo es el parámetro.'), null, B('On the right, days is the parameter, 7, and this.days the field, 14. And the result does not reach the field.', 'A la derecha, days es el parámetro, 7, y this.days el campo, 14. Y el resultado no llega al campo.'), B('A parameter can have the name of a field. Two local variables with the same name, one inside the scope of the other, cannot.', 'Un parámetro puede tener el nombre de un campo. Dos variables locales con el mismo nombre, una en el alcance de la otra, no.')],
+        'control/18/c1',
+      ),
+      Q(
+        ASK,
+        [prints('14 21'), prints('1 2'), prints('14 2'), noCompile],
+        2,
+        B('The constructor made a copy, so days[0] = 1 touches the array of main. But days() hands out the arrow to the inner one, and loan.days()[1] = 2 changes it.', 'El constructor hizo una copia, así que days[0] = 1 toca el arreglo de main. Pero days() entrega la flecha hacia el de adentro, y loan.days()[1] = 2 lo cambia.'),
+        [B('Only the way in is protected. The way out gives the array itself.', 'Solo está protegida la entrada. La salida da el arreglo mismo.'), B('clone made another array: what main writes in its own does not reach the object.', 'clone hizo otro arreglo: lo que main escribe en el suyo no llega al objeto.'), null, B('final forbids storing another arrow in the field. Writing in a box of the array is allowed.', 'final prohíbe guardar otra flecha en el campo. Escribir en una caja del arreglo se puede.')],
+        'control/18/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Which n is it', 'Qué n es'),
+        B('A static field, a local variable and a parameter, all called n, and two for loops that both use i. Write the five lines.', 'Un campo estático, una variable local y un parámetro, todos llamados n, y dos for que usan i los dos. Escribí las cinco líneas.'),
+        'cat lessons/18/Names.java\njava lessons/18/Names.java',
+        B('1, 2 1, 4 1, i 0 and i 5. Before its declaration, the local n does not cover anything: the first line reads the field. And each i ends with its for.', '1, 2 1, 4 1, i 0 e i 5. Antes de su declaración, la n local no tapa nada: la primera línea lee el campo. Y cada i termina con su for.'),
+      ),
+      S(
+        B('A variable lives in its block', 'Una variable vive en su bloque'),
+        B('Two mistakes: a local with the name of another one that is still alive, and one that is used outside its braces.', 'Dos errores: una local con el nombre de otra que sigue viva, y una que se usa fuera de sus llaves.'),
+        'cat lessons/18/Again.java\njavac -d /tmp/out lessons/18/Again.java',
+        B('Line 5: variable days is already defined in method main(String[]). Line 8: cannot find symbol, extra. A local covers a field, never another local of its method.', 'Línea 5: variable days is already defined in method main(String[]). Línea 8: cannot find symbol, extra. Una local tapa a un campo, nunca a otra local de su método.'),
+      ),
+      S(
+        B('protected, from another package', 'protected, desde otro paquete'),
+        B('The two classes extend ArrayList and ask for modCount. In one the variable is declared Changes; in the other, ArrayList. The second one also asks for a private field of Card.', 'Las dos clases extienden ArrayList y piden modCount. En una la variable está declarada Changes; en la otra, ArrayList. La segunda pide también un campo private de Card.'),
+        'cat lessons/18/Changes.java lessons/18/NoAccess.java\njava lessons/18/Changes.java\njavac -d /tmp/out lessons/18/NoAccess.java',
+        B('3 changes: two add and one remove. Then 2 errors: modCount has protected access in AbstractList, because the reference is an ArrayList, and pin has private access in Card.', '3 changes: dos add y un remove. Después 2 errores: modCount has protected access in AbstractList, porque la referencia es un ArrayList, y pin has private access in Card.'),
+      ),
+      S(
+        B('What final fixes', 'Lo que fija final'),
+        B('Two final variables whose objects change. Does it compile?', 'Dos variables final cuyos objetos cambian. ¿Compila?'),
+        'cat lessons/18/Fixed.java\njava lessons/18/Fixed.java',
+        B('Dune! and 7. final forbids another assignment to the variable; the object it points at goes on being as mutable as before.', 'Dune! y 7. final prohíbe otra asignación a la variable; el objeto al que apunta sigue siendo tan mutable como antes.'),
+      ),
+      S(
+        B('A copy that does not change', 'Una copia que no cambia'),
+        B('Open keeps the list it receives; Closed keeps List.copyOf. Predict the sizes, and what the last line does.', 'Open se queda con la lista que recibe; Closed, con List.copyOf. Predecí los tamaños, y qué hace la última línea.'),
+        'cat lessons/18/Copies.java\njava lessons/18/Copies.java',
+        B('2 1 and then 0 1. The last line throws UnsupportedOperationException: List.copyOf gives an unmodifiable list, so Closed can hand it out without another copy.', '2 1 y después 0 1. La última línea tira UnsupportedOperationException: List.copyOf da una lista no modificable, así que Closed la puede entregar sin otra copia.'),
+      ),
+      check(18, 6),
+      LEAVE,
+    ],
+    'jls-access',
+  );
+
+  // 19 Records
+  add(
+    'records',
+    'record-parts',
+    [
+      F(
+        B('What one line brings', 'Lo que trae una línea'),
+        [
+          M('Line 11 is a whole record class. From its two components, title and pages, the compiler wrote everything in the panel: two private final fields and a constructor that fills them, among others.', 'La línea 11 es un record entero. De sus dos componentes, title y pages, el compilador escribió todo lo del panel: dos campos private final y un constructor que los llena, entre otros.', { after: 3, mark: ['a->', '#title', '#pages', '#Book(String, int)'] }),
+          M('a.pages() calls the accessor: a method with the name of the component. It is not called getPages.', 'a.pages() llama al accesor: un método con el nombre del componente. No se llama getPages.', { after: 5, mark: ['#pages()', 'out'] }),
+          M('a and b are two objects, and equals says true: the one of a record compares the components.', 'a y b son dos objetos, y equals dice true: el de un record compara los componentes.', { after: 6, mark: ['a->', 'b->', '#equals(Object)'] }),
+          M('println(a) uses its toString: the name of the record and each component with its value.', 'println(a) usa su toString: el nombre del record y cada componente con su valor.', { after: [11, 5], mark: ['#toString()', 'out'] }),
+        ],
+        B('A record class declares its components and gets private final fields, a canonical constructor, one accessor per component, equals, hashCode and toString. It is final, it cannot extend another class, and it admits no more instance fields.', 'Un record declara sus componentes y recibe campos private final, un constructor canónico, un accesor por componente, equals, hashCode y toString. Es final, no puede extender otra clase, y no admite más campos de instancia.'),
+      ),
+      F(
+        B('A filter before storing', 'Un filtro antes de guardar'),
+        [
+          M('A compact constructor has no list of parameters: they are the components. -5 arrives in the parameter pages; the fields are still at their default values.', 'Un constructor compacto no tiene lista de parámetros: son los componentes. En el parámetro pages llega -5; los campos siguen en sus valores por defecto.', { calling: 3, mark: ['pages', '#pages'] }),
+          M('The body corrects the parameter: 1. In the object nothing has changed yet.', 'El cuerpo corrige el parámetro: 1. En el objeto todavía no cambió nada.', { after: 11, mark: ['pages', '#pages'] }),
+          M('When the body ends, the compiler stores each parameter in its field, all together and once.', 'Cuando termina el cuerpo, el compilador guarda cada parámetro en su campo, todos juntos y una sola vez.', { after: [9, 2], mark: ['this.title', 'this.pages'] }),
+          M('The record was born already filtered: pages=1.', 'El record nació ya filtrado: pages=1.', { after: 8, mark: ['out'] }),
+        ],
+        B('The compact constructor checks or changes the parameters, and the compiler stores them at the end. Assigning this.pages in it does not compile.', 'El constructor compacto comprueba o cambia los parámetros, y el compilador los guarda al final. Asignar this.pages adentro no compila.'),
+      ),
+      F(
+        B('Closed, up to the first arrow', 'Cerrado, hasta la primera flecha'),
+        [
+          M('This component is an array. The constructor of the compiler stored the arrow as it came: main and the record share the array.', 'Este componente es un arreglo. El constructor del compilador guardó la flecha como vino: main y el record comparten el arreglo.', { after: 4, mark: ['days', 'loan.days', 'days->'] }),
+          M('Nobody can store another arrow in loan. But the array can change, and line 5 changes it.', 'Nadie puede guardar otra flecha en loan. Pero el arreglo sí puede cambiar, y la línea 5 lo cambia.', { after: 5, mark: ['days[0]', 'loan.days'] }),
+          M('The record prints 0. Its immutability is shallow: it covers its boxes, not what is at the end of the arrows.', 'El record imprime 0. Su inmutabilidad es superficial: alcanza a sus cajas, no a lo que hay en la punta de las flechas.', { after: 6, mark: ['out'] }),
+        ],
+        B('A record fixes its fields, not the objects they point at. With an array or a list as a component, the defensive copy is still up to you, in the compact constructor.', 'Un record fija sus campos, no los objetos a los que apuntan. Con un arreglo o una lista como componente, la copia defensiva sigue siendo tuya, en el constructor compacto.'),
+      ),
+    ],
+    B('Change what the compact constructor does in the second scene, and add the copy in the third one. Before each step, say which value reaches the field.', 'Cambiá lo que hace el constructor compacto en la segunda escena, y agregá la copia en la tercera. Antes de cada paso, decí qué valor llega al campo.'),
+    [
+      Q(
+        B('Given record Book(String title, int pages) {} and a Book in the variable book, which expression does not compile?', 'Con record Book(String title, int pages) {} y un Book en la variable book, ¿qué expresión no compila?'),
+        [B('book.title().length()', 'book.title().length()'), B('book.getTitle()', 'book.getTitle()'), B('new Book(null, 310)', 'new Book(null, 310)'), B('book.equals("Dune")', 'book.equals("Dune")')],
+        1,
+        B('The accessor has the name of the component, title(), with no get.', 'El accesor tiene el nombre del componente, title(), sin get.'),
+        [B('title() is the accessor and gives a String, which has length().', 'title() es el accesor y da un String, que tiene length().'), null, B('null can go to a String. The constructor of the compiler checks nothing.', 'null puede ir a un String. El constructor del compilador no comprueba nada.'), B('equals takes any Object. The answer is false, and it compiles.', 'equals recibe cualquier Object. La respuesta es false, y compila.')],
+      ),
+      Q(
+        ASK,
+        [prints('true 4'), prints('false 5'), prints('true 5'), noCompile],
+        0,
+        B('The compact constructor strips the spaces before anything is stored. Both records hold Dune, with 4 letters, and equals compares the components.', 'El constructor compacto saca los espacios antes de que algo se guarde. Los dos records guardan Dune, con 4 letras, y equals compara los componentes.'),
+        [null, B('That would be without the compact constructor: the space would be part of the title.', 'Eso sería sin el constructor compacto: el espacio sería parte del título.'), B('If equals gives true, the two titles are equal, and so is their length.', 'Si equals da true, los dos títulos son iguales, y su largo también.'), B('title = title.strip() assigns the parameter, and that is allowed. this.title = ... is what is not.', 'title = title.strip() asigna el parámetro, y eso se puede. Lo que no se puede es this.title = ...')],
+        'control/19/c1',
+      ),
+      Q(
+        ASK,
+        [prints('14 true'), prints('14 false'), prints('7 false'), noCompile],
+        2,
+        B('a shares the array with main, so it sees the 7. And same is false from before the change: equals of the record asks the arrays, and equals of an array only says whether they are the same object.', 'a comparte el arreglo con main, así que ve el 7. Y same ya era false antes del cambio: el equals del record les pregunta a los arreglos, y el equals de un arreglo solo dice si son el mismo objeto.'),
+        [B('Neither thing: the record made no copy of the array, and two arrays with the same numbers are not equal for equals.', 'Ninguna de las dos cosas: el record no hizo una copia del arreglo, y dos arreglos con los mismos números no son iguales para equals.'), B('For that, a would need its own copy. The constructor of the compiler stores the arrow it receives.', 'Para eso, a necesitaría su propia copia. El constructor del compilador guarda la flecha que recibe.'), null, B('A component can be an array. The final field fixes the arrow, not the contents.', 'Un componente puede ser un arreglo. El campo final fija la flecha, no el contenido.')],
+        'control/19/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A record that checks', 'Un record que comprueba'),
+        B('Card strips the name, rejects a number below 1, and has a second constructor. Predict the three lines and how it ends.', 'Card le saca los espacios al nombre, rechaza un número menor que 1, y tiene un segundo constructor. Predecí las tres líneas y cómo termina.'),
+        'cat lessons/19/Member.java\njava lessons/19/Member.java',
+        B('Card[name=Ana, number=7], 3 7, and Card[name=Luis, number=1]. Then IllegalArgumentException: number 0. The second constructor has to begin with this(...): everything goes through the filter.', 'Card[name=Ana, number=7], 3 7, y Card[name=Luis, number=1]. Después IllegalArgumentException: number 0. El segundo constructor tiene que empezar con this(...): todo pasa por el filtro.'),
+      ),
+      S(
+        B('Equal, component by component', 'Iguales, componente por componente'),
+        B('Two equal books, and two loans whose component is an array. Write the five answers.', 'Dos libros iguales, y dos préstamos cuyo componente es un arreglo. Escribí las cinco respuestas.'),
+        'cat lessons/19/Same.java\njava lessons/19/Same.java',
+        B('false true true, and then false true. Two different arrays with a 14 are not equal; the same array is equal to itself.', 'false true true, y después false true. Dos arreglos distintos con un 14 no son iguales; el mismo arreglo es igual a sí mismo.'),
+      ),
+      S(
+        B('A list inside', 'Una lista adentro'),
+        B('Shelf stores the list as it comes; Safe, a copy. Then the original changes.', 'Shelf guarda la lista como viene; Safe, una copia. Después cambia la original.'),
+        'cat lessons/19/WithList.java\njava lessons/19/WithList.java',
+        B('Shelf[titles=[Dune, Emma]] Safe[titles=[Dune]]. One line in the compact constructor is the difference.', 'Shelf[titles=[Dune, Emma]] Safe[titles=[Dune]]. La diferencia es una línea en el constructor compacto.'),
+      ),
+      S(
+        B('What a record does not admit', 'Lo que un record no admite'),
+        B('One declares an instance field of its own, and the other extends a class. Which part of each one is fine?', 'Uno declara un campo de instancia propio, y el otro extiende una clase. ¿Qué parte de cada uno está bien?'),
+        "cat lessons/19/Extra.java lessons/19/Child.java\njavac -d /tmp/out lessons/19/Extra.java\njavac -d /tmp/out lessons/19/Child.java",
+        B("Extra.java:9: field declaration must be static. static int made, just above, is allowed. Child.java:9: '{' expected: the syntax of a record has no extends. It can have implements.", "Extra.java:9: field declaration must be static. static int made, justo arriba, se puede. Child.java:9: '{' expected: la sintaxis de un record no tiene extends. Puede tener implements."),
+      ),
+      S(
+        B('Neither get nor set', 'Ni get ni set'),
+        B('The habits of a class with getters and setters, on a record.', 'Las costumbres de una clase con getters y setters, sobre un record.'),
+        'cat lessons/19/NoGet.java\njavac -d /tmp/out lessons/19/NoGet.java',
+        B('cannot find symbol: method getTitle(). And in line 5, pages has private access in Book: the fields of a record are private, and also final.', 'cannot find symbol: method getTitle(). Y en la línea 5, pages has private access in Book: los campos de un record son private, y además final.'),
+      ),
+      check(19, 6),
+      LEAVE,
+    ],
+    'jls-records',
+  );
+
+  // 20 Enums
+  add(
+    'enums',
+    'constants',
+    [
+      F(
+        B('Each constant is an object', 'Cada constante es un objeto'),
+        [
+          M('Line 3 uses Kind for the first time, so the class is initialized. An enum is a class with one static field per constant: BOOK and MAP exist, and hold null for now.', 'La línea 3 usa Kind por primera vez, así que la clase se inicializa. Un enum es una clase con un campo estático por constante: BOOK y MAP existen, y por ahora guardan null.', { calling: 3, mark: ['class Kind', 'Kind.BOOK', 'Kind.MAP'] }),
+          M('BOOK(21) in line 9 is a call to the constructor. It creates an object with its days at 21, and the constant keeps the arrow.', 'BOOK(21), en la línea 9, es una llamada al constructor. Crea un objeto con sus days en 21, y la constante se queda con la flecha.', { after: 9, mark: ['Kind.BOOK', 'Kind.BOOK->'] }),
+          M('The same with MAP(7). All the constants are created, also the ones nobody asked for.', 'Lo mismo con MAP(7). Se crean todas las constantes, también las que nadie pidió.', { after: 10, mark: ['Kind.MAP', 'Kind.MAP->'] }),
+          M('Only now k receives its arrow. It is a copy of the arrow in Kind.MAP: no new object.', 'Recién ahora k recibe su flecha. Es una copia de la de Kind.MAP: ningún objeto nuevo.', { after: 3, mark: ['k', 'Kind.MAP'] }),
+          M('k.days reads the field of that object: 7.', 'k.days lee el campo de ese objeto: 7.', { after: 4, mark: ['k.days', 'out'] }),
+        ],
+        B('Each constant of an enum is one object, created when the class is initialized, in the order of the text. The constructor is private, written or not, and nobody else can say new.', 'Cada constante de un enum es un objeto único, creado al inicializar la clase, en el orden del texto. El constructor es private, se escriba o no, y nadie más puede decir new.'),
+      ),
+      F(
+        B('Always the same object', 'Siempre el mismo objeto'),
+        [
+          M('a receives the arrow of Kind.MAP. The two objects have been there since the class was initialized.', 'a recibe la flecha de Kind.MAP. Los dos objetos están desde que se inicializó la clase.', { after: 3, mark: ['a', 'Kind.MAP->'] }),
+          M('valueOf is a static method that the compiler adds to every enum: it looks for the constant with that name.', 'valueOf es un método estático que el compilador agrega a todo enum: busca la constante con ese nombre.', { calling: 4, mark: ['name', 'class Kind'] }),
+          M('It answers with the arrow of the constant. a and b point at the same object, and a == b is true.', 'Contesta con la flecha de la constante. a y b apuntan al mismo objeto, y a == b es true.', { after: 5, mark: ['a', 'b', 'out'] }),
+          M('ordinal() is the place of the constant in the list, counting from 0: MAP is 1.', 'ordinal() es el lugar de la constante en la lista, contando desde 0: MAP es 1.', { after: 6, mark: ['b->', 'out'] }),
+        ],
+        B('There is one object per constant in the whole program, so == compares enums well. valueOf wants the exact name, and values() gives an array with all of them, in order.', 'Hay un solo objeto por constante en todo el programa, así que == compara bien los enums. valueOf quiere el nombre exacto, y values() da un arreglo con todas, en orden.'),
+      ),
+      F(
+        B('A constant with its own body', 'Una constante con su propio cuerpo'),
+        [
+          M('MAP has braces: a body. Its object is not a plain Kind but one of a class with no name that extends Kind. The drawing writes it Kind.MAP {}.', 'MAP tiene llaves: un cuerpo. Su objeto no es un Kind a secas, sino uno de una clase sin nombre que extiende Kind. El dibujo lo escribe Kind.MAP {}.', { after: 3, mark: ['k', 'Kind.MAP->'] }),
+          M('k.days() goes to the method that this body brings, in line 10, and not to the one in line 12.', 'k.days() va al método que trae ese cuerpo, en la línea 10, y no al de la línea 12.', { after: 10, mark: ['line', 'Kind.MAP->'] }),
+          M('It prints 7. BOOK, with no body, would use the one the enum declares.', 'Imprime 7. BOOK, sin cuerpo, usaría el del enum.', { after: 4, mark: ['out', 'Kind.BOOK->'] }),
+        ],
+        B('A constant can bring its own version of a method. If the enum declares it abstract, every constant has to bring one. After the last constant goes a semicolon when anything else follows.', 'Una constante puede traer su propia versión de un método. Si el enum lo declara abstract, todas tienen que traer una. Después de la última constante va un punto y coma cuando sigue algo más.'),
+      ),
+    ],
+    B('Ask valueOf for a name that is not there in the second scene, and change the constant in the third one. Before each step, say how many Kind objects there are.', 'Pedile a valueOf un nombre que no está en la segunda escena, y cambiá la constante en la tercera. Antes de cada paso, decí cuántos objetos Kind hay.'),
+    [
+      Q(
+        B('An enum Kind has three constants, and a program only uses Kind.BOOK, twice. How many Kind objects are created?', 'Un enum Kind tiene tres constantes, y un programa solo usa Kind.BOOK, dos veces. ¿Cuántos objetos Kind se crean?'),
+        [B('One, the one it uses', 'Uno, el que usa'), B('Two, one per use', 'Dos, uno por uso'), B('Three, one per constant', 'Tres, uno por constante'), B('None: a constant is not an object', 'Ninguno: una constante no es un objeto')],
+        2,
+        B('The first use initializes the class, and that creates all its constants, once. The second use finds them made.', 'El primer uso inicializa la clase, y eso crea todas sus constantes, una vez. El segundo uso las encuentra hechas.'),
+        [B('The constants are static fields of one class: they are all initialized together.', 'Las constantes son campos estáticos de una misma clase: se inicializan todas juntas.'), B('Kind.BOOK reads an arrow. Using it creates nothing.', 'Kind.BOOK lee una flecha. Usarla no crea nada.'), null, B('It is one: it has fields and methods, and it lives on the heap.', 'Lo es: tiene campos y métodos, y vive en el montón.')],
+      ),
+      Q(
+        ASK,
+        [prints('ascc'), prints('acs'), prints('sacc'), prints('accs')],
+        3,
+        B('a comes out before Kind is used. Then the class is initialized in the order of the text: the two constants, each with its constructor, and after them the static block.', 'a sale antes de que se use Kind. Después la clase se inicializa en el orden del texto: las dos constantes, cada una con su constructor, y después de ellas el bloque estático.'),
+        [B('In other classes a static block runs before any constructor. In an enum the constants are the first static fields, so their constructors go first.', 'En otras clases un bloque estático corre antes que cualquier constructor. En un enum las constantes son los primeros campos estáticos, así que sus constructores van primero.'), B('MAP is created too, although the program only names BOOK.', 'MAP también se crea, aunque el programa solo nombre BOOK.'), B('The class is initialized with its first use, in line 4, not at the start of the program.', 'La clase se inicializa con su primer uso, en la línea 4, no al arrancar el programa.'), null],
+        'control/20/c1',
+      ),
+      Q(
+        ASK,
+        [noCompile, prints('21'), prints('0'), prints('BOOK')],
+        0,
+        B('The constructor of an enum cannot be public or protected: modifier public not allowed here. Without the modifier it is private, and the program would print 21.', 'El constructor de un enum no puede ser public ni protected: modifier public not allowed here. Sin el modificador es private, y el programa imprimiría 21.'),
+        [null, B('That is what it prints once public is removed.', 'Eso es lo que imprime cuando se saca public.'), B('The constructor does assign days. But the program does not get to run.', 'El constructor sí asigna days. Pero el programa no llega a correr.'), B('k.days is an int. BOOK would be the text of println(k).', 'k.days es un int. BOOK sería el texto de println(k).')],
+        'control/20/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('An enum with everything', 'Un enum con todo'),
+        B('Two private fields, two constructors and two methods. values() goes through the constants. Write the three lines.', 'Dos campos private, dos constructores y dos métodos. values() recorre las constantes. Escribí las tres líneas.'),
+        'cat lessons/20/Fields.java\njava lessons/20/Fields.java',
+        B('0 BOOK 21 true, 1 MAP 7 false and 2 FILM 3 false. MAP(7) goes into the constructor with one int, which calls the other one.', '0 BOOK 21 true, 1 MAP 7 false y 2 FILM 3 false. MAP(7) entra en el constructor de un int, que llama al otro.'),
+      ),
+      S(
+        B('Constructors before the static block', 'Constructores antes que el bloque estático'),
+        B('Write the order of the five lines. Remember when a class is initialized.', 'Escribí el orden de las cinco líneas. Acordate de cuándo se inicializa una clase.'),
+        'cat lessons/20/Order.java\njava lessons/20/Order.java',
+        B('main, constructor of BOOK, constructor of MAP, static block and again. Kind.BOOK, in the last line, runs nothing.', 'main, constructor of BOOK, constructor of MAP, static block y again. Kind.BOOK, en la última línea, no corre nada.'),
+      ),
+      S(
+        B('One body per constant', 'Un cuerpo por constante'),
+        B('of is abstract in the enum, and each constant writes its own.', 'of es abstract en el enum, y cada constante escribe el suyo.'),
+        'cat lessons/20/Bodies.java\njava lessons/20/Bodies.java',
+        B('NONE 0 and DAILY 20. If a constant had no body, the enum would not compile.', 'NONE 0 y DAILY 20. Si una constante no tuviera cuerpo, el enum no compilaría.'),
+      ),
+      S(
+        B('An enum in a switch', 'Un enum en un switch'),
+        B('A switch that is an expression, with no default. In the labels, BOOK goes without Kind in front. Does it compile?', 'Un switch que es una expresión, sin default. En las etiquetas, BOOK va sin Kind adelante. ¿Compila?'),
+        'cat lessons/20/Choose.java\njava lessons/20/Choose.java',
+        B('21 3. The three cases cover the three constants, so no default is needed.', '21 3. Los tres casos cubren las tres constantes, así que no hace falta un default.'),
+      ),
+      S(
+        B('A name that is not there', 'Un nombre que no está'),
+        B('valueOf twice, with one letter in a different case.', 'Dos veces valueOf, con una diferencia de mayúsculas.'),
+        'cat lessons/20/NoSuch.java\njava lessons/20/NoSuch.java',
+        B('BOOK, and then IllegalArgumentException: No enum constant NoSuch.Kind.Book.', 'BOOK, y después IllegalArgumentException: No enum constant NoSuch.Kind.Book.'),
+      ),
+      S(
+        B('Nobody else creates one', 'Nadie más crea uno'),
+        B('One program says new, and the other makes the constructor public.', 'Un programa dice new, y el otro hace public al constructor.'),
+        'cat lessons/20/NewOne.java lessons/20/NotPublic.java\njavac -d /tmp/out lessons/20/NewOne.java\njavac -d /tmp/out lessons/20/NotPublic.java',
+        B('enum classes may not be instantiated, and modifier public not allowed here.', 'enum classes may not be instantiated, y modifier public not allowed here.'),
+      ),
+      check(20, 7),
+      LEAVE,
+    ],
+    'jls-enums',
+  );
+
+  // 21 Classes inside classes
+  add(
+    'nested-classes',
+    'outer-arrow',
+    [
+      F(
+        B('The hidden arrow', 'La flecha oculta'),
+        [
+          M('Slot is declared inside Shelf, without static: it is an inner class. First, a Shelf.', 'Slot está declarada adentro de Shelf, sin static: es una clase interna. Primero, un Shelf.', { after: 3, mark: ['shelf', 'shelf->'] }),
+          M('shelf.new Slot() creates the inner object from that Shelf. The first thing it receives is an arrow to it, in a field that nobody wrote: Shelf.this.', 'shelf.new Slot() crea el objeto interno desde ese Shelf. Lo primero que recibe es una flecha hacia él, en un campo que nadie escribió: Shelf.this.', { after: 11, mark: ['this.this$0', 'shelf->'] }),
+          M('Two objects, joined by that arrow. Slot is not inside Shelf on the heap: only its class is inside the other one.', 'Dos objetos, unidos por esa flecha. En el montón Slot no está adentro de Shelf: lo que está adentro es solo su clase.', { after: 4, mark: ['slot', 'slot.this$0'] }),
+          M('place() uses room, which belongs to the Shelf, as if it were its own: the hidden arrow leads there. 7 * 10 + 1 prints 71.', 'place() usa room, que es del Shelf, como si fuera propio: la flecha oculta lleva hasta ahí. 7 * 10 + 1 imprime 71.', { after: 5, mark: ['shelf.room', 'slot.n', 'out'] }),
+        ],
+        B('An object of an inner class such as Slot always belongs to an object of the outer one, and is created from it: shelf.new Slot(). A static nested class has no such arrow: new Shelf.Slot().', 'Un objeto de una clase interna como Slot siempre es de un objeto de la exterior, y se crea desde él: shelf.new Slot(). Una anidada estática no tiene esa flecha: new Shelf.Slot().'),
+      ),
+      F(
+        B('Three x, three ways of naming them', 'Tres x, tres formas de nombrarlas'),
+        [
+          M('Inside show there are three boxes called x: the parameter, the field of the Slot and the field of the Shelf, behind the hidden arrow.', 'Adentro de show hay tres cajas que se llaman x: el parámetro, el campo del Slot y el campo del Shelf, detrás de la flecha oculta.', { calling: [3, 3], mark: ['x', 'this.x', 'this.this$0'] }),
+          M('x alone is the closest one, the parameter: 3.', 'x solo es la más cercana, el parámetro: 3.', { after: 11, mark: ['x', 'out'] }),
+          M('this.x is the field of the inner object: 2.', 'this.x es la del objeto interno: 2.', { after: 12, mark: ['this.x', 'out'] }),
+          M('Shelf.this.x follows the hidden arrow to the outer one: 1.', 'Shelf.this.x sigue la flecha oculta hasta el exterior: 1.', { after: 13, mark: ['this.this$0', 'out'] }),
+        ],
+        B('this is always the object of the class where the line is written. For the outer one, the name of its class goes in front: Shelf.this.', 'this es siempre el objeto de la clase donde está escrita la línea. Para el exterior, el nombre de su clase va adelante: Shelf.this.'),
+      ),
+      F(
+        B('A class that takes a variable with it', 'Una clase que se lleva una variable'),
+        [
+          M('Rule is a local class: it is declared inside main and exists only there. Its method uses days, a variable of main.', 'Rule es una clase local: está declarada adentro de main y existe solo ahí. Su método usa days, una variable de main.', { after: 3, mark: ['days'] }),
+          M('When the object is created, it keeps a copy of days. The variable is in the frame, and the copy, in the object.', 'Al crearse, el objeto se guarda una copia de days. La variable está en el marco, y la copia, en el objeto.', { after: 9, mark: ['days', 'rule.val$days'] }),
+          M('twice() reads the copy. The frame of main could be gone and it would still work.', 'twice() lee la copia. El marco de main podría haberse ido, y andaría igual.', { calling: 10, mark: ['this.val$days'] }),
+          M('It prints 28.', 'Imprime 28.', { after: 10, mark: ['out'] }),
+        ],
+        B('A local or an anonymous class can use the local variables around it only if they are final or effectively final: assigned once. An anonymous one is declared and created in the same expression, and cannot declare a constructor.', 'Una clase local o anónima puede usar las variables locales que la rodean solo si son final o efectivamente final: asignadas una sola vez. Una anónima se declara y se crea en la misma expresión, y no puede declarar un constructor.'),
+      ),
+    ],
+    B('Make Slot static in the first scene and look for the arrow; in the third one, take the name away from the class and then change days. Before each step, say where each value is read from.', 'Hacé static a Slot en la primera escena y buscá la flecha; en la tercera, sacale el nombre a la clase y después cambiá days. Antes de cada paso, decí de dónde se lee cada valor.'),
+    [
+      Q(
+        B('Slot is an inner class of Shelf, not static, and shelf is a Shelf. How is a Slot created from main?', 'Slot es una clase interna de Shelf, no estática, y shelf es un Shelf. ¿Cómo se crea un Slot desde main?'),
+        [B('shelf.new Slot()', 'shelf.new Slot()'), B('new Shelf.Slot()', 'new Shelf.Slot()'), B('new shelf.Slot()', 'new shelf.Slot()'), B('Shelf.new Slot()', 'Shelf.new Slot()')],
+        0,
+        B('The outer object goes before new: it is the one the hidden arrow will point at.', 'El objeto exterior va antes de new: es al que va a apuntar la flecha oculta.'),
+        [null, B('That is how a static nested one is created. For an inner one, the outer object is missing.', 'Así se crea una anidada estática. Para una interna, falta el objeto exterior.'), B('After new goes the name of a class. shelf is a variable, and its place is before new.', 'Después de new va el nombre de una clase. shelf es una variable, y su lugar es antes de new.'), B('Before new goes an object, not a class: the arrow needs somewhere to go.', 'Antes de new va un objeto, no una clase: la flecha necesita adónde ir.')],
+      ),
+      Q(
+        ASK,
+        [prints('14 1'), prints('13 2'), prints('3 12'), noCompile],
+        1,
+        B('books alone is the field of the Slot: from 1 to 2. Shelf.this.books is the field of the outer object: from 3 to 13.', 'books solo es el campo del Slot: de 1 a 2. Shelf.this.books es el del objeto exterior: de 3 a 13.'),
+        [B('books++ does not reach the Shelf: the field of the inner class hides the one in the outer class.', 'books++ no llega al Shelf: el campo de la clase interna tapa al de la exterior.'), null, B('Shelf.this is the outer object, not the inner one.', 'Shelf.this es el objeto exterior, no el interno.'), B('An inner class can have a field with the same name, and can change the fields of the outer object.', 'Una clase interna puede tener un campo con el mismo nombre, y puede cambiar los campos del objeto exterior.')],
+        'control/21/c1',
+      ),
+      Q(
+        ASK,
+        [prints('14'), prints('15'), prints('0'), noCompile],
+        3,
+        B('days is assigned twice, in its declaration and in days++. It is not effectively final, so the anonymous class cannot use it, even if it does not change afterwards.', 'days se asigna dos veces, en su declaración y en days++. No es efectivamente final, así que la clase anónima no la puede usar, aunque después no cambie.'),
+        [B('That would be a copy from before days++, and the class is declared after. In any case, it does not compile.', 'Eso sería una copia de antes de days++, y la clase se declara después. De todos modos, no compila.'), B('It is what one would expect, and the rule is simpler and stricter: a variable that is assigned more than once cannot be captured.', 'Es lo que uno esperaría, y la regla es más simple y más estricta: una variable que se asigna más de una vez no se puede capturar.'), B('A captured variable is not a field that starts at its default value. And here nothing runs.', 'Una variable capturada no es un campo que arranque en su valor por defecto. Y acá nada corre.'), null],
+        'control/21/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Who each one belongs to', 'De quién es cada uno'),
+        B('Two shelves, slots created from outside and from inside, and a static nested class. Predict the three lines.', 'Dos estantes, lugares creados desde afuera y desde adentro, y una anidada estática. Predecí las tres líneas.'),
+        'cat lessons/21/Create.java\njava lessons/21/Create.java',
+        B('C1 B1, B2 and red. one sees the change of room because it has an arrow to a, not a copy. Inside a method of Shelf, new Slot() uses this as the outer object.', 'C1 B1, B2 y red. one ve el cambio de room porque tiene una flecha hacia a, no una copia. Adentro de un método de Shelf, new Slot() usa this como objeto exterior.'),
+      ),
+      S(
+        B('See the hidden arrow', 'Ver la flecha oculta'),
+        B('javap -p lists what a class file has, also what nobody wrote. Compare the inner class with the static one.', 'javap -p lista lo que tiene un archivo de clase, también lo que nadie escribió. Compará la clase interna con la estática.'),
+        "javac -d /tmp/out lessons/21/Create.java\njavap -p -cp /tmp/out 'Shelf$Slot'\njavap -p -cp /tmp/out 'Shelf$Label'",
+        B('Slot has a field final Shelf this$0, and its constructor receives a Shelf. Label has only color and the constructor of the source.', 'Slot tiene un campo final Shelf this$0, y su constructor recibe un Shelf. Label tiene solo color y el constructor del fuente.'),
+      ),
+      S(
+        B('With no outer object', 'Sin objeto exterior'),
+        B('A static nested class that reads an instance field, and an inner one created in main. Look for the two errors.', 'Una anidada estática que lee un campo de instancia, y una interna creada en main. Buscá los dos errores.'),
+        'cat lessons/21/FromStatic.java\njavac -d /tmp/out lessons/21/FromStatic.java',
+        B('2 errors: non-static variable room, and non-static variable this. Both cannot be referenced from a static context: there is no FromStatic to ask.', '2 errores: non-static variable room, y non-static variable this. Las dos cannot be referenced from a static context: no hay ningún FromStatic al que pedirle.'),
+      ),
+      S(
+        B('Three names again', 'Otra vez tres nombres'),
+        B('Say which line prints outer before running it.', 'Decí qué línea imprime outer antes de correrlo.'),
+        'cat lessons/21/ThreeNames.java\njava lessons/21/ThreeNames.java',
+        B('parameter, inner and outer.', 'parameter, inner y outer.'),
+      ),
+      S(
+        B('Each object, its copy', 'Cada objeto, su copia'),
+        B('rule returns an object of a local class. When getAsInt is called, the frame where days lived is already gone. In the second program, days changes.', 'rule devuelve un objeto de una clase local. Cuando se llama a getAsInt, el marco donde vivía days ya no está. En el segundo programa, days cambia.'),
+        'cat lessons/21/Capture.java lessons/21/Moves.java\njava lessons/21/Capture.java\njavac -d /tmp/out lessons/21/Moves.java',
+        B('14 42: each object kept its own days. Then Moves.java:6: local variables referenced from an inner class must be final or effectively final.', '14 42: cada objeto se guardó su propio days. Después Moves.java:6: local variables referenced from an inner class must be final or effectively final.'),
+      ),
+      S(
+        B('With no name and no constructor', 'Sin nombre y sin constructor'),
+        B('An anonymous class that extends Book, with an argument, a field and a block. The other one wants a constructor.', 'Una clase anónima que extiende Book, con un argumento, un campo y un bloque. La otra quiere un constructor.'),
+        'cat lessons/21/OnTheSpot.java lessons/21/NoName.java\njava lessons/21/OnTheSpot.java\njavac -d /tmp/out lessons/21/NoName.java',
+        B('Dune x3 and Emma: a block does the work of the constructor. Then invalid method declaration; return type required: Object() is not the name of that class, which has none.', 'Dune x3 y Emma: un bloque hace el trabajo del constructor. Después invalid method declaration; return type required: Object() no es el nombre de esa clase, que no tiene ninguno.'),
+      ),
+      check(21, 7),
+      LEAVE,
+    ],
+    'jls-inner',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -1633,8 +2341,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.5.0',
-    kit: '0.3.0',
+    version: '0.6.0',
+    kit: '0.4.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Ambiguous.java","sha256":"89b4e472b4240689f1c081b6c496278a207a8623ab166314e42b2325cd52c981","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to lend is ambiguous\n  both method lend(int,long) in Ambiguous and method lend(long,int) in Ambiguous match"}]},
+    {"file":"NoLong.java","sha256":"e59a671c334f03982c1a0794dd003d76e451403094e6c3c917f14f3bdb657961","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: int cannot be converted to java.lang.Long"}]},
+    {"file":"NotLast.java","sha256":"96f4923cf09afd27ecf370ff2f79413b525eac598882e49dbd8a8d749d5490d3","kind":"compile-error","errors":[{"code":"compiler.err.varargs.must.be.last","line":6,"message":"varargs parameter must be the last parameter"}]},
+    {"file":"SameOne.java","sha256":"7b61cbb4e479b52f38266b24392a3796e040cceb3b4627f5b99d0d234c0bfaec","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":10,"message":"method days(int) is already defined in class SameOne"}]},
+    {"file":"Varargs.java","sha256":"1a9fe0cd12fae3025c63b9642c1317b6328e79f344b5a119844f385721c6e66f","kind":"prints","out":"int... 0\nObject\nint... 2\nint... 3\n"},
+    {"file":"Widening.java","sha256":"3cc04dff338bfb667817e6ddd3b35036c3f0b8ec06a6062bf57a738bc515769f","kind":"prints","out":"int 1\nint 97\ndouble 1.0\ndouble 1.5\n"}
+  ]
+}

@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`java-developer-certification/`](java-developer-certification/) 0.6.0, kit 0.4.0: unidad 3 completa, lecciones 15 a 21, de cómo nace un objeto a las clases adentro de clases. El dibujo suma la zona de clases, los pasos numerados de un objeto, la elección del compilador entre métodos sobrecargados y los cercos de acceso, y el grabador registra la inicialización de una clase. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la unidad 3 de Java pasa a "Hecho" y entra en curso la unidad 4, lecciones 22 a 28. Card nueva en "Para empezar": cinco preguntas de las unidades 0 y 1 tienen una línea de código más ancha que su panel.
 - [`java-developer-certification/`](java-developer-certification/) 0.5.0, kit 0.3.0: unidad 2 completa, lecciones 08 a 14, de los tipos numéricos a los bucles. El dibujo suma un panel que sale de la grabación (escalera de tipos, evaluación, fechas, zonas, decisiones y vueltas), y la barra lateral ya no corta títulos. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): la unidad 2 de Java pasa a "Hecho" y entra en curso la unidad 3, lecciones 15 a 21.
 - [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md): regla nueva, la lista de lecciones de una unidad se desplaza adentro de la barra lateral cuando no entra.

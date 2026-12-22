@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"dfd60d06f99a650658e27948c30e6b9e888f0407546c646c03905e1a6b8d0c72","kind":"prints","out":"accs\n"},
+    {"file":"c2.java","sha256":"b37d6c6aaabe2c660b106e85aae3669414d7755f4a90d4d3bf2723de2cd07fec","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":14,"message":"modifier public not allowed here"}]}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Anonymous.java","sha256":"cb6b9d6ae7b6b364c0f405e861ce624a0a39f2c2c6f7882b7a15cb66158a7ecb","kind":"prints","out":"28\n"},
+    {"file":"Inner.java","sha256":"47f10461bccbafb04d31fa0e778986cff87acf1f17a49c0dc35b735dcd9d9467","kind":"prints","out":"71\n"},
+    {"file":"InnerNo.java","sha256":"b0f3126f8cf37b3f7aba41a4384392598eba6852d3a767b1227769f1024f0cd9","kind":"compile-error","errors":[{"code":"compiler.err.encl.class.required","line":4,"message":"an enclosing instance that contains Shelf.Slot is required"}]},
+    {"file":"InnerStatic.java","sha256":"469d7db2fff4cbf6f82eacdca04b3bdee1ff58b1d473f48f41757dddf1614d12","kind":"prints","out":"1\n"},
+    {"file":"Local.java","sha256":"77ea37d1354e179227ebc58873c2dc5141753f95a602962250d0c0989f3c3327","kind":"prints","out":"28\n"},
+    {"file":"LocalChange.java","sha256":"bf70859c068945fd1c0927aee81f8d6f96f07810977e6ee8a4227a6d2263fc78","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":6,"message":"local variables referenced from an inner class must be final or effectively final"}]},
+    {"file":"Names.java","sha256":"41c85c208ea576c919c14c3f072b013b40f9b402d42d319dee71d099b28c1975","kind":"prints","out":"3\n2\n1\n"}
+  ]
+}

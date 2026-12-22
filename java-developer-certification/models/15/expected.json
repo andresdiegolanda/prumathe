@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Born.java","sha256":"b32d50d891e98c9aebbe7972f5686f7db76c89735e45d7e32aa2725bfdd6a65c","kind":"prints","out":"310\n"},
+    {"file":"Chain.java","sha256":"7577fd66fd59be17c787057e6920b0a761decb0f6845ec9408b002dcd015d44c","kind":"prints","out":""},
+    {"file":"ChainLate.java","sha256":"8e35d6679bd8a1509972d31b74d68c4534823091e91ce940200f7e845be76e7c","kind":"compile-error","errors":[{"code":"compiler.err.call.must.be.first.stmt.in.ctor","line":11,"message":"call to this must be first statement in constructor"}]},
+    {"file":"Order.java","sha256":"2bdb5349fb8a8e85487e39db6bd15536556aa40b3c11dcea8edfa51487224436","kind":"prints","out":"200\n"},
+    {"file":"OrderRead.java","sha256":"ef2ca40ef982904188876ac927872e8e0efeea575d18b6660205d5dd9ae536f0","kind":"compile-error","errors":[{"code":"compiler.err.illegal.forward.ref","line":8,"message":"illegal forward reference"}]},
+    {"file":"OrderSwap.java","sha256":"dbc6e796b9d8d72c6b982591f3dee241bc2b7154d44d944e1c2208e279c7f5f3","kind":"prints","out":"100\n"}
+  ]
+}

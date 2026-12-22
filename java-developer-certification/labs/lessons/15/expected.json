@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Chained.java","sha256":"572b0385df835eb0125382815785fde5fcc6dee966486e3d121f46dbce82205b","kind":"prints","out":"Loan(String, int)\nLoan(String)\nLoan()\nno title, 14\n"},
+    {"file":"NoDefault.java","sha256":"4f8d10ef0267aba1b6c3099d1bbbba105ec7d5f26180bdff9ec0027400ea2034","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":4,"message":"constructor Shelf in class Shelf cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"NotOne.java","sha256":"36613e3ae2ca97de3da0123ef9707f3c0e702814d7c9de5972e416b56e3455bb","kind":"prints","out":"0\n3\n"},
+    {"file":"Steps.java","sha256":"4139a9cb3da9dbafe6b662e145b93e6c613b99d1bd296638cc57f731894cbb24","kind":"prints","out":"block one\nlimit starts at 3\nblock two\nconstructor Ana, limit 4\nblock one\nlimit starts at 3\nblock two\nconstructor Luis, limit 4\n"},
+    {"file":"Twice.java","sha256":"055b30f65aa9b3c130f18ff919999ec24d491bab78684d1a2fc6d4ccc2770ed4","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":11,"message":"cannot assign a value to final variable number"}]},
+    {"file":"Unset.java","sha256":"26d3bdef15b266d9b94f36e4a6abb50a3c0a9dc272fd73c2a276d12c0f7d5a61","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":17,"message":"variable number might not have been initialized"}]}
+  ]
+}

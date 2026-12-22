@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Bodies.java","sha256":"38f50c75e2b946adca4085e7560ef96b41ceb8cf9aa7718e5f395221e0ab9a8f","kind":"prints","out":"7\n"},
+    {"file":"BodiesBook.java","sha256":"b2617b3463591767b0bf11024a2534bac5f04e4e171e6b0b138dad46c6aa1125","kind":"prints","out":"21\n"},
+    {"file":"ByName.java","sha256":"000ac0cf163153363d250afef4bc8eee9c99671f71fac61d7430f85c8f7da4dd","kind":"prints","out":"true\n1\n"},
+    {"file":"ByNameNo.java","sha256":"afb86dc264b0c42be33c272d7bab27b242935fa33cc159ab58687e7b53536def","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind.Map","line":10,"out":""},
+    {"file":"Kinds.java","sha256":"e270a722d9707125f937cd8bc77c774cf40e935d82c9e13c09ae28119b943168","kind":"prints","out":"7\n"}
+  ]
+}

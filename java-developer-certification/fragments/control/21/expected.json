@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"98fae2a9bdcc82c28c550b72167088db98c05e0e862c8b3d065030bcd1d190fd","kind":"prints","out":"13 2\n"},
+    {"file":"c2.java","sha256":"8deafac82fc0816d0cd89d724864e04064aedaa65e8731dbe96120ddd06555c3","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":7,"message":"local variables referenced from an inner class must be final or effectively final"}]}
+  ]
+}

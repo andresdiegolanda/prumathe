@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Bodies.java","sha256":"fc5f3f6a13aad364920e3d64193af2f83562a2bd51eeac4e842d405fa89bb6d0","kind":"prints","out":"NONE 0\nDAILY 20\n"},
+    {"file":"Choose.java","sha256":"2c79896c5f8487fcc188c54eafe6078cbcdf3ce0482d1930b131ee449454966b","kind":"prints","out":"21 3\n"},
+    {"file":"Fields.java","sha256":"40a0aa76c3c29323494e576fc4fa494e5e2cc2b37545a6c6cad870f5dd6eb802","kind":"prints","out":"0 BOOK 21 true\n1 MAP 7 false\n2 FILM 3 false\n"},
+    {"file":"NewOne.java","sha256":"085bccafed8b2cc33352fa12128461243edc09ad755a2f493a1afa3491674ec0","kind":"compile-error","errors":[{"code":"compiler.err.enum.cant.be.instantiated","line":5,"message":"enum classes may not be instantiated"}]},
+    {"file":"NoSuch.java","sha256":"5202eded308138c4901ee318e32beb8125b818b90feb4421f49043cf33509c84","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant NoSuch.Kind.Book","line":2,"out":"BOOK\n"},
+    {"file":"NotPublic.java","sha256":"adf123908d1ce10ea6d48b3671f701166de6741cb5f2636c94e81c3d23940726","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":7,"message":"modifier public not allowed here"}]},
+    {"file":"Order.java","sha256":"f3a522d7fc69258c610b6d51e1d66b08b38c451467476c950450e25bdd1fe2e4","kind":"prints","out":"main\nconstructor of BOOK\nconstructor of MAP\nstatic block\nagain\n"}
+  ]
+}

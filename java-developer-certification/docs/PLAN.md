@@ -18,7 +18,6 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 3 | The object built in numbered steps; the class area, with the statics and the constants of an enum; the gate of the compiler with its candidates | El objeto que se arma por pasos numerados; la zona de clases, con los estáticos y las constantes de un enum; la puerta del compilador con sus candidatos |
 | 4 | The object in layers; the type label on every arrow; the type tree, open or closed; the compile plane for generics | El objeto por capas; la etiqueta de tipo en cada flecha; el árbol de tipos, abierto o cerrado; el plano de compilación para los genéricos |
 | 5 | The stack that unwinds; the resources closed in reverse order; the lambda object with the boxes of what it captured | La pila que se desarma; los recursos que se cierran en orden inverso; el objeto lambda con las cajas de lo que capturó |
 | 6 | The inner array of a list; the buckets of a map; the row with two ends; the pipeline an element travels | El arreglo interno de una lista; las cubetas de un mapa; la fila de dos extremos; la cadena por la que viaja un elemento |
@@ -271,81 +270,43 @@ Las lecciones 08 a 14 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos
 
+Lessons 15 to 21 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the constructor and the numbered steps, journeys H and P, which go through 17, and the magnifier of the initialization of a class and of an object.
+
+Las lecciones 15 a 21 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre el constructor y los pasos numerados, los recorridos H y P, que pasan por la 17, y la lupa de la inicialización de una clase y de un objeto.
+
 **15 · How an object is born / Cómo nace un objeto**
 
-- Scope: `new` step by step: default values, initializers and instance blocks in the order of the text, and then the constructor. `this(...)` and the default constructor.
-- Model: the object is built in numbered steps; the order of the initializers can be changed.
-- Lab: order of initialization, chained constructors, `final` fields.
 - Traps: the order of the initializers; the default constructor that disappears; `this()` outside the first line; a `final` field never assigned; a method with the name of the class.
-- Alcance: `new` paso a paso: valores por defecto, inicializadores y bloques de instancia en el orden del texto, y después el constructor. `this(...)` y el constructor por defecto.
-- Modelo: el objeto se arma en pasos numerados; se cambia el orden de los inicializadores.
-- Laboratorio: orden de inicialización, constructores encadenados, campos `final`.
 - Trampas: el orden de los inicializadores; el constructor por defecto que desaparece; `this()` fuera de la primera línea; un campo `final` sin asignar; un método con el nombre de la clase.
 
 **16 · What belongs to the class / Lo que es de la clase**
 
-- Scope: a static field is one box per class; the class is initialized once, when it is used. A static method has no `this`.
-- Model: the class area, next to the heap: one box per loaded class, with its statics.
-- Lab: a shared counter, the order of static blocks, a static call through a `null` reference.
 - Traps: calling a static through a `null` reference; the counter every object shares; a static method that uses an instance field; the order between what is static and what is of the instance.
-- Alcance: un campo estático es una sola caja por clase; la clase se inicializa una vez, cuando se la usa. Un método estático no tiene `this`.
-- Modelo: la zona de clases, al lado del montón: una caja por clase cargada, con sus estáticos.
-- Laboratorio: un contador compartido, el orden de los bloques estáticos, una llamada estática desde una referencia `null`.
 - Trampas: llamar a un estático con una referencia `null`; el contador que comparten todos los objetos; un método estático que usa un campo de instancia; el orden entre lo estático y lo de instancia.
 
 **17 · Overloading: the compiler chooses / Sobrecarga: elige el compilador**
 
-- Scope: the call is resolved while compiling, with the declared types: exact match, widening, boxing and, last, varargs.
-- Model: the gate of the compiler with the candidates and the order in which they are discarded.
-- Lab: widening against boxing, boxing against varargs, an ambiguous call.
 - Traps: `long` beats `Integer`; `Object` beats varargs; there is no widening and then boxing; the call with `null`; varargs that is not last; overloading by return type.
-- Alcance: la llamada se resuelve al compilar, con los tipos declarados: coincidencia exacta, ensanchamiento, boxing y, al final, varargs.
-- Modelo: la puerta del compilador con los candidatos y el orden en que se descartan.
-- Laboratorio: ensanchamiento contra boxing, boxing contra varargs, una llamada ambigua.
 - Trampas: `long` le gana a `Integer`; `Object` le gana a varargs; no se ensancha y después se envuelve; la llamada con `null`; varargs que no va al final; sobrecargar por tipo de retorno.
 
 **18 · Scope, access and immutability / Alcance, acceso e inmutabilidad**
 
-- Scope: scopes and shadowing; the four access levels; what it takes for an object not to change: `final`, no setters and defensive copies.
-- Model: fences of visibility around the class, the package and the subclass; an arrow that escapes from an object that looked immutable.
-- Lab: a shadow, `protected` from another package, a defensive copy.
 - Traps: `x = x` in a constructor; `protected` through a reference of the superclass; `final` on the reference does not freeze the object; the inner list that is handed out; block variables.
-- Alcance: alcances y sombras; los cuatro niveles de acceso; qué hace falta para que un objeto no cambie: `final`, sin setters y copias defensivas.
-- Modelo: cercos de visibilidad alrededor de la clase, el paquete y la subclase; una flecha que se escapa de un objeto que parecía inmutable.
-- Laboratorio: una sombra, `protected` desde otro paquete, una copia defensiva.
 - Trampas: `x = x` en un constructor; `protected` por una referencia de la superclase; `final` en la referencia no congela el objeto; la lista interna que se entrega; variables de bloque.
 
 **19 · Records / Records**
 
-- Scope: a record declares its components and gets final fields, a canonical constructor, accessors, `equals`, `hashCode` and `toString`. The compact constructor filters before storing.
-- Model: the record as a closed object and its compact constructor as a filter; a mutable component lets a change through.
-- Lab: a compact constructor, equality of records, a record with a list inside.
 - Traps: assigning `this.x` in the compact one; an extra instance field; `getX()`; a record that extends; shallow immutability.
-- Alcance: un record declara sus componentes y recibe campos finales, constructor canónico, accesores, `equals`, `hashCode` y `toString`. El constructor compacto filtra antes de guardar.
-- Modelo: el record como objeto cerrado y su constructor compacto como filtro; un componente mutable deja pasar un cambio.
-- Laboratorio: constructor compacto, igualdad de records, un record con una lista adentro.
 - Trampas: asignar `this.x` en el compacto; un campo de instancia de más; `getX()`; un record que extiende; la inmutabilidad superficial.
 
 **20 · Enums / Enums**
 
-- Scope: each constant is one object, created when the class is initialized; an enum has fields, private constructors and methods, and each constant can bring its own body.
-- Model: the class of the enum in the class area, with one arrow per constant to its object.
-- Lab: fields and a constructor, a body per constant, an enum in a `switch`.
 - Traps: a public constructor; `valueOf` with a name that does not exist; the semicolon after the constants; the constructor runs before the static block; `new` of an enum.
-- Alcance: cada constante es un objeto único, creado al inicializar la clase; un enum tiene campos, constructores privados y métodos, y cada constante puede traer su cuerpo.
-- Modelo: la clase del enum en la zona de clases, con una flecha por constante hacia su objeto.
-- Laboratorio: campos y constructor, cuerpo por constante, enum en un `switch`.
 - Trampas: constructor público; `valueOf` con un nombre que no existe; el punto y coma después de las constantes; el constructor corre antes que el bloque estático; `new` de un enum.
 
 **21 · Classes inside classes / Clases adentro de clases**
 
-- Scope: static nested, inner, local and anonymous. An object of an inner class keeps a hidden arrow to its outer object.
-- Model: the inner object with its arrow to the outer one; the kind of class is chosen and how it is created changes.
-- Lab: creating an inner one from outside, capturing a local, an anonymous one.
 - Traps: creating an inner one from a static context; capturing a variable that changes; `this.x` versus `Outer.this.x`; an anonymous class with a constructor.
-- Alcance: anidada estática, interna, local y anónima. Un objeto de una clase interna guarda una flecha oculta hacia su objeto exterior.
-- Modelo: el objeto interno con su flecha al exterior; se elige el tipo de clase y cambia cómo se crea.
-- Laboratorio: crear una interna desde afuera, capturar una local, una anónima.
 - Trampas: crear una interna desde un contexto estático; capturar una variable que cambia; `this.x` frente a `Outer.this.x`; una anónima con constructor.
 
 ### Unit 4. Inheritance and types / Unidad 4. Herencia y tipos

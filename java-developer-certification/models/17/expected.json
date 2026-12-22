@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Declared.java","sha256":"026c3b992f600282a63d4eebb090413aaabbae8a5729ab79e457b8a497a158f1","kind":"prints","out":"Object\n"},
+    {"file":"Last.java","sha256":"7f8b0c37fb127466ea9def0e792fbee9d2d5e459af407ed23ddaa500475ecb28","kind":"prints","out":"Object\n"},
+    {"file":"LastOnly.java","sha256":"718e67aa4ab489a833a4a5c6fd02178b6d727fa7bdf4050ce7102d2f46afcb81","kind":"prints","out":"int...\n"},
+    {"file":"Null.java","sha256":"95205aec25a3b00b317dc70a1fd4ddd645935c36b5a0bc2e8a55496058775080","kind":"prints","out":"String\n"},
+    {"file":"NullTwo.java","sha256":"1bac51f4bb9435a1d0c2bfec8f39f7fcb08d33c33e73a72bc41693b6651c2832","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to show is ambiguous\n  both method show(java.lang.String) in NullTwo and method show(java.lang.Integer) in NullTwo match"}]},
+    {"file":"Widen.java","sha256":"a291846d291922f24961eda15726d67e7cc8190879826f1a7117ecdea8ddbd60","kind":"prints","out":"long\n"},
+    {"file":"WidenBox.java","sha256":"40f2788a80feedb7656dbe1cd4a3aa6aed8f16010fdbf1b0443c5b0bd3c61c55","kind":"prints","out":"Integer\n"},
+    {"file":"WidenDouble.java","sha256":"05d2a05508553d270ef352078a202c02e667b56fcece8c5d9bbc080d0eda7303","kind":"prints","out":"Object\n"}
+  ]
+}
