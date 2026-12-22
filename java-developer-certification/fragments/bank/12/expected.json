@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"96d83559f235aa93de485189c0062800a7c46a204d83452339615ce0d7d171de","kind":"prints","out":"PT25H\n"},
+    {"file":"q2.java","sha256":"29f55b5d958d598841c19def0e2903ca6eb468abdfb0905c27165f9bc87d92be","kind":"prints","out":"true\nfalse\ntrue\nfalse\n"},
+    {"file":"q3.java","sha256":"0fef947d246c9f86196beee303095808df40fd0eec5259fd2dbd266ec1a56ac1","kind":"prints","out":"03:15-04:00\n"},
+    {"file":"q4.java","sha256":"ca956c121c9cb8a55db8010b1e00f97c19e2a4481fa4c0d9296d975728ba0afb","kind":"prints","out":"02:30\n03:30\n"},
+    {"file":"q5.java","sha256":"b57eac95be1a63e9018d0f730795c8a54a8c442568067eeaf438e037e9ba4f49","kind":"prints","out":"2026-01-15T10:00:00Z\n"},
+    {"file":"q5a.java","sha256":"3b061c5c6fba0abb420361f4c9bd874832ce4455c3b8b1224b9de023aed6ed10","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Weeks","line":8,"out":""},
+    {"file":"q5b.java","sha256":"1fe3d0c905d4b9e66757c32b547eda93119b42a85c6c57b2085c1f64989bff14","kind":"prints","out":"2026-01-22T10:00:00Z\n"},
+    {"file":"q5c.java","sha256":"41eaa3635e4288af78f01b93279f8e9cb9793499b08ba63e59b20c12cea4d7d0","kind":"prints","out":"2026-01-22T10:00:00Z\n"},
+    {"file":"q5d.java","sha256":"7bde456914a595dae89f426480ec6e647287e2056c0e64410167200dbc273af1","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Months","line":8,"out":""},
+    {"file":"q6.java","sha256":"cf3c84f2ccc3b9044be45cf700565129fb7329c6552bcd82a009e12aad2f3e4f","kind":"prints","out":"false true\n"}
+  ]
+}

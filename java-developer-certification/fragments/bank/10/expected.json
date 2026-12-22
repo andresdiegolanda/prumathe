@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"2772a1b1b8f8d13620e5b2d2709c755e69cd85c9100c9f77ca00c5b9a672d0ad","kind":"prints","out":"elve\n"},
+    {"file":"q10.java","sha256":"8b0418212a2895ce555f8592778525b2c828509b0868ae1d9d28bc9652071654","kind":"prints","out":"Dune.\nEmma\n"},
+    {"file":"q2.java","sha256":"10c9c9f884a4b4c20bbf6cfa6e71c32b8d79a5e7667216e3ced89439360c34c0","kind":"throws","exception":"java.lang.StringIndexOutOfBoundsException","message":"Range [3, 5) out of bounds for length 4","line":7,"out":""},
+    {"file":"q3.java","sha256":"eca042dc68a829eb62d15101dc8e88c6c6a5a91511d6f416b25458b2d53f4752","kind":"prints","out":"bal\n"},
+    {"file":"q4.java","sha256":"fae8e9ae078ccdd52c7af1618e26beda85d0c7c9b0d908e640034b079d36512b","kind":"prints","out":"z abd\n"},
+    {"file":"q5.java","sha256":"49a384b76092a0af9bc9ca7a57683b908193b23fd8ce7a5c51ca7cb8ab608aac","kind":"prints","out":"false\ntrue\nfalse\ntrue\n"},
+    {"file":"q6.java","sha256":"685539565176efdfdb1035b8c375fb286ad978110f7c6d6f1a3bdc032344e85d","kind":"prints","out":"true true\n"},
+    {"file":"q7.java","sha256":"3fa5d255b88535bc6490d17ccfe569a655d16c3caf4297c9b9c9fa0cbf67a8c0","kind":"compile-error","errors":[{"code":"compiler.err.illegal.text.block.open","line":5,"message":"illegal text block open delimiter sequence, missing line terminator"},{"code":"compiler.err.illegal.text.block.open","line":5,"message":"illegal text block open delimiter sequence, missing line terminator"}]},
+    {"file":"q8.java","sha256":"fde271964ca68671b290c159bb5ac4888ebd74646c761b87b8b9366e267f2aa1","kind":"prints","out":"10\n"},
+    {"file":"q9.java","sha256":"a78187a2791af0a878ed95aa0bf1304ac2309c0d6fb12d5ea95b277406e43e29","kind":"prints","out":"9\n"}
+  ]
+}

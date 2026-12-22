@@ -390,7 +390,7 @@
   function modelOf(fragment, visual, see = null) {
     const trace = (window.JAVA_TRACES || {})[fragment];
     // A question can ask for a panel of its own: asks, in its model.
-    const model = window.JAVA_MODELS[visual] || {}, shows = (model.asks || {})[fragment] || model.show;
+    const model = window.JAVA_MODELS[visual] || {}, shows = see?.show || (model.asks || {})[fragment] || model.show;
     const name = 'question:' + fragment;
     window.JAVA_MODELS[name] = { show: shows, scenes: [{ program: fragment }] };
     const v = JavaVisuals.render(name, 0, {}, lang, theme);

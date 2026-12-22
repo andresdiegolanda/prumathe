@@ -300,13 +300,14 @@ window.JavaPractice = (kit) => {
       lesson = q.lesson;
       fragment = q.fragment + variant;
       see = variant ? q.options.find((o) => o.is.ran === variant).is : q.see;
-      if (see && see.after === undefined) see = null;
+      // It can name a panel and no step.
+      if (see && see.after === undefined && !see.show) see = null;
     }
     const m = kit.modelOf(fragment, course.lessons[lesson].visual, see);
     area.innerHTML = m.svg;
     const tools = document.querySelector('#pr-tools'), caption = document.querySelector('#pr-caption');
     // The program of an option opens at its end, when it does not say at which step it shows.
-    let k = variant && !see ? Math.max(0, m.total - 1) : m.start;
+    let k = variant && see?.after === undefined ? Math.max(0, m.total - 1) : m.start;
     tools.innerHTML = m.total ? `<button class="btn step-btn" data-pr-step="-1">◀ ${t('Step', 'Paso')}</button><button class="btn primary step-btn" data-pr-step="1">${t('Step', 'Paso')} ▶</button><span class="step-count"></span>` : '';
     const show = () => {
       m.show(area, k);

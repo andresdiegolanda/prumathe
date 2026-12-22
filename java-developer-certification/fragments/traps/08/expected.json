@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Around.java","sha256":"0ab73aa761a82b5d3551efa8bf8c5ff93a51cd3d7ba99cb20541637b357e2ecd","kind":"prints","out":"-2147483648\n"},
+    {"file":"CastInside.java","sha256":"c3268342f37bee19defdf7ba1eca54a870ea69ecf684448cb33535fa8ec69e34","kind":"prints","out":"6\n"},
+    {"file":"NoLetter.java","sha256":"e94dd95b25c848e460461e6c82c0ff61bca9f4c6b75812998228834e0dbcb830","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: possible lossy conversion from double to float"}]},
+    {"file":"NoType.java","sha256":"790c91b77c623c4e285b067c6eda9ffcc1c1f10497ce753ebe8bb0df1a019d27","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable due\n  (variable initializer is 'null')"}]},
+    {"file":"SumIsInt.java","sha256":"dd90db8d566433070a79dfed57b5f8dcc359b41c988301e9247a080559c6ca9a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from int to byte"}]}
+  ]
+}

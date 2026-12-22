@@ -296,6 +296,7 @@ a.pr-row:hover {
 }
 .pr .answer .pr-code {
   font: 0.8125rem/1.5 var(--mono);
+  font-variant-ligatures: none;
 }
 .answer.chosen {
   border-color: var(--green);
@@ -511,6 +512,7 @@ a.pr-row:hover {
   padding: 0.35rem 0;
   border-bottom: 1px solid var(--line);
   font: 0.8125rem/1.5 var(--mono);
+  font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
 .pr-card dd {

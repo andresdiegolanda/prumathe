@@ -1,0 +1,20 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"553418bd5d08c82aad8b0948a0bbb26b7fa82e7b1c02eed1e9fce1e6d65ca815","kind":"prints","out":"5\n"},
+    {"file":"q10.java","sha256":"296760b129a7ed0563a885c36ef05a79617f8cc50d0d8db2936d0172a6083f44","kind":"prints","out":"1\n456\n"},
+    {"file":"q2.java","sha256":"bc9f39ce36b553a4cf16f14b9bece836b9a487b4d8b6fe43077f664d38ebe260","kind":"prints","out":"7 2\n"},
+    {"file":"q3.java","sha256":"80558f12c818ce4b9701e63d8e2c46a17e54ad9f1b51b992c7912210402bd37f","kind":"prints","out":"6 3\n"},
+    {"file":"q4.java","sha256":"d9e361bb6e54c9d7481340b18624f07ca3802b9b4062fae68644d22430af42a6","kind":"prints","out":"false 1\n"},
+    {"file":"q5.java","sha256":"fe37bd2ed97d974974d036b768bc870f181890d30bb66591f1474d5c611a7431","kind":"prints","out":"fee true\n"},
+    {"file":"q6.java","sha256":"ce56a98f62ca058b2bb1444849eff89cf81fd953a8c74c21c6afde103e806d50","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable a\n  location: class Main"}]},
+    {"file":"q6a.java","sha256":"812b19e919bceb979f5e072598b323913a5e97ccc713a83a42f7aa236db1c0c0","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"q6b.java","sha256":"14c685e76ebee6760bc34bc588fa151ddc9a97280ac85b36d521c0e774feecc3","kind":"prints","out":"3\n"},
+    {"file":"q6c.java","sha256":"f3c48aab1d170e0d00803ddcfaa64e76478e6f4b75bcc24fa4279f0ce87ba9d6","kind":"prints","out":"3\n"},
+    {"file":"q6d.java","sha256":"804ca993497683548a129b249e02936f9042bc343e86a0efc3092362b90d139a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from double to float"}]},
+    {"file":"q7.java","sha256":"39be0540438837305e2b4b1b3add8f57f2b0f9392a839a732ac13090035a5c4a","kind":"prints","out":"2\n-2\n-2\n3\n"},
+    {"file":"q8.java","sha256":"34894fd060de4ba9e6237ab0794fd1ae2208cc75daa4503bb70a226b067b7638","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":6,"out":"Infinity\nNaN\nNaN\n"},
+    {"file":"q9.java","sha256":"61dda60e530fcac51709651794ee739158f9659c177a39270d2bd46a65d91239","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":5,"out":"Infinity\n"}
+  ]
+}

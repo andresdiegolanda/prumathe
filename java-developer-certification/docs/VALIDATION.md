@@ -4,6 +4,44 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## 0.13.0 and kit 0.9.0, 22 December 2026 / 0.13.0 y kit 0.9.0, 22 de diciembre de 2026
+
+The exam layer of unit 2: the bank of lessons 08 to 14, 62 questions; 38 traps, each one with its rule, its smallest example and, when the example runs, the step of the drawing where it shows; 21 review cards; the page of the unit, with its round, its boss, its catalog and its cards; and the Exam tab of the seven lessons. A question or a trap can now ask for a panel other than the one of its lesson. The kit does not change, and neither do the scenes, the labs and the checkpoints of the lessons, nor the bank of unit 1.
+
+La capa de examen de la unidad 2: el banco de las lecciones 08 a 14, 62 preguntas; 38 trampas, cada una con su regla, su ejemplo mínimo y, cuando el ejemplo corre, el paso del dibujo donde se ve; 21 fichas de repaso; la página de la unidad, con su ronda, su jefe, su catálogo y sus fichas; y la pestaña Examen de las siete lecciones. Una pregunta o una trampa ahora puede pedir un panel distinto del de su lección. El kit no cambia, y tampoco las escenas, los laboratorios ni los controles de las lecciones, ni el banco de la unidad 1.
+
+**The records and the recordings.** On Windows 11 with Docker Engine 29.1.3, Linux x86 containers, and Node.js 24.11.0. `node scripts/verify.mjs` ran the 1033 programs of 189 folders, 143 of them new, and recorded 135 folders step by step, three times in a row with the programs as they are published: the second and the third run changed none of the files it writes. No record and no recording from before changed.
+
+**Los registros y las grabaciones.** En Windows 11 con Docker Engine 29.1.3, contenedores Linux x86, y Node.js 24.11.0. `node scripts/verify.mjs` corrió los 1033 programas de 189 carpetas, 143 de ellos nuevos, y grabó 135 carpetas paso a paso, tres veces seguidas con los programas tal como se publican: la segunda corrida y la tercera no cambiaron ninguno de los archivos que escribe. No cambió ningún registro ni ninguna grabación anterior.
+
+**Every question against its record and its source.** The 254 options state something that was run, and `node scripts/check.mjs` compares each one: the ones marked right have to agree with the record, and the wrong ones must not. The rows of the cards were run apart, in the container of the kit, except the order of the operators and the rows that say what the compiler rejects or how a statement jumps, which come from the page they link and from the programs of the bank.
+
+**Cada pregunta contra su registro y su fuente.** Las 254 opciones afirman algo que se corrió, y `node scripts/check.mjs` compara cada una: las marcadas como correctas tienen que coincidir con el registro, y las equivocadas no. Las filas de las fichas se corrieron aparte, en el contenedor del kit, salvo el orden de los operadores y las filas que dicen qué rechaza el compilador o a dónde salta una sentencia, que salen de la página que enlazan y de los programas del banco.
+
+**The zones.** No program asks for the current time, and every zone is written in its code. The nights when New York changes its clock in 2026, 8 March and 1 November, and the offset of Lisbon in July come from the time zone data of the pinned JDK, and the stem gives them: what is asked is the rule of the API.
+
+**Las zonas.** Ningún programa pregunta la hora actual, y cada zona está escrita en su código. Las noches en que Nueva York cambia la hora en 2026, el 8 de marzo y el 1 de noviembre, y el desfase de Lisboa en julio salen de los datos de zonas del JDK fijado, y los da el enunciado: lo que se pregunta es la regla de la API.
+
+**What is left out.** The trap of the semicolon after a `for`. A loop whose empty body is on the line of its header gives the recorder a single step, however many turns it makes, and the recording of its example fails. It stays in the plan.
+
+**Lo que queda afuera.** La trampa del punto y coma después de un `for`. Un bucle con el cuerpo vacío en la línea de su encabezado le da a la grabadora un solo paso, por más vueltas que dé, y la grabación de su ejemplo falla. Queda en el plan.
+
+**The checks, checked.** On a copy, 33 problems planted one at a time: the 29 of the entry below, and four more, a panel that the recording cannot fill, objects with no room in the panel of the lesson, an exception named by its short name when it is not of `java.lang`, and a source that is not official. `node scripts/check.mjs` reported them all.
+
+**Los controles, controlados.** Sobre una copia, 33 problemas plantados de a uno: los 29 de la entrada de abajo y cuatro más, un panel que la grabación no puede llenar, objetos sin lugar en el panel de la lección, una excepción nombrada por su nombre corto cuando no es de `java.lang`, y una fuente que no es oficial. `node scripts/check.mjs` los informó todos.
+
+**The browser.** With headless Chrome, at 1366 by 768 in Classic and in both languages, with the pages as they are published: the rounds of the seven lessons until every one of the 62 questions had been shown and answered, some right and some wrong, with every step of every recording, and closing and opening the page half way; the boss lost and won; the catalog and its 38 traps; the 21 cards; the entrance, the unit, the home page and the Exam tab of lessons 00 and 08 to 14. In Dark, Reading and Projector, the rounds in Spanish and everything else in both languages. At 390 px wide in Classic, all of it in both languages. As the code that the two units share changed, the rounds, the boss, the traps and the cards of unit 1 were walked again in both languages at 1366 by 768. No console error, no sideways scroll, no text out of its box and no line of code wider than its panel.
+
+**El navegador.** Con Chrome sin interfaz, a 1366 por 768 en Clásico y en los dos idiomas, con las páginas tal como se publican: las rondas de las siete lecciones hasta que cada una de las 62 preguntas se mostró y se respondió, algunas bien y otras mal, con cada paso de cada grabación, y cerrando y abriendo la página por la mitad; el jefe perdido y vencido; el catálogo y sus 38 trampas; las 21 fichas; la entrada, la unidad, la portada y la pestaña Examen de las lecciones 00 y 08 a 14. En Oscuro, Lectura y Proyector, las rondas en español y todo lo demás en los dos idiomas. A 390 px de ancho en Clásico, todo en los dos idiomas. Como cambió el código que comparten las dos unidades, las rondas, el jefe, las trampas y las fichas de la unidad 1 se recorrieron otra vez en los dos idiomas a 1366 por 768. Ningún error de consola, ningún desplazamiento hacia los costados, ningún texto fuera de su caja y ninguna línea de código más ancha que su panel.
+
+**The sources.** Chapters 3, 4, 5, 6, 14, 15 and 16 of The Java Language Specification for Java SE 21, the pages of the API documentation of the classes that are asked about, and the page about operators of dev.java, consulted on 22 December 2026 in stored copies; the ones read again for the review were dated between 7 and 21 December. Each question, trap and card links its own, from `rules` in `assets/reference.js`. The exam page of Oracle was read again that day with a browser, and it says what `assets/exam.js` has.
+
+**Las fuentes.** Los capítulos 3, 4, 5, 6, 14, 15 y 16 de The Java Language Specification para Java SE 21, las páginas de la documentación de la API de las clases por las que se pregunta, y la página de dev.java sobre los operadores, consultados el 22 de diciembre de 2026 en copias guardadas; las que se releyeron en la revisión tenían fechas entre el 7 y el 21 de diciembre. Cada pregunta, trampa y ficha enlaza la suya, desde `rules` en `assets/reference.js`. La página del examen de Oracle se leyó otra vez ese día con un navegador, y dice lo que tiene `assets/exam.js`.
+
+**Not executed.** Other browsers, a screen reader and the printed page. The fonts of another system, until `suites.yml` runs `scripts/test-visual.mjs` on Linux at night.
+
+**No ejecutado.** Otros navegadores, un lector de pantalla y la página impresa. Las fuentes de otro sistema, hasta que `suites.yml` corra `scripts/test-visual.mjs` en Linux de noche.
+
 ## 0.12.0 and kit 0.9.0, 22 December 2026 / 0.12.0 y kit 0.9.0, 22 de diciembre de 2026
 
 The exam layer of unit 1: the bank of lessons 01 to 07, 54 questions; the catalog of traps, 25, each one with its rule, its smallest example and the step of the drawing where it shows; 20 review cards; the round and the boss, with their points and the `exit code`; and the Exam tab of the lessons 00 to 07, where 00 presents the catalog and the five assumptions of the exam sheet. The kit does not change, and neither do the scenes, the labs and the checkpoints of the lessons.

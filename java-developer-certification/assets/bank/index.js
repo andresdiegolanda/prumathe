@@ -286,6 +286,390 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "8": {
+   "slug": "numeric-types",
+   "questions": [
+    "numeric-types/q1",
+    "numeric-types/q2",
+    "numeric-types/q3",
+    "numeric-types/q4",
+    "numeric-types/q5",
+    "numeric-types/q6",
+    "numeric-types/q7",
+    "numeric-types/q8",
+    "numeric-types/q9",
+    "numeric-types/q10"
+   ],
+   "traps": [
+    {
+     "id": "sum-of-bytes-is-int",
+     "name": {
+      "en": "byte + byte gives int",
+      "es": "byte + byte da int"
+     }
+    },
+    {
+     "id": "literal-without-its-letter",
+     "name": {
+      "en": "The literal without its letter",
+      "es": "El literal sin su letra"
+     }
+    },
+    {
+     "id": "cast-inside-compound",
+     "name": {
+      "en": "+= compiles where = + does not",
+      "es": "+= compila donde = + no"
+     }
+    },
+    {
+     "id": "var-with-nothing-to-read",
+     "name": {
+      "en": "var with nothing to take the type from",
+      "es": "var sin nada de donde sacar el tipo"
+     }
+    },
+    {
+     "id": "silent-overflow",
+     "name": {
+      "en": "The silent overflow",
+      "es": "El desbordamiento callado"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "9": {
+   "slug": "expressions",
+   "questions": [
+    "expressions/q1",
+    "expressions/q2",
+    "expressions/q3",
+    "expressions/q4",
+    "expressions/q5",
+    "expressions/q6",
+    "expressions/q7",
+    "expressions/q8",
+    "expressions/q9",
+    "expressions/q10"
+   ],
+   "traps": [
+    {
+     "id": "postfix-stored-back",
+     "name": {
+      "en": "i = i++ leaves i as it was",
+      "es": "i = i++ deja i como estaba"
+     }
+    },
+    {
+     "id": "variable-that-changes-half-way",
+     "name": {
+      "en": "The variable that changes halfway",
+      "es": "La variable que cambia por el camino"
+     }
+    },
+    {
+     "id": "single-ampersand",
+     "name": {
+      "en": "& evaluates its two sides",
+      "es": "& evalúa sus dos lados"
+     }
+    },
+    {
+     "id": "equals-sign-that-assigns",
+     "name": {
+      "en": "The = inside an if",
+      "es": "El = adentro de un if"
+     }
+    },
+    {
+     "id": "type-of-round",
+     "name": {
+      "en": "What Math.round returns",
+      "es": "Lo que devuelve Math.round"
+     }
+    },
+    {
+     "id": "sign-of-the-remainder",
+     "name": {
+      "en": "% with negatives",
+      "es": "% con negativos"
+     }
+    },
+    {
+     "id": "dividing-by-zero",
+     "name": {
+      "en": "Dividing by zero: integer or decimal",
+      "es": "Dividir por cero: entero o decimal"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "10": {
+   "slug": "text",
+   "questions": [
+    "text/q1",
+    "text/q2",
+    "text/q3",
+    "text/q4",
+    "text/q5",
+    "text/q6",
+    "text/q7",
+    "text/q8",
+    "text/q9",
+    "text/q10"
+   ],
+   "traps": [
+    {
+     "id": "exclusive-end",
+     "name": {
+      "en": "The end of substring stays out",
+      "es": "El fin de substring queda afuera"
+     }
+    },
+    {
+     "id": "same-builder",
+     "name": {
+      "en": "append gives back the same object",
+      "es": "append devuelve el mismo objeto"
+     }
+    },
+    {
+     "id": "equals-between-builders",
+     "name": {
+      "en": "equals between two StringBuilder",
+      "es": "equals entre dos StringBuilder"
+     }
+    },
+    {
+     "id": "text-on-the-opening-line",
+     "name": {
+      "en": "Text on the opening line",
+      "es": "Texto en la línea de apertura"
+     }
+    },
+    {
+     "id": "closing-line-counts",
+     "name": {
+      "en": "The indentation of the closing line",
+      "es": "La sangría de la línea de cierre"
+     }
+    },
+    {
+     "id": "spaces-at-the-end-of-a-line",
+     "name": {
+      "en": "Spaces at the end of a line",
+      "es": "Espacios al final de una línea"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "11": {
+   "slug": "dates",
+   "questions": [
+    "dates/q1",
+    "dates/q2",
+    "dates/q3",
+    "dates/q4",
+    "dates/q5",
+    "dates/q6",
+    "dates/q7",
+    "dates/q8"
+   ],
+   "traps": [
+    {
+     "id": "plus-that-nobody-stored",
+     "name": {
+      "en": "The plusDays that nobody stored",
+      "es": "El plusDays que nadie guardó"
+     }
+    },
+    {
+     "id": "chained-of",
+     "name": {
+      "en": "Period.ofDays(1).ofMonths(1)",
+      "es": "Period.ofDays(1).ofMonths(1)"
+     }
+    },
+    {
+     "id": "duration-on-a-date",
+     "name": {
+      "en": "A Duration on a LocalDate",
+      "es": "Una Duration sobre un LocalDate"
+     }
+    },
+    {
+     "id": "months-from-one",
+     "name": {
+      "en": "Months start at 1",
+      "es": "Los meses empiezan en 1"
+     }
+    },
+    {
+     "id": "no-new-for-a-date",
+     "name": {
+      "en": "new LocalDate()",
+      "es": "new LocalDate()"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "12": {
+   "slug": "zones",
+   "questions": [
+    "zones/q1",
+    "zones/q2",
+    "zones/q3",
+    "zones/q4",
+    "zones/q5",
+    "zones/q6"
+   ],
+   "traps": [
+    {
+     "id": "day-that-is-not-24-hours",
+     "name": {
+      "en": "A day is not always 24 hours",
+      "es": "Un día no siempre son 24 horas"
+     }
+    },
+    {
+     "id": "hour-that-does-not-exist",
+     "name": {
+      "en": "The hour that does not exist",
+      "es": "La hora que no existe"
+     }
+    },
+    {
+     "id": "units-of-an-instant",
+     "name": {
+      "en": "Units that Instant does not accept",
+      "es": "Unidades que Instant no admite"
+     }
+    },
+    {
+     "id": "same-instant-not-equal",
+     "name": {
+      "en": "equals versus isEqual",
+      "es": "equals frente a isEqual"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "13": {
+   "slug": "deciding",
+   "questions": [
+    "deciding/q1",
+    "deciding/q2",
+    "deciding/q3",
+    "deciding/q4",
+    "deciding/q5",
+    "deciding/q6",
+    "deciding/q7",
+    "deciding/q8",
+    "deciding/q9",
+    "deciding/q10"
+   ],
+   "traps": [
+    {
+     "id": "missing-break",
+     "name": {
+      "en": "The missing break",
+      "es": "El break que falta"
+     }
+    },
+    {
+     "id": "arrow-and-colon",
+     "name": {
+      "en": "Mixing the arrow and the colon",
+      "es": "Mezclar la flecha y los dos puntos"
+     }
+    },
+    {
+     "id": "expression-that-leaves-values-out",
+     "name": {
+      "en": "An expression with no default",
+      "es": "Una expresión sin default"
+     }
+    },
+    {
+     "id": "missing-yield",
+     "name": {
+      "en": "The missing yield",
+      "es": "El yield que falta"
+     }
+    },
+    {
+     "id": "label-that-is-not-constant",
+     "name": {
+      "en": "A label that is not a constant",
+      "es": "Una etiqueta que no es constante"
+     }
+    },
+    {
+     "id": "selector-that-is-not-accepted",
+     "name": {
+      "en": "Types that switch does not accept",
+      "es": "Tipos que switch no admite"
+     }
+    },
+    {
+     "id": "one-block-for-all-the-cases",
+     "name": {
+      "en": "Variables shared between cases",
+      "es": "Variables compartidas entre casos"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "14": {
+   "slug": "repeating",
+   "questions": [
+    "repeating/q1",
+    "repeating/q2",
+    "repeating/q3",
+    "repeating/q4",
+    "repeating/q5",
+    "repeating/q6",
+    "repeating/q7",
+    "repeating/q8"
+   ],
+   "traps": [
+    {
+     "id": "continue-with-a-label",
+     "name": {
+      "en": "continue with a label",
+      "es": "continue con etiqueta"
+     }
+    },
+    {
+     "id": "variable-out-of-scope",
+     "name": {
+      "en": "The variable that ends with the loop",
+      "es": "La variable que termina con el bucle"
+     }
+    },
+    {
+     "id": "code-after-an-endless-loop",
+     "name": {
+      "en": "Code after an endless loop",
+      "es": "Código después de un bucle infinito"
+     }
+    },
+    {
+     "id": "copy-in-the-variable",
+     "name": {
+      "en": "The enhanced for does not change the array",
+      "es": "El for mejorado no cambia el arreglo"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

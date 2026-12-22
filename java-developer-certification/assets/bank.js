@@ -11,7 +11,8 @@ window.JavaBank = (() => {
     // The program ends its output without a line break.
     printsRaw: (out) => ({ kind: 'prints', out }),
     noCompile: { kind: 'compile-error' },
-    throws: (exception, out = '') => ({ kind: 'throws', exception: 'java.lang.' + exception, out }),
+    // An exception of java.lang goes by its name; one of another package, by its whole name.
+    throws: (exception, out = '') => ({ kind: 'throws', exception: exception.includes('.') ? exception : 'java.lang.' + exception, out }),
     line: (n, says) => ({ line: n, says }),
     thrownAt: (n) => ({ thrownAt: n }),
     errorAt: (n) => ({ errorAt: n }),

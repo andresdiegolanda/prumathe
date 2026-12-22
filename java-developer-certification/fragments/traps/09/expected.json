@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Between.java","sha256":"a1780d560c66038730ab115c5b7284f82c4c2e64cb22e55f80b2b314512229b7","kind":"prints","out":"4\n"},
+    {"file":"BothSides.java","sha256":"67187c37219e117709a49d23c3b140b0cf3872476c68cc978a0bf58dd77c8c1b","kind":"prints","out":"1\n"},
+    {"file":"ByZero.java","sha256":"ab7e93258f442b019efc19ec5ca7994fd25c0aa6ee90e6b7dff5ab4e8f039bd3","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":5,"out":"Infinity\n"},
+    {"file":"Lost.java","sha256":"87317f01fbbd76f301b6512c35068e973c21e91d9e5974d46a9424bff580cb09","kind":"prints","out":"7\n"},
+    {"file":"OneEquals.java","sha256":"b9847cbdbcfe252ba0574c6ad3bba24046bd1ce9df265ed134007279c851c6ab","kind":"prints","out":"open\n"},
+    {"file":"Rounded.java","sha256":"dc4c1dc39f0d4d24dbecca7f217100ee632ee75d6febe430c8fe0e09a2906a5a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"Sign.java","sha256":"f4183e84d059c88e9664920b6ee27f2af88522ccb8d56a1ad68cfa8c75a04a04","kind":"prints","out":"-2\n"}
+  ]
+}

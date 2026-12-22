@@ -1,0 +1,22 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"91f319023079565eb74d3a4eb0727832467c6f9933081b3ea876b80733333b6b","kind":"prints","out":"2026-06-01\n"},
+    {"file":"q2.java","sha256":"714f64d173e66134f39873d037a74ea99fad4441c175a19f03012196ade8a375","kind":"prints","out":"09:30 17:15\n"},
+    {"file":"q3.java","sha256":"8911db088adf0c9b52b97161eb7713607d418b4535a921cf76936b4b460a3b94","kind":"prints","out":"P2M3D\n"},
+    {"file":"q4.java","sha256":"a30466e8a63c9dbf621285cd3532bf2831f8ecce8d41b2ea0fc2c683d3882391","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":7,"message":"variable p might not have been initialized"}]},
+    {"file":"q4a.java","sha256":"36764606ba2326896d3b1fbdfd4a6ac3fd5a8892438d61bdb1076c15d1e5b43c","kind":"prints","out":"P10D\n"},
+    {"file":"q4b.java","sha256":"ff4f1169eeff23ce89d4a262f35a3749e6194cac28aa50f462f06d4ddd7056e2","kind":"prints","out":"P1M10D\n"},
+    {"file":"q4c.java","sha256":"2b1ecefcb85665c533e3d75729756316fa7251964bec9d3413e9b16fc16f674b","kind":"prints","out":"P1M10D\n"},
+    {"file":"q4d.java","sha256":"61c3d0a94f7f56c0df476552c6d78cc53263546ab69b3a94e2e9b9831bc2f381","kind":"prints","out":"P1Y10M\n"},
+    {"file":"q5.java","sha256":"ba847b2442494c93f079e44dbfd3fa8c61ad2e09acfdb18b946f17338b1f55d3","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Seconds","line":9,"out":""},
+    {"file":"q6.java","sha256":"b21318a0163029fc5a0d75ce3f661cf7d8a2f781afd84697376cb51312f8c8d8","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Seconds","line":9,"out":"P2D\n"},
+    {"file":"q7.java","sha256":"efa6a1d9b004401d1f8ef9cfb12ed0099e22c28f3204691b1061973e72440591","kind":"throws","exception":"java.time.DateTimeException","message":"Invalid value for MonthOfYear (valid values 1 - 12): 0","line":7,"out":"JANUARY\n"},
+    {"file":"q8.java","sha256":"18e8c218c8b8db465b81bf23a59bc68686c339dbe16781464fd511ed22469282","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":7,"message":"variable d might not have been initialized"}]},
+    {"file":"q8a.java","sha256":"b41683faafd532c85273906ec1a2fc0d91be8f2dbca7dccb033e16800b25eeac","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":6,"message":"LocalDate(int,int,int) has private access in java.time.LocalDate"}]},
+    {"file":"q8b.java","sha256":"67cf8390ddc7bd524f814436783d4a39ac3df0341ec09963b45653462f7b25c1","kind":"prints","out":"2026-05-09\n"},
+    {"file":"q8c.java","sha256":"e0a363b19ef959f9a0261ebcb01e27e2eead03161b5e1bb0d3cc3e7c859a922f","kind":"prints","out":"2026-06-09\n"},
+    {"file":"q8d.java","sha256":"0d6c7bae3af7150bf56c0feb9cdde1ed8ee556b174d376b8b62d75c3d9e0170f","kind":"prints","out":"2026-05-09\n"}
+  ]
+}

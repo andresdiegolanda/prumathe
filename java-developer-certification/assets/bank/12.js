@@ -1,0 +1,143 @@
+/* The exam layer of lesson 12: its traps, its cards and its part of the bank. How each one is
+   written is in docs/TEACHING.md. What a zone does on a given night goes in the stem: the course
+   asks for the rule of the API, not for the calendar of a country. */
+window.JavaBank.add(12, 'zones', ({ B, T, C, Q, O, yes, is, say, RESULT, PRINTS }) => ({
+  objective: '1.3',
+  exams: ['1Z0-830'],
+  traps: [
+    T(
+      'day-that-is-not-24-hours',
+      'DayOf23',
+      B('A day is not always 24 hours', 'Un día no siempre son 24 horas'),
+      B('With a ZonedDateTime, plusDays(1) keeps the time on the clock and moves the date. If the clock changes that night, 23 or 25 hours go by. plusHours(24) counts real hours, and the clock can read another one.', 'Con un ZonedDateTime, plusDays(1) conserva la hora del reloj y mueve la fecha. Si esa noche cambia la hora, pasan 23 o 25 horas. plusHours(24) cuenta horas reales, y el reloj puede marcar otra.'),
+      'api-zoneddatetime',
+      { ...B('From noon to noon, across the night when New York goes forward one hour: 23 hours.', 'De mediodía a mediodía, a través de la noche en que Nueva York adelanta una hora: 23 horas.'), show: {}, after: 9, mark: ['a->', 'b->', 'd->'] },
+    ),
+    T(
+      'hour-that-does-not-exist',
+      'NoSuchHour',
+      B('The hour that does not exist', 'La hora que no existe'),
+      B('When the clock goes forward, some hours are skipped. Asking for one of them throws nothing: ZonedDateTime moves it later, by as much as the clock jumped.', 'Cuando el reloj se adelanta, hay horas que se saltean. Pedir una de ellas no tira nada: ZonedDateTime la corre hacia adelante, tanto como saltó el reloj.'),
+      'api-zoneddatetime',
+      { ...B('That night New York goes from 02:00 straight to 03:00. The 02:30 becomes 03:30.', 'Esa noche Nueva York pasa de las 02:00 directo a las 03:00. Las 02:30 pasan a ser las 03:30.'), after: 8, mark: ['#a', 'out'] },
+    ),
+    T(
+      'units-of-an-instant',
+      'NoMonths',
+      B('Units that Instant does not accept', 'Unidades que Instant no admite'),
+      B('An Instant has no calendar. It accepts from nanoseconds up to days, and a day is always 24 hours for it. With weeks, months or years it throws UnsupportedTemporalTypeException.', 'Un Instant no tiene calendario. Admite desde nanosegundos hasta días, y para él un día son siempre 24 horas. Con semanas, meses o años tira UnsupportedTemporalTypeException.'),
+      'api-instant',
+      { ...B('A Period of one month compiles here, and it throws when it runs: Instant does not know what a month is.', 'Un Period de un mes acá compila, y tira la excepción cuando corre: Instant no sabe qué es un mes.'), after: 7, mark: ['out'] },
+    ),
+    T(
+      'same-instant-not-equal',
+      'SameInstant',
+      B('equals versus isEqual', 'equals frente a isEqual'),
+      B('equals asks for the same date and time, the same offset and the same zone. isEqual looks only at the instant. Clocks in two different zones can point at the same moment.', 'equals pide la misma fecha y hora, el mismo desfase y la misma zona. isEqual mira solo el instante. Dos relojes de zonas distintas pueden señalar el mismo momento.'),
+      'api-chronozoned',
+      { ...B('It is noon in Lisbon and 13:00 in Madrid: one moment and two zones. equals gives false, and isEqual gives true.', 'Son las 12 en Lisboa y las 13 en Madrid: un momento y dos zonas. equals da false, e isEqual da true.'), after: 11, mark: ['#a', '#b', 'out'] },
+    ),
+  ],
+  cards: [
+    C(
+      'day-or-hours',
+      B('Which ones keep the time on the clock, and which ones count hours?', '¿Cuáles conservan la hora del reloj, y cuáles cuentan horas?'),
+      B('What is made of days, months and years moves on the calendar. What is made of hours, minutes and seconds moves on the line of time.', 'Lo que está hecho de días, meses y años se mueve por el calendario. Lo que está hecho de horas, minutos y segundos se mueve por la línea del tiempo.'),
+      'api-zoneddatetime',
+      [['plusDays(1)', B('the same time, one day later', 'la misma hora, un día después')], ['plus(Period.ofDays(1))', B('the same time, one day later', 'la misma hora, un día después')], ['plusHours(24)', B('24 real hours', '24 horas reales')], ['plus(Duration.ofDays(1))', B('24 real hours', '24 horas reales')]],
+    ),
+    C(
+      'instant-units',
+      B('What can be added to an Instant?', '¿Qué se le puede sumar a un Instant?'),
+      B('Up to days. What does not fit throws UnsupportedTemporalTypeException, and the compiler says nothing.', 'Hasta días. Lo que no entra tira UnsupportedTemporalTypeException, y el compilador no dice nada.'),
+      'api-instant',
+      [['ChronoUnit.HOURS', B('yes', 'sí')], ['ChronoUnit.DAYS', B('yes: 24 hours', 'sí: 24 horas')], ['ChronoUnit.WEEKS, MONTHS, YEARS', 'no'], ['Duration', B('yes', 'sí')], ['Period', B('only if it has days and nothing else', 'solo si tiene días y nada más')]],
+    ),
+    C(
+      'gap-and-overlap',
+      B('What does ZonedDateTime do with an hour that is not there, or that is there twice?', '¿Qué hace ZonedDateTime con una hora que no está, o que está dos veces?'),
+      B('In neither of the two cases does it throw an exception.', 'En ninguno de los dos casos tira una excepción.'),
+      'api-zoneddatetime',
+      [[B('the clock goes forward: the hour is not there', 'el reloj se adelanta: la hora no está'), B('it moves later, by the length of the jump', 'se corre hacia adelante, lo que dura el salto')], [B('the clock goes back: the hour is there twice', 'el reloj se atrasa: la hora está dos veces'), B('it takes the first one, with the offset from before the change', 'toma la primera, con el desfase de antes del cambio')]],
+    ),
+  ],
+  bank: [
+    Q(
+      'q1',
+      'day-that-is-not-24-hours',
+      B('In New York the clock goes back one hour on 1 November 2026, at 2:00. What does the program print?', 'En Nueva York el reloj se atrasa una hora el 1 de noviembre de 2026, a las 2:00. ¿Qué imprime el programa?'),
+      [
+        O('PT24H', is.prints('PT24H'), B('That would be on any ordinary night. This one has an extra hour.', 'Eso sería en una noche cualquiera. Esta tiene una hora más.')),
+        O('PT23H', is.prints('PT23H'), B('23 is for the night when the clock goes forward. Here it goes back, and one hour happens twice.', '23 es para la noche en que el reloj se adelanta. Acá se atrasa, y una hora pasa dos veces.')),
+        O('P1D', is.prints('P1D'), B('A Duration does not print days. It counts seconds, and shows them as hours, minutes and seconds.', 'Una Duration no imprime días. Cuenta segundos, y los muestra como horas, minutos y segundos.')),
+        yes('PT25H', is.prints('PT25H'), B('plusDays(1) goes from 9:00 to 9:00. Between the two, the hour from 1:00 to 2:00 happened twice.', 'plusDays(1) va de las 9:00 a las 9:00. En el medio, la hora de 1:00 a 2:00 pasó dos veces.')),
+      ],
+      ['api-zoneddatetime', 'api-duration'],
+      { show: {}, after: 9, mark: ['a->', 'b->', 'd->'] },
+    ),
+    Q(
+      'q2',
+      'day-that-is-not-24-hours',
+      B('In New York the clock goes forward one hour on 8 March 2026, at 2:00. Which lines print true?', 'En Nueva York el reloj se adelanta una hora el 8 de marzo de 2026, a las 2:00. ¿Qué líneas imprimen true?'),
+      [
+        yes(say.line(9), is.line(1, 'true'), B('plusDays keeps the time on the clock: it is 9:00 again.', 'plusDays conserva la hora del reloj: otra vez son las 9:00.')),
+        O(say.line(10), is.line(2, 'true'), B('24 real hours after 9:00, with one skipped, the clock reads 10:00.', '24 horas reales después de las 9:00, con una salteada, el reloj marca las 10:00.')),
+        yes(say.line(11), is.line(3, 'true'), B('b is 23 hours after a, and c is 24 hours after a.', 'b está 23 horas después de a, y c está 24 horas después de a.')),
+        O(say.line(12), is.line(4, 'true'), B('They are an hour apart: 9:00 and 10:00 of the same day.', 'Hay una hora entre los dos: las 9:00 y las 10:00 del mismo día.')),
+      ],
+      ['api-zoneddatetime', 'api-chronozoned'],
+      { show: {}, after: 12, mark: ['a->', 'b->', 'c->'] },
+    ),
+    Q(
+      'q3',
+      'hour-that-does-not-exist',
+      B('On 8 March 2026 at 2:00 the clock in New York goes forward one hour, and its offset goes from -05:00 to -04:00. What does the program print?', 'El 8 de marzo de 2026 a las 2:00 el reloj de Nueva York se adelanta una hora, y su desfase pasa de -05:00 a -04:00. ¿Qué imprime el programa?'),
+      [
+        O('02:15-05:00', is.prints('02:15-05:00'), B('That clock never showed 02:15 that night: after 01:59 came 03:00.', 'Ese reloj nunca marcó las 02:15 esa noche: después de la 01:59 vinieron las 03:00.')),
+        yes('03:15-04:00', is.prints('03:15-04:00'), B('02:15 does not exist that night. It is moved one hour later, and by then the offset is -04:00.', 'Las 02:15 no existen esa noche. Se corren una hora hacia adelante, y para entonces el desfase es -04:00.')),
+        O('03:00-04:00', is.prints('03:00-04:00'), B('It does not go to the first hour that exists. It moves by the length of the jump, and the 15 minutes stay.', 'No va a la primera hora que existe. Se corre lo que dura el salto, y los 15 minutos quedan.')),
+        O(B('Nothing: it throws DateTimeException', 'Nada: tira DateTimeException'), is.throws('java.time.DateTimeException'), B('The hour is a valid one, from 0 to 23. That it is missing in that zone is solved without an exception.', 'La hora es válida, de 0 a 23. Que falte en esa zona se resuelve sin una excepción.')),
+      ],
+      'api-zoneddatetime',
+      { after: 9, mark: ['#a', 'out'] },
+    ),
+    Q(
+      'q4',
+      'hour-that-does-not-exist',
+      B('In New York the clock goes forward one hour on 8 March 2026, at 2:00. What does the program print?', 'En Nueva York el reloj se adelanta una hora el 8 de marzo de 2026, a las 2:00. ¿Qué imprime el programa?'),
+      [
+        O(B('02:30, and then 02:30', '02:30, y después 02:30'), is.prints('02:30\n02:30'), B('c stops for a moment on 8 March, where 02:30 does not exist.', 'c pasa un momento por el 8 de marzo, donde las 02:30 no existen.')),
+        O(B('03:30, and then 03:30', '03:30, y después 03:30'), is.prints('03:30\n03:30'), B('plusDays(2) does not stop on the day in between: only the final date has to exist.', 'plusDays(2) no se detiene en el día del medio: solo tiene que existir la fecha final.')),
+        O(B('03:30, and then 02:30', '03:30, y después 02:30'), is.prints('03:30\n02:30'), B('It is the other way round. And once it has moved to 03:30, nothing remembers the 02:30.', 'Es al revés. Y una vez que se corrió a las 03:30, nada recuerda las 02:30.')),
+        yes(B('02:30, and then 03:30', '02:30, y después 03:30'), is.prints('02:30\n03:30'), B('b jumps straight to 9 March, which does have a 02:30. c passes through 8 March, is moved to 03:30, and the next day starts from there.', 'b salta directo al 9 de marzo, que sí tiene unas 02:30. c pasa por el 8, se corre a las 03:30, y al día siguiente parte de ahí.')),
+      ],
+      'api-zoneddatetime',
+      { show: {}, after: 9, mark: ['b->', 'c->'] },
+    ),
+    Q(
+      'q5',
+      'units-of-an-instant',
+      B('Which lines, written in place of line 8, move t one week forward?', '¿Qué líneas, escritas en el lugar de la línea 8, adelantan t una semana?'),
+      [
+        O('t = t.plus(1, ChronoUnit.WEEKS);', is.ran('a', { kind: 'prints', out: '2026-01-22T10:00:00Z\n' }), B('Instant accepts days, but not weeks: it throws UnsupportedTemporalTypeException.', 'Instant admite días, pero no semanas: tira UnsupportedTemporalTypeException.')),
+        yes('t = t.plus(Period.ofDays(7));', is.ran('b', { kind: 'prints', out: '2026-01-22T10:00:00Z\n' }), B('A Period with days and nothing else can be added to an Instant. Each day is 24 hours.', 'Un Period con días y nada más se le puede sumar a un Instant. Cada día son 24 horas.')),
+        yes('t = t.plus(Duration.ofDays(7));', is.ran('c', { kind: 'prints', out: '2026-01-22T10:00:00Z\n' }), B('A Duration is seconds, and an Instant is made of seconds: it always accepts it.', 'Una Duration son segundos, y un Instant está hecho de segundos: la admite siempre.')),
+        O('t = t.plus(Period.ofMonths(1));', is.ran('d', { kind: 'prints', out: '2026-01-22T10:00:00Z\n' }), B('A month needs a calendar. It throws, and besides, it is not a week.', 'Un mes necesita un calendario. Tira la excepción, y además no es una semana.')),
+      ],
+      ['api-instant', 'api-period'],
+    ),
+    Q(
+      'q6',
+      'same-instant-not-equal',
+      B('In July the offset of Lisbon is +01:00. What does the program print?', 'En julio el desfase de Lisboa es +01:00. ¿Qué imprime el programa?'),
+      [
+        yes('false true', is.prints('false true'), B('The two read 12:00 with offset +01:00. But the zone of a is Europe/Lisbon and the zone of b is +01:00, and equals looks at it. isEqual does not.', 'Los dos marcan las 12:00 con desfase +01:00. Pero la zona de a es Europe/Lisbon y la de b es +01:00, y equals la mira. isEqual no.')),
+        O('true true', is.prints('true true'), B('The same time and the same offset are not enough for equals: the zone has to be the same.', 'La misma hora y el mismo desfase no le alcanzan a equals: la zona tiene que ser la misma.')),
+        O('false false', is.prints('false false'), B('withZoneSameInstant keeps the instant, and that is all isEqual asks for.', 'withZoneSameInstant conserva el instante, y eso es todo lo que pide isEqual.')),
+        O('true false', is.prints('true false'), B('If equals gave true, isEqual would too: equals asks for more.', 'Si equals diera true, isEqual también: equals pide más.')),
+      ],
+      ['api-zoneddatetime', 'api-chronozoned'],
+      { after: 11, mark: ['#a', '#b', 'out'] },
+    ),
+  ],
+}));

@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"FromOne.java","sha256":"5e33f31ff341ece44080fd86c71e6b1e5c0297245e3dd78b1140eb1c6d2a1118","kind":"throws","exception":"java.time.DateTimeException","message":"Invalid value for MonthOfYear (valid values 1 - 12): 0","line":5,"out":""},
+    {"file":"LastOne.java","sha256":"47766430844c801b88085423884ac5d7a9bb2cff5c0dc754a5a07aadd7526017","kind":"prints","out":"P1M\n"},
+    {"file":"NoNew.java","sha256":"564b3ec78fed5d65647c3e79da7b83545142397e9534f3059a08470dbce6479f","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":5,"message":"constructor LocalDate in class java.time.LocalDate cannot be applied to given types;\n  required: int,int,int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"NotStored.java","sha256":"9da960096ef26cedadd3ac13b0254f743fcfccaea85f908371b69e4ed70ce5c1","kind":"prints","out":"2026-06-01\n"},
+    {"file":"WrongAmount.java","sha256":"2dcc63b34e1d16fea416b08296ce845564d6e4305219f91cc9413fef8df2eaee","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Seconds","line":6,"out":""}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"8b7d318fca46f2308eaa36d3f5f057bde11820952de22e2de30a215315b5197e","kind":"prints","out":"5\n"},
+    {"file":"q10.java","sha256":"5f42ee661494833f24a5c25b74b600444ef60a615bf5724b27f8935242ec0249","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":10,"message":"variable fee is already defined in method main(java.lang.String[])"}]},
+    {"file":"q2.java","sha256":"b73ac7087fb35cb5d914b5313293d735ae790a217acf75fe876b6091888494fe","kind":"prints","out":"b c "},
+    {"file":"q3.java","sha256":"56d74ec524ab77bc003ffddfd4542ef4768021229cb2eb2876e5009a1632c56c","kind":"compile-error","errors":[{"code":"compiler.err.switch.mixing.case.types","line":7,"message":"different case kinds used in the switch"}]},
+    {"file":"q4.java","sha256":"ca48a5cf21b0233bf4a5475efdaf1aeeb33da931ae3222aa08681ec7af5f689a","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q4a.java","sha256":"62abb486b5e0fe004c5fde3908c8c6e4a491359b7baa6cfe2416c6e8a90a2ece","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q4b.java","sha256":"1e855320d51fc7a528e1250e377e28bbf997b7726249ba54ab47d7a507036d77","kind":"compile-error","errors":[{"code":"compiler.err.rule.completes.normally","line":7,"message":"switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"}]},
+    {"file":"q4c.java","sha256":"94da508b36234a381d08e184294c72135b981c3bd09a9680a5dd055d927b222d","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q4d.java","sha256":"5d777566da01fd3f9558404cdeea5ee360cd70f7672a8ad9d5e5923fe6ffb868","kind":"prints","out":"7\n"},
+    {"file":"q5.java","sha256":"91fbbfeb9e9d6f236af36626c42ccbdbde3ee73933a32531272ac3c9e52763c0","kind":"prints","out":"5\n"},
+    {"file":"q6.java","sha256":"9a2750272a896cba5c4bcb04a744581d6cff9f699f53b2fba7c3da578fe4378e","kind":"prints","out":"a 7\n"},
+    {"file":"q7.java","sha256":"2e040b221965400858bab304b8717506cbd3dd438bffb98d325b4095841281c4","kind":"compile-error","errors":[{"code":"compiler.err.const.expr.req","line":8,"message":"constant expression required"},{"code":"compiler.err.const.expr.req","line":10,"message":"constant expression required"}]},
+    {"file":"q8.java","sha256":"bffa8a2549648d8bb2ff30a1f3da27928819959190c20a28c0925f50c5555826","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable x\n  location: class Main"}]},
+    {"file":"q8a.java","sha256":"7246f799faa1478a4dc63abad1e45cd4e4dadb4d4f73e2915ad40affb73960ba","kind":"compile-error","errors":[{"code":"compiler.err.selector.type.not.allowed","line":4,"message":"selector type long is not allowed"}]},
+    {"file":"q8b.java","sha256":"37a5a1a9a629b575d44fac26375e75835e2bffc728759be6ea91dee24a554411","kind":"prints","out":"two\n"},
+    {"file":"q8c.java","sha256":"8035d79f4848796f6132bd8b923d829521fadf853e4db26c21155252d244c5fb","kind":"prints","out":"two\n"},
+    {"file":"q8d.java","sha256":"163522845ff00ac7976ec6277beb152ad489a3ecfe29f844e5ff4388ca6543db","kind":"compile-error","errors":[{"code":"compiler.err.selector.type.not.allowed","line":4,"message":"selector type double is not allowed"}]},
+    {"file":"q9.java","sha256":"08788c418e00b2a903105b60f815cebbaa1dce70ea698a427e14620bc3ba5a76","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":9,"message":"variable fee might not have been initialized"}]}
+  ]
+}

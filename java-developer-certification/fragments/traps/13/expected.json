@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"LongSelector.java","sha256":"a6a49353faa6442356d69b50986a2d7f1187e14e710b266768b9e5e4d6f61678","kind":"compile-error","errors":[{"code":"compiler.err.selector.type.not.allowed","line":4,"message":"selector type long is not allowed"}]},
+    {"file":"NoBreak.java","sha256":"49021163796ed447c5f47c686ee0562c77c003aa15d6e7df9f65ba9744a2fdc2","kind":"prints","out":"start\nmiddle\n"},
+    {"file":"NoYield.java","sha256":"24044a643120c371bc64b5792db693bd03abd8a61c9761a9ebdea83b5310ec50","kind":"compile-error","errors":[{"code":"compiler.err.rule.completes.normally","line":7,"message":"switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"}]},
+    {"file":"NotAll.java","sha256":"8597c6c2d52a46bc682ab077f61a1b081b52725b13951cd0e1f14ae77cf35afa","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"NotConstant.java","sha256":"ded6ea9911ab019d82a0bf109da027d2deff392400eaa3fbce235db680814d66","kind":"compile-error","errors":[{"code":"compiler.err.const.expr.req","line":6,"message":"constant expression required"}]},
+    {"file":"OneBlock.java","sha256":"337d42c7f8b3c6b7dfa71de04efc80f0cd61bebd505efb8bd7e3859fd8a3228e","kind":"prints","out":"5\n"},
+    {"file":"TwoSigns.java","sha256":"97bbed5bc8e0731a1c167e71fc0c013cb921abf6a3950719e489b9cc99808ccf","kind":"compile-error","errors":[{"code":"compiler.err.switch.mixing.case.types","line":6,"message":"different case kinds used in the switch"}]}
+  ]
+}

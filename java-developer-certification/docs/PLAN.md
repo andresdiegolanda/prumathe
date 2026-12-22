@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 07, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 08 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 14, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 15 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 07, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 08 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 14, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 15 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -58,21 +58,21 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 07, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 14, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 07, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 14, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 54 are written, the ones of lessons 01 to 07.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 116 are written, those of lessons 01 to 14.
 
-**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 54, las de las lecciones 01 a 07.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 116, las de las lecciones 01 a 14.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
 **Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
 
-**The review cards still to write.** The ranges of the types, the order of overloading, the three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
+**The review cards still to write.** The order of overloading, the three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
 
-**Las fichas de repaso que faltan.** Los rangos de los tipos, el orden de la sobrecarga, las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
+**Las fichas de repaso que faltan.** El orden de la sobrecarga, las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
 
 **The pages of the exam.** The exam sheet, the topics and the coverage matrix are pages of the course. The matrix shows, for every objective, its lessons, its models, its labs and its questions.
 
@@ -165,44 +165,9 @@ Las 53 lecciones están escritas, y cada una es dueña de su alcance, su modelo 
 
 ### Unit 2. Values and flow / Unidad 2. Valores y flujo
 
-Lessons 08 to 14 are written. What is left of each one is its traps, for the catalog and the bank, and the stops of the big picture: journey P, about what the compiler stops, goes through 08, 13 and 14.
+Lessons 08 to 14 are written, with their exam layer. Two things are left. The stops of the big picture: journey P, about what the compiler stops, goes through 08, 13 and 14. And one trap of lesson 14, the semicolon after the `for`: a loop whose empty body is on the line of its header gives the recorder a single step, however many turns it makes, so its drawing needs a change in the kit first.
 
-Las lecciones 08 a 14 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y las paradas del panorama: el recorrido P, sobre lo que el compilador frena, pasa por la 08, la 13 y la 14.
-
-**08 · Types that widen / Tipos que se ensanchan**
-
-- Traps: `byte + byte` gives `int`; the `long` literal without `L` and the `float` one without `f`; `+=` compiles where `= +` does not; `var` with no initializer, with `null` or as a field; silent overflow.
-- Trampas: `byte + byte` da `int`; el literal `long` sin `L` y el `float` sin `f`; `+=` compila donde `= +` no; `var` sin inicializar, con `null` o como campo; el desbordamiento callado.
-
-**09 · The order of an expression / El orden de una expresión**
-
-- Traps: `i = i++`; `x++ + ++x`; `&` versus `&&`; `=` inside an `if`; the type `Math.round` returns; `%` with negatives; dividing by zero, integer and decimal.
-- Trampas: `i = i++`; `x++ + ++x`; `&` frente a `&&`; `=` adentro de un `if`; el tipo que devuelve `Math.round`; `%` con negativos; dividir por cero entero y decimal.
-
-**10 · Building text / Armar texto**
-
-- Traps: the exclusive end of `substring`; chaining on `String` and on `StringBuilder`; `equals` between two `StringBuilder`; the opening line, the closing indentation and the trailing spaces of a text block.
-- Trampas: el fin exclusivo de `substring`; encadenar sobre `String` y sobre `StringBuilder`; `equals` entre dos `StringBuilder`; la línea de apertura, la sangría de cierre y los espacios finales de un bloque de texto.
-
-**11 · Dates that do not change / Fechas que no cambian**
-
-- Traps: the `plusDays` nobody stored; `Period.ofDays(1).ofMonths(1)`; `Duration` on a `LocalDate`; months that start at 1; `new LocalDate()` does not compile.
-- Trampas: el `plusDays` que nadie guardó; `Period.ofDays(1).ofMonths(1)`; `Duration` sobre un `LocalDate`; meses que empiezan en 1; `new LocalDate()` no compila.
-
-**12 · An instant and a zone / Un instante y una zona**
-
-- Traps: a day is not always 24 hours; the hour that does not exist; units `Instant` does not accept; `equals` versus `isEqual` between zones.
-- Trampas: un día no siempre son 24 horas; la hora que no existe; unidades que `Instant` no admite; `equals` frente a `isEqual` entre zonas.
-
-**13 · Deciding / Decidir**
-
-- Traps: the missing `break`; mixing arrow and colon; an expression without `default`; a missing `yield`; a label that is not a constant; types `switch` does not accept; variables shared between cases.
-- Trampas: el `break` que falta; mezclar flecha y dos puntos; expresión sin `default`; `yield` ausente; etiqueta que no es constante; tipos que `switch` no admite; variables compartidas entre casos.
-
-**14 · Repeating / Repetir**
-
-- Traps: `continue` with a label; the semicolon after the `for`; the variable out of scope; code after an infinite loop; the enhanced `for` does not change an array of primitives.
-- Trampas: `continue` con etiqueta; el punto y coma después del `for`; la variable fuera de alcance; código después de un bucle infinito; el `for` mejorado no cambia un arreglo de primitivas.
+Las lecciones 08 a 14 están escritas, con su capa de examen. Quedan dos cosas. Las paradas del panorama: el recorrido P, sobre lo que el compilador frena, pasa por la 08, la 13 y la 14. Y una trampa de la lección 14, el punto y coma después del `for`: un bucle con el cuerpo vacío en la línea de su encabezado le da a la grabadora un solo paso, por más vueltas que dé, así que su dibujo necesita antes un cambio en el kit.
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos
 

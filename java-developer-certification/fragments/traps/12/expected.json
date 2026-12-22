@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"DayOf23.java","sha256":"9526b46468a0657234b074e4ddc1a0a1a631c7a1fa2e2cfc3f28bc7511ea2313","kind":"prints","out":"PT23H\n"},
+    {"file":"NoMonths.java","sha256":"6a9b2fc4303f60236a5d8d51a29e9109412606491dbb8402cfa9ecc99bd304da","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Months","line":7,"out":""},
+    {"file":"NoSuchHour.java","sha256":"43bd18f4fadae3f2c0c7bb1c5c5c4113eae2507a86e4b7dc75f8f65ca3bca660","kind":"prints","out":"03:30\n"},
+    {"file":"SameInstant.java","sha256":"d7aac3749816fe16f1fb27f377a1f7044b92bb05bff055a1d713f246311f5b0e","kind":"prints","out":"false\ntrue\n"}
+  ]
+}

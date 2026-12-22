@@ -439,6 +439,793 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "line": 9,
   "out": "1\ntrue\n"
  },
+ "bank/08/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short a = 20;\n    short b = 10;\n    // here\n    System.out.println(\"\" + c);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable c\n  location: class Main"
+   }
+  ]
+ },
+ "bank/08/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int top = Integer.MAX_VALUE;\n    System.out.println(top + 1);\n    System.out.println(-top - 2);\n    System.out.println(Math.abs(top + 1));\n    int n = Math.addExact(top, 1);\n    System.out.println(n);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "message": "integer overflow",
+  "line": 7,
+  "out": "-2147483648\n2147483647\n-2147483648\n"
+ },
+ "bank/08/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short a = 20;\n    short b = 10;\n    short c = a + b;\n    System.out.println(\"\" + c);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: possible lossy conversion from int to short"
+   }
+  ]
+ },
+ "bank/08/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short a = 20;\n    short b = 10;\n    long c = a + b;\n    System.out.println(\"\" + c);\n  }\n}",
+  "kind": "prints",
+  "out": "30\n"
+ },
+ "bank/08/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short a = 20;\n    short b = 10;\n    short c = (short) a + b;\n    System.out.println(\"\" + c);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: possible lossy conversion from int to short"
+   }
+  ]
+ },
+ "bank/08/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    short a = 20;\n    short b = 10;\n    char c = (char) (a + b);\n    System.out.println(\"\" + c);\n  }\n}",
+  "kind": "prints",
+  "out": "\u001e\n"
+ },
+ "bank/08/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    final byte days = 14;\n    final byte extra = 7;\n    byte total = days + extra;\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "bank/08/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float fee = 2;\n    float rate = 0.5;\n    double price = 2L;\n    int days = 14L;\n    System.out.println(fee * rate);\n    System.out.println(price * days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: possible lossy conversion from double to float"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   }
+  ]
+ },
+ "bank/08/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n    System.out.println(far);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable far\n  location: class Main"
+   }
+  ]
+ },
+ "bank/08/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    long far = 3000000000;\n    System.out.println(far);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.int.number.too.large",
+    "line": 3,
+    "message": "integer number too large"
+   }
+  ]
+ },
+ "bank/08/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    long far = (long) 3000000000;\n    System.out.println(far);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.int.number.too.large",
+    "line": 3,
+    "message": "integer number too large"
+   }
+  ]
+ },
+ "bank/08/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    long far = 3_000_000_000L;\n    System.out.println(far);\n  }\n}",
+  "kind": "prints",
+  "out": "3000000000\n"
+ },
+ "bank/08/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int far = 3000000000L;\n    System.out.println(far);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   }
+  ]
+ },
+ "bank/08/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int stock = 7;\n    stock *= 0.5;\n    stock += 0.9;\n    System.out.println(stock);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/08/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 10;\n    // here\n    System.out.println(b);\n  }\n}",
+  "kind": "prints",
+  "out": "10\n"
+ },
+ "bank/08/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 10;\n    b = -b;\n    System.out.println(b);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: possible lossy conversion from int to byte"
+   }
+  ]
+ },
+ "bank/08/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 10;\n    b += 300;\n    System.out.println(b);\n  }\n}",
+  "kind": "prints",
+  "out": "54\n"
+ },
+ "bank/08/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 10;\n    b++;\n    System.out.println(b);\n  }\n}",
+  "kind": "prints",
+  "out": "11\n"
+ },
+ "bank/08/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 10;\n    b = 5 + 1;\n    System.out.println(b);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/08/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var days = 14, extra = 7, fee = 2;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.restricted.type.not.allowed.compound",
+    "line": 3,
+    "message": "'var' is not allowed in a compound declaration"
+   }
+  ]
+ },
+ "bank/08/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var late = false;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/08/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var codes = new int[] {1, 2};\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/08/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var codes[] = new int[2];\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.restricted.type.not.allowed.array",
+    "line": 3,
+    "message": "'var' is not allowed as an element type of an array"
+   }
+  ]
+ },
+ "bank/08/q8": {
+  "code": "public class Main {\n  var count = 3;\n  public static void main(String[] args) {\n    var n = 2;\n    for (var i = 0; i < n; i++) {\n      System.out.println(twice(i));\n    }\n  }\n  static int twice(var x) {\n    return x * 2;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.restricted.type.not.allowed.here",
+    "line": 2,
+    "message": "'var' is not allowed here"
+   },
+   {
+    "code": "compiler.err.restricted.type.not.allowed.here",
+    "line": 9,
+    "message": "'var' is not allowed here"
+   }
+  ]
+ },
+ "bank/08/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int days = 2_000_000_000;\n    long total = days * 2;\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "-294967296\n"
+ },
+ "bank/09/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 4;\n    n = n++ + 1;\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "bank/09/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    boolean x = t(1) || f(2) && t(3);\n    System.out.println();\n    boolean y = t(4) | f(5) && t(6);\n    System.out.println();\n  }\n\n  static boolean t(int n) {\n    System.out.print(n);\n    return true;\n  }\n\n  static boolean f(int n) {\n    return !t(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n456\n"
+ },
+ "bank/09/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int x = 2;\n    int r = x++ * 2 + x--;\n    System.out.println(r + \" \" + x);\n  }\n}",
+  "kind": "prints",
+  "out": "7 2\n"
+ },
+ "bank/09/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int a = 1;\n    int b = a++ + a + ++a;\n    System.out.println(b + \" \" + a);\n  }\n}",
+  "kind": "prints",
+  "out": "6 3\n"
+ },
+ "bank/09/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    boolean r = n > 0 & n++ < 5;\n    boolean s = n > 5 && n++ < 9;\n    System.out.println(r + \" \" + n);\n  }\n}",
+  "kind": "prints",
+  "out": "false 1\n"
+ },
+ "bank/09/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    boolean late = false;\n    if (late = true) {\n      System.out.print(\"fee \");\n    } else {\n      System.out.print(\"none \");\n    }\n    System.out.println(late);\n  }\n}",
+  "kind": "prints",
+  "out": "fee true\n"
+ },
+ "bank/09/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float f = 2.5f;\n    double d = 2.5;\n    // here\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable a\n  location: class Main"
+   }
+  ]
+ },
+ "bank/09/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float f = 2.5f;\n    double d = 2.5;\n    int a = Math.round(d);\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   }
+  ]
+ },
+ "bank/09/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float f = 2.5f;\n    double d = 2.5;\n    int a = Math.round(f);\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/09/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float f = 2.5f;\n    double d = 2.5;\n    long a = Math.round(d);\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/09/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    float f = 2.5f;\n    double d = 2.5;\n    float a = Math.floor(f);\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: possible lossy conversion from double to float"
+   }
+  ]
+ },
+ "bank/09/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = -17;\n    System.out.println(17 % -5);\n    System.out.println(n % 5);\n    System.out.println(n % -5);\n    int m = Math.floorMod(n, 5);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "2\n-2\n-2\n3\n"
+ },
+ "bank/09/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(7.0 / 0);\n    System.out.println(0.0 / 0);\n    System.out.println(7 % 0.0);\n    System.out.println(7 % 0);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "message": "/ by zero",
+  "line": 6,
+  "out": "Infinity\nNaN\nNaN\n"
+ },
+ "bank/09/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    System.out.println(10.0 / n);\n    double r = 10 / n;\n    System.out.println(r);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "message": "/ by zero",
+  "line": 5,
+  "out": "Infinity\n"
+ },
+ "bank/10/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String w = \"shelves\";\n    String a = w.substring(2, 5);\n    System.out.println(a + w.charAt(5));\n  }\n}",
+  "kind": "prints",
+  "out": "elve\n"
+ },
+ "bank/10/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        Dune\\s\n        Emma   \n        \"\"\";\n    System.out.print(t.replace(' ', '.'));\n  }\n}",
+  "kind": "prints",
+  "out": "Dune.\nEmma\n"
+ },
+ "bank/10/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String w = \"Dune\";\n    String a = w.substring(4);\n    String b = w.substring(2, 2);\n    String c = w.substring(0, 4);\n    String d = w.substring(3, 5);\n    System.out.println(a + b + c + d);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.StringIndexOutOfBoundsException",
+  "message": "Range [3, 5) out of bounds for length 4",
+  "line": 7,
+  "out": ""
+ },
+ "bank/10/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var b = new StringBuilder(\"lab\");\n    b.append(\"s\").reverse();\n    b.deleteCharAt(0);\n    System.out.println(b);\n  }\n}",
+  "kind": "prints",
+  "out": "bal\n"
+ },
+ "bank/10/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var a = new StringBuilder(\"a\");\n    var c = a.append(\"b\");\n    a = new StringBuilder(\"z\");\n    c.append(\"d\");\n    System.out.println(a + \" \" + c);\n  }\n}",
+  "kind": "prints",
+  "out": "z abd\n"
+ },
+ "bank/10/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var a = new StringBuilder(\"Dune\");\n    var b = new StringBuilder(\"Dune\");\n    String s = a.toString();\n    boolean c = s.contentEquals(b);\n    boolean d = a.compareTo(b) == 0;\n    System.out.println(a.equals(b));\n    System.out.println(c);\n    System.out.println(s.equals(b));\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "false\ntrue\nfalse\ntrue\n"
+ },
+ "bank/10/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var a = new StringBuilder(\"Du\");\n    var b = a.append(\"ne\");\n    System.out.print(a.equals(b) + \" \");\n    System.out.println(a == b);\n  }\n}",
+  "kind": "prints",
+  "out": "true true\n"
+ },
+ "bank/10/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String a = \"\"\"\n        Dune\"\"\";\n    String b = \"\"\"Emma\"\"\";\n    System.out.println(a + b);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.text.block.open",
+    "line": 5,
+    "message": "illegal text block open delimiter sequence, missing line terminator"
+   },
+   {
+    "code": "compiler.err.illegal.text.block.open",
+    "line": 5,
+    "message": "illegal text block open delimiter sequence, missing line terminator"
+   }
+  ]
+ },
+ "bank/10/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        a\n          b\n      \"\"\";\n    System.out.println(t.length());\n  }\n}",
+  "kind": "prints",
+  "out": "10\n"
+ },
+ "bank/10/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        Dune   \n        book\"\"\";\n    System.out.println(t.length());\n  }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
+ "bank/11/q1": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var d = LocalDate.of(2026, 5, 30);\n    d.plusWeeks(1);\n    d = d.plusDays(2);\n    d.minusMonths(1);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-06-01\n"
+ },
+ "bank/11/q2": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var open = LocalTime.of(9, 30);\n    var end = open.plusHours(8);\n    open.plusMinutes(30);\n    end = end.minusMinutes(15);\n    System.out.println(open + \" \" + end);\n  }\n}",
+  "kind": "prints",
+  "out": "09:30 17:15\n"
+ },
+ "bank/11/q3": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var p = Period.ofYears(1).ofMonths(2);\n    p = p.plusDays(3);\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P2M3D\n"
+ },
+ "bank/11/q4": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Period p;\n    // here\n    System.out.println(p);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 7,
+    "message": "variable p might not have been initialized"
+   }
+  ]
+ },
+ "bank/11/q4a": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Period p;\n    p = Period.ofMonths(1).ofDays(10);\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P10D\n"
+ },
+ "bank/11/q4b": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Period p;\n    p = Period.of(0, 1, 10);\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P1M10D\n"
+ },
+ "bank/11/q4c": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Period p;\n    p = Period.ofDays(10).plusMonths(1);\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P1M10D\n"
+ },
+ "bank/11/q4d": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Period p;\n    p = Period.of(1, 10, 0).normalized();\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P1Y10M\n"
+ },
+ "bank/11/q5": {
+  "code": "import java.time.*;\npublic class Main {\n  public static void main(String[] args) {\n    var d = LocalDate.of(2026, 3, 9);\n    var t = LocalTime.of(10, 0);\n    d = d.plus(Period.ofDays(1));\n    t = t.plus(Duration.ofDays(1));\n    t = t.plus(Duration.ofHours(30));\n    d = d.plus(Duration.ofDays(1));\n    System.out.println(d + \" \" + t);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Seconds",
+  "line": 9,
+  "out": ""
+ },
+ "bank/11/q6": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var a = LocalDate.of(2026, 3, 9);\n    var b = LocalDate.of(2026, 3, 11);\n    var p = Period.between(a, b);\n    System.out.println(p);\n    var d = Duration.between(a, b);\n    System.out.println(d);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Seconds",
+  "line": 9,
+  "out": "P2D\n"
+ },
+ "bank/11/q7": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var a = LocalDate.of(2026, 1, 1);\n    System.out.println(a.getMonth());\n    var b = LocalDate.of(2026, 0, 1);\n    System.out.println(b);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.DateTimeException",
+  "message": "Invalid value for MonthOfYear (valid values 1 - 12): 0",
+  "line": 7,
+  "out": "JANUARY\n"
+ },
+ "bank/11/q8": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    LocalDate d;\n    // here\n    System.out.println(d);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 7,
+    "message": "variable d might not have been initialized"
+   }
+  ]
+ },
+ "bank/11/q8a": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    LocalDate d;\n    d = new LocalDate(2026, 5, 9);\n    System.out.println(d);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 6,
+    "message": "LocalDate(int,int,int) has private access in java.time.LocalDate"
+   }
+  ]
+ },
+ "bank/11/q8b": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    LocalDate d;\n    d = LocalDate.parse(\"2026-05-09\");\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-05-09\n"
+ },
+ "bank/11/q8c": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    LocalDate d;\n    d = LocalDate.of(2026, Month.JUNE, 9);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-06-09\n"
+ },
+ "bank/11/q8d": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    LocalDate d;\n    d = LocalDate.of(2026, Month.MAY, 9);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-05-09\n"
+ },
+ "bank/12/q1": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 10, 31, 9, 0, 0, 0, z);\n    var b = a.plusDays(1);\n    var d = Duration.between(a, b);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "PT25H\n"
+ },
+ "bank/12/q2": {
+  "code": "import java.time.*;\npublic class Main {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 3, 7, 9, 0, 0, 0, z);\n    var b = a.plusDays(1);\n    var c = a.plusHours(24);\n    System.out.println(b.getHour() == 9);\n    System.out.println(c.getHour() == 9);\n    System.out.println(b.isBefore(c));\n    System.out.println(b.equals(c));\n  }\n}",
+  "kind": "prints",
+  "out": "true\nfalse\ntrue\nfalse\n"
+ },
+ "bank/12/q3": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 3, 8, 2, 15, 0, 0, z);\n    System.out.print(a.toLocalTime());\n    System.out.println(a.getOffset());\n  }\n}",
+  "kind": "prints",
+  "out": "03:15-04:00\n"
+ },
+ "bank/12/q4": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 3, 7, 2, 30, 0, 0, z);\n    var b = a.plusDays(2);\n    var c = a.plusDays(1).plusDays(1);\n    System.out.println(b.toLocalTime());\n    System.out.println(c.toLocalTime());\n  }\n}",
+  "kind": "prints",
+  "out": "02:30\n03:30\n"
+ },
+ "bank/12/q5": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-01-15T10:00:00Z\");\n    // here\n    System.out.println(t);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-01-15T10:00:00Z\n"
+ },
+ "bank/12/q5a": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-01-15T10:00:00Z\");\n    t = t.plus(1, ChronoUnit.WEEKS);\n    System.out.println(t);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Weeks",
+  "line": 8,
+  "out": ""
+ },
+ "bank/12/q5b": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-01-15T10:00:00Z\");\n    t = t.plus(Period.ofDays(7));\n    System.out.println(t);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-01-22T10:00:00Z\n"
+ },
+ "bank/12/q5c": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-01-15T10:00:00Z\");\n    t = t.plus(Duration.ofDays(7));\n    System.out.println(t);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-01-22T10:00:00Z\n"
+ },
+ "bank/12/q5d": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-01-15T10:00:00Z\");\n    t = t.plus(Period.ofMonths(1));\n    System.out.println(t);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Months",
+  "line": 8,
+  "out": ""
+ },
+ "bank/12/q6": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"Europe/Lisbon\");\n    var a = ZonedDateTime.of(\n        2026, 7, 15, 12, 0, 0, 0, z);\n    var b = a.withZoneSameInstant(\n        ZoneOffset.ofHours(1));\n    System.out.print(a.equals(b) + \" \");\n    System.out.println(a.isEqual(b));\n  }\n}",
+  "kind": "prints",
+  "out": "false true\n"
+ },
+ "bank/13/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 3;\n    int total = 0;\n    switch (n) {\n      case 3:\n        total += 3;\n      case 2:\n        total += 2;\n        break;\n      case 1:\n        total += 1;\n    }\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "bank/13/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    switch (n) {\n      case 1:\n        int fee = 10;\n        System.out.println(fee);\n        break;\n      case 2:\n        int fee = 5;\n        System.out.println(fee);\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 10,
+    "message": "variable fee is already defined in method main(java.lang.String[])"
+   }
+  ]
+ },
+ "bank/13/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    char c = 'b';\n    switch (c) {\n      default:\n        System.out.print(\"z \");\n      case 'a':\n        System.out.print(\"a \");\n        break;\n      case 'b':\n        System.out.print(\"b \");\n      case 'c':\n        System.out.print(\"c \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "b c "
+ },
+ "bank/13/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    switch (n) {\n      case 1 -> System.out.println(\"a\");\n      case 2 -> System.out.println(\"b\");\n      case 3: System.out.println(\"c\");\n      default -> System.out.println(\"d\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.switch.mixing.case.types",
+    "line": 7,
+    "message": "different case kinds used in the switch"
+   }
+  ]
+ },
+ "bank/13/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    int days = switch (n) {\n      case 1 -> 14;\n      case 2 -> 7;\n      // here\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 4,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/13/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    int days = switch (n) {\n      case 1 -> 14;\n      case 2 -> 7;\n      case 3 -> 0;\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 4,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/13/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    int days = switch (n) {\n      case 1 -> 14;\n      case 2 -> 7;\n      default -> { }\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.rule.completes.normally",
+    "line": 7,
+    "message": "switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"
+   }
+  ]
+ },
+ "bank/13/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    int days = switch (n) {\n      case 1 -> 14;\n      case 2 -> 7;\n      case 3, 4, 5, 6 -> 0;\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 4,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/13/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    int days = switch (n) {\n      case 1 -> 14;\n      case 2 -> 7;\n      default -> 0;\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/13/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 9;\n    int days = 5;\n    switch (n) {\n      case 1 -> days = 14;\n      case 2 -> days = 7;\n    }\n    System.out.println(days);\n  }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "bank/13/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    int days = switch (n) {\n      case 1:\n        System.out.print(\"a \");\n      case 2:\n        yield 7;\n      default:\n        yield 0;\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "prints",
+  "out": "a 7\n"
+ },
+ "bank/13/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int a = 1;\n    final int b = 2;\n    final int c;\n    c = 3;\n    switch (args.length) {\n      case a: break;\n      case b: break;\n      case c: break;\n      case 2 + 2: break;\n    }\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.const.expr.req",
+    "line": 8,
+    "message": "constant expression required"
+   },
+   {
+    "code": "compiler.err.const.expr.req",
+    "line": 10,
+    "message": "constant expression required"
+   }
+  ]
+ },
+ "bank/13/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n    switch (x) {\n      case 2 -> System.out.println(\"two\");\n      default -> System.out.println(\"no\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable x\n  location: class Main"
+   }
+  ]
+ },
+ "bank/13/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    long x = 2;\n    switch (x) {\n      case 2 -> System.out.println(\"two\");\n      default -> System.out.println(\"no\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.selector.type.not.allowed",
+    "line": 4,
+    "message": "selector type long is not allowed"
+   }
+  ]
+ },
+ "bank/13/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    char x = 2;\n    switch (x) {\n      case 2 -> System.out.println(\"two\");\n      default -> System.out.println(\"no\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "two\n"
+ },
+ "bank/13/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Byte x = 2;\n    switch (x) {\n      case 2 -> System.out.println(\"two\");\n      default -> System.out.println(\"no\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "two\n"
+ },
+ "bank/13/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    double x = 2;\n    switch (x) {\n      case 2 -> System.out.println(\"two\");\n      default -> System.out.println(\"no\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.selector.type.not.allowed",
+    "line": 4,
+    "message": "selector type double is not allowed"
+   }
+  ]
+ },
+ "bank/13/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 2;\n    switch (n) {\n      case 1:\n        int fee = 10;\n        break;\n      case 2:\n        System.out.println(fee);\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 9,
+    "message": "variable fee might not have been initialized"
+   }
+  ]
+ },
+ "bank/14/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    rows:\n    for (int i = 0; i < 3; i++) {\n      for (int j = 0; j < 3; j++) {\n        if (i == 1)\n          continue rows;\n        if (j == 2)\n          break;\n        n++;\n      }\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "bank/14/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    seat:\n    {\n      for (int i = 0; i < 3; i++) {\n        if (i == 1) break seat;\n        if (i == 2) continue seat;\n      }\n    }\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.loop.label",
+    "line": 7,
+    "message": "not a loop label: seat"
+   }
+  ]
+ },
+ "bank/14/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    do {\n      int half = n / 2;\n      n++;\n    } while (half < 1);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable half\n  location: class Main"
+   }
+  ]
+ },
+ "bank/14/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    for (int i = 0; i < 2; i++) {\n      int last = i;\n    }\n    int i = 9;\n    System.out.println(last);\n    for (int i = 0; i < 2; i++) {\n      System.out.println(\"turn\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable last\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "line": 8,
+    "message": "variable i is already defined in method main(java.lang.String[])"
+   }
+  ]
+ },
+ "bank/14/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    // here\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/14/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    for (int i = 0; true; i++) { }\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "line": 5,
+    "message": "unreachable statement"
+   }
+  ]
+ },
+ "bank/14/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    for (;;) { break; }\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/14/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    while (false) { n++; }\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "line": 4,
+    "message": "unreachable statement"
+   }
+  ]
+ },
+ "bank/14/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    do { n++; } while (n < 1);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/14/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    while (true) {\n      n++;\n      if (n == 3) {\n        break;\n      }\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/14/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] a = {1, 2, 3};\n    for (int n : a) {\n      n = n * 2;\n      a[2] = n;\n    }\n    System.out.println(a[2]);\n  }\n}",
+  "kind": "prints",
+  "out": "8\n"
+ },
+ "bank/14/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[][] grid = {{1}, {2}};\n    for (int[] row : grid) {\n      row[0] = 9;\n      row = new int[] {7};\n    }\n    System.out.println(grid[0][0]);\n  }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -587,5 +1374,290 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "code": "public class Static {\n  static String hours() {\n    return \"9 to 17\";\n  }\n\n  public static void main(String[] args) {\n    Static desk = null;\n    System.out.println(desk.hours());\n  }\n}",
   "kind": "prints",
   "out": "9 to 17\n"
+ },
+ "traps/08/Around": {
+  "code": "public class Around {\n  public static void main(String[] args) {\n    int n = Integer.MAX_VALUE;\n    n++;\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "-2147483648\n"
+ },
+ "traps/08/CastInside": {
+  "code": "public class CastInside {\n  public static void main(String[] args) {\n    byte copies = 5;\n    copies += 1.7;\n    System.out.println(copies);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "traps/08/NoLetter": {
+  "code": "public class NoLetter {\n  public static void main(String[] args) {\n    float rate = 1.5;\n    System.out.println(rate);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: possible lossy conversion from double to float"
+   }
+  ]
+ },
+ "traps/08/NoType": {
+  "code": "public class NoType {\n  public static void main(String[] args) {\n    var due = null;\n    System.out.println(due);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.infer.local.var.type",
+    "line": 3,
+    "message": "cannot infer type for local variable due\n  (variable initializer is 'null')"
+   }
+  ]
+ },
+ "traps/08/SumIsInt": {
+  "code": "public class SumIsInt {\n  public static void main(String[] args) {\n    byte lent = 3;\n    byte back = 2;\n    byte all = lent + back;\n    System.out.println(all);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: possible lossy conversion from int to byte"
+   }
+  ]
+ },
+ "traps/09/Between": {
+  "code": "public class Between {\n  public static void main(String[] args) {\n    int x = 1;\n    int r = x++ + ++x;\n    System.out.println(r);\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "traps/09/BothSides": {
+  "code": "public class BothSides {\n  public static void main(String[] args) {\n    int n = 0;\n    boolean r = n > 0 & ++n > 0;\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "traps/09/ByZero": {
+  "code": "public class ByZero {\n  public static void main(String[] args) {\n    int n = 0;\n    System.out.println(5.0 / n);\n    System.out.println(5 / n);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "message": "/ by zero",
+  "line": 5,
+  "out": "Infinity\n"
+ },
+ "traps/09/Lost": {
+  "code": "public class Lost {\n  public static void main(String[] args) {\n    int copies = 7;\n    copies = copies++;\n    System.out.println(copies);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/09/OneEquals": {
+  "code": "public class OneEquals {\n  public static void main(String[] args) {\n    boolean open = false;\n    if (open = true) {\n      System.out.println(\"open\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "open\n"
+ },
+ "traps/09/Rounded": {
+  "code": "public class Rounded {\n  public static void main(String[] args) {\n    int days = Math.round(2.4);\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: possible lossy conversion from long to int"
+   }
+  ]
+ },
+ "traps/09/Sign": {
+  "code": "public class Sign {\n  public static void main(String[] args) {\n    int rest = -8 % 3;\n    System.out.println(rest);\n  }\n}",
+  "kind": "prints",
+  "out": "-2\n"
+ },
+ "traps/10/Closing": {
+  "code": "public class Closing {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        Emma\n      \"\"\";\n    System.out.print(t);\n  }\n}",
+  "kind": "prints",
+  "out": "  Emma\n"
+ },
+ "traps/10/EndOut": {
+  "code": "public class EndOut {\n  public static void main(String[] args) {\n    String w = \"library\";\n    System.out.println(w.substring(0, 3));\n  }\n}",
+  "kind": "prints",
+  "out": "lib\n"
+ },
+ "traps/10/Opening": {
+  "code": "public class Opening {\n  public static void main(String[] args) {\n    String t = \"\"\"Emma\"\"\";\n    System.out.println(t);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.text.block.open",
+    "line": 3,
+    "message": "illegal text block open delimiter sequence, missing line terminator"
+   },
+   {
+    "code": "compiler.err.illegal.text.block.open",
+    "line": 3,
+    "message": "illegal text block open delimiter sequence, missing line terminator"
+   }
+  ]
+ },
+ "traps/10/SameBuilder": {
+  "code": "public class SameBuilder {\n  public static void main(String[] args) {\n    var a = new StringBuilder(\"Du\");\n    var b = a.append(\"ne\");\n    b.append(\"!\");\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "Dune!\n"
+ },
+ "traps/10/Trailing": {
+  "code": "public class Trailing {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        Emma   \n        \"\"\";\n    System.out.println(t.length());\n  }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "traps/10/TwoBuilders": {
+  "code": "public class TwoBuilders {\n  public static void main(String[] args) {\n    var a = new StringBuilder(\"Emma\");\n    var b = new StringBuilder(\"Emma\");\n    System.out.println(a.equals(b));\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/11/FromOne": {
+  "code": "import java.time.*;\n\npublic class FromOne {\n  public static void main(String[] args) {\n    var d = LocalDate.of(2026, 0, 31);\n    System.out.println(d);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.DateTimeException",
+  "message": "Invalid value for MonthOfYear (valid values 1 - 12): 0",
+  "line": 5,
+  "out": ""
+ },
+ "traps/11/LastOne": {
+  "code": "import java.time.*;\n\npublic class LastOne {\n  public static void main(String[] args) {\n    var p = Period.ofDays(1).ofMonths(1);\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "P1M\n"
+ },
+ "traps/11/NoNew": {
+  "code": "import java.time.*;\n\npublic class NoNew {\n  public static void main(String[] args) {\n    var due = new LocalDate();\n    System.out.println(due);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 5,
+    "message": "constructor LocalDate in class java.time.LocalDate cannot be applied to given types;\n  required: int,int,int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "traps/11/NotStored": {
+  "code": "import java.time.*;\n\npublic class NotStored {\n  public static void main(String[] args) {\n    var due = LocalDate.of(2026, 6, 1);\n    due.plusDays(7);\n    System.out.println(due);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-06-01\n"
+ },
+ "traps/11/WrongAmount": {
+  "code": "import java.time.*;\n\npublic class WrongAmount {\n  public static void main(String[] args) {\n    var due = LocalDate.of(2026, 6, 1);\n    due = due.plus(Duration.ofDays(7));\n    System.out.println(due);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Seconds",
+  "line": 6,
+  "out": ""
+ },
+ "traps/12/DayOf23": {
+  "code": "import java.time.*;\n\npublic class DayOf23 {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 3, 7, 12, 0, 0, 0, z);\n    var b = a.plusDays(1);\n    var d = Duration.between(a, b);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "PT23H\n"
+ },
+ "traps/12/NoMonths": {
+  "code": "import java.time.*;\n\npublic class NoMonths {\n  public static void main(String[] args) {\n    var t = Instant.parse(\n        \"2026-06-01T00:00:00Z\");\n    t = t.plus(Period.ofMonths(1));\n    System.out.println(t);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Months",
+  "line": 7,
+  "out": ""
+ },
+ "traps/12/NoSuchHour": {
+  "code": "import java.time.*;\n\npublic class NoSuchHour {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"America/New_York\");\n    var a = ZonedDateTime.of(\n        2026, 3, 8, 2, 30, 0, 0, z);\n    System.out.println(a.toLocalTime());\n  }\n}",
+  "kind": "prints",
+  "out": "03:30\n"
+ },
+ "traps/12/SameInstant": {
+  "code": "import java.time.*;\n\npublic class SameInstant {\n  public static void main(String[] args) {\n    var z = ZoneId.of(\"Europe/Lisbon\");\n    var a = ZonedDateTime.of(\n        2026, 1, 15, 12, 0, 0, 0, z);\n    var b = a.withZoneSameInstant(\n        ZoneId.of(\"Europe/Madrid\"));\n    System.out.println(a.equals(b));\n    System.out.println(a.isEqual(b));\n  }\n}",
+  "kind": "prints",
+  "out": "false\ntrue\n"
+ },
+ "traps/13/LongSelector": {
+  "code": "public class LongSelector {\n  public static void main(String[] args) {\n    long day = 1;\n    switch (day) {\n      case 1 -> System.out.println(\"a\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.selector.type.not.allowed",
+    "line": 4,
+    "message": "selector type long is not allowed"
+   }
+  ]
+ },
+ "traps/13/NoBreak": {
+  "code": "public class NoBreak {\n  public static void main(String[] args) {\n    int day = 1;\n    switch (day) {\n      case 1:\n        System.out.println(\"start\");\n      case 2:\n        System.out.println(\"middle\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "start\nmiddle\n"
+ },
+ "traps/13/NoYield": {
+  "code": "public class NoYield {\n  public static void main(String[] args) {\n    int day = 1;\n    int fee = switch (day) {\n      case 1 -> {\n        int f = 10;\n      }\n      default -> 5;\n    };\n    System.out.println(fee);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.rule.completes.normally",
+    "line": 7,
+    "message": "switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"
+   }
+  ]
+ },
+ "traps/13/NotAll": {
+  "code": "public class NotAll {\n  public static void main(String[] args) {\n    int day = 1;\n    int fee = switch (day) {\n      case 1 -> 10;\n      case 2 -> 5;\n    };\n    System.out.println(fee);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 4,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "traps/13/NotConstant": {
+  "code": "public class NotConstant {\n  public static void main(String[] args) {\n    int day = 1;\n    int first = 1;\n    switch (day) {\n      case first:\n        System.out.println(\"first\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.const.expr.req",
+    "line": 6,
+    "message": "constant expression required"
+   }
+  ]
+ },
+ "traps/13/OneBlock": {
+  "code": "public class OneBlock {\n  public static void main(String[] args) {\n    int day = 2;\n    switch (day) {\n      case 1:\n        int fee = 10;\n        break;\n      case 2:\n        fee = 5;\n        System.out.println(fee);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "traps/13/TwoSigns": {
+  "code": "public class TwoSigns {\n  public static void main(String[] args) {\n    int day = 1;\n    switch (day) {\n      case 1 -> System.out.println(\"a\");\n      case 2: System.out.println(\"b\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.switch.mixing.case.types",
+    "line": 6,
+    "message": "different case kinds used in the switch"
+   }
+  ]
+ },
+ "traps/14/CopyOfBox": {
+  "code": "public class CopyOfBox {\n  public static void main(String[] args) {\n    int[] days = {7, 14};\n    for (int d : days) {\n      d = 30;\n    }\n    System.out.println(days[0]);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/14/Never": {
+  "code": "public class Never {\n  public static void main(String[] args) {\n    for (;;) {\n    }\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "line": 5,
+    "message": "unreachable statement"
+   }
+  ]
+ },
+ "traps/14/NextRow": {
+  "code": "public class NextRow {\n  public static void main(String[] args) {\n    rows:\n    for (int i = 0; i < 2; i++) {\n      for (int j = 0; j < 2; j++) {\n        if (j == 1) {\n          continue rows;\n        }\n        System.out.println(i + \" \" + j);\n      }\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "0 0\n1 0\n"
+ },
+ "traps/14/Outside": {
+  "code": "public class Outside {\n  public static void main(String[] args) {\n    for (int i = 0; i < 3; i++) {\n    }\n    System.out.println(i);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   variable i\n  location: class Outside"
+   }
+  ]
  }
 } };

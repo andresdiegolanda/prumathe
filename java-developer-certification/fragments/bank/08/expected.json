@@ -1,0 +1,31 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"865faeeda542cf4664a51eb1b4429a17ff76e0e58b7d7619efb4bd22259bee46","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable c\n  location: class Main"}]},
+    {"file":"q10.java","sha256":"e881c80be5605cf37d62944afb6e8dcdbe7f74d1fc52b0b542f5b4fc142a3403","kind":"throws","exception":"java.lang.ArithmeticException","message":"integer overflow","line":7,"out":"-2147483648\n2147483647\n-2147483648\n"},
+    {"file":"q1a.java","sha256":"dbdc54a529da02212bff2852315f5c7107b63139fb8bf9cc5a2a58a2ef6c468b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from int to short"}]},
+    {"file":"q1b.java","sha256":"6312c9f32fc999a220fddd7a73eb115b9e3ca8aca46dfd9256f59e5b752f2416","kind":"prints","out":"30\n"},
+    {"file":"q1c.java","sha256":"a2f756b362d0822700813403f74d97ec60d55ba66adfc9de15fd2cf7453447b2","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from int to short"}]},
+    {"file":"q1d.java","sha256":"bc99d35e13bfb3aa3f42f9fbe473ee8466725c9d3e7e4bbe5b19edb36b38a648","kind":"prints","out":"\u001e\n"},
+    {"file":"q2.java","sha256":"4f9406b8e3e6bd5c9032c9d2daf47211d46ff811bf2c400206c7850fdc31acfe","kind":"prints","out":"21\n"},
+    {"file":"q3.java","sha256":"c0b10dc551fc465ecd498b47c69ae81359720e332426544d2c7ab257117e67a4","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from double to float"},{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"q4.java","sha256":"898d97ed4a796001bbfc0ff9edfc498a039c569bb20377ad104c3bf886c51df9","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable far\n  location: class Main"}]},
+    {"file":"q4a.java","sha256":"868ee969a65a0712212ecc723b5bd6283bb4cc81a97c39e425ce53e9edf4bf78","kind":"compile-error","errors":[{"code":"compiler.err.int.number.too.large","line":3,"message":"integer number too large"}]},
+    {"file":"q4b.java","sha256":"b1a675c28eb7881d18226c373eb0d46aba740f6b14c91b832ff712e48666a97d","kind":"compile-error","errors":[{"code":"compiler.err.int.number.too.large","line":3,"message":"integer number too large"}]},
+    {"file":"q4c.java","sha256":"ba60b0d4ffcb7bdaa18e6d346baf487c8d924050c5256ecc2f287a7e9dff96e9","kind":"prints","out":"3000000000\n"},
+    {"file":"q4d.java","sha256":"58b799d6dc14c905f7939ce5517140030e65424417b7a6ce02143299cada6de6","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"q5.java","sha256":"bfc21a48ae92c1e5b7561af3d689a2c107200ba4b5f00af31bf03f706a14742d","kind":"prints","out":"3\n"},
+    {"file":"q6.java","sha256":"a1fa95d656560d32d39c0a3aeef99dbc8e1f2249f48d2c060b582a15e0e11b1a","kind":"prints","out":"10\n"},
+    {"file":"q6a.java","sha256":"d4ac8d1389558a673410938d6f636215676a1fef9f8d4bffc0072aae3c68a33d","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from int to byte"}]},
+    {"file":"q6b.java","sha256":"f5546eac9d97b53c1c24c43aea6028a402cb055a0a14fb0022d72bb0944ce0c1","kind":"prints","out":"54\n"},
+    {"file":"q6c.java","sha256":"28af464330fabcd644148424522533d77c31239412282c66efe948feebf4034c","kind":"prints","out":"11\n"},
+    {"file":"q6d.java","sha256":"8d83cf9338f85af3061b2b6c94d17cde9e6c721c7504977d0e70de894dc8c6d8","kind":"prints","out":"6\n"},
+    {"file":"q7a.java","sha256":"b9f16fede43f0ed023e75956db094a48771de2127c564421b66ea58f95f6cb05","kind":"compile-error","errors":[{"code":"compiler.err.restricted.type.not.allowed.compound","line":3,"message":"'var' is not allowed in a compound declaration"}]},
+    {"file":"q7b.java","sha256":"6e84e60293e8f5813846919af2b3330b01b23809eca779d92d7800cbabb101bc","kind":"prints","out":"ok\n"},
+    {"file":"q7c.java","sha256":"56b10ada0ea8e3c8d8bb91ef530e1b393115be643ab3bb19cfd1046605881aa5","kind":"prints","out":"ok\n"},
+    {"file":"q7d.java","sha256":"d9e853c9cbd40b549167a115221d1def920b2ca43da52f659b0cddf6f5c7e31b","kind":"compile-error","errors":[{"code":"compiler.err.restricted.type.not.allowed.array","line":3,"message":"'var' is not allowed as an element type of an array"}]},
+    {"file":"q8.java","sha256":"c2d6888854f58389aee08c8655142679ab55bea5f8287b404526347a3eafd918","kind":"compile-error","errors":[{"code":"compiler.err.restricted.type.not.allowed.here","line":2,"message":"'var' is not allowed here"},{"code":"compiler.err.restricted.type.not.allowed.here","line":9,"message":"'var' is not allowed here"}]},
+    {"file":"q9.java","sha256":"a46e8962dfe5d7020b9d324510a92487a11e58f4357352d1bec1cd86fdb816b6","kind":"prints","out":"-294967296\n"}
+  ]
+}

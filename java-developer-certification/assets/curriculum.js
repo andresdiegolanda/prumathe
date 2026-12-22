@@ -5591,7 +5591,7 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.12.0',
+    version: '0.13.0',
     kit: '0.9.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',

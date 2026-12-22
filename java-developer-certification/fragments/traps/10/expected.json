@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Closing.java","sha256":"87f86d69d1a10f7bc2a35017c709ed48334718ccc3211f3fe2e2873e40b0e009","kind":"prints","out":"  Emma\n"},
+    {"file":"EndOut.java","sha256":"760647308475d79eff4b01c36f18ad5191fc07c310e2211a0ae4a27c3c725edd","kind":"prints","out":"lib\n"},
+    {"file":"Opening.java","sha256":"bc1ddb5515efc0733688a659503fe5ee4b5e470bdeecda232f717ab3d51d6baa","kind":"compile-error","errors":[{"code":"compiler.err.illegal.text.block.open","line":3,"message":"illegal text block open delimiter sequence, missing line terminator"},{"code":"compiler.err.illegal.text.block.open","line":3,"message":"illegal text block open delimiter sequence, missing line terminator"}]},
+    {"file":"SameBuilder.java","sha256":"cd2f02543f180f5b5a0522b4d0dad487cf19beca74108442a3183139b7fec72a","kind":"prints","out":"Dune!\n"},
+    {"file":"Trailing.java","sha256":"322370e3d6a9fc6fd4d8059d6d1c06a4453a220532d46c6cb148cd219941e78c","kind":"prints","out":"5\n"},
+    {"file":"TwoBuilders.java","sha256":"3e8972e4b005d721ec61369912e4bbeb8cac8f59771f32d0b60f01d7f397afd9","kind":"prints","out":"false\n"}
+  ]
+}
