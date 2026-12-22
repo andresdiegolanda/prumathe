@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Ends.java","sha256":"fe3d5e286b688493e26c2bc3732bbc868efb276ea6536955fd72bf8ca553b52e","kind":"prints","out":"Faust Dune\n"},
+    {"file":"EndsQueue.java","sha256":"28e1634164780376a39052bfd5b20c2b718d40251ff7180aca229628316dda71","kind":"prints","out":"Emma Dune\n"},
+    {"file":"EndsStack.java","sha256":"651ff01b8caf2765e0b826020cb77378e6331bb34ba65294392e52c90c089d56","kind":"prints","out":"Faust Dune\n"},
+    {"file":"Reversed.java","sha256":"41264c5018d064ba7eb784f7388dc36d0fcac021030ac834165184f61181e234","kind":"prints","out":"7\n[21, 14, 7, 30]\n"},
+    {"file":"ReversedCopy.java","sha256":"518dab59ea1da5e00efca76b93d4dbe1069444b41a2b425162a5624a08e33c10","kind":"prints","out":"7\n[21, 14, 7]\n"},
+    {"file":"ReversedRow.java","sha256":"a7c0910f7bec8326224c627e8129fe7acfc597eed9fd6e83565ed19ec2465333","kind":"prints","out":"7\n[21, 14, 7, 30]\n"},
+    {"file":"Sorted.java","sha256":"cd1dfdf01dcb1656cce8370834df7795bfd928aa72cbe1c565daf681847947c3","kind":"prints","out":"[Dune, Emma, Faust]\n"},
+    {"file":"SortedLength.java","sha256":"926cc7f4b588aa1445e0ae17c2efb4795f6cbc951fcfcdb5599e0c8accae2524","kind":"prints","out":"[Emma, Faust]\n"},
+    {"file":"SortedNone.java","sha256":"40824d940747a3c388a7b022b604fa9adf0c5168b783f180c1f3ad73bd00d27c","kind":"throws","exception":"java.lang.ClassCastException","message":"class Book cannot be cast to class java.lang.Comparable (Book is in unnamed module of loader 'app'; java.lang.Comparable is in module java.base of loader 'bootstrap')","line":7,"out":""}
+  ]
+}

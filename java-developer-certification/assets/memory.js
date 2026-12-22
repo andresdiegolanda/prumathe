@@ -61,7 +61,17 @@
      when nothing does, until there is none. 7.02 is step 7 with two frames left. */
   const fallsOf = (s) => (s.thrown ? s.thrown.length - (s.thrown.at(-1)[2] ? 1 : 0) : 0);
   const fallOf = (i, k) => Number((i + k / 100).toFixed(2));
-  const walk = (trace, show = {}) => trace.steps.flatMap((s, i) => [...(show.panel === 'tape' && i > 0 && rowsOf(s).length > 1 ? rowsOf(s).map((_, k) => partOf(i, k)) : []), i, ...Array.from({ length: fallsOf(s) }, (_, k) => fallOf(i, k + 1))]);
+  /* A pipeline runs inside one line too: pass: k in a beat is the terminal operation half run, with
+     k things already done, an element that came out of a station or one that stayed in it. Memory
+     is the one of the step before, and the console, what had been printed by then. */
+  const PIPES = ['stream', 'gather'];
+  const passes = (trace, i, show) => {
+    const run = PIPES.includes(show.panel) && i > 0 ? trace.steps[i].pipe : null;
+    if (!run) return [];
+    const last = trace.pipes[run.pipe].stations.length - 2;
+    return [0, ...run.events.map((e, k) => (show.panel === 'stream' || e[0] === last ? k + 1 : 0)).filter(Boolean)].map((k) => partOf(i, k));
+  };
+  const walk = (trace, show = {}) => trace.steps.flatMap((s, i) => [...passes(trace, i, show), ...(show.panel === 'tape' && i > 0 && rowsOf(s).length > 1 ? rowsOf(s).map((_, k) => partOf(i, k)) : []), i, ...Array.from({ length: fallsOf(s) }, (_, k) => fallOf(i, k + 1))]);
   function stepAt(trace, key) {
     const i = Math.ceil(key), low = Math.floor(key);
     if (i === key) return { i, s: trace.steps[i], prev: i > 0 ? trace.steps[i - 1] : null };
@@ -70,6 +80,10 @@
       return { i: low, s: { ...s, left, line: s.thrown[left] ? s.thrown[left][1] : s.line, stack: s.stack.map((f, n) => (n < stay ? f : { ...f, vars: [], size: f.vars.length, ghost: true })) }, prev: s };
     }
     const k = Math.round((key - i + 1) * 100) - 1, done = trace.steps[i], prev = trace.steps[i - 1];
+    if (done.pipe) {
+      const run = done.pipe, stations = trace.pipes[run.pipe].stations, e = k ? run.events[k - 1] : null;
+      return { i, s: { ...prev, line: (e ? stations[e[0]] : stations.at(-1)).line, call: undefined, pipe: run, shown: k, out: e ? done.out.slice(0, e[2]) : prev.out }, prev };
+    }
     // Memory is still the one of the step before, except for the variables a part has already changed.
     const now = new Map(rowsOf(done).slice(0, k).filter((r) => r.now).map((r) => r.now));
     const stack = prev.stack.map((f, n) => (n < prev.stack.length - 1 ? f : { ...f, vars: f.vars.map((v) => (now.has(v[0]) ? [v[0], v[1], now.get(v[0])] : v)) }));
@@ -86,12 +100,29 @@
   const LAYER = 12;
   // Beside the panels that draw the functions themselves, the object of a lambda is only its name and what it captured.
   const slim = (show) => ['pieces', 'pipe'].includes(show.panel);
+  /* A collection is drawn with what it keeps inside its own box: the array of a list, with its spare
+     boxes, the buckets of a map, the nodes of a tree, the row of a deque. How tall and how wide it is. */
+  const levelsOf = (n) => (n ? 1 + Math.max(levelsOf(n[2]), levelsOf(n[3])) : 0);
+  const boxesOf = (q) => (q.kind === 'array' ? q.room : q.cells ? q.cells.length : 0);
+  const tallOf = (q) => ({ array: 52, fixed: 52, ends: 52, view: 40, stream: 38, optional: 44, pairs: 24 + 19 * (q.rows || []).length, tree: 26 + 27 * Math.max(1, levelsOf(q.root)), buckets: 42 + 19 * Math.max(1, (q.rows || []).length) + (q.order ? 13 : 0) })[q.kind];
+  const wideOf = (q) => ['array', 'pairs', 'tree', 'buckets', 'ends'].includes(q.kind) || roomy(q.cells || []) || boxesOf(q) > 4;
+  // Beside the panel that shows what is gathered, a collection is only its name.
+  const closed = (show, q) => show.panel === 'gather' && q.kind !== 'optional';
+  // The panels of the streams take the height their stations or their keys need, and the heap gets the rest.
+  const panelOf = (trace, show) => {
+    if (show.panel === 'stream') return Math.max(94, 46 + 24 * Math.max(...trace.pipes.map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1))));
+    return PANELS[show.panel].min;
+  };
+  // The boxes of a list or of an array need the whole width when their texts are long.
+  const roomy = (cells) => cells.length * Math.max(0, ...cells.map((v) => String(v).length)) > 14;
   /* Where every object of a recording goes on the heap: an object keeps its place in every step.
      The parts of the heap that have a name, when the model shows them, come first: each one is a
      region with its objects inside. The objects go down one column while it has room, so that an
      arrow from the stack crosses no other object; the second column is for what does not fit. */
   function layout(trace, show = {}) {
-    const objects = new Map(), long = new Set(), classes = new Map(), carries = new Map();
+    const objects = new Map(), long = new Set(), classes = new Map(), carries = new Map(), kept = new Map();
+    // With what the collections keep, an object that no step reaches is one the JDK made on the way.
+    const met = show.inside ? new Set(trace.steps.flatMap((s) => s.heap.filter((o) => !o.gone && !o.flight).map((o) => o.id))) : null;
     // With the class area, the heap is its left half, one column of objects, and the classes the right one.
     const area = show.classes ? { x: HEAP.x + 134, w: 122 } : null, heapW = area ? 128 : HEAP.w;
     let statics = 0;
@@ -99,19 +130,22 @@
       if (area) for (const [name] of s.classes || []) if (!/\.\d+$/.test(name)) classes.set(name, Math.max(classes.get(name) || 0, s.statics.filter((k) => k[0] === name).length));
       if (!area) statics = Math.max(statics, s.statics.length);
       for (const o of s.heap) {
+        if (met && !met.has(o.id)) continue;
+        if (o.inside) kept.set(o.id, Math.max(kept.get(o.id) || 0, closed(show, o.inside) ? 22 : tallOf(o.inside)));
+        if (show.inside && (o.inside ? !closed(show, o.inside) && wideOf(o.inside) : o.items ? roomy(o.items) : o.opaque && !show.panel && o.type.length > 17)) long.add(o.id);
         if (!objects.has(o.id) && (show.returned || !o.unheld)) objects.set(o.id, o);
         if ((o.said && o.text && o.text.length > 18) || (o.throwable && (o.type.length > 17 || (o.message || '').length > 19))) long.add(o.id);
         if (o.throwable) carries.set(o.id, Math.max(carries.get(o.id) || 0, (o.suppressed ? 1 : 0) + (o.cause ? 1 : 0)));
       }
     }
     // The panel of the lesson: the place of the heap when there is no object, its bottom when there is.
-    const whole = !objects.size && !statics && !area, ph = !show.panel ? 0 : whole ? HEAP.h : PANELS[show.panel].min;
+    const whole = !objects.size && !statics && !area, ph = !show.panel ? 0 : whole ? HEAP.h : panelOf(trace, show);
     const heapH = show.panel ? (whole ? 0 : HEAP.h - ph - 6) : HEAP.h;
     const panel = show.panel ? { x: HEAP.x, y: HEAP.y + HEAP.h - ph, w: HEAP.w, h: ph, whole } : null;
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
     const bottom = staticsTop - (show.lost ? 20 : 0);
     const list = [...objects.values()].sort((a, b) => a.id - b.id);
-    const height = (o) => (o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
+    const height = (o) => (kept.has(o.id) ? kept.get(o.id) : o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
     const place = new Map(), regions = [];
     let top = HEAP.y + 8;
     for (const kind of REGIONS) {
@@ -170,7 +204,7 @@
     }
     if (/^@\d+$/.test(path)) return s.heap.some((x) => '@' + x.id === path) ? `s${i}:o:${path.slice(1)}` : null;
     const object = path.endsWith('->');
-    const parts = (object ? path.slice(0, -2) : path).match(/[^.[\]]+|\[\d+\]/g) || [];
+    const parts = (object ? path.slice(0, -2) : path).match(/[^.[\]]+|\[[^\]]+\]/g) || [];
     let frame = -1, found = null;
     for (let f = s.stack.length - 1; f >= 0 && !found; f--) {
       found = s.stack[f].vars.find((v) => v[0] === parts[0]);
@@ -190,7 +224,13 @@
     for (const part of rest) {
       const o = isRef(value) && s.heap.find((x) => '@' + x.id === value);
       if (!o) return null;
-      if (part[0] === '[') {
+      if (o.inside) {
+        // list.size, what the head of a collection says, and list[2], map[13] (a bucket), tree[Dune] (a node): what it keeps.
+        const found = part === 'size' ? { id: `z:${o.id}` } : part[0] === '[' ? keptAt(s, o, part.slice(1, -1)) : null;
+        if (!found) return null;
+        value = found.value;
+        id = `s${i}:${found.id}`;
+      } else if (part[0] === '[') {
         const k = +part.slice(1, -1);
         if (!o.items || k >= o.items.length) return null;
         value = o.items[k];
@@ -205,6 +245,23 @@
     }
     if (!object) return id;
     return isRef(value) && s.heap.some((x) => '@' + x.id === value) ? `s${i}:o:${value.slice(1)}` : null;
+  }
+
+  // The box of a collection that a path names. A view has no boxes: they are the ones of what it looks at.
+  function keptAt(s, o, name) {
+    const q = o.inside, k = +name;
+    if (q.kind === 'view') {
+      const of = s.heap.find((x) => '@' + x.id === q.of), n = of && (of.items || (of.inside && of.inside.cells) || []).length;
+      const at = q.by === 'reversed' ? n - 1 - k : k + (q.from || 0);
+      return !of ? null : of.inside ? keptAt(s, of, String(at)) : of.items && at < of.items.length ? { id: `i:${of.id}:${at}`, value: of.items[at] } : null;
+    }
+    if (q.kind === 'buckets') return k < q.room ? { id: `b:${o.id}:${k}` } : null;
+    if (q.kind === 'tree' || q.kind === 'pairs') {
+      const all = q.kind === 'pairs' ? q.rows : (function flat(n) { return n ? [...flat(n[2]), n, ...flat(n[3])] : []; })(q.root), one = all.find((n) => n[0].replace(/"/g, '') === name);
+      return one ? { id: `i:${o.id}:${name}`, value: one[0] } : null;
+    }
+    if (q.kind === 'optional') return { id: `i:${o.id}:0`, value: q.value };
+    return q.cells && k < boxesOf(q) ? { id: `i:${o.id}:${k}`, value: q.cells[k] } : null;
   }
 
   // What a beat of a scene of memory shows: its step and, as ids of that step, what it marks and where it talks.
@@ -226,6 +283,13 @@
     if (b.eval !== undefined) {
       if (step > 0 && b.eval < rowsOf(trace.steps[step]).length) step = partOf(step, b.eval);
       else bad.push('eval ' + b.eval);
+    }
+    if (b.pass !== undefined) {
+      // The terminal operation of a pipeline, from the step of the beat on, with that many things done.
+      step = Math.ceil(step);
+      while (step < trace.steps.length && !trace.steps[step].pipe) step++;
+      if (step < trace.steps.length && b.pass <= trace.steps[step].pipe.events.length) step = partOf(step, b.pass);
+      else return { step: undefined, mark: [], at: undefined, bad: ['pass ' + b.pass] };
     }
     const id = (p) => {
       const n = nodeOf(trace, step, p);
@@ -270,9 +334,11 @@
     shape: { min: 152, en: 'DOES IT FIT?', es: '¿ENCAJA?' },
     pieces: { min: 134, en: 'WHAT GOES IN, WHAT COMES OUT', es: 'QUÉ ENTRA, QUÉ SALE' },
     pipe: { min: 100, en: 'ONE AFTER THE OTHER', es: 'UNA DESPUÉS DE LA OTRA' },
+    stream: { min: 176, en: 'THE PIPELINE', es: 'LA CADENA' },
+    gather: { min: 176, en: 'WHAT IT GATHERS', es: 'LO QUE JUNTA' },
   };
   // The panels about what the compiler decides: they are drawn too when it stops the program.
-  const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through', 'risks', 'ways', 'closing', 'shape', 'pieces', 'pipe'];
+  const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through', 'risks', 'ways', 'closing', 'shape', 'pieces', 'pipe', 'stream'];
   const rowsOf = (s) => (s.tape || []).flatMap((r) => r.rows);
   // Text of a fixed width whatever the font: n characters of w each.
   const fixed = (x, y, s, size, w, fill, more = '') => (s ? text(x, y, s, size, fill, `textLength="${(s.length * w).toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="mem-pre" ${MONO} ${more}`) : '');
@@ -1393,6 +1459,109 @@
     return g + node('p:result', end, end, verdict(r, C, end, j.fits ? C.green : C.red));
   };
 
+  // ---- The panels of the streams.
+
+  /* The pipeline a step is about: the one whose terminal operation runs in it, with how much of it is
+     done; if none does, the last one that ran or that was put together; if there is none, the first one. */
+  function pipeAt(trace, i, s) {
+    const all = trace.pipes || [];
+    if (s && s.pipe) return { p: all[s.pipe.pipe], run: s.pipe, n: s.shown === undefined ? s.pipe.events.length : s.shown, done: s.shown === undefined };
+    for (let k = s ? i : -1; k >= 0; k--) {
+      const step = trace.steps[k], made = all.find((q) => q.variable && step.line >= q.line && step.line <= q.to);
+      if (step.pipe) return { p: all[step.pipe.pipe], run: step.pipe, n: step.pipe.events.length, done: true };
+      if (made) return { p: made, run: null, n: 0, made: true };
+    }
+    return { p: all[0], run: null, n: 0 };
+  }
+  const bareText = (v) => String(v).replace(/^"(.*)"$/, '$1');
+  // A result as it prints: a text, a list with its elements, a map with its keys.
+  const plain = (r) => (r === undefined || r === null ? '' : typeof r === 'string' ? bareText(r) : r.fails ? r.fails : r.list ? `[${r.list.map(bareText).join(', ')}]` : `{${r.map.map(([k, v]) => `${bareText(k)}=${plain(v)}`).join(', ')}}`);
+  /* What each station has let out after n events: an element keeps the column of the one it comes from,
+     until a station gives them in another order or in another number. */
+  function travel(p, run, n) {
+    const rows = p.stations.map(() => []), last = p.stations.length - 2;
+    let now = null;
+    (run ? run.events.slice(0, n) : []).forEach(([a, v, , part]) => {
+      const from = a > 0 ? rows[a - 1].at(-1) : null, same = from && !['holds', 'many'].includes(p.stations[a].does);
+      const chip = { v: v === null ? from.v : v, drop: v === null, col: same ? from.col : rows[a].length, from, a, part };
+      rows[a].push(chip);
+      now = chip;
+      if (a === last && v !== null) rows[a + 1].push({ v, part, col: chip.col, from: chip, a: a + 1 });
+    });
+    return { rows, now, last };
+  }
+  // What has just happened inside a pipeline, in a few words.
+  function passed(trace, s, t) {
+    const p = trace.pipes[s.pipe.pipe], { now, last } = travel(p, s.pipe, s.shown), end = p.stations.at(-1);
+    if (!now) return t(`${end.name} asks for the elements`, `${end.name} pide los elementos`);
+    const v = bareText(now.v), name = p.stations[now.a].name, next = p.stations[now.a + 1];
+    if (now.drop) return t(`${v} stays in ${name}`, `${v} se queda en ${name}`);
+    if (now.a === last) return t(`${v} gets to ${end.name}`, `${v} llega a ${end.name}`);
+    if (next && next.does === 'holds') return t(`${v} waits in ${next.name}`, `${v} espera en ${next.name}`);
+    if (now.a === 0) return t(`${v} comes out of the source`, `${v} sale de la fuente`);
+    return t(`${v} comes out of ${name}`, `${v} sale de ${name}`);
+  }
+  // How it ended, in a few words.
+  function ended(run, p, t) {
+    if (run.fails) return run.fails.replace(/^.*\.(\w+)(:.*)?$/s, '$1').replace(/:.*$/s, '');
+    if (run.result !== undefined && run.result !== null) return t('result: ', 'resultado: ') + cut(plain(run.result), 34);
+    return run.events.length ? t('there are no more elements', 'no hay más elementos') : t('no element had to travel', 'ningún elemento tuvo que viajar');
+  }
+  const chipText = (x, y, w, h, v, fill, edge, ink, more = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(7, h / 2).toFixed(1)}" fill="${fill}" stroke="${edge}" stroke-width="1.3" ${more}/>` + text((x + w / 2).toFixed(1), (y + h / 2 + 3.2).toFixed(1), v, Math.min(9.6, (w - 5) / (Math.max(1, v.length) * 0.6)).toFixed(1), ink, `text-anchor="middle" font-weight="650" ${MONO}`);
+  // The stations of a pipeline, one under the other, and what has come out of each one. The element that has just moved is the orange one.
+  PANEL.stream = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, { p, run, n, done, made } = pipeAt(trace, i, s), error = (trace.errors || [])[0];
+    if (!p) return '';
+    const { rows, now } = travel(p, run, n), whole = travel(p, run, Infinity), open = p.stations.at(-1).kind !== 'end', count = p.stations.length + (open ? 1 : 0);
+    const y0 = r.y + (r.whole ? 10 : 19), pitch = Math.min(29, (r.y + r.h - y0 - 24) / count), h = pitch - 5, cols = Math.max(3, ...whole.rows.flat().map((x) => x.col + 1)), X = r.x + 76, cw = Math.min(46, (r.w - 82) / cols), seen = new Map(), mid = (chip) => X + (chip.col + 0.5) * cw, yOf = (a) => y0 + a * pitch + 2.5;
+    let g = '', lines = '', chips = '';
+    p.stations.forEach((q, a) => {
+      const k = (seen.get(q.name) || 0) + 1, id = q.name + (k > 1 ? k : ''), bad = !!error && trace.errors.some((e) => e.line === q.line) && q.kind === 'end', here = !done && now && now.a === a;
+      seen.set(q.name, k);
+      const says = { source: t('The source: it gives the elements, one at a time.', 'La fuente: da los elementos, de a uno.'), end: t('The terminal operation: it is the one that asks for the elements.', 'La operación terminal: es la que pide los elementos.'), middle: q.does === 'drops' ? t('An intermediate operation: some elements go on, others stay here.', 'Una operación intermedia: unos elementos siguen, otros se quedan acá.') : q.does === 'holds' ? t('An intermediate operation that needs all the elements before giving the first one.', 'Una operación intermedia que necesita todos los elementos antes de dar el primero.') : t('An intermediate operation: every element that goes in gives what comes out.', 'Una operación intermedia: cada elemento que entra da lo que sale.') }[q.kind];
+      g += node('p:' + id, q.text, `${q.text}. ${says}`, `<rect x="${r.x + 5}" y="${yOf(a) - 1.5}" width="${r.w - 10}" height="${h + 3}" rx="6" fill="${bad ? C.fail : here ? C.panel : C.white}" stroke="${bad ? C.red : here ? C.orange : C.line}" stroke-width="${here || bad ? 1.6 : 1}"/>` + text(r.x + 11, (yOf(a) + h / 2 + 3.4).toFixed(1), q.name, Math.min(10, 60 / (q.name.length * 0.6)).toFixed(1), bad ? C.red : q.kind === 'end' ? C.green : q.kind === 'source' ? C.purple : C.blue, `font-weight="700" ${MONO}`));
+    });
+    if (open) g += node('p:none', t('No terminal operation', 'Sin operación terminal'), t('Nothing asks for the elements: the pipeline is only put together.', 'Nada pide los elementos: la cadena solo está armada.'), `<rect x="${r.x + 5}" y="${yOf(count - 1) - 1.5}" width="${r.w - 10}" height="${h + 3}" rx="6" fill="none" stroke="${C.muted}" stroke-dasharray="4 3"/>` + text(r.x + r.w / 2, yOf(count - 1) + h / 2 + 3.4, t('no terminal operation yet', 'todavía sin operación terminal'), 9.4, C.muted, 'text-anchor="middle"'));
+    rows.forEach((row, a) => {
+      row.forEach((x) => {
+        const cur = !done && (x === now || (now && x.from === now)), waits = p.stations[a + 1] && p.stations[a + 1].does === 'holds' && !rows[a + 1].length;
+        if (x.from) lines += `<path d="M${mid(x.from).toFixed(1)} ${yOf(x.from.a) + h}L${mid(x).toFixed(1)} ${yOf(a)}" stroke="${cur ? C.orange : C.line}" stroke-width="${cur ? 2 : 1.2}"/>`;
+        const said = bareText(x.v);
+        chips += x.drop ? text(mid(x).toFixed(1), (yOf(a) + h / 2 + 4).toFixed(1), '✗', 11, C.red, 'text-anchor="middle" font-weight="700"') : chipText(X + x.col * cw + 1.5, yOf(a), cw - 3, h, said, cur ? C.amber : C.mint, cur ? C.orange : C.green, C.ink);
+        if (waits) chips += chipText(X + x.col * cw + 1.5, yOf(a + 1), cw - 3, h, '…', C.panel, C.muted, C.muted, 'stroke-dasharray="3 3"');
+      });
+    });
+    const end = error ? t('the compiler does not find this operation', 'el compilador no encuentra esta operación') : !run ? (open || made ? t('nothing has moved', 'nada se movió') : t('it has not run yet', 'todavía no corrió')) : done ? ended(run, p, t) : passed(trace, s, t);
+    return g + lines + (chips ? node('p:now', end, `${end}.`, chips) : '') + node('p:result', end, end, verdict(r, C, end, error || (run && done && run.fails) ? C.red : done ? C.green : now ? C.orange : C.muted));
+  };
+
+  // What a terminal operation has after each element that gets to it: a number that grows, or a map with a box per key.
+  PANEL.gather = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, { p, run, n, done } = pipeAt(trace, i, s);
+    if (!p) return '';
+    const { rows, now } = travel(p, run, n), whole = travel(p, run, Infinity), came = rows.at(-1), all = whole.rows.at(-1), y0 = r.y + (r.whole ? 12 : 20), end = p.stations.at(-1), X = r.x + 58, cw = Math.min(40, (r.w - 64) / Math.max(3, all.length)), h = 18;
+    const last = came.at(-1), part = done && run && run.result !== undefined ? run.result : last && last.part, grows = all.some((x) => typeof x.part === 'string');
+    let g = node('p:came', t('What gets there', 'Lo que llega'), t(`The elements that get to ${end.name}, in order.`, `Los elementos que llegan a ${end.name}, en orden.`), text(r.x + 9, y0 + 12.5, t('arrive', 'llegan'), 9.4, C.muted) + came.map((x, k) => chipText(X + k * cw, y0, cw - 3, h, bareText(x.v), !done && x === last ? C.amber : C.mint, !done && x === last ? C.orange : C.green, C.ink)).join(''));
+    if (grows) {
+      g += node('p:sofar', t('What it has', 'Lo que tiene'), t(`What ${end.name} has after each element.`, `Lo que tiene ${end.name} después de cada elemento.`), text(r.x + 9, y0 + 52.5, t('it has', 'tiene'), 9.4, C.muted) + came.map((x, k) => `<path d="M${X + k * cw + cw / 2 - 1.5} ${y0 + h + 1}v19" stroke="${x === last && !done ? C.orange : C.line}" stroke-width="1.6"/>` + (k ? `<path d="M${X + k * cw - 4} ${y0 + 49}h5" stroke="${C.muted}" stroke-width="1.6"/>` : '') + chipText(X + k * cw, y0 + 39, cw - 3, 21, plain(x.part).replace(/^Optional\w*\[(.*)\]$/, '$1'), x === last ? C.amber : C.white, x === last ? C.orange : C.line, C.ink)).join(''));
+      if (came.some((x) => /^Optional/.test(x.part))) g += text(r.x + r.w / 2, y0 + 78, t('inside an Optional', 'adentro de un Optional'), 9.4, C.muted, 'text-anchor="middle"');
+    } else {
+      // The one that made it fail did not get in: what there was stays on screen.
+      const failed = !!(run && done && run.fails) || !!(part && part.fails), held = failed && came.length > 1 ? came.at(-2).part : part;
+      const map = held && held.map ? held.map : [], y1 = y0 + h + 10, most = Math.max(1, ...all.map((x) => (x.part && x.part.map ? x.part.map.length : 1))), rh = Math.min(26, (r.y + r.h - y1 - 24) / most);
+      const before = came.length > 1 ? came.at(-2).part : null, old = new Map(((before && before.map) || []).map(([k, v]) => [k, JSON.stringify(v)]));
+      map.forEach(([k, v], m) => {
+        const y = y1 + m * rh, fresh = !done && !failed && old.get(k) !== JSON.stringify(v), key = bareText(k), list = v && v.list;
+        g += node('p:' + key, key, t(`The key ${key}: ${plain(v)}.`, `La clave ${key}: ${plain(v)}.`), `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${rh - 4}" rx="5" fill="${C.white}" stroke="${fresh ? C.orange : C.line}" stroke-width="${fresh ? 1.8 : 1}"/><rect x="${r.x + 6}" y="${y}" width="46" height="${rh - 4}" rx="5" fill="${C.blue}"/>` + text(r.x + 29, y + (rh - 4) / 2 + 3.3, cut(key, 8), 9.4, C.white, `text-anchor="middle" font-weight="700" ${MONO}`) + (list ? list.map((x, q) => chipText(X + q * Math.min(44, (r.w - 68) / list.length), y + 2.5, Math.min(44, (r.w - 68) / list.length) - 3, rh - 9, bareText(x), fresh && q === list.length - 1 ? C.amber : C.mint, fresh && q === list.length - 1 ? C.orange : C.green, C.ink)).join('') : text(X + 2, y + (rh - 4) / 2 + 3.5, cut(plain(v), 30), 10.2, C.ink, `font-weight="650" ${MONO}`)));
+      });
+      if (!map.length && !failed) g += text(r.x + r.w / 2, y1 + 22, t('no key yet', 'todavía ninguna clave'), 10, C.muted, 'text-anchor="middle"');
+      if (last && !done && last.part && last.part.list) g += chipText(r.x + 8, y1, r.w - 16, 20, plain(last.part), C.white, C.orange, C.ink);
+      if (failed) g += text(r.x + r.w / 2, y1 + map.length * rh + 14, t('the key was already there', 'la clave ya estaba'), 10, C.red, 'text-anchor="middle" font-weight="650"');
+    }
+    const says = !run ? t('it has not run yet', 'todavía no corrió') : done ? ended(run, p, t) : passed(trace, s, t);
+    return g + node('p:result', says, says, verdict(r, C, says, run && done && run.fails ? C.red : done ? C.green : now ? C.orange : C.muted));
+  };
+
   function draw(trace, i, lay, env, visible) {
     const { C, t, details } = env;
     const { s, prev, i: at } = stepAt(trace, i), half = at !== i;
@@ -1435,7 +1604,7 @@
     g += node('code', t('Code', 'Código'), t('The code of the program. The orange line is the one that has just run; grey lines have not run yet.', 'El código del programa. La línea naranja es la que acaba de ejecutarse; las grises todavía no corrieron.'), code);
     if (s.line) {
       const y = CODE.y + 18 + (s.line - 1) * pitch;
-      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
+      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
     }
     // In a lesson about flow, the pointer says where it goes when it is not to the line below.
     const next = s.stack.length ? s.stack[s.stack.length - 1].line : 0;
@@ -1501,15 +1670,80 @@
       g += node(r.kind, name, info, `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6" fill="${C.white}" stroke="${C.blue}" stroke-dasharray="5 4"/>` + text(r.x + 8, r.y + 13, name, 8.5, C.blue, `letter-spacing="1" font-weight="700" ${MONO}`));
     }
     const was = (o) => prev && prev.heap.find((p) => p.id === o.id);
+    // One box of a collection: an element with its text, or its arrow when it is an object of the program.
+    const cell = (id, label, info, x, y, w, h, v, changed, owner) => {
+      if (isRef(v)) return node(id, label, info, valueBox(x, y, w, h, v, changed, owner));
+      const spare = v === undefined;
+      return node(id, label, info, `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="4" fill="${spare ? 'none' : changed ? C.amber : v === 'null' ? C.panel : C.mint}" stroke="${spare ? C.muted : changed ? C.orange : C.line}" stroke-width="${changed && !spare ? 2 : 1}"${spare ? ' stroke-dasharray="2.5 2.5"' : ''}/>` + (spare ? '' : text((x + w / 2).toFixed(1), y + h / 2 + 3.4, v, Math.min(10.5, (w - 4) / (v.length * 0.6)).toFixed(1), v === 'null' ? C.muted : C.ink, `text-anchor="middle" ${MONO}`)));
+    };
+    // Where the box k of a list or of an array is.
+    const boxAt = (p, n, k, own) => {
+      const w = Math.min(44, (p.w - 8) / n);
+      return { x: p.x + 4 + k * w, y: p.y + (own ? 29 : 31), w: w - 2, h: 19 };
+    };
+    // What a collection keeps, inside its box.
+    const keeps = (o, p, old) => {
+      const q = o.inside, was = old && old.inside, plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+      const head = q.kind === 'array' ? t(`size ${q.size} · capacity ${q.room}`, `tamaño ${q.size} · capacidad ${q.room}`) : q.kind === 'buckets' ? t(`size ${q.size} · ${plural(q.room, 'bucket', 'buckets')}`, `tamaño ${q.size} · ${plural(q.room, 'cubeta', 'cubetas')}`) : q.kind === 'tree' ? t(`size ${q.size}`, `tamaño ${q.size}`) : q.kind === 'fixed' ? (p.w > 130 ? t('no changes', 'sin cambios') : '') : '';
+      const about = q.kind === 'array' ? t(`${q.size} elements, in an inner array of ${q.room} boxes. The rest is spare room.`, `${q.size} elementos, en un arreglo interno de ${q.room} cajas. Lo demás es lugar de sobra.`) : q.kind === 'buckets' ? t(`${q.size} entries in ${q.room} buckets.`, `${q.size} entradas en ${q.room} cubetas.`) : head;
+      let g = head ? node(`z:${o.id}`, head, about, text(p.x + p.w - 7, p.y + 12.6, head, 8.6, C.white, `text-anchor="end" ${was && (was.size !== q.size || was.room !== q.room) ? 'font-weight="700"' : ''}`)) : '';
+      if (q.cells) {
+        const n = Math.max(1, boxesOf(q)), end = q.kind === 'ends';
+        for (let k = 0; k < boxesOf(q); k++) {
+          const b = boxAt(p, n, k, true), v = q.cells[k], label = !end ? k : k === 0 ? (boxesOf(q) === 1 ? t('first, last', 'primero, último') : t('first', 'primero')) : k === boxesOf(q) - 1 ? t('last', 'último') : '';
+          // In a row what matters is who comes in and who leaves: the others only move along.
+          const fresh = !!was && (end ? !was.cells.includes(v) || was.cells.length < q.cells.length && ((k === 0 && was.cells[0] !== v) || (k === q.cells.length - 1 && was.cells.at(-1) !== v)) : was.cells[k] !== v);
+          g += text((b.x + b.w / 2).toFixed(1), p.y + 25.6, label, 7.4, end ? C.blue : C.muted, `text-anchor="middle" ${end ? 'font-weight="700"' : MONO}`) + cell(`i:${o.id}:${k}`, `[${k}]`, v === undefined ? t(`Box ${k} of the inner array: spare room, not an element of the list.`, `Caja ${k} del arreglo interno: lugar de sobra, no es un elemento de la lista.`) : end ? t(`Element ${k + 1} of the row, counting from the first.`, `Elemento ${k + 1} de la fila, contando desde el primero.`) : t(`Element ${k} of the list. The box holds an arrow to it.`, `Elemento ${k} de la lista. La caja guarda una flecha hacia él.`), b.x, b.y, b.w, b.h, v, fresh && v !== undefined, p);
+        }
+        if (!boxesOf(q)) g += text(p.x + p.w / 2, p.y + 38, end ? t('empty: neither first nor last', 'vacía: ni primero ni último') : t('no box yet', 'todavía ninguna caja'), 9.6, C.muted, 'text-anchor="middle"');
+      } else if (q.kind === 'view') {
+        const from = q.from || 0, words = q.by === 'reversed' ? t('from the end:', 'desde el final:') : q.by === 'unmodifiable' ? t('only to read:', 'solo para leer:') : q.size === 0 ? t('no box of', 'ninguna caja de') : q.size === 1 ? t(`box ${from} of`, `la caja ${from} de`) : t(`boxes ${from} to ${from + q.size - 1} of`, `cajas ${from} a ${from + q.size - 1} de`);
+        g += text(p.x + 7, p.y + 32, words, 9.2, C.ink) + node(`f:${o.id}:of`, words, t('A view keeps no elements: it has an arrow to the one that does.', 'Una vista no guarda elementos: tiene una flecha hacia quien los guarda.'), valueBox(p.x + p.w - 28, p.y + 20.5, 24, 16, q.of, false, p));
+      } else if (q.kind === 'optional') {
+        g += q.value === null ? node(`i:${o.id}:0`, t('empty', 'vacío'), t('An empty Optional: there is no value.', 'Un Optional vacío: no hay valor.'), `<rect x="${p.x + 14}" y="${p.y + 21}" width="${p.w - 28}" height="19" rx="4" fill="none" stroke="${C.muted}" stroke-dasharray="3 3"/>` + text(p.x + p.w / 2, p.y + 34, t('empty', 'vacío'), 10, C.muted, 'text-anchor="middle"')) : cell(`i:${o.id}:0`, q.value, t('An Optional with a value.', 'Un Optional con un valor.'), p.x + 14, p.y + 21, p.w - 28, 19, q.value, !old, p);
+      } else if (q.kind === 'stream') {
+        g += text(p.x + p.w / 2, p.y + 31, q.used ? t('already used', 'ya se usó') : t('not used yet', 'todavía sin usar'), 9.8, q.used ? C.red : C.muted, 'text-anchor="middle" font-weight="650"');
+      } else if (q.kind === 'pairs') {
+        q.rows.forEach(([key, v], k) => (g += cell(`i:${o.id}:${key}`, key, key, p.x + 6, p.y + 22 + k * 19, 60, 17, key, false, p) + cell(`e:${o.id}:${key}`, v, v, p.x + 72, p.y + 22 + k * 19, p.w - 78, 17, v, false, p)));
+      } else if (q.kind === 'tree') {
+        const flat = (n, d, up) => {
+          if (!n) return [];
+          const me = { n, d, up };
+          return [...flat(n[2], d + 1, me), me, ...flat(n[3], d + 1, me)];
+        };
+        const all = flat(q.root, 0, null), gap = (p.w - 8) / Math.max(1, all.length), w = Math.min(62, gap + (all.length > 3 ? 8 : -6)), had = was ? new Set(flat(was.root, 0, null).map((x) => x.n[0] + x.n[1])) : null;
+        all.forEach((x, k) => ((x.x = p.x + 4 + (k + 0.5) * gap), (x.y = p.y + 23 + x.d * 27)));
+        for (const x of all) if (x.up) g += `<path d="M${x.up.x.toFixed(1)} ${x.up.y + 18}L${x.x.toFixed(1)} ${x.y}" stroke="${C.muted}" stroke-width="1.4"/>`;
+        for (const x of all) g += cell(`i:${o.id}:${x.n[0].replace(/"/g, '')}`, x.n[0], t('A node of the tree: what goes before it hangs on its left, what goes after it, on its right.', 'Un nodo del árbol: a la izquierda cuelga lo que va antes, a la derecha, lo que va después.'), x.x - w / 2, x.y, w, 18, isRef(x.n[0]) || x.n[1] === null ? x.n[0] : `${x.n[0]} → ${x.n[1]}`, !!had && !had.has(x.n[0] + x.n[1]), p);
+        if (!all.length) g += text(p.x + p.w / 2, p.y + 38, t('empty', 'vacío'), 9.6, C.muted, 'text-anchor="middle"');
+      } else if (q.kind === 'buckets') {
+        const bw = (p.w - 8) / Math.max(1, q.room), full = new Map(q.rows), old = new Set(was ? was.rows.flatMap(([b, list]) => list.map((e) => `${b} ${e[0]} ${e[1]}`)) : []);
+        for (let b = 0; b < q.room; b++) g += node(`b:${o.id}:${b}`, t(`Bucket ${b}`, `Cubeta ${b}`), full.has(b) ? t(`Bucket ${b}: ${full.get(b).length === 1 ? 'one entry' : full.get(b).length + ' entries'}.`, `Cubeta ${b}: ${full.get(b).length === 1 ? 'una entrada' : full.get(b).length + ' entradas'}.`) : t(`Bucket ${b}: empty.`, `Cubeta ${b}: vacía.`), `<rect x="${(p.x + 4 + b * bw).toFixed(1)}" y="${p.y + 21}" width="${(bw - 1).toFixed(1)}" height="14" rx="2.5" fill="${full.has(b) ? C.blue : C.panel}" stroke="${C.line}" stroke-width="0.8"/>` + (bw > 11 ? text((p.x + 4 + (b + 0.5) * bw).toFixed(1), p.y + 31, b, 7.6, full.has(b) ? C.white : C.muted, `text-anchor="middle" ${MONO}`) : ''));
+        if (!q.room) g += text(p.x + p.w / 2, p.y + 34, t('no bucket yet', 'todavía ninguna cubeta'), 9.6, C.muted, 'text-anchor="middle"');
+        q.rows.forEach(([b, list], k) => {
+          const y = p.y + 40 + k * 19, w = Math.min(q.set ? 92 : 104, (p.w - 36) / list.length - 8);
+          g += text(p.x + 24, y + 12, b, 9.6, C.blue, `text-anchor="end" font-weight="700" ${MONO}`) + `<path d="M${p.x + 27} ${y + 8.5}h7" stroke="${C.blue}" stroke-width="1.5"/>`;
+          list.forEach(([key, v, hash], m) => {
+            const x = p.x + 35 + m * (w + 8), fresh = !!was && !old.has(`${b} ${key} ${v}`), info = t(`In bucket ${b}. The hash that sent it here is ${hash}.`, `En la cubeta ${b}. El hash que lo mandó acá es ${hash}.`), id = `e:${o.id}:${b}.${m}`;
+            if (m) g += `<path d="M${x - 8} ${y + 8.5}h7" stroke="${C.muted}" stroke-width="1.5"/>`;
+            g += v === null || !isRef(key) ? cell(id, key, info, x, y, w, 17, v === null ? key : `${key} → ${v}`, fresh, p) : cell(id, key, info, x, y, 22, 17, key, fresh, p) + cell(id + 'v', v, info, x + 24, y, w - 24, 17, v, fresh, p);
+          });
+        });
+        if (q.order) g += text(p.x + 7, p.y + p.h - 5, cut(t('in order: ', 'en orden: ') + q.order.map(bareText).join(', '), 44), 8.8, C.purple, 'font-weight="650"');
+      }
+      return g;
+    };
     for (const o of s.heap) {
       if (!lay.place.has(o.id)) continue;
+      // A wrapper that a lambda received and that no collection keeps: with it gone there is nothing to see.
+      if (lay.show.inside && o.gone && o.fields && /^(Integer|Long|Double|Character|Boolean)$/.test(o.type)) continue;
       const p = lay.place.get(o.id), old = was(o), fresh = !!prev && !old;
       // A StringBuilder is the same object with another text: the change is inside its box.
       const moved = !!old && !!o.said && old.text !== o.text;
       const flying = s.flying === o.id || (!!o.throwable && !o.gone && !s.stack.some((f) => f.vars.some((v) => v[2] === '@' + o.id)) && !s.heap.some((x) => (x.suppressed || []).includes('@' + o.id) || x.cause === '@' + o.id));
-      const edge = o.gone ? C.muted : flying ? C.red : fresh || moved ? C.orange : C.green;
+      const edge = o.gone ? C.muted : flying ? C.red : fresh || moved ? C.orange : o.inside && o.inside.kind === 'view' ? C.blue : C.green;
       const state = flying ? t(' No variable holds it: it is on its way.', ' Ninguna variable la guarda: está en camino.') : o.unheld ? t(' A call answered with it and no variable received it: nothing can reach it.', ' Una llamada lo devolvió y ninguna variable lo recibió: nada puede alcanzarlo.') : o.gone ? t(' Nothing reaches it any more: no variable holds an arrow to it.', ' Ya nada lo alcanza: ninguna variable guarda una flecha hacia él.') : o.flight ? t(' The call has just returned it: no variable holds it until its line ends.', ' La llamada acaba de devolverlo: ninguna variable lo guarda hasta que termine su línea.') : '';
-      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh || flying ? 2 : 1.5}"${o.gone || o.flight || flying ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.lambda ? 'λ ' + o.type : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
+      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh || flying ? 2 : 1.5}"${o.gone || o.flight || flying ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.lambda ? 'λ ' + o.type : o.inside && o.inside.kind === 'view' ? t(`${o.type}: a view`, `${o.type}: una vista`) : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
       let inside = '';
       const thin = slim(lay.show), lower = o.throwable ? 17 : o.lambda ? (thin ? 1 : 16) : 0;
       if (o.throwable) body += text(p.x + p.w / 2, p.y + 31, o.message === undefined ? t('no message', 'sin mensaje') : cut(`"${o.message}"`, Math.floor(p.w / 6.4)), 10, o.message === undefined ? C.muted : C.ink, `text-anchor="middle" ${o.message === undefined ? '' : MONO}`);
@@ -1520,7 +1754,11 @@
           const ry = p.y + 37 + 24 * ((o.fields || []).length + k), w = 54 / list.length;
           inside += text(p.x + 6, ry + 14, name, 9, C.purple, 'font-weight="650"') + node(`f:${o.id}:${id}`, name, id === 'cause' ? t('The exception that caused this one: getCause gives it.', 'La excepción que causó esta: la da getCause.') : t('The exceptions that were thrown while the resources were closed: getSuppressed gives them.', 'Las excepciones que se tiraron al cerrar los recursos: las da getSuppressed.'), list.map((v, n) => valueBox(p.x + p.w - 59 + n * w, ry + 1, w - (list.length > 1 ? 2 : 0), 18, v, !!old && !old[id], p)).join(''));
         });
-      if (o.throwable && !o.fields) {
+      if (o.inside && closed(lay.show, o.inside)) {
+        // Its name is enough: the panel shows the rest.
+      } else if (o.inside) {
+        inside += keeps(o, p, old);
+      } else if (o.throwable && !o.fields) {
         // An exception of the JDK: its message is all it shows.
       } else if (o.text !== undefined && !o.fields) {
         if (moved) body += `<rect x="${p.x + 4}" y="${p.y + 20}" width="${p.w - 8}" height="${p.h - 23}" rx="4" fill="${C.amber}"/>`;
@@ -1528,10 +1766,11 @@
       } else if (o.opaque) {
         body += text(p.x + p.w / 2, p.y + 33, '…', 11, C.muted, 'text-anchor="middle"');
       } else if (o.items) {
-        const cw = Math.min(28, (p.w - 8) / o.items.length);
+        const cw = Math.min(lay.show.inside ? 44 : 28, (p.w - 8) / o.items.length);
         o.items.forEach((v, k) => {
           const cx = p.x + 4 + k * cw, changed = !!old && old.items[k] !== v;
-          inside += text(cx + cw / 2, p.y + 28, k, 7.5, C.muted, `text-anchor="middle" ${MONO}`) + node(`i:${o.id}:${k}`, `[${k}]`, t(`Element ${k} of the array. It holds ${holds(v)}.`, `Elemento ${k} del arreglo. Guarda ${holds(v)}.`), valueBox(cx + 1, p.y + 31, cw - 2, 19, v, changed, p));
+          if (lay.show.inside) inside += text(cx + cw / 2, p.y + 28, k, 7.5, C.muted, `text-anchor="middle" ${MONO}`) + cell(`i:${o.id}:${k}`, `[${k}]`, t(`Element ${k} of the array.`, `Elemento ${k} del arreglo.`), cx + 1, p.y + 31, cw - 2, 19, v, changed, p);
+          else inside += text(cx + cw / 2, p.y + 28, k, 7.5, C.muted, `text-anchor="middle" ${MONO}`) + node(`i:${o.id}:${k}`, `[${k}]`, t(`Element ${k} of the array. It holds ${holds(v)}.`, `Elemento ${k} del arreglo. Guarda ${holds(v)}.`), valueBox(cx + 1, p.y + 31, cw - 2, 19, v, changed, p));
         });
       } else {
         // With layers, each class of the chain has its part of the object, from Object down, with the fields it declares.
@@ -1555,6 +1794,15 @@
       }
       const what = o.lambda ? t(`The object that a lambda gives: its class implements ${o.type}.`, `El objeto que da una lambda: su clase implementa ${o.type}.`) + (o.lambda.line ? t(` Its body is in line ${o.lambda.line}, and it has not run because of being here.`, ` Su cuerpo está en la línea ${o.lambda.line}, y no corrió por estar acá.`) : '') : o.items ? t(`An array ${o.type} with ${o.items.length} elements: one object on the heap, with one box per element.`, `Un arreglo ${o.type} de ${o.items.length} elementos: un objeto en el montón, con una caja por elemento.`) : o.text !== undefined && !o.fields && !o.opaque ? t(`A String object with the text "${o.text}".`, `Un objeto String con el texto "${o.text}".`) : t(`An object of class ${o.type}, on the heap.`, `Un objeto de la clase ${o.type}, en el montón.`) + (o.said ? t(` Its toString answers ${o.text}`, ` Su toString contesta ${o.text}`) : '');
       g += node(`o:${o.id}`, o.type, what + state, body) + inside;
+    }
+    // A view has no boxes of its own: the ones it sees are framed where they are.
+    for (const o of s.heap) {
+      const q = o.inside, of = q && q.kind === 'view' && !o.gone && s.heap.find((x) => '@' + x.id === q.of), p = of && lay.place.get(of.id);
+      if (!p) continue;
+      const own = !!of.inside, n = own ? boxesOf(of.inside) : of.items ? of.items.length : 0, from = q.from || 0, size = q.size === undefined ? (own ? (of.inside.cells || []).length : n) : q.size;
+      if (!n || !size) continue;
+      const a = boxAt(p, n, from, own), b = boxAt(p, n, from + size - 1, own);
+      g += `<rect x="${(a.x - 2).toFixed(1)}" y="${a.y - 2}" width="${(b.x + b.w - a.x + 4 + (own ? 0 : 1)).toFixed(1)}" height="${a.h + 4.5}" rx="5" fill="none" stroke="${C.blue}" stroke-width="1.7" stroke-dasharray="6 3"/>`;
     }
     // The count a lesson about reachability asks for: the objects of this step that nothing reaches.
     if (lay.show.lost) {
@@ -1588,7 +1836,9 @@
       const other = owner && owner !== p, column = p.x < x && x < p.x + p.w;
       const below = other && column && p.y >= owner.y + owner.h && p.y - owner.y - owner.h <= 16;
       let d;
-      if (below) d = `M${x} ${y}L${Math.min(Math.max(x, p.x + 8), p.x + p.w - 8)} ${p.y - 1}`;
+      // A view and what it looks at, which is above: straight up.
+      if (lay.show.inside && other && column && p.y + p.h <= owner.y) d = `M${x} ${y}V${p.y + p.h + 1}`;
+      else if (below) d = `M${x} ${y}L${Math.min(Math.max(x, p.x + 8), p.x + p.w - 8)} ${p.y - 1}`;
       else if (other && p.x + p.w <= owner.x) {
         const under = Math.max(owner.y + owner.h, p.y + p.h) + 18, tx = p.x + p.w / 2;
         d = `M${x} ${y}C${x} ${under},${tx} ${under},${tx} ${p.y + p.h + 1}`;
@@ -1700,6 +1950,8 @@
         trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
         const wants = sc.show || model.show || {};
         for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
+        // Without its pipelines there is nothing to draw, and it has been said.
+        if (PIPES.includes(wants.panel) && !trace.pipes) continue;
         if (trace.kind === 'runs') {
           if (wants.classes && !trace.steps[0].classes) out.push(`${where}: its recording has no classes; run node scripts/verify.mjs`);
           if (wants.panel === 'levels') {
@@ -1711,6 +1963,8 @@
                 if (G && lines(trace.steps[k]) - lines(trace.steps[j - 1]) !== (G.passes ? G.handlers.filter((h) => h.name !== 'ConsoleHandler' && levelOf(log.level) >= levelOf(h.level)).length : 0)) out.push(`${where}: the gates of line ${log.line} do not agree with what the program printed`);
               }
           }
+          if (wants.inside && !wants.panel && !JSON.stringify(trace.steps.at(-1)).includes('"inside"') && !trace.steps.some((s) => s.heap.some((o) => o.items || o.inside))) out.push(`${where}: its recording has no collection; run node scripts/verify.mjs`);
+          if (PIPES.includes(wants.panel)) trace.steps.forEach((s) => s.pipe && s.pipe.events.length > 97 && out.push(`${where}: more than 97 things happen in one pipeline`));
           if (trace.truncated) out.push(`${where}: the recording was cut for being too long`);
           const show = sc.show || model.show || {};
           for (const need of ['flow', 'zones']) if (show.panel && NEEDS[show.panel].includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
@@ -1740,10 +1994,10 @@
   }
 
   // What the recorder has to bring for each panel, besides memory: scripts/verify.mjs asks it.
-  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told' };
+  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told', stream: 'pipes', gather: 'pipes' };
   // Those a recording has once, for the whole program, even when it does not compile.
-  const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs'];
-  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
+  const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs', 'pipes'];
+  const needs = (show) => [...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
-  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, needs, NEEDS };
+  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, needs, NEEDS };
 })();

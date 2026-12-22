@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Groups.java","sha256":"80d76c4d39aa3c9f27fe838613af532d1fab59b5645ff0425eec0b08cf136b0f","kind":"prints","out":"{drama=1, novel=2}\n{drama=[Faust], novel=[Emma, Dune]}\n{drama=96.0, novel=443.0}\n{drama=Faust, novel=Emma+Dune}\n{drama=0, novel=2}\n"},
+    {"file":"Parts.java","sha256":"1509b4e86cd362ddfc275357f7f7f89e822a6cebd60567f1784ca9329bd0214a","kind":"prints","out":"{false=[7], true=[21, 14]}\n{false=[21, 14, 7], true=[]}\n{false=7, true=35}\n{false=[21, 14, 7]}\n{false=[], true=[]}\n"},
+    {"file":"Reduces.java","sha256":"fdc2117e30bb3e4e6d62987c0e81131c10a1a1a911eca6e12447bee5b51f821a","kind":"prints","out":"42 Optional[21]\n0 Optional.empty\n2058\n142\nEmmaDune\n"},
+    {"file":"ToMaps.java","sha256":"ca38a7973edff29a94b75ef85121fe98ae5715e779dde2dbd14603c2506bc391","kind":"throws","exception":"java.lang.IllegalStateException","message":"Duplicate key 4 (attempted merging values Emma and Dune)","line":9,"out":"{D=4, E=4, F=5}\n{4=Dune, 5=Faust}\n"},
+    {"file":"Together.java","sha256":"9f8caae96d2c5ccef21b90cfde4a7c032c9886ce546559550a82b2646a284808","kind":"prints","out":"[Emma, Dune, Faust]\n4.333333333333333\n3\n3 EmmaDuneFaust\nOptional[Faust]\n3\n"},
+    {"file":"Types.java","sha256":"1517c4a0dc6619b8a2cf555658d4f8f2ab9312865d9eb66bab4d0da9409b8e95","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: inference variable D has incompatible equality constraints java.lang.Integer,java.lang.Long"},{"code":"compiler.err.prob.found.req","line":8,"message":"incompatible types: inference variable R has incompatible bounds\n    equality constraints: java.util.Map<K,java.util.List<T>>\n    upper bounds: java.util.Map<java.lang.Integer,java.lang.String>,java.lang.Object"},{"code":"compiler.err.prob.found.req","line":9,"message":"incompatible types: inferred type does not conform to upper bound(s)\n    inferred: java.lang.Double\n    upper bound(s): java.lang.Integer,java.lang.Object"},{"code":"compiler.err.prob.found.req","line":10,"message":"incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"}]}
+  ]
+}

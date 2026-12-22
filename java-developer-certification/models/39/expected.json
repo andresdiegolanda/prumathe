@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Box.java","sha256":"d47e25322cc1b3cd82e7416636dabad4f7b389d66ba9df757a3bd38414d387ac","kind":"prints","out":"474\n"},
+    {"file":"BoxAverage.java","sha256":"4f9034513a7662a9996fad39d2707a029639117646e69418b159b134a6cebc48","kind":"prints","out":"293.3333333333333\n"},
+    {"file":"BoxEmpty.java","sha256":"9e660e5739a13a78f5b6a0c965e9603201c7d9103ad5f806d22b2112b2cb16ff","kind":"prints","out":"0\n"},
+    {"file":"BoxGet.java","sha256":"c405ebdb05ce9e6a3a1765dd8ebadf4ecdc66fe25a8d401fdf24216f3f1b681b","kind":"throws","exception":"java.util.NoSuchElementException","message":"No value present","line":9,"out":""},
+    {"file":"Flat.java","sha256":"34adb85c3be932aff154079155269c965b47d692fd04db92bf1f891d84d9ee53","kind":"prints","out":"[310, 96, 474]\n"},
+    {"file":"FlatMap.java","sha256":"75da8c2a219a7912b6076b26e9f46611085da1ea602df1563660c8f006f483a4","kind":"prints","out":"[2, 0, 1]\n"},
+    {"file":"Stations.java","sha256":"aba8b63bbf08cf0420150f74c49774a1b5f4984ed75ce04bf989002810f13d3c","kind":"prints","out":"[96, 88]\n"},
+    {"file":"StationsDrop.java","sha256":"702139d7fa2d10bbfb4775f27974533148ca220be6aad2525cd2edf2d03c9bdf","kind":"prints","out":"[310, 88, 474]\n"},
+    {"file":"StationsTake.java","sha256":"439b2721f2d85da2f75fe9aeace3187cfd3144ad36e2ff71536e6970d832503e","kind":"prints","out":"[96]\n"}
+  ]
+}

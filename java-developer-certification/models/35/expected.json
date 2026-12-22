@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Grows.java","sha256":"b340373f3fb0e3d92c65756e500c0c5ae4f1ec088d772308e876a2f455a27c14","kind":"prints","out":"[7, 14, 30]\n"},
+    {"file":"GrowsEmpty.java","sha256":"0ba9cedfbf508d9e8011339cba911c34ff12952f3b4ffaccb6eb06bdf24e4e7f","kind":"prints","out":"[7, 14, 30]\n"},
+    {"file":"Removes.java","sha256":"3e36d636bcbc3c94f6a28534dac2b7661a77536e352209081b3ae9c443664b21","kind":"prints","out":"[1, 2]\n"},
+    {"file":"RemovesOut.java","sha256":"acc50fe7334093407e5e9ec1d15e8d56fe677d1f895ca55328d616e168fd8990","kind":"throws","exception":"java.lang.IndexOutOfBoundsException","message":"Index 3 out of bounds for length 3","line":9,"out":""},
+    {"file":"RemovesValue.java","sha256":"8e5d5e013bc44f85c1310cb34f1dc99d1e640b8fd0ab99bd730073966ed643e9","kind":"prints","out":"[3, 2]\n"},
+    {"file":"View.java","sha256":"1826a0ff01be7d18c9039ea49b176cf03634437b2ca5360683632dd7e9aca513","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":10,"out":"Ulises\n"},
+    {"file":"ViewCopy.java","sha256":"f49d8b7b48344ebfe872c4ca81776fa4d365719bfeffcc85af72dd6b4bd5ac22","kind":"prints","out":"Emma\n"},
+    {"file":"ViewFixed.java","sha256":"5a6e1ee21bd0ccdb7ed76f77ea62e90e87c10ee49ebf272a897a71cc43b6fb31","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":10,"out":"[Emma, Dune, Faust]\n"},
+    {"file":"ViewPart.java","sha256":"dd6c201ff3a24b45420166461e1e4f73790d8970804aad88979eedb2145d768a","kind":"prints","out":"[Emma, Ulises, Faust]\n[Emma, Ulises, Faust, Odas]\n"}
+  ]
+}

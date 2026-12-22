@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Buckets.java","sha256":"07a0ec09f86527f83bbb1d4b487aac0e93c2d27d5aa27c6d8ac26242a1caccc1","kind":"prints","out":""},
+    {"file":"BucketsNoEquals.java","sha256":"2fdd15d8553916f757331a1468b9681b0ff1de52cc5e36744660607a7d9fb0ef","kind":"prints","out":""},
+    {"file":"BucketsOne.java","sha256":"e9c5b7c4338335e8daf725e7a7b0d7e91dd7c9e8cd3e15b758c4cfcecd0cfe45","kind":"prints","out":""},
+    {"file":"Lost.java","sha256":"4cd807ee766899071b3d0ce08d13e785ca651dc4e73cd3f4dd96b4e3f357c0ae","kind":"prints","out":"false\n"},
+    {"file":"LostNot.java","sha256":"ce3e8eb197dba561b9c6c5bc486b6194e8ead51512c265436ef75eb106a9d0ef","kind":"prints","out":"true\n"},
+    {"file":"LostTwice.java","sha256":"a7eaf9bb1eb131c2115debd9ec07fb0abb54dc7fb77567dab5f0717fee7d97ca","kind":"prints","out":"true\n"},
+    {"file":"Order.java","sha256":"06efb86939f2680e77d770c42800aa629aec3561cd9715fb4b6bde37b060b896","kind":"prints","out":"{Faust=96, Dune=310, Emma=474}\n"},
+    {"file":"OrderLinked.java","sha256":"476ab9326061176c471dd807441473c542ddb664b39e50901094208957ebe0af","kind":"prints","out":"{Emma=474, Dune=310, Faust=96}\n"},
+    {"file":"OrderTree.java","sha256":"42d0110dbbbb81a1e1baa15be8822fab3daa56965377e92bc58f4241ea631ab4","kind":"prints","out":"{Dune=310, Emma=474, Faust=96}\n"}
+  ]
+}

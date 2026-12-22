@@ -445,6 +445,81 @@ window.JAVA_FRAGMENTS = {
    }
   ]
  },
+ "control/35/c1": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = new ArrayList<>();\n    a.add(2);\n    a.add(1);\n    a.add(0);\n    a.remove(2);\n    a.remove(Integer.valueOf(2));\n    a.add(0, 9);\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[9, 1]\n"
+ },
+ "control/35/c2": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>();\n    Collections.addAll(a, \"a\", \"b\", \"c\");\n    var part = a.subList(0, 2);\n    part.add(\"x\");\n    part.remove(\"a\");\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[b, x, c]\n"
+ },
+ "control/36/c1": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"b\", 1);\n    m.merge(\"a\", 5, Integer::sum);\n    m.merge(\"b\", 2, Integer::sum);\n    m.merge(\"a\", 1, (x, y) -> null);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{b=3}\n"
+ },
+ "control/36/c2": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Set<Integer> a = new HashSet<>();\n    a.add(3);\n    a.add(3);\n    System.out.print(a.size());\n    Set<Integer> b = Set.of(3, 4, 3);\n    System.out.println(b.size());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "duplicate element: 3",
+  "line": 9,
+  "out": "1"
+ },
+ "control/37/c1": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.push(\"a\");\n    d.add(\"b\");\n    d.push(\"c\");\n    d.offerLast(\"d\");\n    System.out.print(d.pop());\n    System.out.print(d.pollLast());\n    System.out.println(d.remove());\n  }\n}",
+  "kind": "prints",
+  "out": "cda\n"
+ },
+ "control/37/c2": {
+  "code": "import java.util.*;\nimport static java.util.Comparator.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var s = new TreeSet<String>(\n        comparing(String::length));\n    s.add(\"bb\");\n    s.add(\"a\");\n    s.add(\"cc\");\n    s.add(\"ddd\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, bb, ddd]\n"
+ },
+ "control/38/c1": {
+  "code": "import java.util.stream.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"b\", \"c\")\n        .peek(s -> System.out.print(s))\n        .filter(s -> !s.equals(\"b\"))\n        .map(s -> s.toUpperCase())\n        .forEach(System.out::print);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "aAbcC\n"
+ },
+ "control/38/c2": {
+  "code": "import java.util.stream.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    s.filter(n -> n > 1);\n    System.out.println(s.count());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "stream has already been operated upon or closed",
+  "line": 7,
+  "out": ""
+ },
+ "control/39/c1": {
+  "code": "import java.util.stream.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\n        Stream.of(2, 4, 5, 6)\n            .takeWhile(n -> n % 2 == 0)\n            .map(n -> n * 10)\n            .toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[20, 40]\n"
+ },
+ "control/39/c2": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> days = List.of(21, 14);\n    int total = days.stream()\n        .filter(n -> n > 10)\n        .sum();\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 8,
+    "message": "cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"
+   }
+  ]
+ },
+ "control/40/c1": {
+  "code": "import java.util.stream.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var map = Stream.of(\"a\", \"bb\", \"c\")\n        .collect(Collectors.toMap(\n            s -> s.length(), s -> s));\n    System.out.println(map);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "Duplicate key 1 (attempted merging values a and c)",
+  "line": 6,
+  "out": ""
+ },
+ "control/40/c2": {
+  "code": "import java.util.stream.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var map = Stream.of(3, 4, 5).collect(\n        Collectors.partitioningBy(\n            n -> n > 9,\n            Collectors.counting()));\n    System.out.println(map);\n  }\n}",
+  "kind": "prints",
+  "out": "{false=3, true=0}\n"
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

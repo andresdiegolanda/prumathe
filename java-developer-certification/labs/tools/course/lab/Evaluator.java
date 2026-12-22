@@ -116,6 +116,11 @@ final class Evaluator extends TreePathScanner<Void, Void> {
   /** The evaluation of every expression, in the order each one ended. */
   static List<Entry> evaluate(Runner.Compiled c, String main, String printed) throws Exception {
     Evaluator e = read(c);
+    return e.entries(again(c, main, printed, e.rewritten()));
+  }
+
+  /** Runs a program rewritten to call {@link Tape}, which has to print the same as before, and gives what Tape wrote down. */
+  static List<String> again(Runner.Compiled c, String main, String printed, String rewritten) throws Exception {
     Path work = Files.createTempDirectory("tape");
     try {
       JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
@@ -123,8 +128,8 @@ final class Evaluator extends TreePathScanner<Void, Void> {
       String tools = System.getProperty("java.class.path");
       try (StandardJavaFileManager files = javac.getStandardFileManager(seen, null, StandardCharsets.UTF_8)) {
         files.setLocationFromPaths(StandardLocation.CLASS_OUTPUT, List.of(work));
-        if (!javac.getTask(null, files, seen, List.of("-cp", tools), null, List.of(new Runner.Source(c.unit(), e.rewritten()))).call()) {
-          throw new IllegalStateException(c.name() + " cannot be rewritten: " + seen.getDiagnostics() + "\n" + e.rewritten());
+        if (!javac.getTask(null, files, seen, List.of("-cp", tools), null, List.of(new Runner.Source(c.unit(), rewritten))).call()) {
+          throw new IllegalStateException(c.name() + " cannot be rewritten: " + seen.getDiagnostics() + "\n" + rewritten);
         }
       }
       Path log = work.resolve("tape.txt");
@@ -136,7 +141,7 @@ final class Evaluator extends TreePathScanner<Void, Void> {
       String out = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
       if (!process.waitFor(Runner.SECONDS, TimeUnit.SECONDS)) process.destroyForcibly();
       if (!out.equals(printed)) throw new IllegalStateException(c.name() + " prints something else when it is rewritten: " + out);
-      return Files.exists(log) ? e.entries(Files.readAllLines(log)) : List.of();
+      return Files.exists(log) ? Files.readAllLines(log) : List.of();
     } finally {
       Runner.delete(work);
     }

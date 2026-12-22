@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Short.java","sha256":"cd0c9f50e47065a7df2db7df96a5b01e47728d7174b72b1fcf6d7dd417c0de1d","kind":"prints","out":"9\n"},
+    {"file":"ShortAny.java","sha256":"01b145211b48f2e3fdcddf0f471c6072ef53f2bebb7b92adac417536c8ab6a8b","kind":"prints","out":"true\n"},
+    {"file":"ShortLimit.java","sha256":"ab1cc7fc8993cd993db2d3cb71e3c1f25a8170ec9bbf47f7e982f99b286a58fe","kind":"prints","out":"[9, 27]\n"},
+    {"file":"Travel.java","sha256":"9c12c974029f223d581d9b3d8f7e7ed54c335340231a414f5ed2f94cba349d43","kind":"prints","out":"ready\n31\n47\n"},
+    {"file":"TravelNone.java","sha256":"705c3cce3495e700c5bdd776f9728c0f1e34923b7856298a5f43cc5df2c6858c","kind":"prints","out":"ready\nend\n"},
+    {"file":"TravelSorted.java","sha256":"15b7510bc53c69d6e0df4d378ed07d463ba80054ab8470a3119e680caf2df1b0","kind":"prints","out":"ready\n9\n31\n47\n"},
+    {"file":"Twice.java","sha256":"e2173c144cf73491b953249b1c0cad84a6212c1ac8cd9087aa214028d1916bcb","kind":"throws","exception":"java.lang.IllegalStateException","message":"stream has already been operated upon or closed","line":9,"out":"310\n96\n"},
+    {"file":"TwiceNew.java","sha256":"48a4df89e05c74b40a49ca71f56c7045451c62ea8e50c05654320ad2b5170a99","kind":"prints","out":"310\n96\n310\n96\n"}
+  ]
+}

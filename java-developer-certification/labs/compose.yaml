@@ -7,7 +7,7 @@ name: java-developer-certification
 services:
   jdk:
     build: .
-    image: java-certification-lab:0.6.0
+    image: java-certification-lab:0.7.0
     working_dir: /lab
     network_mode: none
     stdin_open: true

@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"892b6debc9c92c67d379c12b681decbf4c8c7c1b8e338cac2f56eee457a000d1","kind":"throws","exception":"java.lang.IllegalStateException","message":"Duplicate key 1 (attempted merging values a and c)","line":6,"out":""},
+    {"file":"c2.java","sha256":"6716f641bd753db5ac3f6bfd8e7b0823b9d6f4c1abbfae03797663d29f523902","kind":"prints","out":"{false=3, true=0}\n"}
+  ]
+}

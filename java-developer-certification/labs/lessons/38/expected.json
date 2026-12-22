@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Infinite.java","sha256":"de8fb0b5f43aa0043132efd2cebfa29bef3ba9b8eea09ea8fe6a4328faf750e1","kind":"prints","out":"[1, 2, 4, 8, 16]\n[1, 3, 9, 27]\n[Emma, Emma]\n22\n[3, 4, 5]\n"},
+    {"file":"Lazy.java","sha256":"295d8f1ffb50699fd1287549b96b0a9dcf574029e34108cb6d406ba2e5eec061","kind":"prints","out":"nothing yet\nsees Emma\nsees Dune\nsees Faust\n[EMMA, DUNE, FAUST]\n"},
+    {"file":"Once.java","sha256":"8e491bcebbadc4683ac003aef6e2d3435f34290174dcc250a2711f2adcdbde40","kind":"throws","exception":"java.lang.IllegalStateException","message":"stream has already been operated upon or closed","line":8,"out":"2\n"},
+    {"file":"Peek.java","sha256":"6416dbc140313c32ebdb086c86af355284cfac43c0b38cbe7e3819eead15d4e3","kind":"prints","out":"in Emma\nin Dune\nin Faust\nout Faust\n5\n"},
+    {"file":"Sources.java","sha256":"a4ad6ec5383216deabff55667292d634099cb67cdab4efb2839c5275d8da6597","kind":"prints","out":"2\n35\n6 10\n[1, 2, 3]\n[Emma21]\n2\nfalse\n"},
+    {"file":"Stops.java","sha256":"179804f72e0058b607e380bbabb534d34f2af3f51debc038b9e94fd4e2f6c27c","kind":"prints","out":"21 14 true\n21 14 7 7\n21 [21]\ntrue\n"}
+  ]
+}

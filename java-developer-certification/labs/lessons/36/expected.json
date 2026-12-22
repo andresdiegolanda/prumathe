@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Answers.java","sha256":"86870104af6b929c32b305f7e6967fc51242491c66cc60ff85f51870c2d009be","kind":"prints","out":"null 21\n14 null\nnull 0\nnull 7\nnull true null\n{Emma=14, Faust=null}\n"},
+    {"file":"Contract.java","sha256":"ef6aaaa68288aad86cdee4701f4f3b0fbf810589581be44a6560f74e778f3a57","kind":"prints","out":"true false\ntrue false\nfalse true\n"},
+    {"file":"Factories.java","sha256":"46961e4623396f06fc0e099a5cef2acc611b5ed3a6a6ce7d694846de2617fc59","kind":"prints","out":"Map.of put: UnsupportedOperationException\nMap.of twice: IllegalArgumentException\nMap.of null: NullPointerException\nMap.of get null: NullPointerException\nHashMap get null: ok\nSet.copyOf twice: ok\n{Dune=14}\n"},
+    {"file":"Merge.java","sha256":"843628f551f5a9ec0f067ebbbea1b330e60e95b8c890e9555f21f0af591ee3ac","kind":"prints","out":"{Dune=1, Emma=2}\n{Emma=2}\n{Emma=20, Faust=5}\n{4=[Emma, Dune], 5=[Faust]}\n"},
+    {"file":"Sets.java","sha256":"91e37bd37e045dbf8924dd5a53c9ed3e33cb6116f40c7e6f6d6a2dff64b657a7","kind":"prints","out":"true false [Dune, Emma, Faust]\n[Emma] [Dune, Faust]\ntrue [Dune, Emma, Faust, Odas]\n"},
+    {"file":"Walk.java","sha256":"88249e601666c9016bc38810d1b73062fa93650ea8c1143dd9b872fad624b861","kind":"prints","out":"Faust 14\n{Faust=19}\n"}
+  ]
+}

@@ -18,13 +18,12 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 6 | The inner array of a list; the buckets of a map; the row with two ends; the pipeline an element travels | El arreglo interno de una lista; las cubetas de un mapa; la fila de dos extremos; la cadena por la que viaja un elemento |
 | 7 | Several stacks over one heap; the monitor of an object; the queue of tasks; virtual threads taking turns on their carriers | Varias pilas sobre un mismo montón; el monitor de un objeto; la cola de tareas; los hilos virtuales turnándose sobre sus portadores |
 | 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
 
-Three figures are not memory and are drawn by hand: the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording, and so are the type tree of unit 4 and the shapes of the functions of unit 5, which come from the compiler: [TEACHING.md](TEACHING.md) says how.
+Three figures are not memory and are drawn by hand: the pipes of input and output, the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording; so are the type tree of unit 4 and the shapes of the functions of unit 5, which come from the compiler, and the pipeline of a stream, of unit 6, which comes from running the program once more: [TEACHING.md](TEACHING.md) says how.
 
-Tres figuras no son memoria y se dibujan a mano: la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación, y también el árbol de tipos de la unidad 4 y las formas de las funciones de la unidad 5, que salen del compilador: [TEACHING.md](TEACHING.md) dice cómo.
+Tres figuras no son memoria y se dibujan a mano: las tuberías de entrada y salida, el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación; también el árbol de tipos de la unidad 4 y las formas de las funciones de la unidad 5, que salen del compilador, y la cadena de un stream, de la unidad 6, que sale de correr el programa una vez más: [TEACHING.md](TEACHING.md) dice cómo.
 
 ## The live viewer / El visor en vivo
 
@@ -32,9 +31,9 @@ The recorder of the kit is built: `lab trace File.java` prints the recording of 
 
 El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
 
-Still to solve in the recorder: it does not look inside the objects of the JDK, so what is reached only through a collection is recorded as unreachable; and it has not been tried with several threads or virtual threads.
+Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; what is reached only through another object of the JDK is recorded as unreachable; and it has not been tried with several threads or virtual threads.
 
-Falta resolver en el grabador: no mira adentro de los objetos del JDK, así que aquello a lo que se llega solo a través de una colección queda grabado como inalcanzable; y no se probó con varios hilos ni con hilos virtuales.
+Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo cuando un modelo lo pide; aquello a lo que se llega solo a través de otro objeto del JDK queda grabado como inalcanzable; y no se probó con varios hilos ni con hilos virtuales.
 
 ## The big picture / El panorama
 
@@ -386,70 +385,38 @@ Las lecciones 29 a 34 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 6. Collections and streams / Unidad 6. Colecciones y streams
 
+Lessons 35 to 40 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey J, an element travels a stream, through 38, 39 and 40, and the stops of journey G about what the list keeps inside, for 35.
+
+Las lecciones 35 a 40 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido J, un elemento recorre un stream, por la 38, la 39 y la 40, y las paradas del recorrido G sobre lo que la lista guarda adentro, para la 35.
+
 **35 · Lists / Listas**
 
-- Scope: an `ArrayList` is an array that grows. There are lists that accept no changes and lists that are a view of something else.
-- Model: the inner array with its size and its capacity; a view that shares boxes with the original array.
-- Lab: the two versions of `remove`, a list of fixed size, views.
 - Traps: `remove(1)` on a `List<Integer>`; `List.of` with `null` or with `add`; `Arrays.asList` with `add` and with `set`; modifying while iterating; what `toArray()` returns.
-- Alcance: un `ArrayList` es un arreglo que crece. Hay listas que no admiten cambios y listas que son una vista de otra cosa.
-- Modelo: el arreglo interno con su tamaño y su capacidad; una vista que comparte cajas con el arreglo original.
-- Laboratorio: las dos versiones de `remove`, una lista de tamaño fijo, vistas.
 - Trampas: `remove(1)` sobre `List<Integer>`; `List.of` con `null` o con `add`; `Arrays.asList` con `add` y con `set`; modificar mientras se recorre; lo que devuelve `toArray()`.
 
 **36 · Sets and maps / Conjuntos y mapas**
 
-- Scope: `hashCode` chooses the bucket and `equals` decides whether it was already there. Insertion order, natural order or no promised order. The `Map` API.
-- Model: the buckets; the `hashCode` of an object changes and it falls into another one, or it is no longer found.
-- Lab: the contract of `hashCode`, `merge` and `compute`, the immutable factories.
 - Traps: the object that is no longer found; `Set.of` with a repeated element; `merge` when the function returns `null`; treating the order of a `HashMap` as promised; what `put` returns.
-- Alcance: `hashCode` elige la cubeta y `equals` decide si ya estaba. Orden de inserción, orden natural o ningún orden prometido. La API de `Map`.
-- Modelo: las cubetas; se cambia el `hashCode` de un objeto y cae en otra, o deja de encontrarse.
-- Laboratorio: el contrato de `hashCode`, `merge` y `compute`, las fábricas inmutables.
 - Trampas: el objeto que deja de encontrarse; `Set.of` con un repetido; `merge` cuando la función devuelve `null`; tratar el orden de un `HashMap` como prometido; lo que devuelve `put`.
 
 **37 · Queues, stacks and order / Colas, pilas y orden**
 
-- Scope: a `Deque` has two ends and three families of methods. Sequenced collections name the first and the last. `Comparable` and `Comparator` define the order.
-- Model: a row with two ends: each method goes in or out through one; a sorted tree.
-- Lab: the ends of a `Deque`, methods of the sequenced collections, chained comparators.
 - Traps: through which end each method goes in and out; `remove()` versus `poll()` with the queue empty; a `TreeSet` of objects with no order; `binarySearch` without sorting; `reversed()` is a view.
-- Alcance: un `Deque` tiene dos extremos y tres familias de métodos. Las colecciones secuenciadas dan nombre al primero y al último. `Comparable` y `Comparator` definen el orden.
-- Modelo: una fila con dos extremos: cada método entra o sale por uno; un árbol ordenado.
-- Laboratorio: los extremos de un `Deque`, métodos de las colecciones secuenciadas, comparadores encadenados.
 - Trampas: por qué extremo entra y sale cada método; `remove()` frente a `poll()` con la cola vacía; un `TreeSet` de objetos sin orden; `binarySearch` sin ordenar; `reversed()` es una vista.
 
 **38 · A lazy pipeline / Una cadena perezosa**
 
-- Scope: source, intermediate operations and terminal operation. Nothing runs until the terminal one, and each element travels the whole pipeline before the next.
-- Model: the pipeline, with an element that travels station by station; with no terminal operation, nothing moves.
-- Lab: laziness, a stream used twice, an infinite stream.
 - Traps: the pipeline with no terminal operation prints nothing; reusing a stream; the order in which `peek` prints; `iterate` without `limit`; `sorted` before `limit` on an infinite stream.
-- Alcance: fuente, operaciones intermedias y operación terminal. Nada corre hasta la terminal, y cada elemento recorre toda la cadena antes que el siguiente.
-- Modelo: la cadena, con un elemento que viaja estación por estación; sin terminal, nada se mueve.
-- Laboratorio: pereza, un stream usado dos veces, un stream infinito.
 - Trampas: la cadena sin terminal no imprime; reusar un stream; el orden en que imprime `peek`; `iterate` sin `limit`; `sorted` antes de `limit` en un stream infinito.
 
 **39 · Filter, transform and sort / Filtrar, transformar y ordenar**
 
-- Scope: the intermediate and terminal operations in common use, the streams of primitives and `Optional`.
-- Model: the stations of the pipeline; the `Optional` box, full or empty.
-- Lab: `flatMap`, streams of primitives, `Optional`.
 - Traps: the type `average()` returns; `sum()` does not exist on `Stream<Integer>`; `get` on an empty `Optional`; `toList()` accepts no changes; `takeWhile` versus `filter`.
-- Alcance: las operaciones intermedias y terminales de uso común, los streams de primitivas y `Optional`.
-- Modelo: las estaciones de la cadena; la caja `Optional`, llena o vacía.
-- Laboratorio: `flatMap`, streams de primitivas, `Optional`.
 - Trampas: el tipo que devuelve `average()`; `sum()` no existe en `Stream<Integer>`; `get` sobre un `Optional` vacío; `toList()` no admite cambios; `takeWhile` frente a `filter`.
 
 **40 · Reduce and group / Reducir y agrupar**
 
-- Scope: `reduce` in its three forms; `collect` and the collectors: to a map, by groups, by partition, with one collector inside another.
-- Model: buckets by key that fill while the elements pass, with the inner collector in each one.
-- Lab: `reduce`, `toMap` with repeated keys, grouping with a second collector.
 - Traps: `toMap` with a repeated key; the type of the result of `groupingBy`; `partitioningBy` always brings both keys; `reduce` with no identity returns `Optional`; `averagingInt` gives `Double`.
-- Alcance: `reduce` en sus tres formas; `collect` y los colectores: a mapa, por grupos, por partición, con un colector adentro de otro.
-- Modelo: cubetas por clave que se llenan mientras pasan los elementos, con el colector de adentro en cada una.
-- Laboratorio: `reduce`, `toMap` con claves repetidas, agrupar con un segundo colector.
 - Trampas: `toMap` con una clave repetida; el tipo del resultado de `groupingBy`; `partitioningBy` siempre trae las dos claves; `reduce` sin identidad devuelve `Optional`; `averagingInt` da `Double`.
 
 ### Unit 7. Threads / Unidad 7. Hilos

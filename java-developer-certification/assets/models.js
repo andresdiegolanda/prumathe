@@ -1574,6 +1574,376 @@ window.JAVA_MODELS = (() => {
         },
       ],
     },
+    // 35 Lists
+    'inner-array': {
+      show: { inside: true },
+      scenes: [
+        {
+          program: '35/Grows',
+          control: {
+            key: 'room',
+            label: B('new ArrayList', 'new ArrayList'),
+            options: [['35/Grows', '(3)', '(3)'], ['35/GrowsEmpty', '()', '()']],
+            stories: {
+              '35/GrowsEmpty': [
+                M('With no number, the documentation speaks of an initial capacity of ten. This JDK has not made those boxes yet: its array has 0.', 'Sin un número, la documentación habla de una capacidad inicial de diez. Este JDK todavía no hizo esas cajas: su arreglo tiene 0.', { after: 5, mark: ['days.size'] }),
+                M('The first add makes the ten of them, and takes one.', 'El primer add hace las diez, y ocupa una.', { after: 6, mark: ['days[0]', 'days.size'] }),
+                M('The rest is as before, and this array never had to be replaced: there was always room.', 'Lo demás es igual que antes, y a este arreglo no hubo que cambiarlo por otro: siempre hubo lugar.', { after: 10, mark: ['days.size', 'days->'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '35/Removes',
+          control: {
+            key: 'what',
+            label: B('remove', 'remove'),
+            options: [['35/Removes', '1', '1'], ['35/RemovesValue', 'Integer.valueOf(1)', 'Integer.valueOf(1)'], ['35/RemovesOut', '3', '3']],
+            stories: {
+              '35/RemovesValue': [
+                M('An Integer is an object, so this is the other method: it looks for the first element equal to 1 and removes it.', 'Un Integer es un objeto, así que este es el otro método: busca el primer elemento igual a 1 y lo saca.', { after: 9, mark: ['days[0]', 'days.size'] }),
+                M('There is no 9. Nothing leaves, and there is no exception: this remove answers false.', 'No hay ningún 9. No se va nada, y no hay excepción: este remove contesta false.', { after: 10, mark: ['days->', 'line'] }),
+                M('It prints [3, 2]. With the index, it was the 3 that left.', 'Imprime [3, 2]. Con el índice, el que se iba era el 3.', { after: 11, mark: ['out'] }),
+              ],
+              '35/RemovesOut': [
+                M('The indexes go from 0 to 2. There is an element 3, but nobody is asking for it.', 'Los índices van de 0 a 2. Hay un elemento 3, pero nadie está preguntando por él.', { after: 8, mark: ['days[1]'] }),
+                M('remove(3) asks for index 3: IndexOutOfBoundsException.', 'remove(3) pide el índice 3: IndexOutOfBoundsException.', { after: 9, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '35/View',
+          control: {
+            key: 'list',
+            label: B('list', 'list'),
+            options: [['35/View', 'asList', 'asList'], ['35/ViewPart', 'subList', 'subList'], ['35/ViewCopy', 'new ArrayList', 'new ArrayList'], ['35/ViewFixed', 'List.of', 'List.of']],
+            stories: {
+              '35/ViewPart': [
+                M('subList(1, 3) is a view too, of a list this time: it sees boxes 1 and 2. Box 3 does not count.', 'subList(1, 3) también es una vista, esta vez de una lista: ve las cajas 1 y 2. La 3 no entra.', { after: 8, mark: ['list->', 'names[1]', 'names[2]'] }),
+                M('Box 0 of the view is box 1 of names.', 'La caja 0 de la vista es la caja 1 de names.', { after: 9, mark: ['list[0]'] }),
+                M('What it looks at can grow, so this view does accept add. The element goes into names, and the view now sees 3 boxes.', 'Lo que mira puede crecer, así que esta vista sí acepta add. El elemento entra en names, y la vista ahora ve 3 cajas.', { after: 11, mark: ['names[3]', 'list->'] }),
+              ],
+              '35/ViewCopy': [
+                M('new ArrayList copies what is in the boxes into an array of its own. Three arrows are copied; no String is.', 'new ArrayList copia lo que hay en las cajas a un arreglo propio. Se copian tres flechas; ningún String.', { after: 8, mark: ['list->', 'names->'] }),
+                M('From here on, each one goes its own way: names[0] is still Emma.', 'Desde acá, cada uno va por su lado: names[0] sigue siendo Emma.', { after: 10, mark: ['names[0]', 'list[0]', 'out'] }),
+                M('And add works: this array does belong to the list.', 'Y add funciona: este arreglo sí es de la lista.', { after: 11, mark: ['list[3]', 'list.size'] }),
+              ],
+              '35/ViewFixed': [
+                M('List.of copies too. Its list has 3 boxes, and it will never have others.', 'List.of también copia. Su lista tiene 3 cajas, y no va a tener otras.', { after: 7, mark: ['list->'] }),
+                M('The array changes, and the list does not notice.', 'El arreglo cambia, y la lista no se entera.', { after: 8, mark: ['names[1]', 'list[1]'] }),
+                M('set is a change as well: UnsupportedOperationException.', 'set también es un cambio: UnsupportedOperationException.', { after: 10, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 36 Sets and maps
+    buckets: {
+      show: { inside: true },
+      scenes: [
+        {
+          program: '36/Buckets',
+          control: {
+            key: 'key',
+            label: B('Key has', 'Key tiene'),
+            options: [['36/Buckets', 'both methods', 'los dos métodos'], ['36/BucketsNoEquals', 'no equals', 'sin equals'], ['36/BucketsOne', 'hashCode 1', 'hashCode 1']],
+            stories: {
+              '36/BucketsNoEquals': [
+                M('The first two are the same as before: both in bucket 5.', 'Las dos primeras son iguales que antes: las dos en la cubeta 5.', { after: 6, mark: ['m[5]'] }),
+                M('The third one lands there too. With no equals of its own, the one of Object answers, and it only accepts the very same object: this is another one.', 'La tercera también cae ahí. Sin un equals propio contesta el de Object, y ese solo acepta el mismísimo objeto: este es otro.', { after: 7, mark: ['m[5]', 'm.size'] }),
+                M('Size 3. There are two keys with a 5, and no way to get to their values without the same object in hand.', 'Tamaño 3. Hay dos claves con un 5, y no hay forma de llegar a sus valores sin tener el mismo objeto a mano.', { end: true, mark: ['m.size'] }),
+              ],
+              '36/BucketsOne': [
+                M('Every key answers 1, so all of them go to the same bucket. The contract allows it: different objects can have the same hashCode.', 'Todas las claves contestan 1, así que van todas a la misma cubeta. El contrato lo permite: objetos distintos pueden tener el mismo hashCode.', { after: 6, mark: ['m[1]'] }),
+                M('equals still tells them apart, and the map is right: size 2. But the more keys share a bucket, the more there is to look through.', 'equals las sigue distinguiendo, y el mapa está bien: tamaño 2. Pero cuantas más claves comparten una cubeta, más hay que buscar.', { after: 7, mark: ['m[1]', 'm.size'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '36/Lost',
+          control: {
+            key: 'then',
+            label: B('It changes', 'Cambia'),
+            options: [['36/Lost', 'n', 'n'], ['36/LostTwice', 'n, and add', 'n, y add'], ['36/LostNot', 'days', 'days']],
+            stories: {
+              '36/LostTwice': [
+                M('The object is in bucket 5, and its hashCode is already 7.', 'El objeto está en la cubeta 5, y su hashCode ya es 7.', { after: 7, mark: ['k.n', 'set[5]'] }),
+                M('add looks in bucket 7, does not find it, and puts it there: true. A set with the same object twice.', 'add busca en la cubeta 7, no lo encuentra, y lo pone ahí: true. Un conjunto con el mismo objeto dos veces.', { after: 8, mark: ['set[5]', 'set[7]', 'set.size'] }),
+              ],
+              '36/LostNot': [
+                M('This time days changes. Neither hashCode nor equals look at it.', 'Esta vez cambia days. Ni hashCode ni equals lo miran.', { after: 7, mark: ['k.days'] }),
+                M('The hashCode is still 5, and in bucket 5 there it is: true.', 'El hashCode sigue siendo 5, y en la cubeta 5 está: true.', { after: 8, mark: ['set[5]', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '36/Order',
+          control: {
+            key: 'map',
+            label: B('new', 'new'),
+            options: [['36/Order', 'HashMap', 'HashMap'], ['36/OrderLinked', 'LinkedHashMap', 'LinkedHashMap'], ['36/OrderTree', 'TreeMap', 'TreeMap']],
+            stories: {
+              '36/OrderLinked': [
+                M('The same buckets, and something else: the entries are linked in the order in which they went in.', 'Las mismas cubetas, y algo más: las entradas están enlazadas en el orden en que entraron.', { after: 9, mark: ['m->'] }),
+                M('Dune gets another value, and keeps its place: the key had already gone in.', 'Dune recibe otro valor, y conserva su lugar: la clave ya había entrado.', { after: 10, mark: ['m[8]'] }),
+                M('It prints Emma, Dune, Faust. And this order is promised.', 'Imprime Emma, Dune, Faust. Y este orden sí está prometido.', { after: 11, mark: ['out'] }),
+              ],
+              '36/OrderTree': [
+                M('No buckets, and nobody asks for a hashCode: this is a tree. On the left of each key goes what comes before it, and on the right, what comes after.', 'Ni cubetas, ni nadie que pida un hashCode: esto es un árbol. A la izquierda de cada clave va lo que está antes, y a la derecha, lo que está después.', { after: 9, mark: ['m[Emma]', 'm[Dune]', 'm[Faust]'] }),
+                M('Reading it from left to right gives the keys in order: Dune, Emma, Faust.', 'Leerlo de izquierda a derecha da las claves en orden: Dune, Emma, Faust.', { after: 11, mark: ['m->', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 37 Queues, stacks and order
+    'two-ends': {
+      show: { inside: true },
+      scenes: [
+        {
+          program: '37/Ends',
+          control: {
+            key: 'as',
+            label: B('The row, as', 'La fila, como'),
+            options: [['37/Ends', 'two ends', 'dos extremos'], ['37/EndsQueue', 'a queue', 'una cola'], ['37/EndsStack', 'a stack', 'una pila']],
+            stories: {
+              '37/EndsQueue': [
+                M('The variable is a Queue, which only knows one way in and one way out. offer goes in at the last end, three times.', 'La variable es una Queue, que solo conoce una entrada y una salida. offer entra por el último extremo, tres veces.', { after: 8, mark: ['q[0]', 'q[2]'] }),
+                M('poll takes out the first. The one that has been waiting the longest leaves: Emma, and then Dune.', 'poll saca al primero. Se va el que más esperó: Emma, y después Dune.', { after: 10, mark: ['a', 'b', 'q->'] }),
+              ],
+              '37/EndsStack': [
+                M('push goes in at the first end: each one pushes the others back. Faust, the last to arrive, is in front.', 'push entra por el primer extremo: cada uno empuja a los demás. Faust, el último en llegar, está adelante.', { after: 8, mark: ['row[0]'] }),
+                M('pop takes out the first, which is the last that went in: Faust, and then Dune. Emma stays at the bottom.', 'pop saca al primero, que es el último que entró: Faust, y después Dune. Emma queda en el fondo.', { after: 10, mark: ['a', 'b', 'row->'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '37/Sorted',
+          control: {
+            key: 'by',
+            label: B('The order', 'El orden'),
+            options: [['37/Sorted', 'natural', 'natural'], ['37/SortedLength', 'by length', 'por largo'], ['37/SortedNone', 'none', 'ninguno']],
+            stories: {
+              '37/SortedLength': [
+                M('Now a Comparator decides: Faust is longer than Emma, so it goes to the right.', 'Ahora decide un Comparator: Faust es más largo que Emma, así que va a la derecha.', { after: 9, mark: ['shelf[Emma]', 'shelf[Faust]'] }),
+                M('Dune has 4 letters, as many as Emma. Comparing them gives 0, and for this set that means it is already there: it does not go in.', 'Dune tiene 4 letras, igual que Emma. Compararlos da 0, y para este conjunto eso es que ya estaba: no entra.', { after: 10, mark: ['shelf.size', 'shelf[Emma]'] }),
+                M('It prints two titles. equals was never asked.', 'Imprime dos títulos. A equals no le preguntó nadie.', { after: 11, mark: ['out'] }),
+              ],
+              '37/SortedNone': [
+                M('Book is not Comparable, and nobody gave a Comparator. It compiles all the same.', 'Book no es Comparable, y nadie dio un Comparator. Igual compila.', { after: 6, mark: ['shelf->', 'emma->'] }),
+                M('The first add already wants to compare, and cannot: ClassCastException.', 'El primer add ya quiere comparar, y no puede: ClassCastException.', { after: 7, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '37/Reversed',
+          control: {
+            key: 'back',
+            label: B('back', 'back'),
+            options: [['37/Reversed', 'a view', 'una vista'], ['37/ReversedCopy', 'a copy', 'una copia'], ['37/ReversedRow', 'of a deque', 'de un deque']],
+            stories: {
+              '37/ReversedCopy': [
+                M('Here the view is only used to make a list of its own, with the elements already turned around.', 'Acá la vista se usa solo para hacer una lista aparte, con los elementos ya dados vuelta.', { after: 8, mark: ['back->', 'back[0]'] }),
+                M('The 30 goes into that one, and days does not change.', 'El 30 entra en esa, y days no cambia.', { after: 10, mark: ['back[0]', 'days->'] }),
+                M('It prints [21, 14, 7].', 'Imprime [21, 14, 7].', { after: 11, mark: ['out'] }),
+              ],
+              '37/ReversedRow': [
+                M('A Deque has the same methods, because it is a SequencedCollection too.', 'Un Deque tiene los mismos métodos, porque también es una SequencedCollection.', { after: 8, mark: ['back->', 'days[2]', 'out'] }),
+                M('And the same happens: the 30 goes in at the last end of days.', 'Y pasa lo mismo: el 30 entra por el último extremo de days.', { after: 9, mark: ['days[3]'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 38 A lazy pipeline
+    pipeline: {
+      show: { inside: true, panel: 'stream' },
+      scenes: [
+        {
+          program: '38/Travel',
+          control: {
+            key: 'end',
+            label: B('The pipeline', 'La cadena'),
+            options: [['38/Travel', 'with forEach', 'con forEach'], ['38/TravelNone', 'with no end', 'sin final'], ['38/TravelSorted', 'with sorted', 'con sorted']],
+            stories: {
+              '38/TravelNone': [
+                M('Three lines put the pipeline together and leave it in s. No lambda has run.', 'Tres líneas arman la cadena y la dejan en s. No corrió ninguna lambda.', { after: 10, mark: ['s->', '#none'] }),
+                M('The program ends: ready, end. Nobody asked for an element, so none moved.', 'El programa termina: ready, end. Nadie pidió un elemento, así que no se movió ninguno.', { after: 11, mark: ['out', '#result'] }),
+              ],
+              '38/TravelSorted': [
+                M('The 310 goes through filter and waits in sorted. It cannot go on: a smaller one may still come.', 'El 310 pasa por filter y espera en sorted. No puede seguir: todavía puede venir uno más chico.', { start: true, pass: 2, mark: ['#sorted'] }),
+                M('The three of them are in sorted now, and nothing has been printed yet.', 'Ya están los tres en sorted, y todavía no se imprimió nada.', { pass: 6, mark: ['#sorted', 'out'] }),
+                M('Only now does the first one come out, the 96. From here on they go one at a time again.', 'Recién ahora sale el primero, el 96. Desde acá vuelven a ir de a uno.', { pass: 8, mark: ['#now'] }),
+                M('9, 31 and 47.', '9, 31 y 47.', { after: 11, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '38/Short',
+          control: {
+            key: 'stop',
+            label: B('It ends with', 'Termina con'),
+            options: [['38/Short', 'findFirst', 'findFirst'], ['38/ShortLimit', 'limit(2)', 'limit(2)'], ['38/ShortAny', 'anyMatch', 'anyMatch']],
+            stories: {
+              '38/ShortLimit': [
+                M('The 9 is the first one to go through limit, which wants 2: one more is needed.', 'El 9 es el primero que pasa por limit, que quiere 2: hace falta uno más.', { start: true, pass: 7, mark: ['#limit'] }),
+                M('With the 27, limit has its two and closes. Nobody asks iterate for the 81.', 'Con el 27, limit tiene sus dos y cierra. A iterate nadie le pide el 81.', { pass: 10, mark: ['#limit', '#iterate'] }),
+                M('A list with two elements, taken from a source with no end.', 'Una lista de dos elementos, sacada de una fuente sin final.', { after: 10, mark: ['some->'] }),
+              ],
+              '38/ShortAny': [
+                M('96 / 100 gives 0. It is not a 3, so anyMatch asks for another.', '96 / 100 da 0. No es un 3, así que anyMatch pide otro.', { start: true, pass: 2, mark: ['#anyMatch'] }),
+                M('The 310 gives a 3, and with that the answer is known. The 474 does not leave the source.', 'El 310 da un 3, y con eso ya se sabe la respuesta. El 474 no sale de la fuente.', { pass: 4, mark: ['#now', '#stream'] }),
+                M('true, with two elements out of three.', 'true, con dos elementos de tres.', { after: 9, mark: ['any', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '38/Twice',
+          control: {
+            key: 'again',
+            label: B('The second time', 'La segunda vez'),
+            options: [['38/Twice', 'the same stream', 'el mismo stream'], ['38/TwiceNew', 'another stream', 'otro stream']],
+            stories: {
+              '38/TwiceNew': [
+                M('The list was not used up: line 9 asks it for another stream, and s now points at that one.', 'La lista no se gastó: la línea 9 le pide otro stream, y s ahora apunta a ese.', { after: 9, mark: ['s->', 'pages->'] }),
+                M('It goes through the two elements again.', 'Vuelve a recorrer los dos elementos.', { after: 10, mark: ['out', '#now'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 39 Filter, transform and sort
+    stations: {
+      show: { inside: true, panel: 'stream' },
+      scenes: [
+        {
+          program: '39/Stations',
+          control: {
+            key: 'op',
+            label: B('n < 100 in', 'n < 100 en'),
+            options: [['39/Stations', 'filter', 'filter'], ['39/StationsTake', 'takeWhile', 'takeWhile'], ['39/StationsDrop', 'dropWhile', 'dropWhile']],
+            stories: {
+              '39/StationsTake': [
+                M('The 96 passes. The 310 does not, and takeWhile closes there: nobody asks for more.', 'El 96 pasa. El 310 no, y takeWhile cierra ahí: nadie pide más.', { start: true, pass: 4, mark: ['#takeWhile'] }),
+                M('[96]. The 88 is also less than 100, but it never left the source.', '[96]. El 88 también es menor que 100, pero nunca salió de la fuente.', { after: 9, mark: ['some->', '#stream'] }),
+              ],
+              '39/StationsDrop': [
+                M('The other way round: as long as they pass the test, they are left out. The 96 stays behind.', 'Al revés: mientras cumplen, se quedan afuera. El 96 se queda.', { start: true, pass: 2, mark: ['#dropWhile'] }),
+                M('The 310 does not pass it. From here on the door is open, and nobody else is tested.', 'El 310 no la cumple. Desde acá la puerta está abierta, y no se prueba a nadie más.', { pass: 4, mark: ['#now'] }),
+                M('That is why the 88 goes on, although it is less than 100.', 'Por eso sigue el 88, aunque sea menor que 100.', { pass: 6, mark: ['#now'] }),
+                M('[310, 88, 474].', '[310, 88, 474].', { after: 9, mark: ['some->', '#result'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '39/Flat',
+          control: {
+            key: 'how',
+            label: B('shelf in', 'shelf en'),
+            options: [['39/Flat', 'flatMap', 'flatMap'], ['39/FlatMap', 'map', 'map']],
+            stories: {
+              '39/FlatMap': [
+                M('map always gives one thing for each one that goes in. Here, for the list with two numbers, its size.', 'map da siempre una cosa por cada una que entra. Acá, por la lista con dos números, su tamaño.', { after: 6, pass: 2, mark: ['#now'] }),
+                M('The empty list also gives one: 0.', 'La lista vacía también da una: 0.', { pass: 4, mark: ['#now'] }),
+                M('Three shelves, three results.', 'Tres estantes, tres resultados.', { after: 10, mark: ['all->'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '39/Box',
+          control: {
+            key: 'big',
+            label: B('big', 'big'),
+            options: [['39/Box', '> 400', '> 400'], ['39/BoxEmpty', '> 900', '> 900'], ['39/BoxGet', 'get()', 'get()'], ['39/BoxAverage', 'average()', 'average()']],
+            stories: {
+              '39/BoxEmpty': [
+                M('None gets to findFirst. It does not return null: it returns an Optional, empty.', 'A findFirst no le llega ninguno. No devuelve null: devuelve un Optional, vacío.', { after: 8, mark: ['big->', '#findFirst'] }),
+                M('orElse has its 0 ready.', 'orElse tiene listo su 0.', { after: 9, mark: ['out'] }),
+              ],
+              '39/BoxGet': [
+                M('The box is empty again, but this time line 9 does not ask.', 'La caja está otra vez vacía, pero esta vez la línea 9 no pregunta.', { after: 8, mark: ['big[0]'] }),
+                M('get() with nothing inside: NoSuchElementException.', 'get() sin nada adentro: NoSuchElementException.', { after: 9, mark: ['line', 'out'] }),
+              ],
+              '39/BoxAverage': [
+                M('mapToInt switches to an IntStream, which does have sum and average. The average may not exist, so there is a box here too: an OptionalDouble.', 'mapToInt pasa a un IntStream, que sí tiene sum y average. El promedio puede no existir, así que acá también hay una caja: un OptionalDouble.', { after: 8, mark: ['big->', '#mapToInt'] }),
+                M('This one opens with getAsDouble. The average of three int is a double.', 'Esta se abre con getAsDouble. El promedio de tres int es un double.', { after: 9, mark: ['big[0]', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 40 Reduce and group
+    gathering: {
+      show: { inside: true, panel: 'gather' },
+      scenes: [
+        {
+          program: '40/Reduce',
+          control: {
+            key: 'form',
+            label: B('reduce with', 'reduce con'),
+            options: [['40/Reduce', 'a start', 'un inicio'], ['40/ReduceNone', 'no start', 'sin inicio'], ['40/ReduceThree', 'another type', 'otro tipo']],
+            stories: {
+              '40/ReduceNone': [
+                M('With nothing to start from, the first element is the first result. The lambda has not run yet.', 'Sin nada de donde arrancar, el primer elemento es el primer resultado. La lambda todavía no corrió.', { start: true, pass: 1, mark: ['#sofar'] }),
+                M('From the second one on, everything is the same.', 'Desde el segundo, todo es igual.', { pass: 2, mark: ['#sofar'] }),
+                M('But the result comes in an Optional: if there had been no elements, it would be empty.', 'Pero el resultado viene en un Optional: si no hubiera habido elementos, estaría vacío.', { after: 7, mark: ['total->', '#result'] }),
+              ],
+              '40/ReduceThree': [
+                M('Strings arrive, and what is gathered is an int. The first lambda joins the two types: 0 + 4.', 'Llegan String, y lo que se junta es un int. La primera lambda une los dos tipos: 0 + 4.', { after: 6, pass: 1, mark: ['#came', '#sofar'] }),
+                M('4 + 4, and then 8 + 5. The second lambda did not take part: it joins partial results, and here there was only one.', '4 + 4, y después 8 + 5. La segunda lambda no participó: une resultados parciales, y acá hubo uno solo.', { after: 8, mark: ['total', '#result'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '40/Group',
+          control: {
+            key: 'inner',
+            label: B('In each key', 'En cada clave'),
+            options: [['40/Group', 'a list', 'una lista'], ['40/GroupCount', 'counting()', 'counting()'], ['40/GroupPart', 'partitioningBy', 'partitioningBy']],
+            stories: {
+              '40/GroupCount': [
+                M('Now each key has another collector inside, counting(). Emma and Dune went to the 4: it has 2.', 'Ahora cada clave tiene adentro otro colector, counting(). Emma y Dune fueron al 4: tiene 2.', { after: 6, pass: 3, mark: ['#4'] }),
+                M('With Odas, 3. The elements are not kept. And the value is a Long, not an Integer.', 'Con Odas, 3. Los elementos no se guardan. Y el valor es un Long, no un Integer.', { after: 9, mark: ['#4', '#5', '#result'] }),
+              ],
+              '40/GroupPart': [
+                M('The question is whether it has more than 5 letters. The two keys are there from the first element.', 'La pregunta es si tiene más de 5 letras. Las dos claves están desde el primer elemento.', { after: 6, pass: 1, mark: ['#false', '#true'] }),
+                M('No title is that long. true has an empty list, but it is there.', 'Ningún título es tan largo. true tiene una lista vacía, pero está.', { after: 12, mark: ['#true', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '40/ToMap',
+          control: {
+            key: 'args',
+            label: B('toMap with', 'toMap con'),
+            options: [['40/ToMap', '2 functions', '2 funciones'], ['40/ToMapJoin', '3 functions', '3 funciones']],
+            stories: {
+              '40/ToMapJoin': [
+                M('Up to Faust it is the same: a value in the 4 and another one in the 5.', 'Hasta Faust es igual: un valor en el 4 y otro en el 5.', { after: 7, pass: 2, mark: ['#4', '#5'] }),
+                M('With Dune the third function runs. It receives the value that was there and the new one, and what it returns stays.', 'Con Dune corre la tercera función. Recibe el valor que estaba y el nuevo, y lo que devuelve queda.', { pass: 3, mark: ['#4'] }),
+                M('It prints {4=Emma+Dune, 5=Faust}.', 'Imprime {4=Emma+Dune, 5=Faust}.', { after: 14, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
   };
 })();
 

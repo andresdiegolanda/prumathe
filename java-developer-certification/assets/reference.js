@@ -40,6 +40,12 @@ window.JAVA_REFERENCE = {
     'api-logger': ['Java SE 21 API · Logger, of java.util.logging', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.logging/java/util/logging/Logger.html'],
     'jls-lambdas': ['The Java Language Specification, Java SE 21 · 15.27, Lambda Expressions', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27'],
     'api-function': ['Java SE 21 API · java.util.function', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html'],
+    'api-list': ['Java SE 21 API · List', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html'],
+    'api-map': ['Java SE 21 API · Map', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html'],
+    'api-deque': ['Java SE 21 API · Deque', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html'],
+    'api-streams': ['Java SE 21 API · java.util.stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html'],
+    'api-stream': ['Java SE 21 API · Stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html'],
+    'api-collectors': ['Java SE 21 API · Collectors', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html'],
   },
   further: {
     'numeric-types': [
@@ -238,6 +244,41 @@ window.JAVA_REFERENCE = {
       ['The Java Language Specification, Java SE 21 · 15.13, Method Reference Expressions', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.13', '2026-12-22'],
       ['The Java Language Specification, Java SE 21 · 15.13.1, Compile-Time Declaration of a Method Reference', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.13.1', '2026-12-22'],
       ['The Java Language Specification, Java SE 21 · 15.13.3, Run-Time Evaluation of Method References', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.13.3', '2026-12-22'],
+    ],
+    lists: [
+      ['Java SE 21 API · ArrayList', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html', '2026-12-22'],
+      ['Java SE 21 API · Arrays', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html', '2026-12-22'],
+      ['Java SE 21 API · Collections', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html', '2026-12-22'],
+      ['Java SE 21 API · ConcurrentModificationException', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ConcurrentModificationException.html', '2026-12-22'],
+    ],
+    'sets-and-maps': [
+      ['Java SE 21 API · HashMap', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html', '2026-12-22'],
+      ['Java SE 21 API · LinkedHashMap', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html', '2026-12-22'],
+      ['Java SE 21 API · TreeMap', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html', '2026-12-22'],
+      ['Java SE 21 API · Set', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html', '2026-12-22'],
+      ['Java SE 21 API · Object, and the contract of hashCode', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html', '2026-12-22'],
+    ],
+    'deques-and-order': [
+      ['Java SE 21 API · ArrayDeque', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html', '2026-12-22'],
+      ['Java SE 21 API · SequencedCollection', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html', '2026-12-22'],
+      ['Java SE 21 API · TreeSet', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html', '2026-12-22'],
+      ['Java SE 21 API · Comparable', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html', '2026-12-22'],
+      ['Java SE 21 API · Comparator', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html', '2026-12-22'],
+      ['Java SE 21 API · PriorityQueue', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html', '2026-12-22'],
+      ['Java SE 21 API · Collections', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html', '2026-12-22'],
+    ],
+    'lazy-pipeline': [
+      ['Java SE 21 API · Stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html', '2026-12-22'],
+      ['Java SE 21 API · IntStream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/IntStream.html', '2026-12-22'],
+    ],
+    'stream-operations': [
+      ['Java SE 21 API · IntStream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/IntStream.html', '2026-12-22'],
+      ['Java SE 21 API · Optional', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html', '2026-12-22'],
+      ['Java SE 21 API · OptionalDouble', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/OptionalDouble.html', '2026-12-22'],
+    ],
+    'reduce-and-group': [
+      ['Java SE 21 API · Stream, and the three forms of reduce', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html', '2026-12-22'],
+      ['Java SE 21 API · java.util.stream, and its section on reduction', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html', '2026-12-22'],
     ],
   },
   picture: [

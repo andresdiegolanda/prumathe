@@ -3696,6 +3696,653 @@ window.JAVA_COURSE = (() => {
     'api-function',
   );
 
+  // 35 Lists
+  add(
+    'lists',
+    'inner-array',
+    [
+      F(
+        B('An array that grows', 'Un arreglo que crece'),
+        [
+          M('The list has no elements yet, but inside it there is already an array, with 3 spare boxes: size 0, capacity 3.', 'La lista todavía no tiene elementos, pero adentro ya hay un arreglo, con 3 cajas de sobra: tamaño 0, capacidad 3.', { after: 5, mark: ['days->', 'days.size'] }),
+          M('Each add takes the next box. What a box holds is an arrow to an Integer; here you see the number the arrow leads to.', 'Cada add ocupa la caja que sigue. Lo que guarda una caja es una flecha a un Integer; acá se ve el número al que lleva la flecha.', { after: 7, mark: ['days[1]', 'days.size'] }),
+          M('add(1, 7) puts the 7 in box 1. The 14 that was there moves one place to the right.', 'add(1, 7) pone el 7 en la caja 1. El 14 que estaba ahí se corre un lugar a la derecha.', { after: 8, mark: ['days[1]', 'days[2]'] }),
+          M('There is no box left, and an array never gets longer. So the list makes a new one and copies everything into it: in this JDK, one of 4.', 'No queda ninguna caja, y un arreglo no se alarga nunca. Entonces la lista hace uno nuevo y copia todo ahí: en este JDK, uno de 4.', { after: 9, mark: ['days[3]', 'days.size'] }),
+          M('remove(0) leaves no gap: all the others move back. The size goes down to 3; the array, in this JDK, stays as it was.', 'remove(0) no deja un hueco: todos los demás se corren. El tamaño baja a 3; el arreglo, en este JDK, queda como estaba.', { after: 10, mark: ['days[0]', 'days[2]', 'days.size'] }),
+        ],
+        B('An ArrayList keeps its elements in an array, and swaps it for a longer one when it fills up. The API promises that it grows by itself, not by how much. Reading a box by its index is immediate; adding or removing at the beginning moves all the others.', 'Un ArrayList guarda sus elementos en un arreglo, y lo cambia por uno más largo cuando se llena. La API promete que crece solo, no cuánto. Leer una caja por su índice es inmediato; agregar o sacar al principio corre a todos los demás.'),
+      ),
+      F(
+        B('Two methods with the same name', 'Dos métodos con el mismo nombre'),
+        [
+          M('Three elements: 1, 3 and 2. List has two methods called remove: one takes an index, an int; the other takes an element, an Object.', 'Tres elementos: 1, 3 y 2. List tiene dos métodos que se llaman remove: uno recibe un índice, un int; el otro, un elemento, un Object.', { after: 8, mark: ['days->'] }),
+          M('In line 9, the 1 is an int, so it is an index. What gets removed is whatever was in box 1: the 3.', 'En la línea 9, el 1 es un int, así que es un índice. Lo que se va es lo que había en la caja 1: el 3.', { after: 9, mark: ['days[1]', 'days.size'] }),
+          M('It prints [1, 2]. The element 1 is still in the list.', 'Imprime [1, 2]. El elemento 1 sigue en la lista.', { after: 10, mark: ['out'] }),
+        ],
+        B('remove(int) returns the element it removed; remove(Object) returns whether there was one to remove. With an int, the compiler finds remove(int) first, without boxing anything. To remove the element itself, pass it as an Integer.', 'remove(int) devuelve el elemento que se fue; remove(Object), si había uno para sacar. Con un int, el compilador encuentra primero remove(int), sin hacer boxing. Para sacar el elemento, hay que pasarlo como Integer.'),
+      ),
+      F(
+        B('Lists that look at something else', 'Listas que miran otra cosa'),
+        [
+          M('Arrays.asList does not copy anything. Its list has an arrow to the array, and the boxes it shows are the ones of the array.', 'Arrays.asList no copia nada. Su lista tiene una flecha al arreglo, y las cajas que muestra son las del arreglo.', { after: 7, mark: ['list->', 'names->'] }),
+          M('Writing in box 0 of the list is writing in box 0 of the array.', 'Escribir en la caja 0 de la lista es escribir en la caja 0 del arreglo.', { after: 8, mark: ['list[0]'] }),
+          M('names[0] is Ulises, and no line of the program assigned anything to names[0].', 'names[0] es Ulises, y ninguna línea del programa le asignó nada a names[0].', { after: 9, mark: ['out'] }),
+          M('add would need one more box, and the array will always have 3: UnsupportedOperationException.', 'add necesitaría una caja más, y el arreglo tiene 3 para siempre: UnsupportedOperationException.', { after: 10, mark: ['line', 'out'] }),
+        ],
+        B('A view has no boxes of its own: a change on one side shows on the other. The one from Arrays.asList accepts set, but not add or remove. List.of and List.copyOf are not views: they copy, and then accept no change and no null.', 'Una vista no tiene cajas propias: un cambio de un lado se ve del otro. La de Arrays.asList acepta set, pero no add ni remove. List.of y List.copyOf no son vistas: copian, y después no aceptan ningún cambio, ni null.'),
+      ),
+    ],
+    B('In the first scene, do not give a capacity. In the second one, remove by element, and then ask for index 3. In the third one, change the view for each of the others. Before each one, say how many boxes there are and who sees the change.', 'En la primera escena, no des una capacidad. En la segunda, sacá por elemento, y después pedí el índice 3. En la tercera, cambiá la vista por cada una de las otras. Antes de cada una, decí cuántas cajas hay y quién ve el cambio.'),
+    [
+      Q(
+        B('names is an array. What does the list returned by Arrays.asList(names) keep?', 'names es un arreglo. ¿Qué guarda la lista que devuelve Arrays.asList(names)?'),
+        [B('A copy of the elements, which can grow', 'Una copia de los elementos, que puede crecer'), B('A copy of the elements that accepts no changes', 'Una copia de los elementos que no acepta cambios'), B('An arrow to that same array', 'Una flecha a ese mismo arreglo'), B('Nothing, until the first add', 'Nada, hasta el primer add')],
+        2,
+        B('It is a view: its set writes to the array, and a change in the array shows in the list. It has the size of the array, and that never changes.', 'Es una vista: su set escribe en el arreglo, y un cambio en el arreglo se ve en la lista. Su tamaño es el del arreglo, y no cambia.'),
+        [B('That is new ArrayList<>(Arrays.asList(names)).', 'Eso es new ArrayList<>(Arrays.asList(names)).'), B('That is List.of(names). The list from asList does accept set.', 'Eso es List.of(names). La de asList sí acepta set.'), null, B('It does not even accept that add: UnsupportedOperationException.', 'Ese add ni siquiera lo acepta: UnsupportedOperationException.')],
+      ),
+      Q(
+        ASK,
+        [prints('[9, 1]'), prints('[9, 1, 0]'), prints('[1, 9]'), R('It throws an IndexOutOfBoundsException', 'Tira una IndexOutOfBoundsException', { kind: 'throws', exception: 'java.lang.IndexOutOfBoundsException' })],
+        0,
+        B('remove(2) removes index 2, the 0. remove(Integer.valueOf(2)) removes the element 2. That leaves [1], and add(0, 9) puts the 9 in front.', 'remove(2) saca el índice 2, el 0. remove(Integer.valueOf(2)) saca el elemento 2. Queda [1], y add(0, 9) pone el 9 adelante.'),
+        [null, B('That is reading remove(2) as the element 2. A plain int is an index.', 'Eso es leer remove(2) como el elemento 2. Un int solo es un índice.'), B('In add(0, 9) the index goes first: the 9 enters at box 0.', 'En add(0, 9) el índice va primero: el 9 entra en la caja 0.'), B('With three elements, index 2 exists. The second remove does not look at indexes.', 'Con tres elementos, el índice 2 existe. El segundo remove no mira índices.')],
+        'control/35/c1',
+      ),
+      Q(
+        ASK,
+        [prints('[a, b, c]'), prints('[b, c, x]'), R('It throws a ConcurrentModificationException', 'Tira una ConcurrentModificationException', { kind: 'throws', exception: 'java.util.ConcurrentModificationException' }), prints('[b, x, c]')],
+        3,
+        B('part sees boxes 0 and 1 of a. Its add puts the x at its own end, which is before the c, and its remove takes "a" out of the list a.', 'part ve las cajas 0 y 1 de a. Su add pone la x en su propio final, que está antes de la c, y su remove saca "a" de la lista a.'),
+        [B('That would be so with a copy. subList is a view.', 'Sería así con una copia. subList es una vista.'), B('The x goes to the end of the view, not to the end of the whole list.', 'La x va al final de la vista, no al final de toda la lista.'), B('The changes are made through the view. The problem comes when the list is changed without it.', 'Los cambios se hacen por la vista. El problema aparece cuando la lista se cambia sin pasar por ella.'), null],
+        'control/35/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Four times remove', 'Cuatro veces remove'),
+        B('Say what each line returns and what is left. In the last one the variable is a Collection, which only has one remove.', 'Decí qué devuelve cada línea y qué queda. En la última la variable es una Collection, que tiene un solo remove.'),
+        'cat lessons/35/TwoRemoves.java\njava lessons/35/TwoRemoves.java',
+        B('6 [5, 7, 1], true [5, 7], false [5, 7] and true [7]. A Collection has no indexes: there, 5 can only be an element.', '6 [5, 7, 1], true [5, 7], false [5, 7] y true [7]. Una Collection no tiene índices: ahí, 5 solo puede ser un elemento.'),
+      ),
+      S(
+        B('What each list accepts', 'Qué acepta cada lista'),
+        B('Four ways of getting a list, and seven attempts. Before running it, mark the ones that fail.', 'Cuatro formas de conseguir una lista, y siete intentos. Antes de correrlo, marcá los que fallan.'),
+        'cat lessons/35/Factories.java\njava lessons/35/Factories.java',
+        B('asList accepts set and null, and rejects add. List.of and List.copyOf reject every change, with UnsupportedOperationException, and List.of rejects null, with NullPointerException. The last line prints Faust: the set in the first attempt wrote to the array.', 'asList acepta set y null, y rechaza add. List.of y List.copyOf rechazan todo cambio, con UnsupportedOperationException, y List.of rechaza null, con NullPointerException. La última línea imprime Faust: el set del primer intento escribió en el arreglo.'),
+      ),
+      S(
+        B('Cut a piece out', 'Sacar un pedazo'),
+        B('clear() on a view of two boxes. There is also a view that only reads, and a copy. Which of the three lists change?', 'clear() sobre una vista de dos cajas. Hay además una vista que solo lee, y una copia. ¿Cuáles de las tres listas cambian?'),
+        'cat lessons/35/Views.java\njava lessons/35/Views.java',
+        B('[Emma, Odas] twice, and the copy with its four elements. unmodifiableList stops you from changing the list through it, but it does not stop the list from changing.', '[Emma, Odas] dos veces, y la copia con sus cuatro elementos. unmodifiableList no te deja cambiar la lista por ella, pero no impide que la lista cambie.'),
+      ),
+      S(
+        B('A view left behind', 'Una vista que quedó atrás'),
+        B('Now the list itself grows, without going through the view. Look for the line that fails: it is not the one that changes the list.', 'Ahora la lista crece por su lado, no por la vista. Buscá la línea que falla: no es la que cambia la lista.'),
+        'cat lessons/35/Stale.java\njava lessons/35/Stale.java',
+        B('The list prints its four elements. Then ConcurrentModificationException in line 9, when printing part. The API leaves this case undefined; this JDK notices it and throws.', 'La lista imprime sus cuatro elementos. Después, ConcurrentModificationException en la línea 9, al imprimir part. La API deja este caso sin definir; este JDK se da cuenta y tira.'),
+      ),
+      S(
+        B('Change it while walking it', 'Cambiarla mientras se recorre'),
+        B('The for removes from the same list it is walking. How many numbers does it print?', 'El for saca elementos de la misma lista que recorre. ¿Cuántos números imprime?'),
+        'cat lessons/35/WhileWalking.java\njava lessons/35/WhileWalking.java',
+        B('Only 21, and then ConcurrentModificationException in the line of the for. There is a single thread: "concurrent" means that the list changed while it was being walked. The API does not promise to detect it every time.', 'Solo 21, y después ConcurrentModificationException en la línea del for. Hay un solo hilo: "concurrent" quiere decir que la lista cambió mientras se la recorría. La API no promete detectarlo siempre.'),
+      ),
+      S(
+        B('Three ways that do work', 'Tres formas que sí andan'),
+        B('The iterator removes the element it has just given. removeIf and replaceAll walk the list themselves.', 'El iterador saca el elemento que acaba de dar. removeIf y replaceAll recorren la lista ellos.'),
+        'cat lessons/35/Safely.java\njava lessons/35/Safely.java',
+        B('[14, 7, 30], [7] and [14].', '[14, 7, 30], [7] y [14].'),
+      ),
+      S(
+        B('From a list to an array', 'De una lista a un arreglo'),
+        B('toArray() with no arguments returns Object[]. With an array, or with String[]::new, it returns one of that type.', 'toArray() sin argumentos da un Object[]. Con un arreglo, o con String[]::new, da uno de ese tipo.'),
+        'cat lessons/35/ToArrays.java\njava lessons/35/ToArrays.java',
+        B('21 Emma 2 [Emma, Dune]. The array is new: changing it does not touch the list, not even a List.of.', '21 Emma 2 [Emma, Dune]. El arreglo es nuevo: cambiarlo no toca la lista, ni siquiera a una de List.of.'),
+      ),
+      S(
+        B('Types that do not match', 'Tipos que no coinciden'),
+        B('Three lines that do not compile. The second one looks right: an int[] is an array, but not of objects.', 'Tres líneas que no compilan. La segunda parece correcta: un int[] es un arreglo, pero no de objetos.'),
+        'cat lessons/35/NotArray.java\njavac -d /tmp/out lessons/35/NotArray.java',
+        B('3 errors. Object[] is not String[]. Arrays.asList(days) gives a List<int[]> with a single element, the whole array. And a type argument cannot be int.', '3 errores. Object[] no es String[]. Arrays.asList(days) da una List<int[]> de un solo elemento, el arreglo entero. Y un argumento de tipo no puede ser int.'),
+      ),
+      check(35, 8),
+      LEAVE,
+    ],
+    'api-list',
+  );
+
+  // 36 Sets and maps
+  add(
+    'sets-and-maps',
+    'buckets',
+    [
+      F(
+        B('Which bucket, and which key', 'Qué cubeta, y qué clave'),
+        [
+          M('put asks the key for its hashCode. No line of the program calls it: the map does.', 'put le pide a la clave su hashCode. Ninguna línea del programa lo llama: lo llama el mapa.', { calling: [5, 2], mark: ['stack'] }),
+          M('It answered 5, and in this JDK that means bucket 5 of 16. The entry keeps the key and its value, 21.', 'Contestó 5, y en este JDK eso es la cubeta 5 de 16. La entrada guarda la clave y su valor, 21.', { after: 5, mark: ['m[5]', 'm->'] }),
+          M('21 is 16 + 5, so with 16 buckets it lands in the same one. Two different keys, one after the other, in one bucket.', '21 es 16 + 5, así que con 16 cubetas cae en la misma. Dos claves distintas, una detrás de la otra, en una cubeta.', { after: 6, mark: ['m[5]', 'm.size'] }),
+          M('Another key with a 5. In its bucket, equals says that it was already there: the value changes to 7, and the new key is not kept.', 'Otra clave con un 5. En su cubeta, equals dice que ya estaba: el valor pasa a ser 7, y la clave nueva no se guarda.', { after: 7, mark: ['m[5]', 'm.size'] }),
+        ],
+        B('hashCode picks the bucket, and equals decides, inside it, whether the key was already there. That is why two equal objects must have the same hashCode. The API speaks of buckets; which one each key lands in is up to this JDK.', 'hashCode elige la cubeta, y equals decide, adentro de ella, si la clave ya estaba. Por eso dos objetos iguales tienen que tener el mismo hashCode. La API habla de cubetas; en cuál cae cada clave es cosa de este JDK.'),
+      ),
+      F(
+        B('In the set, and not found', 'Está en el conjunto, y no se encuentra'),
+        [
+          M('A HashSet has buckets too. The object goes into 5, because that is its hashCode at this moment.', 'Un HashSet también tiene cubetas. El objeto entra en la 5, porque ese es su hashCode en este momento.', { after: 6, mark: ['set[5]', 'k.n'] }),
+          M('Now the object changes, and its hashCode is 7. Nobody tells the set: it is still in bucket 5.', 'Ahora el objeto cambia, y su hashCode es 7. Al conjunto nadie le avisa: sigue en la cubeta 5.', { after: 7, mark: ['k.n', 'set[5]'] }),
+          M('contains asks for the hashCode again, and this time the answer is 7.', 'contains vuelve a pedir el hashCode, y esta vez la respuesta es 7.', { calling: 8, mark: ['stack', 'k.n'] }),
+          M('It looks in bucket 7, and there is nothing there: false. The object is in the set, and the set does not find it.', 'Busca en la cubeta 7, y ahí no hay nada: false. El objeto está en el conjunto, y el conjunto no lo encuentra.', { after: 8, mark: ['set[7]', 'out'] }),
+        ],
+        B('While an object is in a set, or is a key, what its equals and its hashCode look at must not change. If it does, the API does not say what happens; what you see here is what this JDK does.', 'Mientras un objeto está en un conjunto, o es una clave, no puede cambiar aquello que miran su equals y su hashCode. Si cambia, la API no dice qué pasa; lo que se ve acá es lo que hace este JDK.'),
+      ),
+      F(
+        B('In what order they come out', 'En qué orden salen'),
+        [
+          M('Emma, Dune and Faust went in, in that order. Each one landed in the bucket of its hashCode.', 'Entraron Emma, Dune y Faust, en ese orden. Cada uno cayó en la cubeta de su hashCode.', { after: 9, mark: ['m->'] }),
+          M('Dune again: the key was there, so only its value changes. This put returns the old one, 412.', 'Dune otra vez: la clave estaba, así que solo cambia su valor. Este put devuelve el viejo, 412.', { after: 10, mark: ['m[8]', 'm.size'] }),
+          M('This JDK goes through the buckets from the first to the last, and that is how it prints them. That is not a promise: the API gives a HashMap no order at all.', 'Este JDK recorre las cubetas de la primera a la última, y así las imprime. No es una promesa: la API no le da ningún orden a un HashMap.', { after: 11, mark: ['out'] }),
+        ],
+        B('HashMap: no promised order. LinkedHashMap: the order in which the keys went in. TreeMap: sorted by key. HashSet, LinkedHashSet and TreeSet are the same three, without values.', 'HashMap: ningún orden prometido. LinkedHashMap: el orden en que entraron las claves. TreeMap: ordenado por clave. HashSet, LinkedHashSet y TreeSet son los mismos tres, sin valores.'),
+      ),
+    ],
+    B('In the first scene, take equals away, and then give every key the same hashCode. In the second one, add the object again, and then change something else. In the third one, change the map. Before each one, say which bucket and what size.', 'En la primera escena, sacá equals, y después dales a todas las claves el mismo hashCode. En la segunda, volvé a agregar el objeto, y después cambiá otra cosa. En la tercera, cambiá el mapa. Antes de cada una, decí qué cubeta y qué tamaño.'),
+    [
+      Q(
+        B('A key is put into a HashMap. Who has the last word on whether it was already there?', 'Se pone una clave en un HashMap. ¿Quién tiene la última palabra sobre si ya estaba?'),
+        [B('hashCode, by itself', 'hashCode, solo'), B('equals', 'equals'), B('==', '=='), B('compareTo', 'compareTo')],
+        1,
+        B('hashCode only says where to look. Two different keys can share it; what makes one of them "the same key" is equals.', 'hashCode solo dice dónde buscar. Dos claves distintas lo pueden compartir; lo que hace que una sea "la misma clave" es equals.'),
+        [B('Two different keys can have the same hashCode, and both stay.', 'Dos claves distintas pueden tener el mismo hashCode, y se quedan las dos.'), null, B('Then a new key that is equal to another one would never find its value.', 'Entonces una clave nueva, igual a otra, no encontraría nunca su valor.'), B('That is a TreeMap, which sorts its keys.', 'Eso es un TreeMap, que ordena sus claves.')],
+      ),
+      Q(
+        ASK,
+        [prints('{a=6, b=3}'), prints('{a=null, b=3}'), prints('{b=2}'), prints('{b=3}')],
+        3,
+        B('merge puts the value if there was none, and if there was one it joins the two: b gets to 3. When the function returns null, the key goes away: that is what happens to a.', 'merge pone el valor si no había, y si había junta los dos: b llega a 3. Cuando la función devuelve null, la clave se va: eso le pasa a a.'),
+        [B('The last function does not add anything: it returns null.', 'La última función no suma nada: devuelve null.'), B('merge never stores a null: it takes the key out.', 'merge nunca guarda un null: saca la clave.'), B('b had a 1, and Integer::sum adds the 2 to it.', 'b tenía un 1, e Integer::sum le suma el 2.'), null],
+        'control/36/c1',
+      ),
+      Q(
+        ASK,
+        [R('It prints 1 and then throws an IllegalArgumentException', 'Imprime 1 y después tira una IllegalArgumentException', { kind: 'throws', exception: 'java.lang.IllegalArgumentException', out: '1' }), prints('12'), prints('13'), R('It prints 1 and then throws an UnsupportedOperationException', 'Imprime 1 y después tira una UnsupportedOperationException', { kind: 'throws', exception: 'java.lang.UnsupportedOperationException', out: '1' })],
+        0,
+        B('The second add of a HashSet returns false, and that is all. Set.of, on the other hand, does not accept the same element twice: duplicate element: 3.', 'El segundo add de un HashSet devuelve false, y nada más. Set.of, en cambio, no acepta dos veces el mismo elemento: duplicate element: 3.'),
+        [null, B('That would be so with Set.copyOf(List.of(3, 4, 3)), which does accept repeated ones.', 'Sería así con Set.copyOf(List.of(3, 4, 3)), que sí acepta repetidos.'), B('A set never has two equal elements.', 'Un conjunto no tiene nunca dos elementos iguales.'), B('That one is for changing a set that already exists. This one never gets created.', 'Esa es para cambiarlo cuando ya está hecho. Acá no llega a hacerse.')],
+        'control/36/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A broken contract', 'Un contrato roto'),
+        B('Point is a record, so its equals and its hashCode agree. Label ignores case in equals and not in hashCode. What will the set say?', 'Point es un record, así que su equals y su hashCode se ponen de acuerdo. Label ignora las mayúsculas en equals y no en hashCode. ¿Qué va a decir el conjunto?'),
+        'cat lessons/36/Contract.java\njava lessons/36/Contract.java',
+        B('true false, true false and false true. The two labels are equal, but their hashCodes are not: the HashSet cannot find one by looking for the other, and the List, which only uses equals, can.', 'true false, true false y false true. Las dos etiquetas son iguales, pero sus hashCode no: el HashSet no encuentra una con la otra, y la List, que solo usa equals, sí.'),
+      ),
+      S(
+        B('Operations between sets', 'Operaciones entre conjuntos'),
+        B('What they have in common, what is left, and everything together. Each method changes the set it is called on: that is why there are copies.', 'Lo que tienen en común, lo que queda, y todo junto. Cada método cambia el conjunto sobre el que se llama: por eso hay copias.'),
+        'cat lessons/36/Sets.java\njava lessons/36/Sets.java',
+        B('true false [Dune, Emma, Faust], then [Emma] [Dune, Faust], and true [Dune, Emma, Faust, Odas]. They return whether the set changed.', 'true false [Dune, Emma, Faust], después [Emma] [Dune, Faust], y true [Dune, Emma, Faust, Odas]. Devuelven si el conjunto cambió.'),
+      ),
+      S(
+        B('What each method answers', 'Qué contesta cada método'),
+        B('put, putIfAbsent and remove return the value that was there, or null. Write down the answers before running it, and look at the case of Faust.', 'put, putIfAbsent y remove devuelven el valor que había, o null. Anotá las respuestas antes de correrlo, y mirá el caso de Faust.'),
+        'cat lessons/36/Answers.java\njava lessons/36/Answers.java',
+        B('null 21, 14 null, null 0, null 7, null true null. Faust is in the map with the value null: get cannot tell that apart from a missing key, containsKey can, and getOrDefault returns that null.', 'null 21, 14 null, null 0, null 7, null true null. Faust está en el mapa con el valor null: get no distingue eso de no estar, containsKey sí, y getOrDefault devuelve ese null.'),
+      ),
+      S(
+        B('Count and group with a map', 'Contar y agrupar con un mapa'),
+        B('merge to count, computeIfAbsent to start a list the first time. Follow the map line by line.', 'merge para contar, computeIfAbsent para empezar una lista la primera vez. Seguí el mapa línea por línea.'),
+        'cat lessons/36/Merge.java\njava lessons/36/Merge.java',
+        B('{Dune=1, Emma=2}, {Emma=2}, {Emma=20, Faust=5} and {4=[Emma, Dune], 5=[Faust]}. A function that returns null takes the key out, and computeIfPresent does nothing with Odas, which was not there.', '{Dune=1, Emma=2}, {Emma=2}, {Emma=20, Faust=5} y {4=[Emma, Dune], 5=[Faust]}. Una función que devuelve null saca la clave, y computeIfPresent no hace nada con Odas, que no estaba.'),
+      ),
+      S(
+        B('A map seen from three sides', 'Un mapa visto de tres lados'),
+        B('entrySet, keySet and values are views: what you take out of them leaves the map. Who is left at the end?', 'entrySet, keySet y values son vistas: lo que se saca de ellas se va del mapa. ¿Quién queda al final?'),
+        'cat lessons/36/Walk.java\njava lessons/36/Walk.java',
+        B('Faust 14, and {Faust=19}. setValue doubled two values, keySet took Emma out, and values took out the 28 of Dune.', 'Faust 14, y {Faust=19}. setValue duplicó dos valores, keySet sacó a Emma, y values sacó el 28 de Dune.'),
+      ),
+      S(
+        B('Maps that accept nothing', 'Mapas que no aceptan nada'),
+        B('Map.of and its rules, beside a HashMap. The program does not print a Map.of of several keys: its order can change from one run to the next.', 'Map.of y sus reglas, al lado de un HashMap. El programa no imprime un Map.of de varias claves: su orden puede cambiar de una corrida a otra.'),
+        'cat lessons/36/Factories.java\njava lessons/36/Factories.java',
+        B('Three different exceptions: UnsupportedOperationException for changing it, IllegalArgumentException for a repeated key, and NullPointerException for null, even in get. A HashMap accepts null.', 'Tres excepciones distintas: UnsupportedOperationException por cambiarlo, IllegalArgumentException por una clave repetida, y NullPointerException por null, hasta en get. Un HashMap acepta null.'),
+      ),
+      check(36, 6),
+      LEAVE,
+    ],
+    'api-map',
+  );
+
+  // 37 Queues, stacks and order
+  add(
+    'deques-and-order',
+    'two-ends',
+    [
+      F(
+        B('A row with two ends', 'Una fila con dos extremos'),
+        [
+          M('addLast puts each one behind the others: Emma came first, and Dune goes behind it.', 'addLast pone a cada uno detrás de los demás: Emma llegó primero, y Dune está después.', { after: 7, mark: ['row[0]', 'row[1]'] }),
+          M('addFirst goes in through the other end. Faust arrived last, and is first.', 'addFirst entra por el otro extremo. Faust llegó último, y está primero.', { after: 8, mark: ['row[0]'] }),
+          M('pollFirst takes out the one at the front and returns it.', 'pollFirst saca al de adelante y lo devuelve.', { after: 9, mark: ['a', 'row->'] }),
+          M('pollLast does the same at the back. Emma, which was in the middle, is the only one left.', 'pollLast hace lo mismo atrás. Emma, que estaba en el medio, es la única que queda.', { after: 10, mark: ['b', 'row->'] }),
+        ],
+        B('First and Last say which end. The queue names go in at the last end and out at the first: offer and poll. The stack names do both at the first: push and pop. add, remove and get throw when they cannot do it; offer, poll and peek answer false or null.', 'First y Last dicen por qué extremo. Los nombres de una cola entran por el último y salen por el primero: offer y poll. Los de una pila hacen las dos cosas por el primero: push y pop. add, remove y get tiran cuando no pueden; offer, poll y peek contestan false o null.'),
+      ),
+      F(
+        B('Somebody has to compare', 'Alguien tiene que comparar'),
+        [
+          M('A TreeSet keeps its elements in a tree. The first one is at the top.', 'Un TreeSet guarda sus elementos en un árbol. El primero está arriba.', { after: 6, mark: ['shelf[Emma]'] }),
+          M('Faust comes after Emma, so it goes to the right. Dune comes before, so it goes to the left.', 'Faust va después de Emma, así que va a la derecha. Dune va antes, así que va a la izquierda.', { after: 8, mark: ['shelf[Faust]', 'shelf[Dune]'] }),
+          M('It prints them in order. The one that decided was the compareTo of String: a String is Comparable, and its natural order is that of its characters.', 'Los imprime en orden. El que decidió fue el compareTo de String: es Comparable, y su orden natural es el de sus caracteres.', { after: 9, mark: ['out'] }),
+        ],
+        B('A TreeSet and a TreeMap sort with the compareTo of their elements, or with the Comparator they were given. Whoever sorts also decides what counts as repeated: a 0 means that it was already there, whatever equals says.', 'Un TreeSet y un TreeMap ordenan con el compareTo de sus elementos, o con el Comparator que les dieron. El que ordena dice también quién está repetido: un 0 quiere decir que ya estaba, diga lo que diga equals.'),
+      ),
+      F(
+        B('The same row, from the end', 'La misma fila, desde el final'),
+        [
+          M('reversed() does not turn anything around and copies nothing: it returns a view that reads days from the end.', 'reversed() no da vuelta nada ni copia nada: devuelve una vista que lee days desde el final.', { after: 7, mark: ['back->', 'days->'] }),
+          M('The first of back is the last of days: 7.', 'El primero de back es el último de days: 7.', { after: 8, mark: ['days[2]', 'out'] }),
+          M('Adding in front of back is adding at the end of days.', 'Agregar adelante de back es agregar al final de days.', { after: 9, mark: ['days[3]'] }),
+          M('days has four elements, and nobody touched it by its name.', 'days tiene cuatro elementos, y nadie lo tocó por su nombre.', { after: 10, mark: ['out'] }),
+        ],
+        B('Since Java 21, the collections that have an order share a type, SequencedCollection: getFirst, getLast, addFirst, addLast, removeFirst, removeLast and reversed. List and Deque have it, and so do LinkedHashSet and TreeSet.', 'Desde Java 21, las colecciones que tienen un orden comparten un tipo, SequencedCollection: getFirst, getLast, addFirst, addLast, removeFirst, removeLast y reversed. Lo tienen List y Deque, y también LinkedHashSet y TreeSet.'),
+      ),
+    ],
+    B('In the first scene, use the row as a queue, and then as a stack. In the second one, sort by length, and then keep something that has no order. In the third one, copy the view, and then do it with a deque. Before each one, say who comes out.', 'En la primera escena, usá la fila como cola, y después como pila. En la segunda, ordená por largo, y después guardá algo que no tiene orden. En la tercera, copiá la vista, y después hacelo con un deque. Antes de cada una, decí quién sale.'),
+    [
+      Q(
+        B('Which pair of methods uses a Deque as a stack, where the last one in is the first one out?', '¿Qué par de métodos usa un Deque como pila, donde el último que entra es el primero que sale?'),
+        [B('push and pop', 'push y pop'), B('offer and poll', 'offer y poll'), B('push and pollLast', 'push y pollLast'), B('addLast and removeFirst', 'addLast y removeFirst')],
+        0,
+        B('push is addFirst and pop is removeFirst: they go in and out through the same end.', 'push es addFirst y pop es removeFirst: entran y salen por el mismo extremo.'),
+        [null, B('That is a queue: in through the last end, out through the first.', 'Eso es una cola: entra por el último, sale por el primero.'), B('It goes in through one end and out through the other: a queue again.', 'Entra por un extremo y sale por el otro: otra vez una cola.'), B('It is the same as offer and poll: a queue.', 'Es lo mismo que offer y poll: una cola.')],
+      ),
+      Q(
+        ASK,
+        [prints('cdb'), prints('dca'), prints('cda'), prints('cba')],
+        2,
+        B('The row ends up as c, a, b, d. pop takes the first, c; pollLast, the last, d; and remove() takes the first again, a.', 'La fila queda c, a, b, d. pop saca el primero, c; pollLast, el último, d; y remove() otra vez el primero, a.'),
+        [B('remove() with no arguments goes to the first end, not to the last.', 'remove() sin argumentos va al primer extremo, no al último.'), B('pop takes the first one, and push had left the c there.', 'pop saca el primero, y ahí había dejado push a la c.'), null, B('The second call is pollLast: it asks for the last one, which is the d.', 'La segunda vez es pollLast: pide el último, que es la d.')],
+        'control/37/c1',
+      ),
+      Q(
+        ASK,
+        [prints('[a, bb, cc, ddd]'), prints('[a, bb, ddd]'), prints('[a, cc, ddd]'), prints('[bb, a, ddd]')],
+        1,
+        B('For this set, being equal is having the same length. When cc arrives there is already one of length 2, so add returns false and it does not go in.', 'Para este conjunto, ser igual es tener el mismo largo. Cuando llega cc ya hay uno de largo 2, así que add devuelve false y no entra.'),
+        [B('equals says that bb and cc are different, but a TreeSet does not ask equals.', 'equals dice que bb y cc son distintos, pero un TreeSet no le pregunta a equals.'), null, B('The one that is already there stays: add does not replace anything.', 'El que ya estaba se queda: add no reemplaza nada.'), B('That is the order of arrival, the one of a LinkedHashSet.', 'Ese es el orden de llegada, el de un LinkedHashSet.')],
+        'control/37/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Through which end', 'Por qué extremo'),
+        B('add, push, offer and offerFirst on the same row. Draw it before looking at the first line.', 'add, push, offer y offerFirst sobre la misma fila. Dibujala antes de mirar la primera línea.'),
+        'cat lessons/37/WhichEnd.java\njava lessons/37/WhichEnd.java',
+        B('[4, 2, 1, 3], then 4 2 1, and [3]. pop, poll and remove() are three names for the same end.', '[4, 2, 1, 3], después 4 2 1, y [3]. pop, poll y remove() son tres nombres para el mismo extremo.'),
+      ),
+      S(
+        B('The ones that throw and the ones that do not', 'Los que tiran y los que no'),
+        B('The same question asked with two families of names, first with elements and then with the row empty.', 'La misma pregunta hecha con dos familias de nombres, primero con elementos y después con la fila vacía.'),
+        'cat lessons/37/Families.java\njava lessons/37/Families.java',
+        B('With the row empty, peek and poll answer null; element, remove and pop throw NoSuchElementException. That null is why an ArrayDeque does not accept null: NullPointerException.', 'Con la fila vacía, peek y poll contestan null; element, remove y pop tiran NoSuchElementException. Por ese null es que un ArrayDeque no acepta null: NullPointerException.'),
+      ),
+      S(
+        B('First and last, in any of them', 'Primero y último, en cualquiera'),
+        B('A LinkedHashSet, a LinkedHashMap and a TreeSet with the methods of Java 21. addFirst of an element that was already there moves it.', 'Un LinkedHashSet, un LinkedHashMap y un TreeSet con los métodos de Java 21. addFirst de un elemento que ya estaba lo cambia de lugar.'),
+        'cat lessons/37/Sequenced.java\njava lessons/37/Sequenced.java',
+        B('Faust goes from last to first. In a map the methods work with entries: lastEntry, pollFirstEntry. And a TreeSet does accept removeLast and reversed.', 'Faust pasa de último a primero. En un mapa los métodos hablan de entradas: lastEntry, pollFirstEntry. Y un TreeSet sí acepta removeLast y reversed.'),
+      ),
+      S(
+        B('A natural order', 'Un orden natural'),
+        B('Book implements Comparable by its pages. In the last line there are two different books with the same pages.', 'Book implementa Comparable por sus páginas. En la última línea hay dos libros distintos con las mismas páginas.'),
+        'cat lessons/37/Natural.java\njava lessons/37/Natural.java',
+        B('Faust Emma, true, Faust Dune and 1. compareTo returns negative, zero or positive; for the TreeSet, zero is the same book.', 'Faust Emma, true, Faust Dune y 1. compareTo devuelve negativo, cero o positivo; para el TreeSet, cero es el mismo libro.'),
+      ),
+      S(
+        B('Orders built from others', 'Órdenes hechos con otros'),
+        B('Five comparators over the same three books. Emma and Dune have the same pages: look at where each reversed() is.', 'Cinco comparadores sobre los mismos tres libros. Emma y Dune tienen las mismas páginas: mirá dónde está cada reversed().'),
+        'cat lessons/37/Comparators.java\njava lessons/37/Comparators.java',
+        B('In the fourth line, reversed() turns only the pages around, and the titles still go from A to Z: Dune Emma Faust. In the fifth one it turns everything around: Emma Dune Faust.', 'En la cuarta línea, reversed() da vuelta solo las páginas, y los títulos siguen de la A a la Z: Dune Emma Faust. En la quinta da vuelta todo: Emma Dune Faust.'),
+      ),
+      S(
+        B('Search and prioritize', 'Buscar y dar prioridad'),
+        B('binarySearch needs a list that is already sorted; if it is not, the API does not define the result. A PriorityQueue always hands over the smallest one.', 'binarySearch necesita una lista que ya esté ordenada; si no lo está, la API no define el resultado. Una PriorityQueue entrega siempre el menor.'),
+        'cat lessons/37/Search.java\njava lessons/37/Search.java',
+        B('2 -3: 21 is at index 2, and 15 is not there. -3 is -(2) - 1: it would go at index 2. Then 7 14 1, and the two lists with null at one end and at the other.', '2 -3: 21 está en el índice 2, y 15 no está. -3 es -(2) - 1: iría en el índice 2. Después 7 14 1, y las dos listas con null en una punta y en la otra.'),
+      ),
+      S(
+        B('What the compiler asks for', 'Lo que pide el compilador'),
+        B('Sorting books that are not Comparable, and a comparing that loses the type. The last one is a trap of the lambda, not of the order.', 'Ordenar libros que no son Comparable, y un comparing que pierde el tipo. La última es una trampa de la lambda, no del orden.'),
+        'cat lessons/37/NoOrder.java\njavac -d /tmp/out lessons/37/NoOrder.java',
+        B('3 errors. In the last one, with reversed() behind it, comparing has no target type any more, and b is an Object. Book::title, or (Book b), solves it.', '3 errores. En la última, con reversed() detrás, comparing ya no tiene tipo destino, y b es un Object. Con Book::title, o (Book b), se arregla.'),
+      ),
+      check(37, 7),
+      LEAVE,
+    ],
+    'api-deque',
+  );
+
+  // 38 A lazy pipeline
+  add(
+    'lazy-pipeline',
+    'pipeline',
+    [
+      F(
+        B('Nothing moves until somebody asks', 'Nada se mueve hasta que alguien pide'),
+        [
+          M('A pipeline has a source, stations in the middle, and an operation at the end. This one has not run yet.', 'Una cadena tiene una fuente, estaciones en el medio, y una operación al final. Esta todavía no corrió.', { after: 6, mark: ['#stream', '#filter', '#map', '#forEach'] }),
+          M('forEach asks for the elements. The 310 leaves, goes through filter, map turns it into 31, and it gets to forEach. The 96 has not left yet.', 'forEach pide los elementos. Sale el 310, pasa por filter, map lo convierte en 31, y llega a forEach. El 96 todavía no salió.', { pass: 3, mark: ['#now'] }),
+          M('Now the 96 leaves. It stays in filter, and map never sees it.', 'Ahora sale el 96. Se queda en filter, y map no lo ve nunca.', { pass: 5, mark: ['#filter'] }),
+          M('The 474 goes all the way.', 'El 474 hace todo el camino.', { pass: 8, mark: ['#now'] }),
+          M('31 and 47. The list still has its three elements.', '31 y 47. La lista sigue teniendo sus tres elementos.', { after: 10, mark: ['out', 'pages->'] }),
+        ],
+        B('filter, map and the others in the middle only put the pipeline together: they are lazy. The terminal operation is what makes the elements move. In this JDK, in a stream that is not parallel, each one goes all the way before the next one leaves, unless a station needs to have them all.', 'filter, map y las demás del medio solo arman la cadena: son perezosas. La operación terminal es la que hace que los elementos se muevan. En este JDK, en un stream que no es paralelo, cada uno hace todo el camino antes de que salga el siguiente, salvo que una estación necesite tenerlos a todos.'),
+      ),
+      F(
+        B('Enough is enough', 'Con uno alcanza'),
+        [
+          M('This source has no end: 1, 3, 9, 27, 81... If somebody asked for all of them, the program would not finish.', 'Esta fuente no tiene final: 1, 3, 9, 27, 81... Si alguien los pidiera todos, el programa no terminaría.', { start: true, pass: 0, mark: ['#iterate'] }),
+          M('The 1 stays in filter. findFirst still has nothing, so it asks for another one.', 'El 1 se queda en filter. findFirst todavía no tiene nada, así que pide otro.', { pass: 2, mark: ['#filter'] }),
+          M('The 9 gets there. findFirst needs one and no more: it stops asking, and the 27 is never made.', 'Llega el 9. findFirst necesita uno solo: deja de pedir, y el 27 no se hace nunca.', { pass: 6, mark: ['#now', '#findFirst'] }),
+          M('The result is a box with the 9.', 'El resultado es una caja con el 9.', { after: 9, mark: ['first->'] }),
+        ],
+        B('findFirst, anyMatch and limit are short-circuiting: they stop asking as soon as they can. That is how an infinite stream can have an end. It would not have one if no element passed the filter, or with a sorted before the limit: sorted needs all of them.', 'findFirst, anyMatch y limit cortan: dejan de pedir apenas pueden. Así un stream infinito puede tener final. No lo tendría si ningún elemento pasara el filter, o con un sorted antes del limit: sorted los necesita a todos.'),
+      ),
+      F(
+        B('Good for one use', 'Sirve una sola vez'),
+        [
+          M('s does not hold the elements: it holds a pipeline, ready to be used.', 's no guarda los elementos: guarda una cadena, lista para usarse.', { after: 7, mark: ['s->'] }),
+          M('forEach goes through it. The object is still there, but it is already used.', 'forEach la recorre. El objeto sigue ahí, pero ya se usó.', { after: 8, mark: ['s->', 'out'] }),
+          M('The second forEach finds it used: IllegalStateException. The list, on the other hand, is as it was.', 'El segundo forEach encuentra al stream ya usado: IllegalStateException. La lista, en cambio, está como estaba.', { after: 9, mark: ['line', 'out', 'pages->'] }),
+        ],
+        B('A stream keeps no elements and is good for one operation, intermediate or terminal. To go through them again, ask the source for another stream.', 'Un stream no guarda elementos y sirve para una sola operación, intermedia o terminal. Para volver a recorrerlos, pedile otro stream a la fuente.'),
+      ),
+    ],
+    B('In the first scene, take the end away, and then put a sorted in the middle. In the second one, ask for two, and then only for a yes or a no. In the third one, ask the list for another stream. Before each one, say which elements leave the source.', 'En la primera escena, sacá el final, y después poné un sorted en el medio. En la segunda, pedí dos, y después solo un sí o un no. En la tercera, pedile otro stream a la lista. Antes de cada una, decí qué elementos salen de la fuente.'),
+    [
+      Q(
+        B('When do the lambdas given to filter and map run?', '¿Cuándo corren las lambdas que se le dan a filter y a map?'),
+        [B('In the line that calls filter, and in the one that calls map', 'En la línea que llama a filter, y en la que llama a map'), B('When the stream is stored in a variable', 'Cuando el stream se guarda en una variable'), B('When the source list changes', 'Cuando cambia la lista de origen'), B('When a terminal operation asks for elements', 'Cuando una operación terminal pide elementos')],
+        3,
+        B('Intermediate operations are lazy: they return another stream, and look at no element. With no terminal operation, those lambdas do not run at all.', 'Las operaciones intermedias son perezosas: devuelven otro stream, y no miran ningún elemento. Sin operación terminal, esas lambdas no corren nunca.'),
+        [B('Those calls only add a station.', 'Esas llamadas solo agregan una estación.'), B('The variable keeps the pipeline, not its results.', 'La variable guarda la cadena, no sus resultados.'), B('A stream does not watch its source.', 'Un stream no vigila su fuente.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('abcAC'), prints('aAbcC'), prints('aAcC'), prints('AC')],
+        1,
+        B('In this JDK, each element goes all the way: a and A, then b, which peek sees and filter stops, and at the end c and C.', 'En este JDK, cada elemento hace todo el camino: a y A, después b, que peek ve y filter frena, y al final c y C.'),
+        [B('That would be so if each station went through all of them before the next one.', 'Sería así si cada estación los recorriera a todos antes que la siguiente.'), null, B('peek is before the filter, so it does see the b.', 'peek está antes del filter, así que sí ve la b.'), B('peek does run here: there is a terminal operation that needs the elements.', 'Acá peek sí corre: hay una operación terminal que necesita los elementos.')],
+        'control/38/c1',
+      ),
+      Q(
+        ASK,
+        [prints('3'), prints('2'), R('It throws an IllegalStateException', 'Tira una IllegalStateException', { kind: 'throws', exception: 'java.lang.IllegalStateException' }), noCompile],
+        2,
+        B('filter returns a new stream, which nobody keeps here, and leaves s already used. count() finds it that way and throws.', 'filter devuelve un stream nuevo, que acá nadie guarda, y deja a s ya usado. count() lo encuentra así y tira.'),
+        [B('That would be so without line 6. An intermediate operation uses the stream up too.', 'Sería así sin la línea 6. Una operación intermedia también gasta el stream.'), B('For that, you need s.filter(n -> n > 1).count(), or to keep what filter returns.', 'Para eso hace falta s.filter(n -> n > 1).count(), o guardar lo que devuelve filter.'), null, B('The compiler does not follow which streams are already used: it shows while running.', 'El compilador no sigue qué streams ya se usaron: se ve al correr.')],
+        'control/38/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Watch them go by', 'Verlos pasar'),
+        B('peek does something with each element that goes by, and lets it go on. Write the five lines in order before running it.', 'peek hace algo con cada elemento que pasa, y lo deja seguir. Escribí las cinco líneas en orden antes de correrlo.'),
+        'cat lessons/38/Peek.java\njava lessons/38/Peek.java',
+        B('in Emma, in Dune, in Faust, out Faust and 5. The first two do not get to the second peek.', 'in Emma, in Dune, in Faust, out Faust y 5. Los dos primeros no llegan al segundo peek.'),
+      ),
+      S(
+        B('Later than it looks', 'Más tarde de lo que parece'),
+        B('The list grows after the stream is made and before it is used. How many titles does it see?', 'La lista crece después de armar el stream y antes de usarlo. ¿Cuántos títulos ve?'),
+        'cat lessons/38/Lazy.java\njava lessons/38/Lazy.java',
+        B('nothing yet goes first, and then three titles: Faust too. A list hands over its elements when the terminal operation starts, not when stream() is called.', 'nothing yet va primero, y después tres títulos: Faust también. Una lista entrega sus elementos cuando empieza la operación terminal, no cuando se llama a stream().'),
+      ),
+      S(
+        B('Which one is used up', 'Cuál quedó gastado'),
+        B('There are two variables here, s and loud. Look for the line that fails, and say which operation used s up.', 'Acá hay dos variables, s y loud. Buscá la línea que falla, y decí qué operación gastó a s.'),
+        'cat lessons/38/Once.java\njava lessons/38/Once.java',
+        B('2, and then IllegalStateException in line 8. It was map, an intermediate operation, that used s up; count used up loud.', '2, y después IllegalStateException en la línea 8. A s lo gastó map, una operación intermedia; count gastó a loud.'),
+      ),
+      S(
+        B('Will it finish?', '¿Termina?'),
+        B('Five pipelines that do finish. In the last one, limit goes before sorted. The other way round, it would not finish.', 'Cinco cadenas que sí terminan. En la última, limit va antes que sorted. Al revés, no terminaría.'),
+        'cat lessons/38/Infinite.java\njava lessons/38/Infinite.java',
+        B('[1, 2, 4, 8, 16], [1, 3, 9, 27], [Emma, Emma], 22 and [3, 4, 5]. iterate with three arguments is a for: the start, the condition and the step.', '[1, 2, 4, 8, 16], [1, 3, 9, 27], [Emma, Emma], 22 y [3, 4, 5]. iterate con tres argumentos es un for: el inicio, la condición y el paso.'),
+      ),
+      S(
+        B('How many leave the source', 'Cuántos salen de la fuente'),
+        B('Three pipelines over 21, 14, 7. The numbers on the left are the ones that went by. Say how many there are in each line.', 'Tres cadenas sobre 21, 14, 7. Los números de la izquierda son los que pasaron. Decí cuántos hay en cada línea.'),
+        'cat lessons/38/Stops.java\njava lessons/38/Stops.java',
+        B('Two, three and one, in this JDK. With sorted, all three have to go by for findFirst to get one. The last line is true: in an empty stream there is no element that fails allMatch.', 'Dos, tres y uno, en este JDK. Con sorted, tienen que pasar los tres para que findFirst reciba uno. La última línea es true: en un stream vacío no hay ningún elemento que le falle a allMatch.'),
+      ),
+      S(
+        B('Where they come from', 'De dónde salen'),
+        B('Seven sources: values, an array, a range, two streams, a map, a String, and nothing.', 'Siete fuentes: valores, un arreglo, un rango, dos streams, un mapa, un String, y nada.'),
+        'cat lessons/38/Sources.java\njava lessons/38/Sources.java',
+        B('2, 35, 6 10, [1, 2, 3], [Emma21], 2 and false. range leaves the last number out; rangeClosed includes it. And chars() gives an IntStream.', '2, 35, 6 10, [1, 2, 3], [Emma21], 2 y false. range deja afuera el último número; rangeClosed lo incluye. Y chars() da un IntStream.'),
+      ),
+      check(38, 6),
+      LEAVE,
+    ],
+    'api-streams',
+  );
+
+  // 39 Filter, transform and sort
+  add(
+    'stream-operations',
+    'stations',
+    [
+      F(
+        B('Who goes on and who stays', 'Quién sigue y quién se queda'),
+        [
+          M('filter asks every element the same question. The 96 is less than 100 and goes on; the 310 is not, and stays.', 'filter le hace la misma pregunta a cada elemento. El 96 es menor que 100 y sigue; el 310 no, y se queda.', { start: true, pass: 4, mark: ['#filter'] }),
+          M('The 88 goes on as well. It does not matter that the one before it stayed: filter does not remember.', 'El 88 también sigue. No importa que el anterior se haya quedado: filter no se acuerda.', { pass: 6, mark: ['#now'] }),
+          M('toList returns a new list with the ones that got there. It accepts no changes.', 'toList devuelve una lista nueva con los que llegaron. No acepta cambios.', { after: 9, mark: ['some->', '#result'] }),
+        ],
+        B('filter tests every element. takeWhile stops at the first one that does not pass; dropWhile lets all of them through from that one on. map changes each one, distinct removes duplicates, sorted sorts them, and skip and limit count.', 'filter prueba a cada elemento. takeWhile para en el primero que no pasa; dropWhile deja pasar a todos desde ese. map cambia a cada uno, distinct saca los repetidos, sorted los ordena, y skip y limit cuentan.'),
+      ),
+      F(
+        B('One goes in, several come out', 'Entra uno, salen varios'),
+        [
+          M('What comes out of the source is not a number: it is a whole list, with two of them.', 'Lo que sale de la fuente no es un número: es una lista entera, con dos.', { after: 6, pass: 1, mark: ['#now', '#stream'] }),
+          M('The lambda of flatMap turns it into a stream, and flatMap lets out what that stream has: one went in, two came out.', 'La lambda de flatMap la convierte en un stream, y flatMap deja salir lo que ese stream tiene: entró una, salieron dos.', { pass: 3, mark: ['#flatMap'] }),
+          M('The empty list gives nothing. There is no gap and no null.', 'La lista vacía no da nada. No queda ni un hueco ni un null.', { pass: 4, mark: ['#now'] }),
+          M('At the end there is one list of numbers, not a list of lists.', 'Al final hay una sola lista de números, no una lista de listas.', { after: 10, mark: ['all->'] }),
+        ],
+        B('map gives one result for each element. flatMap gives a stream for each element, and joins them all in one: from each one come out zero, one or many.', 'map da un resultado por cada elemento. flatMap da un stream por cada elemento, y los junta todos en uno: de cada uno salen cero, uno o muchos.'),
+      ),
+      F(
+        B('There may be nothing', 'Puede no haber nada'),
+        [
+          M('Two elements have gone by and none has passed. If none ever does, what should findFirst return?', 'Pasaron dos elementos y ninguno pasó el filter. Si no pasa ninguno, ¿qué debería devolver findFirst?', { after: 5, pass: 4, mark: ['#filter', '#findFirst'] }),
+          M('An Optional: a box that has a value or is empty. This one has the 474.', 'Un Optional: una caja que tiene un valor o está vacía. Esta tiene el 474.', { after: 8, mark: ['big->', 'big[0]'] }),
+          M('orElse(0) opens it: the value or, if there is none, the 0.', 'orElse(0) la abre: el valor o, si no hay, el 0.', { after: 9, mark: ['out'] }),
+        ],
+        B('An operation that may have nothing to return gives an Optional. orElse, orElseGet, ifPresent and map open it safely; get and orElseThrow throw NoSuchElementException when it is empty. With primitives the box is an OptionalInt or an OptionalDouble, and it opens with getAsInt or getAsDouble.', 'Una operación que puede no tener qué devolver da un Optional. orElse, orElseGet, ifPresent y map lo abren sin riesgo; get y orElseThrow tiran NoSuchElementException cuando está vacío. Con primitivas la caja es un OptionalInt o un OptionalDouble, y se abre con getAsInt o getAsDouble.'),
+      ),
+    ],
+    B('In the first scene, change filter for its two relatives. In the second one, use map. In the third one, look for something that is not there, open the box without asking, and then work out an average. Before each one, say what comes out of each station.', 'En la primera escena, cambiá filter por sus dos parientes. En la segunda, usá map. En la tercera, buscá algo que no está, abrí la caja sin preguntar, y después calculá un promedio. Antes de cada una, decí qué sale de cada estación.'),
+    [
+      Q(
+        B('What does average() of an IntStream return?', '¿Qué devuelve average() de un IntStream?'),
+        [B('int', 'int'), B('OptionalDouble', 'OptionalDouble'), B('double', 'double'), B('Optional<Double>', 'Optional<Double>')],
+        1,
+        B('The average of integers can have decimals, and with no elements there is no average. That is why it is a double inside a box that can be empty.', 'El promedio de enteros puede tener decimales, y sin elementos no hay promedio. Por eso es un double adentro de una caja que puede estar vacía.'),
+        [B('sum() does return an int. The average of 1 and 2 is 1.5.', 'sum() sí devuelve un int. El promedio de 1 y 2 es 1.5.'), null, B('With an empty stream there would be nothing to return.', 'Con un stream vacío no habría qué devolver.'), B('Primitive streams have their own boxes, with no wrapper inside.', 'Los streams de primitivas tienen sus propias cajas, sin envoltorio adentro.')],
+      ),
+      Q(
+        ASK,
+        [prints('[20, 40]'), prints('[20, 40, 60]'), prints('[20]'), prints('[50, 60]')],
+        0,
+        B('takeWhile lets them through while they are even. The 5 closes it, and the 6 is not even looked at.', 'takeWhile deja pasar mientras sean pares. El 5 la cierra, y al 6 ni lo mira.'),
+        [null, B('That is filter, which goes on testing after the 5.', 'Eso es filter, que sigue probando después del 5.'), B('The 4 is even too: takeWhile stops at the first one that fails, not at the first one that passes.', 'El 4 también es par: takeWhile para en el primero que falla, no en el primero que pasa.'), B('That is dropWhile, which starts letting them through at the 5.', 'Eso es dropWhile, que empieza a dejar pasar en el 5.')],
+        'control/39/c1',
+      ),
+      Q(
+        ASK,
+        [prints('35'), prints('OptionalInt[35]'), prints('2'), noCompile],
+        3,
+        B('days.stream() is a Stream<Integer>, and that one has no sum(). It is missing a mapToInt(n -> n), which turns it into an IntStream.', 'days.stream() es un Stream<Integer>, y ese no tiene sum(). Le falta un mapToInt(n -> n), que lo convierte en un IntStream.'),
+        [B('That would be the result with mapToInt before sum.', 'Ese sería el resultado con mapToInt antes de sum.'), B('sum() of an IntStream returns a plain int: with no elements, it is 0.', 'El sum() de un IntStream devuelve un int solo: sin elementos, es 0.'), B('That would be count(), and it returns a long.', 'Eso sería count(), y devuelve un long.'), null],
+        'control/39/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Three ways of finishing', 'Tres formas de terminar'),
+        B('A list, a list of your own and an array. The last line adds something to the first one.', 'Una lista, una lista tuya y un arreglo. La última línea le agrega algo a la primera.'),
+        'cat lessons/39/Results.java\njava lessons/39/Results.java',
+        B('[1, 3], [3, 1, 2], 2, and UnsupportedOperationException in line 13. The list of toList() accepts no changes; with toCollection(ArrayList::new) you choose the one you want.', '[1, 3], [3, 1, 2], 2, y UnsupportedOperationException en la línea 13. La lista de toList() no acepta cambios; con toCollection(ArrayList::new) elegís la que querés.'),
+      ),
+      S(
+        B('Yes or no, the smallest, the first', 'Sí o no, el menor, el primero'),
+        B('Four lines of terminal operations. Pay attention to the second one, where the stream has nothing in it.', 'Cuatro líneas de operaciones terminales. Prestale atención a la segunda, donde el stream no tiene nada.'),
+        'cat lessons/39/Matches.java\njava lessons/39/Matches.java',
+        B('true false true, false true, 7 7 and 14 false. With no elements, anyMatch is false and allMatch is true, whatever the lambda says. min and max return an Optional.', 'true false true, false true, 7 7 y 14 false. Sin elementos, anyMatch es false y allMatch es true, diga lo que diga la lambda. min y max devuelven un Optional.'),
+      ),
+      S(
+        B('Words inside lines', 'Palabras adentro de líneas'),
+        B('The same split with map and with flatMap, and mapMulti, where the lambda hands over as many as it wants.', 'El mismo split con map y con flatMap, y mapMulti, donde la lambda entrega los que quiere.'),
+        'cat lessons/39/Flatten.java\njava lessons/39/Flatten.java',
+        B('2, [Emma, Dune, Faust], 2 and [1, 10, 3, 30]. With map there were two arrays; with flatMap, three words.', '2, [Emma, Dune, Faust], 2 y [1, 10, 3, 30]. Con map había dos arreglos; con flatMap, tres palabras.'),
+      ),
+      S(
+        B('Streams of numbers', 'Streams de números'),
+        B('mapToInt goes from objects to int, and boxed or mapToObj go back. Say the type of each line before looking at what it prints.', 'mapToInt pasa de objetos a int, y boxed o mapToObj vuelven. Decí el tipo de cada línea antes de mirar lo que imprime.'),
+        'cat lessons/39/Primitives.java\njava lessons/39/Primitives.java',
+        B('13, OptionalDouble[4.333333333333333], 5, 4 5 4.333333333333333 3, [Emma, Dune, Faust], [3, 1] and 0 OptionalDouble.empty. With no elements there is a sum, 0, and no average.', '13, OptionalDouble[4.333333333333333], 5, 4 5 4.333333333333333 3, [Emma, Dune, Faust], [3, 1] y 0 OptionalDouble.empty. Sin elementos hay suma, 0, y no hay promedio.'),
+      ),
+      S(
+        B('What each stream does not have', 'Lo que cada stream no tiene'),
+        B('Four lines that do not compile. Two ask for a method of the other kind of stream; two forget the box.', 'Cuatro líneas que no compilan. Dos piden un método del otro tipo de stream; dos se olvidan de la caja.'),
+        'cat lessons/39/NoSum.java\njavac -d /tmp/out lessons/39/NoSum.java',
+        B('4 errors: sum() is not in Stream, toList() is not in IntStream, and neither an OptionalDouble nor an OptionalInt is an int.', '4 errores: sum() no está en Stream, toList() no está en IntStream, y ni un OptionalDouble ni un OptionalInt son un int.'),
+      ),
+      S(
+        B('Open the box', 'Abrir la caja'),
+        B('A full one and an empty one, with the same methods. Look at which text() gets called even though it is not needed.', 'Una llena y una vacía, con los mismos métodos. Fijate qué text() se llama aunque no haga falta.'),
+        'cat lessons/39/Optionals.java\njava lessons/39/Optionals.java',
+        B('called by else, and never called by get: the argument of orElse is worked out always, and the lambda of orElseGet only runs if the box is empty. The end is a NoSuchElementException, the one of orElseThrow.', 'called by else, y nunca called by get: el argumento de orElse se calcula siempre, y la lambda de orElseGet solo corre si la caja está vacía. El final es una NoSuchElementException, la de orElseThrow.'),
+      ),
+      check(39, 6),
+      LEAVE,
+    ],
+    'api-stream',
+  );
+
+  // 40 Reduce and group
+  add(
+    'reduce-and-group',
+    'gathering',
+    [
+      F(
+        B('Many become one', 'De muchos, uno'),
+        [
+          M('reduce starts with the 0 it was given. The 21 arrives, and the lambda adds: 0 + 21.', 'reduce arranca con el 0 que le dieron. Llega el 21, y la lambda suma: 0 + 21.', { start: true, pass: 1, mark: ['#sofar'] }),
+          M('The 14 arrives. a is what it had, 21, and b is the one that has just arrived: 35.', 'Llega el 14. a es lo que tenía, 21, y b es el que acaba de llegar: 35.', { pass: 2, mark: ['#sofar', '#came'] }),
+          M('With the 7, 42. There are no more elements, and that is the result.', 'Con el 7, 42. No hay más elementos, y ese es el resultado.', { after: 7, mark: ['total', '#result'] }),
+        ],
+        B('With a starting value, reduce always has something to return: if there are no elements, that value. Without it, it returns an Optional. The third form is for a result of another type, and it also says how two partial results are joined, for when the stream is parallel.', 'Con un valor inicial, reduce siempre tiene qué devolver: si no hay elementos, ese valor. Sin él, devuelve un Optional. La tercera forma es para un resultado de otro tipo, y dice además cómo se juntan dos resultados parciales, para cuando el stream es paralelo.'),
+      ),
+      F(
+        B('A box for each key', 'Una caja por cada clave'),
+        [
+          M('collect hands each element over to a collector. groupingBy asks for its key: Emma has 4 letters. That key was not there, so it gets a new list.', 'collect le entrega cada elemento a un colector. groupingBy le pide su clave: Emma tiene 4 letras. Esa clave no estaba, así que recibe una lista nueva.', { after: 6, pass: 1, mark: ['#4'] }),
+          M('Faust has 5. Another key, another list.', 'Faust tiene 5. Otra clave, otra lista.', { pass: 2, mark: ['#5'] }),
+          M('Dune has 4: it goes into the list that is already there.', 'Dune tiene 4: va a la lista que ya está.', { pass: 3, mark: ['#4'] }),
+          M('The result is a Map: each key, with the list of its elements. In this JDK it is a HashMap; the API does not promise which one.', 'El resultado es un Map: cada clave, con la lista de sus elementos. En este JDK es un HashMap; la API no promete cuál.', { after: 9, mark: ['by', 'by->', '#result'] }),
+        ],
+        B('groupingBy(key) gives a Map with a List in each key. With a second collector, each key keeps what that one gives with its elements: counting, mapping, averagingInt. partitioningBy is the case of a yes or a no, and it always has both keys.', 'groupingBy(clave) da un Map con una List en cada clave. Con un segundo colector, cada clave guarda lo que ese da con sus elementos: counting, mapping, averagingInt. partitioningBy es el caso de un sí o un no, y tiene siempre las dos claves.'),
+      ),
+      F(
+        B('One value for each key', 'Un valor por cada clave'),
+        [
+          M('toMap receives two functions: the key and the value. There are no lists: each key has one value.', 'toMap recibe dos funciones: la clave y el valor. No hay listas: cada clave tiene un valor.', { after: 7, pass: 2, mark: ['#4', '#5'] }),
+          M('Dune also has 4 letters, and in that key there is already Emma. toMap does not choose: IllegalStateException.', 'Dune también tiene 4 letras, y en esa clave ya está Emma. toMap no elige: IllegalStateException.', { after: 9, mark: ['#result', 'out'] }),
+        ],
+        B('toMap throws when a key is repeated, unless a third function says what to do with the two values. A fourth argument says which map to make: TreeMap::new. The other collectors give a single result: joining a String, counting a Long, averagingInt a Double.', 'toMap tira cuando una clave se repite, salvo que una tercera función diga qué hacer con los dos valores. Un cuarto argumento dice qué mapa hacer: TreeMap::new. Los otros colectores dan una sola cosa: joining un String, counting un Long, averagingInt un Double.'),
+      ),
+    ],
+    B('In the first scene, take the starting value away, and then add lengths of titles. In the second one, count, and then split in two. In the third one, say what to do with a repeated key. Before each one, say the type of the result.', 'En la primera escena, sacá el valor inicial, y después sumá largos de títulos. En la segunda, contá, y después partí en dos. En la tercera, decí qué hacer con una clave repetida. Antes de cada una, decí el tipo del resultado.'),
+    [
+      Q(
+        B('On a Stream<Integer>, what does reduce((a, b) -> a + b) return, with no starting value?', 'Sobre un Stream<Integer>, ¿qué devuelve reduce((a, b) -> a + b), sin valor inicial?'),
+        [B('An int', 'Un int'), B('An Integer that can be null', 'Un Integer que puede ser null'), B('An Optional<Integer>', 'Un Optional<Integer>'), B('An IntStream', 'Un IntStream')],
+        2,
+        B('With no elements and no starting value there is nothing to return, so the result comes in a box that can be empty.', 'Sin elementos y sin valor inicial no hay qué devolver, así que el resultado viene en una caja que puede estar vacía.'),
+        [B('With reduce(0, ...) it would be an Integer, which can go into an int.', 'Con reduce(0, ...) sería un Integer, que puede ir a un int.'), B('The streams do not return null for "there is nothing": that is what Optional is for.', 'Los streams no devuelven null para "no hay nada": para eso está Optional.'), null, B('reduce is a terminal operation: it gives a result, not another stream.', 'reduce es una operación terminal: da un resultado, no otro stream.')],
+      ),
+      Q(
+        ASK,
+        [R('It throws an IllegalStateException', 'Tira una IllegalStateException', { kind: 'throws', exception: 'java.lang.IllegalStateException' }), prints('{1=a, 2=bb}'), prints('{1=c, 2=bb}'), prints('{1=[a, c], 2=[bb]}')],
+        0,
+        B('a and c have the same key, 1, and toMap with two arguments does not know which one to keep: Duplicate key 1.', 'a y c tienen la misma clave, 1, y toMap con dos argumentos no sabe con cuál quedarse: Duplicate key 1.'),
+        [null, B('For that you need a third argument: (x, y) -> x.', 'Para eso hace falta un tercer argumento: (x, y) -> x.'), B('That is what put would do in a loop. toMap does not replace on its own.', 'Eso haría put en un bucle. toMap no reemplaza por su cuenta.'), B('That is groupingBy(s -> s.length()).', 'Eso es groupingBy(s -> s.length()).')],
+        'control/40/c1',
+      ),
+      Q(
+        ASK,
+        [prints('{false=3}'), prints('{false=[3, 4, 5], true=[]}'), prints('{false=3, true=0}'), noCompile],
+        2,
+        B('partitioningBy always brings both keys. The three go to false, and counting() with no elements gives 0.', 'partitioningBy trae siempre las dos claves. Los tres van a false, y counting() sin elementos da 0.'),
+        [B('That would be so with groupingBy, which only has the keys that showed up.', 'Sería así con groupingBy, que solo tiene las claves que aparecieron.'), B('That is partitioningBy with one argument. The second collector changes the lists for a count.', 'Eso es partitioningBy con un argumento. El segundo colector cambia las listas por una cuenta.'), null, B('var takes the type of the result, a Map<Boolean, Long>.', 'var toma el tipo del resultado, un Map<Boolean, Long>.')],
+        'control/40/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('With and without a start', 'Con y sin arranque'),
+        B('reduce with elements and without them. In the fourth line the starting value is 100: is that what the API asks for?', 'reduce con elementos y sin ellos. En la cuarta línea el valor inicial es 100: ¿es eso lo que pide la API?'),
+        'cat lessons/40/Reduces.java\njava lessons/40/Reduces.java',
+        B('42 Optional[21], 0 Optional.empty, 2058, 142 and EmmaDune. The API asks for a starting value that changes nothing: 0 to add, 1 to multiply, "" to join. 100 is not one, and a parallel stream could add it several times.', '42 Optional[21], 0 Optional.empty, 2058, 142 y EmmaDune. La API pide un valor inicial que no cambie nada: 0 para sumar, 1 para multiplicar, "" para unir. 100 no lo es, y un stream paralelo podría sumarlo varias veces.'),
+      ),
+      S(
+        B('To a map, with three keys and with two', 'A un mapa, con tres claves y con dos'),
+        B('The four-argument toMap twice, and then the one with two. Say which key is repeated.', 'El toMap de cuatro argumentos dos veces, y después el de dos. Decí qué clave se repite.'),
+        'cat lessons/40/ToMaps.java\njava lessons/40/ToMaps.java',
+        B('{D=4, E=4, F=5}, {4=Dune, 5=Faust}, and IllegalStateException: Duplicate key 4, with the two values in the message. (a, b) -> b keeps the last one.', '{D=4, E=4, F=5}, {4=Dune, 5=Faust}, e IllegalStateException: Duplicate key 4, con los dos valores en el mensaje. (a, b) -> b se queda con el último.'),
+      ),
+      S(
+        B('A collector inside another', 'Un colector adentro de otro'),
+        B('The same three books grouped by genre five times. Only the second collector changes. Say the type of the value in each one.', 'Los mismos tres libros agrupados por género cinco veces. Solo cambia el segundo colector. Decí el tipo del valor en cada una.'),
+        'cat lessons/40/Groups.java\njava lessons/40/Groups.java',
+        B('Long, List<String>, Double, String and Long. The last one says drama=0: filtering inside keeps the key. With a filter before collect, drama would not be there.', 'Long, List<String>, Double, String y Long. La última dice drama=0: filtering adentro conserva la clave. Con un filter antes del collect, drama no estaría.'),
+      ),
+      S(
+        B('In two parts', 'En dos partes'),
+        B('partitioningBy four times, and in the middle a groupingBy with the same question. Which one is missing a key?', 'partitioningBy cuatro veces, y en el medio un groupingBy con la misma pregunta. ¿A cuál le falta una clave?'),
+        'cat lessons/40/Parts.java\njava lessons/40/Parts.java',
+        B('The fourth one, the groupingBy: {false=[21, 14, 7]}. partitioningBy brings both, even with an empty stream.', 'A la cuarta, la del groupingBy: {false=[21, 14, 7]}. partitioningBy trae las dos, hasta con un stream vacío.'),
+      ),
+      S(
+        B('All in one result', 'Todo en una sola cosa'),
+        B('Six collectors that do not make a map. teeing hands each element to two collectors and joins the two results.', 'Seis colectores que no arman un mapa. teeing le da cada elemento a dos colectores y junta los dos resultados.'),
+        'cat lessons/40/Together.java\njava lessons/40/Together.java',
+        B('[Emma, Dune, Faust], 4.333333333333333, 3, 3 EmmaDuneFaust, Optional[Faust] and 3. maxBy returns an Optional: there might be no elements.', '[Emma, Dune, Faust], 4.333333333333333, 3, 3 EmmaDuneFaust, Optional[Faust] y 3. maxBy devuelve un Optional: podría no haber elementos.'),
+      ),
+      S(
+        B('The type of the result', 'El tipo del resultado'),
+        B('Four lines that do not compile, because the variable has another type. Correct each declaration.', 'Cuatro líneas que no compilan, porque la variable tiene otro tipo. Corregí cada declaración.'),
+        'cat lessons/40/Types.java\njavac -d /tmp/out lessons/40/Types.java',
+        B('4 errors. They should be Map<Integer, Long>, Map<Integer, List<String>>, double and Optional<Integer>.', '4 errores. Deberían ser Map<Integer, Long>, Map<Integer, List<String>>, double y Optional<Integer>.'),
+      ),
+      check(40, 6),
+      LEAVE,
+    ],
+    'api-collectors',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -3720,8 +4367,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.8.0',
-    kit: '0.6.0',
+    version: '0.9.0',
+    kit: '0.7.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

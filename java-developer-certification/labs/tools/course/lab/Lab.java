@@ -52,7 +52,7 @@ public final class Lab {
     System.out.println("                  classes (which ones are initialized), chain (the classes an object is made of), told (what each method answered),");
     System.out.println("                  unwind (what an exception goes through), lambdas (what each one captured), loggers (how they are set),");
     System.out.println("                  or what the compiler knows: members, records, calls, access, types, sends, overrides, tests, funnels, generics,");
-    System.out.println("                  tries, risks, functions, joins, logs");
+    System.out.println("                  tries, risks, functions, joins, logs; or inside (what a collection keeps) and pipes (what travels through a stream)");
     System.out.println("lab record FOLDER write the record of a folder (maintenance)");
     System.out.println("lab traces FOLDER OUT [NAME [MORE]]  write the recordings of a folder as one script of the course (maintenance)");
     System.out.println("JDK " + Runtime.version());

@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Factories.java","sha256":"0dafb6d5e3de6f13d56a8030b3d167ffe287cd5ff5366fe27a161d005839135f","kind":"prints","out":"asList set: ok\nasList add: UnsupportedOperationException\nasList null: ok\nList.of set: UnsupportedOperationException\nList.of null: NullPointerException\ncopyOf add: UnsupportedOperationException\nnew add: ok\nFaust\n"},
+    {"file":"NotArray.java","sha256":"86f4c1b57b222a73d7ca4062c68ff0ab5db926ccd6e17b3e249ad33b65b07605","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: java.lang.Object[] cannot be converted to java.lang.String[]"},{"code":"compiler.err.prob.found.req","line":8,"message":"incompatible types: inference variable T has incompatible bounds\n    equality constraints: java.lang.Integer\n    lower bounds: int[]"},{"code":"compiler.err.type.found.req","line":9,"message":"unexpected type\n  required: reference\n  found:    int"}]},
+    {"file":"Safely.java","sha256":"6a4d4d3c3ea8aae286cbcf989aee1c0b777db4d1a73b827516e639b72c59a3c0","kind":"prints","out":"[14, 7, 30]\n[7]\n[14]\n"},
+    {"file":"Stale.java","sha256":"4cd8df080bdc61bf4a4b38370448be13cca4865c6b71fc54a3791db44a88ded0","kind":"throws","exception":"java.util.ConcurrentModificationException","line":9,"out":"[Emma, Dune, Faust, Odas]\n"},
+    {"file":"ToArrays.java","sha256":"e098e02963d13fb3d20b8175f7f51774f90253d7acf354742840ca5e91630524","kind":"prints","out":"21 Emma 2 [Emma, Dune]\n"},
+    {"file":"TwoRemoves.java","sha256":"9001d086b3702c666b117b793b2fefbc1a9179e293f7100632cfdc456618cf9a","kind":"prints","out":"6 [5, 7, 1]\ntrue [5, 7]\nfalse [5, 7]\ntrue [7]\n"},
+    {"file":"Views.java","sha256":"67b79e30950e4f209deeb11c9bf40e339bfe349e11c319cb9655be794d19bb88","kind":"prints","out":"[Emma, Odas]\n[Emma, Odas]\n[Emma, Dune, Faust, Odas]\n"},
+    {"file":"WhileWalking.java","sha256":"9baa2b78dad742a9f2a832ece95ff317108bcd92335e5f56ca0c996babe7bcd5","kind":"throws","exception":"java.util.ConcurrentModificationException","line":6,"out":"21\n"}
+  ]
+}

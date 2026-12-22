@@ -88,8 +88,14 @@ import java.util.regex.Pattern;
  * down; with told, a step says what each method of the classes of the program answered since the
  * step before, and whether the program or the JDK had asked. The rest comes from {@link Declared}
  * (members, records, calls and access), from {@link Lineage} (types, sends, overrides, tests,
- * funnels and generics) and from {@link Bodies} (tries, risks, functions, joins and logs), and is
- * there even when the program does not compile.
+ * funnels and generics), from {@link Bodies} (tries, risks, functions, joins and logs) and from
+ * {@link Pipes} (pipes), and is there even when the program does not compile.
+ *
+ * <p>With inside, a collection of the JDK says what it keeps, read from its own fields: the array
+ * of a list, with its spare boxes, the buckets of a map, the nodes of a tree, the row of a deque,
+ * the value of an Optional, and what a view looks at. The elements that are objects of the program
+ * are reached through it. With pipes, the line of a terminal operation says which element went
+ * through which station, in order, and the lines that ran inside it have no step of their own.
  *
  * <p>With unwind, a throw is a step of its own: the whole stack is still there, and thrown says the
  * frames the exception will go through and the line where something waits for it. While no variable
@@ -106,7 +112,7 @@ final class Tracer {
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -151,6 +157,12 @@ final class Tracer {
   private final Map<Integer, Bodies.Function> made = new HashMap<>();
   /** Whether each step says how the loggers are set. */
   private boolean loggers;
+  /** Whether a collection says what it keeps inside. */
+  private boolean inside;
+  /** For each step, twice the frames it left, and one more when it opened or closed one. */
+  private final List<Integer> flat = new ArrayList<>();
+  /** The line of each step, also when it left a call open. */
+  private final List<Integer> ran = new ArrayList<>();
   private int now;
   private int count;
 
@@ -168,7 +180,7 @@ final class Tracer {
           Runner.Problem p = c.errors().get(i);
           b.append(i == 0 ? "" : ",").append("{\"code\":").append(Runner.quote(p.code())).append(",\"line\":").append(p.line()).append(",\"message\":").append(Runner.quote(p.message())).append('}');
         }
-        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append('}').toString();
+        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append(Pipes.json(c, more)).append('}').toString();
       }
       if (c.main() == null) return b.append("\"kind\":\"no-main\"}").toString();
       Tracer tracer = new Tracer();
@@ -185,6 +197,12 @@ final class Tracer {
       if (more.contains("told")) tracer.told = new ArrayList<>();
       tracer.unwind = more.contains("unwind");
       tracer.loggers = more.contains("loggers");
+      tracer.inside = more.contains("inside");
+      if (more.contains("pipes")) {
+        // The first run of each lambda, as with the ones below.
+        tracer.patterns = new HashSet<>(tracer.patterns);
+        for (int i = 1; i <= lines.length; i++) tracer.patterns.add(i);
+      }
       if (more.contains("lambdas")) {
         tracer.lambdas = Bodies.functions(c);
         // The first time a lambda is evaluated the JDK prepares its class, with thousands of calls that are not the program's.
@@ -193,12 +211,13 @@ final class Tracer {
       }
       boolean whole = tracer.run(c.work(), c.main());
       if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
+      if (more.contains("pipes")) tracer.pipes(Pipes.run(c, c.main(), tracer.output()));
       b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
       for (int i = 0; i < tracer.steps.size(); i++) b.append(i == 0 ? "" : ",").append(tracer.steps.get(i)).append('}');
       b.append(']');
       if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
       if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
-      b.append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more));
+      b.append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append(Pipes.json(c, more));
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
@@ -244,6 +263,28 @@ final class Tracer {
       if (!own.isEmpty()) steps.get(i).append(",\"tape\":[").append(String.join(",", own)).append(']');
     }
     if (!left.isEmpty()) throw new IllegalStateException("no step for the expressions of line " + left.peek().line());
+  }
+
+  /** Gives each terminal operation what travelled through its pipeline. What ran inside it, line by line, is told there: only the step of the whole statement is left. */
+  private void pipes(List<Pipes.Run> runs) {
+    int from = 1;
+    for (Pipes.Run run : runs) {
+      while (from < steps.size() && (ran.get(from) < run.from() || ran.get(from) > run.to())) from++;
+      if (from == steps.size()) throw new IllegalStateException("no step for the stream of line " + run.from());
+      int depth = flat.get(from - 1) / 2 * 2, last = from;
+      while (last + 1 < steps.size() && (flat.get(last + 1) != depth || (ran.get(last + 1) >= run.from() && ran.get(last + 1) <= run.to()))) last++;
+      // The line of a statement with several is the one of its terminal operation, whichever the compiler gave to its last instruction.
+      StringBuilder step = steps.get(last);
+      step.replace(0, step.indexOf(","), "{\"line\":" + run.end());
+      step.append(",\"pipe\":").append(run.json());
+      for (int i = last - 1; i >= from; i--) {
+        steps.remove(i);
+        ended.remove(i);
+        flat.remove(i);
+        ran.remove(i);
+      }
+      from++;
+    }
   }
 
   private static final Pattern ZONED = Pattern.compile("\\d{4}-[\\dT:.-]+(?:[+-][\\d:]+|Z)\\[([\\w/]+)]");
@@ -588,6 +629,8 @@ final class Tracer {
     count++;
     steps.add(b);
     ended.add(call ? -1 : line);
+    flat.add(frames(thread).size() * 2 + (call || back ? 1 : 0));
+    ran.add(line);
     // At the moment it was handed out nothing could be asked to it; now it can.
     for (Map.Entry<Integer, ObjectReference> one : handed.entrySet()) {
       last.put(one.getKey(), describe(one.getValue(), one.getKey(), new ArrayDeque<>()) + ",\"unheld\":true");
@@ -846,6 +889,11 @@ final class Tracer {
     boolean fails = unwind && object.referenceType().fieldByName("detailMessage") != null;
     if (object instanceof StringReference s) return b.append(",\"text\":").append(Runner.quote(s.value())).append(pooled(s, number) ? ",\"pool\":true" : "").toString();
     if (object instanceof ArrayReference array) {
+      if (inside && !type.endsWith("[][]")) {
+        List<String> all = new ArrayList<>();
+        for (Value one : array.getValues()) all.add(element(one, todo));
+        return b.append(",\"items\":[").append(String.join(",", all)).append(']').toString();
+      }
       b.append(",\"items\":[");
       for (int i = 0; i < array.length(); i++) b.append(i == 0 ? "" : ",").append(Runner.quote(value(array.getValue(i), todo)));
       return b.append(']').toString();
@@ -861,6 +909,10 @@ final class Tracer {
         return said.append(text == null ? "" : ",\"text\":" + Runner.quote(text)).append(",\"opaque\":true,\"said\":true").toString();
       }
       if (fails) return b.append(carries(object, todo)).append(",\"opaque\":true").toString();
+      if (inside) {
+        String kept = kept(object, type, todo);
+        if (kept != null) return "\"id\":" + number + ",\"type\":" + Runner.quote(known(object, type)) + ",\"opaque\":true,\"inside\":" + kept;
+      }
       // A logger is known by its name.
       if (loggers && type.equals("java.util.logging.Logger")) return b.append(",\"text\":").append(Runner.quote(String.valueOf(ask(object, "getName")))).append(",\"opaque\":true").toString();
       if (loggers && type.equals("java.util.logging.LogRecord")) return b.append(",\"text\":").append(Runner.quote(String.valueOf(message(object)))).append(",\"opaque\":true").toString();
@@ -896,6 +948,123 @@ final class Tracer {
     }
     b.append(']');
     return box && cached(object, number) ? b.append(",\"cache\":true").toString() : b.toString();
+  }
+
+  // ---------------------------------------------------------------- what a collection keeps
+
+  /** A class of the JDK that is not public goes by the name of what the program asked for. */
+  private static String known(ObjectReference object, String type) {
+    if (type.endsWith("Collectors$Partition")) return "Map";
+    if (type.startsWith("java.util.stream.")) return type.contains("IntPipeline") ? "IntStream" : type.contains("LongPipeline") ? "LongStream" : type.contains("DoublePipeline") ? "DoubleStream" : "Stream";
+    if (object.referenceType() instanceof ClassType c && c.isPublic() && !type.contains("$")) return simple(type);
+    return type.contains("Deque") ? "Deque" : type.contains("Set") ? "Set" : type.contains("Map") ? "Map" : "List";
+  }
+
+  private static Value field(ObjectReference object, String name) {
+    Field field = object.referenceType().fieldByName(name);
+    return field == null ? null : object.getValue(field);
+  }
+
+  private static int number(ObjectReference object, String name) { return ((com.sun.jdi.IntegerValue) field(object, name)).value(); }
+
+  /** An element as the drawing writes it in its box: a String or a wrapper with its text, an object of the program with its arrow, and another collection with what its toString answers. */
+  private String element(Value value, Deque<ObjectReference> todo) {
+    if (value instanceof StringReference s) return Runner.quote("\"" + s.value() + "\"");
+    if (value instanceof ObjectReference o && !(o instanceof ArrayReference)) {
+      String type = o.referenceType().name();
+      if (BOXES.contains(type)) return Runner.quote(o.getValue(o.referenceType().fieldByName("value")) instanceof CharValue c ? "'" + c.value() + "'" : o.getValue(o.referenceType().fieldByName("value")).toString());
+      if (!types.contains(type)) return Runner.quote(String.valueOf(ask(o, "toString")));
+    }
+    return Runner.quote(value(value, todo));
+  }
+
+  private String elements(ObjectReference array, int from, int size, Deque<ObjectReference> todo) {
+    List<Value> all = array instanceof ArrayReference a && a.length() > 0 ? a.getValues() : List.of();
+    List<String> texts = new ArrayList<>();
+    for (int i = 0; i < size; i++) texts.add(element(all.get((from + i) % all.size()), todo));
+    return "[" + String.join(",", texts) + "]";
+  }
+
+  /** What a collection of the JDK keeps, as JSON, or null when it is not one of the known ones. */
+  private String kept(ObjectReference object, String type, Deque<ObjectReference> todo) {
+    switch (type.replaceFirst("^java\\.util\\.", "")) {
+      case "ArrayList" -> {
+        ArrayReference cells = (ArrayReference) field(object, "elementData");
+        int size = number(object, "size");
+        return "{\"kind\":\"array\",\"size\":" + size + ",\"room\":" + cells.length() + ",\"changes\":" + number(object, "modCount") + ",\"cells\":" + elements(cells, 0, size, todo) + "}";
+      }
+      case "ImmutableCollections$ListN" -> {
+        ArrayReference cells = (ArrayReference) field(object, "elements");
+        return "{\"kind\":\"fixed\",\"cells\":" + elements(cells, 0, cells.length(), todo) + "}";
+      }
+      case "ImmutableCollections$List12" -> {
+        Value second = field(object, "e1");
+        // With only one element, the other field holds a mark of its own.
+        boolean two = second instanceof ObjectReference o && !o.referenceType().name().equals("java.lang.Object");
+        return "{\"kind\":\"fixed\",\"cells\":[" + element(field(object, "e0"), todo) + (two ? "," + element(second, todo) : "") + "]}";
+      }
+      case "Arrays$ArrayList" -> {
+        ArrayReference of = (ArrayReference) field(object, "a");
+        return "{\"kind\":\"view\",\"by\":\"asList\",\"of\":" + Runner.quote(value(of, todo)) + ",\"from\":0,\"size\":" + of.length() + "}";
+      }
+      case "ArrayList$SubList" -> {
+        return "{\"kind\":\"view\",\"by\":\"subList\",\"of\":" + Runner.quote(value(field(object, "root"), todo)) + ",\"from\":" + number(object, "offset") + ",\"size\":" + number(object, "size") + ",\"changes\":" + number(object, "modCount") + "}";
+      }
+      case "Collections$UnmodifiableRandomAccessList", "Collections$UnmodifiableList" -> {
+        return "{\"kind\":\"view\",\"by\":\"unmodifiable\",\"of\":" + Runner.quote(value(field(object, "list"), todo)) + "}";
+      }
+      case "ReverseOrderListView$Rand", "ReverseOrderListView", "ReverseOrderDequeView" -> {
+        return "{\"kind\":\"view\",\"by\":\"reversed\",\"of\":" + Runner.quote(value(field(object, "base"), todo)) + "}";
+      }
+      case "HashMap", "LinkedHashMap" -> { return buckets(object, false, todo); }
+      case "HashSet", "LinkedHashSet" -> { return buckets((ObjectReference) field(object, "map"), true, todo); }
+      case "stream.Collectors$Partition" -> {
+        return "{\"kind\":\"pairs\",\"rows\":[[\"false\"," + element(field(object, "forFalse"), todo) + "],[\"true\"," + element(field(object, "forTrue"), todo) + "]]}";
+      }
+      case "TreeMap" -> { return tree(object, false, todo); }
+      case "TreeSet" -> { return tree((ObjectReference) field(object, "m"), true, todo); }
+      case "ArrayDeque" -> {
+        ArrayReference cells = (ArrayReference) field(object, "elements");
+        int head = number(object, "head"), size = Math.floorMod(number(object, "tail") - head, cells.length());
+        return "{\"kind\":\"ends\",\"cells\":" + elements(cells, head, size, todo) + "}";
+      }
+      case "Optional", "OptionalInt", "OptionalLong", "OptionalDouble" -> {
+        Value value = field(object, "value");
+        boolean full = type.equals("java.util.Optional") ? value != null : field(object, "isPresent").toString().equals("true");
+        return "{\"kind\":\"optional\",\"value\":" + (full ? element(value, todo) : "null") + "}";
+      }
+      default -> {
+        if (type.startsWith("java.util.stream.") && object.referenceType().fieldByName("linkedOrConsumed") != null) return "{\"kind\":\"stream\",\"used\":" + field(object, "linkedOrConsumed") + "}";
+        return null;
+      }
+    }
+  }
+
+  /** The buckets of a HashMap that hold something: the number of each one, and its entries with the hash that sent them there. The keys of a LinkedHashMap, besides, in the order it keeps. */
+  private String buckets(ObjectReference map, boolean set, Deque<ObjectReference> todo) {
+    ArrayReference table = (ArrayReference) field(map, "table");
+    List<String> rows = new ArrayList<>();
+    for (int i = 0; table != null && i < table.length(); i++) {
+      List<String> entries = new ArrayList<>();
+      for (ObjectReference node = (ObjectReference) table.getValue(i); node != null; node = (ObjectReference) field(node, "next")) {
+        entries.add("[" + element(field(node, "key"), todo) + (set ? ",null" : "," + element(field(node, "value"), todo)) + "," + field(node, "hash") + "]");
+      }
+      if (!entries.isEmpty()) rows.add("[" + i + ",[" + String.join(",", entries) + "]]");
+    }
+    List<String> order = new ArrayList<>();
+    boolean linked = map.referenceType().name().equals("java.util.LinkedHashMap");
+    if (linked) for (ObjectReference node = (ObjectReference) field(map, "head"); node != null; node = (ObjectReference) field(node, "after")) order.add(element(field(node, "key"), todo));
+    return "{\"kind\":\"buckets\",\"set\":" + set + ",\"size\":" + number(map, "size") + ",\"room\":" + (table == null ? 0 : table.length()) + ",\"limit\":" + number(map, "threshold") + ",\"rows\":[" + String.join(",", rows) + "]" + (linked ? ",\"order\":[" + String.join(",", order) + "]" : "") + "}";
+  }
+
+  /** The nodes of a TreeMap, each one with its key, its value and the ones at its left and at its right. */
+  private String tree(ObjectReference map, boolean set, Deque<ObjectReference> todo) {
+    return "{\"kind\":\"tree\",\"set\":" + set + ",\"size\":" + number(map, "size") + ",\"root\":" + node((ObjectReference) field(map, "root"), set, todo) + "}";
+  }
+
+  private String node(ObjectReference node, boolean set, Deque<ObjectReference> todo) {
+    if (node == null) return "null";
+    return "[" + element(field(node, "key"), todo) + "," + (set ? "null" : element(field(node, "value"), todo)) + "," + node((ObjectReference) field(node, "left"), set, todo) + "," + node((ObjectReference) field(node, "right"), set, todo) + "]";
   }
 
   /** The name of the constant of an enum that an object is, or null. */

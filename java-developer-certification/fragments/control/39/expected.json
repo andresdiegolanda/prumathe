@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"44eeb1f1392594d2c4488394f8cdc66384247131e8b8e766d2360a1b8c0c2a93","kind":"prints","out":"[20, 40]\n"},
+    {"file":"c2.java","sha256":"c80611643a0159aeb40548349453d23a35df7a10cf3311a0150d06ae40631d95","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":8,"message":"cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"}]}
+  ]
+}

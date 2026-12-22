@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Group.java","sha256":"2a72d42ca8fa9d485aa08c34bca415b4830bf75eecee4559174ced6d7391459a","kind":"prints","out":"{4=[Emma, Dune, Odas], 5=[Faust]}\n"},
+    {"file":"GroupCount.java","sha256":"a1ff7ce8d5910fe48835a3ca3c7df77556661ed95e87ca567f3b2ff4ce0545a6","kind":"prints","out":"{4=3, 5=1}\n"},
+    {"file":"GroupPart.java","sha256":"242124ea0e9184bd9f9f52d2d0dc7b385d1d4bffc8c6da6b695da5f542d91793","kind":"prints","out":"{false=[Emma, Faust, Dune, Odas], true=[]}\n"},
+    {"file":"Reduce.java","sha256":"3915e74f6f3c126e80e19673f526abdbdb359e473adbef8b43eababf35f50528","kind":"prints","out":"42\n"},
+    {"file":"ReduceNone.java","sha256":"04451328cd1bb344c1524507078fd6f5102fdda3ef791cc586a085d03a0f3f4a","kind":"prints","out":"Optional[42]\n"},
+    {"file":"ReduceThree.java","sha256":"c5bd0c86f4de63e4d5b5b9617186ae0ebeb2006d8822bc1b8d4330e21d6b2b03","kind":"prints","out":"13\n"},
+    {"file":"ToMap.java","sha256":"2fb42f0e03327fe5c6d31f98094c21e55db4a648febbe1a76345b54925297642","kind":"throws","exception":"java.lang.IllegalStateException","message":"Duplicate key 4 (attempted merging values Emma and Dune)","line":9,"out":""},
+    {"file":"ToMapJoin.java","sha256":"11687246f2b4c0705a65c3ff061d0751e9d0f9d670d5a47ddad5114acb181018","kind":"prints","out":"{4=Emma+Dune, 5=Faust}\n"}
+  ]
+}
