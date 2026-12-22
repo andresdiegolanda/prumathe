@@ -33,7 +33,12 @@ import javax.tools.ToolProvider;
 
 /**
  * Compiles one source file with the compiler of this JDK, runs it in another JVM and says what
- * happened: it printed something, it threw an exception, or it did not compile.
+ * happened: it printed something, it threw an exception, it did not compile, or it was still
+ * running when its time was over.
+ *
+ * <p>A program with several threads can print something else each time. The lines where that
+ * happens start with a tilde and a space, and the result keeps only the tilde: how many there
+ * are counts, and what they say does not.
  */
 final class Runner {
   /** How long a program may run before it is stopped. */
@@ -68,6 +73,7 @@ final class Runner {
           b.append(']');
         }
         case "exit" -> b.append(",\"exit\":").append(exit).append(",\"out\":").append(quote(out));
+        case "timeout" -> b.append(",\"out\":").append(quote(out));
         default -> { }
       }
       return b.append('}').toString();
@@ -80,7 +86,7 @@ final class Runner {
         case "throws" -> "throws " + exception + (message == null ? "" : ": " + message) + " (line " + line + ")";
         case "compile-error" -> "does not compile: " + errors.get(0).message() + " (line " + errors.get(0).line() + ")" + (errors.size() > 1 ? ", and " + (errors.size() - 1) + " more" : "");
         case "exit" -> "ends with exit code " + exit;
-        case "timeout" -> "does not end in " + SECONDS + " s";
+        case "timeout" -> "does not end in " + SECONDS + " s" + (out.isEmpty() ? "" : "; prints: " + firstLine(out));
         default -> "compiles, and has no main method to run";
       };
     }
@@ -166,9 +172,9 @@ final class Runner {
     CompletableFuture<String> err = CompletableFuture.supplyAsync(() -> text(process.getErrorStream()));
     if (!process.waitFor(SECONDS, TimeUnit.SECONDS)) {
       process.destroyForcibly();
-      return new Result(name, sha, "timeout", "", null, null, 0, 0, List.of());
+      return new Result(name, sha, "timeout", steady(out.get()), null, null, 0, 0, List.of());
     }
-    String printed = out.get();
+    String printed = steady(out.get());
     int exit = process.exitValue();
     if (exit == 0) return new Result(name, sha, "prints", printed, null, null, 0, 0, List.of());
     String trace = err.get();
@@ -177,6 +183,9 @@ final class Runner {
     Matcher frame = FRAME.matcher(trace.substring(thrown.end()));
     return new Result(name, sha, "throws", printed, thrown.group(1), thrown.group(2), frame.find() ? Long.parseLong(frame.group(1)) : 0, exit, List.of());
   }
+
+  /** What a program printed, without what its marked lines say. */
+  private static String steady(String printed) { return printed.replaceAll("(?m)^~ .*$", "~"); }
 
   private static Names names(JavaCompiler javac, String source) throws IOException {
     JavacTask task = (JavacTask) javac.getTask(null, null, d -> { }, null, null, List.of(new Source("Unit", source)));

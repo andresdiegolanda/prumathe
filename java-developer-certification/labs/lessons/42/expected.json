@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Create.java","sha256":"189d243c5e2b75d502027288e8df91179225b4f08154448aa7a9d02260b38213","kind":"prints","out":"new Thread: virtual false, daemon false, NEW\nofPlatform().unstarted: virtual false, daemon false, NEW\nofVirtual().unstarted: virtual true, daemon true, NEW\nstartVirtualThread: virtual true, daemon true, TERMINATED\n"},
+    {"file":"Daemon.java","sha256":"e3985ac78965db92a1dcd2a4caccf7acf0cda7387e3eb9fb0508a50884a63281","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'false' not legal for virtual threads","line":4,"out":""},
+    {"file":"Many.java","sha256":"a545ddae1d5f672b233f16fc01adb4765bd4188f06fb70ca8b5b59fbdc051569","kind":"prints","out":"~\nthreads that slept a second: 10000\n"},
+    {"file":"NoWait.java","sha256":"c10cb517a26547b3a5e9eed6428750420e7b5bdee4b93262b7099aa013c88c3c","kind":"prints","out":"main ends\n"}
+  ]
+}

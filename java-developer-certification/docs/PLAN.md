@@ -18,7 +18,6 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 7 | Several stacks over one heap; the monitor of an object; the queue of tasks; virtual threads taking turns on their carriers | Varias pilas sobre un mismo montón; el monitor de un objeto; la cola de tareas; los hilos virtuales turnándose sobre sus portadores |
 | 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
 
 Three figures are not memory and are drawn by hand: the pipes of input and output, the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording; so are the type tree of unit 4 and the shapes of the functions of unit 5, which come from the compiler, and the pipeline of a stream, of unit 6, which comes from running the program once more: [TEACHING.md](TEACHING.md) says how.
@@ -31,9 +30,9 @@ The recorder of the kit is built: `lab trace File.java` prints the recording of 
 
 El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
 
-Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; what is reached only through another object of the JDK is recorded as unreachable; and it has not been tried with several threads or virtual threads.
+Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; and what is reached only through another object of the JDK is recorded as unreachable. With several threads it records one order, always the same, with at most four threads in a scene.
 
-Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo cuando un modelo lo pide; aquello a lo que se llega solo a través de otro objeto del JDK queda grabado como inalcanzable; y no se probó con varios hilos ni con hilos virtuales.
+Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo cuando un modelo lo pide; y aquello a lo que se llega solo a través de otro objeto del JDK queda grabado como inalcanzable. Con varios hilos graba un orden, siempre el mismo, con cuatro hilos a lo sumo en una escena.
 
 ## The big picture / El panorama
 
@@ -421,59 +420,33 @@ Las lecciones 35 a 40 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 7. Threads / Unidad 7. Hilos
 
+Lessons 41 to 45 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey K, two threads touch one object, through 41 and 43, and journey L, a task on a virtual thread, through 42 and 44.
+
+Las lecciones 41 a 45 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido K, dos hilos tocan un objeto, por la 41 y la 43, y el recorrido L, una tarea en un hilo virtual, por la 42 y la 44.
+
 **41 · Every thread, its own stack / Cada hilo, su pila**
 
-- Scope: a thread is another stack over the same heap. `start` creates the stack; `run` is an ordinary call. States, `join`, `sleep` and interruption.
-- Model: two stacks and one heap; the choice is between `start` and `run`.
-- Lab: `start` versus `run`, waiting with `join`, interrupting.
 - Traps: `run()` does not create a thread; `start()` twice; assuming an order between threads; `InterruptedException` is checked.
-- Alcance: un hilo es otra pila sobre el mismo montón. `start` crea la pila; `run` es una llamada común. Estados, `join`, `sleep` e interrupción.
-- Modelo: dos pilas y un montón; se elige entre `start` y `run`.
-- Laboratorio: `start` frente a `run`, esperar con `join`, interrumpir.
 - Trampas: `run()` no crea un hilo; `start()` dos veces; suponer un orden entre hilos; `InterruptedException` es verificada.
 
 **42 · Virtual threads / Hilos virtuales**
 
-- Scope: platform and virtual threads: how each one is created. A virtual thread is mounted on a carrier thread and lets it go when it blocks; it is always a daemon.
-- Model: many small stacks taking turns on a few carriers.
-- Lab: creating virtual threads, a program that ends before they print, thousands of threads.
 - Traps: the program ends without waiting for the virtual thread; `setDaemon(false)` on a virtual thread; `new Thread` is always a platform thread; the thread builder that does not start.
-- Alcance: hilos de plataforma y virtuales: cómo se crea cada uno. Un virtual se monta sobre un hilo portador y lo suelta cuando se bloquea; siempre es demonio.
-- Modelo: muchas pilas chicas que se turnan sobre pocos portadores.
-- Laboratorio: crear virtuales, un programa que termina antes de que impriman, miles de hilos.
 - Trampas: el programa termina sin esperar al virtual; `setDaemon(false)` sobre un virtual; `new Thread` siempre es de plataforma; el constructor de hilos que no arranca.
 
 **43 · Two threads, one object / Dos hilos, un objeto**
 
-- Scope: two stacks that touch the same box. `synchronized`, `Lock`, the atomic classes and what is safe with nothing: locals and immutable objects. Deadlock.
-- Model: two frames that read and write the same box; the monitor as a token of the object that has one owner.
-- Lab: a race, the same one with `synchronized`, a deadlock.
 - Traps: `i++` is not atomic; synchronizing on different objects; `unlock` without holding the lock; the monitor of a static method and the one of an instance method.
-- Alcance: dos pilas que tocan la misma caja. `synchronized`, `Lock`, las clases atómicas y lo que es seguro sin nada: las locales y los objetos inmutables. Interbloqueo.
-- Modelo: dos marcos que leen y escriben la misma caja; el monitor como una ficha del objeto que tiene un solo dueño.
-- Laboratorio: una carrera, la misma con `synchronized`, un interbloqueo.
 - Trampas: `i++` no es atómico; sincronizar sobre objetos distintos; `unlock` sin tener el lock; el monitor de un método estático y el de uno de instancia.
 
 **44 · Tasks and executors / Tareas y ejecutores**
 
-- Scope: an executor separates the task from the thread that runs it. `Runnable` and `Callable`; `Future`; the factories of `Executors`; how it is shut down.
-- Model: a queue of tasks, threads that take them and `Future` boxes that fill.
-- Lab: `submit` and `get`, `invokeAll`, shutting an executor down.
 - Traps: the program that does not end; `get()` wraps the exception; submitting after `shutdown`; `execute` returns nothing; fixed rate versus fixed delay.
-- Alcance: un ejecutor separa la tarea del hilo que la corre. `Runnable` y `Callable`; `Future`; las fábricas de `Executors`; cómo se apaga.
-- Modelo: una cola de tareas, hilos que las toman y cajas `Future` que se llenan.
-- Laboratorio: `submit` y `get`, `invokeAll`, apagar un ejecutor.
 - Trampas: el programa que no termina; `get()` envuelve la excepción; enviar después de `shutdown`; `execute` no devuelve nada; tasa fija frente a demora fija.
 
 **45 · Collections and streams with several threads / Colecciones y streams con varios hilos**
 
-- Scope: the concurrent collections and the synchronized wrappers. A parallel stream splits the source into stretches: the result is the same only if the operation allows it, and the order of `forEach` is not promised.
-- Model: a list split into stretches, each stretch on its own stack.
-- Lab: the order of a parallel `forEach`, an identity that is not neutral, `CopyOnWriteArrayList`.
 - Traps: the ordered output of a parallel `forEach`; the identity of `reduce` in parallel; accumulating in an `ArrayList` from several threads; `findFirst` does respect the order.
-- Alcance: las colecciones concurrentes y los envoltorios sincronizados. Un stream paralelo parte la fuente en tramos: el resultado es el mismo solo si la operación lo permite, y el orden de `forEach` no se promete.
-- Modelo: una lista partida en tramos, cada tramo en su pila.
-- Laboratorio: el orden de un `forEach` paralelo, una identidad que no es neutra, `CopyOnWriteArrayList`.
 - Trampas: la salida ordenada de un `forEach` paralelo; la identidad de `reduce` en paralelo; acumular en un `ArrayList` desde varios hilos; `findFirst` sí respeta el orden.
 
 ### Unit 8. From the program to the world / Unidad 8. Del programa al mundo

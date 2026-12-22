@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"All.java","sha256":"50beaaf7f9b98bf9b8ce4d7de18cfa05298ecfb8c21a2852b9edd37a3eb7f20f","kind":"prints","out":"~\n~\n~\ntrue one\ntrue two\ntrue three\n"},
+    {"file":"Fails.java","sha256":"96b23c72eb6172faa4e40b8a8636d894c7947181ef8000ff79c1d07ba8ae60a8","kind":"prints","out":"get threw ExecutionException\nbecause of NumberFormatException\n"},
+    {"file":"Late.java","sha256":"f8d8d3be929bb9240c54aba6725586788edb193b00fd2ecdc8b1b322a957b518","kind":"prints","out":"submitted after: rejected\nsubmitted before: it runs\n"},
+    {"file":"Open.java","sha256":"6a85186cdafe8963c6f458f9006546c564da86ca7ae6057762d24b2124c60142","kind":"timeout","out":"the task ended\nmain ends\n"},
+    {"file":"Rate.java","sha256":"e1591e1c3dcf67a1719197633b38f0d819808e22e5231d1f8230004186d93ea5","kind":"prints","out":"~\n~\n~\nthree turns, and shutdown ended it: true\n"},
+    {"file":"Submit.java","sha256":"e246f4c22016536b4cdfde6cac6204d49fc5e397a6f89ec3a660a0cec2e8ea24","kind":"prints","out":"a Runnable gives no result\nits Future gives null\nthe one of a Callable gives 42\n"}
+  ]
+}

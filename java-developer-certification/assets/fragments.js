@@ -520,6 +520,97 @@ window.JAVA_FRAGMENTS = {
   "kind": "prints",
   "out": "{false=3, true=0}\n"
  },
+ "control/41/c1": {
+  "code": "public class Main {\n  static void who() {\n    System.out.println(\n        Thread.currentThread().getName());\n  }\n  public static void main(String[] args) {\n    Thread t = new Thread(\n        () -> who(), \"t\");\n    t.run();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "main\nend\n"
+ },
+ "control/41/c2": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws InterruptedException {\n    Thread t = new Thread(() ->\n        System.out.println(\"hi\"));\n    t.start();\n    t.join();\n    t.start();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalThreadStateException",
+  "line": 8,
+  "out": "hi\n"
+ },
+ "control/41/c3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Thread t = new Thread(() -> {\n      Thread.sleep(10);\n      System.out.println(\"hi\");\n    });\n    t.start();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 4,
+    "message": "unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "control/42/c1": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws InterruptedException {\n    Thread t = Thread.ofVirtual()\n        .unstarted(() ->\n            System.out.println(\"t\"));\n    t.join();\n    System.out.println(\"main\");\n  }\n}",
+  "kind": "prints",
+  "out": "main\n"
+ },
+ "control/42/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Thread p = new Thread(() -> { });\n    Thread v = Thread.ofVirtual()\n        .unstarted(() -> { });\n    System.out.println(p.isVirtual()\n        + \" \" + p.isDaemon());\n    System.out.println(v.isVirtual()\n        + \" \" + v.isDaemon());\n  }\n}",
+  "kind": "prints",
+  "out": "false false\ntrue true\n"
+ },
+ "control/42/c3": {
+  "code": "import java.util.concurrent.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var gate = new CountDownLatch(1);\n    Thread.startVirtualThread(() -> {\n      try {\n        gate.await();\n      } catch (InterruptedException e) { }\n      System.out.println(\"task\");\n    });\n    System.out.println(\"main\");\n  }\n}",
+  "kind": "prints",
+  "out": "main\n"
+ },
+ "control/43/c1": {
+  "code": "import java.util.concurrent.atomic.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws InterruptedException {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      for (int i = 0; i < 3; i++)\n        n.incrementAndGet();\n    };\n    var a = new Thread(r);\n    var b = new Thread(r);\n    a.start(); b.start();\n    a.join(); b.join();\n    System.out.println(n.get());\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "control/43/c2": {
+  "code": "public class Main {\n  static synchronized void all() {\n    System.out.println(\"all\");\n  }\n  public static void main(String[] args)\n      throws InterruptedException {\n    var m = new Main();\n    synchronized (m) {\n      var t = new Thread(() -> all());\n      t.start();\n      t.join();\n      System.out.println(\"main\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "all\nmain\n"
+ },
+ "control/43/c3": {
+  "code": "import java.util.concurrent.locks.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Lock lock = new ReentrantLock();\n    try {\n      lock.unlock();\n      System.out.println(\"unlocked\");\n    } catch (IllegalStateException e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalMonitorStateException",
+  "line": 7,
+  "out": ""
+ },
+ "control/44/c1": {
+  "code": "import java.util.concurrent.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    Future<Integer> f =\n        pool.submit(() -> 1 / 0);\n    try {\n      System.out.println(f.get());\n    } catch (ArithmeticException e) {\n      System.out.println(\"arithmetic\");\n    } catch (ExecutionException e) {\n      System.out.println(\"execution\");\n    }\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "execution\n"
+ },
+ "control/44/c2": {
+  "code": "import java.util.concurrent.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var a = pool.submit(() -> 1);\n    var b = pool.submit(() -> 2);\n    pool.shutdown();\n    System.out.println(a.get() + b.get());\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "control/44/c3": {
+  "code": "import java.util.concurrent.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    Future<?> f = pool.execute(\n        () -> System.out.println(\"hi\"));\n    pool.shutdown();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: void cannot be converted to java.util.concurrent.Future<?>"
+   }
+  ]
+ },
+ "control/45/c1": {
+  "code": "import java.util.List;\n\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(5, 8, 2, 9)\n        .parallelStream()\n        .filter(x -> x > 5)\n        .findFirst()\n        .get();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "8\n"
+ },
+ "control/45/c2": {
+  "code": "import java.util.List;\nimport java.util.concurrent.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> list =\n        new CopyOnWriteArrayList<>();\n    list.add(1);\n    list.add(2);\n    for (int n : list) {\n      list.add(n);\n    }\n    System.out.println(list.size());\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "control/45/c3": {
+  "code": "import java.util.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> out =\n        Collections.synchronizedList(\n            new ArrayList<>());\n    List.of(1, 2, 3, 4)\n        .parallelStream()\n        .forEach(out::add);\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

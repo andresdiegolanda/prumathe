@@ -4343,6 +4343,525 @@ window.JAVA_COURSE = (() => {
     'api-collectors',
   );
 
+  // 41 Every thread, its own stack
+  add(
+    'threads',
+    'lanes',
+    [
+      F(
+        B('Another stack', 'Otra pila'),
+        [
+          M('new Thread makes an object on the heap, like any other. It is NEW: it has a task, and no stack yet.', 'new Thread hace un objeto en el montón, como cualquier otro. Está NEW: tiene una tarea, y todavía ninguna pila.', { after: 3, mark: ['t->'] }),
+          M('start gives it a stack of its own, beside the one of main. Now there are two threads over the same heap.', 'start le da una pila propia, al lado de la de main. Ahora hay dos hilos sobre el mismo montón.', { after: 8, mark: ['thread 1'] }),
+          M('main got to its end, and the program goes on, because t has not ended. That main went first is one possible order, chosen to show it: in another run t could go first.', 'main llegó a su final, y el programa sigue, porque t no terminó. Que main haya ido primero es un orden posible, elegido para mostrarlo: en otra corrida t podría ir primero.', { after: 9, mark: ['thread 0'] }),
+          M('n is on the stack of t. No other thread can touch it.', 'n está en la pila de t. Ningún otro hilo la puede tocar.', { after: 5, mark: ['1:n'] }),
+          M('t ends. There are no threads left, and there the program ends.', 't termina. No quedan hilos, y ahí termina el programa.', { end: true, mark: ['thread 1', 'out'] }),
+        ],
+        B('start creates the stack of the new thread and returns right away. run, called by hand, is an ordinary call: it runs on the stack of whoever calls it. The program ends when no thread that is not a daemon is left, not when main ends.', 'start crea la pila del hilo nuevo y vuelve enseguida. run, llamado a mano, es una llamada común: corre en la pila de quien lo llama. El programa termina cuando no queda ningún hilo que no sea daemon, no cuando termina main.'),
+      ),
+      F(
+        B('Waiting for another one', 'Esperar a otro'),
+        [
+          M('Two threads have started. Nothing says which one goes first: in this recording it will be a.', 'Arrancaron dos hilos. Nada dice cuál va primero: en esta grabación va a ser a.', { after: 12, mark: ['thread 1', 'thread 2'] }),
+          M('main calls a.join() and stops. It is WAITING for the end of a.', 'main llama a a.join() y se frena. Está WAITING: espera el final de a.', { step: 6, mark: ['thread 0'] }),
+          M('a writes a 10 in the array. The array is on the heap, so all three can see it.', 'a escribe un 10 en el arreglo. El arreglo está en el montón, así que lo ven los tres.', { after: 6, mark: ['0:part[0]', 'thread 1'] }),
+          M('b also ended while main was waiting. b.join() finds nothing to wait for, and returns.', 'b también terminó mientras main esperaba. b.join() no encuentra nada que esperar, y vuelve.', { after: 14, mark: ['b->', '0:part[1]'] }),
+          M('main reads after the two joins: 30, whatever the order was.', 'main lee después de los dos join: 30, haya sido cual haya sido el orden.', { after: 15, mark: ['out'] }),
+        ],
+        B('Between two threads there is no promised order. join makes one: the thread that calls it waits, and when it goes on it sees everything the other one did. Without the join, main could read before anyone writes.', 'Entre dos hilos no hay un orden prometido. join arma uno: el hilo que lo llama espera, y cuando sigue ve todo lo que hizo el otro. Sin el join, main podría leer antes de que nadie escriba.'),
+      ),
+      F(
+        B('Asking it to stop', 'Pedirle que pare'),
+        [
+          M('t asks to sleep for a minute: it is TIMED_WAITING. Here t got to that line before main went on; it is one possible order.', 't pide dormir un minuto: está TIMED_WAITING. Acá t llegó a esa línea antes de que main siguiera; es un orden posible.', { step: 3, mark: ['thread 1', 't->'] }),
+          M('main calls interrupt on t. It does not kill it: it is a request.', 'main llama a interrupt sobre t. No lo mata: es un pedido.', { after: 12, mark: ['thread 0'] }),
+          M('As t was sleeping, sleep ends right there with an InterruptedException, and t goes on in its catch.', 'Como t estaba durmiendo, sleep termina ahí mismo con una InterruptedException, y t sigue en su catch.', { after: 7, mark: ['1:e'] }),
+          M('What to do with the request is up to t. This one prints a line and ends.', 'Qué hacer con el pedido lo decide t. Este imprime una línea y termina.', { end: true, mark: ['out', 'thread 1'] }),
+        ],
+        B('sleep and join declare InterruptedException, which is checked: it has to be caught or declared. A Runnable declares none, so inside its lambda it has to be caught. When it is thrown, the thread is no longer marked as interrupted.', 'sleep y join declaran InterruptedException, que es verificada: hay que capturarla o declararla. Un Runnable no declara ninguna, así que adentro de su lambda hay que capturarla. Cuando se tira, el hilo deja de estar marcado como interrumpido.'),
+      ),
+    ],
+    B('In the first scene, change start to run, and look for the second stack. In the second one, let b go first, and compare the last line. In the third one, take away the try. Before each one, say what is going to change.', 'En la primera escena, cambiá start por run, y buscá la segunda pila. En la segunda, dejá que b vaya primero, y compará la última línea. En la tercera, sacá el try. Antes de cada una, decí qué va a cambiar.'),
+    [
+      Q(
+        ASK,
+        [R('t, and then end', 't, y después end', { kind: 'prints', out: 't\nend\n' }), R('main, and then end', 'main, y después end', { kind: 'prints', out: 'main\nend\n' }), R('Only end', 'Solo end', { kind: 'prints', out: 'end\n' }), noCompile],
+        1,
+        B('run is an ordinary call. who() runs on the stack of main, and the current thread is main: the thread t never started.', 'run es una llamada común. who() corre en la pila de main, y el hilo actual es main: el hilo t nunca arrancó.'),
+        [B('For that somebody would have to call start.', 'Para eso alguien tendría que llamar a start.'), null, B('Calling run on a thread made with a task does run the task: here, in main.', 'Llamar a run de un hilo hecho con una tarea sí corre la tarea: acá, en main.'), B('run is a public method, and calling it is allowed. That is why the mistake goes unnoticed.', 'run es un método público, y llamarlo está permitido. Por eso el error no se nota.')],
+        'control/41/c1',
+      ),
+      Q(
+        ASK,
+        [R('hi, and then end', 'hi, y después end', { kind: 'prints', out: 'hi\nend\n' }), R('hi twice, and then end', 'hi dos veces, y después end', { kind: 'prints', out: 'hi\nhi\nend\n' }), R('hi, and then an IllegalThreadStateException', 'hi, y después una IllegalThreadStateException', { kind: 'throws', exception: 'java.lang.IllegalThreadStateException', out: 'hi\n' }), noCompile],
+        2,
+        B('A thread starts once at most. After join it is TERMINATED, and it cannot be used again: to repeat the task you need another Thread.', 'Un hilo arranca una vez como mucho. Después del join está TERMINATED, y no se puede volver a usar: para repetir la tarea hace falta otro Thread.'),
+        [B('The second start is not ignored: it throws.', 'El segundo start no se ignora: tira.'), B('A thread that ended does not come back to life. For hi twice, two objects.', 'Un hilo que terminó no revive. Para dos hi, dos objetos.'), null, B('The compiler does not know in what state the thread is.', 'El compilador no sabe en qué estado está el hilo.')],
+        'control/41/c2',
+      ),
+      Q(
+        ASK,
+        [R('hi, and then end', 'hi, y después end', { kind: 'prints', out: 'hi\nend\n' }), R('end, and then hi', 'end, y después hi', { kind: 'prints', out: 'end\nhi\n' }), R('Only end', 'Solo end', { kind: 'prints', out: 'end\n' }), noCompile],
+        3,
+        B('sleep declares InterruptedException, a checked one, and the lambda is a Runnable, which declares none: it has to be caught inside.', 'sleep declara InterruptedException, que es verificada, y la lambda es un Runnable, que no declara ninguna: hay que capturarla adentro.'),
+        [B('Before thinking about the order, look at what sleep can throw.', 'Antes de pensar en el orden, mirá qué puede tirar sleep.'), B('It would be the most likely order if it compiled.', 'Sería el orden más probable si compilara.'), B('The program would wait for the thread, which is not a daemon. But it does not get to run.', 'El programa esperaría al hilo, que no es daemon. Pero no llega a correr.'), null],
+        'control/41/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Who runs it', 'Quién la corre'),
+        B('The same task with run and with start. Say which name is going to appear in each line.', 'La misma tarea con run y con start. Decí qué nombre va a aparecer en cada línea.'),
+        'cat lessons/41/Names.java\njava lessons/41/Names.java',
+        B('main, t and main. The first one is an ordinary call, and it does not start the thread: that is why start can still be called.', 'main, t y main. La primera es una llamada común, y no arranca el hilo: por eso después todavía se puede llamar a start.'),
+      ),
+      S(
+        B('Without a promised order', 'Sin orden prometido'),
+        B('Two threads that count to five. Run it several times. The lines with a ~ are the ones that can change places, and the check of the kit does not compare what they say.', 'Dos hilos que cuentan hasta cinco. Corrélo varias veces. Las líneas con ~ son las que pueden cambiar de lugar, y la comprobación del kit no compara lo que dicen.'),
+        'cat lessons/41/Order.java\njava lessons/41/Order.java\njava lessons/41/Order.java',
+        B('How the lines of a and b mix is not promised, and it may change from one run to the next. Three things do not change: there are ten lines, each thread counts its own in order, and "both ended" comes last, because of the two joins.', 'Cómo se mezclan las líneas de a y de b no está prometido, y puede cambiar de una corrida a otra. Tres cosas no cambian: son diez líneas, cada hilo cuenta las suyas en orden, y "both ended" sale al final, por los dos join.'),
+      ),
+      S(
+        B('Before and after', 'Antes y después'),
+        B('The state of a thread before start and after join. Say the two states, and in which of them isAlive is true.', 'El estado de un hilo antes de start y después de join. Decí los dos estados, y en cuál de ellos isAlive da true.'),
+        'cat lessons/41/States.java\njava lessons/41/States.java',
+        B('NEW false, the line of the thread, and TERMINATED false. isAlive is true only in between.', 'NEW false, la línea del hilo, y TERMINATED false. isAlive da true solo en el medio.'),
+      ),
+      S(
+        B('Cut a nap short', 'Cortar una siesta'),
+        B('The thread asks for a minute, and main interrupts it at once. Does it matter whether the request arrives before it falls asleep?', 'El hilo pide un minuto, y main lo interrumpe enseguida. ¿Importa si el pedido llega antes de que se duerma?'),
+        'cat lessons/41/Interrupt.java\njava lessons/41/Interrupt.java',
+        B('cut short: sleep interrupted, still marked: false, and t ended, without waiting. It does not matter: if the mark was already there, sleep throws as soon as it is called. And when it throws, it clears the mark.', 'cut short: sleep interrupted, still marked: false, y t ended, sin esperar. No importa: si la marca ya estaba, sleep tira apenas lo llaman. Y cuando tira, borra la marca.'),
+      ),
+      S(
+        B('Twice', 'Dos veces'),
+        B('The same thread, started again after it ended.', 'El mismo hilo, arrancado de nuevo después de terminar.'),
+        'cat lessons/41/Twice.java\njava lessons/41/Twice.java',
+        B('once, and then IllegalThreadStateException on line 6. Make it work: create another Thread for the second time, and run it again.', 'once, y después IllegalThreadStateException en la línea 6. Hacelo andar: creá otro Thread para la segunda vez, y volvé a correrlo.'),
+      ),
+      S(
+        B('What sleep declares', 'Lo que declara sleep'),
+        B('A nap without a try inside a Runnable. Would it help to write throws in main?', 'Una siesta sin try adentro de un Runnable. ¿Serviría escribir throws en main?'),
+        'cat lessons/41/Checked.java\njavac -d /tmp/out lessons/41/Checked.java',
+        B('One error on line 4: unreported exception InterruptedException. A throws in main does not help: the one that throws is the lambda, on another stack.', 'Un error en la línea 4: unreported exception InterruptedException. Un throws en main no sirve: la que tira es la lambda, en otra pila.'),
+      ),
+      check(41, 6),
+      LEAVE,
+    ],
+    'api-thread',
+  );
+
+  // 42 Virtual threads
+  add(
+    'virtual-threads',
+    'carriers',
+    [
+      F(
+        B('They take turns on a few', 'Se turnan sobre unos pocos'),
+        [
+          M('Three virtual threads have started. To run, each one has to be mounted on a carrier, and the recording fixes the carriers at two: v3 waits for one.', 'Arrancaron tres hilos virtuales. Para correr, cada uno tiene que estar montado en un portador, y la grabación fija los portadores en dos: v3 espera uno.', { after: 14, mark: ['thread 3', 'carriers'] }),
+          M('v1 stops at await: it waits for a gate that is closed. It is unmounted, and carrier 1 is free.', 'v1 se frena en await: espera una puerta que está cerrada. Se desmonta, y el portador 1 queda libre.', { step: 8, mark: ['thread 1', 'carriers'] }),
+          M('v3 takes the carrier that v1 left. It is one possible order, chosen to show it.', 'v3 toma el portador que dejó v1. Es un orden posible, elegido para mostrarlo.', { step: 9, mark: ['thread 3', 'carriers'] }),
+          M('All three are waiting, and the two carriers are free. That is why there can be thousands of them.', 'Los tres están esperando, y los dos portadores están libres. Por eso puede haber miles.', { step: 13, mark: ['carriers'] }),
+          M('main opened the gate, and v1 goes on. It was on carrier 1 and now it is on 2: the code of the thread does not notice.', 'main abrió la puerta, y v1 sigue. Estaba en el portador 1 y ahora está en el 2: el código del hilo no se entera.', { step: 16, mark: ['thread 1', 'carriers'] }),
+        ],
+        B('A virtual thread occupies a carrier while it runs, and lets it go when it blocks. If nothing else is configured, there are as many carriers as processors. In Java 21, one that blocks inside a synchronized block does not let its carrier go: it is pinned.', 'Un hilo virtual ocupa un portador mientras corre, y lo suelta cuando se bloquea. Si no se configura otra cosa, hay tantos portadores como procesadores. En Java 21, el que se bloquea adentro de un bloque synchronized no suelta su portador: queda fijado (pinned).'),
+      ),
+      F(
+        B('Nobody waits for them', 'Nadie los espera'),
+        [
+          M('t is a virtual thread, and it waits for a gate that nobody is going to open.', 't es un hilo virtual, y espera una puerta que nadie va a abrir.', { step: 6, mark: ['thread 1', 't->'] }),
+          M('main prints its line and has nothing else to do.', 'main imprime su línea y no tiene más nada que hacer.', { after: 12, mark: ['out'] }),
+          M('main ended, and only t is left, which is a daemon thread: the program ends there, with t halfway.', 'main terminó, y solo queda t, que es un hilo daemon: el programa termina ahí, con t por la mitad.', { end: true, mark: ['thread 0', 'thread 1'] }),
+        ],
+        B('Virtual threads are always daemon threads, and that cannot be changed: setDaemon(false) throws. If you need what one of them does, wait for it with join. A platform thread started from main is not a daemon, and the program waits for it.', 'Los hilos virtuales son siempre daemon, y eso no se puede cambiar: setDaemon(false) tira. Si necesitás lo que hace uno, esperalo con join. Un hilo de plataforma arrancado desde main no es daemon, y el programa lo espera.'),
+      ),
+      F(
+        B('Created is not started', 'Creado no es arrancado'),
+        [
+          M('Thread.ofVirtual() gives a builder. With unstarted, it makes the thread and leaves it NEW: it has no stack.', 'Thread.ofVirtual() da un builder. Con unstarted, hace el hilo y lo deja NEW: no tiene pila.', { after: 9, mark: ['v->'] }),
+          M('join comes back at once. There is nothing to wait for in a thread that has not started.', 'join vuelve enseguida. En un hilo que no arrancó no hay nada que esperar.', { after: 10, mark: ['thread 0'] }),
+          M('It prints NEW, and hi never came out: start was missing.', 'Imprime NEW, y hi nunca salió: faltaba start.', { after: 11, mark: ['out', 'v->'] }),
+        ],
+        B('The builder has two endings: start(task) creates and starts, unstarted(task) only creates. Thread.startVirtualThread(task) is the short form of the first one. Thread.ofPlatform() has the same two endings, and new Thread always makes a platform thread.', 'El builder tiene dos finales: start(tarea) crea y arranca, unstarted(tarea) solo crea. Thread.startVirtualThread(tarea) es la forma corta del primero. Thread.ofPlatform() tiene los mismos dos finales, y new Thread hace siempre un hilo de plataforma.'),
+      ),
+    ],
+    B('In the first scene, follow only the carriers, from the first step to the last. In the second one, turn the virtual thread into a platform one, and say when the program ends. In the third one, start it.', 'En la primera escena, seguí solo los portadores, del primer paso al último. En la segunda, cambiá el hilo virtual por uno de plataforma, y decí cuándo termina el programa. En la tercera, arrancalo.'),
+    [
+      Q(
+        ASK,
+        [R('Only main', 'Solo main', { kind: 'prints', out: 'main\n' }), R('t, and then main', 't, y después main', { kind: 'prints', out: 't\nmain\n' }), R('Nothing: join waits for ever', 'Nada: join espera para siempre', { kind: 'timeout', out: '' }), R('It throws an IllegalThreadStateException', 'Tira una IllegalThreadStateException', { kind: 'throws', exception: 'java.lang.IllegalThreadStateException' })],
+        0,
+        B('unstarted only creates the thread, and nobody calls start. join does not wait for a thread that has not started.', 'unstarted solo crea el hilo, y nadie llama a start. join no espera a un hilo que no arrancó.'),
+        [null, B('It would be so with start instead of unstarted.', 'Sería así con start en vez de unstarted.'), B('A thread that is NEW is not alive, so join has nothing to wait for.', 'Un hilo en NEW no está vivo, así que join no tiene nada que esperar.'), B('That is what a second start throws. join() on a thread that has not started returns and nothing else.', 'Eso lo tira un segundo start. join() sobre un hilo que no arrancó vuelve y nada más.')],
+        'control/42/c1',
+      ),
+      Q(
+        ASK,
+        [R('false true, and then true true', 'false true, y después true true', { kind: 'prints', out: 'false true\ntrue true\n' }), R('false false, and then true false', 'false false, y después true false', { kind: 'prints', out: 'false false\ntrue false\n' }), R('false false, and then true true', 'false false, y después true true', { kind: 'prints', out: 'false false\ntrue true\n' }), R('true true, twice', 'true true, dos veces', { kind: 'prints', out: 'true true\ntrue true\n' })],
+        2,
+        B('new Thread makes a platform thread, and here it is not a daemon because main is not one. A virtual thread always is, also before it starts.', 'new Thread hace un hilo de plataforma, y acá no es daemon porque main no lo es. Uno virtual lo es siempre, también antes de arrancar.'),
+        [B('A platform thread takes that from the one that creates it, and main is not a daemon.', 'Un hilo de plataforma hereda eso del que lo crea, y main no es daemon.'), B('Every virtual thread is a daemon.', 'Todo hilo virtual es daemon.'), null, B('In Java 21, new Thread still makes platform threads.', 'En Java 21, new Thread sigue haciendo hilos de plataforma.')],
+        'control/42/c2',
+      ),
+      Q(
+        ASK,
+        [R('main, and then task', 'main, y después task', { kind: 'prints', out: 'main\ntask\n' }), R('Only main, and the program ends', 'Solo main, y el programa termina', { kind: 'prints', out: 'main\n' }), R('main, and the program does not end', 'main, y el programa no termina', { kind: 'timeout', out: 'main\n' }), R('task, and then main', 'task, y después main', { kind: 'prints', out: 'task\nmain\n' })],
+        1,
+        B('Nobody opens the gate, so task cannot come out. And as the thread is virtual, the program does not wait for it: it ends with main.', 'Nadie abre la puerta, así que task no puede salir. Y como el hilo es virtual, el programa no lo espera: termina con main.'),
+        [B('For that, somebody would have to call countDown, and main would have to wait.', 'Para eso alguien tendría que llamar a countDown, y main tendría que esperar.'), null, B('That would happen with a platform thread.', 'Eso pasaría con un hilo de plataforma.'), B('Before printing task it waits for the gate.', 'Antes de imprimir task espera la puerta.')],
+        'control/42/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Four ways to create one', 'Cuatro formas de crear uno'),
+        B('Four threads made in four ways. Say of each one whether it is virtual, whether it is a daemon and in what state it is.', 'Cuatro hilos hechos de cuatro formas. Decí de cada uno si es virtual, si es daemon y en qué estado está.'),
+        'cat lessons/42/Create.java\njava lessons/42/Create.java',
+        B('The first two are platform threads: false, false, NEW. The third one, virtual true, daemon true, NEW. The last one was started, and it is already TERMINATED.', 'Los dos primeros son de plataforma: false, false, NEW. El tercero, virtual true, daemon true, NEW. El último se arrancó, y ya está TERMINATED.'),
+      ),
+      S(
+        B('It ends without waiting', 'Termina sin esperar'),
+        B('A virtual thread waits for a gate that nobody opens. Does the program end?', 'Un hilo virtual espera una puerta que nadie abre. ¿Termina el programa?'),
+        'cat lessons/42/NoWait.java\njava lessons/42/NoWait.java',
+        B('main ends, and the prompt comes back. Neither of the two lines of the thread came out.', 'main ends, y vuelve el prompt. No salió ninguna de las dos líneas del hilo.'),
+      ),
+      S(
+        B('The same, with a platform thread', 'Lo mismo, con un hilo de plataforma'),
+        B('sed changes one word and leaves the copy outside lessons. As this one does not end by itself, timeout cuts it after five seconds.', 'sed cambia una palabra y deja la copia fuera de lessons. Como este no termina solo, timeout lo corta a los cinco segundos.'),
+        'sed s/ofVirtual/ofPlatform/ lessons/42/NoWait.java > /tmp/NoWait.java\ntimeout 5 java /tmp/NoWait.java',
+        B('main ends, and then nothing until the cut. A platform thread that is not a daemon keeps the program alive.', 'main ends, y después nada hasta el corte. Un hilo de plataforma que no es daemon mantiene vivo al programa.'),
+      ),
+      S(
+        B('Ten thousand', 'Diez mil'),
+        B('Ten thousand virtual threads that sleep for a second each. One after the other they would take almost three hours.', 'Diez mil hilos virtuales que duermen un segundo cada uno. Uno detrás de otro tardarían casi tres horas.'),
+        'cat lessons/42/Many.java\njava lessons/42/Many.java',
+        B('The milliseconds, on the line with the ~, are different each time and depend on your machine. The other line is always 10000. While they sleep, they occupy no carrier.', 'Los milisegundos, en la línea con el ~, son otros cada vez y dependen de tu máquina. La otra línea da siempre 10000. Mientras duermen, no ocupan ningún portador.'),
+      ),
+      S(
+        B('Always a daemon', 'Siempre daemon'),
+        B('Try to make a virtual thread keep the program waiting.', 'Probá que un hilo virtual haga esperar al programa.'),
+        'cat lessons/42/Daemon.java\njava lessons/42/Daemon.java',
+        B("IllegalArgumentException on line 4: 'false' not legal for virtual threads. Take that line away and put a join after start: that is how you wait for it.", "IllegalArgumentException en la línea 4: 'false' not legal for virtual threads. Sacá esa línea y poné un join después del start: así se lo espera."),
+      ),
+      check(42, 4),
+      LEAVE,
+    ],
+    'guide-virtual-threads',
+  );
+
+  // 43 Two threads, one object
+  add(
+    'thread-safety',
+    'same-box',
+    [
+      F(
+        B('An update that gets lost', 'Una actualización que se pierde'),
+        [
+          M('a reads count, which is 0, and keeps the copy in its n, on its own stack.', 'a lee count, que vale 0, y guarda la copia en su n, en su propia pila.', { step: 7, mark: ['1:n', '0:box.count'] }),
+          M('Before a writes, b reads too: another 0. This order was chosen to show it; it is one of the possible ones.', 'Antes de que a escriba, también lee b: otro 0. Este orden se eligió para mostrarlo; es uno de los posibles.', { step: 8, mark: ['2:n'] }),
+          M('a adds one and writes a 1 in the object.', 'a suma uno y escribe un 1 en el objeto.', { step: 10, mark: ['0:box.count', '1:n'] }),
+          M('b adds one to its own 0, which is old by now, and writes another 1 on top.', 'b le suma uno a su propio 0, que ya quedó viejo, y escribe otro 1 encima.', { step: 13, mark: ['0:box.count', '2:n'] }),
+          M('add ran twice, and count is 1. One of the two updates was lost.', 'add corrió dos veces, y count vale 1. Una de las dos actualizaciones se perdió.', { step: 15, mark: ['0:box.count'] }),
+        ],
+        B('count++ is these three steps in one line: read, add and write. Between them another thread can get in. What is only on a stack, and an object that does not change, need no protection: the danger is in a box of the heap that several touch and at least one writes.', 'count++ son estos tres pasos en una sola línea: leer, sumar y escribir. En el medio se puede meter otro hilo. Lo que está solo en una pila, y un objeto que no cambia, no necesitan protección: el peligro está en una caja del montón que tocan varios y al menos uno escribe.'),
+      ),
+      F(
+        B('One at a time', 'De a uno'),
+        [
+          M('synchronized (this) asks for the monitor of the object. It is free, and a takes it: it has one owner at a time.', 'synchronized (this) pide el monitor del objeto. Está libre, y lo toma a: tiene un solo dueño por vez.', { step: 7, mark: ['0:box.monitor', 'thread 1'] }),
+          M('b asks for the same monitor. a has it, so b is BLOCKED at the door of the block.', 'b pide el mismo monitor. Lo tiene a, así que b queda BLOCKED en la puerta del bloque.', { step: 9, mark: ['thread 2', '0:box.monitor'] }),
+          M('a writes the 1. Between its reading and its writing nobody got in.', 'a escribe el 1. Entre su lectura y su escritura no se metió nadie.', { step: 10, mark: ['0:box.count'] }),
+          M('On leaving the block, a gives the monitor back.', 'Al salir del bloque, a devuelve el monitor.', { step: 11, mark: ['0:box.monitor'] }),
+          M('Now b can take it. It reads the 1 and writes a 2. With this lock, the result is 2 in any order.', 'Ahora b lo puede tomar. Lee el 1 y escribe un 2. Con este candado, el resultado es 2 en cualquier orden.', { step: 15, mark: ['0:box.count', '0:box.monitor'] }),
+        ],
+        B('Every object has a monitor. A synchronized method takes the one of its object; if it is static, the one of the class, which is another. It only protects if everybody asks for the same one. A Lock does the same by hand: lock, and unlock in a finally.', 'Todo objeto tiene un monitor. Un método synchronized toma el de su objeto; si es estático, el de la clase, que es otro. Solo protege si todos piden el mismo. Un Lock hace lo mismo a mano: lock, y unlock en un finally.'),
+      ),
+      F(
+        B('Each one waits for the other', 'Cada uno espera al otro'),
+        [
+          M('The first thread takes the monitor of its x, one of the two cups.', 'El primer hilo toma el monitor de su x, una de las dos Cup.', { step: 9, mark: ['thread 1', '1:x.monitor'] }),
+          M('The second one received the cups the other way round: it takes the other one. The latch makes each of them wait until both have theirs.', 'El segundo recibió las Cup al revés: toma la otra. El latch hace que cada uno espere hasta que los dos tengan la suya.', { step: 12, mark: ['thread 2', '2:x.monitor'] }),
+          M('The second one asks for its y. The first one has it: BLOCKED.', 'El segundo pide su y. La tiene el primero: BLOCKED.', { step: 15, mark: ['thread 2', '2:y.monitor'] }),
+          M('The first one asks for its y, and the second one has it. Neither can go on. The recording is cut here; the real program stays waiting.', 'El primero pide su y, y la tiene el segundo. Ninguno puede seguir. La grabación se corta acá; el programa real se queda esperando.', { end: true, mark: ['thread 1', 'thread 2', 'out'] }),
+        ],
+        B('That is a deadlock: each one has what the other one needs. Java does not prevent it and does not have to detect it. It is avoided by taking the locks always in the same order.', 'Eso es un deadlock: cada uno tiene lo que el otro necesita. Java no lo impide ni está obligado a detectarlo. Se evita tomando los candados siempre en el mismo orden.'),
+      ),
+    ],
+    B('In the first scene, change the order and say what count ends up holding. In the second one, let each thread synchronize on an object of its own, and then use a Lock. In the third one, make both ask in the same order.', 'En la primera escena, cambiá el orden y decí cuánto vale count. En la segunda, hacé que cada hilo se sincronice sobre un objeto propio, y después usá un Lock. En la tercera, hacé que los dos pidan en el mismo orden.'),
+    [
+      Q(
+        ASK,
+        [B('A number from 2 to 6, not always the same', 'Un número de 2 a 6, no siempre el mismo'), prints('3'), prints('1'), prints('6')],
+        3,
+        B('incrementAndGet reads, adds and writes as one single step: no other thread gets in between. Three plus three, in any order.', 'incrementAndGet lee, suma y escribe como un solo paso: ningún otro hilo se mete en el medio. Tres más tres, en cualquier orden.'),
+        [B('That would be so with an int and n++.', 'Sería así con un int y n++.'), B('Both threads use the same AtomicInteger.', 'Los dos hilos usan el mismo AtomicInteger.'), B('i is what each thread has of its own; n is one for both.', 'i es lo que cada hilo tiene propio; n es uno para los dos.'), null],
+        'control/43/c1',
+      ),
+      Q(
+        ASK,
+        [R('Nothing: t waits for main, and main waits for t', 'Nada: t espera a main, y main espera a t', { kind: 'timeout', out: '' }), R('all, and then main', 'all, y después main', { kind: 'prints', out: 'all\nmain\n' }), R('main, and then all', 'main, y después all', { kind: 'prints', out: 'main\nall\n' }), R('It throws an IllegalMonitorStateException', 'Tira una IllegalMonitorStateException', { kind: 'throws', exception: 'java.lang.IllegalMonitorStateException' })],
+        1,
+        B('main has the monitor of the object m. A static synchronized method takes the one of the class Main, which is free, so t does not wait.', 'main tiene el monitor del objeto m. Un método synchronized estático toma el de la clase Main, que está libre, así que t no espera.'),
+        [B('It would be so if the method all were not static and were called on m.', 'Sería así si all no fuera estático y se lo llamara sobre m.'), null, B('main waits in join until t ends.', 'main espera en join hasta que termina t.'), B('Nobody gives back a monitor that they do not have.', 'Nadie devuelve un monitor que no tiene.')],
+        'control/43/c2',
+      ),
+      Q(
+        ASK,
+        [R('It throws an IllegalMonitorStateException', 'Tira una IllegalMonitorStateException', { kind: 'throws', exception: 'java.lang.IllegalMonitorStateException' }), prints('unlocked'), prints('caught'), noCompile],
+        0,
+        B('unlock can only be called by the thread that has the lock, and nobody took it. The exception is not an IllegalStateException, so the catch lets it through.', 'unlock lo puede llamar solo el hilo que tiene el lock, y nadie lo tomó. La excepción no es una IllegalStateException, así que el catch la deja pasar.'),
+        [null, B('Giving back what you do not have is not ignored.', 'Devolver lo que no se tiene no se ignora.'), B('The names look alike, but one does not extend the other.', 'Los nombres se parecen, pero una no extiende a la otra.'), B('The compiler does not follow who has the lock.', 'El compilador no sigue quién tiene el lock.')],
+        'control/43/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A race', 'Una carrera'),
+        B('Two threads add one a hundred thousand times each, with nothing in between. Run it several times.', 'Dos hilos suman uno cien mil veces cada uno, sin nada de por medio. Corrélo varias veces.'),
+        'cat lessons/43/Race.java\njava lessons/43/Race.java\njava lessons/43/Race.java\njava lessons/43/Race.java',
+        B('The line with the ~ is a number up to 200000, and it can be another one each time. Never more than 200000: that is the second line, and it is always false. If you get 200000, nothing was fixed: that time no update was lost.', 'La línea con el ~ es un número hasta 200000, y puede ser otro cada vez. Nunca más de 200000: esa es la segunda línea, y da siempre false. Si te da 200000, no se arregló nada: esa vez no se perdió ninguna actualización.'),
+      ),
+      S(
+        B('The same, synchronized', 'Lo mismo, sincronizado'),
+        B('Now the one that adds is a synchronized method. It is static: say whose monitor it takes.', 'Ahora el que suma es un método synchronized. Es estático: decí de quién es el monitor que toma.'),
+        'cat lessons/43/Sync.java\njava lessons/43/Sync.java',
+        B('count: 200000, every time. The monitor is the one of the class Sync, the same for both threads.', 'count: 200000, siempre. El monitor es el de la clase Sync, el mismo para los dos hilos.'),
+      ),
+      S(
+        B('Without a lock', 'Sin candado'),
+        B('An AtomicInteger instead of an int. Look at what replaced count++.', 'Un AtomicInteger en vez de un int. Mirá qué reemplazó a count++.'),
+        'cat lessons/43/Atomic.java\njava lessons/43/Atomic.java',
+        B('count: 200000. incrementAndGet is atomic. Two atomic calls in a row, a get and then a set, would not be: something can get in between.', 'count: 200000. incrementAndGet es atómica. Dos llamadas atómicas seguidas, un get y después un set, no lo serían juntas: algo se puede meter en el medio.'),
+      ),
+      S(
+        B('A deadlock', 'Un deadlock'),
+        B('Each thread takes one of the two objects and asks for the other one. timeout cuts it after five seconds, because it does not end by itself.', 'Cada hilo toma uno de los dos objetos y pide el otro. timeout lo corta a los cinco segundos, porque solo no termina.'),
+        'cat lessons/43/Dead.java\ntimeout 5 java lessons/43/Dead.java',
+        B('main ends, and the line "never" does not come out. main did end: the ones that are left are a and b.', 'main ends, y la línea "never" no sale. main sí terminó: los que quedan son a y b.'),
+      ),
+      S(
+        B('See it from outside', 'Verlo desde afuera'),
+        B('The same program in the background, and jstack, a tool of the JDK, asks it what its threads are doing. Then it is stopped.', 'El mismo programa en segundo plano, y jstack, una herramienta del JDK, le pregunta qué están haciendo sus hilos. Después se lo detiene.'),
+        'timeout 20 java lessons/43/Dead.java &\nsleep 4\njstack $(pgrep -x java) | grep -A 9 "Found one"\nkill $!',
+        B('Found one Java-level deadlock, with the two threads: "a" waits for an object that "b" holds, and "b" for one that "a" holds. The numbers change each time.', 'Found one Java-level deadlock, con los dos hilos: "a" espera un objeto que tiene "b", y "b", uno que tiene "a". Los números cambian cada vez.'),
+      ),
+      S(
+        B('Giving back twice', 'Devolver dos veces'),
+        B('A lock that is taken once and given back twice.', 'Un lock que se toma una vez y se devuelve dos.'),
+        'cat lessons/43/NotMine.java\njava lessons/43/NotMine.java',
+        B('taken and given back, and then IllegalMonitorStateException on line 10. That is why unlock goes in a finally right after lock: once for each time it was taken.', 'taken and given back, y después IllegalMonitorStateException en la línea 10. Por eso unlock va en un finally justo después de lock: una vez por cada vez que se tomó.'),
+      ),
+      check(43, 5),
+      LEAVE,
+    ],
+    'jls-17',
+  );
+
+  // 44 Tasks and executors
+  add(
+    'executors',
+    'task-queue',
+    [
+      F(
+        B('A queue and a few threads', 'Una cola y pocos hilos'),
+        [
+          M('Three tasks for two threads: the third one waits in the queue. submit has already returned three Future, still empty.', 'Tres tareas para dos hilos: la tercera espera en la cola. submit ya devolvió tres Future, todavía vacíos.', { after: 13, mark: ['0:pool.queue', '0:c->'] }),
+          M('c.get() asks for the result of the third one. It is not there yet, so main waits.', 'c.get() pide el resultado de la tercera. Todavía no está, así que main espera.', { step: 6, mark: ['thread 0', '0:c->'] }),
+          M('thread-1 ended the first task: its Future has the 2. And the same thread takes the next one from the queue.', 'thread-1 terminó la primera tarea: su Future tiene el 2. Y el mismo hilo toma la siguiente de la cola.', { step: 9, mark: ['0:a.value', '0:pool.queue', 'thread 1'] }),
+          M('The third one is done, and main can go on. The second one has not run a single line yet: this order was chosen, and another run can give another.', 'La tercera está lista, y main puede seguir. La segunda todavía no corrió ni una línea: este orden se eligió, y otra corrida puede dar otro.', { step: 12, mark: ['0:c.value', '0:b.value'] }),
+          M('get returns the 6, whatever the order was.', 'get devuelve el 6, haya sido cual haya sido el orden.', { step: 16, mark: ['out'] }),
+        ],
+        B('An executor separates the task from the thread: you hand over tasks, and it decides who runs them. A Runnable gives no result; a Callable returns one, and can throw checked exceptions. Executors makes them: with a fixed number of threads, with a single one, with as many as needed, or with one virtual thread per task.', 'Un ejecutor separa la tarea del hilo: vos entregás tareas, y él decide quién las corre. Un Runnable no da resultado; un Callable devuelve uno, y puede tirar excepciones verificadas. Los hace Executors: con una cantidad fija de hilos, con uno solo, con los que hagan falta, o con un hilo virtual por tarea.'),
+      ),
+      F(
+        B('What get gives', 'Lo que da get'),
+        [
+          M('The Future is empty, and main waits in get.', 'El Future está vacío, y main espera en get.', { step: 6, mark: ['thread 0', '0:f.value'] }),
+          M('The task ended: its result, 2, is in the box.', 'La tarea terminó: su resultado, 2, está en la caja.', { step: 7, mark: ['0:f.value'] }),
+          M('get takes it out, and main prints it.', 'get lo saca, y main lo imprime.', { step: 8, mark: ['out'] }),
+        ],
+        B('When a task throws, the exception stays in its Future. get throws an ExecutionException, with the original one as its cause: that is the one to catch. get also declares InterruptedException, because it waits.', 'Cuando una tarea tira, la excepción queda en su Future. get tira una ExecutionException, con la original como causa: esa es la que hay que capturar. get declara también InterruptedException, porque espera.'),
+      ),
+      F(
+        B('Closing', 'Cerrar'),
+        [
+          M('shutdown arrives with one task already in its thread and another one in the queue. From here on it takes no more, but it forgets none of the ones it has.', 'shutdown llega con una tarea ya en su hilo y otra en la cola. Desde acá no toma más, pero no se olvida de ninguna de las que tiene.', { after: 11, mark: ['0:pool->', '0:pool.queue'] }),
+          M('shutdown does not wait: main goes on and ends. The thread of the pool is not a daemon, so the program goes on.', 'shutdown no espera: main sigue y termina. El hilo del pool no es daemon, así que el programa sigue.', { step: 7, mark: ['thread 0', 'thread 1'] }),
+          M('The task that was in the queue runs too.', 'La de la cola también corre.', { step: 12, mark: ['1:n'] }),
+          M('There is nothing left to do: the thread ends, and the program with it.', 'No queda nada que hacer: termina el hilo, y con él el programa.', { end: true, mark: ['thread 1', 'out'] }),
+        ],
+        B('An executor has to be closed. shutdown does not wait: awaitTermination and close do. shutdownNow, besides, tries to stop the ones that are running and returns the ones that never started.', 'Un ejecutor hay que cerrarlo. shutdown no espera: los que esperan son awaitTermination y close. shutdownNow, además, intenta parar las que están corriendo y devuelve las que no llegaron a empezar.'),
+      ),
+    ],
+    B('In the first scene, leave a single thread and follow the queue. In the second one, make the task fail, and say what the box is going to hold. In the third one, forget the shutdown, and then close too soon.', 'En la primera escena, dejá un solo hilo y seguí la cola. En la segunda, hacé que la tarea falle, y decí qué va a tener la caja. En la tercera, olvidate del shutdown, y después cerrá demasiado pronto.'),
+    [
+      Q(
+        ASK,
+        [prints('arithmetic'), R('It throws an ArithmeticException', 'Tira una ArithmeticException', { kind: 'throws', exception: 'java.lang.ArithmeticException' }), prints('execution'), noCompile],
+        2,
+        B('The exception was thrown in the thread of the pool and stayed in the Future. What get throws is an ExecutionException, which carries it as its cause.', 'La excepción se tiró en el hilo del pool y quedó en el Future. Lo que tira get es una ExecutionException, que la lleva como causa.'),
+        [B('The ArithmeticException is inside: getCause gives it.', 'La ArithmeticException está adentro: la da getCause.'), B('main does not divide. It only asks for the result.', 'main no divide. Solo pide el resultado.'), null, B('The two catch blocks are of classes that do not extend each other, so the order is free.', 'Los dos catch son de clases que no se extienden entre sí, así que el orden es libre.')],
+        'control/44/c1',
+      ),
+      Q(
+        ASK,
+        [prints('3'), R('It throws a RejectedExecutionException', 'Tira una RejectedExecutionException', { kind: 'throws', exception: 'java.util.concurrent.RejectedExecutionException' }), R('It throws a CancellationException', 'Tira una CancellationException', { kind: 'throws', exception: 'java.util.concurrent.CancellationException' }), R('Nothing: get waits for ever', 'Nada: get espera para siempre', { kind: 'timeout', out: '' })],
+        0,
+        B('shutdown accepts no new tasks, but runs the ones it already had, also the ones in the queue: 1 + 2.', 'shutdown no acepta tareas nuevas, pero corre las que ya tenía, también las de la cola: 1 + 2.'),
+        [null, B('That is for a submit after shutdown. These two came before.', 'Eso es para un submit después de shutdown. Estos dos llegaron antes.'), B('shutdown cancels nothing.', 'shutdown no cancela nada.'), B('Both tasks end, so both Future are filled.', 'Las dos tareas terminan, así que los dos Future se llenan.')],
+        'control/44/c2',
+      ),
+      Q(
+        ASK,
+        [prints('hi'), B('Nothing, and the program ends', 'Nada, y el programa termina'), R('It throws a NullPointerException', 'Tira una NullPointerException', { kind: 'throws', exception: 'java.lang.NullPointerException' }), noCompile],
+        3,
+        B('execute returns nothing: it is void. The one that returns a Future is submit.', 'execute no devuelve nada: es void. El que devuelve un Future es submit.'),
+        [B('It would be so with submit, or without the variable.', 'Sería así con submit, o sin la variable.'), B('Before running it has to compile.', 'Antes de correr tiene que compilar.'), B('A void is not a null: there is no value.', 'Un void no es un null: no hay valor.'), null],
+        'control/44/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('With a result and without one', 'Con resultado y sin él'),
+        B('A Runnable and a Callable handed over with submit. What does get give for a task that returns nothing?', 'Un Runnable y un Callable entregados con submit. ¿Qué da get para una tarea que no devuelve nada?'),
+        'cat lessons/44/Submit.java\njava lessons/44/Submit.java',
+        B('null for the Runnable and 42 for the Callable. The first line comes out before, because main waits in the first get.', 'null para el Runnable y 42 para el Callable. La primera línea sale antes, porque main espera en el primer get.'),
+      ),
+      S(
+        B('All together', 'Todas juntas'),
+        B('invokeAll hands over a list of tasks and waits until all of them are done. Run it several times.', 'invokeAll entrega una lista de tareas y espera a que terminen todas. Corrélo varias veces.'),
+        'cat lessons/44/All.java\njava lessons/44/All.java\njava lessons/44/All.java',
+        B('Which thread runs each one, and in what order, can change: they are the lines with ~. The three of the results do not: true one, true two, true three, in the order of the list.', 'Qué hilo corre cada una, y en qué orden, puede cambiar: son las líneas con ~. Las tres de los resultados no: true one, true two, true three, en el orden de la lista.'),
+      ),
+      S(
+        B('A task that fails', 'Una tarea que falla'),
+        B('The task throws a NumberFormatException. Say what main catches.', 'La tarea tira una NumberFormatException. Decí qué captura main.'),
+        'cat lessons/44/Fails.java\njava lessons/44/Fails.java',
+        B('get threw ExecutionException, because of NumberFormatException. Make the catch one of NumberFormatException: it no longer compiles, because ExecutionException is checked.', 'get threw ExecutionException, because of NumberFormatException. Cambiá el catch por uno de NumberFormatException: ya no compila, porque ExecutionException es verificada.'),
+      ),
+      S(
+        B('Too late', 'Demasiado tarde'),
+        B('One task before shutdown and another one after.', 'Una tarea antes de shutdown y otra después.'),
+        'cat lessons/44/Late.java\njava lessons/44/Late.java',
+        B('submitted after: rejected, and then submitted before: it runs. The rejection comes out at once, in submit.', 'submitted after: rejected, y después submitted before: it runs. El rechazo sale enseguida, en el submit.'),
+      ),
+      S(
+        B('The program that does not end', 'El programa que no termina'),
+        B('There is no shutdown. main ends, the task ended, and timeout has to cut it.', 'No hay shutdown. main termina, la tarea terminó, y lo tiene que cortar timeout.'),
+        'cat lessons/44/Open.java\ntimeout 5 java lessons/44/Open.java',
+        B('the task ended, main ends, and nothing else until the cut. The thread of the pool waits for another task. Put a pool.shutdown() at the end, and run it without timeout.', 'the task ended, main ends, y nada más hasta el corte. El hilo del pool espera otra tarea. Poné un pool.shutdown() al final, y corrélo sin timeout.'),
+      ),
+      S(
+        B('Every so often', 'Cada tanto'),
+        B('A task that repeats at a fixed rate, every 200 milliseconds. How long between the end of one and the start of the next?', 'Una tarea que se repite a ritmo fijo, cada 200 milisegundos. ¿Cuánto pasa entre el final de una y el inicio de la otra?'),
+        'cat lessons/44/Rate.java\njava lessons/44/Rate.java',
+        B('Three turns, more or less 200 ms apart: the numbers are never exact. scheduleAtFixedRate counts from start to start; scheduleWithFixedDelay waits that time after each end. If a task throws, it is not repeated any more.', 'Tres vueltas, separadas por unos 200 ms: los números no son nunca exactos. scheduleAtFixedRate cuenta de inicio a inicio; scheduleWithFixedDelay espera ese tiempo después de cada final. Si una tarea tira, no se repite más.'),
+      ),
+      check(44, 6),
+      LEAVE,
+    ],
+    'api-executor-service',
+  );
+
+  // 45 Collections and streams with several threads
+  add(
+    'concurrent-collections',
+    'stretches',
+    [
+      F(
+        B('A list in stretches', 'Una lista en tramos'),
+        [
+          M('parallelStream splits the list into stretches. In this JDK main also works, beside a thread of the common pool: one has the 3, the other one the 2, each on its stack.', 'parallelStream parte la lista en tramos. En este JDK main también trabaja, al lado de un hilo del pool común: uno tiene el 3, el otro el 2, cada uno en su pila.', { step: 4, mark: ['0:n', '1:n'] }),
+          M('main goes on with the 4. The order in which the elements go by is not the one of the list: this is one possible order, chosen to show it.', 'main sigue con el 4. El orden en que pasan los elementos no es el de la lista: este es uno posible, elegido para mostrarlo.', { step: 7, mark: ['0:n', '0:r'] }),
+          M('The 1 also went to main. Who takes each stretch is decided on the way.', 'El 1 también le tocó a main. Quién toma cada tramo se decide sobre la marcha.', { step: 9, mark: ['0:n'] }),
+          M('The partial sums are joined, and it gives 20, the same as with one thread: a sum can be grouped in any way.', 'Se juntan las sumas parciales, y da 20, lo mismo que con un solo hilo: una suma se puede agrupar de cualquier manera.', { after: 13, mark: ['out'] }),
+        ],
+        B('Parallel changes who does the work and in what order, not the result, if the operation allows it: it can be grouped in any way and touches nothing shared. forEach does not promise the order; forEachOrdered, findFirst and toList respect the one of the list.', 'En paralelo cambia quién hace el trabajo y en qué orden, no el resultado, si la operación lo permite: se puede agrupar de cualquier manera y no toca nada compartido. forEach no promete el orden; forEachOrdered, findFirst y toList respetan el de la lista.'),
+      ),
+      F(
+        B('The start counts in each stretch', 'El inicio cuenta en cada tramo'),
+        [
+          M('Two stretches of one element, and each of them starts from the 10.', 'Dos tramos de un elemento, y cada uno arranca desde el 10.', { step: 3, mark: ['0:x', '1:x'] }),
+          M('The two results are joined: 11 and 12. The 10 is already in both.', 'Se juntan los dos resultados: 11 y 12. El 10 ya está en los dos.', { step: 7, mark: ['1:x', '1:y'] }),
+          M('It gives 23, and with one thread it would be 13.', 'Da 23, y con un solo hilo sería 13.', { after: 12, mark: ['out'] }),
+        ],
+        B('The starting value of reduce has to be one that changes nothing: 0 to add, 1 to multiply. If it is not, a parallel stream counts it once per stretch, and nobody promises how many there are: this JDK splits a list of two elements in two.', 'El valor inicial de reduce tiene que ser uno que no cambie nada: 0 para sumar, 1 para multiplicar. Si no, un stream paralelo lo cuenta una vez por tramo, y nadie promete cuántos hay: este JDK parte en dos una lista de dos elementos.'),
+      ),
+      F(
+        B('Copy on write', 'Copiar al escribir'),
+        [
+          M('The for starts to go through the list: it goes over the array that the list has now, a and b.', 'El for empieza a recorrer la lista: va por el arreglo que la lista tiene ahora, a y b.', { step: 4, mark: ['0:list->', '0:s'] }),
+          M('add does not touch that array: it makes another one, with one more box. The for goes on over the old one.', 'add no toca ese arreglo: hace otro, con una caja más. El for sigue por el viejo.', { step: 5, mark: ['0:list->'] }),
+          M('In the second turn, the same: another array.', 'En la segunda vuelta, lo mismo: otro arreglo.', { step: 7, mark: ['0:list->'] }),
+          M('There were two turns, the elements of the old array. The list ended up with four.', 'Fueron dos vueltas, los elementos del arreglo viejo. La lista quedó con cuatro.', { after: 13, mark: ['out'] }),
+        ],
+        B('CopyOnWriteArrayList is for lists that are read a lot and change little. ConcurrentHashMap takes several threads at once: merge and compute are atomic, and it does not accept null. Collections.synchronizedList protects each call, but going through it has to be synchronized by hand.', 'CopyOnWriteArrayList es para listas que se leen mucho y cambian poco. ConcurrentHashMap aguanta varios hilos a la vez: merge y compute son atómicos, y no acepta null. Collections.synchronizedList protege cada llamada, pero recorrerla hay que sincronizarlo a mano.'),
+      ),
+    ],
+    B('In the first scene, change to a stream with one thread, and compare the order of the elements. In the second one, try the other two starts. In the third one, use an ArrayList. Before each one, say the last line.', 'En la primera escena, pasá a un stream de un solo hilo, y compará el orden de los elementos. En la segunda, probá los otros dos inicios. En la tercera, usá un ArrayList. Antes de cada una, decí la última línea.'),
+    [
+      Q(
+        ASK,
+        [prints('9'), prints('8'), B('8 or 9: it depends on which thread gets there first', '8 o 9: depende de qué hilo llegue primero'), prints('5')],
+        1,
+        B('findFirst gives the first element that passes the filter, in the order of the list, also in parallel. The one that can give any is findAny.', 'findFirst da el primero en el orden de la lista que pasa el filtro, también en paralelo. El que puede dar cualquiera es findAny.'),
+        [B('9 passes the filter, but 8 comes before.', '9 pasa el filtro, pero 8 está antes.'), null, B('That would be findAny. findFirst waits to know that there is none before.', 'Eso sería findAny. findFirst espera a saber que no hay otro antes.'), B('5 is not greater than 5.', '5 no es mayor que 5.')],
+        'control/45/c1',
+      ),
+      Q(
+        ASK,
+        [prints('2'), R('It throws a ConcurrentModificationException', 'Tira una ConcurrentModificationException', { kind: 'throws', exception: 'java.util.ConcurrentModificationException' }), R('The for never ends', 'El for no termina nunca', { kind: 'timeout', out: '' }), prints('4')],
+        3,
+        B('The for goes over the array there was when it started, with two elements: two turns and two add.', 'El for va por el arreglo que había al empezar, con dos elementos: dos vueltas y dos add.'),
+        [B('The add calls do change the list: what does not change is what the for sees.', 'Los add sí cambian la lista: lo que no cambia es lo que ve el for.'), B('That is an ArrayList. The iterator of this list never throws it.', 'Eso es un ArrayList. El iterador de esta lista no la tira nunca.'), B('The new elements are in another array, and the for does not get to them.', 'Los elementos nuevos están en otro arreglo, y el for no llega a ellos.'), null],
+        'control/45/c2',
+      ),
+      Q(
+        ASK,
+        [B('A number up to 4, not always the same', 'Un número hasta 4, no siempre el mismo'), prints('0'), prints('4'), R('It throws a ConcurrentModificationException', 'Tira una ConcurrentModificationException', { kind: 'throws', exception: 'java.util.ConcurrentModificationException' })],
+        2,
+        B('Each add is protected by the wrapper, so none is lost, and forEach returns when all are done. What is not promised is the order inside the list.', 'A cada add lo protege el envoltorio, así que no se pierde ninguno, y forEach vuelve cuando están todos. Lo que no está prometido es el orden adentro de la lista.'),
+        [B('It could be so with the ArrayList alone, without the wrapper.', 'Podría ser así con el ArrayList solo, sin el envoltorio.'), B('forEach is a terminal operation: it runs at once, and main waits for it.', 'forEach es una operación terminal: corre en el momento, y main la espera.'), null, B('Nobody is going through out while it changes.', 'Nadie está recorriendo out mientras cambia.')],
+        'control/45/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('The order of a parallel forEach', 'El orden de un forEach en paralelo'),
+        B('The same list three times in parallel: forEach, forEachOrdered and toList. Run it several times.', 'La misma lista tres veces en paralelo: forEach, forEachOrdered y toList. Corrélo varias veces.'),
+        'cat lessons/45/Order.java\njava lessons/45/Order.java\njava lessons/45/Order.java',
+        B('The six lines with ~ can come out in any order. The other two do not change: 1 2 3 4 5 6 and [1, 4, 9, 16, 25, 36].', 'Las seis líneas con ~ pueden salir en cualquier orden. Las otras dos no cambian: 1 2 3 4 5 6 y [1, 4, 9, 16, 25, 36].'),
+      ),
+      S(
+        B('A start that is not neutral', 'Un inicio que no es neutro'),
+        B('Two reduce from 0 and two from 10. Say the four results.', 'Dos reduce desde 0 y dos desde 10. Decí los cuatro resultados.'),
+        'cat lessons/45/Seed.java\njava lessons/45/Seed.java',
+        B('3, 3, 13 and 23. The 23 is what this JDK gives with two elements: the API only promises the same result when the start changes nothing. For 13, add the 10 outside.', '3, 3, 13 y 23. El 23 es lo que da este JDK con dos elementos: la API solo promete el mismo resultado cuando el inicio no cambia nada. Para 13, sumá el 10 afuera.'),
+      ),
+      S(
+        B('Adding while you go through it', 'Agregar mientras se recorre'),
+        B('The same loop over two lists: a CopyOnWriteArrayList and an ArrayList.', 'El mismo bucle sobre dos listas: una CopyOnWriteArrayList y un ArrayList.'),
+        'cat lessons/45/Copy.java\njava lessons/45/Copy.java\njava lessons/45/Plain.java',
+        B('The first one, [a, b, a!, b!]. The second one, ConcurrentModificationException on line 7. There was a single thread in both.', 'La primera, [a, b, a!, b!]. La segunda, ConcurrentModificationException en la línea 7. En las dos había un solo hilo.'),
+      ),
+      S(
+        B('Three that several threads fill', 'Tres que llenan varios hilos'),
+        B('Two threads add fifty thousand times each to an ArrayList, to a synchronized wrapper and to a ConcurrentHashMap. Which of the three can you trust?', 'Dos hilos agregan cincuenta mil veces cada uno a un ArrayList, a un envoltorio sincronizado y a un ConcurrentHashMap. ¿En cuál de los tres podés confiar?'),
+        'cat lessons/45/Fill.java\njava lessons/45/Fill.java\njava lessons/45/Fill.java',
+        B('synchronizedList: 100000 and {turns=100000}, always. The line with the ~ is the ArrayList: a number up to 100000, and it can be another one each time.', 'synchronizedList: 100000 y {turns=100000}, siempre. La línea con el ~ es el ArrayList: un número hasta 100000, y puede ser otro cada vez.'),
+      ),
+      check(45, 5),
+      LEAVE,
+    ],
+    'api-copy-on-write',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -4367,8 +4886,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.9.0',
-    kit: '0.7.0',
+    version: '0.10.0',
+    kit: '0.8.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

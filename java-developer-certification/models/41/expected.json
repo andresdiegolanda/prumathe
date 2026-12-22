@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Interrupt.java","sha256":"1c07acc5cf7b9484b5bdbbb6e9133dc7673068bb3e32a195c52b5c9b939bc518","kind":"prints","out":"cut short\n"},
+    {"file":"Join.java","sha256":"f715992700f74e51e73310a6fe52b2ce6519967af1efeb77dc38a1bf06105124","kind":"prints","out":"30\n"},
+    {"file":"JoinOther.java","sha256":"4cf7a881613eb240591f0758ea00c8e71589632f3b34e4316d69125522534446","kind":"prints","out":"30\n"},
+    {"file":"NoCatch.java","sha256":"28e831e10b8e3ffa34dfb5389f77920543901538c1db1ceb3dcdf0c47da80bc0","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"Run.java","sha256":"68001380627e18a2997f62b460edc1a43985223d7e1b6b0141e1a0bd803a52ad","kind":"prints","out":"n: 2\n"},
+    {"file":"Start.java","sha256":"7e6ff3a8e315095541d70cc2114e7207e0f30468b941e5579e5dde8df8965c03","kind":"prints","out":"n: 2\n"}
+  ]
+}

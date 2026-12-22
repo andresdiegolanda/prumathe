@@ -12,6 +12,8 @@
    It also validates the big picture with its own engine, and compares it with the recordings: every
    cell of the scene with the instant it says it draws, what every step of a magnifier states with
    its step of the recording, and the line every stop names with the line that ran.
+   A program that does not end is allowed when that is what it shows: its recording is cut where
+   no thread can go on, or the lab that runs it cuts it with timeout.
    It needs no Docker: scripts/verify.mjs is the one that runs the fragments. Run
    scripts/build.mjs first. Node.js only, no packages. */
 import crypto from 'node:crypto';
@@ -133,6 +135,8 @@ for (const f of ['README.md', 'labs/README.md']) {
 //    its folder, written with the pinned JDK for the text the file has today.
 const RECORD = 'expected.json';
 const KINDS = new Set(['prints', 'throws', 'compile-error', 'exit']);
+// The programs whose record says that they do not end, until something accounts for each one.
+const endless = new Set();
 const sha = (t) => crypto.createHash('sha256').update(t.replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 const folders = new Map();
 for (const f of files) {
@@ -163,7 +167,8 @@ for (const [dir, sources] of folders) {
     lines.delete(name);
     if (!line) fail(`${dir}/${name}`, 'has no line in the record of its folder');
     else if (line.sha256 !== sha(read(`${dir}/${name}`))) fail(`${dir}/${name}`, 'changed after its record was written; run node scripts/verify.mjs');
-    else if (!KINDS.has(line.kind)) fail(`${dir}/${name}`, `${line.kind === 'timeout' ? 'does not end' : 'has no main method'}; a fragment prints, throws or does not compile`);
+    else if (line.kind === 'timeout') endless.add(`${dir}/${name}`);
+    else if (!KINDS.has(line.kind)) fail(`${dir}/${name}`, `has no main method; a fragment prints, throws or does not compile`);
     if (line) results.set(`${dir}/${name}`.replace(/^fragments\//, '').replace(/\.java$/, ''), line);
     // A lab program is launched as a source file, and that runs the first class of the file.
     if (dir.startsWith('labs/lessons/')) {
@@ -195,7 +200,8 @@ for (const [key, t] of Object.entries(traces)) {
   if (t.jdk !== course.jdk) fail(where, `was recorded with JDK ${t.jdk}; the course pins ${course.jdk}`);
   if (sha(t.source.join('\n') + '\n') !== r.sha256) fail(where, 'is behind its program; run node scripts/verify.mjs');
   const end = t.kind === 'runs' ? t.steps[t.steps.length - 1] : null;
-  const kind = t.kind === 'compile-error' ? 'compile-error' : end?.exception ? 'throws' : r.kind === 'exit' ? 'exit' : 'prints';
+  const kind = t.kind === 'compile-error' ? 'compile-error' : end?.exception ? 'throws' : end?.stuck ? 'timeout' : r.kind === 'exit' ? 'exit' : 'prints';
+  if (end?.stuck) endless.delete(`${key.startsWith('control/') ? 'fragments' : 'models'}/${key}.java`);
   if (kind !== r.kind || (end && end.out !== r.out) || (end?.exception && end.exception.type !== r.exception)) fail(where, `does not end as its record says: ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
 }
 // How many objects nothing reaches once a line has run, counted on the recording of a fragment.
@@ -264,6 +270,10 @@ for (const l of course.lessons) {
         if (m[1] !== nn) fail(at, `runs a program of lesson ${m[1]}`);
         else if (!files.includes(`labs/lessons/${m[1]}/${m[2]}`)) fail(at, `runs ${m[0]}, which is not in the kit`);
       }
+      for (const m of (s.command || '').matchAll(/^(timeout \d+ )?java (lessons\/\S+)$/gm)) {
+        if (m[1]) endless.delete('labs/' + m[2]);
+        else if (results.get('labs/' + m[2].replace(/\.java$/, ''))?.kind === 'timeout') fail(at, `runs ${m[2]}, which does not end, without timeout`);
+      }
       const check = /^lab check (\d+)$/m.exec(s.command || '');
       if (check && (Number(check[1]) !== l.id || !s.observe[0].en.includes(`${programs} of ${programs} passed`))) fail(at, `has to check lesson ${l.id} and expect ${programs} of ${programs} passed`);
     }
@@ -272,6 +282,7 @@ for (const l of course.lessons) {
   }
   if (!fs.existsSync(rel('lessons', l.slug + '.html'))) fail(where, 'has no page; run node scripts/build.mjs');
 }
+for (const f of endless) fail(f, 'does not end, and neither its recording nor its lab says so');
 for (const f of files) {
   const m = /^lessons\/(.+)\.html$/.exec(f);
   if (m && !written.has(m[1])) fail(f, 'is the page of a lesson that is not written; run node scripts/build.mjs');

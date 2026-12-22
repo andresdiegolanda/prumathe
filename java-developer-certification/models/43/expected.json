@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Cup.java","sha256":"acf83684cac2c38f0474bfeb54d2809b32a194e4c89619c767af41e655855ad3","kind":"timeout","out":""},
+    {"file":"CupOrder.java","sha256":"b02652ba086a0ce6831e36d7c7235ce0a6dd469b054b27c421931dc2f9752b6e","kind":"prints","out":""},
+    {"file":"Locked.java","sha256":"71e7a918106b91f6906c513d6bbb98e0d8659a727805e6f52da9ce0828b78e7b","kind":"prints","out":""},
+    {"file":"Monitor.java","sha256":"3731d5dada1b488ff10f4f29e2d6f78283786c00dc7f159bc0e65c8174e574a3","kind":"prints","out":""},
+    {"file":"Race.java","sha256":"8ab5cf105b71d7eef4558b5326c1d2e13fdc254b83416abb3a8f677a94b3ba98","kind":"prints","out":""},
+    {"file":"RaceLuck.java","sha256":"a10c99b5338101a4bc637609beb979254f9810fb00a47ff316dbe09eccc5b76a","kind":"prints","out":""},
+    {"file":"TwoLocks.java","sha256":"05ed69dcff23cff56ccd7395a821b51d301739c56957acb35bc19c51d365a737","kind":"prints","out":""}
+  ]
+}

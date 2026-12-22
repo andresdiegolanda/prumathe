@@ -9,7 +9,8 @@
    objects nothing reaches), classes (the class area, beside the heap: a box per initialized
    class, with its static fields), layers (an object with a part for each class of its chain),
    labels (the declared type at the start of each arrow), unwind (a throw frame by frame, and what an
-   exception carries) and lambdas (what the object of a lambda captured). Its panel, one of PANELS, draws beside memory what a line does
+   exception carries), lambdas (what the object of a lambda captured) and threads (a stack for each
+   thread, side by side over the same heap, with what each one is doing). Its panel, one of PANELS, draws beside memory what a line does
    with values, where it goes, or what the compiler decides. Runs in Node too, for
    scripts/check.mjs. */
 (() => {
@@ -104,7 +105,7 @@
      boxes, the buckets of a map, the nodes of a tree, the row of a deque. How tall and how wide it is. */
   const levelsOf = (n) => (n ? 1 + Math.max(levelsOf(n[2]), levelsOf(n[3])) : 0);
   const boxesOf = (q) => (q.kind === 'array' ? q.room : q.cells ? q.cells.length : 0);
-  const tallOf = (q) => ({ array: 52, fixed: 52, ends: 52, view: 40, stream: 38, optional: 44, pairs: 24 + 19 * (q.rows || []).length, tree: 26 + 27 * Math.max(1, levelsOf(q.root)), buckets: 42 + 19 * Math.max(1, (q.rows || []).length) + (q.order ? 13 : 0) })[q.kind];
+  const tallOf = (q) => ({ array: 52, fixed: q.version ? 65 : 52, ends: 52, view: 40, stream: 38, optional: 44, pairs: 24 + 19 * (q.rows || []).length, tree: 26 + 27 * Math.max(1, levelsOf(q.root)), buckets: 42 + 19 * Math.max(1, (q.rows || []).length) + (q.order ? 13 : 0) })[q.kind];
   const wideOf = (q) => ['array', 'pairs', 'tree', 'buckets', 'ends'].includes(q.kind) || roomy(q.cells || []) || boxesOf(q) > 4;
   // Beside the panel that shows what is gathered, a collection is only its name.
   const closed = (show, q) => show.panel === 'gather' && q.kind !== 'optional';
@@ -121,10 +122,12 @@
      arrow from the stack crosses no other object; the second column is for what does not fit. */
   function layout(trace, show = {}) {
     const objects = new Map(), long = new Set(), classes = new Map(), carries = new Map(), kept = new Map();
+    // With threads, the stacks take the left half of the heap: it is one column of objects.
+    const lanes = show.threads ? lanesOf(trace) : null, x0 = lanes ? HEAP.x + 128 : HEAP.x;
     // With what the collections keep, an object that no step reaches is one the JDK made on the way.
     const met = show.inside ? new Set(trace.steps.flatMap((s) => s.heap.filter((o) => !o.gone && !o.flight).map((o) => o.id))) : null;
     // With the class area, the heap is its left half, one column of objects, and the classes the right one.
-    const area = show.classes ? { x: HEAP.x + 134, w: 122 } : null, heapW = area ? 128 : HEAP.w;
+    const area = show.classes ? { x: HEAP.x + 134, w: 122 } : null, heapW = area || lanes ? 128 : HEAP.w;
     let statics = 0;
     for (const s of trace.steps) {
       if (area) for (const [name] of s.classes || []) if (!/\.\d+$/.test(name)) classes.set(name, Math.max(classes.get(name) || 0, s.statics.filter((k) => k[0] === name).length));
@@ -145,7 +148,7 @@
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
     const bottom = staticsTop - (show.lost ? 20 : 0);
     const list = [...objects.values()].sort((a, b) => a.id - b.id);
-    const height = (o) => (kept.has(o.id) ? kept.get(o.id) : o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
+    const height = (o) => (lanes ? (lanes.owned.has(o.id) ? 15 : 0) : 0) + (lanes && SHARED(o) ? tallShared(o) : kept.has(o.id) ? kept.get(o.id) : o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
     const place = new Map(), regions = [];
     let top = HEAP.y + 8;
     for (const kind of REGIONS) {
@@ -162,15 +165,15 @@
     const col = [top, top];
     for (const o of list) {
       if (place.has(o.id)) continue;
-      const wide = !area && ((o.items && o.items.length > 4) || long.has(o.id));
+      const wide = !area && !lanes && ((o.items && o.items.length > 4) || long.has(o.id));
       const h = height(o);
       if (wide) {
         const y = Math.max(col[0], col[1]);
         place.set(o.id, { x: HEAP.x + 4, y, w: OBJ_W * 2 + 8, h });
         col[0] = col[1] = y + h + 8;
       } else {
-        const c = area || col[0] + h <= bottom ? 0 : 1;
-        place.set(o.id, { x: HEAP.x + 4 + c * (OBJ_W + 8), y: col[c], w: OBJ_W, h });
+        const c = area || lanes || col[0] + h <= bottom ? 0 : 1;
+        place.set(o.id, { x: x0 + 4 + c * (OBJ_W + 8), y: col[c], w: OBJ_W, h });
         col[c] += h + 8;
       }
     }
@@ -180,10 +183,37 @@
       classes.set(name, { x: area.x + 4, y: cy, w: area.w - 8, h });
       cy += h + 7;
     }
-    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, heapW, area, classes, overflow: Math.max(col[0], col[1]) - 8 > bottom || (!!area && cy - 7 > HEAP.y + heapH) };
+    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, heapW, area, classes, lanes, x0, overflow: Math.max(col[0], col[1]) - 8 > bottom || (!!area && cy - 7 > HEAP.y + heapH) };
   }
 
-  /* A path, as the id of what it names in step i: a variable (book), a field of the object it
+  /* The threads of a recording: how many, how wide the stack of each one can be, whether some are
+     virtual, which need the strip of the carriers, and the objects whose monitor some thread had. */
+  function lanesOf(trace) {
+    const all = trace.steps.at(-1).threads || [], n = Math.max(1, all.length), virtual = trace.steps.some((s) => (s.threads || []).some((th) => th.carrier)), w = (STACKS_W - 4) / n - 4;
+    return { n, w: Math.min(w, 132), h: STACK.h - 10 - (virtual ? 40 : 0), virtual, owned: new Set(trace.steps.flatMap((s) => s.heap.filter((o) => o.owner !== undefined).map((o) => o.id))) };
+  }
+  const STACKS_W = 274;
+  // The objects of the JDK that threads share, drawn with what they say of themselves.
+  const SHARED = (o) => !!(o.thread || o.lock || o.pool || o.future || o.type === 'Thread.Builder' || (o.opaque && /^(CountDownLatch|Atomic)/.test(o.type)));
+  const tallShared = (o) => (o.pool ? 60 : o.type === 'Thread.Builder' ? 21 : 37);
+  // The name of a thread as its stack shows it.
+  const laneName = (name) => name.replace(/^ForkJoinPool\.commonPool-/, '').replace(/^pool-1-/, '');
+  const LANE_HEAD = 46, laneFrame = (f) => 18 + 21 * f.vars.length + (f.vars.length ? 4 : 2);
+
+  /* What a step of a recording with threads says, in a few words: who moved and what it did. */
+  function turn(s, t) {
+    const who = laneName(s.threads[s.moved].name), th = s.threads[s.moved], tail = s.quits ? t(' No thread that counts is left: the program ends here.', ' No queda ningún hilo que cuente: el programa termina acá.') : s.stuck ? t(' No thread can go on: the program waits for ever.', ' Ningún hilo puede seguir: el programa espera para siempre.') : '';
+    const on = th.joins !== undefined ? t(`the end of ${laneName(s.threads[th.joins].name)}`, `el final de ${laneName(s.threads[th.joins].name)}`) : th.state === 'BLOCKED' ? t('a monitor that another thread has', 'un monitor que tiene otro hilo') : '';
+    if (s.how === 'waits') return t(`${who} stops at line ${s.line}: ${th.state}`, `${who} se frena en la línea ${s.line}: ${th.state}`) + (on ? t(`, it waits for ${on}`, `, espera ${on}`) : '') + '.' + tail;
+    if (s.how === 'ends') return t(`${who} ends.`, `${who} termina.`) + tail;
+    if (s.how === 'takes') return t(`${who} gets to line ${s.line}.`, `${who} llega a la línea ${s.line}.`);
+    if (s.call) return t(`${who}: line ${s.line} calls a method of the program, and its frame is open.`, `${who}: la línea ${s.line} llama a un método del programa, y su marco está abierto.`);
+    return t(`${who}: line ${s.line} has just run.`, `${who}: la línea ${s.line} acaba de ejecutarse.`) + tail;
+  }
+
+  /* A path, as the id of what it names in step i: a variable (book), one of the thread k, counting
+     from main, which is 0 (1:n), the stack of a thread (thread 1), the monitor of an object
+     (box.monitor), a field of the object it
      points at (book.pages), an element (nums[1], grid[1][2], shelf[0].pages), the object at the
      end of an arrow (book->, shelf[0]->), a static field (count, Main.count), an object by its
      number in the recording (@2), for the ones no variable leads to, the box of a class (class Book),
@@ -196,6 +226,10 @@
     if (FIXED.includes(path)) return `s${i}:${path}`;
     if (path[0] === '#') return `s${i}:p:${path.slice(1)}`;
     const { s } = stepAt(trace, i);
+    if (/^thread \d+$/.test(path)) return s.threads && s.threads[+path.slice(7)] ? `s${i}:t:${path.slice(7)}` : null;
+    if (path === 'carriers') return s.threads ? `s${i}:carriers` : null;
+    const lane = /^(\d+):(.+)$/.exec(path);
+    if (lane) path = lane[2];
     if (path.startsWith('class ')) return (s.classes || []).some((x) => x[0] === path.slice(6)) ? `s${i}:c:${path.slice(6)}` : null;
     const layer = /^layer (\S+) (\w+)$/.exec(path);
     if (layer) {
@@ -207,6 +241,7 @@
     const parts = (object ? path.slice(0, -2) : path).match(/[^.[\]]+|\[[^\]]+\]/g) || [];
     let frame = -1, found = null;
     for (let f = s.stack.length - 1; f >= 0 && !found; f--) {
+      if (lane && s.stack[f].of !== +lane[1]) continue;
       found = s.stack[f].vars.find((v) => v[0] === parts[0]);
       if (found) frame = f;
     }
@@ -224,7 +259,16 @@
     for (const part of rest) {
       const o = isRef(value) && s.heap.find((x) => '@' + x.id === value);
       if (!o) return null;
-      if (o.inside) {
+      if (part === 'monitor' && trace.steps.some((x) => x.heap.some((y) => y.id === o.id && y.owner !== undefined))) {
+        value = undefined;
+        id = `s${i}:m:${o.id}`;
+      } else if (SHARED(o)) {
+        // What it says of itself: the value of a Future, the tasks in the queue of a pool.
+        const k = /^\[(\d+)\]$/.exec(part);
+        if (k ? !o.pool || +k[1] >= o.pool.queue.length : !{ state: o.thread, value: o.future || o.text, holder: o.lock, queue: o.pool }[part]) return null;
+        value = k ? o.pool.queue[+k[1]] : undefined;
+        id = `s${i}:${k ? `q:${o.id}:${k[1]}` : part === 'queue' ? `z:${o.id}` : `f:${o.id}:value`}`;
+      } else if (o.inside) {
         // list.size, what the head of a collection says, and list[2], map[13] (a bucket), tree[Dune] (a node): what it keeps.
         const found = part === 'size' ? { id: `z:${o.id}` } : part[0] === '[' ? keptAt(s, o, part.slice(1, -1)) : null;
         if (!found) return null;
@@ -1572,6 +1616,8 @@
     };
     const holds = (v) => (v === 'null' ? t('null: no arrow, it points at no object', 'null: ninguna flecha, no apunta a ningún objeto') : isRef(v) ? t('an arrow to an object on the heap, not the object itself', 'una flecha hacia un objeto del montón, no el objeto') : t(`the value ${v}, right here in the box`, `el valor ${v}, acá mismo en la caja`));
     const arrows = [];
+    // The arrows of the threads that did not move are drawn lighter.
+    let faint = false;
     // A value in its box: a primitive as it prints, null, or the dot an arrow starts from. owner is
     // the place of the object the box is in, for a field or an element.
     const valueBox = (x, y, w, h, v, changed, owner, label) => {
@@ -1581,7 +1627,7 @@
         // With labels, the declared type goes at the start of the arrow: it is what the compiler sees of the object.
         const said = lay.show.labels && label && w >= 50 ? cut(label, Math.floor((w - 20) / 4.6)) : '', dot = said ? x + w - 8 : x + w / 2;
         inner = `<circle cx="${dot}" cy="${y + h / 2}" r="4" fill="${C.purple}"/>` + (said ? `<rect x="${x + 2.5}" y="${y + h / 2 - 6.5}" width="${w - 17}" height="13" rx="3" fill="${C.blue}"/>` + text(x + 2.5 + (w - 17) / 2, y + h / 2 + 2.8, said, 7.6, C.white, `text-anchor="middle" font-weight="700" ${MONO}`) : '');
-        arrows.push([dot, y + h / 2, +v.slice(1), owner]);
+        arrows.push([dot, y + h / 2, +v.slice(1), owner, faint]);
       } else {
         // A narrow box, as the ones of an array, writes smaller so that null fits.
         const size = w < 30 ? 9.5 : 11;
@@ -1592,7 +1638,8 @@
     let g = '';
     // The code: the line that has just run, the lines where older frames wait, and what has not run yet.
     const ran = new Set(trace.steps.slice(0, at + 1).map((x) => x.line));
-    const waiting = new Set(s.stack.slice(0, -1).map((f) => f.line));
+    // With threads, the lines where a thread waits and the ones with a call open in any stack.
+    const waiting = new Set(s.threads ? s.stack.filter((f, n) => (s.stack[n + 1] && s.stack[n + 1].of === f.of) || /WAITING|BLOCKED/.test(s.threads[f.of].state)).map((f) => f.line) : s.stack.slice(0, -1).map((f) => f.line));
     const pitch = Math.min(15.4, (CODE.h - 12) / trace.source.length);
     let code = `<rect x="${CODE.x}" y="${CODE.y}" width="${CODE.w}" height="${CODE.h}" rx="8" fill="${C.white}" stroke="${C.line}"/>`;
     trace.source.forEach((src, n) => {
@@ -1604,7 +1651,7 @@
     g += node('code', t('Code', 'Código'), t('The code of the program. The orange line is the one that has just run; grey lines have not run yet.', 'El código del programa. La línea naranja es la que acaba de ejecutarse; las grises todavía no corrieron.'), code);
     if (s.line) {
       const y = CODE.y + 18 + (s.line - 1) * pitch;
-      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
+      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.threads ? turn(s, t) : s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
     }
     // In a lesson about flow, the pointer says where it goes when it is not to the line below.
     const next = s.stack.length ? s.stack[s.stack.length - 1].line : 0;
@@ -1615,11 +1662,52 @@
         g += `<path d="M${x} ${yOf(s.line)}h8a4 4 0 0 1 4 4V${yOf(next)}h-10" fill="none" stroke="${C.orange}" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-${C.orange.slice(1)})"/>`;
       }
     }
+    const L = lay.lanes, waits = [];
+    // With threads: a stack for each one, with its name, its state and the line it is at, side by side.
+    if (L) {
+      g += node('stack', t('Stacks', 'Pilas'), t('One stack for each thread. The heap is one, and all of them share it.', 'Una pila por cada hilo. El montón es uno solo, y lo comparten todos.'), `<rect x="${STACK.x}" y="${STACK.y}" width="${STACKS_W}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`);
+      const color = { RUNNABLE: C.green, BLOCKED: C.red, WAITING: C.blue, TIMED_WAITING: C.blue };
+      s.threads.forEach((th, k) => {
+        const x = STACK.x + 4 + k * (L.w + 4), y = STACK.y + 5, over = th.state === 'TERMINATED', moved = k === s.moved && i > 0, ink = color[th.state] || C.muted, name = laneName(th.name);
+        const about = over ? t('it has ended', 'terminó') : th.joins !== undefined ? t(`waits for ${laneName(s.threads[th.joins].name)}`, `espera a ${laneName(s.threads[th.joins].name)}`) : th.at ? t(`line ${th.at}`, `línea ${th.at}`) : '';
+        const size = (str, max) => Math.min(max, (L.w - 10) / (str.length * 0.62)).toFixed(1);
+        g += node(`t:${k}`, name, t(`The thread ${th.name}: ${th.state}.`, `El hilo ${th.name}: ${th.state}.`) + (th.virtual ? t(' It is a virtual thread', ' Es un hilo virtual') + (th.carrier ? t(`, mounted on carrier ${th.carrier}.`, `, montado en el portador ${th.carrier}.`) : t(', on no carrier now.', ', ahora sin portador.')) : ''),
+          `<rect x="${x.toFixed(1)}" y="${y}" width="${L.w.toFixed(1)}" height="${L.h}" rx="7" fill="${over ? 'none' : C.white}" fill-opacity="0.55" stroke="${moved ? C.orange : C.line}" stroke-width="${moved ? 2 : 1}"${over ? ' stroke-dasharray="4 3"' : ''}/>` +
+          text((x + L.w / 2).toFixed(1), y + 13, name, size(name, 11), moved ? C.orange : over ? C.muted : C.ink, `text-anchor="middle" font-weight="700" ${MONO}`) +
+          `<rect x="${(x + 4).toFixed(1)}" y="${y + 17.5}" width="${(L.w - 8).toFixed(1)}" height="12.5" rx="6" fill="${ink}"/>` + text((x + L.w / 2).toFixed(1), y + 26.8, th.state, size(th.state, 8.2), C.white, `text-anchor="middle" font-weight="700" ${MONO}`) +
+          text((x + L.w / 2).toFixed(1), y + 40, about, size(about, 8.8), C.muted, 'text-anchor="middle"'));
+        if (th.waits) waits.push([x + L.w - 4, y + 24, +th.waits.slice(1)]);
+        let fy = y + LANE_HEAD;
+        const own = s.stack.map((f, fi) => [f, fi]).filter(([f]) => f.of === k), older = prev ? prev.stack.filter((f) => f.of === k) : [];
+        faint = k !== s.moved;
+        own.forEach(([f, fi], n) => {
+          const fx = x + 4, w = L.w - 8, h = laneFrame(f), top = n === own.length - 1;
+          g += `<rect x="${fx.toFixed(1)}" y="${fy}" width="${w.toFixed(1)}" height="${h}" rx="5" fill="${C.white}" stroke="${top ? C.green : C.line}" stroke-width="${top ? 1.4 : 1}"/>` + text((fx + 5).toFixed(1), fy + 13, cut(f.method, Math.floor((w - 8) / 6.1)), 10, top ? C.green : C.muted, `font-weight="650" ${MONO}`);
+          f.vars.forEach((v, vi) => {
+            const ry = fy + 18 + vi * 21, before = older[n] && older[n].method === f.method ? older[n].vars.find((p) => p[0] === v[0]) : null, bw = isRef(v[2]) ? 22 : Math.min(50, w * 0.5);
+            g += text((fx + 5).toFixed(1), ry + 13, cut(v[0], Math.floor((w - bw - 8) / 6)), 10, C.ink, MONO);
+            g += node(`v:${fi}:${v[0]}`, `${v[1]} ${v[0]}`, t(`Variable ${v[0]}, declared ${v[1]}, in the frame of ${f.method}, on the stack of the thread ${name}: no other thread sees it. It holds ${holds(v[2])}.`, `Variable ${v[0]}, declarada ${v[1]}, en el marco de ${f.method}, en la pila del hilo ${name}: ningún otro hilo la ve. Guarda ${holds(v[2])}.`), valueBox(+(fx + w - bw - 3).toFixed(1), ry + 1, +bw.toFixed(1), 18, v[2], !!prev && (!before || before[2] !== v[2]), undefined, v[1]));
+          });
+          fy += h + 5;
+        });
+        faint = false;
+      });
+      // The carriers of the virtual threads: the few threads of the system they take turns on.
+      if (L.virtual) {
+        const y = STACK.y + STACK.h - 38, free = t('free', 'libre');
+        let body = `<rect x="${STACK.x + 4}" y="${y}" width="${STACKS_W - 8}" height="33" rx="6" fill="${C.white}" fill-opacity="0.55" stroke="${C.line}"/>` + text(STACK.x + 10, y + 13, t('CARRIERS', 'PORTADORES'), 8.5, C.blue, `letter-spacing="1" font-weight="700" ${MONO}`) + text(STACK.x + 10, y + 27, t('carrier threads', 'hilos portadores'), 8.5, C.muted);
+        for (const c of [1, 2]) {
+          const on = s.threads.find((th) => th.carrier === c), was = prev && (prev.threads.find((th) => th.carrier === c) || {}).name, x = STACK.x + 92 + (c - 1) * 90, changed = !!prev && was !== (on ? on.name : undefined);
+          body += `<rect x="${x}" y="${y + 3}" width="84" height="27" rx="6" fill="${changed ? C.amber : on ? C.mint : C.panel}" stroke="${changed ? C.orange : C.line}" stroke-width="${changed ? 2 : 1}"/>` + text(x + 7, y + 20, c, 9, C.muted, `font-weight="700" ${MONO}`) + text(x + 46, y + 20.5, on ? cut(on.name, 9) : free, 11, on ? C.ink : C.muted, `text-anchor="middle" ${on ? 'font-weight="700" ' + MONO : ''}`);
+        }
+        g += node('carriers', t('Carrier threads', 'Hilos portadores'), t('The carriers: threads of the system on which the virtual threads take turns. The recording fixes them at two; the JDK uses, by default, as many as processors.', 'Los portadores: hilos del sistema en los que los hilos virtuales se turnan. La grabación los fija en dos; el JDK usa, si nadie le dice otra cosa, tantos como procesadores.'), body);
+      }
+    }
     // The stack: one frame per call in progress, the oldest on top, one box per variable.
-    let stack = `<rect x="${STACK.x}" y="${STACK.y}" width="${STACK.w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
-    g += node('stack', t('Stack', 'Pila'), t('The stack: one frame for every call in progress. A frame keeps the local variables of its call, and goes away when the call ends.', 'La pila: un marco por cada llamada en curso. Un marco guarda las variables locales de su llamada, y se va cuando la llamada termina.'), stack);
+    let stack = L ? '' : `<rect x="${STACK.x}" y="${STACK.y}" width="${STACK.w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
+    if (!L) g += node('stack', t('Stack', 'Pila'), t('The stack: one frame for every call in progress. A frame keeps the local variables of its call, and goes away when the call ends.', 'La pila: un marco por cada llamada en curso. Un marco guarda las variables locales de su llamada, y se va cuando la llamada termina.'), stack);
     let fy = STACK.y + 8;
-    s.stack.forEach((f, fi) => {
+    if (!L) s.stack.forEach((f, fi) => {
       const size = f.size ?? f.vars.length, top = fi === s.stack.length - 1 - (s.left || 0), x = STACK.x + 6, w = STACK.w - 12, h = 24 + 28 * size + (size ? 2 : 6);
       // A frame the exception has just gone through: it is no longer there.
       if (f.ghost) {
@@ -1638,7 +1726,7 @@
       fy += h + 8;
     });
     // The heap: one box per object, with its class and one box per field.
-    if (lay.heapH) g += node('heap', t('Heap', 'Montón'), t('The heap: where objects live. An object stays here while something can reach it, whatever method created it.', 'El montón: donde viven los objetos. Un objeto sigue acá mientras algo pueda alcanzarlo, sin importar qué método lo creó.'), `<rect x="${HEAP.x}" y="${HEAP.y}" width="${lay.heapW}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`);
+    if (lay.heapH) g += node('heap', t('Heap', 'Montón'), t('The heap: where objects live. An object stays here while something can reach it, whatever method created it.', 'El montón: donde viven los objetos. Un objeto sigue acá mientras algo pueda alcanzarlo, sin importar qué método lo creó.'), `<rect x="${lay.x0}" y="${HEAP.y}" width="${lay.heapW}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`);
     // The class area: one box per class that has been initialized, or is being initialized, with its static fields.
     if (lay.area) {
       g += `<rect x="${lay.area.x}" y="${HEAP.y}" width="${lay.area.w}" height="${lay.heapH}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
@@ -1684,7 +1772,7 @@
     // What a collection keeps, inside its box.
     const keeps = (o, p, old) => {
       const q = o.inside, was = old && old.inside, plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-      const head = q.kind === 'array' ? t(`size ${q.size} · capacity ${q.room}`, `tamaño ${q.size} · capacidad ${q.room}`) : q.kind === 'buckets' ? t(`size ${q.size} · ${plural(q.room, 'bucket', 'buckets')}`, `tamaño ${q.size} · ${plural(q.room, 'cubeta', 'cubetas')}`) : q.kind === 'tree' ? t(`size ${q.size}`, `tamaño ${q.size}`) : q.kind === 'fixed' ? (p.w > 130 ? t('no changes', 'sin cambios') : '') : '';
+      const head = L ? '' : q.kind === 'array' ? t(`size ${q.size} · capacity ${q.room}`, `tamaño ${q.size} · capacidad ${q.room}`) : q.kind === 'buckets' ? t(`size ${q.size} · ${plural(q.room, 'bucket', 'buckets')}`, `tamaño ${q.size} · ${plural(q.room, 'cubeta', 'cubetas')}`) : q.kind === 'tree' ? t(`size ${q.size}`, `tamaño ${q.size}`) : q.kind === 'fixed' ? (p.w > 130 ? t('no changes', 'sin cambios') : '') : '';
       const about = q.kind === 'array' ? t(`${q.size} elements, in an inner array of ${q.room} boxes. The rest is spare room.`, `${q.size} elementos, en un arreglo interno de ${q.room} cajas. Lo demás es lugar de sobra.`) : q.kind === 'buckets' ? t(`${q.size} entries in ${q.room} buckets.`, `${q.size} entradas en ${q.room} cubetas.`) : head;
       let g = head ? node(`z:${o.id}`, head, about, text(p.x + p.w - 7, p.y + 12.6, head, 8.6, C.white, `text-anchor="end" ${was && (was.size !== q.size || was.room !== q.room) ? 'font-weight="700"' : ''}`)) : '';
       if (q.cells) {
@@ -1695,6 +1783,7 @@
           const fresh = !!was && (end ? !was.cells.includes(v) || was.cells.length < q.cells.length && ((k === 0 && was.cells[0] !== v) || (k === q.cells.length - 1 && was.cells.at(-1) !== v)) : was.cells[k] !== v);
           g += text((b.x + b.w / 2).toFixed(1), p.y + 25.6, label, 7.4, end ? C.blue : C.muted, `text-anchor="middle" ${end ? 'font-weight="700"' : MONO}`) + cell(`i:${o.id}:${k}`, `[${k}]`, v === undefined ? t(`Box ${k} of the inner array: spare room, not an element of the list.`, `Caja ${k} del arreglo interno: lugar de sobra, no es un elemento de la lista.`) : end ? t(`Element ${k + 1} of the row, counting from the first.`, `Elemento ${k + 1} de la fila, contando desde el primero.`) : t(`Element ${k} of the list. The box holds an arrow to it.`, `Elemento ${k} de la lista. La caja guarda una flecha hacia él.`), b.x, b.y, b.w, b.h, v, fresh && v !== undefined, p);
         }
+        if (q.version) g += text(p.x + p.w / 2, p.y + p.h - 5, t(`inner array no. ${q.version}`, `arreglo interno n.º ${q.version}`), 8.8, was && was.version !== q.version ? C.orange : C.muted, 'text-anchor="middle" font-weight="650"');
         if (!boxesOf(q)) g += text(p.x + p.w / 2, p.y + 38, end ? t('empty: neither first nor last', 'vacía: ni primero ni último') : t('no box yet', 'todavía ninguna caja'), 9.6, C.muted, 'text-anchor="middle"');
       } else if (q.kind === 'view') {
         const from = q.from || 0, words = q.by === 'reversed' ? t('from the end:', 'desde el final:') : q.by === 'unmodifiable' ? t('only to read:', 'solo para leer:') : q.size === 0 ? t('no box of', 'ninguna caja de') : q.size === 1 ? t(`box ${from} of`, `la caja ${from} de`) : t(`boxes ${from} to ${from + q.size - 1} of`, `cajas ${from} a ${from + q.size - 1} de`);
@@ -1743,7 +1832,7 @@
       const flying = s.flying === o.id || (!!o.throwable && !o.gone && !s.stack.some((f) => f.vars.some((v) => v[2] === '@' + o.id)) && !s.heap.some((x) => (x.suppressed || []).includes('@' + o.id) || x.cause === '@' + o.id));
       const edge = o.gone ? C.muted : flying ? C.red : fresh || moved ? C.orange : o.inside && o.inside.kind === 'view' ? C.blue : C.green;
       const state = flying ? t(' No variable holds it: it is on its way.', ' Ninguna variable la guarda: está en camino.') : o.unheld ? t(' A call answered with it and no variable received it: nothing can reach it.', ' Una llamada lo devolvió y ninguna variable lo recibió: nada puede alcanzarlo.') : o.gone ? t(' Nothing reaches it any more: no variable holds an arrow to it.', ' Ya nada lo alcanza: ninguna variable guarda una flecha hacia él.') : o.flight ? t(' The call has just returned it: no variable holds it until its line ends.', ' La llamada acaba de devolverlo: ninguna variable lo guarda hasta que termine su línea.') : '';
-      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh || flying ? 2 : 1.5}"${o.gone || o.flight || flying ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.lambda ? 'λ ' + o.type : o.inside && o.inside.kind === 'view' ? t(`${o.type}: a view`, `${o.type}: una vista`) : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
+      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh || flying ? 2 : 1.5}"${o.gone || o.flight || flying ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.lambda ? 'λ ' + o.type : o.inside && o.inside.kind === 'view' ? t(`${o.type}: a view`, `${o.type}: una vista`) : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, L ? 24 : Math.floor(p.w / 6.6)), L ? Math.min(10.5, (p.w - 12) / (Math.min(24, o.type.length) * 0.62)).toFixed(1) : 10.5, C.white, `font-weight="650" ${MONO}`);
       let inside = '';
       const thin = slim(lay.show), lower = o.throwable ? 17 : o.lambda ? (thin ? 1 : 16) : 0;
       if (o.throwable) body += text(p.x + p.w / 2, p.y + 31, o.message === undefined ? t('no message', 'sin mensaje') : cut(`"${o.message}"`, Math.floor(p.w / 6.4)), 10, o.message === undefined ? C.muted : C.ink, `text-anchor="middle" ${o.message === undefined ? '' : MONO}`);
@@ -1754,7 +1843,26 @@
           const ry = p.y + 37 + 24 * ((o.fields || []).length + k), w = 54 / list.length;
           inside += text(p.x + 6, ry + 14, name, 9, C.purple, 'font-weight="650"') + node(`f:${o.id}:${id}`, name, id === 'cause' ? t('The exception that caused this one: getCause gives it.', 'La excepción que causó esta: la da getCause.') : t('The exceptions that were thrown while the resources were closed: getSuppressed gives them.', 'Las excepciones que se tiraron al cerrar los recursos: las da getSuppressed.'), list.map((v, n) => valueBox(p.x + p.w - 59 + n * w, ry + 1, w - (list.length > 1 ? 2 : 0), 18, v, !!old && !old[id], p)).join(''));
         });
-      if (o.inside && closed(lay.show, o.inside)) {
+      // The monitor of an object: a token that one thread has, or none.
+      if (L && L.owned.has(o.id)) {
+        const has = o.owner !== undefined, before = !!old && (old.owner !== o.owner), said = has ? t(`monitor: ${laneName(s.threads[o.owner].name)}`, `monitor: ${laneName(s.threads[o.owner].name)}`) : t('monitor: free', 'monitor: libre');
+        inside += node(`m:${o.id}`, said, has ? t(`The thread ${s.threads[o.owner].name} has the monitor of this object: another one that asks for it is BLOCKED.`, `El hilo ${s.threads[o.owner].name} tiene el monitor de este objeto: otro que lo pida queda BLOCKED.`) : t('Nobody has the monitor of this object: the first thread that asks for it takes it.', 'Nadie tiene el monitor de este objeto: lo toma el primer hilo que lo pida.'), `<rect x="${p.x + 5}" y="${p.y + p.h - 17}" width="${p.w - 10}" height="13.5" rx="6.7" fill="${before ? C.amber : has ? C.blue : C.panel}" stroke="${before ? C.orange : C.line}"/>` + text(p.x + p.w / 2, p.y + p.h - 7.2, cut(said, 22), 8.6, before ? C.ink : has ? C.white : C.muted, `text-anchor="middle" font-weight="700" ${MONO}`));
+      }
+      if (L && SHARED(o)) {
+        const mid = p.x + p.w / 2, line = (str, ink, size = 10.2) => text(mid, p.y + 31, str, Math.min(size, (p.w - 22) / (str.length * 0.6)).toFixed(1), ink, `text-anchor="middle" ${MONO}`), differs = !!old && JSON.stringify([old.thread, old.lock, old.future, old.text]) !== JSON.stringify([o.thread, o.lock, o.future, o.text]);
+        const back = differs ? `<rect x="${p.x + 4}" y="${p.y + 20}" width="${p.w - 8}" height="15" rx="4" fill="${C.amber}"/>` : '';
+        if (o.thread) inside += node(`f:${o.id}:value`, o.thread.state, t(`The object of the thread ${o.thread.name}: ${o.thread.state}.${o.thread.state === 'NEW' ? ' It has no stack yet: start gives it one.' : ''}`, `El objeto del hilo ${o.thread.name}: ${o.thread.state}.${o.thread.state === 'NEW' ? ' Todavía no tiene pila: se la da start.' : ''}`), back + line(`${laneName(o.thread.name)}: ${o.thread.state}`, C.ink));
+        else if (o.lock) inside += node(`f:${o.id}:value`, 'lock', t('A lock says who has it and how many times it took it.', 'Un lock dice quién lo tiene y cuántas veces lo tomó.'), back + line(o.lock.owner === undefined ? t('free', 'libre') : t(`held by ${laneName(s.threads[o.lock.owner].name)}`, `lo tiene ${laneName(s.threads[o.lock.owner].name)}`), o.lock.owner === undefined ? C.muted : C.ink));
+        else if (o.future) {
+          const f = o.future, str = f.state === 'empty' ? t('empty', 'vacío') : f.state === 'cancelled' ? t('cancelled', 'cancelado') : f.holds.split(':')[0];
+          inside += node(`f:${o.id}:value`, str, f.state === 'empty' ? t('The task has not ended: get waits.', 'La tarea no terminó: get espera.') : f.state === 'failed' ? t(`The task threw ${f.holds}: get throws an ExecutionException with it as its cause.`, `La tarea tiró ${f.holds}: get tira una ExecutionException que la lleva como causa.`) : t(`The result of the task: ${f.holds}.`, `El resultado de la tarea: ${f.holds}.`), `<rect x="${p.x + 8}" y="${p.y + 19.5}" width="${p.w - 16}" height="15" rx="4" fill="${differs ? C.amber : f.state === 'empty' ? 'none' : f.state === 'failed' ? C.fail : C.mint}" stroke="${differs ? C.orange : C.line}"${f.state === 'empty' ? ' stroke-dasharray="3 3"' : ''}/>` + line(str, f.state === 'empty' ? C.muted : f.state === 'failed' ? C.red : C.ink));
+        } else if (o.pool) {
+          const q = o.pool.queue, state = `${o.pool.state} · ${o.pool.threads} ${o.pool.threads === 1 ? t('thread', 'hilo') : t('threads', 'hilos')}`, moved = !!old && old.pool.state !== o.pool.state;
+          inside += (moved ? `<rect x="${p.x + 4}" y="${p.y + 20}" width="${p.w - 8}" height="14" rx="4" fill="${C.amber}"/>` : '') + text(mid, p.y + 30.5, state, Math.min(9.2, (p.w - 10) / (state.length * 0.6)).toFixed(1), C.ink, `text-anchor="middle" ${MONO}`);
+          inside += node(`z:${o.id}`, t('queue', 'cola'), t(`The queue of the executor: ${q.length} tasks wait for a thread.`, `La cola del ejecutor: ${q.length} tareas esperan un hilo.`), `<rect x="${p.x + 5}" y="${p.y + 37}" width="${p.w - 10}" height="19" rx="4" fill="${C.panel}" stroke="${C.line}" stroke-dasharray="3 3"/>` + text(p.x + 10, p.y + 50, q.length ? t('queue', 'cola') : t('queue: empty', 'cola: vacía'), 8.8, C.muted));
+          q.slice(0, 3).forEach((v, k) => (inside += node(`q:${o.id}:${k}`, t('task', 'tarea'), t(`Task ${k + 1} of the queue: no thread has taken it yet.`, `Tarea ${k + 1} de la cola: ningún hilo la tomó todavía.`), valueBox(p.x + 42 + k * 24, p.y + 39, 22, 15, v, !!old && !old.pool.queue.includes(v), p))));
+        } else if (o.text !== undefined) inside += node(`f:${o.id}:value`, o.text, o.type === 'CountDownLatch' ? t(`The latch opens at 0. It is at ${o.text}.`, `El latch se abre en 0. Va por ${o.text}.`) : t(`Its value: ${o.text}.`, `Su valor: ${o.text}.`), back + line(o.text, C.ink));
+      } else if (o.inside && closed(lay.show, o.inside)) {
         // Its name is enough: the panel shows the rest.
       } else if (o.inside) {
         inside += keeps(o, p, old);
@@ -1824,7 +1932,7 @@
     // enters by the side. Between two objects of the heap: straight down to the next one of its
     // column, around by the side to any other of its column (so two objects that point at each
     // other show two arrows), and under both to one on its left.
-    for (const [x, y, id, owner] of arrows) {
+    for (const [x, y, id, owner, light] of arrows) {
       const p = lay.place.get(id);
       if (!p) continue;
       if (owner === 'class') {
@@ -1846,7 +1954,12 @@
         const left = x < p.x, tx = left ? p.x - 1 : p.x + p.w + 1, ty = p.y + 9, bend = left ? Math.max(18, (tx - x) / 2) : 34;
         d = `M${x} ${y}C${x + bend} ${y},${left ? tx - bend : tx + bend} ${ty},${tx} ${ty}`;
       }
-      g += `<path d="${d}" fill="none" stroke="${C.purple}" stroke-width="1.6" marker-end="url(#arrow-${C.purple.slice(1)})"/>`;
+      g += `<path d="${d}" fill="none" stroke="${C.purple}" stroke-width="1.6"${light ? ' stroke-opacity="0.35"' : ''} marker-end="url(#arrow-${C.purple.slice(1)})"/>`;
+    }
+    // What a thread is waiting for: the object, when it has one.
+    for (const [x, y, id] of waits) {
+      const p = lay.place.get(id);
+      if (p) g += `<path d="M${x.toFixed(1)} ${y}C${(x + 24).toFixed(1)} ${y},${p.x - 24} ${p.y + p.h - 9},${p.x - 1} ${p.y + p.h - 9}" fill="none" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-${C.red.slice(1)})"/>`;
     }
     g += consoleBox(trace, s, env, pre);
     return `<g class="mem-step${visible ? '' : ' off'}" data-step="${i}">${g}</g>`;
@@ -1875,7 +1988,9 @@
       }
       return [...parts, rest];
     };
-    const shown = [...lines.flatMap((l) => wrap(l).map((x) => [x, '#e7efdc'])), ...red.flatMap((l) => wrap(l).map((x) => [x, '#f3b2a6']))].slice(-4);
+    // How a program with threads stops, when no line of it says so.
+    const last = s && s.stuck ? t('(no thread can go on: the program keeps waiting, and the recording is cut here)', '(ningún hilo puede seguir: el programa se queda esperando, y la grabación se corta acá)') : s && s.quits ? t('(only daemon threads are left: the program ends)', '(solo quedan hilos daemon: el programa termina)') : '';
+    const shown = [...lines.flatMap((l) => wrap(l).map((x) => [x, '#e7efdc'])), ...(last ? [[last, '#a6bda9']] : []), ...red.flatMap((l) => wrap(l).map((x) => [x, '#f3b2a6']))].slice(-4);
     const tight = shown.length > 3;
     let body = `<rect x="${OUT.x}" y="${OUT.y}" width="${OUT.w}" height="${OUT.h}" rx="8" fill="${dark}"/>` + text(OUT.x + 12, OUT.y + 14, t('CONSOLE', 'CONSOLA'), 8.5, '#a6bda9', `letter-spacing="1.5" ${MONO}`);
     if (!shown.length) body += text(OUT.x + 12, OUT.y + 34, t('nothing printed yet', 'todavía no imprimió nada'), 11, '#a6bda9', `class="mem-pre" ${MONO}`);
@@ -1887,7 +2002,7 @@
   function titles(env, compile, lay) {
     const { C, t } = env;
     const head = (x, s) => text(x, 21, s, 9, C.muted, `letter-spacing="1.8" font-weight="700" ${MONO}`);
-    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : head(STACK.x + 6, t('STACK', 'PILA')) + head(HEAP.x + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
+    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : head(STACK.x + 6, lay.lanes ? t('STACKS, ONE PER THREAD', 'PILAS, UNA POR HILO') : t('STACK', 'PILA')) + head(lay.x0 + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
   }
 
   // A program the compiler stops: the code with the line of the error, and nothing in memory.
@@ -1950,6 +2065,11 @@
         trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
         const wants = sc.show || model.show || {};
         for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
+        // Without its threads there is nothing to draw.
+        if (wants.threads && trace.kind === 'runs' && !trace.steps.every((s) => s.threads)) {
+          out.push(`${where}: its recording has no threads; run node scripts/verify.mjs`);
+          continue;
+        }
         // Without its pipelines there is nothing to draw, and it has been said.
         if (PIPES.includes(wants.panel) && !trace.pipes) continue;
         if (trace.kind === 'runs') {
@@ -1974,7 +2094,10 @@
             const b = textBlock(trace), made = trace.steps.flatMap((s) => s.heap).find((o) => o.type === 'String');
             if (!b || !made || b.value !== made.text) out.push(`${where}: the text block it draws is not the String of the recording`);
           }
-          trace.steps.forEach((s, i) => s.stack.reduce((h, f) => h + 32 + 28 * f.vars.length, 8) > STACK.h && out.push(`${where}: the frames of step ${i} do not fit the stack`));
+          const lanes = show.threads && lanesOf(trace);
+          if (lanes && lanes.n > 4) out.push(`${where}: its recording has more than four threads`);
+          if (lanes) trace.steps.forEach((s, i) => s.threads.forEach((th, k) => LANE_HEAD + s.stack.filter((f) => f.of === k).reduce((h, f) => h + laneFrame(f) + 5, 0) > lanes.h && out.push(`${where}: the frames of ${th.name} in step ${i} do not fit its stack`)));
+          else trace.steps.forEach((s, i) => s.stack.reduce((h, f) => h + 32 + 28 * f.vars.length, 8) > STACK.h && out.push(`${where}: the frames of step ${i} do not fit the stack`));
         }
         const state = key === sc.program || !sc.control ? {} : { [sc.control.key]: key };
         let last;
@@ -1997,7 +2120,7 @@
   const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told', stream: 'pipes', gather: 'pipes' };
   // Those a recording has once, for the whole program, even when it does not compile.
   const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs', 'pipes'];
-  const needs = (show) => [...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
+  const needs = (show) => [...(show.threads ? ['threads', 'lambdas'] : []), ...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
-  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, needs, NEEDS };
+  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, turn, needs, NEEDS };
 })();

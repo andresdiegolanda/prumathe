@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Copy.java","sha256":"3568fed1a140354653ad388dee120bf5dc7179eba25c0c6df0f733b139e45f8e","kind":"prints","out":"[a, b, a!, b!]\n"},
+    {"file":"Plain.java","sha256":"98a3bdeb76e4e4be66dcbb3fed3e0219961a1b5b812bd4ef0db67c6b0de8901f","kind":"throws","exception":"java.util.ConcurrentModificationException","line":9,"out":""},
+    {"file":"Seed.java","sha256":"02caf4d2f12652d8994783833afda7c34036f89633217a3fcc25726e7109638e","kind":"prints","out":"23\n"},
+    {"file":"SeedOne.java","sha256":"2040e48e0165eabd38ad9010b58e0c7c64bf78ef64cc3aae4dafcdcec7582e0b","kind":"prints","out":"13\n"},
+    {"file":"SeedZero.java","sha256":"b88441a387d9fa3de037f751503b2ee60d7012cb52a211a3ae2d6594ff3769db","kind":"prints","out":"3\n"},
+    {"file":"Split.java","sha256":"83dcb29c8a8008b095aff55990ac80b5dc6b36f14031955061723d1b10203c31","kind":"prints","out":"20\n"},
+    {"file":"Whole.java","sha256":"85f182bb3fd833ae92b5c655c567f4c8e2d6dbe5bd5a9e5dff7f4d435c9d7365","kind":"prints","out":"20\n"}
+  ]
+}

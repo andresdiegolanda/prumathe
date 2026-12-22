@@ -46,6 +46,11 @@ window.JAVA_REFERENCE = {
     'api-streams': ['Java SE 21 API · java.util.stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html'],
     'api-stream': ['Java SE 21 API · Stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html'],
     'api-collectors': ['Java SE 21 API · Collectors', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html'],
+    'api-thread': ['Java SE 21 API · Thread', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html'],
+    'guide-virtual-threads': ['Java SE 21 Core Libraries · Virtual Threads', 'https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html'],
+    'jls-17': ['The Java Language Specification, Java SE 21 · Chapter 17, Threads and Locks', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html'],
+    'api-executor-service': ['Java SE 21 API · ExecutorService', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html'],
+    'api-copy-on-write': ['Java SE 21 API · CopyOnWriteArrayList', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html'],
   },
   further: {
     'numeric-types': [
@@ -279,6 +284,37 @@ window.JAVA_REFERENCE = {
     'reduce-and-group': [
       ['Java SE 21 API · Stream, and the three forms of reduce', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html', '2026-12-22'],
       ['Java SE 21 API · java.util.stream, and its section on reduction', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html', '2026-12-22'],
+    ],
+    threads: [
+      ['Java SE 21 API · Thread.State', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.State.html', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · Chapter 17, Threads and Locks', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html', '2026-12-22'],
+    ],
+    'virtual-threads': [
+      ['Java SE 21 API · Thread', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html', '2026-12-22'],
+      ['Java SE 21 API · Thread.Builder', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.Builder.html', '2026-12-22'],
+      ['Java SE 21 API · CountDownLatch', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html', '2026-12-22'],
+      ['dev.java · Virtual Threads', 'https://dev.java/learn/api/virtual-threads/', '2026-12-22'],
+    ],
+    'thread-safety': [
+      ['The Java Language Specification, Java SE 21 · 14.19, The synchronized Statement', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.19', '2026-12-22'],
+      ['Java SE 21 API · ReentrantLock', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html', '2026-12-22'],
+      ['Java SE 21 API · AtomicInteger', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html', '2026-12-22'],
+    ],
+    executors: [
+      ['Java SE 21 API · Executors', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html', '2026-12-22'],
+      ['Java SE 21 API · Future', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html', '2026-12-22'],
+      ['Java SE 21 API · Callable', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Callable.html', '2026-12-22'],
+      ['Java SE 21 API · ExecutionException', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutionException.html', '2026-12-22'],
+      ['Java SE 21 API · ScheduledExecutorService', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html', '2026-12-22'],
+    ],
+    'concurrent-collections': [
+      ['Java SE 21 API · java.util.stream, and its sections on parallelism and reduction', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html', '2026-12-22'],
+      ['Java SE 21 API · Stream', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html', '2026-12-22'],
+      ['Java SE 21 API · Spliterator', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Spliterator.html', '2026-12-22'],
+      ['Java SE 21 API · ConcurrentHashMap', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html', '2026-12-22'],
+      ['Java SE 21 API · Collections, and synchronizedList', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html', '2026-12-22'],
+      ['Java SE 21 API · ArrayList', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html', '2026-12-22'],
+      ['Java SE 21 API · ForkJoinPool', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ForkJoinPool.html', '2026-12-22'],
     ],
   },
   picture: [

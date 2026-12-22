@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Close.java","sha256":"c9d7cdf420ace39b13200ad79aaf6f1e37ba329b0abe3ed408274ed4114b7a6d","kind":"prints","out":"main ends\n"},
+    {"file":"Get.java","sha256":"1220314ca8a5561504c225f1f2fe5843af8f0f39d2def2a6e9307bb1317c6f39","kind":"prints","out":"2\n"},
+    {"file":"GetFails.java","sha256":"8234232115eb5a8241caa65c5d4d4030820a862a022771d2c937c0ca2e6a8c8a","kind":"prints","out":"java.lang.ArithmeticException: / by zero\n"},
+    {"file":"Late.java","sha256":"ee8a8f96b9dbf84d34bebb266c905ef8795bdaefed78f2f43bfcb3f9c610c4ea","kind":"prints","out":"rejected\n"},
+    {"file":"Open.java","sha256":"dffef273629b5cffec6cd465fee5c1df76085a65cff35155a764b9074a7f43c7","kind":"timeout","out":"main ends\n"},
+    {"file":"Queue.java","sha256":"45f494db56dc781ef2e98a667f5e734e84fd7bff38091a5cc741baa9958dfabb","kind":"prints","out":"6\n"},
+    {"file":"QueueOne.java","sha256":"3df05c3e11ad72d18e3581a35c528c8c25dfbaed30337cdeed41ea402d7b2553","kind":"prints","out":"6\n"}
+  ]
+}

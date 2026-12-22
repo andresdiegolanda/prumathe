@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"e86eb3243b3d0242887b00b42152205e165fbe9bf5b1a6d462769d0de87e9eeb","kind":"prints","out":"6\n"},
+    {"file":"c2.java","sha256":"b2e226b0d04088b357c05dc0a3c71646e64a5d2dfb85ab90319586a56124e74c","kind":"prints","out":"all\nmain\n"},
+    {"file":"c3.java","sha256":"df6814dc05eb35d01f64aba64d387f6f2c0af85c42d20739c99b53d5e0cf89c8","kind":"throws","exception":"java.lang.IllegalMonitorStateException","line":7,"out":""}
+  ]
+}

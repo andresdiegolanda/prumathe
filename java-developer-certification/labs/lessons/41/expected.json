@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Checked.java","sha256":"b77a6c84e3fc831969da856e369b57fde69165040137874334ed3f235f6f2b6e","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"Interrupt.java","sha256":"c136687ac6bccc85ffeedfc19d289cf4cccf878eb02a83bcc4766c5a2393097f","kind":"prints","out":"cut short: sleep interrupted\nstill marked: false\nt ended\n"},
+    {"file":"Names.java","sha256":"17392af9d16473711b69af42168692d85f10e50c0d4103a6886aa1c118587a9d","kind":"prints","out":"the task runs in main\nthe task runs in t\nthe last line runs in main\n"},
+    {"file":"Order.java","sha256":"205024a6bf5c18f2e0d7b1aecf324747d4bae70d818b623b4e47e1bd2997b5ca","kind":"prints","out":"~\n~\n~\n~\n~\n~\n~\n~\n~\n~\nboth ended\n"},
+    {"file":"States.java","sha256":"9a77cd18a0d321221fb6d8b233360d8857464820c1189b23d0083aa479cb1a3a","kind":"prints","out":"NEW false\nt is running\nTERMINATED false\n"},
+    {"file":"Twice.java","sha256":"5f492d450d7fc9d87e8e4deba2f50d6f7d61da6014906a4028ddda22424d3de4","kind":"throws","exception":"java.lang.IllegalThreadStateException","line":6,"out":"once\n"}
+  ]
+}

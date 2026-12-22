@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Copy.java","sha256":"936a295207b91b63ebd99309d81f9faefb48d54c3fc77f7bfca42825cab5fd47","kind":"prints","out":"[a, b, a!, b!]\n"},
+    {"file":"Fill.java","sha256":"d58cd4ec293b11c1623da23cd9ad42181f009f0f9453685127feb436c88fd7fc","kind":"prints","out":"~\nsynchronizedList: 100000\nConcurrentHashMap: {turns=100000}\n"},
+    {"file":"Order.java","sha256":"d028d302a7b338f317e1107231687ed35b14f2e8328f95f0442f71bdd1780b6c","kind":"prints","out":"~\n~\n~\n~\n~\n~\n1 2 3 4 5 6 \n[1, 4, 9, 16, 25, 36]\n"},
+    {"file":"Plain.java","sha256":"07a1d9911db21562f0624376deeb503833dfeb613e4feafa9feecdd71d49b4ea","kind":"throws","exception":"java.util.ConcurrentModificationException","line":7,"out":""},
+    {"file":"Seed.java","sha256":"0a78d384ae8e753ae43504739c7852b218212b1631c5ae7710a0631f2dcfcc58","kind":"prints","out":"one stretch, from 0: 3\nparallel, from 0: 3\none stretch, from 10: 13\nparallel, from 10: 23\n"}
+  ]
+}

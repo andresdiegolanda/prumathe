@@ -1944,6 +1944,257 @@ window.JAVA_MODELS = (() => {
         },
       ],
     },
+    // 41 Every thread, its own stack
+    lanes: {
+      show: { threads: true },
+      scenes: [
+        {
+          program: '41/Start',
+          control: {
+            key: 'call',
+            label: B('t with', 't con'),
+            options: [['41/Start', 'start()', 'start()'], ['41/Run', 'run()', 'run()']],
+            stories: {
+              '41/Run': [
+                M('run opens a frame on top of the one of main. There is no second stack, and t is still NEW.', 'run abre un marco arriba del de main. No hay una segunda pila, y t sigue NEW.', { calling: 8, mark: ['thread 0', 't->'] }),
+                M('n is now in a frame of main, and main does nothing else until run ends.', 'n quedó en un marco de main, y main no hace otra cosa hasta que run termina.', { after: 5, mark: ['0:n'] }),
+                M('The same text comes out, and that is why the mistake goes unnoticed: main did all the work.', 'Sale el mismo texto, y por eso el error no se nota: todo el trabajo lo hizo main.', { end: true, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '41/Join',
+          control: {
+            key: 'first',
+            label: B('First goes', 'Primero va'),
+            options: [['41/Join', 'a', 'a'], ['41/JoinOther', 'b', 'b']],
+            stories: {
+              '41/JoinOther': [
+                M('The same code, with the other order: now b goes first, and box 1 is the one that fills.', 'El mismo código, con el otro orden: ahora va primero b, y se llena la caja 1.', { after: 9, mark: ['0:part[1]', 'thread 2'] }),
+                M('b has ended, and main keeps waiting: it asked for a.', 'b ya terminó, y main sigue esperando: preguntó por a.', { step: 8, mark: ['thread 0', 'thread 2'] }),
+                M('30 again. The order was another one, and the two joins make the result the same.', '30 otra vez. El orden fue otro, y los dos join hacen que el resultado sea el mismo.', { after: 15, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '41/Interrupt',
+          control: {
+            key: 'caught',
+            label: B('sleep', 'sleep'),
+            options: [['41/Interrupt', 'with try', 'con try'], ['41/NoCatch', 'without try', 'sin try']],
+            stories: {
+              '41/NoCatch': [
+                M('sleep can throw InterruptedException, which is checked, and the lambda neither catches it nor can declare it.', 'sleep puede tirar InterruptedException, que es verificada, y la lambda no la captura ni la puede declarar.', { mark: ['line'] }),
+                M('The compiler stops here: unreported exception. No thread is created.', 'El compilador se frena acá: unreported exception. No se crea ningún hilo.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 42 Virtual threads
+    carriers: {
+      show: { threads: true },
+      scenes: [
+        { program: '42/Carriers' },
+        {
+          program: '42/Virtual',
+          control: {
+            key: 'kind',
+            label: B('t is', 't es'),
+            options: [['42/Virtual', 'virtual', 'virtual'], ['42/Platform', 'platform', 'de plataforma']],
+            stories: {
+              '42/Platform': [
+                M('Now t is a platform thread, and it stops at the same line. There are no carriers here: a platform thread is usually tied to one of the system.', 'Ahora t es un hilo de plataforma, y se frena en la misma línea. Acá no hay portadores: un hilo de plataforma suele estar atado a uno del sistema.', { step: 6, mark: ['thread 1'] }),
+                M('main ended, and t is not a daemon: the program waits for it. As nobody opens the gate, it never ends. The recording is cut here; the real program stays waiting.', 'main terminó, y t no es daemon: el programa lo espera. Como nadie abre la puerta, no termina nunca. La grabación se corta acá; el programa real se queda esperando.', { end: true, mark: ['thread 1', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '42/Unstarted',
+          control: {
+            key: 'ending',
+            label: B('ofVirtual() with', 'ofVirtual() con'),
+            options: [['42/Unstarted', 'unstarted', 'unstarted'], ['42/Started', 'start', 'start']],
+            stories: {
+              '42/Started': [
+                M('With start, the same line creates the thread and starts it: v already has its stack.', 'Con start, la misma línea crea el hilo y lo arranca: v ya tiene su pila.', { after: 9, mark: ['thread 1', 'v->'] }),
+                M('Now join does have something to wait for.', 'Ahora join sí tiene algo que esperar.', { after: 10, mark: ['thread 0'] }),
+                M('hi came out, and the state is TERMINATED.', 'Salió hi, y el estado es TERMINATED.', { after: 11, mark: ['out', 'v->'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 43 Two threads, one object
+    'same-box': {
+      show: { threads: true },
+      scenes: [
+        {
+          program: '43/Race',
+          control: {
+            key: 'order',
+            label: B('b reads', 'b lee'),
+            options: [['43/Race', 'in the middle', 'en el medio'], ['43/RaceLuck', 'at the end', 'al final']],
+            stories: {
+              '43/RaceLuck': [
+                M('The same code, in another order: a does its three steps with nobody in between.', 'El mismo código, en otro orden: a hace sus tres pasos sin nadie en el medio.', { step: 9, mark: ['0:box.count', '1:n'] }),
+                M('b reads later, and finds the 1.', 'b lee después, y encuentra el 1.', { step: 11, mark: ['2:n'] }),
+                M('Now count is 2. The program is the same one, and it is still wrong: it only had luck.', 'Ahora count vale 2. El programa es el mismo, y sigue estando mal: solo tuvo suerte.', { step: 13, mark: ['0:box.count'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '43/Monitor',
+          control: {
+            key: 'lock',
+            label: B('It takes', 'Toma'),
+            options: [['43/Monitor', 'this', 'this'], ['43/TwoLocks', 'its own object', 'uno propio'], ['43/Locked', 'a Lock', 'un Lock']],
+            stories: {
+              '43/TwoLocks': [
+                M('Each thread synchronizes on its own object: two monitors, each one with its owner. Nobody waits.', 'Cada hilo se sincroniza sobre un objeto propio: dos monitores, cada uno con su dueño. Nadie espera.', { step: 9, mark: ['0:a.monitor', '0:b.monitor'] }),
+                M('Both read the 0 and both write a 1. In this order, chosen to show it, the update is lost again.', 'Los dos leen el 0 y los dos escriben un 1. En este orden, elegido para mostrarlo, la actualización se pierde otra vez.', { step: 12, mark: ['0:box.count'] }),
+              ],
+              '43/Locked': [
+                M('a called lock() first. b also calls it, and it waits. It says WAITING and not BLOCKED: a Lock is not a monitor.', 'a llamó primero a lock(). b también lo llama, y espera. Dice WAITING y no BLOCKED: un Lock no es un monitor.', { step: 9, mark: ['0:box.lock->', 'thread 2'] }),
+                M('unlock is in the finally, so the lock is given back even if the try throws.', 'unlock está en el finally, así que el lock se devuelve aunque el try tire.', { step: 11, mark: ['0:box.lock->'] }),
+                M('b takes it, and count gets to 2.', 'b lo toma, y count llega a 2.', { step: 14, mark: ['0:box.count', '0:box.lock->'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '43/Cup',
+          control: {
+            key: 'asks',
+            label: B('They ask', 'Piden'),
+            options: [['43/Cup', 'the other way round', 'al revés'], ['43/CupOrder', 'in the same order', 'en el mismo orden']],
+            stories: {
+              '43/CupOrder': [
+                M('Both ask for the same cup first. The second one waits, with nothing in its hands.', 'Los dos piden primero la misma. El segundo espera, sin nada en la mano.', { step: 11, mark: ['thread 2', '1:x.monitor'] }),
+                M('So the other one is free, and the first thread takes both.', 'Así la otra está libre, y el primer hilo toma las dos.', { step: 12, mark: ['1:x.monitor', '1:y.monitor'] }),
+                M('First one and then the other, and the program ends. There is no order that gives a deadlock.', 'Primero uno y después el otro, y el programa termina. En ningún orden hay deadlock.', { end: true, mark: ['thread 1', 'thread 2'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 44 Tasks and executors
+    'task-queue': {
+      show: { threads: true },
+      scenes: [
+        {
+          program: '44/Queue',
+          control: {
+            key: 'size',
+            label: B('Threads', 'Hilos'),
+            options: [['44/Queue', 'two', 'dos'], ['44/QueueOne', 'one', 'uno']],
+            stories: {
+              '44/QueueOne': [
+                M('With a single thread, two tasks wait in the queue.', 'Con un solo hilo, dos tareas esperan en la cola.', { after: 13, mark: ['0:pool.queue'] }),
+                M('It ended the first one and took the second one: they come out in the order they arrived.', 'Terminó la primera y tomó la segunda: salen en el orden en que llegaron.', { step: 9, mark: ['0:a.value', '0:pool.queue'] }),
+                M('The three are done, one after the other, and main goes on with the same 6.', 'Están las tres, una detrás de otra, y main sigue con el mismo 6.', { step: 16, mark: ['0:c.value', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '44/Get',
+          control: {
+            key: 'ends',
+            label: B('The task', 'La tarea'),
+            options: [['44/Get', 'returns', 'devuelve'], ['44/GetFails', 'throws', 'tira']],
+            stories: {
+              '44/GetFails': [
+                M('10 / 0 throws in the thread of the pool. The exception stays in the Future, and the thread is still alive, waiting for another task.', '10 / 0 tira en el hilo del pool. La excepción queda en el Future, y el hilo sigue vivo, a la espera de otra tarea.', { step: 7, mark: ['0:f.value', 'thread 1'] }),
+                M('get throws in main: an ExecutionException, which is another object.', 'get tira en main: una ExecutionException, que es otro objeto.', { after: 12, mark: ['0:e->'] }),
+                M('getCause gives the original one.', 'getCause da la original.', { after: 13, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '44/Close',
+          control: {
+            key: 'close',
+            label: B('shutdown', 'shutdown'),
+            options: [['44/Close', 'at the end', 'al final'], ['44/Open', 'never', 'nunca'], ['44/Late', 'too soon', 'antes de tiempo']],
+            stories: {
+              '44/Open': [
+                M('main ends without closing the executor.', 'main termina sin cerrar el ejecutor.', { step: 6, mark: ['thread 0'] }),
+                M('Both tasks ended, and the thread waits for another one that is not going to come. The recording is cut here; the real program stays waiting.', 'Las dos tareas terminaron, y el hilo espera otra que no va a venir. La grabación se corta acá; el programa real se queda esperando.', { end: true, mark: ['thread 1', 'out'] }),
+              ],
+              '44/Late': [
+                M('shutdown with nothing to do: the executor is already TERMINATED.', 'shutdown sin nada que hacer: el ejecutor ya está TERMINATED.', { after: 9, mark: ['0:pool->'] }),
+                M('execute no longer takes the task: RejectedExecutionException.', 'execute ya no toma la tarea: RejectedExecutionException.', { after: 13, mark: ['0:e->'] }),
+                M('The task never ran.', 'La tarea no corrió nunca.', { end: true, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 45 Collections and streams with several threads
+    stretches: {
+      show: { threads: true, inside: true },
+      scenes: [
+        {
+          program: '45/Split',
+          control: {
+            key: 'mode',
+            label: B('The list with', 'La lista con'),
+            options: [['45/Split', 'parallelStream()', 'parallelStream()'], ['45/Whole', 'stream()', 'stream()']],
+            stories: {
+              '45/Whole': [
+                M('A single stack: main starts with the 1.', 'Una sola pila: main empieza por el 1.', { step: 4, mark: ['0:n', 'thread 0'] }),
+                M('The elements go by one at a time, in the order of the list. It is already at the 4.', 'Los elementos pasan de a uno, en el orden de la lista. Ya va por el 4.', { step: 10, mark: ['0:n'] }),
+                M('20 too.', 'También 20.', { after: 13, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '45/Seed',
+          control: {
+            key: 'start',
+            label: B('It starts from', 'Arranca de'),
+            options: [['45/Seed', '10', '10'], ['45/SeedOne', '10, one thread', '10, un hilo'], ['45/SeedZero', '0', '0']],
+            stories: {
+              '45/SeedOne': [
+                M('With one thread there is one stretch: the 10 comes in once.', 'Con un solo hilo hay un solo tramo: el 10 entra una vez.', { step: 3, mark: ['0:x', '0:y'] }),
+                M('It goes on from 11, not from 10.', 'Sigue desde 11, no desde 10.', { step: 5, mark: ['0:x', '0:y'] }),
+                M('13. The same code gave 23 in parallel.', '13. El mismo código dio 23 en paralelo.', { after: 12, mark: ['out'] }),
+              ],
+              '45/SeedZero': [
+                M('Again two stretches, and now each one starts from 0.', 'Otra vez dos tramos, y ahora cada uno arranca desde 0.', { step: 3, mark: ['0:x', '1:x'] }),
+                M('The results are joined: 1 and 2. The two zeros changed nothing.', 'Se juntan los resultados: 1 y 2. Los dos ceros no cambiaron nada.', { step: 7, mark: ['1:x', '1:y'] }),
+                M('3, the same as with one thread.', '3, lo mismo que con un solo hilo.', { after: 12, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '45/Copy',
+          control: {
+            key: 'list',
+            label: B('The list is', 'La lista es'),
+            options: [['45/Copy', 'CopyOnWrite', 'CopyOnWrite'], ['45/Plain', 'ArrayList', 'ArrayList']],
+            stories: {
+              '45/Plain': [
+                M('With an ArrayList, add changes the very list that the for is going through.', 'Con un ArrayList, add cambia la misma lista que el for está recorriendo.', { step: 5, mark: ['0:list->'] }),
+                M('When it asks for the next one, the iterator notices: ConcurrentModificationException. There was a single thread.', 'Al pedir el siguiente, el iterador se da cuenta: ConcurrentModificationException. Había un solo hilo.', { end: true, mark: ['out', 'thread 0'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
   };
 })();
 

@@ -392,6 +392,8 @@
       if (s.thrown && s.left) return s.left === s.thrown.length ? t('No frame is left to ask: the program ends here.', 'No queda ningún marco al que preguntarle: el programa termina acá.') : t(`${s.thrown[s.left - 1][0]} has no catch for it, and its frame goes away.`, `${s.thrown[s.left - 1][0]} no tiene un catch para ella, y su marco se va.`);
       if (s.thrown) return t(`Line ${s.line} throws a ${s.heap.find((o) => o.id === s.flying).type}.`, `La línea ${s.line} tira una ${s.heap.find((o) => o.id === s.flying).type}.`);
       if (s.exception) return t(`Line ${s.line} throws ${s.exception.type}, and nothing catches it: the program ends here.`, `La línea ${s.line} tira ${s.exception.type}, y nada la captura: el programa termina acá.`);
+      // With threads, each step says whose turn it was.
+      if (s.threads) return JavaMemory.turn(s, t);
       // A pipeline is walked element by element.
       if (keys[k] % 1 && s.pipe) return `${JavaMemory.passed(trace, s, t)}.`;
       if (keys[k] % 1) return t(`Line ${s.line} is running.`, `La línea ${s.line} está corriendo.`);

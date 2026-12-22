@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Atomic.java","sha256":"33069623c5562a3dd2f4c81d2a6042915c8efadfebb442d4b1ffc716a1f751ce","kind":"prints","out":"count: 200000\n"},
+    {"file":"Dead.java","sha256":"496cde9d177fb0356d486327a9c0da7768c68eb136c4b7a299821340661d5c04","kind":"timeout","out":"main ends\n"},
+    {"file":"NotMine.java","sha256":"5e05a861931add1c43347d57a5f840af25b1273049015e4d8e02ad2f239093de","kind":"throws","exception":"java.lang.IllegalMonitorStateException","line":10,"out":"taken and given back\n"},
+    {"file":"Race.java","sha256":"fcbec667d88495477c1eea5f265f80f188fb882406d913bedc973d8bdbab1b17","kind":"prints","out":"~\nmore than 200000: false\n"},
+    {"file":"Sync.java","sha256":"26dcda313c0f06ee80369f84ccc099fd38fb6755b6d3bb4678af8e964512f506","kind":"prints","out":"count: 200000\n"}
+  ]
+}

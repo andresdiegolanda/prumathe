@@ -1,0 +1,6 @@
+# Whose turn it is, in the recordings that do not follow the usual order (labs/tools, Weaver.java).
+Race: main*6 a b a a a b b b
+Monitor: main*6 a a b a a a b
+TwoLocks: main*6 a a b b a b a b
+Locked: main*7 a b a a a b
+CupOrder: main*7 Thread-0 Thread-0 Thread-1 Thread-1 Thread-0

@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Carriers.java","sha256":"24de475eeee1c1446a0a8630c5f03c97ae7c5ae481bbf19971ee1a608b10786d","kind":"prints","out":""},
+    {"file":"Platform.java","sha256":"bdb5a15c3d312d994ebdd0b6df5be424648fec8ca7007577315424940ba9a446","kind":"timeout","out":"main ends\n"},
+    {"file":"Started.java","sha256":"fb196ab16f1eb2cd38f6fa59dfca31ba16e10c8f245825077e99498c34ae895f","kind":"prints","out":"hi\nTERMINATED\n"},
+    {"file":"Unstarted.java","sha256":"1360f572281236d336a4f8678e5c27f7b4ebe470232dcd5c0b52b825a4095cc2","kind":"prints","out":"NEW\n"},
+    {"file":"Virtual.java","sha256":"1872236dbd4d145379b76792a03022362b66e97c4aee7bcb6c4f9c20981809a3","kind":"prints","out":"main ends\n"}
+  ]
+}

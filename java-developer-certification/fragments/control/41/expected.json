@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"eb17bf61330e682bfe6dc6059e3cc13e0e37738bae4d9d2b71bfc9a057b44d88","kind":"prints","out":"main\nend\n"},
+    {"file":"c2.java","sha256":"bcbfac1f3aae5a9053c1b947535a05f03a389c652ade933ee0e61df555a521ee","kind":"throws","exception":"java.lang.IllegalThreadStateException","line":8,"out":"hi\n"},
+    {"file":"c3.java","sha256":"bbb7ac8027496cb500161a764613fe1f97ac58369753ca6e051d5bd740a1cbdd","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]}
+  ]
+}

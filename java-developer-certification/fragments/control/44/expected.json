@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"892bd59f88760dccbd31359d7ea2d644d40a72cfc7317b1bf8e644cdc5836e97","kind":"prints","out":"execution\n"},
+    {"file":"c2.java","sha256":"ce33997fd849133c4546d5424c21ff443721e912f011ea201f4412f1d93332b6","kind":"prints","out":"3\n"},
+    {"file":"c3.java","sha256":"d537c5ba156da1767a39b1e9b2288541229b195ccf03e3ccbccea8323838b19a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: void cannot be converted to java.util.concurrent.Future<?>"}]}
+  ]
+}

@@ -104,6 +104,10 @@ import java.util.regex.Pattern;
  * what it captured, with the names of the program. With loggers, a step says the level, the parent
  * and the handlers of each logger the program names, and of the root one.
  *
+ * <p>With threads, a program with several is recorded by {@link Weaver}: one goes on at a time, in
+ * an order that is always the same, and each step has the frames of all of them, what each one is
+ * doing, and who has each monitor.
+ *
  * <p>An object of an inner class keeps the object it was created from in a field that the compiler
  * adds, and an object of a local class the variables it captured: those are recorded as fields.
  */
@@ -112,25 +116,27 @@ final class Tracer {
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes", "threads");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
   /** The classes of the JDK whose methods answer with another object instead of changing theirs. */
   private static final List<String> RETURNS = List.of("java.lang.String", "java.time.*");
 
-  private final Set<String> types = new TreeSet<>();
+  final Set<String> types = new TreeSet<>();
   private final Set<String> literals = new HashSet<>();
   private final Map<Integer, Boolean> shared = new HashMap<>();
   private ThreadReference thread;
+  /** Who decides which thread goes on, when a program with several is recorded. */
+  Weaver weaver;
   private final Map<Long, Integer> numbers = new LinkedHashMap<>();
   private final Map<Integer, String> last = new LinkedHashMap<>();
   private Set<Integer> before = new HashSet<>();
   private final Set<Integer> flight = new HashSet<>();
-  private final ByteArrayOutputStream printed = new ByteArrayOutputStream();
+  final ByteArrayOutputStream printed = new ByteArrayOutputStream();
   /** What a method of the JDK has just handed out, until the next step can ask it for its text. */
   private final Map<Integer, ObjectReference> handed = new LinkedHashMap<>();
-  private final List<StringBuilder> steps = new ArrayList<>();
+  final List<StringBuilder> steps = new ArrayList<>();
   /** The line that each step ended; -1 for a step with a call open. */
   private final List<Integer> ended = new ArrayList<>();
   /** The switch expressions of the program, when its flow is recorded. */
@@ -209,7 +215,7 @@ final class Tracer {
         tracer.patterns = new HashSet<>(tracer.patterns);
         for (Bodies.Function f : tracer.lambdas) tracer.patterns.add(f.line());
       }
-      boolean whole = tracer.run(c.work(), c.main());
+      boolean whole = more.contains("threads") ? Weaver.run(tracer, file, c.work(), c.main()) : tracer.run(c.work(), c.main());
       if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
       if (more.contains("pipes")) tracer.pipes(Pipes.run(c, c.main(), tracer.output()));
       b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
@@ -487,7 +493,7 @@ final class Tracer {
     return line;
   }
 
-  private static Thread pump(InputStream from, OutputStream to) {
+  static Thread pump(InputStream from, OutputStream to) {
     Thread thread = new Thread(() -> {
       try (from) {
         byte[] buffer = new byte[4096];
@@ -523,7 +529,7 @@ final class Tracer {
   }
 
   /** The frames of the program itself, the oldest first. */
-  private List<StackFrame> frames(ThreadReference thread) throws Exception {
+  List<StackFrame> frames(ThreadReference thread) throws Exception {
     List<StackFrame> own = new ArrayList<>();
     List<StackFrame> all = thread.frames();
     for (int i = all.size() - 1; i >= 0; i--) {
@@ -620,8 +626,10 @@ final class Tracer {
     return is;
   }
 
-  private void snapshot(ThreadReference thread, int line, boolean call, boolean back, ObjectReference exception) throws Exception {
-    this.thread = thread;
+  void snapshot(ThreadReference thread, int line, boolean call, boolean back, ObjectReference exception) throws Exception {
+    // With several threads nothing is asked to the program: asking would let one of them go on.
+    this.thread = weaver == null ? thread : null;
+
     Deque<ObjectReference> todo = new ArrayDeque<>();
     StringBuilder b = new StringBuilder("{\"line\":").append(line);
     now = line;
@@ -629,7 +637,7 @@ final class Tracer {
     count++;
     steps.add(b);
     ended.add(call ? -1 : line);
-    flat.add(frames(thread).size() * 2 + (call || back ? 1 : 0));
+    flat.add((weaver == null ? frames(thread) : weaver.frames(new ArrayList<>())).size() * 2 + (call || back ? 1 : 0));
     ran.add(line);
     // At the moment it was handed out nothing could be asked to it; now it can.
     for (Map.Entry<Integer, ObjectReference> one : handed.entrySet()) {
@@ -640,12 +648,16 @@ final class Tracer {
     if (call) b.append(",\"call\":true");
     b.append(",\"stack\":[");
     boolean firstFrame = true;
-    List<StackFrame> own = frames(thread);
+    // Asked for here and not before: a question to the program makes the frames that were read useless.
+    List<Integer> whose = new ArrayList<>();
+    List<StackFrame> own = weaver == null ? frames(thread) : weaver.frames(whose);
     for (StackFrame frame : own) {
       Method method = frame.location().method();
       String owner = simple(method.declaringType().name());
       String name = named(method);
-      b.append(firstFrame ? "" : ",").append("{\"method\":").append(Runner.quote(name)).append(",\"line\":").append(frame == own.get(own.size() - 1) ? line(frame.location(), line) : frame.location().lineNumber()).append(",\"vars\":[");
+      b.append(firstFrame ? "" : ",").append("{\"method\":").append(Runner.quote(name)).append(",\"line\":").append(frame == own.get(own.size() - 1) ? line(frame.location(), line) : frame.location().lineNumber());
+      if (weaver != null) b.append(",\"of\":").append(whose.get(own.indexOf(frame)));
+      b.append(",\"vars\":[");
       firstFrame = false;
       boolean first = true;
       ObjectReference self = frame.thisObject();
@@ -684,6 +696,15 @@ final class Tracer {
       }
     }
     if (exception != null) value(exception, todo);
+    // The object of a thread that has not ended is never garbage, whatever the variables say, and neither is the pool its threads work for.
+    if (weaver != null) {
+      for (Map.Entry<ObjectReference, Boolean> one : weaver.threads().entrySet()) {
+        Integer known = numbers.get(one.getKey().uniqueID());
+        if (known == null) continue;
+        last.put(known, describe(one.getKey(), known, new ArrayDeque<>()));
+        if (one.getValue()) todo.add(one.getKey());
+      }
+    }
     // Everything that can be reached from a variable, through any number of arrows.
     Set<Integer> reached = new HashSet<>();
     while (!todo.isEmpty()) {
@@ -753,6 +774,7 @@ final class Tracer {
       first = false;
     }
     b.append("],\"out\":").append(Runner.quote(output()));
+    if (weaver != null) b.append(weaver.json());
     if (flying != null) b.append(",\"flying\":").append(numbers.get(flying.uniqueID()));
     if (thrown != null) {
       b.append(",\"thrown\":[").append(thrown).append(']');
@@ -851,6 +873,7 @@ final class Tracer {
 
   /** The message of an exception, asked to the exception itself: some messages are written only when asked for. */
   private String message(ObjectReference exception) {
+    if (weaver != null) return exception.getValue(exception.referenceType().fieldByName("detailMessage")) instanceof StringReference s && !Weaver.varies(s.value()) ? s.value() : null;
     return ask(exception, "getMessage");
   }
 
@@ -867,7 +890,7 @@ final class Tracer {
   }
 
   /** A value as the drawing writes it: a primitive as it prints, null, or @ and the number of the object. */
-  private String value(Value value, Deque<ObjectReference> todo) {
+  String value(Value value, Deque<ObjectReference> todo) {
     if (value == null) return "null";
     if (value instanceof CharValue c) return "'" + c.value() + "'";
     if (value instanceof PrimitiveValue) return value.toString();
@@ -883,6 +906,10 @@ final class Tracer {
 
   /** One object: a String with its text, an array with its items, or an object with its fields, the ones of its superclasses first. */
   private String describe(ObjectReference object, int number, Deque<ObjectReference> todo) {
+    return described(object, number, todo) + (weaver == null ? "" : weaver.monitor(object));
+  }
+
+  private String described(ObjectReference object, int number, Deque<ObjectReference> todo) {
     String type = object.referenceType().name();
     StringBuilder b = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(simple(type)));
     if (lambdas != null && type.contains("$$Lambda")) return lambda(object, number, todo);
@@ -909,6 +936,10 @@ final class Tracer {
         return said.append(text == null ? "" : ",\"text\":" + Runner.quote(text)).append(",\"opaque\":true,\"said\":true").toString();
       }
       if (fails) return b.append(carries(object, todo)).append(",\"opaque\":true").toString();
+      if (weaver != null) {
+        String shared = weaver.shared(object, type, number, todo);
+        if (shared != null) return "\"id\":" + number + "," + shared + ",\"opaque\":true";
+      }
       if (inside) {
         String kept = kept(object, type, todo);
         if (kept != null) return "\"id\":" + number + ",\"type\":" + Runner.quote(known(object, type)) + ",\"opaque\":true,\"inside\":" + kept;
@@ -918,7 +949,7 @@ final class Tracer {
       if (loggers && type.equals("java.util.logging.LogRecord")) return b.append(",\"text\":").append(Runner.quote(String.valueOf(message(object)))).append(",\"opaque\":true").toString();
       // An object of the JDK: its class is enough, what it keeps inside is not the program's.
       Field message = object.referenceType().fieldByName("detailMessage");
-      if (message != null && object.getValue(message) instanceof StringReference s) b.append(",\"text\":").append(Runner.quote(s.value()));
+      if (message != null && object.getValue(message) instanceof StringReference s && (weaver == null || !Weaver.varies(s.value()))) b.append(",\"text\":").append(Runner.quote(s.value()));
       return b.append(",\"opaque\":true").toString();
     }
     List<ReferenceType> chain = new ArrayList<>();
@@ -968,7 +999,7 @@ final class Tracer {
   private static int number(ObjectReference object, String name) { return ((com.sun.jdi.IntegerValue) field(object, name)).value(); }
 
   /** An element as the drawing writes it in its box: a String or a wrapper with its text, an object of the program with its arrow, and another collection with what its toString answers. */
-  private String element(Value value, Deque<ObjectReference> todo) {
+  String element(Value value, Deque<ObjectReference> todo) {
     if (value instanceof StringReference s) return Runner.quote("\"" + s.value() + "\"");
     if (value instanceof ObjectReference o && !(o instanceof ArrayReference)) {
       String type = o.referenceType().name();
@@ -978,7 +1009,7 @@ final class Tracer {
     return Runner.quote(value(value, todo));
   }
 
-  private String elements(ObjectReference array, int from, int size, Deque<ObjectReference> todo) {
+  String elements(ObjectReference array, int from, int size, Deque<ObjectReference> todo) {
     List<Value> all = array instanceof ArrayReference a && a.length() > 0 ? a.getValues() : List.of();
     List<String> texts = new ArrayList<>();
     for (int i = 0; i < size; i++) texts.add(element(all.get((from + i) % all.size()), todo));

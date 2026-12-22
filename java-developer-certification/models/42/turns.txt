@@ -1,0 +1,4 @@
+# Whose turn it is, in the recordings that do not follow the usual order (labs/tools, Weaver.java).
+Carriers: main*6 v1 v1 v3 v3 v3 v2 v2
+Virtual: main*4 t t main main
+Platform: main*4 t t main main

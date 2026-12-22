@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"9e532d2806067f19d44de05306cb29cf1fcddb427660399d03c4369ed4f1fe74","kind":"prints","out":"main\n"},
+    {"file":"c2.java","sha256":"96bf3c8a311db48d3d51ffb4976f3bee7c41d1945785b34f40654b5bd39aae86","kind":"prints","out":"false false\ntrue true\n"},
+    {"file":"c3.java","sha256":"b06a09238cf67d777f34301d3c710d4a16b18daa7e879896247d75b6ed911ee0","kind":"prints","out":"main\n"}
+  ]
+}
