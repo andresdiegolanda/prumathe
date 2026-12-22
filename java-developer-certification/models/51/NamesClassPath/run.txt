@@ -1,0 +1,4 @@
+# show app/module-info.java app/app/Main.java
+javac -d o old/util/Old.java
+jar -c -f old-util-1.2.jar -C o .
+javac -cp old-util-1.2.jar -d out app/module-info.java app/app/Main.java

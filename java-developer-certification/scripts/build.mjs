@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { codeOf, isProject } from './project.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = { window: {} };
@@ -29,7 +30,9 @@ const fragments = {};
   if (!fs.existsSync(record)) return;
   for (const f of JSON.parse(fs.readFileSync(record, 'utf8')).fragments) {
     const { file, sha256, ...result } = f;
-    fragments[`${at}/${file.replace(/\.java$/, '')}`] = { code: fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n/g, '\n').trimEnd(), ...result };
+    // Of a program that is a folder, its files and then its commands. What each command printed is in its recording.
+    const { runs, ...rest } = result, own = path.join(dir, file);
+    fragments[`${at}/${file.replace(/\.java$/, '')}`] = { code: isProject(own) ? codeOf(own) : fs.readFileSync(own, 'utf8').replace(/\r\n/g, '\n').trimEnd(), ...rest };
   }
 })(path.join(root, 'fragments'), '');
 fs.writeFileSync(

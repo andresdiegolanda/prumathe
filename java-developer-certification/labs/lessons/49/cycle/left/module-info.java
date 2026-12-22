@@ -1,0 +1,3 @@
+module left {
+  requires right;
+}

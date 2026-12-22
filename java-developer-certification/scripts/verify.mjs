@@ -2,7 +2,8 @@
    programs of the models step by step.
    Run from anywhere: node scripts/verify.mjs      Needs Docker.
    It builds the image of the kit. Then, in its container, "lab record" writes expected.json in
-   each folder of labs/lessons, of fragments and of models that holds a .java file, and
+   each folder of labs/lessons, of fragments and of models that holds a program (a .java file, or a
+   folder with its sources and run.txt, the commands that compile it and run it), and
    "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/control-NN.js from
    fragments/control/NN: what memory holds after each line, and what the panel of that lesson
    draws besides (how the expressions were evaluated, the lines of the decisions and the loops, the
@@ -18,6 +19,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isProject } from './project.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {} };
@@ -41,8 +43,10 @@ const withJava = (host, inside) => {
   (function walk(dir, at) {
     if (!fs.existsSync(dir)) return;
     const entries = fs.readdirSync(dir, { withFileTypes: true });
-    if (entries.some((e) => e.isFile() && e.name.endsWith('.java'))) found.push(at);
-    for (const e of entries) if (e.isDirectory()) walk(path.join(dir, e.name), `${at}/${e.name}`);
+    // A program is a source file, or a folder with its commands: what is inside that one is its own.
+    const project = (e) => e.isDirectory() && isProject(path.join(dir, e.name));
+    if (entries.some((e) => (e.isFile() && e.name.endsWith('.java')) || project(e))) found.push(at);
+    for (const e of entries) if (e.isDirectory() && !project(e)) walk(path.join(dir, e.name), `${at}/${e.name}`);
   })(path.join(root, host), inside);
   return found.sort();
 };

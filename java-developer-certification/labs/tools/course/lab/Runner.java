@@ -5,6 +5,7 @@ import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.Tree;
 import com.sun.source.util.JavacTask;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -98,7 +99,7 @@ final class Runner {
   }
 
   /** The source in memory, under the file name the compiler expects for it. */
-  static final class Source extends SimpleJavaFileObject {
+  static class Source extends SimpleJavaFileObject {
     private final String text;
 
     Source(String type, String text) {
@@ -155,19 +156,62 @@ final class Runner {
     try {
       if (!c.errors().isEmpty()) return new Result(c.name(), c.sha256(), "compile-error", "", null, null, 0, 0, c.errors());
       if (c.main() == null) return new Result(c.name(), c.sha256(), "no-main", "", null, null, 0, 0, List.of());
-      return execute(c.name(), c.sha256(), c.work(), c.main());
+      Path ground = ground(file);
+      try {
+        return execute(c.name(), c.sha256(), c.work(), c.main(), ground, input(file));
+      } finally {
+        delete(ground);
+      }
     } finally {
       delete(c.work());
     }
   }
 
+  /** The folder beside the programs with the files they read. */
+  static final String DATA = "data";
+
+  /** A new folder where a program runs, with a copy of the files of data. What it writes goes there, and goes away with it. */
+  static Path ground(Path file) throws IOException {
+    Path ground = Files.createTempDirectory("run"), data = file.resolveSibling(DATA);
+    if (!Files.isDirectory(data)) return ground;
+    try (var walk = Files.walk(data)) {
+      for (Path p : walk.toList()) {
+        Path to = ground.resolve(data.relativize(p).toString());
+        if (Files.isDirectory(p)) Files.createDirectories(to);
+        else if (!p.toString().endsWith(".in")) Files.copy(p, to);
+      }
+    }
+    return ground;
+  }
+
+  /** What a program finds in its input: data/Name.in, or nothing. */
+  static Path input(Path file) {
+    Path in = file.resolveSibling(DATA).resolve(file.getFileName().toString().replaceFirst("\\.java$", ".in"));
+    return Files.exists(in) ? in : null;
+  }
+
+  /** The hash of the files of data, or null when there are none. */
+  static String data(Path folder) throws Exception {
+    Path data = folder.resolve(DATA);
+    if (!Files.isDirectory(data)) return null;
+    MessageDigest digest = MessageDigest.getInstance("SHA-256");
+    try (var walk = Files.walk(data)) {
+      for (Path p : walk.filter(Files::isRegularFile).sorted(Comparator.comparing(p -> data.relativize(p).toString().replace('\\', '/'))).toList()) {
+        digest.update((data.relativize(p).toString().replace('\\', '/') + "\n" + Files.readString(p, StandardCharsets.UTF_8).replace("\r\n", "\n") + "\n").getBytes(StandardCharsets.UTF_8));
+      }
+    }
+    return HexFormat.of().formatHex(digest.digest());
+  }
+
   /** Runs the compiled class in its own JVM, with the language, the country and the time zone fixed. */
-  private static Result execute(String name, String sha, Path work, String main) throws Exception {
+  private static Result execute(String name, String sha, Path work, String main, Path ground, Path input) throws Exception {
     String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-    Process process = new ProcessBuilder(java, "-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-cp", work.toString(), main)
-        .directory(work.toFile())
+    Process process = new ProcessBuilder(java, "-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-cp", work + File.pathSeparator + ground, main)
+        .directory(ground.toFile())
         .start();
-    process.getOutputStream().close();
+    try (var to = process.getOutputStream()) {
+      if (input != null) Files.copy(input, to);
+    }
     CompletableFuture<String> out = CompletableFuture.supplyAsync(() -> text(process.getInputStream()));
     CompletableFuture<String> err = CompletableFuture.supplyAsync(() -> text(process.getErrorStream()));
     if (!process.waitFor(SECONDS, TimeUnit.SECONDS)) {
@@ -185,7 +229,7 @@ final class Runner {
   }
 
   /** What a program printed, without what its marked lines say. */
-  private static String steady(String printed) { return printed.replaceAll("(?m)^~ .*$", "~"); }
+  static String steady(String printed) { return printed.replaceAll("(?m)^~ .*$", "~"); }
 
   private static Names names(JavaCompiler javac, String source) throws IOException {
     JavacTask task = (JavacTask) javac.getTask(null, null, d -> { }, null, null, List.of(new Source("Unit", source)));
@@ -213,12 +257,28 @@ final class Runner {
     return false;
   }
 
-  private static String text(InputStream stream) {
+  static String text(InputStream stream) {
     try (stream) {
       return new String(stream.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
     } catch (IOException e) {
       return "";
     }
+  }
+
+  /** The name of an array type as the code writes it: [I is int[]. */
+  static String arrayName(String name) {
+    if (!name.startsWith("[")) return Tracer.simple(name);
+    String of = name.substring(1);
+    return (of.startsWith("L") ? Tracer.simple(of.substring(1, of.length() - 1)) : of.startsWith("[") ? arrayName(of) : switch (of) {
+      case "I" -> "int";
+      case "J" -> "long";
+      case "Z" -> "boolean";
+      case "C" -> "char";
+      case "D" -> "double";
+      case "B" -> "byte";
+      case "S" -> "short";
+      default -> "float";
+    }) + "[]";
   }
 
   static String quote(String text) {

@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "data": "799d423840411aca68b1e946afa8a9c9bc653195293e57dc60fbe82365b7fa2c",
+  "fragments": [
+    {"file":"Bytes.java","sha256":"8d9796ef6274bff143d347ef31c8368e60bb003a37758133d6dab053ec48cf67","kind":"prints","out":"195 177 -1\n"},
+    {"file":"Chars.java","sha256":"093654bd696eaac5e9744d734a06cdf035e75df22ea63669801d581abfc7f770","kind":"prints","out":"241 -1\n"},
+    {"file":"Layers.java","sha256":"aba07f04f22ec4253811c40ce8fa2174f3a20ace7bd4503b2b01fe086249b680","kind":"prints","out":"uno\n"},
+    {"file":"LayersAfter.java","sha256":"f2ea2982ef914d4f32ac938521c1f82102c5858d3fc5a248777a25bc1eccd671","kind":"throws","exception":"java.io.IOException","message":"Stream Closed","line":10,"out":""},
+    {"file":"Write.java","sha256":"21b812934b1edb3ca2c7dc455b7c97bd515b1fd1c9fb96edf0e96f3e253b92fa","kind":"prints","out":""},
+    {"file":"WriteForget.java","sha256":"4685be8282af893b66017c6c0981cca7b843548c512e1e32d0706df80bd8fb2a","kind":"prints","out":"end\n"},
+    {"file":"WriteQuiet.java","sha256":"08331711f40ee3afadcedc08f2b4da3aee822d09f0f6b89b5664b928055b1a46","kind":"prints","out":"true\n"}
+  ]
+}

@@ -1,0 +1,2 @@
+# show spain/module-info.java spain/spain/Iva.java
+javac -d out --module-source-path . -m shop,spain

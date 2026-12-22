@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "data": "7867c8ecd560fac59030d2695d9320eefc1f1d116c76d0f52dd0a743d4604725",
+  "fragments": [
+    {"file":"Bundles.java","sha256":"3f416005225071e9fc1e6b5f40a1ef195317be840b8bdcb1d0abf0515bd77474","kind":"prints","out":"es Tienda Total: {0}\nen Store\n[] Shop\ndiscount is nowhere\n"},
+    {"file":"Dates.java","sha256":"b007c9923162713aea234a2094003ecaf1e85ba8804afdfdb6577ba73f6ab560","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: HourOfDay","line":20,"out":"05/03/2026\n02:07 5-3-26\njueves 5 marzo\nThursday 5 March\nMar 5, 2026\n05.03.2026\n2026-03-05\n"},
+    {"file":"Messages.java","sha256":"69c56bf30e40ca300be0ec566fd0e297cc310043e706dca74d955758b76d6cc0","kind":"prints","out":"Ana has 1,234 boxes\n1,234 for Ana\nIts {0}\nIt's Ana\n1.234\n"},
+    {"file":"Numbers.java","sha256":"722e667b17e6e817d6ab58a90be9c43947039d82096654a3ed2ab868a3a6fa0b","kind":"prints","out":"1,234,567.891\n$9.50\n26%\n1.234.567,891\n9,50 €\n26 %\n12K\n12 thousand\n"},
+    {"file":"Parse.java","sha256":"0eda959cd81e54a15b204f2f729d0b2a37300061391cdc61c6052610042e6a66","kind":"throws","exception":"java.text.ParseException","message":"Unparseable number: \"12\"","line":11,"out":"1.5\n15\n0.25\n12\n"}
+  ]
+}

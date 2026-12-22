@@ -1,0 +1,4 @@
+# show app/module-info.java app/app/Main.java
+javac -d o lib/tool/Tool.java
+jar -c -f tool.jar -C o .
+javac -cp tool.jar -d out app/module-info.java app/app/Main.java

@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"2929b413403accb29e79544d25fc95378a708eac0119128e9882c2ef8a980d6b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: possible lossy conversion from int to char"}]},
+    {"file":"c2.java","sha256":"05e67a35eca03746f65486d8d215f87545985c12b160fde4c7b659e281eb96bd","kind":"prints","out":"closed\nend\n"},
+    {"file":"c3.java","sha256":"471cde31ae3f83bf97192a00e18c433861e078ad051de56b7b0d15e6872a9b36","kind":"prints","out":"0\n"}
+  ]
+}

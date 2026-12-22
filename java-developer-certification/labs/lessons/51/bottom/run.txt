@@ -1,0 +1,4 @@
+javac -d l lib/module-info.java lib/lib/Lib.java lib/lib/inner/Secret.java
+javac -d a -p l --add-modules lib app/app/Main.java
+java -p l --add-modules lib -cp a app.Main
+java -cp a:l app.Main

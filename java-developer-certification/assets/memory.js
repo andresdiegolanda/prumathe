@@ -10,7 +10,8 @@
    class, with its static fields), layers (an object with a part for each class of its chain),
    labels (the declared type at the start of each arrow), unwind (a throw frame by frame, and what an
    exception carries), lambdas (what the object of a lambda captured) and threads (a stack for each
-   thread, side by side over the same heap, with what each one is doing). Its panel, one of PANELS, draws beside memory what a line does
+   thread, side by side over the same heap, with what each one is doing). With io, the streams of the
+   program are drawn by the panel and not on the heap, and a Path as a row of names. Its panel, one of PANELS, draws beside memory what a line does
    with values, where it goes, or what the compiler decides. Runs in Node too, for
    scripts/check.mjs. */
 (() => {
@@ -19,7 +20,7 @@
   const VIEW = { w: 760, h: 376 };
   const CODE = { x: 8, y: 30, w: 330, h: 258 }, STACK = { x: 344, y: 30, w: 146, h: 258 }, HEAP = { x: 496, y: 30, w: 256, h: 258 }, OUT = { x: 8, y: 296, w: 744, h: 74 };
   const MONO = 'font-family="Cascadia Code,Consolas,monospace"';
-  const CODE_CHARS = 42, CODE_LINES = 17, OBJ_W = 120;
+  const CODE_CHARS = 42, CODE_LINES = 17, PROJECT_LINES = 20, OBJ_W = 120;
   const cut = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
   const isRef = (v) => typeof v === 'string' && v[0] === '@';
   const text = (x, y, s, size, fill, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${more}>${esc(s)}</text>`;
@@ -109,9 +110,15 @@
   const wideOf = (q) => ['array', 'pairs', 'tree', 'buckets', 'ends'].includes(q.kind) || roomy(q.cells || []) || boxesOf(q) > 4;
   // Beside the panel that shows what is gathered, a collection is only its name.
   const closed = (show, q) => show.panel === 'gather' && q.kind !== 'optional';
+  // The files of the lesson that a program does not name have nothing to do with it.
+  const filesOf = (trace) => {
+    const code = trace.source.join('\n'), first = new Set(trace.steps[0].files.map((f) => f[0]));
+    return (f) => !first.has(f[0]) || code.includes(f[0].split('/')[0]);
+  };
   // The panels of the streams take the height their stations or their keys need, and the heap gets the rest.
   const panelOf = (trace, show) => {
     if (show.panel === 'stream') return Math.max(94, 46 + 24 * Math.max(...trace.pipes.map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1))));
+    if (show.panel === 'disk') return Math.min(PANELS.disk.min, 28 + 17 * Math.max(1, new Set(trace.steps.flatMap((s) => (s.files || []).filter(filesOf(trace)).map((f) => f[0]))).size));
     return PANELS[show.panel].min;
   };
   // The boxes of a list or of an array need the whole width when their texts are long.
@@ -121,6 +128,8 @@
      region with its objects inside. The objects go down one column while it has room, so that an
      arrow from the stack crosses no other object; the second column is for what does not fit. */
   function layout(trace, show = {}) {
+    // A program that is a folder has no memory to show: its panel takes the place of the stack and of the heap.
+    if (trace.project) return { place: new Map(), statics: 0, regions: [], show, panel: { x: STACK.x, y: STACK.y, w: HEAP.x + HEAP.w - STACK.x, h: STACK.h, whole: true }, heapH: 0, heapW: 0, area: null, classes: new Map(), lanes: null, x0: STACK.x, bottom: 0, staticsTop: 0, project: true, overflow: false };
     const objects = new Map(), long = new Set(), classes = new Map(), carries = new Map(), kept = new Map();
     // With threads, the stacks take the left half of the heap: it is one column of objects.
     const lanes = show.threads ? lanesOf(trace) : null, x0 = lanes ? HEAP.x + 128 : HEAP.x;
@@ -134,6 +143,9 @@
       if (!area) statics = Math.max(statics, s.statics.length);
       for (const o of s.heap) {
         if (met && !met.has(o.id)) continue;
+        // The panels about what leaves the program draw the streams themselves.
+        if (o.io || (o.bundle && show.panel === 'bundles')) continue;
+        if (o.path !== undefined) long.add(o.id);
         if (o.inside) kept.set(o.id, Math.max(kept.get(o.id) || 0, closed(show, o.inside) ? 22 : tallOf(o.inside)));
         if (show.inside && (o.inside ? !closed(show, o.inside) && wideOf(o.inside) : o.items ? roomy(o.items) : o.opaque && !show.panel && o.type.length > 17)) long.add(o.id);
         if (!objects.has(o.id) && (show.returned || !o.unheld)) objects.set(o.id, o);
@@ -148,7 +160,7 @@
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
     const bottom = staticsTop - (show.lost ? 20 : 0);
     const list = [...objects.values()].sort((a, b) => a.id - b.id);
-    const height = (o) => (lanes ? (lanes.owned.has(o.id) ? 15 : 0) : 0) + (lanes && SHARED(o) ? tallShared(o) : kept.has(o.id) ? kept.get(o.id) : o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
+    const height = (o) => (lanes ? (lanes.owned.has(o.id) ? 15 : 0) : 0) + (o.path !== undefined ? 43 : lanes && SHARED(o) ? tallShared(o) : kept.has(o.id) ? kept.get(o.id) : o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
     const place = new Map(), regions = [];
     let top = HEAP.y + 8;
     for (const kind of REGIONS) {
@@ -380,6 +392,12 @@
     pipe: { min: 100, en: 'ONE AFTER THE OTHER', es: 'UNA DESPUÉS DE LA OTRA' },
     stream: { min: 176, en: 'THE PIPELINE', es: 'LA CADENA' },
     gather: { min: 176, en: 'WHAT IT GATHERS', es: 'LO QUE JUNTA' },
+    nested: { min: 188, en: 'ONE INSIDE THE OTHER', es: 'UNO ADENTRO DEL OTRO' },
+    sent: { min: 104, en: 'WHAT TRAVELS IN THE BYTES', es: 'LO QUE VIAJA EN LOS BYTES' },
+    disk: { min: 112, en: 'THE FOLDER OF THE PROGRAM', es: 'LA CARPETA DEL PROGRAMA' },
+    bundles: { min: 176, en: 'LADDER OF BUNDLES', es: 'ESCALERA DE BUNDLES' },
+    graph: { min: 258, en: 'THE MODULES, AND WHO READS WHOM', es: 'LOS MÓDULOS, Y QUIÉN LEE A QUIÉN' },
+    made: { min: 258, en: 'WHAT EACH COMMAND LEAVES', es: 'LO QUE DEJA CADA COMANDO' },
   };
   // The panels about what the compiler decides: they are drawn too when it stops the program.
   const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through', 'risks', 'ways', 'closing', 'shape', 'pieces', 'pipe', 'stream'];
@@ -1475,6 +1493,202 @@
       .join('');
   };
 
+  // ---- The panels about what leaves the program.
+
+  // The stream that another one wraps, also after closing it, when its own field no longer says so.
+  const overOf = (trace, i, id) => {
+    for (let k = i; k >= 0; k--) {
+      const o = trace.steps[k].heap.find((x) => x.id === id);
+      if (!o) return null;
+      if (o.io && o.io.over) return +o.io.over.slice(1);
+    }
+    return null;
+  };
+  // The bytes of a text in UTF-8, one text per character.
+  const utf8 = (c) => encodeURIComponent(c).replace(/%([0-9A-F]{2})|./g, (m, h) => ` ${h ? parseInt(h, 16) : m.charCodeAt(0)}`).trim().split(' ');
+
+  // The streams of the program, each one around the one it wraps, and the files they lead to, with their characters and their bytes.
+  PANEL.nested = ({ trace, i, s, prev, env, r, node }) => {
+    const { C, t } = env, all = s.heap.filter((o) => o.io && !o.gone), was = (id) => prev && prev.heap.find((o) => o.id === id);
+    const inner = new Set(all.map((o) => overOf(trace, i, o.id)).filter((x) => x !== null)), named = (id) => holders(s, id)[0];
+    let y = r.y + 22, g = '';
+    for (const top of all.filter((o) => !inner.has(o.id))) {
+      const chain = [top];
+      for (let id = overOf(trace, i, top.id); id !== null; id = overOf(trace, i, id)) {
+        const o = s.heap.find((x) => x.id === id);
+        if (!o || !o.io) break;
+        chain.push(o);
+      }
+      const n = chain.length, tall = 22 * n + 7 * (n - 1) + 2;
+      chain.forEach((o, k) => {
+        const x = r.x + 8 + 9 * k, w = r.w - 16 - 18 * k, yy = y + 22 * k, h = tall - 29 * k, old = was(o.id), fresh = !!prev && !old, shut = o.io.closed, changed = fresh || (old && old.io && (old.io.closed !== shut || old.io.held !== o.io.held || old.io.trouble !== o.io.trouble));
+        const name = named(o.id), state = shut ? t('closed', 'cerrado') : o.io.trouble ? t('an error, kept', 'un error, guardado') : o.io.held && /^Buffered/.test(o.type) ? t(`holds ${o.io.held}`, `retiene ${o.io.held}`) : '';
+        g += node(`p:${name || o.type}`, `${o.type}`, (n > 1 && k < n - 1 ? t(`A ${o.type}: what is asked of it, it asks of the one inside, ${chain[k + 1].type}.`, `Un ${o.type}: lo que se le pide, se lo pide al de adentro, ${chain[k + 1].type}.`) : t(`A ${o.type}: the innermost, the one that touches the bytes.`, `Un ${o.type}: el de más adentro, el que toca los bytes.`)) + (shut ? t(' It is closed.', ' Está cerrado.') : '') + (o.io.held && /^Buffered/.test(o.type) ? t(` It has ${o.io.held} in its buffer.`, ` Tiene ${o.io.held} en su buffer.`) : ''),
+          `<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="6" fill="${changed ? C.amber : k % 2 ? C.panel : C.white}" stroke="${shut ? C.muted : changed ? C.orange : C.green}" stroke-width="${changed ? 2 : 1.4}"${shut ? ' stroke-dasharray="4 3"' : ''}/>` + text(x + 7, yy + 14.5, (name ? name + ': ' : '') + o.type, 10, shut ? C.muted : C.ink, `font-weight="650" ${MONO}`) + (state ? text(x + w - 7, yy + 14.5, state, 9, shut ? C.muted : o.io.trouble ? C.red : C.blue, 'text-anchor="end" font-weight="650"') : ''));
+      });
+      y += tall + 9;
+    }
+    if (!all.length) g += text(r.x + r.w / 2, y + 18, t('no stream yet', 'todavía ningún flujo'), 10.5, C.muted, 'text-anchor="middle"');
+    const used = new Set(trace.steps.flatMap((x) => x.heap.filter((o) => o.io && o.io.file).map((o) => o.io.file)));
+    let fy = r.y + r.h - 8;
+    for (const [name, , held] of (s.files || []).filter((f) => used.has(f[0])).reverse()) {
+      const chars = [...(held || '')], bytes = chars.map(utf8), total = bytes.flat().length, cw = Math.min(24, (r.w - 24) / Math.max(1, total)), old = prev && (prev.files || []).find((f) => f[0] === name), changed = !!prev && (!old || old[2] !== held);
+      fy -= 62;
+      let x = r.x + 12, body = `<rect x="${r.x + 6}" y="${fy}" width="${r.w - 12}" height="58" rx="6" fill="${C.white}" stroke="${changed ? C.orange : C.blue}" stroke-width="${changed ? 2 : 1.3}"/>` + text(r.x + 13, fy + 13, name, 10, C.blue, `font-weight="700" ${MONO}`) + (total ? '' : text(r.x + r.w / 2, fy + 37, t('empty', 'vacío'), 10.5, C.muted, 'text-anchor="middle"'));
+      let n = 0;
+      chars.forEach((c, k) => {
+        const w = cw * bytes[k].length;
+        body += `<rect x="${(x + 0.7).toFixed(1)}" y="${fy + 18}" width="${(w - 1.4).toFixed(1)}" height="16" rx="3" fill="${C.mint}" stroke="${C.line}"/>` + text((x + w / 2).toFixed(1), fy + 30, c === '\n' ? '↵' : c === ' ' ? '␣' : c, 10.5, C.ink, `text-anchor="middle" ${MONO}`);
+        bytes[k].forEach((b, m) => (body += text((x + cw * (m + 0.5)).toFixed(1), fy + 47, b, Math.min(8.6, cw / 2.05).toFixed(1), C.muted, `text-anchor="middle" ${MONO}`)));
+        x += w;
+        n++;
+      });
+      g += node(`p:${name}`, name, t(`The file ${name}, as it is on disk after this line: its characters, and under them the bytes they are in UTF-8.`, `El archivo ${name}, como está en el disco después de esta línea: sus caracteres, y abajo los bytes que son en UTF-8.`), body);
+    }
+    return g;
+  };
+
+  // What ObjectOutputStream wrote, read back from its bytes: each object once, and a mark where it appears again.
+  PANEL.sent = ({ trace, i, s, prev, env, r, node }) => {
+    const { C, t } = env, box = (x) => x && x.heap.find((o) => o.io && o.type === 'ByteArrayOutputStream'), o = box(s), old = box(prev), list = o && o.io.sent, before = JSON.stringify(old && old.io.sent);
+    if (!list) return text(r.x + r.w / 2, r.y + r.h / 2 + 6, s.exception ? t('it was cut halfway', 'quedó cortado por la mitad') : t('no bytes yet', 'todavía ningún byte'), 10.5, s.exception ? C.red : C.muted, 'text-anchor="middle"');
+    let g = text(r.x + r.w - 9, r.y + 13, `${o.io.size} bytes`, 9, C.muted, `text-anchor="end" ${MONO}`);
+    if (!list.length) return g + text(r.x + r.w / 2, r.y + r.h / 2 + 6, t('only its first four bytes: no object yet', 'solo sus primeros cuatro bytes: todavía ningún objeto'), 10, C.muted, 'text-anchor="middle"');
+    const fresh = JSON.stringify(list) !== before;
+    list.forEach((x, k) => {
+      const y = r.y + 21 + k * 25, words = x.type.endsWith('[]') ? x.fields.map((f) => f[1]).join(', ') : x.fields.map((f) => `${f[0]} ${f[1][0] === '#' ? '→ ' + f[1] : f[1]}`).join('   ');
+      g += node(`p:${k}`, x.type, t(`Object ${k} of the bytes, of class ${x.type}. An arrow with a number is a mark: the object of that row, which travels once.`, `El objeto ${k} de los bytes, de la clase ${x.type}. Una flecha con un número es una marca: el objeto de esa fila, que viaja una sola vez.`), `<rect x="${r.x + 8}" y="${y}" width="${r.w - 16}" height="21" rx="5" fill="${fresh ? C.amber : C.white}" stroke="${fresh ? C.orange : C.line}"/>` + text(r.x + 15, y + 14, '#' + k, 9.5, C.blue, `font-weight="700" ${MONO}`) + text(r.x + 36, y + 14, x.type, 10, C.ink, `font-weight="650" ${MONO}`) + text(r.x + r.w - 15, y + 14, words || t('no field', 'ningún campo'), Math.min(10, (r.w - 60 - x.type.length * 6.2) / (Math.max(1, words.length) * 0.62)).toFixed(1), words ? C.ink : C.muted, `text-anchor="end" ${MONO}`));
+    });
+    return g;
+  };
+
+  // The folder where the program runs, as it is on disk after the line.
+  PANEL.disk = ({ trace, s, prev, env, r, node }) => {
+    const mine = filesOf(trace);
+    const { C, t } = env, now = (s.files || []).filter(mine), old = new Map((prev && prev.files ? prev.files : []).map((f) => [f[0], f[2]]));
+    const gone = prev ? (prev.files || []).filter((f) => mine(f) && !now.some((x) => x[0] === f[0])) : [], rows = [...now.map((f) => [f[0], f[1], f[2], false]), ...gone.map((f) => [f[0], f[1], f[2], true])].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    if (!rows.length) return text(r.x + r.w / 2, r.y + r.h / 2 + 6, t('empty: no line has touched the disk', 'vacía: ninguna línea tocó el disco'), 10.5, C.muted, 'text-anchor="middle"');
+    const pitch = Math.min(20, (r.h - 26) / rows.length);
+    return rows.map(([name, kind, held, left], k) => {
+      const y = r.y + 21 + k * pitch, deep = name.split('/').length - 1, x = r.x + 10 + deep * 18, fresh = !!prev && !left && (!old.has(name) || old.get(name) !== held), last = name.slice(name.lastIndexOf('/') + 1) + (kind === 'dir' ? '/' : '');
+      const ink = left ? C.red : kind === 'dir' ? C.blue : C.ink;
+      return node(`p:${name}`, name, left ? t(`${name}: this line took it away.`, `${name}: esta línea lo sacó.`) : kind === 'dir' ? t(`The directory ${name}.`, `El directorio ${name}.`) : t(`The file ${name}.`, `El archivo ${name}.`), (fresh || left ? `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${pitch - 2}" rx="4" fill="${left ? 'none' : C.amber}" stroke="${left ? C.red : C.orange}"${left ? ' stroke-dasharray="4 3"' : ''}/>` : `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${pitch - 2}" rx="4" fill="none"/>`) + text(x, y + pitch / 2 + 3, last, 10.2, ink, `font-weight="${kind === 'dir' ? 700 : 500}" ${MONO}${left ? ' text-decoration="line-through"' : ''}`) + (kind === 'file' && held ? text(r.x + r.w - 12, y + pitch / 2 + 3, cut(JSON.stringify(held), 18), 9, C.muted, `text-anchor="end" ${MONO}`) : ''));
+    }).join('');
+  };
+
+  /* The bundles as a ladder: the candidates for the Locale that was asked for, from the most specific
+     to the language, then the same for the default Locale, and the root. The ones that have a file
+     are rungs, and the arrows are the parents that the bundle itself holds. */
+  const rungsOf = (trace, i) => {
+    const { s } = stepAt(trace, i), files = trace.steps[0].files.map((f) => f[0]), all = s.heap.filter((o) => o.bundle);
+    // Which rungs there are is known at the end: the Locale that was asked for and the default one do not change after that.
+    const last = trace.steps.filter((x) => x.stack.length).at(-1), named = last.stack.flatMap((f) => f.vars).map((v) => last.heap.find((o) => '@' + o.id === v[2])).find((o) => o && o.type === 'Locale'), base = /getBundle\(\s*"(\w+)"/.exec(trace.source.join(' '))[1], asked = { locale: named ? named.text : '', fallback: last.locale || '' };
+    const chain = (l) => (l ? (l.includes('_') ? [l, l.split('_')[0]] : [l]) : []);
+    const names = [...chain(asked.locale), ...chain(asked.fallback), ''].filter((x, k, a) => a.indexOf(x) === k);
+    return names.map((l) => ({ name: base + (l ? '_' + l : ''), locale: l, file: files.includes(`${base}${l ? '_' + l : ''}.properties`), by: chain(asked.locale).includes(l) ? 'asked' : l ? 'default' : 'root', o: all.find((o) => o.bundle.locale === l) }));
+  };
+  PANEL.bundles = ({ trace, i, s, prev, env, r, node }) => {
+    const { C, t } = env, rungs = rungsOf(trace, i), pitch = Math.min(27, (r.h - 24) / rungs.length), top = r.y + 21;
+    const key = i ? /getString\("([\w.]+)"\)/.exec(trace.source[s.line - 1] || '') : null, from = key && rungs.find((x) => x.o && x.o.bundle.keys.some((k) => k[0] === key[1]));
+    return rungs.map((x, k) => {
+      const y = top + k * pitch, on = !!x.o, fresh = on && !(prev && prev.heap.some((o) => o.id === x.o.id)), hit = from === x, edge = hit || fresh ? C.orange : on ? C.green : C.line;
+      const keys = on ? x.o.bundle.keys.map((q) => `${q[0]}=${q[1]}`).join('  ') : x.file ? (s.heap.some((o) => o.bundle) ? t('not needed', 'no hizo falta') : '') : t('no file', 'no hay archivo');
+      const why = { asked: t('for the Locale that was asked for', 'por el Locale pedido'), default: t('for the default Locale', 'por el Locale por defecto'), root: t('the root, for everybody', 'la raíz, para todos') }[x.by];
+      return node(`p:${x.name}`, x.name, `${x.name}.properties: ${why}. ${on ? t('It was loaded.', 'Se cargó.') : x.file ? t('It exists, and it is not loaded.', 'Existe, y no está cargado.') : t('It does not exist.', 'No existe.')}`,
+        `<rect x="${r.x + 7}" y="${y}" width="${r.w - 14}" height="${pitch - 5}" rx="5" fill="${hit ? C.amber : on ? C.white : 'none'}" stroke="${edge}" stroke-width="${hit || fresh ? 2 : 1}"${x.file ? '' : ' stroke-dasharray="4 3"'}/>` + text(r.x + 14, y + pitch / 2 + 1, x.name, 10, x.file ? (on ? C.ink : C.muted) : C.muted, `font-weight="650" ${MONO}`) + text(r.x + r.w - 13, y + pitch / 2 + 1, cut(keys, 30), Math.min(9, 150 / (Math.max(1, Math.min(30, keys.length)) * 0.6)).toFixed(1), on ? C.ink : C.muted, `text-anchor="end" ${on ? MONO : ''}`)) +
+        (on && k < rungs.length - 1 && x.o.bundle.parent !== null ? `<path d="M${r.x + r.w / 2 - 22} ${y + pitch - 5}V${top + rungs.findIndex((q) => q.o && '@' + q.o.id === x.o.bundle.parent) * pitch - 1}" stroke="${C.purple}" stroke-width="1.6" marker-end="url(#arrow-${C.purple.slice(1)})"/>` : '');
+    }).join('');
+  };
+
+  // The modules of a project: what each one declares, as the compiler read it, and who reads whom, as the JDK resolved it.
+  const cpOf = (run) => ((/(?:^|\s)(?:-cp|--class-path)\s+(\S+)/.exec(run || '') || [])[1] || '').split(':').filter(Boolean);
+  function modulesOf(trace) {
+    const all = new Map(trace.declared.map((m) => [m.name, { ...m }]));
+    for (const s of trace.steps) for (const m of s.reads || []) if (!all.has(m.name)) all.set(m.name, { name: m.name, automatic: m.automatic, packages: [], requires: [], exports: [], opens: [], provides: [], uses: [] });
+    const cp = trace.steps.filter((s) => cpOf(s.run).length).at(-1);
+    if (cp) all.set('', { name: '', unnamed: true, packages: [], requires: [], exports: [], opens: [], provides: [], uses: [], holds: cpOf(cp.run) });
+    const list = [...all.values()], level = (m, seen = []) => Math.max(0, ...list.filter((x) => !seen.includes(x.name) && x.requires.some((q) => q[0] === m.name)).map((x) => 1 + level(x, [...seen, m.name])));
+    // A provider needs what the service is in, and nobody requires it: it goes beside the consumer. The unnamed module goes on top: nobody can require it.
+    list.forEach((m) => (m.level = m.unnamed ? -1 : level(m)));
+    return list;
+  }
+  PANEL.graph = ({ trace, i, s, prev, env, r, node }) => {
+    const { C, t } = env, list = modulesOf(trace), levels = [...new Set(list.map((m) => m.level))].sort((a, b) => a - b);
+    // The arrow of what is passed on goes round on the right: the module it gets to is the last one of its row.
+    const passed = new Set(trace.steps.flatMap((x) => (x.reads || []).flatMap((m) => m.reads.filter((to) => list.some((d) => d.name === m.name && !d.automatic && !d.requires.some((q) => q[0] === to))))));
+    const rows = levels.map((l) => list.filter((m) => m.level === l).sort((a, b) => passed.has(a.name) - passed.has(b.name)));
+    const lines = (m) => m.packages.length + m.uses.length + m.provides.length + (m.holds ? m.holds.length : 0) + (m.automatic ? 1 : 0), tall = (m) => 25 + 15 * Math.max(1, lines(m)), free = r.h - 30 - rows.reduce((h, row) => h + Math.max(...row.map(tall)), 0), gap = rows.length > 1 ? Math.min(46, free / (rows.length - 1)) : 0;
+    let y = r.y + 22 + Math.max(0, (free - gap * (rows.length - 1)) / 3), g = '';
+    for (const row of rows) {
+      const w = Math.min(190, (r.w - 16) / row.length - 34), step = (r.w - 8) / row.length;
+      row.forEach((m, k) => ((m.w = w), (m.h = tall(m)), (m.x = r.x + 4 + step * (k + 0.5) - w / 2), (m.y = y)));
+      y += Math.max(...row.map(tall)) + gap;
+    }
+    const at = (name) => list.find((m) => m.name === name), now = s.reads || [], failed = !!s.exit;
+    const links = [];
+    for (const m of list) {
+      const real = (now.find((x) => x.name === m.name) || {}).reads || [];
+      for (const [to, how] of m.requires) if (at(to)) links.push([m, at(to), how || 'direct', real.includes(to)]);
+      if (!m.automatic) for (const to of real) if (at(to) && !m.requires.some((q) => q[0] === to)) links.push([m, at(to), 'implied', true]);
+    }
+    // The unnamed module reads all the ones that are in the run.
+    const loose = list.find((m) => m.unnamed);
+    if (loose && !failed && cpOf(s.run).length) for (const m of list) if (!m.unnamed && now.some((x) => x.name === m.name)) links.push([loose, m, 'unnamed', true]);
+    for (const [a, b, how, real] of links) {
+      const side = a.level === b.level, x1 = side ? (a.x < b.x ? a.x + a.w : a.x) : a.x + a.w / 2 + (b.x + b.w / 2 - a.x - a.w / 2) * 0.12, y1 = side ? a.y + a.h / 2 : a.y + a.h, x2 = side ? (a.x < b.x ? b.x - 2 : b.x + b.w + 2) : b.x + b.w / 2 + (a.x + a.w / 2 - b.x - b.w / 2) * 0.12 + (how === 'implied' ? 16 : 0), y2 = side ? b.y + b.h / 2 : b.y - 2;
+      const far = Math.abs(a.level - b.level) > 1, ink = how === 'implied' || how === 'unnamed' ? C.orange : real ? C.purple : C.muted, bend = far ? Math.max(a.x + a.w, b.x + b.w) + 34 : 0;
+      const what = how === 'transitive' ? 'requires transitive' : how === 'implied' || how === 'unnamed' ? t('reads', 'lee') : 'requires', tx = far ? a.x + a.w + 10 : (x1 + x2) / 2 + 6, ty = far ? a.y + a.h / 2 - 5 : (y1 + y2) / 2 + 3;
+      g += node(`p:${a.name || 'unnamed'}>${b.name}`, `${a.name || t('unnamed', 'sin nombre')} > ${b.name}`, how === 'unnamed' ? t(`The class path reads ${b.name}, as it reads every module of the run. It uses what ${b.name} exports.`, `El classpath lee ${b.name}, como lee todos los módulos de la corrida. Usa lo que ${b.name} exporta.`) : how === 'implied' ? t(`${a.name} reads ${b.name} without asking for it: the module it requires passes it on, with transitive.`, `${a.name} lee ${b.name} sin pedirlo: se lo pasa el módulo que requiere, con transitive.`) : t(`${a.name} requires ${b.name}.`, `${a.name} requiere ${b.name}.`) + (real ? t(' The JDK resolved it: it reads it.', ' El JDK lo resolvió: lo lee.') : ''), `<path d="${far ? `M${(a.x + a.w).toFixed(1)} ${a.y + a.h / 2}C${bend} ${a.y + a.h / 2},${bend} ${b.y + 12},${(b.x + b.w + 2).toFixed(1)} ${b.y + 12}` : `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`}" fill="none" stroke="${ink}" stroke-width="1.8"${real ? '' : ' stroke-dasharray="5 4"'} marker-end="url(#arrow-${ink.slice(1)})"/>` + (side ? '' : text(tx.toFixed(1), ty.toFixed(1), what, 8.8, ink, 'font-weight="650"')));
+    }
+    for (const m of list) {
+      const inRun = now.some((x) => x.name === m.name) || (m.unnamed && cpOf(s.run).length > 0), before = prev && ((prev.reads || []).some((x) => x.name === m.name) || (m.unnamed && cpOf(prev.run).length > 0)), edge = failed ? C.line : inRun ? (before ? C.green : C.orange) : C.line;
+      const title = m.unnamed ? t('the unnamed module', 'el módulo sin nombre') : m.name, kind = m.automatic ? t('An automatic module: a JAR with no module-info.class, on the module path. It exports everything and reads everybody.', 'Un módulo automático: un JAR sin module-info.class, en el module path. Exporta todo y lee a todos.') : m.unnamed ? t('The unnamed module: everything that is on the class path. It reads every module, and no named module can require it.', 'El módulo sin nombre: todo lo que está en el classpath. Lee todos los módulos, y ningún módulo con nombre lo puede requerir.') : t(`The module ${m.name}.`, `El módulo ${m.name}.`);
+      g += node(`p:${m.name || 'unnamed'}`, title, kind, `<rect x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" width="${m.w.toFixed(1)}" height="${m.h}" rx="7" fill="${C.white}" stroke="${edge}" stroke-width="${edge === C.orange ? 2.2 : 1.5}"${m.unnamed || m.automatic ? ' stroke-dasharray="6 3"' : ''}/><path d="M${(m.x + 7).toFixed(1)} ${m.y.toFixed(1)}h${(m.w - 14).toFixed(1)}a7 7 0 0 1 7 7v12h-${m.w.toFixed(1)}v-12a7 7 0 0 1 7 -7z" fill="${edge === C.line ? C.muted : edge}"/>` + text((m.x + 8).toFixed(1), (m.y + 13.5).toFixed(1), title, 10.5, C.white, `font-weight="700" ${m.unnamed ? '' : MONO}`));
+      let ly = m.y + 33;
+      const row = (id, left, right, ink, about) => {
+        g += node(`p:${m.name}/${id}`, left, about, `<rect x="${(m.x + 4).toFixed(1)}" y="${(ly - 10.5).toFixed(1)}" width="${(m.w - 8).toFixed(1)}" height="14" rx="3" fill="none"/>` + text((m.x + 9).toFixed(1), ly.toFixed(1), left, Math.min(9.6, (m.w - 24 - right.length * 5) / (Math.max(1, left.length) * 0.61)).toFixed(1), C.ink, MONO) + (right ? text((m.x + m.w - 8).toFixed(1), ly.toFixed(1), right, 8.8, ink, 'text-anchor="end" font-weight="700"') : ''));
+        ly += 15;
+      };
+      for (const p of m.packages) {
+        const out = m.exports.find((e) => e[0] === p), open = m.open || m.opens.find((e) => e[0] === p), to = out && out[1].length ? t(' to ', ' a ') + out[1].join(', ') : '';
+        row(p, p, (out ? 'exports' + to : '') + (open ? (out ? ' + ' : '') + 'opens' : '') || t('closed', 'cerrado'), out || open ? C.green : C.muted, out ? t(`The package ${p} is exported${to}: its public types can be used from another module that reads this one.`, `El paquete ${p} está exportado${to}: sus tipos públicos se pueden usar desde otro módulo que lea a este.`) : open ? t(`The package ${p} is open to reflection.`, `El paquete ${p} está abierto a la reflexión.`) : t(`The package ${p} is only for this module, even its public types.`, `El paquete ${p} es solo para este módulo, también sus tipos públicos.`));
+      }
+      for (const u of m.uses) row('uses', u, 'uses', C.blue, t(`This module asks ServiceLoader for implementations of ${u}.`, `Este módulo le pide a ServiceLoader implementaciones de ${u}.`));
+      for (const [what, by] of m.provides) row('provides', by.join(', '), 'provides', C.blue, t(`This module offers ${by.join(', ')} as an implementation of ${what}.`, `Este módulo ofrece ${by.join(', ')} como implementación de ${what}.`));
+      for (const h of m.holds || []) row(h, h, '', C.ink, t(`${h} is on the class path.`, `${h} está en el classpath.`));
+      if (m.automatic) row('automatic', t('automatic', 'automático'), 'exports *', C.green, kind);
+    }
+    // ServiceLoader joins the ones that use a service with the ones that provide it, among the modules of the run.
+    for (const a of list) for (const u of a.uses) for (const b of list) if (b.provides.some((p) => p[0] === u) && now.some((x) => x.name === b.name) && /^java /.test(s.run || '') && !failed) {
+      const x1 = b.x < a.x ? b.x + b.w : b.x, x2 = b.x < a.x ? a.x : a.x + a.w, yy = Math.min(a.y + a.h - 8, b.y + b.h - 8);
+      g += node(`p:${b.name}=${a.name}`, 'ServiceLoader', t(`ServiceLoader found the provider of ${b.name} for ${a.name}: neither of them names the other.`, `ServiceLoader encontró el proveedor de ${b.name} para ${a.name}: ninguno de los dos nombra al otro.`), `<path d="M${x1.toFixed(1)} ${yy.toFixed(1)}L${x2.toFixed(1)} ${yy.toFixed(1)}" fill="none" stroke="${C.orange}" stroke-width="2.4" marker-end="url(#arrow-${C.orange.slice(1)})"/>`);
+    }
+    return g;
+  };
+
+  // What there is in the folder after each command: the sources, and one more thing each time.
+  const topOf = (f) => (f.includes('/') ? f.slice(0, f.indexOf('/') + 1) : f);
+  function madeOf(trace) {
+    const rows = [], seen = new Set();
+    trace.steps.forEach((x, k) => {
+      const fresh = [...new Set(x.files.map(topOf))].filter((f) => !seen.has(f));
+      if (!k || fresh.length) for (const f of fresh) rows.push({ name: f, step: k, run: x.run });
+      else rows.push({ run: x.run, step: k, only: true });
+      fresh.forEach((f) => seen.add(f));
+    });
+    return rows;
+  }
+  PANEL.made = ({ trace, i, s, prev, env, r, node }) => {
+    const { C, t } = env, rows = madeOf(trace), pitch = Math.min(46, (r.h - 26) / rows.length);
+    return rows.map((x, k) => {
+      const y = r.y + 22 + k * pitch, there = x.step <= i, now = x.step === i && i > 0, bad = now && !!s.exit, h = pitch - 8, inside = x.only ? [] : s.files.filter((f) => topOf(f) === x.name).map((f) => (f === x.name ? '' : f.slice(x.name.length))).filter(Boolean);
+      const tool = x.run ? x.run.split(' ')[0].split('/').pop() : '', edge = bad ? C.red : now ? C.orange : there ? C.green : C.line;
+      const arrow = x.run ? `<rect x="${r.x + 8}" y="${y}" width="66" height="${h}" rx="${h / 2}" fill="${now ? (bad ? C.fail : C.amber) : there ? C.panel : 'none'}" stroke="${edge}"/>` + text(r.x + 41, y + h / 2 + 3.6, tool, 10.5, there ? C.ink : C.muted, `text-anchor="middle" font-weight="700" ${MONO}`) + `<path d="M${r.x + 76} ${y + h / 2}h16" stroke="${edge}" stroke-width="1.8" marker-end="url(#arrow-${edge.slice(1)})"/>` : '';
+      const says = x.only ? (there ? (trace.steps[x.step].exit ? t('it ends with an error', 'termina con un error') : t('it runs, and leaves no file', 'corre, y no deja ningún archivo')) : '') : inside.join('  ');
+      return node(`p:${x.only ? tool + x.step : x.name}`, x.name || tool, (x.run ? t(`The command: ${x.run}`, `El comando: ${x.run}`) + '. ' : t('The sources, before any command. ', 'Las fuentes, antes de cualquier comando. ')) + (x.only ? '' : t(`It is ${x.name}`, `Es ${x.name}`)), arrow + `<rect x="${r.x + 96}" y="${y}" width="${r.w - 104}" height="${h}" rx="6" fill="${x.only ? 'none' : there ? C.white : 'none'}" stroke="${x.only ? 'none' : edge}" stroke-width="${now ? 2 : 1.3}"${there ? '' : ' stroke-dasharray="4 3"'}/>` + (x.only ? '' : text(r.x + 104, y + Math.min(h / 2 + 3.5, 14), x.name, 10.5, there ? C.ink : C.muted, `font-weight="700" ${MONO}`)) + (there && says ? text(x.only ? r.x + 104 : r.x + r.w - 14, y + (x.only ? h / 2 + 3.5 : h - 6.5), cut(says, 58), Math.min(9.2, (x.only ? 280 : 284) / (Math.min(58, says.length) * 0.6)).toFixed(1), x.only && trace.steps[x.step].exit ? C.red : C.muted, x.only ? '' : `text-anchor="end" ${MONO}`) : ''));
+    }).join('');
+  };
+
   // Two functions made into one: the value that goes in, the one that runs first, what it hands to the other, and what comes out.
   PANEL.pipe = (c) => {
     const { trace, i, s, env, r, node } = c, { C, t } = env, j = (trace.joins || [])[0];
@@ -1640,18 +1854,20 @@
     const ran = new Set(trace.steps.slice(0, at + 1).map((x) => x.line));
     // With threads, the lines where a thread waits and the ones with a call open in any stack.
     const waiting = new Set(s.threads ? s.stack.filter((f, n) => (s.stack[n + 1] && s.stack[n + 1].of === f.of) || /WAITING|BLOCKED/.test(s.threads[f.of].state)).map((f) => f.line) : s.stack.slice(0, -1).map((f) => f.line));
-    const pitch = Math.min(15.4, (CODE.h - 12) / trace.source.length);
+    const pitch = Math.min(15.4, (CODE.h - (trace.others && trace.others.length ? 26 : 12)) / trace.source.length);
+    // The lines of a program of several files can be closer together.
+    const rise = trace.project ? pitch * 0.76 : 11.5;
     let code = `<rect x="${CODE.x}" y="${CODE.y}" width="${CODE.w}" height="${CODE.h}" rx="8" fill="${C.white}" stroke="${C.line}"/>`;
     trace.source.forEach((src, n) => {
       const line = n + 1, y = CODE.y + 18 + n * pitch;
-      if (line === s.line) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="${C.amber}"/><rect x="${CODE.x + 3}" y="${y - 11.5}" width="3" height="${pitch}" fill="${C.orange}"/>`;
+      if (line === s.line) code += `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${pitch}" fill="${C.amber}"/><rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="3" height="${pitch}" fill="${C.orange}"/>`;
       else if (waiting.has(line)) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="${C.mint}"/>`;
-      code += text(CODE.x + 20, y, line, 8.5, C.muted, `text-anchor="end" ${MONO}`) + text(CODE.x + 28, y, src, 11.8, ran.has(line) || waiting.has(line) ? C.ink : C.muted, `class="mem-pre" ${MONO}`);
+      code += text(CODE.x + 20, y, line, 8.5, C.muted, `text-anchor="end" ${MONO}`) + text(CODE.x + 28, y, src, trace.project ? Math.min(11.8, pitch * 0.9).toFixed(1) : 11.8, trace.project ? (src.startsWith('// ') ? C.blue : C.ink) : ran.has(line) || waiting.has(line) ? C.ink : C.muted, `class="mem-pre" ${MONO}`);
     });
     g += node('code', t('Code', 'Código'), t('The code of the program. The orange line is the one that has just run; grey lines have not run yet.', 'El código del programa. La línea naranja es la que acaba de ejecutarse; las grises todavía no corrieron.'), code);
     if (s.line) {
       const y = CODE.y + 18 + (s.line - 1) * pitch;
-      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.threads ? turn(s, t) : s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
+      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), trace.project ? t(`javac stops at line ${s.line}.`, `javac se detiene en la línea ${s.line}.`) : s.threads ? turn(s, t) : s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
     }
     // In a lesson about flow, the pointer says where it goes when it is not to the line below.
     const next = s.stack.length ? s.stack[s.stack.length - 1].line : 0;
@@ -1703,9 +1919,11 @@
         g += node('carriers', t('Carrier threads', 'Hilos portadores'), t('The carriers: threads of the system on which the virtual threads take turns. The recording fixes them at two; the JDK uses, by default, as many as processors.', 'Los portadores: hilos del sistema en los que los hilos virtuales se turnan. La grabación los fija en dos; el JDK usa, si nadie le dice otra cosa, tantos como procesadores.'), body);
       }
     }
+    // What the folder has besides what fits here.
+    if (trace.others && trace.others.length) g += text(CODE.x + 10, CODE.y + CODE.h - 5, cut(t('and also: ', 'y además: ') + trace.others.join(', '), 74), 8, C.muted, '');
     // The stack: one frame per call in progress, the oldest on top, one box per variable.
-    let stack = L ? '' : `<rect x="${STACK.x}" y="${STACK.y}" width="${STACK.w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
-    if (!L) g += node('stack', t('Stack', 'Pila'), t('The stack: one frame for every call in progress. A frame keeps the local variables of its call, and goes away when the call ends.', 'La pila: un marco por cada llamada en curso. Un marco guarda las variables locales de su llamada, y se va cuando la llamada termina.'), stack);
+    let stack = L || lay.project ? '' : `<rect x="${STACK.x}" y="${STACK.y}" width="${STACK.w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>`;
+    if (!L && !lay.project) g += node('stack', t('Stack', 'Pila'), t('The stack: one frame for every call in progress. A frame keeps the local variables of its call, and goes away when the call ends.', 'La pila: un marco por cada llamada en curso. Un marco guarda las variables locales de su llamada, y se va cuando la llamada termina.'), stack);
     let fy = STACK.y + 8;
     if (!L) s.stack.forEach((f, fi) => {
       const size = f.size ?? f.vars.length, top = fi === s.stack.length - 1 - (s.left || 0), x = STACK.x + 6, w = STACK.w - 12, h = 24 + 28 * size + (size ? 2 : 6);
@@ -1866,6 +2084,15 @@
         // Its name is enough: the panel shows the rest.
       } else if (o.inside) {
         inside += keeps(o, p, old);
+      } else if (o.path !== undefined) {
+        // A Path: its names, one after the other, and a bar at the start when it is absolute.
+        const names = o.path.split('/').filter(Boolean), root = o.path[0] === '/', all = root ? ['/', ...names] : names, room = (p.w - 14 - 5 * (all.length - 1)) / all.reduce((n, x) => n + x.length + 1.6, 0), one = Math.min(6.4, room);
+        let x = p.x + 7;
+        all.forEach((n, k) => {
+          const w = (n.length + 1.6) * one, odd = n === '..' || n === '.' || (root && !k);
+          body += `<rect x="${x.toFixed(1)}" y="${p.y + 21}" width="${w.toFixed(1)}" height="16" rx="4" fill="${odd ? C.amber : C.mint}" stroke="${C.line}"/>` + text((x + w / 2).toFixed(1), p.y + 32.5, n, Math.min(10.2, one / 0.6).toFixed(1), C.ink, `text-anchor="middle" ${MONO}`);
+          x += w + 5;
+        });
       } else if (o.throwable && !o.fields) {
         // An exception of the JDK: its message is all it shows.
       } else if (o.text !== undefined && !o.fields) {
@@ -1972,6 +2199,9 @@
     if (trace.kind === 'compile-error') red = trace.errors.map((x) => `${trace.file}:${x.line}: error: ${x.message.split('\n')[0]}`);
     else {
       lines = s.out ? s.out.replace(/\n$/, '').split('\n') : [];
+      // A command of a project: itself, and the first lines it printed.
+      if (s.run && s.exit && lines.length > 1) lines = [lines[0] + ' …', ...lines.filter((l) => /^ {2}\(/.test(l)).slice(0, 1).map((l) => l + ' …')];
+      if (s.run) lines = ['$ ' + s.run, ...(lines.length > 3 ? [...lines.slice(0, 2), lines[2] + ' …'] : lines)];
       // While the frames are leaving, the end of the thread has not printed anything yet.
       if (s.exception && (s.left || 0) >= fallsOf(s)) red = [`Exception in thread "main" ${s.exception.type}${s.exception.message ? ': ' + s.exception.message : ''}`];
     }
@@ -1993,7 +2223,7 @@
     const shown = [...lines.flatMap((l) => wrap(l).map((x) => [x, '#e7efdc'])), ...(last ? [[last, '#a6bda9']] : []), ...red.flatMap((l) => wrap(l).map((x) => [x, '#f3b2a6']))].slice(-4);
     const tight = shown.length > 3;
     let body = `<rect x="${OUT.x}" y="${OUT.y}" width="${OUT.w}" height="${OUT.h}" rx="8" fill="${dark}"/>` + text(OUT.x + 12, OUT.y + 14, t('CONSOLE', 'CONSOLA'), 8.5, '#a6bda9', `letter-spacing="1.5" ${MONO}`);
-    if (!shown.length) body += text(OUT.x + 12, OUT.y + 34, t('nothing printed yet', 'todavía no imprimió nada'), 11, '#a6bda9', `class="mem-pre" ${MONO}`);
+    if (!shown.length) body += text(OUT.x + 12, OUT.y + 34, trace.project ? t('no command has run yet', 'todavía no corrió ningún comando') : t('nothing printed yet', 'todavía no imprimió nada'), 11, '#a6bda9', `class="mem-pre" ${MONO}`);
     shown.forEach(([l, color], n) => (body += text(OUT.x + 12, OUT.y + (tight ? 28 + n * 13.4 : 32 + n * 15), l, 11.5, color, `class="mem-pre" ${MONO}`)));
     details(pre + 'out', trace.kind === 'compile-error' ? t('What the compiler printed. No class file was written, so nothing runs.', 'Lo que imprimió el compilador. No se escribió ningún archivo de clase, así que nada corre.') : t('What the program has printed so far.', 'Lo que el programa imprimió hasta ahí.'));
     return `<g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Console', 'Consola'))}" data-node="${pre}out">${body}</g>`;
@@ -2002,7 +2232,7 @@
   function titles(env, compile, lay) {
     const { C, t } = env;
     const head = (x, s) => text(x, 21, s, 9, C.muted, `letter-spacing="1.8" font-weight="700" ${MONO}`);
-    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : head(STACK.x + 6, lay.lanes ? t('STACKS, ONE PER THREAD', 'PILAS, UNA POR HILO') : t('STACK', 'PILA')) + head(lay.x0 + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
+    return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : lay.project ? head(STACK.x + 6, t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) : head(STACK.x + 6, lay.lanes ? t('STACKS, ONE PER THREAD', 'PILAS, UNA POR HILO') : t('STACK', 'PILA')) + head(lay.x0 + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
   }
 
   // A program the compiler stops: the code with the line of the error, and nothing in memory.
@@ -2061,7 +2291,8 @@
           out.push(`${where}: no recording; run node scripts/verify.mjs`);
           continue;
         }
-        if (trace.source.length > CODE_LINES) out.push(`${where}: ${trace.source.length} lines of code, and the panel holds ${CODE_LINES}`);
+        const lines = trace.project ? PROJECT_LINES : CODE_LINES;
+        if (trace.source.length > lines) out.push(`${where}: ${trace.source.length} lines of code, and the panel holds ${lines}`);
         trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
         const wants = sc.show || model.show || {};
         for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
@@ -2117,10 +2348,10 @@
   }
 
   // What the recorder has to bring for each panel, besides memory: scripts/verify.mjs asks it.
-  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told', stream: 'pipes', gather: 'pipes' };
+  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told', stream: 'pipes', gather: 'pipes', nested: 'io', sent: 'io', disk: 'io', bundles: 'io', graph: '', made: '' };
   // Those a recording has once, for the whole program, even when it does not compile.
   const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs', 'pipes'];
-  const needs = (show) => [...(show.threads ? ['threads', 'lambdas'] : []), ...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
+  const needs = (show) => [...(show.io ? ['io'] : []), ...(show.threads ? ['threads', 'lambdas'] : []), ...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
   root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, turn, needs, NEEDS };
 })();

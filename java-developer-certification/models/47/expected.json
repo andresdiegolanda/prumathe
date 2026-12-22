@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"House.java","sha256":"4ea2793e0e8a25ff075b3cd2d8568d7e4212eed44601a03ad0a4d3abed99899c","kind":"prints","out":""},
+    {"file":"HouseField.java","sha256":"63bc553d359bc384b4c246736300364efb1caf0aa352628e738cd1e43a516d1d","kind":"throws","exception":"java.io.NotSerializableException","message":"Garden","line":13,"out":""},
+    {"file":"HouseWhole.java","sha256":"54b776ea4148c59887d80398d804dd81c450c2220bf1db2ffae3c0fc10c40543","kind":"prints","out":""},
+    {"file":"Key.java","sha256":"2611965ca19fe52fc760356910feec0f5502944d21e1d3d7dca5a1ba3dfe83f5","kind":"prints","out":""},
+    {"file":"KeyWhole.java","sha256":"9f67f5e82d0656f80661e5ccbeba6ed474873f67d0e576697312ccfed1c119f9","kind":"prints","out":""},
+    {"file":"Trip.java","sha256":"e22a65ff7fef64badbc8ae56d8e7a3872c062c5f63b18a72d0794074c4e882e4","kind":"prints","out":"false\n"},
+    {"file":"TripTwice.java","sha256":"e2fe9f217dbc8c147e652127b8aa757336c1cfd4f102f0b809b83b33439421af","kind":"prints","out":"true\n"}
+  ]
+}

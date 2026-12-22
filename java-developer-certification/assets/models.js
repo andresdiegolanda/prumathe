@@ -8,7 +8,8 @@
    lesson adds to the drawing: pool, cache, returned, lost, classes, layers, labels, unwind, lambdas,
    and panel, what is drawn beside memory: tape, ladder, block, time, rulers, flow, turns, birth,
    gate, fences, record, filter, dispatch, override, told, tree, cast, funnel, planes, through,
-   unwind, risks, ways, closing, levels, shape, pieces or pipe. A scene with a show of its own does
+   unwind, risks, ways, closing, levels, shape, pieces, pipe, nested, sent, disk, bundles, graph or
+   made. step: n chooses a step by its number: the command n of a program that is a folder. A scene with a show of its own does
    not use the one of the lesson, and asks gives a show to a question. In a scene with a tape,
    eval: k shows a line half run, with k parts of its expression evaluated; in one with a throw,
    falls: k shows it with k frames left behind; #name marks a part of the panel. assets/memory.js draws them and reads the
@@ -2189,6 +2190,394 @@ window.JAVA_MODELS = (() => {
               '45/Plain': [
                 M('With an ArrayList, add changes the very list that the for is going through.', 'Con un ArrayList, add cambia la misma lista que el for está recorriendo.', { step: 5, mark: ['0:list->'] }),
                 M('When it asks for the next one, the iterator notices: ConcurrentModificationException. There was a single thread.', 'Al pedir el siguiente, el iterador se da cuenta: ConcurrentModificationException. Había un solo hilo.', { end: true, mark: ['out', 'thread 0'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 46 Bytes and characters
+    'nested-streams': {
+      show: { panel: 'nested' },
+      scenes: [
+        {
+          program: '46/Bytes',
+          control: {
+            key: 'reads',
+            label: B('It reads with', 'Lee con'),
+            options: [['46/Bytes', 'FileInputStream', 'FileInputStream'], ['46/Chars', 'FileReader', 'FileReader']],
+            stories: {
+              '46/Chars': [
+                M('A FileReader is a Reader with a FileInputStream inside.', 'Un FileReader es un Reader con un FileInputStream adentro.', { after: 6, mark: ['#in', '#a.txt'] }),
+                M('read gives a whole character: 241, the ñ. Behind it, two bytes were read.', 'read da un carácter entero: 241, la ñ. Por detrás se leyeron dos bytes.', { after: 7, mark: ['one'] }),
+                M('The second read already gives -1.', 'El segundo read ya da -1.', { after: 8, mark: ['two'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '46/Layers',
+          control: {
+            key: 'close',
+            label: B('It closes', 'Cierra'),
+            options: [['46/Layers', 'the outer one, at the end', 'el de afuera, al final'], ['46/LayersAfter', 'the inner one, before reading', 'el de adentro, antes de leer']],
+            stories: {
+              '46/LayersAfter': [
+                M('in.close() closes only the inner one. The other two do not know.', 'in.close() cierra solo el de adentro. Los otros dos no se enteran.', { after: 9, mark: ['#in', '#lines'] }),
+                M('readLine asks the one inside, and that one asks the FileInputStream, which is closed: IOException.', 'readLine le pide al de adentro, y ese al FileInputStream, que está cerrado: IOException.', { end: true, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '46/Write',
+          control: {
+            key: 'ends',
+            label: B('At the end', 'Al final'),
+            options: [['46/Write', 'close', 'close'], ['46/WriteForget', 'nothing', 'nada'], ['46/WriteQuiet', 'close too soon', 'close antes de tiempo']],
+            stories: {
+              '46/WriteForget': [
+                M('The 3 characters are in the buffer.', 'Los 3 caracteres están en el buffer.', { after: 8, mark: ['#out'] }),
+                M('The program ends, and nobody pushed them: the file stays empty. No line failed.', 'El programa termina, y nadie los empujó: el archivo queda vacío. Ninguna línea falló.', { end: true, mark: ['#out.txt', '#out'] }),
+              ],
+              '46/WriteQuiet': [
+                M('The FileWriter closes before anything is written.', 'El FileWriter se cierra antes de que se escriba nada.', { after: 8, mark: ['#file', '#out'] }),
+                M('println fails and does not throw: PrintWriter keeps the error.', 'println falla y no tira: PrintWriter se guarda el error.', { after: 9, mark: ['#out'] }),
+                M('Only checkError tells: true.', 'Solo checkError lo cuenta: true.', { after: 11, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 47 An object turned into bytes
+    'travelling-bytes': {
+      show: { panel: 'sent' },
+      scenes: [
+        {
+          program: '47/Trip',
+          control: {
+            key: 'arrows',
+            label: B('The array has', 'El arreglo tiene'),
+            options: [['47/Trip', 'one arrow', 'una flecha'], ['47/TripTwice', 'two arrows', 'dos flechas']],
+            stories: {
+              '47/TripTwice': [
+                M('go and back point at the same array.', 'go y back apuntan al mismo arreglo.', { after: 7, mark: ['trip.go->', 'trip.back->'] }),
+                M('The array travels once. The two fields have the same mark, #1.', 'El arreglo viaja una sola vez. Los dos campos llevan la misma marca, #1.', { after: 10, mark: ['#0', '#1'] }),
+                M('On the way back they share one again: true.', 'A la vuelta vuelven a compartir uno: true.', { after: 15, mark: ['t.go->', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '47/Key',
+          control: {
+            key: 'pin',
+            label: B('pin is', 'pin es'),
+            options: [['47/Key', 'transient', 'transient'], ['47/KeyWhole', 'a normal field', 'un campo normal']],
+            stories: {
+              '47/KeyWhole': [
+                M('Now both are in the bytes. made still is not.', 'Ahora los dos están en los bytes. made sigue sin estar.', { after: 12, mark: ['#0'] }),
+                M('And both come back, pin with its 1234.', 'Y los dos vuelven, pin con su 1234.', { after: 17, mark: ['back.pin', 'back.number'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '47/House',
+          control: {
+            key: 'base',
+            label: B('Not Serializable', 'No es Serializable'),
+            options: [['47/House', 'the superclass', 'la superclase'], ['47/HouseWhole', 'nobody', 'nadie'], ['47/HouseField', 'a field', 'un campo']],
+            stories: {
+              '47/HouseWhole': [
+                M('Base is Serializable too: its floor also travels.', 'Base también es Serializable: su floor también viaja.', { after: 13, mark: ['#0'] }),
+                M('Neither of the two constructors ran when reading, and floor keeps its 5.', 'Al leer no corrió ningún constructor de ellas, y floor conserva su 5.', { after: 17, mark: ['back.floor'] }),
+              ],
+              '47/HouseField': [
+                M('The house reaches a Garden, which is not Serializable.', 'La casa alcanza un Garden, que no es Serializable.', { after: 10, mark: ['house->', 'house.garden->'] }),
+                M('writeObject gets to it and throws: NotSerializableException, with the name of the class.', 'writeObject llega hasta él y tira: NotSerializableException, con el nombre de la clase.', { end: true, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 48 Paths and files
+    'names-and-disk': {
+      show: { panel: 'disk' },
+      asks: { 'control/48/c1': { io: true }, 'control/48/c2': { io: true }, 'control/48/c3': { io: true } },
+      scenes: [
+        {
+          program: '48/Ops',
+          show: { io: true },
+          control: {
+            key: 'other',
+            label: B('It resolves', 'Resuelve'),
+            options: [['48/Ops', '../img/x.png', '../img/x.png'], ['48/OpsRoot', '/img/x.png', '/img/x.png'], ['48/OpsLost', 'x.png, not kept', 'x.png, y no lo guarda']],
+            stories: {
+              '48/OpsRoot': [
+                M('/img/x.png is absolute: home does not count, and the result is it, as it is.', '/img/x.png es absoluto: home no cuenta, y el resultado es él, tal cual.', { after: 6, mark: ['a->', 'home->'] }),
+                M('From a relative path to an absolute one there is no way: IllegalArgumentException.', 'De un camino relativo a uno absoluto no hay forma de ir: IllegalArgumentException.', { end: true, mark: ['line', 'out'] }),
+              ],
+              '48/OpsLost': [
+                M('resolve returned another Path, and nobody kept it.', 'resolve devolvió otro Path, y nadie lo guardó.', { after: 6, mark: ['home->'] }),
+                M('home is still docs/java.', 'home sigue siendo docs/java.', { after: 7, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '48/Touch',
+          control: {
+            key: 'fails',
+            label: B('It ends', 'Termina'),
+            options: [['48/Touch', 'well', 'bien'], ['48/TouchFull', 'on a full folder', 'en una carpeta llena'], ['48/TouchTwice', 'on a taken target', 'en un destino ocupado']],
+            stories: {
+              '48/TouchFull': [
+                M('The folder has a file inside.', 'La carpeta tiene un archivo adentro.', { after: 10, mark: ['#box', '#box/a.txt'] }),
+                M('delete does not empty it: DirectoryNotEmptyException, and everything is still there.', 'delete no la vacía: DirectoryNotEmptyException, y todo sigue ahí.', { end: true, mark: ['line', 'out'] }),
+              ],
+              '48/TouchTwice': [
+                M('Two files, each with its text.', 'Dos archivos, cada uno con su texto.', { after: 10, mark: ['#a.txt', '#b.txt'] }),
+                M('b.txt is already there: FileAlreadyExistsException. It keeps its text.', 'b.txt ya está: FileAlreadyExistsException. Conserva su texto.', { end: true, mark: ['#b.txt', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '48/Walk',
+          control: {
+            key: 'how',
+            label: B('It goes through it with', 'Lo recorre con'),
+            options: [['48/Walk', 'walk', 'walk'], ['48/WalkList', 'list', 'list']],
+            stories: {
+              '48/WalkList': [
+                M('list also returns a lazy Stream.', 'list también devuelve un Stream perezoso.', { after: 8, mark: ['all->', '#books'] }),
+                M('Only what is right inside: neither books itself nor what old has.', 'Solo lo que está justo adentro: ni la propia books ni lo que tiene old.', { after: 10, mark: ['out', '#books/old'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 49 Modules: who sees whom
+    'module-graph': {
+      show: { panel: 'graph' },
+      scenes: [
+        {
+          program: '49/Exports',
+          control: {
+            key: 'asks',
+            label: B('Main uses', 'Main usa'),
+            options: [['49/Exports', 'exported', 'el exportado'], ['49/ExportsClosed', 'closed', 'el cerrado'], ['49/ExportsUnread', 'not required', 'uno que no requiere']],
+            stories: {
+              '49/ExportsClosed': [
+                M('Rates is public, but its package is not exported.', 'Rates es público, pero su paquete no está exportado.', { start: true, mark: ['#tax/tax.rates', 'code'] }),
+                M('It does not compile. Outside tax, that package is not visible.', 'No compila. Fuera de tax, ese paquete no se ve.', { step: 1, mark: ['line', 'out'] }),
+              ],
+              '49/ExportsUnread': [
+                M('tax exports the package, but shop does not require tax: there is no arrow.', 'tax exporta el paquete, pero shop no requiere tax: no hay flecha.', { start: true, mark: ['#shop', '#tax/tax.api'] }),
+                M('It does not compile either: shop does not read it.', 'Tampoco compila: shop no lo lee.', { step: 1, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '49/Through',
+          control: {
+            key: 'passes',
+            label: B('orders says', 'orders dice'),
+            options: [['49/Through', 'requires transitive', 'requires transitive'], ['49/ThroughNot', 'requires', 'requires']],
+            stories: {
+              '49/ThroughNot': [
+                M('The same three, and orders keeps to itself what it reads.', 'Los mismos tres, y orders se guarda lo que lee.', { start: true, mark: ['#orders>money'] }),
+                M('total is a Money, and shop does not read money: it cannot call cents().', 'total es un Money, y shop no lee money: no puede llamar a cents().', { step: 1, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '49/Opens',
+          control: {
+            key: 'word',
+            label: B('tax says', 'tax dice'),
+            options: [['49/Opens', 'opens', 'opens'], ['49/OpensExports', 'exports', 'exports']],
+            stories: {
+              '49/OpensExports': [
+                M('Now the package is exported, and it is not open. It compiles all the same.', 'Ahora el paquete está exportado, y no está abierto. Compila igual.', { step: 1, mark: ['#tax/tax.rates'] }),
+                M('setAccessible throws an InaccessibleObjectException: exports does not give what is private.', 'setAccessible tira una InaccessibleObjectException: exports no da lo privado.', { step: 2, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 50 Services between modules
+    'service-loader': {
+      show: { panel: 'graph' },
+      scenes: [
+        {
+          program: '50/Finds',
+          control: {
+            key: 'providers',
+            label: B('Providers', 'Proveedores'),
+            options: [['50/Finds', 'one', 'uno'], ['50/FindsTwo', 'two', 'dos'], ['50/FindsNone', 'none', 'ninguno']],
+            stories: {
+              '50/FindsTwo': [
+                M('spain provides it with two classes, one behind the other.', 'spain lo provee con dos clases, una detrás de otra.', { start: true, mark: ['#spain/provides', 'code'] }),
+                M('They come in the order of with. Between two different modules, the order is not defined.', 'Vienen en el orden de with. Entre dos módulos distintos, el orden no está definido.', { step: 2, mark: ['#spain=shop', 'out'] }),
+              ],
+              '50/FindsNone': [
+                M('shop uses the service, and nobody provides it.', 'shop usa el servicio, y nadie lo provee.', { start: true, mark: ['#shop/uses'] }),
+                M('The loop does not go round. It prints nothing, and it is not an error.', 'El bucle no da ninguna vuelta. No imprime nada, y no es un error.', { step: 2, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '50/Uses',
+          control: {
+            key: 'where',
+            label: B('uses is in', 'uses está en'),
+            options: [['50/Uses', 'the one that calls load', 'el que llama a load'], ['50/UsesElsewhere', 'the one that provides', 'el que provee']],
+            stories: {
+              '50/UsesElsewhere': [
+                M('Now uses is in spain. shop does not have it.', 'Ahora uses está en spain. shop no lo tiene.', { start: true, mark: ['#spain/uses', '#shop'] }),
+                M('javac does not complain.', 'javac no se queja.', { step: 1, mark: ['out'] }),
+                M('load looks at the module that calls it, and throws a ServiceConfigurationError.', 'load mira al módulo que la llama, y tira un ServiceConfigurationError.', { step: 2, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '50/Born',
+          control: {
+            key: 'born',
+            label: B('The constructor', 'El constructor'),
+            options: [['50/Born', 'has no arguments', 'no tiene argumentos'], ['50/BornArgument', 'has one', 'tiene uno'], ['50/BornThrows', 'throws', 'tira']],
+            stories: {
+              '50/BornArgument': [
+                M('With this one written, the default one no longer exists.', 'Con este escrito, el que venía por defecto ya no existe.', { start: true, mark: ['code'] }),
+                M('It does not compile, and the error is in the provides line.', 'No compila, y el error está en la línea de provides.', { step: 1, mark: ['line', 'out'] }),
+              ],
+              '50/BornThrows': [
+                M('The constructor is the right one: javac accepts it.', 'El constructor es el que hace falta: javac lo acepta.', { step: 1, mark: ['#spain/provides'] }),
+                M('Running it throws, and what comes out of the loop is a ServiceConfigurationError. The ArithmeticException is its cause.', 'Correrlo tira, y lo que sale del bucle es un ServiceConfigurationError. La ArithmeticException es su causa.', { step: 2, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 51 Compile, package and migrate
+    'from-source-to-image': {
+      show: { panel: 'graph' },
+      scenes: [
+        {
+          program: '51/Ship',
+          show: { panel: 'made' },
+          control: {
+            key: 'main',
+            label: B('jar is run', 'jar se corre'),
+            options: [['51/Ship', 'with -e', 'con -e'], ['51/ShipNoMain', 'without -e', 'sin -e']],
+            stories: {
+              '51/ShipNoMain': [
+                M('The JAR is made without saying which class starts.', 'El JAR se hace sin decir qué clase arranca.', { step: 2, mark: ['#hi.jar'] }),
+                M('-m hi is not enough: nobody noted down the class.', 'Con -m hi no alcanza: nadie anotó la clase.', { step: 3, mark: ['out'] }),
+                M('Naming it, it runs: -m hi/hi.Main.', 'Nombrándola, corre: -m hi/hi.Main.', { step: 4, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '51/Names',
+          control: {
+            key: 'path',
+            label: B('The old JAR goes on', 'El JAR viejo va en'),
+            options: [['51/Names', 'the module path', 'el module path'], ['51/NamesClassPath', 'the class path', 'el classpath']],
+            stories: {
+              '51/NamesClassPath': [
+                M('With -cp it is part of the unnamed module. app cannot require it: there is no name to write.', 'Con -cp es parte del módulo sin nombre. app no lo puede requerir: no hay ningún nombre para escribir.', { step: 2, mark: ['#unnamed', '#app'] }),
+                M('It does not compile. The message says it: app does not read the unnamed module.', 'No compila. El mensaje lo dice: app no lee el módulo sin nombre.', { step: 3, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '51/Move',
+          control: {
+            key: 'first',
+            label: B('First module', 'Primer módulo'),
+            options: [['51/Move', 'none yet', 'todavía ninguno'], ['51/MoveTop', 'the application', 'la aplicación'], ['51/MoveBottom', 'the library', 'la biblioteca']],
+            stories: {
+              '51/MoveTop': [
+                M('app gets its module-info, and requires lib, which does not have one.', 'app recibe su module-info, y requiere lib, que no tiene.', { step: 3, mark: ['#app>lib', '#lib'] }),
+                M('Both go on the module path, and lib is automatic: true twice.', 'Los dos van en el module path, y lib es automático: dos veces true.', { step: 5, mark: ['#lib', 'out'] }),
+              ],
+              '51/MoveBottom': [
+                M('lib gets its module-info. app is not touched, and it stays on the class path.', 'lib recibe su module-info. app no se toca, y sigue en el classpath.', { step: 4, mark: ['#lib', '#unnamed'] }),
+                M('The class path reads lib. --add-modules brings it into the run, because no module requires it.', 'El classpath lee lib. --add-modules lo mete en la corrida, porque ningún módulo lo requiere.', { step: 5, mark: ['#unnamed>lib', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    // 52 One program, several languages
+    'ladder-of-bundles': {
+      show: { io: true },
+      asks: { 'control/52/c1': { panel: 'bundles' } },
+      scenes: [
+        {
+          program: '52/Ladder',
+          show: { panel: 'bundles' },
+          control: {
+            key: 'asked',
+            label: B('It asks for', 'Pide'),
+            options: [['52/Ladder', 'es_AR', 'es_AR'], ['52/LadderFrench', 'fr_CA', 'fr_CA'], ['52/LadderNoKey', 'fr_CA and a missing key', 'fr_CA y una clave que falta']],
+            stories: {
+              '52/LadderFrench': [
+                M('There is no file for French. It goes on with the default Locale, en_US, and finds en.', 'No hay archivo para francés. Sigue con el Locale por defecto, en_US, y encuentra en.', { after: 8, mark: ['#Msg_fr', '#Msg_en'] }),
+                M('It answers in English: the default Locale goes before the base one.', 'Contesta en inglés: el Locale por defecto va antes que el de base.', { after: 10, mark: ['#Msg_en', 'out'] }),
+                M('ok is in its parent, the base one.', 'ok está en su padre, el de base.', { after: 11, mark: ['#Msg', 'out'] }),
+              ],
+              '52/LadderNoKey': [
+                M('The chain is en and the base one.', 'La cadena es en y el de base.', { after: 10, mark: ['#Msg_en', '#Msg'] }),
+                M('ya is in the Spanish file, which is not in this chain: MissingResourceException.', 'ya está en el archivo de español, que no está en esta cadena: MissingResourceException.', { end: true, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '52/Show',
+          control: {
+            key: 'here',
+            label: B('here is', 'here es'),
+            options: [['52/Show', 'Locale.US', 'Locale.US'], ['52/ShowGermany', 'Locale.GERMANY', 'Locale.GERMANY']],
+            stories: {
+              '52/ShowGermany': [
+                M('Now the Locale is de_DE. Not one more line changes.', 'Ahora el Locale es de_DE. No cambia ni una línea más.', { after: 6, mark: ['here->'] }),
+                M('The dot groups, the comma separates the decimals, and the € goes after the number.', 'El punto agrupa, la coma separa los decimales, y el € va atrás.', { after: 14, mark: ['a->', 'b->'] }),
+                M('The percent sign comes after a space.', 'El signo de porcentaje, detrás de un espacio.', { after: 15, mark: ['c->'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '52/Back',
+          control: {
+            key: 'reads',
+            label: B('It reads with', 'Lee con'),
+            options: [['52/Back', 'US', 'US'], ['52/BackGermany', 'GERMANY', 'GERMANY'], ['52/BackLetters', 'US, letters first', 'US, letras primero']],
+            stories: {
+              '52/BackGermany': [
+                M('In German the comma is the one of the decimals. It reads 1,250 and stops at the dot: 1.25. No error says so.', 'En alemán la coma es la de los decimales. Lee 1,250 y se detiene en el punto: 1.25. Ningún error lo avisa.', { after: 10, mark: ['a.value'] }),
+                M('12 is read the same in both.', '12 se lee igual en los dos.', { after: 11, mark: ['b.value'] }),
+              ],
+              '52/BackLetters': [
+                M('The first one goes well.', 'El primero sale bien.', { after: 10, mark: ['a.value'] }),
+                M('The second one does not begin with a number: ParseException.', 'El segundo no empieza con un número: ParseException.', { end: true, mark: ['line', 'out'] }),
               ],
             },
           },

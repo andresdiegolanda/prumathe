@@ -1,0 +1,4 @@
+javac -d out module-info.java hi/Main.java
+jar -c -f hi.jar -C out .
+java -p hi.jar -m hi
+java -p hi.jar -m hi/hi.Main

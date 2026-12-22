@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "data": "8079a0713555631d697b693288354cfa3a856869965f9469abe9a664d116d07b",
+  "fragments": [
+    {"file":"Ops.java","sha256":"40ef5973c21a3f16f5f4d60caeda24b20d611ac31e8f4d32997340f092b258e5","kind":"prints","out":"../img/x.png\n"},
+    {"file":"OpsLost.java","sha256":"3a9fb4f5119c4cd259713711cfa8f28e29bd048c57fd3de1addc29015cfe98f2","kind":"prints","out":"docs/java\n"},
+    {"file":"OpsRoot.java","sha256":"f25b96fc647a983940093e3f0ae43d7c7d70bf95d351146cc361a912095414b5","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'other' is different type of Path","line":8,"out":""},
+    {"file":"Touch.java","sha256":"de34e7053bd420e63050bd6f32c5508fa7d1145e41c4433f2c84e564488139db","kind":"prints","out":""},
+    {"file":"TouchFull.java","sha256":"b8025ec5c899ec0989cca9674edff7391887f681cb5cb421bc6c08d86e342986","kind":"throws","exception":"java.nio.file.DirectoryNotEmptyException","message":"box","line":11,"out":""},
+    {"file":"TouchTwice.java","sha256":"5ddfeb83e5f1e9b68a88a4eda5a5ec6ce1e99be0a5e329ee61fda48e8c55b3d6","kind":"throws","exception":"java.nio.file.FileAlreadyExistsException","message":"b.txt","line":11,"out":""},
+    {"file":"Walk.java","sha256":"5b0af5db4c7896de0ae5c1244b8c5a18ff2b7131e4fa544452b6935ea9d79502","kind":"prints","out":"books\nbooks/a.txt\nbooks/old\nbooks/old/b.txt\n"},
+    {"file":"WalkList.java","sha256":"7635ed5ccbbc49de8a489b70d74da4f2fc8ef42122c823b65f64128939668122","kind":"prints","out":"books/a.txt\nbooks/old\n"}
+  ]
+}

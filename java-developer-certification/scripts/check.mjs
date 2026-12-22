@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { chosenOf, codeOf, commandsOf as runOf, dataOf, filesOf, isProject, textOf } from './project.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (...p) => path.join(root, ...p);
@@ -39,7 +40,7 @@ const files = [];
     else files.push(f);
   }
 })('');
-const TEXT = /\.(md|mjs|js|css|html|yml|yaml|json|txt|svg|java|properties)$|(^|\/)(LICENSE|Dockerfile|\.gitignore|_headers)$/;
+const TEXT = /\.(md|mjs|js|css|html|yml|yaml|json|txt|svg|java|properties|in)$|(^|\/)(LICENSE|Dockerfile|\.gitignore|_headers)$/;
 // Built from code points and from pieces, so that this file has none of what it looks for.
 const chars = (...codes) => String.fromCharCode(...codes);
 const DASHES = new RegExp(`[${chars(0x2013, 0x2014)}]`);
@@ -131,19 +132,28 @@ for (const f of ['README.md', 'labs/README.md']) {
   if (!text.get(f)?.includes(course.kit)) fail(f, `does not name the version of the kit, ${course.kit}`);
 }
 
-// 4. Fragments and records. Every .java of a lab or of a question has a line in the record of
-//    its folder, written with the pinned JDK for the text the file has today.
+// 4. Fragments and records. Every program of a lab, of a model or of a question has a line in the
+//    record of its folder, written with the pinned JDK for the text it has today. A program is a
+//    .java file, or a folder with its sources and run.txt; and data/ holds the files those programs read.
 const RECORD = 'expected.json';
 const KINDS = new Set(['prints', 'throws', 'compile-error', 'exit']);
 // The programs whose record says that they do not end, until something accounts for each one.
 const endless = new Set();
 const sha = (t) => crypto.createHash('sha256').update(t.replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 const folders = new Map();
-for (const f of files) {
-  if (!/^(labs\/lessons|fragments|models)\/.*\.java$/.test(f)) continue;
-  const dir = path.posix.dirname(f);
-  folders.set(dir, [...(folders.get(dir) ?? []), path.posix.basename(f)]);
+const projects = files.filter((f) => /^(labs\/lessons|fragments|models)\/.*\/run\.txt$/.test(f)).map((f) => path.posix.dirname(f));
+for (const f of [...files, ...projects]) {
+  if (!/^(labs\/lessons|fragments|models)\//.test(f) || projects.some((p) => f.startsWith(p + '/'))) continue;
+  const dir = path.posix.dirname(f), name = path.posix.basename(f);
+  if (f.endsWith('.java') || projects.includes(f)) folders.set(dir, [...(folders.get(dir) ?? []), name]);
+  else if (f.startsWith('labs/lessons/') && name !== RECORD && !/^labs\/lessons\/\d\d\/data\//.test(f)) fail(f, 'is not a program of the kit, nor its data: a run left it here');
 }
+for (const p of projects) {
+  if (!runOf(rel(p)).length) fail(`${p}/run.txt`, 'has no command');
+  for (const f of chosenOf(rel(p))) if (!files.includes(`${p}/${f}`)) fail(`${p}/run.txt`, `shows ${f}, which is not in the folder`);
+}
+/** The text a record was written for. */
+const codeOfProgram = (at) => (isProject(rel(at)) ? codeOf(rel(at)) + '\n' : read(at));
 let fragments = 0;
 const results = new Map();
 for (const [dir, sources] of folders) {
@@ -160,18 +170,19 @@ for (const [dir, sources] of folders) {
     continue;
   }
   if (record.jdk !== course.jdk) fail(where, `was written with JDK ${record.jdk}; the course pins ${course.jdk}`);
+  if (record.data !== dataOf(rel(dir))) fail(where, 'was written with other data; run node scripts/verify.mjs');
   const lines = new Map(record.fragments.map((x) => [x.file, x]));
   for (const name of sources) {
     fragments++;
     const line = lines.get(name);
     lines.delete(name);
     if (!line) fail(`${dir}/${name}`, 'has no line in the record of its folder');
-    else if (line.sha256 !== sha(read(`${dir}/${name}`))) fail(`${dir}/${name}`, 'changed after its record was written; run node scripts/verify.mjs');
+    else if (line.sha256 !== sha(codeOfProgram(`${dir}/${name}`))) fail(`${dir}/${name}`, 'changed after its record was written; run node scripts/verify.mjs');
     else if (line.kind === 'timeout') endless.add(`${dir}/${name}`);
     else if (!KINDS.has(line.kind)) fail(`${dir}/${name}`, `has no main method; a fragment prints, throws or does not compile`);
     if (line) results.set(`${dir}/${name}`.replace(/^fragments\//, '').replace(/\.java$/, ''), line);
     // A lab program is launched as a source file, and that runs the first class of the file.
-    if (dir.startsWith('labs/lessons/')) {
+    if (dir.startsWith('labs/lessons/') && name.endsWith('.java')) {
       const first = /^(?:public\s+)?(?:final\s+|abstract\s+)?(?:class|record|enum|interface)\s+(\w+)/m.exec(read(`${dir}/${name}`));
       if (!first || first[1] + '.java' !== name) fail(`${dir}/${name}`, 'has to declare first the class it is named after: java File.java runs the first class of the file');
     }
@@ -198,6 +209,24 @@ for (const [key, t] of Object.entries(traces)) {
     continue;
   }
   if (t.jdk !== course.jdk) fail(where, `was recorded with JDK ${t.jdk}; the course pins ${course.jdk}`);
+  // The recording of a folder is its commands: what each one printed is what its record says, and the graph is of the modules its files declare.
+  if (t.project) {
+    const at = `${key.startsWith('control/') ? 'fragments' : 'models'}/${key}`, dir = rel(at);
+    // It has been said: run.txt chooses a file that is not there.
+    if (chosenOf(dir).some((f) => !files.includes(`${at}/${f}`))) continue;
+    if (t.sha256 !== r.sha256 || t.source.join('\n') !== textOf(dir, chosenOf(dir)) || t.others.join() !== filesOf(dir).filter((f) => !chosenOf(dir).includes(f)).join()) fail(where, 'is behind its program; run node scripts/verify.mjs');
+    const ran = t.steps.slice(1).map(({ run, exit, out }) => ({ run, exit, out }));
+    if (JSON.stringify(ran) !== JSON.stringify(r.runs)) fail(where, 'does not say of each command what its record says');
+    for (const [n, l] of t.source.entries()) if (l.length > 42) fail(where, `line ${n + 1} has ${l.length} characters, and the drawing holds 42`);
+    if (t.source.length > 20) fail(where, `shows ${t.source.length} lines, and the drawing holds 20: choose its files in run.txt, with # show`);
+    if (ran.map((x) => x.run).join('\n') !== runOf(dir).join('\n')) fail(where, 'does not run the commands of run.txt');
+    for (const f of filesOf(dir).filter((x) => x.endsWith('module-info.java'))) {
+      const own = read(`${at}/${f}`), name = /module\s+([\w.]+)/.exec(own)[1], m = t.declared.find((x) => x.name === name);
+      const said = (word) => [...own.matchAll(new RegExp(`^\\s*${word}\\s+(?:transitive\\s+|static\\s+)?([\\w.]+)`, 'gm'))].map((x) => x[1]).sort().join();
+      if (!m || ['requires', 'exports', 'opens', 'provides', 'uses'].some((word) => said(word) !== m[word].map((x) => (Array.isArray(x) ? x[0] : x)).sort().join())) fail(where, `does not draw what ${f} declares`);
+    }
+    continue;
+  }
   if (sha(t.source.join('\n') + '\n') !== r.sha256) fail(where, 'is behind its program; run node scripts/verify.mjs');
   const end = t.kind === 'runs' ? t.steps[t.steps.length - 1] : null;
   const kind = t.kind === 'compile-error' ? 'compile-error' : end?.exception ? 'throws' : end?.stuck ? 'timeout' : r.kind === 'exit' ? 'exit' : 'prints';
@@ -270,6 +299,7 @@ for (const l of course.lessons) {
         if (m[1] !== nn) fail(at, `runs a program of lesson ${m[1]}`);
         else if (!files.includes(`labs/lessons/${m[1]}/${m[2]}`)) fail(at, `runs ${m[0]}, which is not in the kit`);
       }
+      for (const m of (s.command || '').matchAll(/lessons\/(\d\d)\/(\w+)(?![\w.\/])/g)) if (m[2] !== 'data' && !projects.includes(`labs/lessons/${nn}/${m[2]}`)) fail(at, `takes ${m[0]}, which is not a program of the lesson`);
       for (const m of (s.command || '').matchAll(/^(timeout \d+ )?java (lessons\/\S+)$/gm)) {
         if (m[1]) endless.delete('labs/' + m[2]);
         else if (results.get('labs/' + m[2].replace(/\.java$/, ''))?.kind === 'timeout') fail(at, `runs ${m[2]}, which does not end, without timeout`);
@@ -279,6 +309,17 @@ for (const l of course.lessons) {
     }
     if (!l.lab.some((s) => new RegExp(`^lab check ${l.id}$`, 'm').test(s.command))) fail(where, `its lab has to end with lab check ${l.id}`);
     if (!programs) fail(where, `has no programs in labs/lessons/${nn}`);
+    // Of a program that is a folder, the lab types the commands whose results the record keeps.
+    const typed = l.lab.map((s) => s.command).join('\n');
+    for (const p of projects.filter((x) => x.startsWith(`labs/lessons/${nn}/`))) {
+      const name = path.posix.basename(p), from = new RegExp(`^cp -r (?:/lab/)?lessons/${nn}/${name} /tmp(?:/)? && cd /tmp/${name}$`, 'm').exec(typed);
+      if (!from) {
+        fail(where, `its lab does not copy ${name} to a folder where it can work`);
+        continue;
+      }
+      const rest = typed.slice(from.index + from[0].length), own = rest.slice(0, (/^cp -r /m.exec(rest) ?? { index: rest.length }).index).split('\n').filter((c) => c.trim() && !/^(?:(cat|ls|cd|lab check) |exit$)/.test(c));
+      if (own.join('\n') !== runOf(rel(p)).join('\n')) fail(where, `its lab does not type the commands of ${name}/run.txt: ${JSON.stringify(own)}`);
+    }
   }
   if (!fs.existsSync(rel('lessons', l.slug + '.html'))) fail(where, 'has no page; run node scripts/build.mjs');
 }

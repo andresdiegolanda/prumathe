@@ -1,0 +1,2 @@
+# show shop/module-info.java shop/shop/Main.java orders/module-info.java
+javac -d out --module-source-path . -m shop,orders,money

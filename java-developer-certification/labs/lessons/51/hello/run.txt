@@ -1,0 +1,9 @@
+javac -d out module-info.java hello/Main.java
+java -p out -m hello/hello.Main
+jar -c -f hello.jar -e hello.Main -C out .
+java -p hello.jar -m hello
+java -jar hello.jar
+jdeps -s hello.jar
+jlink -p hello.jar --add-modules hello --output image
+image/bin/java -m hello
+image/bin/java --list-modules

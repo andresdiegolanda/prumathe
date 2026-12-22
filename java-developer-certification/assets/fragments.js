@@ -611,6 +611,147 @@ window.JAVA_FRAGMENTS = {
   "kind": "prints",
   "out": "4\n"
  },
+ "control/46/c1": {
+  "code": "import java.io.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws IOException {\n    var in = new StringReader(\"sol\");\n    char c = in.read();\n    System.out.println(c);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: possible lossy conversion from int to char"
+   }
+  ]
+ },
+ "control/46/c2": {
+  "code": "import java.io.*;\n\npublic class Main {\n  static class Pipe\n      extends ByteArrayInputStream {\n    Pipe() { super(new byte[3]); }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws IOException {\n    var in = new BufferedInputStream(\n        new Pipe());\n    in.close();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "closed\nend\n"
+ },
+ "control/46/c3": {
+  "code": "import java.io.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws IOException {\n    var in = new ByteArrayOutputStream();\n    var o = new BufferedOutputStream(in);\n    o.write(65);\n    o.write(66);\n    System.out.println(in.size());\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "control/47/c1": {
+  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  String b = \"B\";\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + m.b);\n  }\n}",
+  "kind": "prints",
+  "out": "nullB\n"
+ },
+ "control/47/c2": {
+  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  static class Key { }\n  Key key = new Key();\n  public static void main(String[] args)\n      throws IOException {\n    var out = new ObjectOutputStream(\n        new ByteArrayOutputStream());\n    out.writeObject(new Main());\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.NotSerializableException",
+  "message": "Main$Key",
+  "line": 11,
+  "out": ""
+ },
+ "control/47/c3": {
+  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  Main() { System.out.print(\"new \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "new end\n"
+ },
+ "control/48/c1": {
+  "code": "import java.nio.file.Path;\n\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a/b\");\n    Path b = Path.of(\"a/c/d\");\n    System.out.println(a.relativize(b));\n  }\n}",
+  "kind": "prints",
+  "out": "../c/d\n"
+ },
+ "control/48/c2": {
+  "code": "import java.nio.file.Path;\n\npublic class Main {\n  public static void main(String[] args) {\n    Path p = Path.of(\"a\");\n    p.resolve(\"b\");\n    p = p.resolve(\"/c\");\n    System.out.println(p.resolve(\"d\"));\n  }\n}",
+  "kind": "prints",
+  "out": "/c/d\n"
+ },
+ "control/48/c3": {
+  "code": "import java.io.IOException;\nimport java.nio.file.*;\n\npublic class Main {\n  public static void main(String[] args)\n      throws IOException {\n    Path p = Path.of(\"x/../no/./here\");\n    System.out.println(p.normalize());\n    System.out.println(Files.exists(p));\n  }\n}",
+  "kind": "prints",
+  "out": "no/here\nfalse\n"
+ },
+ "control/49/c1": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(new lib.b.Two());\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib.a;\n}\n// lib/lib/a/One.java\npackage lib.a;\n\npublic record One() {}\n// lib/lib/b/Two.java\npackage lib.b;\n\npublic record Two() {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package lib.b is not visible"
+   }
+  ]
+ },
+ "control/49/c2": {
+  "code": "// api/module-info.java\nmodule api {\n}\n// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var me = Main.class.getModule();\n    ModuleLayer.boot().modules().stream()\n        .filter(me::canRead)\n        .map(Module::getName)\n        .filter(n -> n.length() < 4)\n        .sorted()\n        .forEach(System.out::println);\n  }\n}\n// log/module-info.java\nmodule log {\n}\n// web/module-info.java\nmodule web {\n  requires transitive api;\n  requires log;\n}\n$ javac -d out --module-source-path . -m app,web,api,log\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "api\napp\nweb\n"
+ },
+ "control/49/c3": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var box = Class.forName(\"lib.Box\");\n    var f = box.getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib;\n}\n// lib/lib/Box.java\npackage lib;\n\npublic class Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.lang.reflect.InaccessibleObjectException",
+  "message": "Unable to make field private static int lib.Box.size accessible: module lib does not \"opens lib\" to module app",
+  "line": 0,
+  "out": ""
+ },
+ "control/50/c1": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n  uses api.Job;\n}\n// api/api/Job.java\npackage api;\n\npublic interface Job {}\n// app/module-info.java\nmodule app {\n  requires api;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var jobs = java.util.ServiceLoader\n        .load(api.Job.class);\n    System.out.println(\n        jobs.stream().count());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Job with plug.Print;\n}\n// plug/plug/Print.java\npackage plug;\n\npublic class Print implements api.Job {}\n$ javac -d out --module-source-path . -m app,plug\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Job: module app does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "control/50/c2": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Job.java\npackage api;\n\npublic interface Job {}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Job;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var jobs = java.util.ServiceLoader\n        .load(api.Job.class);\n    System.out.println(\n        jobs.stream().count());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Job with plug.Print;\n}\n// plug/plug/Print.java\npackage plug;\n\npublic class Print implements api.Job {}\n$ javac -d out --module-source-path . -m app,plug\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "control/50/c3": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Job.java\npackage api;\n\npublic interface Job {}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Job;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var jobs = java.util.ServiceLoader\n        .load(api.Job.class);\n    System.out.println(\n        jobs.stream().count());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Job with plug.Print;\n}\n// plug/plug/Print.java\npackage plug;\n\npublic class Print implements api.Job {\n  public Print(String name) {}\n}\n$ javac -d out --module-source-path . -m app,plug",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the service implementation does not have a default constructor: Print"
+   }
+  ]
+ },
+ "control/51/c1": {
+  "code": "// app/module-info.java\nmodule app {\n  requires my.tool.core;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = tool.Tool.class.getModule();\n    System.out.println(m.getName());\n  }\n}\n// lib/tool/Tool.java\npackage tool;\n\npublic class Tool {}\n$ javac -d o lib/tool/Tool.java\n$ jar -c -f my_tool-core-2.0.jar -C o .\n$ javac -p my_tool-core-2.0.jar -d out app/module-info.java app/app/Main.java\n$ java -p my_tool-core-2.0.jar:out -m app/app.Main",
+  "kind": "prints",
+  "out": "my.tool.core\n"
+ },
+ "control/51/c2": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = Main.class.getModule();\n    System.out.println(m.getName());\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -cp out app.Main",
+  "kind": "prints",
+  "out": "null\n"
+ },
+ "control/51/c3": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(tool.Tool.NAME);\n  }\n}\n// lib/tool/Tool.java\npackage tool;\n\npublic class Tool {\n  public static final String NAME = \"tool\";\n}\n$ javac -d o lib/tool/Tool.java\n$ jar -c -f tool.jar -C o .\n$ javac -cp tool.jar -d out app/module-info.java app/app/Main.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/app/Main.java",
+    "line": 5,
+    "message": "package tool is not visible"
+   }
+  ]
+ },
+ "control/52/c1": {
+  "code": "import java.util.Locale;\nimport java.util.ResourceBundle;\n\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    Locale asked = Locale.JAPAN;\n    var t = ResourceBundle.getBundle(\n        \"Text\", asked);\n    String a = t.getString(\"a\");\n    String b = t.getString(\"b\");\n    System.out.println(a + b);\n  }\n}",
+  "kind": "prints",
+  "out": "32\n"
+ },
+ "control/52/c2": {
+  "code": "import java.text.NumberFormat;\nimport java.util.Locale;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = NumberFormat\n        .getInstance(Locale.US);\n    System.out.println(f.parse(\"3x4\") + \" \"\n        + f.parse(\"5,0\"));\n  }\n}",
+  "kind": "prints",
+  "out": "3 50\n"
+ },
+ "control/52/c3": {
+  "code": "import java.text.NumberFormat;\nimport java.util.Locale;\n\npublic class Main {\n  public static void main(String[] args) {\n    var f = NumberFormat\n        .getPercentInstance(Locale.US);\n    System.out.println(f.format(1.5));\n  }\n}",
+  "kind": "prints",
+  "out": "150%\n"
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

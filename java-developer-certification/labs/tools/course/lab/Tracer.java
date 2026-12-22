@@ -108,6 +108,10 @@ import java.util.regex.Pattern;
  * an order that is always the same, and each step has the frames of all of them, what each one is
  * doing, and who has each monitor.
  *
+ * <p>With io, the program runs in a folder of its own, and a step says which files there are in it
+ * and what they hold; and a stream, a Path, a Locale and a bundle say what {@link Wires} reads in
+ * them. A program that is a folder is recorded by {@link Project}, a step per command.
+ *
  * <p>An object of an inner class keeps the object it was created from in a field that the compiler
  * adds, and an object of a local class the variables it captured: those are recorded as fields.
  */
@@ -116,7 +120,7 @@ final class Tracer {
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes", "threads");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes", "threads", "io");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -165,6 +169,8 @@ final class Tracer {
   private boolean loggers;
   /** Whether a collection says what it keeps inside. */
   private boolean inside;
+  /** The folder of the program, when its files, its streams, its paths and its bundles are recorded. */
+  private Path ground;
   /** For each step, twice the frames it left, and one more when it opened or closed one. */
   private final List<Integer> flat = new ArrayList<>();
   /** The line of each step, also when it left a call open. */
@@ -174,7 +180,9 @@ final class Tracer {
 
   /** The recording of one file, as one line of JSON. */
   static String trace(Path file, Set<String> more) throws Exception {
+    if (Project.is(file)) return Project.trace(file);
     Runner.Compiled c = Runner.compile(file);
+    Path ground = null;
     try {
       StringBuilder b = new StringBuilder("{\"file\":").append(Runner.quote(c.name())).append(",\"jdk\":").append(Runner.quote(Runtime.version().toString())).append(",\"source\":[");
       String[] lines = c.source().stripTrailing().split("\n", -1);
@@ -204,6 +212,7 @@ final class Tracer {
       tracer.unwind = more.contains("unwind");
       tracer.loggers = more.contains("loggers");
       tracer.inside = more.contains("inside");
+      if (more.contains("io")) tracer.ground = ground = Runner.ground(file);
       if (more.contains("pipes")) {
         // The first run of each lambda, as with the ones below.
         tracer.patterns = new HashSet<>(tracer.patterns);
@@ -227,6 +236,7 @@ final class Tracer {
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
+      if (ground != null) Runner.delete(ground);
     }
   }
 
@@ -324,7 +334,8 @@ final class Tracer {
     LaunchingConnector connector = Bootstrap.virtualMachineManager().defaultConnector();
     Map<String, Connector.Argument> args = connector.defaultArguments();
     args.get("main").setValue(main);
-    args.get("options").setValue("-Duser.language=en -Duser.country=US -Duser.timezone=UTC -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp \"" + work + "\"");
+    args.get("options").setValue("-Duser.language=en -Duser.country=US -Duser.timezone=UTC -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp \"" + work + (ground == null ? "" : java.io.File.pathSeparator + ground) + "\"");
+    if (ground != null) args.get("home").setValue(there(work, ground).toString());
     VirtualMachine vm = connector.launch(args);
     Process process = vm.process();
     process.getOutputStream().close();
@@ -388,7 +399,8 @@ final class Tracer {
                 other.enable();
               }
             }
-            for (String type : RETURNS) {
+            // Reading and writing call the methods of String thousands of times, and hand none of what they answer to a line of the program.
+            for (String type : ground == null ? RETURNS : List.<String>of()) {
               MethodExitRequest answer = requests.createMethodExitRequest();
               answer.addClassFilter(type);
               answer.addThreadFilter(thread);
@@ -455,6 +467,14 @@ final class Tracer {
     }
     out.join(2000);
     return whole;
+  }
+
+  /** The debugging interface starts the program where the kit is: a java of its own goes first to the folder of the program. */
+  private static Path there(Path work, Path ground) throws IOException {
+    Path java = Files.createDirectories(work.resolve(".home/bin")).resolve("java");
+    Files.writeString(java, "#!/bin/sh\ncd '" + ground + "' && exec '" + Path.of(System.getProperty("java.home"), "bin", "java") + "' \"$@\"\n");
+    if (!java.toFile().setExecutable(true)) throw new IOException("cannot run " + java);
+    return work.resolve(".home");
   }
 
   /** What an exception that has just been thrown has ahead: each frame, from the one that threw it, with its line and the line where something waits for it, or 0. */
@@ -775,6 +795,12 @@ final class Tracer {
     }
     b.append("],\"out\":").append(Runner.quote(output()));
     if (weaver != null) b.append(weaver.json());
+    if (ground != null) {
+      String files = Wires.files(ground);
+      b.append(",\"files\":").append(files);
+      String locale = files.contains(".properties\"") ? Wires.fallback(thread.virtualMachine()) : null;
+      if (locale != null) b.append(",\"locale\":").append(Runner.quote(locale));
+    }
     if (flying != null) b.append(",\"flying\":").append(numbers.get(flying.uniqueID()));
     if (thrown != null) {
       b.append(",\"thrown\":[").append(thrown).append(']');
@@ -927,6 +953,10 @@ final class Tracer {
     }
     boolean box = BOXES.contains(type);
     if (!box && !types.contains(type)) {
+      if (ground != null) {
+        String wire = Wires.describe(object, type, this, todo);
+        if (wire != null) return "\"id\":" + number + "," + wire + ",\"opaque\":true";
+      }
       if (type.equals("java.lang.StringBuilder") || (type.startsWith("java.time.") && object.referenceType().fieldByName("detailMessage") == null)) {
         // Its text says what it holds. A class that is not public goes by the name of the one it extends.
         String text = ask(object, "toString");

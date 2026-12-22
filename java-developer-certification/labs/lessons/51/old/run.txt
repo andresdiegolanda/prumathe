@@ -1,0 +1,6 @@
+javac -d o old/util/Old.java
+jar -c -f old-util-1.2.jar -C o .
+jar -d -f old-util-1.2.jar | grep . | sort
+jdeps --print-module-deps old-util-1.2.jar
+javac -p old-util-1.2.jar -d out app/module-info.java app/app/Main.java
+java -p old-util-1.2.jar:out -m app/app.Main

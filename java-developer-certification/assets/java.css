@@ -234,6 +234,14 @@ html[data-theme='projector'] {
 .quiz-code code {
   counter-reset: line;
 }
+/* The commands under the files of a program that is a folder: they have no number, and wrap. */
+.quiz-code .cmd {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .quiz-code .ln::before {
   counter-increment: line;
   content: counter(line);

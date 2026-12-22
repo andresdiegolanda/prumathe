@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "data": "eeb7bb9509d58a2ab34013fb6c210cd91affb2b9170d31a3953a7d14859ccdcc",
+  "fragments": [
+    {"file":"Back.java","sha256":"c18836f481bdc01924fa0a3c688f0ec33b7484ec96b3a9a00d64d0a34f077be2","kind":"prints","out":"1250.5 12\n"},
+    {"file":"BackGermany.java","sha256":"96330a7703a3884b1f0d39ae02a527871994ba11959baca05008f523af55b3b6","kind":"prints","out":"1.25 12\n"},
+    {"file":"BackLetters.java","sha256":"7e62ced02ae23d7610a1791f5974868b76176ef8bed25b8f91afa859a48339d6","kind":"throws","exception":"java.text.ParseException","message":"Unparseable number: \"boxes 12\"","line":11,"out":""},
+    {"file":"Ladder.java","sha256":"a7b0ff331008a42fd75127cf2e521753e21a73c788f255b8c510e3e65f5ed97d","kind":"prints","out":"che, hola\nfine\n"},
+    {"file":"LadderFrench.java","sha256":"4ec3f09c3c4caff0eea8e332159b59c55c37b3239b99856d20550b379d9559eb","kind":"prints","out":"hi there\nfine\n"},
+    {"file":"LadderNoKey.java","sha256":"6375f52bb01955af45a7668d76f406cc9843d408d058a5cec7b0ceb3d3ccc609","kind":"throws","exception":"java.util.MissingResourceException","message":"Can't find resource for bundle java.util.PropertyResourceBundle, key ya","line":11,"out":"hi there\n"},
+    {"file":"Show.java","sha256":"beefbc77b388658da4d524aa8da7e3642e03e2fd98bc3c6b79c76bd70f8fc1d2","kind":"prints","out":""},
+    {"file":"ShowGermany.java","sha256":"452dffe5647744f305dcab058df532921decfb2521959c3b96b5bbca3bf2b9b5","kind":"prints","out":""}
+  ]
+}

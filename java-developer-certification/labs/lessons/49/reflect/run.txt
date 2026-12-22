@@ -1,0 +1,2 @@
+javac -d out --module-source-path . -m shop,tax
+java -p out -m shop/shop.Main

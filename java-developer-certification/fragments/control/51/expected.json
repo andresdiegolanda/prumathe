@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1","sha256":"3cd716663265440e67b3d4b21810326c00417ac4980deccbc4d5abe66e39dc68","kind":"prints","out":"my.tool.core\n","runs":[{"run":"javac -d o lib/tool/Tool.java","exit":0,"out":""},{"run":"jar -c -f my_tool-core-2.0.jar -C o .","exit":0,"out":""},{"run":"javac -p my_tool-core-2.0.jar -d out app/module-info.java app/app/Main.java","exit":0,"out":""},{"run":"java -p my_tool-core-2.0.jar:out -m app/app.Main","exit":0,"out":"my.tool.core\n"}]},
+    {"file":"c2","sha256":"0d4284e6991bef57f6d2e5824a80a6f2d6ca3fbcbb576c38ab7fa5276c0e0299","kind":"prints","out":"null\n","runs":[{"run":"javac -d out module-info.java app/Main.java","exit":0,"out":""},{"run":"java -cp out app.Main","exit":0,"out":"null\n"}]},
+    {"file":"c3","sha256":"d3f84600f1429ddbeaf9662e5d334b9a132fe85e692a46460cd8f5f22d4ded45","kind":"compile-error","errors":[{"code":"javac","file":"app/app/Main.java","line":5,"message":"package tool is not visible"}],"runs":[{"run":"javac -d o lib/tool/Tool.java","exit":0,"out":""},{"run":"jar -c -f tool.jar -C o .","exit":0,"out":""},{"run":"javac -cp tool.jar -d out app/module-info.java app/app/Main.java","exit":1,"out":"app/app/Main.java:5: error: package tool is not visible\n    System.out.println(tool.Tool.NAME);\n                       ^\n  (package tool is declared in the unnamed module, but module app does not read it)\n1 error\n"}]}
+  ]
+}

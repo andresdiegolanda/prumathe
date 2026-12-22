@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1","sha256":"34cfdda32a4d09ac6ff3c81b5772fa8e18755429d8c646ece555dd7c77828c67","kind":"throws","exception":"java.util.ServiceConfigurationError","message":"api.Job: module app does not declare `uses`","line":0,"out":"","runs":[{"run":"javac -d out --module-source-path . -m app,plug","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":1,"out":"Exception in thread \"main\" java.util.ServiceConfigurationError: api.Job: module app does not declare `uses`\n\tat java.base/java.util.ServiceLoader.fail(ServiceLoader.java:593)\n\tat java.base/java.util.ServiceLoader.checkCaller(ServiceLoader.java:579)\n\tat java.base/java.util.ServiceLoader.<init>(ServiceLoader.java:507)\n\tat java.base/java.util.ServiceLoader.load(ServiceLoader.java:1698)\n\tat app/app.Main.main(Main.java:6)\n"}]},
+    {"file":"c2","sha256":"66509e96f8d5da5dd83fb2c44f56bd8be47abe5e1c1ead61ad39b92d5c5dff31","kind":"prints","out":"1\n","runs":[{"run":"javac -d out --module-source-path . -m app,plug","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":0,"out":"1\n"}]},
+    {"file":"c3","sha256":"66cfbaca57f4c92fa343d47f6a26f59df5a7c818b3e72f5550263afa02113ed3","kind":"compile-error","errors":[{"code":"javac","file":"./plug/module-info.java","line":3,"message":"the service implementation does not have a default constructor: Print"}],"runs":[{"run":"javac -d out --module-source-path . -m app,plug","exit":1,"out":"./plug/module-info.java:3: error: the service implementation does not have a default constructor: Print\n  provides api.Job with plug.Print;\n                            ^\n1 error\n"}]}
+  ]
+}

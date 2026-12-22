@@ -1,0 +1,6 @@
+# show app/module-info.java app/app/Main.java
+javac -d l lib/lib/Lib.java
+jar -c -f lib.jar -C l .
+javac -p lib.jar -d a app/module-info.java app/app/Main.java
+jar -c -f app.jar -C a .
+java -p app.jar:lib.jar -m app/app.Main

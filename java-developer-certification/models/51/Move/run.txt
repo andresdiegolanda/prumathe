@@ -1,0 +1,6 @@
+# show app/app/Main.java
+javac -d l lib/lib/Lib.java
+jar -c -f lib.jar -C l .
+javac -cp lib.jar -d a app/app/Main.java
+jar -c -f app.jar -C a .
+java -cp app.jar:lib.jar app.Main

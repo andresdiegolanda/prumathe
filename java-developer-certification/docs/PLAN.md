@@ -14,16 +14,6 @@ A lesson is built with its model of three scenes, its lab and its three checkpoi
 
 Una lección se construye con su modelo de tres escenas, su laboratorio y sus tres preguntas de control ([TEACHING.md](TEACHING.md)). Falta construir en cada lección: sus trampas y su parte del banco; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve. La portada del curso va a sumar la entrada a la capa de examen.
 
-## What each unit adds to the drawing / Qué le suma cada unidad al dibujo
-
-| Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
-|---|---|---|
-| 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
-
-Three figures are not memory and are drawn by hand: the pipes of input and output, the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording; so are the type tree of unit 4 and the shapes of the functions of unit 5, which come from the compiler, and the pipeline of a stream, of unit 6, which comes from running the program once more: [TEACHING.md](TEACHING.md) says how.
-
-Tres figuras no son memoria y se dibujan a mano: las tuberías de entrada y salida, el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación; también el árbol de tipos de la unidad 4 y las formas de las funciones de la unidad 5, que salen del compilador, y la cadena de un stream, de la unidad 6, que sale de correr el programa una vez más: [TEACHING.md](TEACHING.md) dice cómo.
-
 ## The live viewer / El visor en vivo
 
 The recorder of the kit is built: `lab trace File.java` prints the recording of a program, and [TEACHING.md](TEACHING.md) says what it records. The live viewer is the same mechanism on the reader's machine: a page served by the kit at `127.0.0.1:18099` that draws a recording with the drawing of the course and steps forward and back. It also takes a file of the reader's own. The lab of lesson 00 will end by opening it, and each lab will say what to look at in it.
@@ -173,9 +163,9 @@ Un anexo para ese examen no está decidido. Dos cosas lo abaratan y están desde
 
 ## The lessons / Las lecciones
 
-For each lesson: its scope, its model, its lab and its traps. The title, the objectives and the number of questions are in [`assets/curriculum.js`](../assets/curriculum.js).
+The 53 lessons are written, and each one owns its scope, its model and its lab. What is left here of each one is its traps, which the catalog and the bank will take. The title, the objectives and the number of questions are in [`assets/curriculum.js`](../assets/curriculum.js).
 
-De cada lección: su alcance, su modelo, su laboratorio y sus trampas. El título, los objetivos y la cantidad de preguntas están en [`assets/curriculum.js`](../assets/curriculum.js).
+Las 53 lecciones están escritas, y cada una es dueña de su alcance, su modelo y su laboratorio. De cada una quedan acá sus trampas, que van a tomar el catálogo y el banco. El título, los objetivos y la cantidad de preguntas están en [`assets/curriculum.js`](../assets/curriculum.js).
 
 ### Units 0 and 1 / Unidades 0 y 1
 
@@ -451,79 +441,41 @@ Las lecciones 41 a 45 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 8. From the program to the world / Unidad 8. Del programa al mundo
 
+Lessons 46 to 52 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey M, an object is saved to a file and comes back, through 46, 47 and 48, journey N, a module asks for a service, through 49 and 50, and journey O, a message in another language, through 52.
+
+Las lecciones 46 a 52 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido M, un objeto se guarda en un archivo y vuelve, por la 46, la 47 y la 48, el recorrido N, un módulo pide un servicio, por la 49 y la 50, y el recorrido O, un mensaje en otro idioma, por la 52.
+
 **46 · Bytes and characters / Bytes y caracteres**
 
-- Scope: byte streams and character streams; how one wraps the other; the console.
-- Model: fitted pipes: each wrapper is a layer.
-- Lab: copying bytes, reading lines, a console that is not there.
 - Traps: `read()` returns `int`; `System.console()` can be `null`; closing the outer one closes the inner one; `PrintWriter` does not throw `IOException`.
-- Alcance: flujos de bytes y flujos de caracteres; cómo se envuelven unos en otros; la consola.
-- Modelo: tuberías encajadas: cada envoltorio es una capa.
-- Laboratorio: copiar bytes, leer líneas, una consola que no está.
 - Trampas: `read()` devuelve `int`; `System.console()` puede ser `null`; cerrar el de afuera cierra el de adentro; `PrintWriter` no tira `IOException`.
 
 **47 · An object turned into bytes / Un objeto hecho bytes**
 
-- Scope: serializing flattens the graph of objects that can be reached; `transient` and `static` do not travel. On reading, another object is born, without running its constructor.
-- Model: the graph of objects, its bytes and the new graph that comes back.
-- Lab: a round trip, `transient` and `static` fields, a superclass that is not serializable.
 - Traps: a field of a type that is not serializable; the value of a `transient` on the way back; the constructor that does not run and the one that does; `==` between the original and the one read.
-- Alcance: serializar aplana el grafo de objetos alcanzable; `transient` y `static` no viajan. Al leer nace otro objeto, sin correr su constructor.
-- Modelo: el grafo de objetos, sus bytes y el grafo nuevo que vuelve.
-- Laboratorio: ida y vuelta, campos `transient` y `static`, una superclase que no es serializable.
 - Trampas: un campo de un tipo no serializable; el valor de un `transient` al volver; el constructor que no corre y el que sí; `==` entre el original y el leído.
 
 **48 · Paths and files / Caminos y archivos**
 
-- Scope: a `Path` is a list of names that does not touch the disk; `Files` does touch it. Walking a tree returns a lazy stream that has to be closed.
-- Model: the path as a row of segments that is resolved, normalized or made relative; a small tree of files.
-- Lab: operations of `Path`, copying and moving, walking a tree.
 - Traps: `resolve` with an absolute path; `relativize` between absolute and relative; `normalize` does not look at the disk; the result nobody stored; deleting a directory with content; `walk` versus `list`.
-- Alcance: un `Path` es una lista de nombres que no toca el disco; `Files` sí lo toca. Recorrer un árbol devuelve un stream perezoso que hay que cerrar.
-- Modelo: el camino como fila de segmentos que se resuelve, se normaliza o se hace relativo; un árbol de archivos chico.
-- Laboratorio: operaciones de `Path`, copiar y mover, recorrer un árbol.
 - Trampas: `resolve` con un camino absoluto; `relativize` entre absoluto y relativo; `normalize` no mira el disco; el resultado que nadie guardó; borrar un directorio con contenido; `walk` frente a `list`.
 
 **49 · Modules: who sees whom / Módulos: quién ve a quién**
 
-- Scope: `module-info.java`: what a module requires, what it exports and what it opens to reflection. Readability and accessibility.
-- Model: the module graph, with its `requires` arrows and its packages exported, open or closed.
-- Lab: two modules, `requires transitive`, reflection with `opens`.
 - Traps: public but not exported; packages are exported, not classes or modules; who reads whom with `transitive`; `opens` versus `exports`; dependencies in a cycle.
-- Alcance: `module-info.java`: qué necesita un módulo, qué exporta y qué abre a la reflexión. Legibilidad y accesibilidad.
-- Modelo: el grafo de módulos, con sus flechas de `requires` y sus paquetes exportados, abiertos o cerrados.
-- Laboratorio: dos módulos, `requires transitive`, reflexión con `opens`.
 - Trampas: público pero no exportado; se exportan paquetes, no clases ni módulos; quién lee a quién con `transitive`; `opens` frente a `exports`; dependencias en ciclo.
 
 **50 · Services between modules / Servicios entre módulos**
 
-- Scope: service interface, provider and consumer: `provides`, `uses` and `ServiceLoader`.
-- Model: three modules and the loader that joins `uses` with `provides`.
-- Lab: a service with two providers.
 - Traps: `uses` in the wrong module; exporting the package of the provider; a provider that cannot be created.
-- Alcance: interfaz de servicio, proveedor y consumidor: `provides`, `uses` y `ServiceLoader`.
-- Modelo: tres módulos y el cargador que une `uses` con `provides`.
-- Laboratorio: un servicio con dos proveedores.
 - Trampas: `uses` en el módulo equivocado; exportar el paquete del proveedor; un proveedor que no se puede crear.
 
 **51 · Compile, package and migrate / Compilar, empaquetar y migrar**
 
-- Scope: `javac`, `java`, `jar`, `jdeps` and `jlink` with the options of the exam. Named, automatic and unnamed modules; migrating from the bottom up and from the top down.
-- Model: from the tree of sources to the JAR and to the runtime image, with each command as an arrow.
-- Lab: compiling and running a module, building a modular JAR, an image with `jlink`, the name of an automatic module.
 - Traps: `-p` versus `-cp`; `-m` with no main class; the automatic name that comes from the file; what the code of the class path can read and what it cannot.
-- Alcance: `javac`, `java`, `jar`, `jdeps` y `jlink` con las opciones del examen. Módulos con nombre, automáticos y sin nombre; migrar de abajo hacia arriba y de arriba hacia abajo.
-- Modelo: del árbol de fuentes al JAR y a la imagen de ejecución, con cada comando como una flecha.
-- Laboratorio: compilar y correr un módulo, armar un JAR modular, una imagen con `jlink`, el nombre de un módulo automático.
 - Trampas: `-p` frente a `-cp`; `-m` sin clase principal; el nombre automático que sale del archivo; qué puede leer el código del classpath y qué no.
 
 **52 · One program, several languages / Un programa, varios idiomas**
 
-- Scope: `Locale`; how a `ResourceBundle` is searched for; formatting and parsing messages, numbers, currency, percentages, dates and times.
-- Model: the ladder of bundles: the key is searched from the most specific one to the general one.
-- Lab: the search for bundles, formats, parsing a number.
 - Traps: the search order with the default locale in the middle; the key that comes from the parent; `parse` that stops at the first invalid character; the percentage multiplies by 100; a time pattern on a date.
-- Alcance: `Locale`; cómo se busca un `ResourceBundle`; dar formato y leer mensajes, números, moneda, porcentajes, fechas y horas.
-- Modelo: la escalera de bundles: la clave se busca del más específico al general.
-- Laboratorio: búsqueda de bundles, formatos, lectura de un número.
 - Trampas: el orden de búsqueda con el locale por defecto en el medio; la clave que viene del padre; `parse` que se detiene en el primer carácter inválido; el porcentaje multiplica por 100; un patrón de hora sobre una fecha.

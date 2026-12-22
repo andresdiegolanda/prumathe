@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "data": "0186eef4f05f9b8944723aa173fa7a3e01e783c1cd60e2751cd9d232c81b9580",
+  "fragments": [
+    {"file":"Ask.java","sha256":"7b8e1863c4dc16d4a0e8e047d33c72846b4dfefd05d8aad90bf0f0580b41612b","kind":"prints","out":"there is no console\nhello, Ana\n"},
+    {"file":"Buffer.java","sha256":"242c6137d232e47f90b30c033173c00880763c7db832b481b790a9ed27437f68","kind":"prints","out":"after write: 0\nafter flush: 1\nafter close: 2\n"},
+    {"file":"Charsets.java","sha256":"b5cb6333e6e936247b2fbb9f267b6bb4a852ada24b5a3381af156ae94801afc7","kind":"prints","out":"4 bytes\n3 characters in UTF-8\n4 characters in ISO-8859-1\n"},
+    {"file":"Copy.java","sha256":"d95bee8f5a2f699f997bdade574fbb56c26b987547ea3ea95f75b9f923469e83","kind":"prints","out":"read 4\nread 4\nread 2\nin the copy: 10\n"},
+    {"file":"Lines.java","sha256":"b5f7540220b5d2bb14826bfde25a29a7e758e14ae62c57c7e932a7c71db45083","kind":"prints","out":"lunes: 5\nmiércoles: 9\n"},
+    {"file":"Quiet.java","sha256":"2433257c77145501840cd1806ad5b11a9e4bbfca81b07551ef1d90825e4f05bb","kind":"throws","exception":"java.io.IOException","message":"disk full","line":7,"out":"PrintWriter says nothing; checkError: true\n"}
+  ]
+}

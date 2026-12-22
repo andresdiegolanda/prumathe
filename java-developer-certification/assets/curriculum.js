@@ -4862,6 +4862,711 @@ window.JAVA_COURSE = (() => {
     'api-copy-on-write',
   );
 
+  // 46 Bytes and characters
+  add(
+    'io-streams',
+    'nested-streams',
+    [
+      F(
+        B('A byte is not a character', 'Un byte no es un carácter'),
+        [
+          M('The file holds one character, ñ. In UTF-8 it takes two bytes: 195 and 177.', 'El archivo tiene un carácter, la ñ. En UTF-8 ocupa dos bytes: 195 y 177.', { after: 6, mark: ['#a.txt', '#in'] }),
+          M('read of an InputStream gives one byte, as an int from 0 to 255: the first half of the ñ.', 'read de un InputStream da un byte, como un int de 0 a 255: la primera mitad de la ñ.', { after: 7, mark: ['one'] }),
+          M('The third read gives -1: there is nothing left. That is why it returns an int and not a byte.', 'El tercer read da -1: no queda nada. Por eso devuelve un int y no un byte.', { after: 9, mark: ['two', 'three'] }),
+        ],
+        B('InputStream and OutputStream move bytes; Reader and Writer move characters. In both, read() returns an int, and -1 is the end. An InputStreamReader turns bytes into characters with a charset: if you give none, the default one, which is UTF-8 unless it was changed when the JVM started.', 'InputStream y OutputStream mueven bytes; Reader y Writer mueven caracteres. En los dos, read() devuelve un int, y -1 es el final. Un InputStreamReader convierte bytes en caracteres con un charset: si no le das ninguno, el que hay por defecto, que es UTF-8 salvo que se haya cambiado al arrancar la JVM.'),
+      ),
+      F(
+        B('One inside the other', 'Uno adentro del otro'),
+        [
+          M('Three objects. The FileInputStream takes bytes from the file, the InputStreamReader turns them into characters, and the BufferedReader gives lines.', 'Tres objetos. El FileInputStream saca bytes del archivo, el InputStreamReader los convierte en caracteres y el BufferedReader da líneas.', { after: 8, mark: ['#lines', '#ch', '#in'] }),
+          M('You ask only the one outside. readLine gives uno, without the end of line, and the buffer already holds the other 4 characters.', 'Solo le pedís al de afuera. readLine da uno, sin el fin de línea, y el buffer ya retiene los otros 4 caracteres.', { after: 9, mark: ['line->', '#lines'] }),
+          M('Closing the one outside closes the three.', 'Cerrar el de afuera cierra los tres.', { after: 11, mark: ['#lines', '#ch', '#in'] }),
+        ],
+        B('Each one takes the one it wraps in its constructor, and closing the outer one closes the inner one. In a try with resources, naming the outer one is enough. readLine returns null when there are no more lines.', 'Cada uno recibe en su constructor al que envuelve, y cerrar el de afuera cierra al de adentro. En un try con recursos alcanza con nombrar el de afuera. readLine devuelve null cuando no hay más líneas.'),
+      ),
+      F(
+        B('What stays in the buffer', 'Lo que queda en el buffer'),
+        [
+          M('write has returned, and the file is still empty: the 3 characters are in the buffer.', 'write ya volvió, y el archivo sigue vacío: los 3 caracteres están en el buffer.', { after: 8, mark: ['#out', '#out.txt'] }),
+          M('flush pushes them to the file.', 'flush los empuja hasta el archivo.', { after: 9, mark: ['#out.txt'] }),
+          M('close does the same before closing: the other 7 also arrive.', 'close hace lo mismo antes de cerrar: también llegan los otros 7.', { after: 11, mark: ['#out.txt', '#out'] }),
+        ],
+        B('What is written goes to the buffer, and gets to its place when the buffer fills up, with flush or with close. If you forget both, it can be lost, and nobody says so. PrintWriter does not throw either when it fails: you have to ask checkError().', 'Lo que se escribe va al buffer, y llega a destino cuando el buffer se llena, con flush o con close. Si te olvidás de los dos, se puede perder, y nadie avisa. PrintWriter tampoco tira cuando falla: hay que preguntarle a checkError().'),
+      ),
+    ],
+    B('In the first scene, change to FileReader, and say what the first read gives. In the second one, close the inner stream before reading. In the third one, forget to close, and then write with nobody listening.', 'En la primera escena, pasá a FileReader, y decí qué da el primer read. En la segunda, cerrá el de adentro antes de leer. En la tercera, olvidate de cerrar, y después escribí cuando ya no hay nadie del otro lado.'),
+    [
+      Q(
+        ASK,
+        [prints('s'), prints('115'), R('It throws an IOException', 'Tira una IOException', { kind: 'throws', exception: 'java.io.IOException' }), noCompile],
+        3,
+        B('read() returns an int, so that -1 fits. An int does not go into a char without a cast.', 'read() devuelve un int, para que quepa el -1. Un int no entra en un char sin un cast.'),
+        [B('It would be so with a cast: char c = (char) in.read().', 'Sería así con un cast: char c = (char) in.read().'), B('It would be so with int c.', 'Sería así con int c.'), B('There is something to read, and besides the program does not get to run.', 'Hay algo para leer, y además el programa no llega a correr.'), null],
+        'control/46/c1',
+      ),
+      Q(
+        ASK,
+        [prints('closed\nend'), prints('end'), prints('end\nclosed'), R('It throws an IOException', 'Tira una IOException', { kind: 'throws', exception: 'java.io.IOException' })],
+        0,
+        B('close() of the outer one calls close() of the one it wraps, right then.', 'close() del de afuera llama a close() del que envuelve, en ese momento.'),
+        [null, B('Nobody closes the Pipe by its name, but the one that wraps it does.', 'Nadie cierra el Pipe por su nombre, pero lo cierra el que lo envuelve.'), B('It does not wait for the end of the program: close() of the Pipe runs inside in.close().', 'No espera al final del programa: close() del Pipe corre adentro de in.close().'), B('Closing one that is open does not throw.', 'Cerrar uno que está abierto no tira.')],
+        'control/46/c2',
+      ),
+      Q(
+        ASK,
+        [prints('2'), prints('1'), prints('0'), prints('8192')],
+        2,
+        B('The two bytes are in the buffer of o. Without flush or close, none has reached in.', 'Los dos bytes están en el buffer de o. Sin flush ni close, ninguno llegó a in.'),
+        [B('It would be 2 after o.flush() or o.close().', 'Sería 2 después de o.flush() o de o.close().'), B('The buffer does not pass them on one at a time: it keeps them together.', 'El buffer no los pasa de a uno: los guarda juntos.'), null, B('That could be the size of the buffer, but size() counts what got to in.', 'Ese podría ser el tamaño del buffer, pero size() cuenta lo que llegó a in.')],
+        'control/46/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Copy bytes with a box', 'Copiá bytes con una caja'),
+        B('It writes 10 bytes and copies them with an array of 4. Before running it, say how many turns the loop takes.', 'Escribe 10 bytes y los copia con un arreglo de 4. Antes de correrlo, decí cuántas vueltas da el bucle.'),
+        'cat lessons/46/Copy.java\njava lessons/46/Copy.java',
+        B('4, 4 and 2. read(box) returns how many it left in the array, and -1 at the end: that is why write takes n and not the whole array. In the copy, 10.', '4, 4 y 2. read(box) devuelve cuántos dejó en el arreglo, y -1 al final: por eso write lleva n y no el arreglo entero. En la copia, 10.'),
+      ),
+      S(
+        B('Write lines and read them', 'Escribí líneas y leelas'),
+        B('Two lines go out through a BufferedWriter and come back through a BufferedReader. One has an accent.', 'Dos líneas salen por un BufferedWriter y vuelven por un BufferedReader. Una lleva acento.'),
+        'cat lessons/46/Lines.java\njava lessons/46/Lines.java\nwc -c days.txt',
+        B('lunes: 5 and miércoles: 9. They are characters, without the end of line. wc says 17 bytes: 14 characters, one of them of two bytes, and the two ends of line.', 'lunes: 5 y miércoles: 9. Son caracteres, sin el fin de línea. wc dice 17 bytes: 14 caracteres, uno de ellos de dos bytes, y los dos fines de línea.'),
+      ),
+      S(
+        B('The same bytes, two charsets', 'Los mismos bytes, dos charsets'),
+        B('The 4 bytes of año, read twice.', 'Los 4 bytes de año, leídos dos veces.'),
+        'cat lessons/46/Charsets.java\njava lessons/46/Charsets.java',
+        B('3 characters in UTF-8 and 4 in ISO-8859-1. There is no error: with the wrong charset, two other characters come out in the place of the ñ.', '3 caracteres en UTF-8 y 4 en ISO-8859-1. No hay error: con el charset equivocado, en el lugar de la ñ salen otros dos caracteres.'),
+      ),
+      S(
+        B('When it reaches the other side', 'Cuándo llega al otro lado'),
+        B('One byte, flush, another byte and close. Say the three numbers.', 'Un byte, flush, otro byte y close. Decí los tres números.'),
+        'cat lessons/46/Buffer.java\njava lessons/46/Buffer.java',
+        B('0, 1 and 2. After write there is nothing inside yet; flush and close push it.', '0, 1 y 2. Después de write todavía no hay nada adentro; flush y close lo empujan.'),
+      ),
+      S(
+        B('A PrintWriter that keeps quiet', 'Un PrintWriter que se calla'),
+        B('Broken fails in every write. First through a PrintWriter, and then without it.', 'Broken falla en cada write. Primero a través de un PrintWriter, y después sin él.'),
+        'cat lessons/46/Quiet.java\njava lessons/46/Quiet.java',
+        B('println does not throw, and checkError says true. The second time, the IOException gets to main: disk full.', 'println no tira, y checkError dice true. La segunda vez, la IOException llega a main: disk full.'),
+      ),
+      S(
+        B('A console that is not there', 'Una consola que no está'),
+        B('Here the input does not come from the keyboard but from a file. Then run it without the <, and answer it yourself.', 'Acá la entrada no viene del teclado sino de un archivo. Después corrélo sin el <, y contestale vos.'),
+        'cat lessons/46/Ask.java\njava lessons/46/Ask.java < lessons/46/data/Ask.in',
+        B('there is no console, and hello, Ana. System.console() returned null, and System.in is there all the same. Without the < there is a console, and it asks name?', 'there is no console, y hello, Ana. System.console() devolvió null, y System.in está igual. Sin el < hay consola, y pregunta name?'),
+      ),
+      check(46, 6),
+      LEAVE,
+    ],
+    'api-java-io',
+  );
+
+  // 47 An object turned into bytes
+  add(
+    'serialization',
+    'travelling-bytes',
+    [
+      F(
+        B('The round trip', 'Ida y vuelta'),
+        [
+          M('One object with an array inside: two boxes joined by an arrow. An arrow is worth nothing outside this program.', 'Un objeto con un arreglo adentro: dos cajas unidas por una flecha. Una flecha no vale nada fuera de este programa.', { after: 7, mark: ['trip->', 'trip.days->'] }),
+          M('writeObject turns into bytes the object and everything its arrows reach. In the bytes, the arrow is a mark: #1.', 'writeObject convierte en bytes el objeto y todo lo que alcanzan sus flechas. En los bytes, la flecha es una marca: #1.', { after: 10, mark: ['#0', '#1'] }),
+          M('readObject makes two other boxes, with the same values.', 'readObject hace otras dos cajas, con los mismos valores.', { after: 14, mark: ['back->', 'back.days->'] }),
+          M('That is why == gives false: it is another object.', 'Por eso == da false: es otro objeto.', { after: 15, mark: ['out'] }),
+        ],
+        B('Serializing writes the reachable graph, and reading it builds a new one. Each object travels once, even if two arrows reach it. readObject returns an Object: it needs a cast, and it declares ClassNotFoundException. Bytes that come from someone you do not trust are not read this way: the documentation itself warns about it.', 'Serializar escribe el grafo alcanzable, y leerlo arma uno nuevo. Cada objeto viaja una sola vez, aunque le lleguen dos flechas. readObject devuelve un Object: necesita un cast, y declara ClassNotFoundException. Bytes que vienen de alguien en quien no confiás no se leen así: lo advierte la propia documentación.'),
+      ),
+      F(
+        B('What does not travel', 'Lo que no viaja'),
+        [
+          M('The key has two fields. pin is transient.', 'La llave tiene dos campos. pin es transient.', { after: 8, mark: ['card.number', 'card.pin'] }),
+          M('Only number is in the bytes. pin was left out, and so was made, which is static: it belongs to the class and not to the object.', 'En los bytes está solo number. pin quedó afuera, y también made, que es static: es de la clase y no del objeto.', { after: 11, mark: ['#0'] }),
+          M('On the way back, pin is 0. Its value did not travel, and its = 1234 does not run when reading.', 'A la vuelta, pin vale 0. Su valor no viajó, y su = 1234 no corre al leer.', { after: 16, mark: ['back.pin', 'back.number'] }),
+        ],
+        B('transient and static fields do not travel. A transient field comes back with the default value of its type: 0, false or null. A static one has whatever its class says at that moment.', 'Los campos transient y static no viajan. Un campo transient vuelve con el valor por defecto de su tipo: 0, false o null. Uno static tiene lo que diga su clase en ese momento.'),
+      ),
+      F(
+        B('Whose constructor runs', 'El constructor de quién corre'),
+        [
+          M('House is Serializable, and its superclass Base is not. floor belongs to Base.', 'House es Serializable, y su superclase Base no. floor es de Base.', { after: 10, mark: ['house.floor', 'house.doors'] }),
+          M('In the bytes there is only doors: what belongs to Base is not written.', 'En los bytes está solo doors: lo que es de Base no se escribe.', { after: 13, mark: ['#0'] }),
+          M('When reading, the constructor of Base does run, and the one of House does not.', 'Al leer, el constructor de Base sí corre. El de House, no.', { step: 14, mark: ['stack'] }),
+          M('floor is 1, what the constructor left. doors is 6, what the bytes had.', 'floor vale 1, lo que dejó el constructor. doors vale 6, lo que traían los bytes.', { after: 17, mark: ['back.floor', 'back.doors'] }),
+        ],
+        B('No constructor of a Serializable class runs when reading. The one that runs is the no-argument constructor of the first superclass that is not Serializable, and its fields come from there. And everything reachable has to be Serializable: if one object is not, NotSerializableException.', 'Al leer no corre ningún constructor de una clase Serializable. El que corre es el constructor sin argumentos de la primera superclase que no lo es, y sus campos salen de ahí. Y todo lo alcanzable tiene que ser Serializable: si un objeto no lo es, NotSerializableException.'),
+      ),
+    ],
+    B('In the first scene, make two fields point at the same array. In the second one, take transient away. In the third one, make Base Serializable, and then put in a field of a class that is not. Before each one, say what there will be in the bytes.', 'En la primera escena, hacé que dos campos apunten al mismo arreglo. En la segunda, sacá transient. En la tercera, hacé Serializable a Base, y después poné un campo de una clase que no lo es. Antes de cada una, decí qué va a haber en los bytes.'),
+    [
+      Q(
+        ASK,
+        [prints('AB'), prints('nullB'), prints('B'), R('It throws a NotSerializableException', 'Tira una NotSerializableException', { kind: 'throws', exception: 'java.io.NotSerializableException' })],
+        1,
+        B('a is transient: it does not travel, and it comes back as null. Its = "A" does not run when reading. Joining null to a text writes null.', 'a es transient: no viaja, y vuelve en null. Su = "A" no corre al leer. Unir null a un texto escribe null.'),
+        [B('That would be so if the initializer ran when reading.', 'Sería así si el inicializador corriera al leer.'), null, B('null joined to a text is not empty: it is the word null.', 'null unido a un texto no es vacío: es la palabra null.'), B('A transient field is not looked at. And String is Serializable.', 'Un campo transient no se mira. Y String es Serializable.')],
+        'control/47/c1',
+      ),
+      Q(
+        ASK,
+        [prints('sent'), noCompile, prints('Main$Key'), R('It throws a NotSerializableException', 'Tira una NotSerializableException', { kind: 'throws', exception: 'java.io.NotSerializableException' })],
+        3,
+        B('Main is Serializable, but its field reaches a Key, which is not. It is found out on the way, when writing.', 'Main es Serializable, pero su campo alcanza una Key, que no lo es. Se descubre en el camino, al escribir.'),
+        [B('sent would be reached if key were transient, or null.', 'A sent se llegaría si key fuera transient, o null.'), B('The compiler does not check it: writeObject takes any Object.', 'El compilador no lo controla: writeObject recibe cualquier Object.'), B('That is the message of the exception, not something the program prints.', 'Ese es el mensaje de la excepción, no algo que imprima el programa.'), null],
+        'control/47/c2',
+      ),
+      Q(
+        ASK,
+        [prints('new end'), prints('new new end'), prints('end'), R('It throws an InvalidClassException', 'Tira una InvalidClassException', { kind: 'throws', exception: 'java.io.InvalidClassException' })],
+        0,
+        B('The constructor runs once, with new. When reading, the one that runs is the one of Object, the first class up that is not Serializable.', 'El constructor corre una vez, con new. Al leer, el que corre es el de Object, la primera clase hacia arriba que no es Serializable.'),
+        [null, B('readObject makes another object, but it does not call the constructor of a Serializable class.', 'readObject hace otro objeto, pero no llama al constructor de una clase Serializable.'), B('There is a new Main() before writing.', 'Antes de escribir hay un new Main().'), B('A Serializable class does not need a constructor for this. The one that needs it is its superclass, when it is not Serializable.', 'Una clase Serializable no necesita un constructor para esto. Lo necesita su superclase, cuando no es Serializable.')],
+        'control/47/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('There and back', 'Ir y volver'),
+        B('A loan with a book inside goes through an array of bytes. Say the two comparisons.', 'Un préstamo con un libro adentro pasa por un arreglo de bytes. Decí las dos comparaciones.'),
+        'cat lessons/47/RoundTrip.java\njava lessons/47/RoundTrip.java',
+        B('Dune 14, and false twice: the loan is another one, and so is its book.', 'Dune 14, y dos veces false: el préstamo es otro, y su libro también.'),
+      ),
+      S(
+        B('What comes back empty', 'Lo que vuelve vacío'),
+        B('Four fields: one normal, two transient and one static, which changes before reading.', 'Cuatro campos: uno normal, dos transient y uno static, que cambia antes de leer.'),
+        'cat lessons/47/Fields.java\njava lessons/47/Fields.java',
+        B('ana null 0 9. The 9 does not come from the file: it is the one the class has now.', 'ana null 0 9. El 9 no viene del archivo: es el que tiene la clase ahora.'),
+      ),
+      S(
+        B('A superclass that is not Serializable', 'Una superclase que no es Serializable'),
+        B('The two constructors print. Say which ones appear under read.', 'Los dos constructores imprimen. Decí cuáles aparecen debajo de read.'),
+        'cat lessons/47/Parent.java\njava lessons/47/Parent.java',
+        B('Under read there is only Plain(). That is why level goes back to 1, and size keeps its 5.', 'Debajo de read está solo Plain(). Por eso level vuelve a 1, y size conserva su 5.'),
+      ),
+      S(
+        B('One that is not ready', 'Uno que no está listo'),
+        B('The same class twice: first with its engine in null, and then with one.', 'La misma clase dos veces: primero con el motor en null, y después con uno.'),
+        'cat lessons/47/NotReady.java\njava lessons/47/NotReady.java',
+        B('The first one travels. The second one throws NotSerializableException: NotReady$Engine. What counts is the object that is there, not the type of the field.', 'El primero viaja. El segundo tira NotSerializableException: NotReady$Engine. Lo que cuenta es el objeto que hay, no el tipo del campo.'),
+      ),
+      S(
+        B('A record is different', 'Un record es distinto'),
+        B('The same trip, with a record.', 'El mismo viaje, con un record.'),
+        'cat lessons/47/Records.java\njava lessons/47/Records.java',
+        B('Under read the constructor does appear, with 3, 4. A record is always read through its canonical constructor. true false: equal, and another object.', 'Debajo de read sí aparece el constructor, con 3, 4. Un record se lee siempre con su constructor canónico. true false: igual, y otro objeto.'),
+      ),
+      check(47, 5),
+      LEAVE,
+    ],
+    'api-serializable',
+  );
+
+  // 48 Paths and files
+  add(
+    'paths-and-files',
+    'names-and-disk',
+    [
+      F(
+        B('A Path is a row of names', 'Un Path es una fila de nombres'),
+        [
+          M('resolve puts one path behind another: docs, java, .., img, x.png. There is no docs folder in this program, and nothing happens: nobody looked at the disk.', 'resolve pone un camino detrás de otro: docs, java, .., img, x.png. En este programa no hay ninguna carpeta docs, y no pasa nada: nadie miró el disco.', { after: 6, mark: ['home->', 'a->'] }),
+          M('normalize takes away java and the .. that goes back from it. a stays as it was: this is another Path.', 'normalize saca java y el .. que vuelve de ahí. a queda como estaba: este es otro Path.', { after: 7, mark: ['a->', 'b->'] }),
+          M('relativize is the way from home to b: go up one, and then img, x.png.', 'relativize es el camino para ir de home a b: subir uno, y después img, x.png.', { after: 8, mark: ['home->', 'b->', 'c->'] }),
+        ],
+        B('A Path does not change: each method returns another one. If you resolve an absolute path, the first one does not count. relativize needs both to be absolute or both relative; if not, IllegalArgumentException.', 'Un Path no cambia: cada método devuelve otro. Si resolvés un camino absoluto, el primero no cuenta. relativize necesita que los dos sean absolutos o los dos relativos; si no, IllegalArgumentException.'),
+      ),
+      F(
+        B('Files does touch the disk', 'Files sí toca el disco'),
+        [
+          M('Two paths, and the folder is still empty.', 'Dos caminos, y la carpeta sigue vacía.', { after: 8, mark: ['box->', 'a->'] }),
+          M('createDirectory and writeString: now there are a folder and a file.', 'createDirectory y writeString: ahora hay una carpeta y un archivo.', { after: 10, mark: ['#box', '#box/a.txt'] }),
+          M('copy leaves two. move takes the first one to another place, with another name.', 'copy deja dos. move se lleva el primero a otro lugar, con otro nombre.', { after: 12, mark: ['#c.txt', '#box/a.txt'] }),
+          M('delete takes away the file, and then the folder, which is already empty.', 'delete saca el archivo, y después la carpeta, que ya está vacía.', { after: 14, mark: ['#box', '#c.txt'] }),
+        ],
+        B('copy and move throw FileAlreadyExistsException if the target is there, unless you pass REPLACE_EXISTING. delete throws NoSuchFileException if there is nothing, and DirectoryNotEmptyException if the folder has something; deleteIfExists returns false in the first case.', 'copy y move tiran FileAlreadyExistsException si el destino ya está, salvo que pases REPLACE_EXISTING. delete tira NoSuchFileException si no hay nada, y DirectoryNotEmptyException si la carpeta tiene algo; en el primer caso, deleteIfExists devuelve false.'),
+      ),
+      F(
+        B('Walking a tree', 'Recorrer un árbol'),
+        [
+          M('Files.walk returns a Stream. It has not gone through the tree yet: it moves on as it is asked.', 'Files.walk devuelve un Stream. Todavía no recorrió el árbol: avanza a medida que le piden.', { after: 8, mark: ['all->', '#books'] }),
+          M('The final operation goes through it: the folder itself, what it has, and what is inside its folders. sorted fixes the order.', 'La operación final lo recorre: la propia carpeta, lo que tiene, y lo que hay adentro de sus carpetas. sorted fija el orden.', { after: 10, mark: ['out'] }),
+          M('On the way out of the try, the Stream closes: it had folders open.', 'Al salir del try, el Stream se cierra: tenía carpetas abiertas.', { after: 11, mark: ['line'] }),
+        ],
+        B('walk goes down to the bottom and includes the starting point; list stays on the first level and does not include it. Files.lines, walk, list and find return a lazy Stream with something open: they go in a try with resources.', 'walk baja hasta el fondo e incluye el punto de partida; list se queda en el primer nivel y no lo incluye. Files.lines, walk, list y find devuelven un Stream perezoso con algo abierto: van en un try con recursos.'),
+      ),
+    ],
+    B('In the first scene, resolve a path that starts with /, and then forget to keep the result. In the second one, delete a folder with something inside, and copy over a file that is already there. In the third one, change to list, and say the lines.', 'En la primera escena, resolvé un camino que empieza con /, y después olvidate de guardar el resultado. En la segunda, borrá una carpeta con algo adentro, y copiá sobre un archivo que ya está. En la tercera, pasá a list, y decí las líneas.'),
+    [
+      Q(
+        ASK,
+        [prints('c/d'), prints('../../a/c/d'), prints('../c/d'), R('It throws an IllegalArgumentException', 'Tira una IllegalArgumentException', { kind: 'throws', exception: 'java.lang.IllegalArgumentException' })],
+        2,
+        B('They share a. From a/b you go up one, and then down by c/d.', 'Comparten a. Desde a/b se sube uno, y después se baja por c/d.'),
+        [B('From a/b, c/d would be a/b/c/d. The step up is missing.', 'Desde a/b, c/d sería a/b/c/d. Falta subir uno.'), B('It gets to the same place, but the names they share are not repeated.', 'Llega al mismo lugar, pero los nombres que comparten no se repiten.'), null, B('Both are relative: it can be done.', 'Los dos son relativos: se puede.')],
+        'control/48/c1',
+      ),
+      Q(
+        ASK,
+        [prints('a/b/c/d'), prints('/c/d'), prints('a/c/d'), prints('a/b/d')],
+        1,
+        B('The result of the first resolve is lost: p is still a. And /c is absolute: resolving it gives /c, without the a.', 'El resultado del primer resolve se pierde: p sigue siendo a. Y /c es absoluto: resolverlo da /c, sin la a.'),
+        [B('resolve does not change p, and an absolute path does not go behind.', 'resolve no cambia p, y un camino absoluto no se pone atrás.'), null, B('/c starts at the root: it does not hang from a.', '/c empieza en la raíz: no cuelga de a.'), B('Nobody kept the b, and the /c was kept.', 'Nadie guardó la b, y el /c sí se guardó.')],
+        'control/48/c2',
+      ),
+      Q(
+        ASK,
+        [R('It throws a NoSuchFileException', 'Tira una NoSuchFileException', { kind: 'throws', exception: 'java.nio.file.NoSuchFileException' }), prints('x/../no/./here\nfalse'), prints('no/here\ntrue'), prints('no/here\nfalse')],
+        3,
+        B('normalize works with the names: it does not care whether they exist. Files.exists does look at the disk, and there is nothing.', 'normalize trabaja con los nombres: no le importa si existen. Files.exists sí mira el disco, y no hay nada.'),
+        [B('Neither of the two throws because the file is not there.', 'Ninguno de los dos tira porque el archivo no esté.'), B('That is p. What is printed is what normalize returns.', 'Ese es p. Lo que se imprime es lo que devuelve normalize.'), B('Normalizing a path does not create it.', 'Normalizar un camino no lo crea.'), null],
+        'control/48/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Take a path apart', 'Desarmá un camino'),
+        B('The parts of an absolute path, with a .. in the middle. The names count from 0, and the root is not one.', 'Las partes de un camino absoluto, con un .. en el medio. Los nombres se cuentan desde 0, y la raíz no es uno.'),
+        'cat lessons/48/Paths.java\njava lessons/48/Paths.java',
+        B('6 names, and the .. is one of them. subpath(1, 3) is lessons/48, without the root. startsWith compares whole names: with /la it says false.', '6 nombres, y el .. es uno de ellos. subpath(1, 3) es lessons/48, sin la raíz. startsWith compara nombres enteros: con /la dice false.'),
+      ),
+      S(
+        B('Join and compare', 'Uní y compará'),
+        B('Six lines. One of them throws: say which one before running it.', 'Seis líneas. Una tira: decí cuál antes de correrlo.'),
+        'cat lessons/48/Join.java\njava lessons/48/Join.java',
+        B('docs/a.txt, /a.txt, img, ../img/x.png and docs. The last one throws IllegalArgumentException: from a relative path to an absolute one there is no way.', 'docs/a.txt, /a.txt, img, ../img/x.png y docs. La última tira IllegalArgumentException: de un camino relativo a uno absoluto no hay forma de ir.'),
+      ),
+      S(
+        B('Copy, move and delete', 'Copiá, mové y borrá'),
+        B('In a temporary folder. The second copy finds the target taken.', 'En una carpeta temporal. La segunda copia encuentra el destino ocupado.'),
+        'cat lessons/48/CopyMove.java\njava lessons/48/CopyMove.java',
+        B('b.txt was already there: without REPLACE_EXISTING it throws. After move, a is not there, and deleteIfExists says false without complaining.', 'b.txt was already there: sin REPLACE_EXISTING tira. Después de move, a no está, y deleteIfExists dice false sin quejarse.'),
+      ),
+      S(
+        B('A folder with something inside', 'Una carpeta con algo adentro'),
+        B('delete does not empty a folder. To delete it, you go through it from the bottom up.', 'delete no vacía una carpeta. Para borrarla, se la recorre de abajo hacia arriba.'),
+        'cat lessons/48/Full.java\njava lessons/48/Full.java',
+        B('not empty, and at the end false. The reverse order puts each file before its folder.', 'not empty, y al final false. El orden inverso pone cada archivo antes que su carpeta.'),
+      ),
+      S(
+        B('list, walk and find', 'list, walk y find'),
+        B('The same tree seen in four ways. The program sorts, so that the order does not depend on the disk.', 'El mismo árbol visto de cuatro maneras. El programa ordena, para que el orden no dependa del disco.'),
+        'cat lessons/48/Tree.java\njava lessons/48/Tree.java',
+        B('list, only a. walk, everything, starting with the folder itself, which is the dot. With two levels, a/b appears, but not what it has inside.', 'list, solo a. walk, todo, empezando por la propia carpeta, que es el punto. Con dos niveles aparece a/b, pero no lo que tiene adentro.'),
+      ),
+      S(
+        B('Read a whole file, or line by line', 'Leé un archivo entero, o línea por línea'),
+        B('readAllLines gives a List; lines, a lazy Stream that has to be closed.', 'readAllLines da una List; lines, un Stream perezoso que hay que cerrar.'),
+        'cat lessons/48/Read.java\njava lessons/48/Read.java',
+        B('The three days, 1 and no such file. Now it is Files that throws, when there is nothing to read: the Path is still the same.', 'Los tres días, 1 y no such file. Ahora es Files el que tira, cuando no hay nada para leer: el Path sigue siendo el mismo.'),
+      ),
+      check(48, 6),
+      LEAVE,
+    ],
+    'api-path',
+  );
+
+  // 49 Modules: who sees whom
+  add(
+    'modules',
+    'module-graph',
+    [
+      F(
+        B('What a module asks for and what it shows', 'Lo que un módulo pide y lo que muestra'),
+        [
+          M('Two modules, each with its module-info.java. shop requires tax, and tax exports one of its two packages.', 'Dos módulos, cada uno con su module-info.java. shop requiere tax, y tax exporta uno de sus dos paquetes.', { start: true, mark: ['#shop>tax', '#tax/tax.api'] }),
+          M('javac compiles both. shop reads tax: that is why it can use the public types of tax.api.', 'javac compila los dos. shop lee tax: por eso puede usar los tipos públicos de tax.api.', { step: 1, mark: ['#shop', '#tax'] }),
+          M('java runs them: -p says where the modules are, and -m, which one starts and with which class.', 'java los corre: -p dice dónde están los módulos, y -m, cuál arranca y con qué clase.', { step: 2, mark: ['out'] }),
+        ],
+        B('To use a type of another module three things are needed: that the type is public, that its package is exported, and that my module reads that one, with requires. Packages are exported, not classes and not modules. java.base is required on its own.', 'Para usar un tipo de otro módulo hacen falta tres cosas: que el tipo sea público, que su paquete esté exportado y que mi módulo lea a ese, con requires. Se exportan paquetes, no clases ni módulos. java.base se requiere solo.'),
+      ),
+      F(
+        B('Passing on what I read', 'Pasar lo que leo'),
+        [
+          M('Three modules in a row. orders returns a Money, which belongs to the module money, and shop requires only orders.', 'Tres módulos en fila. orders devuelve un Money, que es del módulo money, y shop requiere solo orders.', { start: true, mark: ['#shop>orders', '#orders>money'] }),
+          M('With requires transitive, orders passes it on: shop reads money too, without having asked for it.', 'Con requires transitive, orders lo pasa: shop también lee money, sin haberlo pedido.', { step: 1, mark: ['#shop>money'] }),
+          M('It compiles and runs.', 'Compila y corre.', { step: 2, mark: ['out'] }),
+        ],
+        B('requires is between two: it is not inherited. With transitive, whoever requires my module also reads the other one. It is for when types of the other one appear in what I export. Two modules cannot require each other: a cycle does not compile.', 'requires es entre dos: no se hereda. Con transitive, quien requiera mi módulo lee también al otro. Sirve cuando en lo que exporto aparecen tipos del otro. Dos módulos no se pueden requerir entre sí: un ciclo no compila.'),
+      ),
+      F(
+        B('Opening for reflection', 'Abrir para la reflexión'),
+        [
+          M('percent is private. tax does not export the package: it opens it.', 'percent es privado. tax no exporta el paquete: lo abre.', { start: true, mark: ['#tax/tax.rates', 'code'] }),
+          M('The name of the class is a text, so javac has nothing to check.', 'El nombre de la clase es un texto, así que javac no tiene nada que controlar.', { step: 1, mark: ['out'] }),
+          M('At run time, setAccessible(true) works, and it reads the private field.', 'Al correr, setAccessible(true) funciona, y lee el campo privado.', { step: 2, mark: ['out'] }),
+        ],
+        B('exports is for the code: when compiling and when running, and only what is public. opens is for reflection: only when running, and also what is private. An open module opens all its packages. Both can be limited with to: exports a to b.', 'exports es para el código: al compilar y al correr, y solo lo público. opens es para la reflexión: solo al correr, y también lo privado. Un open module abre todos sus paquetes. Los dos se pueden limitar con to: exports a to b.'),
+      ),
+    ],
+    B('In the first scene, use the package that is not exported, and then take requires away. In the second one, take transitive away. In the third one, change opens to exports. Before each one, say whether javac or java stops it.', 'En la primera escena, usá el paquete que no está exportado, y después sacá requires. En la segunda, sacá transitive. En la tercera, cambiá opens por exports. Antes de cada una, decí si la frena javac o java.'),
+    [
+      Q(
+        B('What does the command do?', '¿Qué hace el comando?'),
+        [noCompile, B('It compiles', 'Compila'), B('It compiles with a warning, because lib.b is not exported', 'Compila con una advertencia, porque lib.b no está exportado')],
+        0,
+        B('Two is public and app reads lib, but its package is not exported. The three conditions are needed.', 'Two es público y app lee lib, pero su paquete no está exportado. Hacen falta las tres condiciones.'),
+        [null, B('public is enough only inside its own module.', 'Con public alcanza solo adentro de su propio módulo.'), B('It is an error, not a warning: package lib.b is not visible.', 'Es un error, no una advertencia: package lib.b is not visible.')],
+        'control/49/c1',
+      ),
+      Q(
+        B('The program prints the short names of the modules that app reads. Which ones are they?', 'El programa imprime los nombres cortos de los módulos que app lee. ¿Cuáles son?'),
+        [prints('app\nweb'), prints('api\napp\nlog\nweb'), prints('api\napp\nweb'), prints('api\nweb')],
+        2,
+        B('app reads web, because it requires it, and api, because web passes it on with transitive. log stays between web and log. And every module reads itself.', 'app lee web, porque lo requiere, y api, porque web lo pasa con transitive. log queda entre web y log. Y todo módulo se lee a sí mismo.'),
+        [B('That would be so without transitive.', 'Sería así sin transitive.'), B('log is required without transitive: only web reads it.', 'log está requerido sin transitive: solo lo lee web.'), null, B('app is missing: a module reads itself.', 'Falta app: un módulo se lee a sí mismo.')],
+        'control/49/c2',
+      ),
+      Q(
+        B('What does the last command do?', '¿Qué hace el último comando?'),
+        [prints('7'), R('It throws an InaccessibleObjectException', 'Tira una InaccessibleObjectException', { kind: 'throws', exception: 'java.lang.reflect.InaccessibleObjectException' }), prints('0'), B('Nothing: the first one does not compile', 'Nada: el primero no compila')],
+        1,
+        B('exports gives what is public. To get to a private field by reflection, the package has to be open: opens lib.', 'exports da lo público. Para llegar a un campo privado por reflexión, el paquete tiene que estar abierto: opens lib.'),
+        [B('It would be so with opens lib.', 'Sería así con opens lib.'), null, B('It does not get to read the field: setAccessible throws first.', 'No llega a leer el campo: setAccessible tira antes.'), B('The names are texts: javac does not look at them.', 'Los nombres son textos: javac no los mira.')],
+        'control/49/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Two modules', 'Dos módulos'),
+        B('Copy the program to a folder where you can write. javac takes the modules from the current folder and leaves in out one folder per module.', 'Copiá el programa a una carpeta donde se pueda escribir. javac toma los módulos de la carpeta actual y deja en out una carpeta por módulo.'),
+        'cp -r /lab/lessons/49/shop /tmp && cd /tmp/shop\ncat shop/module-info.java tax/module-info.java\njavac -d out --module-source-path . -m shop,tax\njava -p out -m shop/shop.Main\njava -p out --describe-module tax | tail -n +2 | sort',
+        B('21, and the module of each class. The last command describes tax: exports, for tax.api, and contains, for the package that stays inside. sort is there because its lines do not always come in the same order.', '21, y el módulo de cada clase. El último comando describe tax: exports, para tax.api, y contains, para el paquete que se queda adentro. El sort está porque sus líneas no salen siempre en el mismo orden.'),
+      ),
+      S(
+        B('public is not enough', 'Con public no alcanza'),
+        B('Main asks for tax.rates.Rates, which is public. Read the message.', 'Main pide tax.rates.Rates, que es público. Leé el mensaje.'),
+        'cp -r /lab/lessons/49/hidden /tmp && cd /tmp/hidden\njavac -d out --module-source-path . -m shop,tax',
+        B('package tax.rates is not visible. In brackets, the reason: tax does not export it.', 'package tax.rates is not visible. Entre paréntesis, la razón: tax no lo exporta.'),
+      ),
+      S(
+        B('One that passes on what it reads', 'Uno que pasa lo que lee'),
+        B('shop uses Money and does not require the module money.', 'shop usa Money y no requiere el módulo money.'),
+        'cp -r /lab/lessons/49/orders /tmp && cd /tmp/orders\ncat shop/module-info.java orders/module-info.java\njavac -d out --module-source-path . -m shop,orders,money\njava -p out -m shop/shop.Main\njava -p out --describe-module orders | tail -n +2 | sort',
+        B('1250, and requires money transitive. Take transitive away in /tmp/orders and compile again: shop no longer reads money.', '1250, y requires money transitive. Sacá transitive en /tmp/orders y volvé a compilar: shop ya no lee money.'),
+      ),
+      S(
+        B('A cycle', 'Un ciclo'),
+        B('left requires right, and right requires left.', 'left requiere right, y right requiere left.'),
+        'cp -r /lab/lessons/49/cycle /tmp && cd /tmp/cycle\njavac -d out --module-source-path . -m left,right 2>&1 | grep error: | sort',
+        B('cyclic dependence, on both. What they share goes in a third module, or in one of the two.', 'cyclic dependence, en los dos. Lo que comparten va en un tercer módulo, o en uno de los dos.'),
+      ),
+      S(
+        B('opens and exports by reflection', 'opens y exports por reflexión'),
+        B('Two packages with the same private field: one open, and the other one exported.', 'Dos paquetes con el mismo campo privado: uno abierto, y el otro exportado.'),
+        'cp -r /lab/lessons/49/reflect /tmp && cd /tmp/reflect\ncat tax/module-info.java shop/shop/Main.java\njavac -d out --module-source-path . -m shop,tax\njava -p out -m shop/shop.Main',
+        B('21, and then the message of the InaccessibleObjectException, which says what is missing: tax does not "opens tax.shown" to module shop.', '21, y después el mensaje de la InaccessibleObjectException, que dice qué falta: tax does not "opens tax.shown" to module shop.'),
+      ),
+      check(49, 5),
+      LEAVE,
+    ],
+    'jls-modules',
+  );
+
+  // 50 Services between modules
+  add(
+    'services',
+    'service-loader',
+    [
+      F(
+        B('Neither names the other', 'Ninguno nombra al otro'),
+        [
+          M('tax has the interface, and the other two require it. Between shop and spain there is no arrow.', 'tax tiene la interfaz, y los otros dos lo requieren. Entre shop y spain no hay ninguna flecha.', { start: true, mark: ['#shop>tax', '#spain>tax'] }),
+          M('shop says that it uses the service, and spain, that it provides it with its class Iva. The package of Iva is closed.', 'shop dice que usa el servicio, y spain, que lo provee con su clase Iva. El paquete de Iva está cerrado.', { step: 1, mark: ['#shop/uses', '#spain/provides', '#spain/spain'] }),
+          M('ServiceLoader joins them at run time. The command names only shop: spain comes in because it provides what shop uses.', 'ServiceLoader los une al correr. El comando nombra solo a shop: spain entra porque provee lo que shop usa.', { step: 2, mark: ['#spain=shop', 'out'] }),
+        ],
+        B('A service has three parts: an interface in an exported package, a consumer with uses and a provider with provides ... with. The package of the provider does not need to be exported, and it is better not to. If there is no provider, the loop does not go round even once: it is not an error.', 'Un servicio tiene tres partes: una interfaz en un paquete exportado, un consumidor con uses y un proveedor con provides ... with. El paquete del proveedor no hace falta exportarlo, y es mejor no hacerlo. Si no hay ningún proveedor, el bucle no da ni una vuelta: no es un error.'),
+      ),
+      F(
+        B('uses goes where load is called', 'uses va donde se llama a load'),
+        [
+          M('The call to load is in shop, and shop declares uses.', 'La llamada a load está en shop, y shop declara uses.', { start: true, mark: ['#shop/uses', 'code'] }),
+          M('That is why it works.', 'Por eso funciona.', { step: 2, mark: ['#spain=shop', 'out'] }),
+        ],
+        B('uses is declared by the module whose code calls ServiceLoader.load. If it is missing, it compiles, and load throws a ServiceConfigurationError when running. It is an Error: catch (Exception e) does not catch it.', 'uses lo declara el módulo cuyo código llama a ServiceLoader.load. Si falta, compila, y load tira un ServiceConfigurationError al correr. Es un Error: catch (Exception e) no lo captura.'),
+      ),
+      F(
+        B('Who creates the provider', 'Quién crea al proveedor'),
+        [
+          M('Iva has no written constructor: it has the default one, public and with no arguments.', 'Iva no tiene ningún constructor escrito: tiene el que viene por defecto, público y sin argumentos.', { start: true, mark: ['#spain/provides', 'code'] }),
+          M('No line of the program says new Iva(): ServiceLoader does it, when the loop asks for it.', 'Ninguna línea del programa dice new Iva(): lo hace ServiceLoader, cuando el bucle se lo pide.', { step: 2, mark: ['#spain=shop', 'out'] }),
+        ],
+        B('The provider is a public class with a public constructor with no arguments, or with a method public static provider() that returns the service. javac checks that one of the two is there. If creating it throws, ServiceConfigurationError.', 'El proveedor es una clase pública con un constructor público sin argumentos, o con un método public static provider() que devuelve el servicio. javac controla que esté uno de los dos. Si al crearlo se tira algo, ServiceConfigurationError.'),
+      ),
+    ],
+    B('In the first scene, go through the other two, with two providers and with none. In the second one, put uses in the module of the provider. In the third one, give the provider a constructor it cannot be created with. Say whether javac or java stops it.', 'En la primera escena, pasá por las otras dos, con dos proveedores y con ninguno. En la segunda, poné uses en el módulo del proveedor. En la tercera, dale al proveedor un constructor con el que no se lo puede crear. Decí si lo frena javac o java.'),
+    [
+      Q(
+        B('What does the last command do?', '¿Qué hace el último comando?'),
+        [prints('1'), prints('0'), B('Nothing: the first one does not compile', 'Nada: el primero no compila'), R('It throws a ServiceConfigurationError', 'Tira un ServiceConfigurationError', { kind: 'throws', exception: 'java.util.ServiceConfigurationError' })],
+        3,
+        B('uses is in api, but the one that calls load is app. The interface being in api does not count.', 'uses está en api, pero el que llama a load es app. Que la interfaz esté en api no cuenta.'),
+        [B('It would be so with uses api.Job in app.', 'Sería así con uses api.Job en app.'), B('0 is when it can look and there is no provider. Here it cannot look.', '0 es cuando puede buscar y no hay proveedor. Acá no puede buscar.'), B('javac does not check that uses is there: it is found out when running.', 'javac no controla que uses esté: se descubre al correr.'), null],
+        'control/50/c1',
+      ),
+      Q(
+        B('What does the last command do?', '¿Qué hace el último comando?'),
+        [prints('1'), prints('0'), R('It throws a ServiceConfigurationError', 'Tira un ServiceConfigurationError', { kind: 'throws', exception: 'java.util.ServiceConfigurationError' }), B('Nothing: the first one does not compile', 'Nada: el primero no compila')],
+        0,
+        B('plug exports nothing, and it does not need to: ServiceLoader gets to the class through provides.', 'plug no exporta nada, y no le hace falta: ServiceLoader llega a la clase por provides.'),
+        [null, B('plug comes into the run even if the command does not name it, because it provides what app uses.', 'plug entra en la corrida aunque el comando no lo nombre, porque provee lo que app usa.'), B('uses is in its place, and Print can be created.', 'uses está en su lugar, y Print se puede crear.'), B('provides does not ask for the package to be exported.', 'provides no pide que el paquete esté exportado.')],
+        'control/50/c2',
+      ),
+      Q(
+        B('What does the command do?', '¿Qué hace el comando?'),
+        [B('It compiles, and looking for providers gives 0', 'Compila, y buscar proveedores da 0'), B('It compiles, and creating it throws a ServiceConfigurationError', 'Compila, y crearlo tira un ServiceConfigurationError'), noCompile],
+        2,
+        B('Print has only a constructor with an argument, and no provider() method. javac sees it in provides.', 'Print tiene solo un constructor con un argumento, y ningún método provider(). javac lo ve en provides.'),
+        [B('A provider that cannot be created is not skipped.', 'Un proveedor que no se puede crear no se saltea.'), B('That is what happens when the constructor is there and throws.', 'Eso pasa cuando el constructor está y tira.'), null],
+        'control/50/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A service with one provider', 'Un servicio con un proveedor'),
+        B('spain is compiled by its name, because no module requires it.', 'A spain se lo compila por su nombre, porque ningún módulo lo requiere.'),
+        'cp -r /lab/lessons/50/one /tmp && cd /tmp/one\ncat shop/module-info.java spain/module-info.java\njavac -d out --module-source-path . -m shop,spain\njava -p out -m shop/shop.Main\njava -p out --describe-module spain | tail -n +2 | sort',
+        B('IVA from module spain. In the description, provides, and contains spain: the package is not exported.', 'IVA from module spain. En la descripción, provides, y contains spain: el paquete no está exportado.'),
+      ),
+      S(
+        B('Two providers', 'Dos proveedores'),
+        B('A second module, and not one line of shop changes to take it in.', 'Un segundo módulo, y para sumarlo no cambia ni una línea de shop.'),
+        'cp -r /lab/lessons/50/two /tmp && cd /tmp/two\ncat shop/shop/Main.java\njavac -d out --module-source-path . -m shop,spain,france\njava -p out -m shop/shop.Main',
+        B('IVA, TVA and 2. Between two modules the order is not defined: that is why the program sorts. Inside one module, it is the order of with.', 'IVA, TVA y 2. Entre dos módulos el orden no está definido: por eso el programa ordena. Adentro de un módulo, es el orden de with.'),
+      ),
+      S(
+        B('Nobody', 'Nadie'),
+        B('The same consumer, and no provider on the path.', 'El mismo consumidor, y ningún proveedor en el camino.'),
+        'cp -r /lab/lessons/50/nobody /tmp && cd /tmp/nobody\njavac -d out --module-source-path . -m shop,tax\njava -p out -m shop/shop.Main',
+        B('Optional.empty. findFirst says it without throwing.', 'Optional.empty. findFirst lo dice sin tirar nada.'),
+      ),
+      S(
+        B('Without uses', 'Sin uses'),
+        B('The line is missing in the module-info.java of shop. Which of the two commands complains?', 'Falta la línea en el module-info.java de shop. ¿Cuál de los dos comandos se queja?'),
+        'cp -r /lab/lessons/50/nouses /tmp && cd /tmp/nouses\ncat shop/module-info.java\njavac -d out --module-source-path . -m shop,spain\njava -p out -m shop/shop.Main 2>&1 | head -n 1',
+        B('The second one: ServiceConfigurationError, module shop does not declare `uses`.', 'El segundo: ServiceConfigurationError, module shop does not declare `uses`.'),
+      ),
+      S(
+        B('With a provider method', 'Con un método provider'),
+        B('The constructor of this one is private, and provider() decides how it is made.', 'El constructor de este es privado, y provider() decide cómo se hace.'),
+        'cp -r /lab/lessons/50/method /tmp && cd /tmp/method\ncat spain/spain/Iva.java\njavac -d out --module-source-path . -m shop,spain\njava -p out -m shop/shop.Main',
+        B('from provider() from module spain. When there is a provider(), the constructor does not count.', 'from provider() from module spain. Cuando hay un provider(), el constructor no cuenta.'),
+      ),
+      S(
+        B('One that cannot be created', 'Uno que no se puede crear'),
+        B('The constructor has no arguments, but it is not public.', 'El constructor no tiene argumentos, pero no es público.'),
+        'cp -r /lab/lessons/50/broken /tmp && cd /tmp/broken\njavac -d out --module-source-path . -m shop,spain',
+        B('It does not compile, and the error points at the provides line: the no arguments constructor is not public.', 'No compila, y el error señala la línea de provides: el constructor sin argumentos no es público.'),
+      ),
+      check(50, 6),
+      LEAVE,
+    ],
+    'api-service-loader',
+  );
+
+  // 51 Compile, package and migrate
+  add(
+    'build-and-migrate',
+    'from-source-to-image',
+    [
+      F(
+        B('From the source to the image', 'De la fuente a la imagen'),
+        [
+          M('javac leaves in out the classes, with module-info.class among them.', 'javac deja en out las clases, y entre ellas module-info.class.', { step: 1, mark: ['#out/'] }),
+          M('jar puts them together in one file. With -e it notes down which class starts.', 'jar las junta en un archivo. Con -e anota qué clase arranca.', { step: 2, mark: ['#hi.jar'] }),
+          M('java -p says where the modules are, and -m, which one runs. The class is not needed: the JAR knows it.', 'java -p dice dónde están los módulos, y -m, cuál corre. La clase no hace falta: la sabe el JAR.', { step: 3, mark: ['out'] }),
+          M('jlink makes an image: a java with only the modules this program needs. It runs with its own java, even if there is no JDK installed.', 'jlink hace una imagen: un java con solo los módulos que este programa necesita. Corre con su propio java, aunque no haya ningún JDK instalado.', { step: 5, mark: ['#image/', 'out'] }),
+        ],
+        B('Four tools, four steps: sources, classes, JAR, image. -p is the module path, and -cp, the class path. jdeps does not make anything: it says which modules what you already have depends on.', 'Cuatro herramientas, cuatro pasos: fuentes, clases, JAR, imagen. -p es el module path, y -cp, el classpath. jdeps no hace nada nuevo: dice de qué módulos depende lo que ya tenés.'),
+      ),
+      F(
+        B('A JAR without module-info', 'Un JAR sin module-info'),
+        [
+          M('This JAR has no module-info.class. It comes from before modules.', 'Este JAR no tiene module-info.class. Es de los de antes.', { step: 2, mark: ['out'] }),
+          M('On the module path, it becomes an automatic module. Its name comes from the file: old-util-1.2.jar is old.util. It exports everything.', 'En el module path se vuelve un módulo automático. Su nombre sale del archivo: old-util-1.2.jar es old.util. Exporta todo.', { step: 3, mark: ['#old.util', '#app>old.util'] }),
+          M('The class says which module it is in.', 'La clase dice en qué módulo está.', { step: 4, mark: ['out'] }),
+        ],
+        B('The same JAR is one thing or another according to where you put it. On the module path without module-info, automatic: it exports everything and reads everyone. On the class path, always the unnamed module, even if it has a module-info: it reads all the modules, and no module with a name can read it.', 'El mismo JAR es una cosa u otra según dónde lo pongas. En el module path sin module-info, automático: exporta todo y lee a todos. En el classpath, siempre el módulo sin nombre, aunque tenga module-info: lee todos los módulos, y ningún módulo con nombre lo puede leer.'),
+      ),
+      F(
+        B('Migrating in parts', 'Migrar por partes'),
+        [
+          M('Two JARs and no module: this is where you start from. Both are on the class path.', 'Dos JAR y ningún módulo: de acá se parte. Los dos están en el classpath.', { start: true, mark: ['#unnamed'] }),
+          M('Everything is in the unnamed module: isNamed() gives false twice.', 'Todo está en el módulo sin nombre: isNamed() da dos veces false.', { step: 5, mark: ['#unnamed', 'out'] }),
+        ],
+        B('Bottom-up starts with the library that depends on nobody: it gets its module-info, and what is above stays on the class path. Top-down starts with the application: what is below goes to the module path as it is, and becomes automatic. The class path can use from a module only what it exports.', 'De abajo hacia arriba se empieza por la biblioteca que no depende de nadie: recibe su module-info, y lo de arriba sigue en el classpath. De arriba hacia abajo se empieza por la aplicación: lo de abajo pasa al module path como está, y queda automático. El classpath puede usar de un módulo solo lo que exporta.'),
+      ),
+    ],
+    B('In the first scene, make the JAR without -e, and run it with -m. In the second one, move the old JAR to the class path. In the third one, go through the two ways to migrate, and before each one say the two lines.', 'En la primera escena, hacé el JAR sin -e, y corrélo con -m. En la segunda, pasá el JAR viejo al classpath. En la tercera, recorré las dos formas de migrar, y antes de cada una decí las dos líneas.'),
+    [
+      Q(
+        B('What does the last command print?', '¿Qué imprime el último comando?'),
+        [prints('my_tool-core'), prints('my.tool.core'), prints('my.tool.core.2.0'), prints('tool')],
+        1,
+        B('From the name of the file, the version goes away from the hyphen that comes before a number, and what is neither a letter nor a digit becomes a dot.', 'Del nombre del archivo se va la versión, desde el guion que está antes de un número, y lo que no es letra ni dígito pasa a ser un punto.'),
+        [B('_ and - cannot stay in the name: they become dots.', '_ y - no pueden quedar en el nombre: se vuelven puntos.'), null, B('The version is noted down apart: it is not part of the name.', 'La versión se anota aparte: no es parte del nombre.'), B('That is the package. The name of the module does not come from what is inside.', 'Ese es el paquete. El nombre del módulo no sale de lo que hay adentro.')],
+        'control/51/c1',
+      ),
+      Q(
+        B('What does the last command do?', '¿Qué hace el último comando?'),
+        [prints('app'), prints('app/app.Main'), B('It throws an exception, because app is a module', 'Tira una excepción, porque app es un módulo'), prints('null')],
+        3,
+        B('out has a module-info.class, but it is on the class path: there it does not count. The class is in the unnamed module, and its name is null.', 'out tiene un module-info.class, pero está en el classpath: ahí no cuenta. La clase está en el módulo sin nombre, y su nombre es null.'),
+        [B('It would be so with java -p out -m app/app.Main.', 'Sería así con java -p out -m app/app.Main.'), B('That is how it is asked for with -m, and it is not the name of anything.', 'Así se lo pide con -m, y no es el nombre de nada.'), B('A modular program also runs from the class path, as if it were not one.', 'Un programa modular también corre desde el classpath, como si no lo fuera.'), null],
+        'control/51/c2',
+      ),
+      Q(
+        B('What does the last command do?', '¿Qué hace el último comando?'),
+        [noCompile, B('It compiles, and Main uses the class path', 'Compila, y Main usa el classpath'), B('It compiles, and tool.jar becomes an automatic module', 'Compila, y tool.jar se vuelve un módulo automático')],
+        0,
+        B('app is a module with a name, and tool.jar is on the class path, in the unnamed module. No module with a name can read it.', 'app es un módulo con nombre, y tool.jar está en el classpath, en el módulo sin nombre. Ningún módulo con nombre lo puede leer.'),
+        [null, B('The one that uses the class path is the code that is also there.', 'El classpath lo usa el código que también está ahí.'), B('That is with -p, and with requires tool in the module-info.', 'Eso es con -p, y con requires tool en el module-info.')],
+        'control/51/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('From the source to the JAR', 'De la fuente al JAR'),
+        B('Read each command before running it. The last one runs the same JAR from the class path.', 'Leé cada comando antes de correrlo. El último corre el mismo JAR desde el classpath.'),
+        'cp -r /lab/lessons/51/hello /tmp && cd /tmp/hello\ncat module-info.java hello/Main.java\njavac -d out module-info.java hello/Main.java\njava -p out -m hello/hello.Main\njar -c -f hello.jar -e hello.Main -C out .\njava -p hello.jar -m hello\njava -jar hello.jar',
+        B('hello from hello, twice: from the folder, naming the class, and from the JAR, which knows it. The third time, hello from null: java -jar uses the class path.', 'hello from hello, dos veces: desde la carpeta, nombrando la clase, y desde el JAR, que la sabe. La tercera, hello from null: java -jar usa el classpath.'),
+      ),
+      S(
+        B('From the JAR to the image', 'Del JAR a la imagen'),
+        B('jdeps says what it depends on, and jlink makes a java with that and nothing else. In the same folder.', 'jdeps dice de qué depende, y jlink hace un java con eso y nada más. En la misma carpeta.'),
+        'jdeps -s hello.jar\njlink -p hello.jar --add-modules hello --output image\nimage/bin/java -m hello\nimage/bin/java --list-modules',
+        B('hello -> java.base. jlink prints nothing. The java of the image runs hello, and it has two modules: hello and java.base, with the version of the JDK of the kit.', 'hello -> java.base. jlink no imprime nada. El java de la imagen corre hello, y tiene dos módulos: hello y java.base, con la versión del JDK del kit.'),
+      ),
+      S(
+        B('A JAR with no main class', 'Un JAR sin clase principal'),
+        B('The same program, and jar without -e.', 'El mismo programa, y jar sin -e.'),
+        'cp -r /lab/lessons/51/nomain /tmp && cd /tmp/nomain\njavac -d out module-info.java hello/Main.java\njar -c -f hello.jar -C out .\njava -p hello.jar -m hello',
+        B('module hello does not have a ModuleMainClass attribute. The message says the way out: -m <module>/<main-class>.', 'module hello does not have a ModuleMainClass attribute. El mensaje dice la salida: -m <module>/<main-class>.'),
+      ),
+      S(
+        B('An old JAR on the module path', 'Un JAR viejo en el module path'),
+        B('Before compiling app, ask the JAR what it will be called, and which modules it needs.', 'Antes de compilar app, preguntale al JAR cómo se va a llamar, y qué módulos necesita.'),
+        'cp -r /lab/lessons/51/old /tmp && cd /tmp/old\njavac -d o old/util/Old.java\njar -c -f old-util-1.2.jar -C o .\njar -d -f old-util-1.2.jar | grep . | sort\njdeps --print-module-deps old-util-1.2.jar\njavac -p old-util-1.2.jar -d out app/module-info.java app/app/Main.java\njava -p old-util-1.2.jar:out -m app/app.Main',
+        B('old.util@1.2 automatic: the name and the version come from the file. jdeps says java.base. At the end, still here and true.', 'old.util@1.2 automatic: el nombre y la versión salen del archivo. jdeps dice java.base. Al final, still here y true.'),
+      ),
+      S(
+        B('Bottom-up, and what the class path sees', 'De abajo hacia arriba, y lo que ve el classpath'),
+        B('lib is already a module, and app is not. app asks for an exported class, and by reflection for another one that is not. Then the same with everything on the class path.', 'lib ya es un módulo, y app no. app pide una clase exportada, y por reflexión otra que no lo está. Después, lo mismo con todo en el classpath.'),
+        'cp -r /lab/lessons/51/bottom /tmp && cd /tmp/bottom\ncat lib/module-info.java app/app/Main.java\njavac -d l lib/module-info.java lib/lib/Lib.java lib/lib/inner/Secret.java\njavac -d a -p l --add-modules lib app/app/Main.java\njava -p l --add-modules lib -cp a app.Main\njava -cp a:l app.Main',
+        B('First, true and closed: lib is a module, and it does not let out what it does not export. Then, false and true: on the class path its module-info does not count. --add-modules is needed because no module requires lib.', 'Primero, true y closed: lib es un módulo, y no deja salir lo que no exporta. Después, false y true: en el classpath su module-info no cuenta. --add-modules hace falta porque ningún módulo requiere lib.'),
+      ),
+      check(51, 4),
+      LEAVE,
+    ],
+    'jep-module-system',
+  );
+
+  // 52 One program, several languages
+  add(
+    'localization',
+    'ladder-of-bundles',
+    [
+      F(
+        B('The ladder of bundles', 'La escalera de bundles'),
+        [
+          M('es_AR is asked for, and there is a file for it. Its parents are loaded behind it: es, and Msg, the base one. The ones of the default Locale are not needed.', 'Se pide es_AR, y hay un archivo para ese. Detrás se cargan sus padres: es, y Msg, el de base. Los del Locale por defecto no hacen falta.', { after: 8, mark: ['#Msg_es_AR', '#Msg_es', '#Msg'] }),
+          M('hi is in the first one: it answers.', 'hi está en el primero: contesta él.', { after: 10, mark: ['#Msg_es_AR', 'out'] }),
+          M('ok is neither in es_AR nor in es. It goes up to the base one: fine.', 'ok no está ni en es_AR ni en es. Se sube hasta el de base: fine.', { after: 11, mark: ['#Msg', 'out'] }),
+        ],
+        B('Two searches. First, which bundle: the Locale asked for, with its country and then only the language; if there is none, the same with the default Locale; and the base one at the end. Then, each key: from the bundle found, up through its parents. The parents are the less specific ones and the base one, never those of the default Locale.', 'Dos búsquedas. Primero, qué bundle: el Locale pedido, con su país y después solo el idioma; si no hay ninguno, lo mismo con el Locale por defecto; y al final el de base. Después, cada clave: desde el bundle encontrado, subiendo por sus padres. Los padres son los menos específicos y el de base, nunca los del Locale por defecto.'),
+      ),
+      F(
+        B('The same number, written in another way', 'El mismo número, escrito de otra manera'),
+        [
+          M('A Locale is a language and a country. Each number format is made for one.', 'Un Locale es un idioma y un país. Cada formato de números se hace para uno.', { after: 6, mark: ['here->'] }),
+          M('The double is the same. The separators, the symbol and where it goes are decided by the Locale.', 'El double es el mismo. Los separadores, el símbolo y dónde va los decide el Locale.', { after: 14, mark: ['a->', 'b->'] }),
+          M('The percent format multiplies by 100, and shows no decimals: 0.256 is 26%.', 'El formato de porcentaje multiplica por 100, y no muestra decimales: 0.256 es 26%.', { after: 15, mark: ['c->'] }),
+        ],
+        B('getInstance, getCurrencyInstance, getPercentInstance and getCompactNumberInstance take a Locale; without it, they use the default one. They round half to even, unless you change it. How each country writes comes from the CLDR data that this JDK brings.', 'getInstance, getCurrencyInstance, getPercentInstance y getCompactNumberInstance reciben un Locale; sin él, usan el de defecto. Redondean la mitad hacia el par, salvo que lo cambies. Cómo escribe cada país sale de los datos de CLDR que trae este JDK.'),
+      ),
+      F(
+        B('Reading it back', 'Leerlo de vuelta'),
+        [
+          M('parse reads with the rules of its Locale: in the United States, the comma groups and the dot separates the decimals.', 'parse lee con las reglas de su Locale: en Estados Unidos, la coma agrupa y el punto separa los decimales.', { after: 10, mark: ['a.value'] }),
+          M('It reads from the beginning and stops at the first character that does not fit: 12. It does not complain about what is left.', 'Lee desde el principio y se detiene en el primer carácter que no le sirve: 12. No se queja de lo que sobra.', { after: 11, mark: ['b.value'] }),
+          M('It returns a Number: a Long if it fits in one, and if not a Double.', 'Devuelve un Number: un Long si entra en uno, y si no un Double.', { after: 12, mark: ['a->', 'b->'] }),
+        ],
+        B('NumberFormat.parse throws a ParseException, which is checked, only if it cannot even begin. A DateTimeFormatter is stricter: it wants the whole text. And each of its letters asks for one piece of data: MM is the month and mm the minutes, HH goes from 0 to 23 and hh from 1 to 12. A LocalDate has no hour: with HH it throws.', 'NumberFormat.parse tira una ParseException, que es verificada, solo si no puede ni empezar. Un DateTimeFormatter es más estricto: quiere el texto entero. Y cada una de sus letras pide un dato: MM es el mes y mm los minutos, HH va de 0 a 23 y hh de 1 a 12. Un LocalDate no tiene hora: con HH tira.'),
+      ),
+    ],
+    B('In the first scene, ask for French, which has no file, and then for a key that is only in Spanish. In the second one, change to Germany. In the third one, read the same texts with German rules, and then one that does not begin with a number.', 'En la primera escena, pedí francés, que no tiene archivo, y después una clave que está solo en español. En la segunda, cambiá a Alemania. En la tercera, leé los mismos textos con reglas alemanas, y después uno que no empieza con un número.'),
+    [
+      Q(
+        B('Beside the program there are three files. Text: a=1 and b=2. Text_en: a=3. Text_it: a=4. What does it print?', 'Al lado del programa hay tres archivos. Text: a=1 y b=2. Text_en: a=3. Text_it: a=4. ¿Qué imprime?'),
+        [prints('12'), prints('42'), prints('32'), R('It throws a MissingResourceException', 'Tira una MissingResourceException', { kind: 'throws', exception: 'java.util.MissingResourceException' })],
+        2,
+        B('For Japanese there is nothing. Before the base one comes the default Locale, English: a is 3. b is not there, and its parent answers: 2.', 'Para japonés no hay nada. Antes que el de base viene el Locale por defecto, inglés: a es 3. b no está ahí, y contesta su padre: 2.'),
+        [B('That would be so if the base one came before the default Locale.', 'Sería así si el de base viniera antes que el Locale por defecto.'), B('Nobody asked for Italian.', 'Nadie pidió italiano.'), null, B('It is thrown when there is no bundle, or when the key is in none of the chain.', 'Se tira cuando no hay ningún bundle, o cuando la clave no está en ninguno de la cadena.')],
+        'control/52/c1',
+      ),
+      Q(
+        ASK,
+        [R('It throws a ParseException', 'Tira una ParseException', { kind: 'throws', exception: 'java.text.ParseException' }), prints('3 50'), prints('34 5'), prints('3 5')],
+        1,
+        B('In 3x4 it stops at the x: 3. In 5,0, the comma groups digits in the United States: it reads 50.', 'En 3x4 se detiene en la x: 3. En 5,0, la coma agrupa cifras en Estados Unidos: lee 50.'),
+        [B('It would throw if the text began with the x.', 'Tiraría si el texto empezara con la x.'), null, B('It does not skip the x: it stops there.', 'No saltea la x: se detiene ahí.'), B('In the United States the comma is not the one of the decimals.', 'En Estados Unidos la coma no es la de los decimales.')],
+        'control/52/c2',
+      ),
+      Q(
+        ASK,
+        [prints('150%'), prints('1.5%'), prints('2%'), prints('1%')],
+        0,
+        B('It multiplies by 100 and puts the sign.', 'Multiplica por 100 y pone el signo.'),
+        [null, B('1.5 is not 1.5 out of 100: it is one and a half times the whole.', '1.5 no es 1.5 de cada 100: es una vez y media el total.'), B('It rounds after multiplying, not before.', 'Redondea después de multiplicar, no antes.'), B('It cuts nothing: 1.5 times 100 is exactly 150.', 'No recorta nada: 1.5 por 100 es justo 150.')],
+        'control/52/c3',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Which bundle answers', 'Qué bundle contesta'),
+        B('Three files: App, App_en and App_es. The program sets the default Locale to en_US. -cp says where to look for them.', 'Tres archivos: App, App_en y App_es. El programa fija el Locale por defecto en en_US. -cp dice dónde buscarlos.'),
+        'grep . lessons/52/data/*.properties\ncat lessons/52/Bundles.java\njava -cp lessons/52/data lessons/52/Bundles.java',
+        B('For es_AR, es answers, and total comes from the base one. For French, en: the default Locale goes before the base one. For ROOT, the base one, whose getLocale() is empty. And discount is nowhere: MissingResourceException.', 'Para es_AR contesta es, y total viene del de base. Para francés, en: el Locale por defecto va antes que el de base. Para ROOT, el de base, que tiene un getLocale() vacío. Y discount no está en ningún lado: MissingResourceException.'),
+      ),
+      S(
+        B('Numbers, currency and percent', 'Números, moneda y porcentaje'),
+        B('The same three numbers in the United States and in Germany, and then a compact one.', 'Los mismos tres números en Estados Unidos y en Alemania, y después uno compacto.'),
+        'cat lessons/52/Numbers.java\njava lessons/52/Numbers.java',
+        B('1,234,567.891 and 1.234.567,891; $9.50 and 9,50 €; 26% and 26 %. The compact one: 12K and 12 thousand. In German, the space before the € is a non-breaking one: comparing it with an ordinary space gives false.', '1,234,567.891 y 1.234.567,891; $9.50 y 9,50 €; 26% y 26 %. El compacto: 12K y 12 thousand. En alemán, el espacio antes del € es uno que no se corta: compararlo con un espacio común da false.'),
+      ),
+      S(
+        B('Reading numbers', 'Leer números'),
+        B('Five texts. One of them throws: say which one.', 'Cinco textos. Uno tira: decí cuál.'),
+        'cat lessons/52/Parse.java\njava lessons/52/Parse.java',
+        B('1.5, 15, 0.25 and 12. The dot groups in Germany, 25% is divided by 100, and what is left is ignored. The last one throws a ParseException: the currency format wants its $.', '1.5, 15, 0.25 y 12. El punto agrupa en Alemania, 25% se divide por 100, y lo que sobra se ignora. El último tira una ParseException: el formato de moneda quiere su $.'),
+      ),
+      S(
+        B('Messages with gaps', 'Mensajes con huecos'),
+        B('MessageFormat fills {0} and {1}. Look at the quotes.', 'MessageFormat llena {0} y {1}. Mirá las comillas.'),
+        'cat lessons/52/Messages.java\njava lessons/52/Messages.java',
+        B('The gaps go by number, in any order, and the numbers come out with the format of the Locale. A single quote starts a text that is not looked at: that is why Its {0} comes out. To write one, you put two.', 'Los huecos van por número, en cualquier orden, y los números salen con el formato del Locale. Una comilla simple empieza un texto que no se mira: por eso sale Its {0}. Para escribir una, se ponen dos.'),
+      ),
+      S(
+        B('Dates with a pattern', 'Fechas con un patrón'),
+        B('The same date written in seven ways, and an eighth one that asks for the time.', 'La misma fecha escrita de siete maneras, y una octava que le pide la hora.'),
+        'cat lessons/52/Dates.java\njava lessons/52/Dates.java',
+        B('Two letters fill up with zeros, one does not. EEEE and MMMM are the whole names, in the language of the Locale. hh gives 02 at 14 hours. The last one throws: Unsupported field: HourOfDay.', 'Dos letras completan con ceros, una no. EEEE y MMMM son los nombres enteros, en el idioma del Locale. hh da 02 para las 14. La última tira: Unsupported field: HourOfDay.'),
+      ),
+      check(52, 5),
+      LEAVE,
+    ],
+    'api-resource-bundle',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -4886,8 +5591,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.10.0',
-    kit: '0.8.0',
+    version: '0.11.0',
+    kit: '0.9.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

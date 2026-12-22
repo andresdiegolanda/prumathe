@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"CopyMove.java","sha256":"551724ffe96e64f21d3790ad26e4cab275afa52ad04b5bc685294446a0597a7a","kind":"prints","out":"b.txt was already there\na false, b true, c true\ndelete a again: false\nb has 4 bytes, directory false\n"},
+    {"file":"Full.java","sha256":"ca621c9a6074c51af85cabc87bd0458a11449c29699db6d5292bcb23f5c1a719","kind":"prints","out":"not empty\nstill there: false\n"},
+    {"file":"Join.java","sha256":"4a54bc3bf7b292740bb6b65c422e33402602b5bdec11be444461702ae60d31ac","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'other' is different type of Path","line":11,"out":"docs/a.txt\n/a.txt\nimg\n../img/x.png\ndocs\n"},
+    {"file":"Paths.java","sha256":"a844185716a86640d43ede1240cf6523d2a7ac3f48df077895f86229f7c20c14","kind":"prints","out":"6 names, the last one Values.java\nname 1: lessons, from 1 to 3: lessons/48\nparent: /lab/lessons/48/../01\nroot: /, absolute: true\nnormalize: /lab/lessons/01/Values.java\nstarts with /lab: true, with /la: false\n"},
+    {"file":"Read.java","sha256":"841f37aec108c6cb8d49aec0d08c27386aca79cd1ef3aa29dc34b3edadbdb590","kind":"prints","out":"[lunes, martes, jueves]\n1\nno such file\n"},
+    {"file":"Tree.java","sha256":"1bb0822befe611c697fa00b2df05ca85d8aa9827f5b0db82da5a44d66ae2653a","kind":"prints","out":"list: [a]\nwalk: [., a, a/b, a/b/c, a/b/two.txt, a/one.txt]\nwalk, two levels: [., a, a/b, a/one.txt]\nfind .txt: [a/b/two.txt, a/one.txt]\n"}
+  ]
+}
