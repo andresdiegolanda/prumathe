@@ -2,6 +2,14 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-22]
+
+### Agregado
+
+- [`java-developer-certification/`](java-developer-certification/) 0.4.0, kit sin cambios: cada pieza del panorama muestra un ejemplo de lo que guarda, con su ficha, y el archivo de clase muestra el bytecode de main que javac escribió para el Hello.java de al lado, guardado por `scripts/verify.mjs` desde `javap -c -l`. Cada comprobación de javac trae un ejemplo grabado de `fragments/picture`. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md): regla nueva, el código en una tabla del panorama lleva la sangría con un blanco que no es espacio.
+- [`tablero.md`](tablero.md): card en "Hecho" del panorama de Java con un ejemplo en cada pieza.
+
 ## [2026-12-21]
 
 ### Agregado

@@ -90,5 +90,65 @@ window.JAVA_FRAGMENTS = {
   "code": "public class Main {\n  static int count = 3;\n\n  public static void main(String[] args) {\n    Main m = null;\n    System.out.println(m.count);\n  }\n}",
   "kind": "prints",
   "out": "3\n"
+ },
+ "picture/Assign": {
+  "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 4,
+    "message": "variable total might not have been initialized"
+   }
+  ]
+ },
+ "picture/Checked": {
+  "code": "public class Checked {\n  public static void main(String[] args) {\n    throw new Exception(\"lost\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 3,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "picture/Overload": {
+  "code": "public class Overload {\n  static void show(long n) { System.out.println(\"show(long)\"); }\n  static void show(int n) { System.out.println(\"show(int)\"); }\n\n  public static void main(String[] args) {\n    show(310);\n  }\n}",
+  "kind": "prints",
+  "out": "show(int)\n"
+ },
+ "picture/Switch": {
+  "code": "public class Switch {\n  public static void main(String[] args) {\n    int n = switch (\"a\") { case \"a\" -> 1; };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 3,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "picture/Types": {
+  "code": "public class Types {\n  public static void main(String[] args) {\n    int pages = \"310\";\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: java.lang.String cannot be converted to int"
+   }
+  ]
+ },
+ "picture/Unreachable": {
+  "code": "public class Unreachable {\n  public static void main(String[] args) {\n    return;\n    int n = 1;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "line": 4,
+    "message": "unreachable statement"
+   }
+  ]
  }
 };

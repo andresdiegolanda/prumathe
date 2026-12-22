@@ -905,12 +905,12 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.3.1',
+    version: '0.4.0',
     kit: '0.2.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',
-    date: '2026-12-21',
+    date: '2026-12-22',
     units,
     lessons,
     planned: plan.slice(lessons.length),

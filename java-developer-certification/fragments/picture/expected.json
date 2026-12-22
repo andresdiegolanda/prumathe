@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Assign.java","sha256":"4aae22dc3f83b1901feaf6f957aa645c4bac49f3c0a412bf76209f153a75b2dc","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":4,"message":"variable total might not have been initialized"}]},
+    {"file":"Checked.java","sha256":"166556982cac3e67168da21c3f8b4a5f85e3f99d633b30d8ce5e307df0c52af5","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
+    {"file":"Overload.java","sha256":"2d447a0bb0f3c67de892318b0819168bf6b495b85514948604e435ef331cd340","kind":"prints","out":"show(int)\n"},
+    {"file":"Switch.java","sha256":"e3c24c4ad038a34b7da5cab57e6667cbf1dc961cbf4ac93e22bb97e3206ad5da","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":3,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"Types.java","sha256":"b1c5430dd38959c0862c6146c7eb324268edb93a19074a169005182a341c912b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: java.lang.String cannot be converted to int"}]},
+    {"file":"Unreachable.java","sha256":"b6ad67ae8b36b6dc089d082d7ce26f69604a847c3935795d47a0edd76a5a46b6","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":4,"message":"unreachable statement"}]}
+  ]
+}

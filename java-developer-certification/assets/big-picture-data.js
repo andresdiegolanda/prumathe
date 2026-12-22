@@ -30,6 +30,197 @@ window.BIG_PICTURE = (() => {
     not: more, lessons: ['wrappers'],
   });
 
+  /* What a piece shows inside: a few rows of an example of what it holds, so that every name of the
+     scene comes with something to look at. Code, and what the JDK did with it, come from the
+     recordings: the source and the output of Hello.java and Library.java (assets/traces/00.js and
+     assets/traces/picture.js), what javap prints for Hello.class (assets/traces/bytecode.js) and the
+     programs of fragments/picture (assets/fragments.js). scripts/check.mjs checks them. */
+  const TRACES = window.JAVA_TRACES || {}, FRAGMENTS = window.JAVA_FRAGMENTS || {}, BYTECODE = window.JAVA_BYTECODE || {};
+  // The indentation of the code, as blank characters that are not white space: a drawing and its
+  // line breaking would drop leading spaces.
+  const BLANK = '\u2800';
+  const indent = (s) => s.replace(/^ +/, (m) => BLANK.repeat(m.length));
+  // The lines of a recorded source, numbered.
+  const numbered = (key) => (TRACES[key]?.source || []).map((line, i) => [String(i + 1), indent(line)]);
+  // What a recorded program printed, one row per line of the program that printed something.
+  const printed = (key) => {
+    const rows = [];
+    let seen = '';
+    for (const s of TRACES[key]?.steps || []) {
+      if (s.out.length <= seen.length) continue;
+      for (const text of s.out.slice(seen.length).replace(/\n$/, '').split('\n')) rows.push([B(`line ${s.line}`, `línea ${s.line}`), text]);
+      seen = s.out;
+    }
+    return rows;
+  };
+  // Lines from..to of a fragment, joined: what javac refused (✗), or a call with what it printed as a comment.
+  const proof = (key, from, to = from) => {
+    const f = FRAGMENTS[key];
+    if (!f) return '';
+    const code = f.code.split('\n').slice(from - 1, to).map((l) => l.trim()).join(' ');
+    return f.kind === 'compile-error' ? `✗ ${code}` : `${code} // ${f.out.trim()}`;
+  };
+  // The code of one method as javap -c -l prints it: one row per instruction, with the line of the
+  // source it comes from and its offset in bytes. The constant pool numbers and the descriptors
+  // are left out: a call keeps its name and the types of its parameters, and a field its class.
+  const SIMPLE = { Z: 'boolean', B: 'byte', C: 'char', S: 'short', I: 'int', J: 'long', F: 'float', D: 'double' };
+  const last = (name) => name.split('/').pop();
+  const params = (desc) => {
+    const s = desc.slice(1, desc.indexOf(')')), out = [];
+    for (let i = 0; i < s.length; ) {
+      let dims = '';
+      for (; s[i] === '['; i++) dims += '[]';
+      if (s[i] === 'L') {
+        const end = s.indexOf(';', i);
+        out.push(last(s.slice(i + 1, end)) + dims);
+        i = end + 1;
+      } else out.push(SIMPLE[s[i++]] + dims);
+    }
+    return out.join(', ');
+  };
+  const operand = (arg) => {
+    const c = /\/\/ (\w+) (.*)$/.exec(arg);
+    if (!c) return arg.trim();
+    const [, kind, ref] = c;
+    if (kind === 'String') return `"${ref}"`;
+    if (kind === 'Field') return last(ref.split(':')[0]);
+    if (kind === 'Method' || kind === 'InterfaceMethod') return `${ref.split(':')[0].split('.').pop()}(${params(ref.slice(ref.indexOf(':') + 1))})`;
+    if (kind === 'InvokeDynamic') return ref.split(':')[1];
+    return last(ref);
+  };
+  const bytecode = (key, method) => {
+    const lines = BYTECODE[key]?.javap || [], start = lines.findIndex((l) => l.trim() === method), code = [], at = new Map();
+    for (let i = start + 1; start >= 0 && i < lines.length && !/^ {0,2}\S/.test(lines[i]); i++) {
+      const op = /^\s+(\d+): (\w+)\s*(.*)$/.exec(lines[i]), ln = /^\s+line (\d+): (\d+)$/.exec(lines[i]);
+      if (op) code.push([+op[1], op[2], op[3]]);
+      else if (ln) at.set(+ln[2], ln[1]);
+    }
+    let line = '';
+    return code.map(([offset, name, arg]) => [(line = at.get(offset) || line), String(offset), `${name} ${operand(arg)}`.trim()]);
+  };
+  // Every piece that shows an example: its rows, with a card that says what they are.
+  const SHOWS = {
+    source: {
+      id: 'text', mono: true, rows: numbered('00/Hello'),
+      label: B('The text of Hello.java', 'El texto de Hello.java'), sub: B('its lines, numbered', 'sus líneas, numeradas'),
+      what: B('The program that journey A compiles and runs, as javac reads it. The numbers are the lines that the errors of the compiler, the stops and the bytecode name.', 'El programa que el recorrido A compila y corre, tal como lo lee javac. Los números son las líneas que nombran los errores del compilador, las paradas y el bytecode.'),
+      not: B('Nothing in it runs yet: it is text until javac turns it into Hello.class.', 'Nada de esto corre todavía: es texto hasta que javac lo convierte en Hello.class.'),
+    },
+    properties: {
+      id: 'pairs', mono: true, rows: [['loan.days=21'], ['max.loans=3']],
+      label: B('Two keys and their values', 'Dos claves con sus valores'), sub: B('one pair per line', 'un par por línea'),
+      what: B('One pair per line: the key, an equals sign and the value. The program asks for loan.days and gets the text 21.', 'Un par por línea: la clave, un signo igual y el valor. El programa pide loan.days y recibe el texto 21.'),
+      not: B('Every value is a text: the program converts 21 to a number if it needs one.', 'Todo valor es un texto: el programa convierte 21 en número si lo necesita.'),
+    },
+    module: {
+      id: 'declaration', mono: true, rows: [['module library {'], [indent('  exports library;')], [indent('  requires java.sql;')], ['}']],
+      label: B('A module declaration', 'Una declaración de módulo'), sub: B('the module library', 'el módulo library'),
+      what: B('The module library exports its package library to other modules and requires java.sql, a module of the JDK. java.base, with java.lang inside, is required without saying it.', 'El módulo library exporta su paquete library a otros módulos y requiere java.sql, un módulo del JDK. java.base, con java.lang adentro, se requiere sin decirlo.'),
+      not: B('A package that is not exported cannot be used from another module, even if its classes are public.', 'Un paquete que no se exporta no se puede usar desde otro módulo, aunque sus clases sean públicas.'),
+    },
+    classfile: {
+      id: 'bytecode', mono: true, head: [B('line', 'línea'), B('byte', 'byte'), B('instruction', 'instrucción')], rows: bytecode('00/Hello', 'public static void main(java.lang.String[]);'),
+      label: B('The bytecode of main', 'El bytecode de main'), sub: B('what javap -c prints, line by line', 'lo que imprime javap -c, línea por línea'),
+      what: B('The code of main in Hello.class, as the JVM receives it: one instruction per row, with the line of Hello.java it comes from and the byte where it starts. Line 3 becomes bipush 21 and istore_1: the int goes into local variable 1, version. Line 4 puts an arrow to "Java" into variable 2, name: ldc and astore_2. Each instruction takes its values from a small stack of operands of the frame, and leaves its result there.', 'El código de main en Hello.class, tal como lo recibe la JVM: una instrucción por fila, con la línea de Hello.java de la que sale y el byte donde empieza. La línea 3 se vuelve bipush 21 e istore_1: el int va a la variable local 1, version. La línea 4 pone en la variable 2, name, una flecha hacia "Java": ldc y astore_2. Cada instrucción toma sus valores de una pequeña pila de operandos del marco, y deja ahí su resultado.'),
+      not: B('It is not the machine code of a processor: the JVM interprets it, or compiles it while the program runs. It keeps no names of local variables: version is slot 1 and name is slot 2. The numbers of the constant pool and the full descriptors are left out here.', 'No es el código de máquina de un procesador: la JVM lo interpreta, o lo compila mientras el programa corre. No guarda nombres de variables locales: version es el lugar 1 y name es el lugar 2. Los números del pool de constantes y los descriptores completos quedan afuera acá.'),
+      fields: [
+        ['bipush 21', B('puts the int 21 on the operand stack', 'pone el int 21 en la pila de operandos')],
+        ['istore_1', B('takes it off and stores it in local variable 1, version: the value itself', 'lo saca y lo guarda en la variable local 1, version: el valor mismo')],
+        ['ldc "Java"', B('puts the arrow to the String "Java" of the pool', 'pone la flecha hacia el String "Java" del pool')],
+        ['astore_2', B('stores that arrow in local variable 2, name', 'guarda esa flecha en la variable local 2, name')],
+        ['getstatic System.out', B('puts the arrow that the static field System.out holds', 'pone la flecha que guarda el campo estático System.out')],
+        ['aload_2, iload_1', B('put the content of variable 2, an arrow, or of variable 1, an int', 'ponen el contenido de la variable 2, una flecha, o de la variable 1, un int')],
+        ['invokevirtual', B('calls println on that PrintStream, with the argument from the stack', 'llama a println sobre ese PrintStream, con el argumento de la pila')],
+        ['println(String), println(int)', B('two different methods: javac chose each one by the type of its argument', 'dos métodos distintos: javac eligió cada uno por el tipo de su argumento')],
+        ['return', B('ends main, and its frame goes away', 'termina main, y su marco se va')],
+      ],
+    },
+    jar: {
+      id: 'entries', mono: true, rows: [['META-INF/MANIFEST.MF'], ['Hello.class']],
+      label: B('What hello.jar holds', 'Lo que guarda hello.jar'), sub: B('two entries', 'dos entradas'),
+      what: B('A ZIP file with the class files and a manifest. With Main-Class: Hello in the manifest, java -jar hello.jar runs Hello.', 'Un archivo ZIP con los archivos de clase y un manifiesto. Con Main-Class: Hello en el manifiesto, java -jar hello.jar corre Hello.'),
+      not: B('It holds no source files unless someone adds them, and no JVM.', 'No guarda archivos fuente salvo que alguien los agregue, ni una JVM.'),
+    },
+    image: {
+      id: 'files', mono: true, rows: [['image/bin/java'], ['image/lib/…']],
+      label: B('Two folders of the image', 'Dos carpetas de la imagen'), sub: B('a launcher and the modules', 'un lanzador y los módulos'),
+      what: B('The folder that jlink writes: bin/java, a launcher of its own, and lib, where the classes of the modules it joined are kept, in a format of the implementation. The program runs with image/bin/java, with no JDK installed.', 'La carpeta que escribe jlink: bin/java, un lanzador propio, y lib, donde quedan las clases de los módulos que unió, en un formato de la implementación. El programa corre con image/bin/java, sin un JDK instalado.'),
+      not: B('It runs only on the kind of system it was made for: an image for Linux does not run on Windows.', 'Corre solo en el tipo de sistema para el que se hizo: una imagen para Linux no corre en Windows.'),
+    },
+    launcher: {
+      id: 'run', mono: true, rows: [['$ java Hello'], ...printed('00/Hello').map((r) => [r[1]])],
+      label: B('Running Hello', 'Correr Hello'), sub: B('the command and what main printed', 'el comando y lo que imprimió main'),
+      what: B('java takes the name of the class, Hello, not the name of a file. The lines under it are what main printed, from the recording of the program.', 'java recibe el nombre de la clase, Hello, no el de un archivo. Las líneas de abajo son lo que imprimió main, según la grabación del programa.'),
+      not: B('java Hello.class fails: the JVM looks for a class whose name is Hello.class.', 'java Hello.class falla: la JVM busca una clase que se llama Hello.class.'),
+    },
+    path: {
+      id: 'options', mono: true, rows: [['--class-path', 'out'], ['--module-path', 'mods']],
+      label: B('Two places to look', 'Dos lugares donde buscar'), sub: B('one per option', 'uno por opción'),
+      what: B('--class-path out, or -cp out, makes java look for classes in the folder out. --module-path mods, or -p mods, looks for modules in the folder mods.', '--class-path out, o -cp out, hace que java busque clases en la carpeta out. --module-path mods, o -p mods, busca módulos en la carpeta mods.'),
+      not: B('Without --class-path, it is the current folder. And a JAR file goes in the path by its own name, not by the folder where it is.', 'Sin --class-path, es la carpeta actual. Y un archivo JAR va en el path con su propio nombre, no con la carpeta donde está.'),
+    },
+    loading: {
+      id: 'steps', rows: [[B('load', 'carga'), 'Library.class'], [B('link', 'enlace'), 'loans = 0'], [B('initialize', 'inicializa'), B('initial values of statics', 'valores iniciales de static')], [B('call', 'llama'), 'main(args)']],
+      label: B('Four steps before main', 'Cuatro pasos antes de main'), sub: B('with Library, the program of the scene', 'con Library, el programa de la escena'),
+      what: B('The JVM reads Library.class; links it, which gives loans its default value, 0; initializes it, which runs the initial values of its static fields; and only then calls main.', 'La JVM lee Library.class; la enlaza, lo que le da a loans su valor por defecto, 0; la inicializa, lo que corre los valores iniciales de sus campos estáticos; y recién ahí llama a main.'),
+      not: B('Book is not initialized here: that happens right before it is first used, on line 8.', 'Book no se inicializa acá: eso pasa justo antes de su primer uso, en la línea 8.'),
+    },
+    threads: {
+      id: 'stacks', rows: [['main', B('the stack of the scene', 'la pila de la escena')], ['Thread-0', B('a stack of its own', 'una pila propia')]],
+      label: B('One stack per thread', 'Una pila por hilo'), sub: B('two of them', 'dos de ellas'),
+      what: B('A thread started with new Thread(...).start() gets a stack, with the frames of its own calls, starting with run.', 'Un hilo arrancado con new Thread(...).start() tiene una pila, con los marcos de sus propias llamadas, empezando por run.'),
+      not: B('Thread-0 does not see the frames of main: what both reach is the heap and the static fields.', 'Thread-0 no ve los marcos de main: lo que alcanzan los dos es el montón y los campos estáticos.'),
+    },
+    virtual: {
+      id: 'carriers', rows: [[B('carrier 1', 'portador 1'), 'V1 · V3'], [B('carrier 2', 'portador 2'), 'V2']],
+      label: B('Many on few', 'Muchos sobre pocos'), sub: B('three virtual threads, two carriers', 'tres hilos virtuales, dos portadores'),
+      what: B('Three virtual threads take turns on two platform threads. While V1 waits, carrier 1 runs V3; when V1 can go on, a free carrier takes it.', 'Tres hilos virtuales se turnan sobre dos hilos de plataforma. Mientras V1 espera, el portador 1 corre V3; cuando V1 puede seguir, lo toma un portador libre.'),
+      not: B('The code of V1 does not know which carrier runs it: Thread.currentThread() returns V1 itself.', 'El código de V1 no sabe qué portador lo corre: Thread.currentThread() devuelve el propio V1.'),
+    },
+    collector: {
+      id: 'reach', rows: [[B('starts at', 'empieza en'), B('the frames and the static fields', 'los marcos y los campos estáticos')], [B('reaches', 'alcanza'), 'Book, int[3], "Dune", Integer 3'], [B('takes back', 'recupera'), B('what it does not reach', 'lo que no alcanza')]],
+      label: B('What it looks at', 'Lo que mira'), sub: B('at the instant of the scene', 'en el instante de la escena'),
+      what: B('It starts at the boxes of the stack and at the static fields, follows every arrow and marks what it reaches: in the scene, the objects that the variables of main point to. Whatever it does not reach, it can take back.', 'Empieza en las cajas de la pila y en los campos estáticos, sigue cada flecha y marca lo que alcanza: en la escena, los objetos a los que apuntan las variables de main. Lo que no alcanza, lo puede recuperar.'),
+      not: B('At this instant there is nothing to take back: every object drawn still has an arrow.', 'En este instante no hay nada para recuperar: cada objeto dibujado todavía tiene una flecha.'),
+    },
+    lambda: {
+      id: 'captured', mono: true, rows: [[B('code', 'código'), 'Runnable r = () -> System.out.println(n);'], [B('copies', 'copia'), 'n']],
+      label: B('A lambda and what it keeps', 'Una lambda y lo que guarda'), sub: B('n is effectively final', 'n es efectivamente final'),
+      what: B('Evaluating the lambda gives an object that implements Runnable. It keeps a copy of n, the local variable it uses, so that it can print it when run() is called, even after the frame of n is gone.', 'Evaluar la lambda da un objeto que implementa Runnable. Guarda una copia de n, la variable local que usa, para poder imprimirla cuando se llame a run(), aunque el marco de n ya no esté.'),
+      not: B('It cannot change n, and n cannot change after it: a captured local variable has to be final or effectively final.', 'No puede cambiar n, y n no puede cambiar después: una variable local capturada tiene que ser final o efectivamente final.'),
+    },
+    console: {
+      id: 'printed', mono: true, rows: printed('picture/Library'),
+      label: B('What Library.java prints', 'Lo que imprime Library.java'), sub: B('after the instant of the scene', 'después del instante de la escena'),
+      what: B('Line 13 prints book.pages, which lend set to 310, and line 14 prints loans, 1. At the instant of the scene, line 19, nothing has been printed yet.', 'La línea 13 imprime book.pages, que lend puso en 310, y la línea 14 imprime loans, 1. En el instante de la escena, la línea 19, todavía no se imprimió nada.'),
+      not: B('println does not print the box: it prints a text made from what the box holds.', 'println no imprime la caja: imprime un texto hecho con lo que guarda la caja.'),
+    },
+    file: {
+      id: 'contents', mono: true, rows: [[B('path', 'ruta'), 'loans.txt'], [B('text', 'texto'), 'Dune;310']],
+      label: B('A file and its text', 'Un archivo y su texto'), sub: B('written with Files', 'escrito con Files'),
+      what: B('Files.writeString(Path.of("loans.txt"), "Dune;310") writes the text in the file, and Files.readString reads it back, even after the program ends and starts again.', 'Files.writeString(Path.of("loans.txt"), "Dune;310") escribe el texto en el archivo, y Files.readString lo vuelve a leer, aunque el programa termine y vuelva a empezar.'),
+      not: B('Path.of does not create the file: it only names it.', 'Path.of no crea el archivo: solo lo nombra.'),
+    },
+    bytes: {
+      id: 'stream', mono: true, rows: [['writeObject', 'book'], ['bytes', 'AC ED 00 05 73 72 …']],
+      label: B('The first bytes', 'Los primeros bytes'), sub: B('of an ObjectOutputStream', 'de un ObjectOutputStream'),
+      what: B('If Book implemented Serializable, writeObject(book) would start like this: AC ED is the magic number of the stream and 00 05 its version, 73 starts an object and 72 the description of its class. Then come the name Book, its fields and their values.', 'Si Book implementara Serializable, writeObject(book) empezaría así: AC ED es el número mágico del flujo y 00 05 su versión, 73 empieza un objeto y 72 la descripción de su clase. Después vienen el nombre Book, sus campos y sus valores.'),
+      not: B('It is not the memory of the object: an arrow is written as the object it points to, never as an address.', 'No es la memoria del objeto: una flecha se escribe como el objeto al que apunta, nunca como una dirección.'),
+    },
+    bundle: {
+      id: 'texts', mono: true, rows: [['Messages_en', 'loan=Loan'], ['Messages_es', 'loan=Préstamo']],
+      label: B('One key, two languages', 'Una clave, dos idiomas'), sub: B('two properties files', 'dos archivos de propiedades'),
+      what: B('ResourceBundle.getBundle("Messages", locale) picks the file of the language: getString("loan") gives Loan in English and Préstamo in Spanish.', 'ResourceBundle.getBundle("Messages", locale) elige el archivo del idioma: getString("loan") da Loan en inglés y Préstamo en español.'),
+      not: B('The key does not change with the language: only the value does.', 'La clave no cambia con el idioma: solo el valor.'),
+    },
+    logging: {
+      id: 'record', mono: true, rows: [['log.info', '"lent Dune"'], [B('goes to', 'va a'), 'System.err']],
+      label: B('A message, taken out', 'Un mensaje, llevado afuera'), sub: B('by the default ConsoleHandler', 'por el ConsoleHandler de fábrica'),
+      what: B('The program gives the message to its Logger with log.info, at level INFO. The ConsoleHandler publishes it to System.err, as a short text that SimpleFormatter makes.', 'El programa le da el mensaje a su Logger con log.info, con nivel INFO. El ConsoleHandler lo publica en System.err, como un texto corto que arma SimpleFormatter.'),
+      not: B('A message below the level of the handler is not published: the ConsoleHandler starts at INFO, so FINE and the levels under it are left out.', 'Un mensaje por debajo del nivel del handler no se publica: el ConsoleHandler arranca en INFO, así que FINE y los niveles de abajo quedan afuera.'),
+    },
+  };
+
   return {
     // The course glossary, from assets/glossary.js: the same terms that the lessons open with G.
     glossary: window.JAVA_GLOSSARY,
@@ -78,50 +269,53 @@ window.BIG_PICTURE = (() => {
         read: B('an arrow to an object', 'una flecha a un objeto'),
       },
     },
-    scene: { w: 1300, h: 720 },
-    sceneLegend: { x: 1066, y: 568, w: 222, h: 140 },
+    scene: { w: 1500, h: 1006 },
+    sceneLegend: { x: 1208, y: 644, w: 280, h: 140 },
     zones: [
-      { id: 'write', x: 12, y: 36, w: 236, h: 172, label: B('What you write', 'Lo que escribís'),
+      { id: 'write', x: 12, y: 36, w: 380, h: 347, label: B('What you write', 'Lo que escribís'),
         what: B('Text files. The source files, with the classes; module-info.java, when the program is a module; and files the program reads while it runs, such as a properties file.', 'Archivos de texto. Los archivos fuente, con las clases; module-info.java, cuando el programa es un módulo; y archivos que el programa lee mientras corre, como uno de propiedades.'),
         not: B('None of this runs as it is: the JVM runs what the compiler writes.', 'Nada de esto corre tal cual: la JVM corre lo que escribe el compilador.'), lessons: ['before-you-start'] },
-      { id: 'compile', x: 12, y: 220, w: 236, h: 302, label: B('The compiler', 'El compilador'),
+      { id: 'compile', x: 12, y: 395, w: 380, h: 598, label: B('The compiler', 'El compilador'),
         what: B('javac checks the whole source before anything runs, and writes the class files. The JAR and the image of jlink are ways to pack them.', 'javac comprueba todo el fuente antes de que algo corra, y escribe los archivos de clase. El JAR y la imagen de jlink son formas de empaquetarlos.'),
         not: B('It does not run the program: it does not know what a variable will hold or which exception will come.', 'No corre el programa: no sabe qué va a guardar una variable ni qué excepción va a aparecer.'), lessons: ['before-you-start', 'primitive-and-object'] },
-      { id: 'launch', x: 12, y: 534, w: 236, h: 174, label: B('The launch', 'El arranque'),
+      { id: 'launch', x: 406, y: 834, w: 788, h: 153, label: B('The launch', 'El arranque'),
         what: B('What happens between typing java and the first line of main: a JVM starts, finds the class, loads it, initializes it and calls main.', 'Lo que pasa entre escribir java y la primera línea de main: arranca una JVM, encuentra la clase, la carga, la inicializa y llama a main.'),
         not: B('No line of main has run yet.', 'Todavía no corrió ninguna línea de main.'), lessons: ['before-you-start'] },
-      { id: 'memory', x: 264, y: 36, w: 788, h: 672, tone: 'store', label: B('Memory while running', 'La memoria al correr'),
+      { id: 'memory', x: 406, y: 36, w: 788, h: 786, tone: 'store', label: B('Memory while running', 'La memoria al correr'),
         what: B('Three places. The stack of each thread, with a frame for every call in progress; the heap, one for the whole program, with the objects; and the class area, with what belongs to a class and not to an object.', 'Tres lugares. La pila de cada hilo, con un marco por cada llamada en curso; el montón, uno para todo el programa, con los objetos; y la zona de clases, con lo que es de una clase y no de un objeto.'),
         not: B('It is a model: it says what each thing holds and how long it lasts, not at which address the JVM puts it.', 'Es un modelo: dice qué guarda cada cosa y cuánto dura, no en qué dirección la pone la JVM.'), lessons: ['before-you-start', 'primitive-and-object'] },
-      { id: 'heap', parent: 'memory', x: 738, y: 62, w: 304, h: 636, tone: 'outside', label: B('The heap', 'El montón'),
+      { id: 'heap', parent: 'memory', x: 880, y: 62, w: 304, h: 701, tone: 'outside', label: B('The heap', 'El montón'),
         what: B('Where every object lives, arrays included. It is created when the JVM starts, and all the threads share it. An object stays while something can reach it, whatever method created it.', 'Donde vive todo objeto, también los arreglos. Se crea cuando arranca la JVM, y lo comparten todos los hilos. Un objeto sigue ahí mientras algo pueda alcanzarlo, sin importar qué método lo creó.'),
         not: B('It has no variables with a name of their own: to use an object, the program needs an arrow that starts in the stack or in a class.', 'No tiene variables con nombre propio: para usar un objeto, el programa necesita una flecha que empiece en la pila o en una clase.'), lessons: ['primitive-and-object', 'no-arrows'] },
-      { id: 'out', x: 1066, y: 36, w: 222, h: 404, label: B('Outwards', 'Hacia afuera'),
+      { id: 'out', x: 1208, y: 36, w: 280, h: 593, label: B('Outwards', 'Hacia afuera'),
         what: B('Where the program leaves something that is still there when its memory is gone: text on the console, a file, the bytes of an object, a line of a log. And a text it brings in, in the language of whoever reads it.', 'Donde el programa deja algo que sigue ahí cuando su memoria ya no está: texto en la consola, un archivo, los bytes de un objeto, una línea de un log. Y un texto que trae, en el idioma de quien lo lee.'),
         not: B('Nothing here is an object of the program.', 'Nada de esto es un objeto del programa.'), lessons: ['before-you-start'] },
     ],
     nodes: {
       source: {
-        zone: 'write', x: 26, y: 62, w: 208, h: 50, icon: 'code', label: B('Source file', 'Archivo fuente'), sub: B('Hello.java', 'Hello.java'), short: B('Source', 'Fuente'),
+        zone: 'write', x: 26, y: 62, w: 352, h: 182, icon: 'code', table: SHOWS.source, label: B('Source file', 'Archivo fuente'), sub: B('Hello.java', 'Hello.java'), short: B('Source', 'Fuente'),
         what: B('A text file with one or more classes. main is the method where the program starts.', 'Un archivo de texto con una o más clases. main es el método donde empieza el programa.'),
         not: B('It is not what runs. Changing it changes nothing until it is compiled again.', 'No es lo que corre. Cambiarlo no cambia nada hasta compilarlo de nuevo.'), lessons: ['before-you-start'],
       },
       properties: {
-        zone: 'write', x: 26, y: 126, w: 176, h: 32, icon: 'list', quiet: true, label: B('Properties file', 'Propiedades'), short: B('Properties', 'Propiedades'),
+        zone: 'write', x: 26, y: 256, w: 160, h: 113, icon: 'list', quiet: true, table: SHOWS.properties, label: B('Properties', 'Propiedades'), sub: B('library.properties', 'library.properties'), short: B('Properties', 'Propiedades'),
         what: B('A text file of key and value pairs. A program reads its texts from it, with one file per language.', 'Un archivo de texto con pares de clave y valor. Un programa lee de ahí sus textos, con un archivo por idioma.'),
         not: B('javac does not compile it: the program looks for it while it runs.', 'javac no lo compila: el programa lo busca mientras corre.'),
       },
       module: {
-        zone: 'write', x: 26, y: 168, w: 176, h: 32, icon: 'boxes', quiet: true, label: B('module-info.java', 'module-info.java'), short: B('Module', 'Módulo'),
+        zone: 'write', x: 210, y: 256, w: 168, h: 113, icon: 'boxes', quiet: true, table: SHOWS.module, label: B('module-info.java', 'module-info.java'), short: B('Module', 'Módulo'),
         what: B('The declaration of a module: its name, the packages it exports and the modules it requires.', 'La declaración de un módulo: su nombre, los paquetes que exporta y los módulos que requiere.'),
         not: B('A program does not need one: without it, its classes are in the unnamed module.', 'Un programa no lo necesita: sin él, sus clases están en el módulo sin nombre.'),
       },
       compiler: {
-        zone: 'compile', x: 26, y: 246, w: 208, h: 155, icon: 'check', label: B('javac', 'javac'), sub: B('checks, then writes', 'comprueba y después escribe'), short: B('javac', 'javac'),
+        zone: 'compile', x: 26, y: 421, w: 352, h: 196, icon: 'check', label: B('javac', 'javac'), sub: B('checks, then writes', 'comprueba y después escribe'), short: B('javac', 'javac'),
         table: {
-          id: 'checks', rows: [[B('names and types', 'nombres y tipos')], [B('overloading', 'sobrecarga')], [B('definite assignment', 'asignación definitiva')], [B('unreachable code', 'código inalcanzable')], [B('checked exceptions', 'excepciones verificadas')], [B('exhaustiveness', 'exhaustividad')]],
-          label: B('What javac checks', 'Qué comprueba javac'), sub: B('six of its checks', 'seis de sus comprobaciones'),
-          what: B('Rules of the language that the compiler applies to the text of the program. One that is not met stops everything: javac prints the error and writes no class file.', 'Reglas del lenguaje que el compilador aplica al texto del programa. Una que no se cumple frena todo: javac imprime el error y no escribe el archivo de clase.'),
+          id: 'checks', mono: true,
+          // Each example is a program of fragments/picture: lines from..to of it, what javac did with it.
+          proofs: [['picture/Types', 3, 3], ['picture/Overload', 6, 6], ['picture/Assign', 3, 4], ['picture/Unreachable', 3, 4], ['picture/Checked', 3, 3], ['picture/Switch', 3, 3]],
+          rows: [[B('names and types', 'nombres y tipos'), proof('picture/Types', 3)], [B('overloading', 'sobrecarga'), proof('picture/Overload', 6)], [B('definite assignment', 'asignación definitiva'), proof('picture/Assign', 3, 4)], [B('unreachable code', 'código inalcanzable'), proof('picture/Unreachable', 3, 4)], [B('checked exceptions', 'excepciones verificadas'), proof('picture/Checked', 3)], [B('exhaustiveness', 'exhaustividad'), proof('picture/Switch', 3)]],
+          label: B('What javac checks', 'Qué comprueba javac'), sub: B('six of its checks, with an example each', 'seis de sus comprobaciones, con un ejemplo cada una'),
+          what: B('Rules of the language that the compiler applies to the text of the program. One that is not met stops everything: javac prints the error and writes no class file. Each row has an example, compiled with the JDK of the course: ✗ marks the lines that javac refused, and a comment, what a call printed when it ran.', 'Reglas del lenguaje que el compilador aplica al texto del programa. Una que no se cumple frena todo: javac imprime el error y no escribe el archivo de clase. Cada fila tiene un ejemplo, compilado con el JDK del curso: ✗ marca las líneas que javac rechazó, y un comentario, lo que imprimió una llamada al correr.'),
           not: B('They look at types and paths of the code, never at the values the program will have.', 'Miran tipos y caminos del código, nunca los valores que va a tener el programa.'), lessons: ['before-you-start', 'primitive-and-object'],
           fields: [
             [B('Names and types', 'Nombres y tipos'), B('each name is declared', 'cada nombre está declarado'), B('and each value fits the type of its variable', 'y cada valor entra en el tipo de su variable')],
@@ -136,37 +330,37 @@ window.BIG_PICTURE = (() => {
         not: B('That it compiles does not mean that it works: a null or an index out of range shows only while running.', 'Que compile no quiere decir que funcione: un null o un índice fuera de rango aparecen recién al correr.'), lessons: ['before-you-start', 'primitive-and-object'],
       },
       classfile: {
-        zone: 'compile', x: 26, y: 420, w: 208, h: 48, icon: 'doc', label: B('Class file', 'Archivo de clase'), sub: B('Hello.class', 'Hello.class'), short: B('.class', '.class'), holds: ['C'],
+        zone: 'compile', x: 26, y: 629, w: 352, h: 237, icon: 'doc', table: SHOWS.classfile, label: B('Class file', 'Archivo de clase'), sub: B('Hello.class', 'Hello.class'), short: B('.class', '.class'), holds: ['C'],
         what: B('What javac writes for a class, in the binary format that the JVM loads.', 'Lo que javac escribe para una clase, en el formato binario que carga la JVM.'),
         not: B('It is not a program for one operating system: a JVM runs it, on any system that has one.', 'No es un programa para un sistema operativo: lo corre una JVM, en cualquier sistema que tenga una.'), lessons: ['before-you-start'],
       },
       jar: {
-        zone: 'compile', x: 26, y: 482, w: 96, h: 32, quiet: true, label: B('JAR', 'JAR'), short: B('JAR', 'JAR'),
+        zone: 'compile', x: 26, y: 878, w: 176, h: 101, icon: 'boxes', quiet: true, table: SHOWS.jar, label: B('JAR', 'JAR'), sub: B('hello.jar', 'hello.jar'), short: B('JAR', 'JAR'),
         what: B('An archive, in ZIP format, with class files and other files a program needs. With module-info.class in its root it is a modular JAR.', 'Un archivo comprimido, en formato ZIP, con archivos de clase y otros que un programa necesita. Con module-info.class en su raíz es un JAR modular.'),
         not: B('It does not bring a JVM: whoever runs it needs one.', 'No trae una JVM: quien lo corre necesita una.'),
       },
       image: {
-        zone: 'compile', x: 138, y: 482, w: 96, h: 32, quiet: true, label: B('jlink', 'jlink'), short: B('jlink', 'jlink'),
+        zone: 'compile', x: 214, y: 878, w: 164, h: 101, icon: 'layers', quiet: true, table: SHOWS.image, label: B('jlink', 'jlink'), sub: B('a runtime image', 'imagen de runtime'), short: B('jlink', 'jlink'),
         what: B('A tool that joins a set of modules and the ones they depend on into a runtime image made to measure.', 'Una herramienta que une un conjunto de módulos y aquellos de los que dependen en una imagen de ejecución a medida.'),
         not: B('It does not compile: it starts from modules that are already compiled.', 'No compila: parte de módulos ya compilados.'),
       },
       launcher: {
-        zone: 'launch', x: 26, y: 560, w: 208, h: 38, icon: 'play', label: B('java', 'java'), short: B('java', 'java'),
+        zone: 'launch', x: 420, y: 860, w: 220, h: 113, icon: 'play', table: SHOWS.launcher, label: B('java', 'java'), short: B('java', 'java'),
         what: B('The launcher: it starts a JVM, has it load the class it is given and calls its main method.', 'El lanzador: arranca una JVM, le hace cargar la clase que se le da y llama a su método main.'),
         not: B('It takes the name of a class, not of a class file. Given a .java file, it compiles it in memory first.', 'Recibe el nombre de una clase, no el de un archivo de clase. Si se le da un archivo .java, primero lo compila en memoria.'), lessons: ['before-you-start'],
       },
       path: {
-        zone: 'launch', x: 26, y: 611, w: 208, h: 38, icon: 'folder', label: B('Class, module path', 'Class y module path'), short: B('Paths', 'Paths'),
+        zone: 'launch', x: 654, y: 860, w: 250, h: 113, icon: 'folder', table: SHOWS.path, label: B('Class, module path', 'Class y module path'), short: B('Paths', 'Paths'),
         what: B('Where classes are looked for. The class path is a list of folders and JAR files; if nobody gives one, it is the current folder. The module path is a list of modules, or of folders with modules.', 'Dónde se buscan las clases. El class path es una lista de carpetas y archivos JAR; si nadie da una, es la carpeta actual. El module path es una lista de módulos, o de carpetas con módulos.'),
         not: B('It is not where the source is: a class that was not compiled is not found here.', 'No es donde está el fuente: una clase que no se compiló no se encuentra acá.'), lessons: ['before-you-start'],
       },
       loading: {
-        zone: 'launch', x: 26, y: 662, w: 208, h: 38, icon: 'layers', label: B('Loading a class', 'Carga de una clase'), short: B('Loading', 'Carga'),
+        zone: 'launch', x: 918, y: 860, w: 262, h: 113, icon: 'layers', table: SHOWS.loading, label: B('Loading a class', 'Carga de una clase'), short: B('Loading', 'Carga'),
         what: B('The JVM reads the binary form of the class, links it, which gives every static field its default value, and initializes it: it runs the initial values of its static fields. Then it calls main.', 'La JVM lee la forma binaria de la clase, la enlaza, lo que le da a cada campo estático su valor por defecto, y la inicializa: corre los valores iniciales de sus campos estáticos. Después llama a main.'),
         not: B('It does not load everything at the start: a class is initialized right before it is first used.', 'No carga todo al principio: una clase se inicializa justo antes de usarse por primera vez.'), lessons: ['before-you-start'],
       },
       stack: {
-        zone: 'memory', x: 290, y: 66, w: 410, h: 208, icon: 'stack', label: B('Stack of the main thread', 'Pila del hilo principal'), sub: B('one frame per call in progress', 'un marco por llamada en curso'), short: B('Stack', 'Pila'), holds: ['V', 'R'],
+        zone: 'memory', x: 432, y: 66, w: 410, h: 208, icon: 'stack', label: B('Stack of the main thread', 'Pila del hilo principal'), sub: B('one frame per call in progress', 'un marco por llamada en curso'), short: B('Stack', 'Pila'), holds: ['V', 'R'],
         lanes: [
           {
             id: 'main', name: 'main', title: B('frame', 'marco'), note: B('waits on line 12', 'espera en la línea 12'),
@@ -198,17 +392,17 @@ window.BIG_PICTURE = (() => {
         not: B('It holds no objects: only values and arrows.', 'No guarda objetos: solo valores y flechas.'), lessons: ['before-you-start', 'primitive-and-object', 'method-call'],
       },
       threads: {
-        zone: 'memory', x: 290, y: 290, w: 198, h: 46, icon: 'people', quiet: true, label: B('Other stacks', 'Otras pilas'), sub: B('of platform threads', 'de hilos de plataforma'), short: B('Threads', 'Hilos'),
+        zone: 'memory', x: 432, y: 290, w: 198, h: 101, icon: 'people', table: SHOWS.threads, quiet: true, label: B('Other stacks', 'Otras pilas'), sub: B('of platform threads', 'de hilos de plataforma'), short: B('Threads', 'Hilos'),
         what: B('Each thread has a stack of its own, created with it. A platform thread is usually tied to one thread of the operating system.', 'Cada hilo tiene una pila propia, que se crea con él. Un hilo de plataforma suele estar atado a un hilo del sistema operativo.'),
         not: B('A thread cannot read the local variables of another. What they share is the heap and the classes.', 'Un hilo no puede leer las variables locales de otro. Lo que comparten es el montón y las clases.'),
       },
       virtual: {
-        zone: 'memory', x: 502, y: 290, w: 198, h: 46, icon: 'swap', quiet: true, label: B('Virtual threads', 'Hilos virtuales'), sub: B('and their carriers', 'y sus portadores'), short: B('Virtual', 'Virtuales'),
+        zone: 'memory', x: 644, y: 290, w: 198, h: 101, icon: 'swap', table: SHOWS.virtual, quiet: true, label: B('Virtual threads', 'Hilos virtuales'), sub: B('and their carriers', 'y sus portadores'), short: B('Virtual', 'Virtuales'),
         what: B('Threads that the Java runtime schedules, not the operating system. A small set of platform threads, the carriers, takes turns running them.', 'Hilos que planifica el entorno de Java, no el sistema operativo. Unos pocos hilos de plataforma, los portadores, se turnan para correrlos.'),
         not: B('They do not make a calculation faster: they are for tasks that spend their time waiting.', 'No hacen más rápido un cálculo: son para tareas que pasan su tiempo esperando.'),
       },
       primitives: {
-        zone: 'memory', x: 290, y: 350, w: 410, h: 184, icon: 'table', label: B('The eight primitive types', 'Los ocho tipos primitivos'), short: B('Primitives', 'Primitivas'),
+        zone: 'memory', x: 432, y: 405, w: 410, h: 184, icon: 'table', label: B('The eight primitive types', 'Los ocho tipos primitivos'), short: B('Primitives', 'Primitivas'),
         table: {
           id: 'types', mono: true, head: [B('type', 'tipo'), 'bits', B('default value', 'por defecto'), B('values', 'valores')],
           rows: [
@@ -239,7 +433,7 @@ window.BIG_PICTURE = (() => {
         not: B('A primitive has no methods, cannot be null and is not an object. For that there are the wrappers.', 'Una primitiva no tiene métodos, no puede ser null y no es un objeto. Para eso están los envoltorios.'), lessons: ['primitive-and-object', 'wrappers'],
       },
       classes: {
-        zone: 'memory', x: 290, y: 548, w: 410, h: 78, icon: 'layers', label: B('Class area: the static fields', 'Zona de clases: los campos estáticos'), short: B('Classes', 'Clases'),
+        zone: 'memory', x: 432, y: 603, w: 410, h: 78, icon: 'layers', label: B('Class area: the static fields', 'Zona de clases: los campos estáticos'), short: B('Classes', 'Clases'),
         table: {
           id: 'loans', mono: true, rows: [['Library.loans', 'int', '1']],
           label: B('Static field loans', 'Campo estático loans'), sub: B('declared static int in Library', 'declarado static int en Library'),
@@ -250,12 +444,12 @@ window.BIG_PICTURE = (() => {
         not: B('A static field is not copied into each object. And it can hold an arrow: then it keeps that object alive.', 'Un campo estático no se copia en cada objeto. Y puede guardar una flecha: en ese caso mantiene vivo a ese objeto.'),
       },
       collector: {
-        zone: 'memory', x: 290, y: 642, w: 410, h: 54, icon: 'filter', label: B('Garbage collector', 'Recolector de basura'), sub: B('looks for what nothing reaches', 'busca lo que ya nada alcanza'), short: B('Collector', 'Recolector'),
+        zone: 'memory', x: 432, y: 695, w: 410, h: 115, icon: 'filter', table: SHOWS.collector, label: B('Garbage collector', 'Recolector de basura'), sub: B('looks for what nothing reaches', 'busca lo que ya nada alcanza'), short: B('Collector', 'Recolector'),
         what: B('The part of the JVM that takes back the memory of the objects the program can no longer reach. It counts as reachable what an arrow leads to from a variable of the stack or a static field, directly or through other objects.', 'La parte de la JVM que recupera la memoria de los objetos a los que el programa ya no puede llegar. Cuenta como alcanzable aquello a lo que lleva una flecha desde una variable de la pila o un campo estático, directamente o a través de otros objetos.'),
         not: B('Nothing says when it runs, or that it will. System.gc() is a suggestion.', 'Nada dice cuándo corre, ni que vaya a correr. System.gc() es una sugerencia.'), lessons: ['no-arrows'],
       },
       array: {
-        zone: 'heap', x: 750, y: 92, w: 280, h: 122, icon: 'queue', label: B('An array', 'Un arreglo'), sub: B('a row of boxes of one type', 'una fila de cajas de un tipo'), short: B('Array', 'Arreglo'), holds: ['V', 'R'],
+        zone: 'heap', x: 892, y: 92, w: 280, h: 122, icon: 'queue', label: B('An array', 'Un arreglo'), sub: B('a row of boxes of one type', 'una fila de cajas de un tipo'), short: B('Array', 'Arreglo'), holds: ['V', 'R'],
         lanes: [{ id: 'days', name: 'int[3]', title: B('length 3', 'largo 3'), cells: [element(0, '21'), element(1, '0'), element(2, '0')],
           label: B('The array of days', 'El arreglo de days'), sub: B('three int boxes', 'tres cajas int'),
           what: B('One object with three variables inside, numbered from 0. All of them were born at 0; line 11 stored 21 in the first one.', 'Un objeto con tres variables adentro, numeradas desde 0. Todas nacieron en 0; la línea 11 guardó 21 en la primera.'),
@@ -264,7 +458,7 @@ window.BIG_PICTURE = (() => {
         not: B('An array of objects does not hold objects: its boxes hold arrows, and they start at null.', 'Un arreglo de objetos no guarda objetos: sus cajas guardan flechas, y arrancan en null.'), lessons: ['arrays'],
       },
       object: {
-        zone: 'heap', x: 750, y: 228, w: 280, h: 122, icon: 'box', label: B('An object', 'Un objeto'), sub: B('one box per field', 'una caja por campo'), short: B('Object', 'Objeto'), holds: ['V', 'R'],
+        zone: 'heap', x: 892, y: 228, w: 280, h: 122, icon: 'box', label: B('An object', 'Un objeto'), sub: B('one box per field', 'una caja por campo'), short: B('Object', 'Objeto'), holds: ['V', 'R'],
         lanes: [{ id: 'book', name: 'Book', cells: [
           field('String', 'title', '→ "Dune"', B('A field of a class type: it holds an arrow to the text, which is another object.', 'Un campo de un tipo de clase: guarda una flecha hacia el texto, que es otro objeto.'), ['primitive-and-object']),
           field('int', 'pages', '310', B('A field of a primitive type: the 310 is here, inside the object, on the heap.', 'Un campo de un tipo primitivo: el 310 está acá, adentro del objeto, en el montón.'), ['primitive-and-object']),
@@ -276,7 +470,7 @@ window.BIG_PICTURE = (() => {
         not: B('It does not go away with the method that created it. And == between two references does not compare its fields: it asks whether it is the same object.', 'No se va con el método que lo creó. Y == entre dos referencias no compara sus campos: pregunta si es el mismo objeto.'), lessons: ['primitive-and-object', 'two-arrows', 'no-arrows'],
       },
       pool: {
-        zone: 'heap', x: 750, y: 364, w: 280, h: 122, icon: 'pool', label: B('String pool', 'Pool de Strings'), sub: B('one object per literal', 'un objeto por literal'), short: B('Pool', 'Pool'),
+        zone: 'heap', x: 892, y: 364, w: 280, h: 122, icon: 'pool', label: B('String pool', 'Pool de Strings'), sub: B('one object per literal', 'un objeto por literal'), short: B('Pool', 'Pool'),
         lanes: [{ id: 'literals', name: 'pool', title: B('shared Strings', 'Strings compartidos'), cells: [{
           top: 'String', text: '"Dune"', label: B('The String "Dune"', 'El String "Dune"'), sub: B('the object of a literal', 'el objeto de un literal'),
           what: B('The one object that every literal "Dune" of the program stands for. The variable title and the field title hold an arrow to it.', 'El único objeto al que corresponde todo literal "Dune" del programa. La variable title y el campo title guardan una flecha hacia él.'),
@@ -286,7 +480,7 @@ window.BIG_PICTURE = (() => {
         not: B('A String made with new, or joined while the program runs, is not here: it is one more object. That is why texts are compared with equals.', 'Un String hecho con new, o unido mientras el programa corre, no está acá: es un objeto más. Por eso los textos se comparan con equals.'), lessons: ['string'],
       },
       cache: {
-        zone: 'heap', x: 750, y: 500, w: 280, h: 122, icon: 'chip', label: B('Wrapper cache', 'Caché de envoltorios'), sub: B('Integer, from -128 to 127', 'Integer, de -128 a 127'), short: B('Cache', 'Caché'),
+        zone: 'heap', x: 892, y: 500, w: 280, h: 122, icon: 'chip', label: B('Wrapper cache', 'Caché de envoltorios'), sub: B('Integer, from -128 to 127', 'Integer, de -128 a 127'), short: B('Cache', 'Caché'),
         lanes: [{ id: 'integers', name: 'Integer', title: B('three of its objects', 'tres de sus objetos'), cells: [
           kept('-128', B('The first value that is always kept. For -129, boxing may create a new object.', 'El primer valor que siempre se guarda. Para -129, el boxing puede crear un objeto nuevo.')),
           kept('3', B('It is not the 3 of a variable: copies holds an arrow to this object.', 'No es el 3 de una variable: copies guarda una flecha hacia este objeto.')),
@@ -296,57 +490,57 @@ window.BIG_PICTURE = (() => {
         not: B('It is no reason to compare wrappers with ==: with 127 it gives true and with 128 it can give false. The comparison is equals.', 'No es una razón para comparar envoltorios con ==: con 127 da true y con 128 puede dar false. La comparación es equals.'), lessons: ['wrappers'],
       },
       lambda: {
-        zone: 'heap', x: 750, y: 636, w: 280, h: 46, icon: 'spark', quiet: true, label: B('A lambda object', 'Un objeto lambda'), sub: B('with what it captured', 'con lo que capturó'), short: B('Lambda', 'Lambda'),
+        zone: 'heap', x: 892, y: 636, w: 280, h: 115, icon: 'spark', table: SHOWS.lambda, quiet: true, label: B('A lambda object', 'Un objeto lambda'), sub: B('with what it captured', 'con lo que capturó'), short: B('Lambda', 'Lambda'),
         what: B('What evaluating a lambda expression gives: an object of a class that implements its functional interface. The body runs later, when somebody calls its method.', 'Lo que da evaluar una expresión lambda: un objeto de una clase que implementa su interfaz funcional. El cuerpo corre después, cuando alguien llama a su método.'),
         not: B('The language does not promise a new object each time: it can be one that already existed.', 'El lenguaje no promete un objeto nuevo cada vez: puede ser uno que ya existía.'),
       },
       console: {
-        zone: 'out', x: 1080, y: 66, w: 194, h: 68, icon: 'terminal', label: B('Console', 'Consola'), sub: B('System.out', 'System.out'), short: B('Console', 'Consola'),
+        zone: 'out', x: 1222, y: 62, w: 252, h: 101, icon: 'terminal', table: SHOWS.console, label: B('Console', 'Consola'), sub: B('System.out', 'System.out'), short: B('Console', 'Consola'),
         what: B('Where System.out.println writes: the standard output of the program.', 'Donde escribe System.out.println: la salida estándar del programa.'),
         not: B('It does not show memory: println prints a text made from what a box holds. What was printed before an exception stays printed.', 'No muestra la memoria: println imprime un texto hecho con lo que hay en una caja. Lo que se imprimió antes de una excepción queda impreso.'), lessons: ['before-you-start'],
       },
       file: {
-        zone: 'out', x: 1080, y: 154, w: 194, h: 56, icon: 'folder', quiet: true, label: B('A file', 'Un archivo'), sub: B('read and written', 'se lee y se escribe'), short: B('File', 'Archivo'),
+        zone: 'out', x: 1222, y: 175, w: 252, h: 101, icon: 'folder', table: SHOWS.file, quiet: true, label: B('A file', 'Un archivo'), sub: B('read and written', 'se lee y se escribe'), short: B('File', 'Archivo'),
         what: B('Data outside the program, which it reads or writes through objects of the Java API.', 'Datos afuera del programa, que este lee o escribe a través de objetos de la API de Java.'),
         not: B('The object that stands for the path is not the file: it can exist when the file does not.', 'El objeto que representa la ruta no es el archivo: puede existir aunque el archivo no exista.'),
       },
       bytes: {
-        zone: 'out', x: 1080, y: 226, w: 194, h: 56, icon: 'log', quiet: true, label: B('Object bytes', 'Bytes de un objeto'), sub: B('serialized', 'serializado'), short: B('Bytes', 'Bytes'),
+        zone: 'out', x: 1222, y: 288, w: 252, h: 101, icon: 'log', table: SHOWS.bytes, quiet: true, label: B('Object bytes', 'Bytes de un objeto'), sub: B('serialized', 'serializado'), short: B('Bytes', 'Bytes'),
         what: B('An object written as bytes, with the objects its fields lead to. Its class has to implement Serializable.', 'Un objeto escrito como bytes, con los objetos a los que llevan sus campos. Su clase tiene que implementar Serializable.'),
         not: B('The static and the transient fields are not written.', 'Los campos estáticos y los transient no se escriben.'),
       },
       bundle: {
-        zone: 'out', x: 1080, y: 298, w: 194, h: 56, icon: 'globe', quiet: true, label: B('Bundle', 'Bundle'), sub: B('texts per language', 'textos por idioma'), short: B('Bundle', 'Bundle'),
+        zone: 'out', x: 1222, y: 401, w: 252, h: 101, icon: 'globe', table: SHOWS.bundle, quiet: true, label: B('Bundle', 'Bundle'), sub: B('texts per language', 'textos por idioma'), short: B('Bundle', 'Bundle'),
         what: B('A set of texts for one language and region, found by key. It can come from a properties file.', 'Un conjunto de textos para un idioma y una región, que se buscan por clave. Puede salir de un archivo de propiedades.'),
         not: B('If there is none for the language asked for, the search goes on with others; if none is found, it is a MissingResourceException.', 'Si no hay uno para el idioma pedido, la búsqueda sigue con otros; si no encuentra ninguno, es una MissingResourceException.'),
       },
       logging: {
-        zone: 'out', x: 1080, y: 370, w: 194, h: 56, icon: 'list', quiet: true, label: B('Logging handler', 'Handler de logging'), sub: B('takes it out', 'lo lleva afuera'), short: B('Handler', 'Handler'),
+        zone: 'out', x: 1222, y: 514, w: 252, h: 101, icon: 'list', table: SHOWS.logging, quiet: true, label: B('Logging handler', 'Handler de logging'), sub: B('takes it out', 'lo lleva afuera'), short: B('Handler', 'Handler'),
         what: B('The object that takes the messages of a Logger and sends them somewhere: the console, a file, another system.', 'El objeto que toma los mensajes de un Logger y los manda a algún lado: la consola, un archivo, otro sistema.'),
         not: B('It does not write the message: the program gives it to the Logger.', 'No escribe el mensaje: el programa se lo da al Logger.'),
       },
     },
     edges: [
-      { from: 'source', to: 'compiler', kind: 'call', shift: 88 },
-      { from: 'module', to: 'compiler', kind: 'call', shift: 62 },
+      { from: 'source', to: 'compiler', kind: 'call' },
+      { from: 'module', to: 'compiler', kind: 'call' },
       { from: 'compiler', to: 'classfile', kind: 'call' },
       { from: 'classfile', to: 'jar', kind: 'call' },
       { from: 'classfile', to: 'image', kind: 'call' },
       { from: 'classfile', to: 'launcher', kind: 'call' },
       { from: 'launcher', to: 'path', kind: 'call' },
       { from: 'path', to: 'loading', kind: 'call' },
-      { from: 'loading', to: 'classes', kind: 'call' },
-      { from: 'classes', to: 'stack', kind: 'call', points: [[277, 600], [277, 170]] },
+      { from: 'loading', to: 'classes', kind: 'call', points: [[950, 828], [419, 828], [419, 660]] },
+      { from: 'classes', to: 'stack', kind: 'call', points: [[419, 624], [419, 170]] },
       { from: 'stack', to: 'primitives', kind: 'call' },
       { from: 'stack', to: 'array', kind: 'read' },
       { from: 'stack', to: 'object', kind: 'read' },
-      { from: 'stack', to: 'pool', kind: 'read', points: [[710, 262], [710, 425]] },
-      { from: 'stack', to: 'cache', kind: 'read', points: [[718, 238], [718, 561]] },
+      { from: 'stack', to: 'pool', kind: 'read', points: [[852, 262], [852, 425]] },
+      { from: 'stack', to: 'cache', kind: 'read', points: [[860, 238], [860, 561]] },
       { from: 'array', to: 'object', kind: 'read' },
       { from: 'object', to: 'pool', kind: 'read' },
-      { from: 'collector', to: 'object', kind: 'call', points: [[727, 669], [727, 330]] },
+      { from: 'collector', to: 'object', kind: 'call', points: [[869, 752], [869, 330]] },
       { from: 'collector', to: 'classes', kind: 'call' },
-      { from: 'stack', to: 'console', kind: 'call', points: [[690, 50], [1059, 50], [1059, 100]] },
+      { from: 'stack', to: 'console', kind: 'call', points: [[832, 50], [1201, 50], [1201, 112]] },
     ],
     items: {
       C: { letter: 'C', color: 'c4', name: B('Compiled class', 'Clase compilada'), what: B('The class in binary form, as javac wrote it.', 'La clase en forma binaria, como la escribió javac.'), from: B('javac, from a source that passed every check.', 'javac, desde un fuente que pasó todas las comprobaciones.'), to: B('The JVM, which loads it once.', 'La JVM, que la carga una vez.'), lessons: ['before-you-start'] },

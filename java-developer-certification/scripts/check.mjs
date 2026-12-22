@@ -287,14 +287,14 @@ for (const f of course.faq) {
 // What the build generates from the fragments is the code that was recorded.
 const shown = load('assets/fragments.js', 'JAVA_FRAGMENTS');
 for (const [key, r] of results) {
-  if (!key.startsWith('control/') && !key.startsWith('bank/') && !key.startsWith('exam/')) continue;
+  if (!key.startsWith('control/') && !key.startsWith('bank/') && !key.startsWith('exam/') && !key.startsWith('picture/')) continue;
   if (!shown[key] || shown[key].kind !== r.kind || sha(shown[key].code + '\n') !== r.sha256) fail('assets/fragments.js', `is behind ${key}; run node scripts/build.mjs`);
 }
 
 // 6. The big picture. The shared engine validates its data; what it says of memory is compared
 //    with the recordings, and every lesson and command it names with the lessons.
 const bp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'memory', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'lupas', 'big-picture-data', 'big-picture']) vm.runInNewContext(read(`assets/${name}.js`), bp);
+for (const name of ['curriculum', 'figures', 'glossary', 'memory', 'fragments', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'traces/bytecode', 'lupas', 'big-picture-data', 'big-picture']) vm.runInNewContext(read(`assets/${name}.js`), bp);
 const { BIG_PICTURE: picture, BigPicture: engine } = bp.window;
 const commandsOf = (slug) => new Set((course.lessons.find((l) => l.slug === slug)?.lab ?? []).flatMap((s) => s.command.split('\n').map((x) => x.trim())));
 const at = 'assets/big-picture-data.js';
@@ -363,6 +363,27 @@ for (const [type, bits] of [['byte', 8n], ['short', 16n], ['int', 32n], ['long',
   const top = 2n ** (bits - 1n), range = `-${top} to ${top - 1n}`, f = types.fields.find((x) => x[0] === type), row = types.rows.find((x) => x[0] === type);
   if (f[1].en !== range || (type !== 'long' && row[3].en !== range) || row[1] !== String(bits)) fail(at, `the range of ${type} is ${range}`);
 }
+// The examples inside the pieces come from recordings: the text of Hello.java and what javap printed
+// for it, with the JDK of the course; the examples of javac, from the programs of fragments/picture.
+const javap = bp.window.JAVA_BYTECODE?.['00/Hello'];
+if (!javap) fail('assets/traces/bytecode.js', 'has no bytecode of 00/Hello; run node scripts/verify.mjs');
+else {
+  if (javap.jdk !== course.jdk) fail('assets/traces/bytecode.js', `was written with JDK ${javap.jdk}; the course pins ${course.jdk}`);
+  if (javap.sha256 !== sha(read('models/00/Hello.java'))) fail('assets/traces/bytecode.js', 'is behind models/00/Hello.java; run node scripts/verify.mjs');
+}
+const source = picture.nodes.source.table.rows.map((r) => r[1].replace(/\u2800/g, ' ')).join('\n');
+if (source !== read('models/00/Hello.java').replace(/\r\n/g, '\n').trimEnd()) fail(at, 'the source file does not show the text of models/00/Hello.java');
+const code = picture.nodes.classfile.table;
+if (!code.rows.length || code.rows.some((r) => !r[0])) fail(at, 'the class file shows no bytecode, or an instruction without its line');
+for (const [, , op] of code.rows) if (!code.fields.some((f) => f[0].split(/[ ,]+/).includes(op.split(' ')[0]))) fail(at, `the card of the bytecode does not explain ${op.split(' ')[0]}`);
+const checks = picture.nodes.compiler.table;
+if (checks.rows.length !== checks.proofs.length || checks.rows.some((r) => !r[1])) fail(at, 'every check of javac needs its example');
+for (const [key, from, to] of checks.proofs) {
+  const r = results.get(key);
+  if (!r) fail(at, `the example ${key} of javac has no recorded program`);
+  else if (r.kind === 'compile-error' ? r.errors.some((e) => e.line < from || e.line > to) : r.kind !== 'prints') fail(at, `${key} ${r.kind === 'compile-error' ? `fails outside lines ${from} to ${to}` : r.kind}: the scene shows the lines that javac refused, or a call and what it printed`);
+}
+if (!picture.nodes.console.table.rows.length || !picture.nodes.launcher.table.rows.length) fail(at, 'the console and the launcher show what their programs printed');
 if (!refs.picture?.length || refs.picture.some(([title, url, day]) => !title || !/^https:\/\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day))) fail('assets/reference.js', 'needs the sources of the big picture, each with its address and the day it was read');
 if (!fs.existsSync(rel('big-picture.html')) || !read('big-picture.html').includes('<noscript>')) fail('big-picture.html', 'is missing; run node scripts/build.mjs');
 if (!read('assets/app.js').includes('${pictureLink()}')) fail('assets/app.js', 'the home page does not link the big picture');

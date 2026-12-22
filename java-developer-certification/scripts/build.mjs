@@ -74,7 +74,7 @@ for (const l of course.lessons) fs.writeFileSync(path.join(root, 'lessons', l.sl
 /** The big picture: one page drawn by assets/big-picture.js, with the recordings its magnifiers
     draw. For readers without JavaScript, the same picture as text, in both languages. The data and
     the engine are checked by check.mjs. */
-const PICTURE = ['curriculum', 'figures', 'glossary', 'memory', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'lupas', 'big-picture-data', 'big-picture'];
+const PICTURE = ['curriculum', 'figures', 'glossary', 'memory', 'fragments', 'traces/00', 'traces/01', 'traces/03', 'traces/picture', 'traces/bytecode', 'lupas', 'big-picture-data', 'big-picture'];
 const bp = { window: {} };
 for (const name of PICTURE) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
 const picture = bp.window.BIG_PICTURE;

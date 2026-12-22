@@ -209,3 +209,10 @@ El sitio no ve la terminal de nadie. Lo que marca quien cursa se marca con un bo
 
 Origen: hasta el 21/12/2026, en los siete cursos el botón del último paso del laboratorio llevaba al control y además marcaba el laboratorio, la flecha del teclado hacía lo mismo, y un control aprobado mostraba "0 / 3" junto a su marca al volver a abrirlo ([CHANGELOG](../../CHANGELOG.md), 2026-12-21).
 Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) recorre las dos marcas en una lección de cada curso: avanzar no marca, el botón marca, y la marca del control sigue aparte del puntaje después de cambiar una respuesta y de recargar.
+
+### El código en una tabla del panorama lleva la sangría con un blanco que no es espacio
+
+Una tabla del motor común parte su texto en los espacios y un dibujo SVG junta los que quedan, así que una línea de código pierde su sangría, aun escrita con espacios duros. Se escribe con U+2800, que se ve en blanco y no es espacio para ninguno de los dos, y el control lo vuelve a cambiar por espacios para compararlo con el archivo.
+
+Origen: Java SE 21 Developer 0.4.0, al mostrar Hello.java adentro del archivo fuente del panorama: todas sus líneas salieron pegadas al margen ([CHANGELOG](../../CHANGELOG.md), 2026-12-22).
+Control: el `check.mjs` del curso compara las filas del archivo fuente, con U+2800 vuelto espacio, con el texto de `models/00/Hello.java`.
