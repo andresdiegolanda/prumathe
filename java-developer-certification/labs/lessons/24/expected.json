@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Asks.java","sha256":"ff6b1fbf6f015e939b3dec7ec73a97aaeec5c2c18874d97984484d46442f1b44","kind":"prints","out":"hashCode of Dune\n-- another Dune\nhashCode of Dune\nequals of Dune\ntrue\n-- Emma\nhashCode of Emma\nfalse\n"},
+    {"file":"NotTheirs.java","sha256":"b90a86003e983b441aaf0892021f11fef2ccf6475eb334e32ae1734a91776d96","kind":"prints","out":"false true\nfalse true\ntrue false\n"},
+    {"file":"Rules.java","sha256":"7ca12dbe61b4cfef7b7cb6e66ddaf616bbca4eaf3c1a677d796107cb9b8eeb5a","kind":"prints","out":"true true true\nfalse false false\ntrue\ntrue\n"},
+    {"file":"Signature.java","sha256":"fb13bbdba9f7f1a9b94358c7088470fa89806698368f7fbffcf666368f10ec0e","kind":"compile-error","errors":[{"code":"compiler.err.method.does.not.override.superclass","line":14,"message":"method does not override or implement a method from a supertype"},{"code":"compiler.err.override.weaker.access","line":20,"message":"hashCode() in Book cannot override hashCode() in java.lang.Object\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"Text.java","sha256":"db19b3abd2d184e104324e186ac6694a99ea0bdbac7c48f21a50d7b9fd808e2e","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"Map.toString()\" because \"none\" is null","line":8,"out":"Book@ff\na map\nLent: a map\nnull\n"}
+  ]
+}

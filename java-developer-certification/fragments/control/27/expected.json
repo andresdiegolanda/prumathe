@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"4cd8b9710253e337aa9d155e1869bdc5a8b972e4db1de7b8ff3cdd9363da0e45","kind":"throws","exception":"java.lang.ClassCastException","message":"class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')","line":4,"out":""},
+    {"file":"c2.java","sha256":"9aceb2a1fd93b5516a0912784e63297ba1cce7b9ccb2fae2e2f2dbeff15b35b5","kind":"prints","out":"BCD\n"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"fa495e69b411b4724cc4d2d25f56671c9e42cb03bd2735442ad2ecd9e57cf139","kind":"prints","out":"2\n"},
+    {"file":"c2.java","sha256":"ac3ff1b331ec8811902e5c3fff2c7920cfb7b5cf9caa204f2f32a0ffac7052e6","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: capture#1 of ? super Book cannot be converted to Item"}]}
+  ]
+}

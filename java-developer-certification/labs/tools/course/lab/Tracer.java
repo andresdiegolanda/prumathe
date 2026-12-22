@@ -84,8 +84,11 @@ import java.util.regex.Pattern;
  * the lines of each decision and of each loop, both from {@link Evaluator}; and zones, the changes
  * of hour of the zones of the program near its instants, as this JDK has them. With classes, each
  * step says which classes of the program are initialized or being initialized, and what runs then
- * is recorded line by line too. The rest comes from {@link Declared}, and is there even when the
- * program does not compile: members, records, calls and access.
+ * is recorded line by line too. With chain, an object says the classes it is made of, from Object
+ * down; with told, a step says what each method of the classes of the program answered since the
+ * step before, and whether the program or the JDK had asked. The rest comes from {@link Declared}
+ * (members, records, calls and access) and from {@link Lineage} (types, sends, overrides, tests,
+ * funnels and generics), and is there even when the program does not compile.
  *
  * <p>An object of an inner class keeps the object it was created from in a field that the compiler
  * adds, and an object of a local class the variables it captured: those are recorded as fields.
@@ -95,7 +98,7 @@ final class Tracer {
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "members", "records", "calls", "access");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -118,8 +121,14 @@ final class Tracer {
   private final List<Integer> ended = new ArrayList<>();
   /** The switch expressions of the program, when its flow is recorded. */
   private List<int[]> values = List.of();
+  /** The lines where a switch with patterns starts. */
+  private Set<Integer> patterns = Set.of();
   /** Whether each step says which classes are initialized. */
   private boolean classes;
+  /** Whether each object says the classes it is made of. */
+  private boolean chains;
+  /** What the methods of the program answered since the last step, when it is recorded. */
+  private List<String> told;
   private int count;
 
   /** The recording of one file, as one line of JSON. */
@@ -136,7 +145,7 @@ final class Tracer {
           Runner.Problem p = c.errors().get(i);
           b.append(i == 0 ? "" : ",").append("{\"code\":").append(Runner.quote(p.code())).append(",\"line\":").append(p.line()).append(",\"message\":").append(Runner.quote(p.message())).append('}');
         }
-        return b.append(']').append(Declared.json(c, more)).append('}').toString();
+        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append('}').toString();
       }
       if (c.main() == null) return b.append("\"kind\":\"no-main\"}").toString();
       Tracer tracer = new Tracer();
@@ -147,7 +156,10 @@ final class Tracer {
         }
       }
       if (more.contains("flow")) tracer.values = Evaluator.values(c);
+      if (more.contains("funnels") || more.contains("types")) tracer.patterns = Lineage.patterns(c);
       tracer.classes = more.contains("classes");
+      tracer.chains = more.contains("chain");
+      if (more.contains("told")) tracer.told = new ArrayList<>();
       boolean whole = tracer.run(c.work(), c.main());
       if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
       b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
@@ -155,7 +167,7 @@ final class Tracer {
       b.append(']');
       if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
       if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
-      b.append(Declared.json(c, more));
+      b.append(Declared.json(c, more)).append(Lineage.json(c, more));
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
@@ -289,6 +301,15 @@ final class Tracer {
             exit.addClassFilter(main);
             exit.addThreadFilter(thread);
             exit.enable();
+            if (told != null) {
+              for (String type : types) {
+                if (type.equals(main)) continue;
+                MethodExitRequest other = requests.createMethodExitRequest();
+                other.addClassFilter(type);
+                other.addThreadFilter(thread);
+                other.enable();
+              }
+            }
             for (String type : RETURNS) {
               MethodExitRequest answer = requests.createMethodExitRequest();
               answer.addClassFilter(type);
@@ -303,8 +324,8 @@ final class Tracer {
             pending = e.location().lineNumber();
           } else if (event instanceof StepEvent e) {
             Location at = e.location();
-            // $values is how the compiler collects the constants of an enum: no line of the program.
-            if (!types.contains(at.declaringType().name()) || at.method().name().equals("$values")) continue;
+            // $values is how the compiler collects the constants of an enum, and a bridge, how it joins an override with another return type: no line of the program.
+            if (!types.contains(at.declaringType().name()) || at.method().name().equals("$values") || at.method().isBridge()) continue;
             int now = frames(e.thread()).size();
             if (now > depth) waiting.put(depth, pending);
             snapshot(e.thread(), pending, now > depth, now < depth, null);
@@ -313,6 +334,8 @@ final class Tracer {
             pending = line(at, pending);
             // Inside the equals, hashCode and toString of a record the JDK does thousands of things with Strings, and hands none of them to a line of the program.
             boolean inside = at.declaringType() instanceof ClassType c && c.superclass() != null && c.superclass().name().equals("java.lang.Record") && Set.of("equals", "hashCode", "toString").contains(at.method().name());
+            // So does the first run of a switch with patterns, which prepares how it will choose.
+            inside |= patterns.contains(at.lineNumber());
             for (MethodExitRequest answer : answers) if (answer.isEnabled() == inside) answer.setEnabled(!inside);
             if (count >= MAX_STEPS) {
               whole = false;
@@ -327,6 +350,8 @@ final class Tracer {
               snapshot(e.thread(), pending, false, false, null);
               requests.deleteEventRequests(requests.stepRequests());
               requests.deleteEventRequests(requests.methodExitRequests());
+            } else if (told != null && !e.method().isConstructor() && !e.method().isBridge() && !e.method().returnTypeName().equals("void")) {
+              tell(e);
             }
           } else if (event instanceof ExceptionEvent e) {
             // Nothing catches it: the program ends here, on its line that was running, even when a method of the JDK throws.
@@ -401,7 +426,8 @@ final class Tracer {
     List<StackFrame> own = new ArrayList<>();
     List<StackFrame> all = thread.frames();
     for (int i = all.size() - 1; i >= 0; i--) {
-      if (types.contains(all.get(i).location().declaringType().name())) own.add(all.get(i));
+      Location at = all.get(i).location();
+      if (types.contains(at.declaringType().name()) && !at.method().isBridge()) own.add(all.get(i));
     }
     return own;
   }
@@ -421,6 +447,22 @@ final class Tracer {
     } catch (Exception unknown) {
       // Not recorded: the drawing shows what the variables reach.
     }
+  }
+
+  /** What a method of the program has just answered: the object it was asked to, its arguments, the value, and whether a method of the JDK had asked. */
+  private void tell(MethodExitEvent e) throws Exception {
+    StackFrame frame = e.thread().frame(0);
+    List<String> with = new ArrayList<>();
+    for (Value v : frame.getArgumentValues()) with.add(Runner.quote(brief(v)));
+    boolean jdk = e.thread().frameCount() > 1 && !types.contains(e.thread().frame(1).location().declaringType().name());
+    told.add("{\"on\":" + Runner.quote(frame.thisObject() == null ? "" : brief(frame.thisObject())) + ",\"in\":" + Runner.quote(simple(e.method().declaringType().name())) + ",\"method\":" + Runner.quote(e.method().name()) + ",\"with\":[" + String.join(",", with) + "],\"value\":" + Runner.quote(brief(e.returnValue())) + ",\"jdk\":" + jdk + "}");
+  }
+
+  /** A value in a few characters, without giving a number to an object that has none yet. */
+  private String brief(Value value) {
+    if (value instanceof StringReference s) return "\"" + s.value() + "\"";
+    if (value instanceof ObjectReference o && !numbers.containsKey(o.uniqueID())) return simple(o.referenceType().name());
+    return value(value, new ArrayDeque<>());
   }
 
   /** Calls a method in the program being recorded. No request is enabled while it runs: an event in the middle of the call would leave it waiting for good. */
@@ -547,7 +589,12 @@ final class Tracer {
     Set<Integer> live = new HashSet<>(reached);
     for (ReferenceType type : loaded) {
       for (ObjectReference object : type.instances(0)) {
-        if (numbers.containsKey(object.uniqueID())) continue;
+        if (numbers.containsKey(object.uniqueID())) {
+          // No variable holds it while its constructor returns, and that is when its last fields are written.
+          int known = numbers.get(object.uniqueID());
+          if (chains && !reached.contains(known)) last.put(known, describe(object, known, new ArrayDeque<>()));
+          continue;
+        }
         Deque<ObjectReference> inside = new ArrayDeque<>();
         value(object, inside);
         while (!inside.isEmpty()) {
@@ -568,6 +615,10 @@ final class Tracer {
     }
     flight.removeAll(reached);
     before = reached;
+    if (told != null) {
+      b.append("],\"told\":[").append(String.join(",", told));
+      told.clear();
+    }
     if (classes) b.append("],\"classes\":[").append(String.join(",", started));
     b.append("],\"heap\":[");
     first = true;
@@ -645,6 +696,11 @@ final class Tracer {
     List<ReferenceType> chain = new ArrayList<>();
     for (ReferenceType t = object.referenceType(); t != null && !t.name().equals("java.lang.Object"); t = t instanceof ClassType c ? c.superclass() : null) {
       if (box || types.contains(t.name())) chain.add(0, t);
+    }
+    if (chains && !box) {
+      List<String> names = new ArrayList<>();
+      for (ReferenceType t = object.referenceType(); t != null; t = t instanceof ClassType c ? c.superclass() : null) names.add(0, Runner.quote(simple(t.name())));
+      b.append(",\"chain\":[").append(String.join(",", names)).append(']');
     }
     String constant = constant(object);
     if (constant != null) b.append(",\"name\":").append(Runner.quote(constant));

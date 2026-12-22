@@ -375,11 +375,13 @@
   function openQuestionModel(qi) {
     const q = lesson.quiz[qi], trace = (window.JAVA_TRACES || {})[q.fragment];
     if (!trace) return;
+    // A question can ask for a panel of its own: asks, in its model.
+    const model = window.JAVA_MODELS[lesson.visual] || {}, shows = (model.asks || {})[q.fragment] || model.show;
     const name = 'question:' + q.fragment;
-    window.JAVA_MODELS[name] = { show: (window.JAVA_MODELS[lesson.visual] || {}).show, scenes: [{ program: q.fragment }] };
+    window.JAVA_MODELS[name] = { show: shows, scenes: [{ program: q.fragment }] };
     const v = JavaVisuals.render(name, 0, {}, lang, theme);
     // A line that evaluates an expression is walked part by part when the lesson shows its tape.
-    const keys = trace.kind === 'runs' ? JavaMemory.walk(trace, (window.JAVA_MODELS[lesson.visual] || {}).show) : [];
+    const keys = trace.kind === 'runs' ? JavaMemory.walk(trace, shows) : [];
     const steps = keys.map((key) => JavaMemory.stepAt(trace, key).s);
     let k = 0;
     const caption = () => {

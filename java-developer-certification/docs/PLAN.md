@@ -18,15 +18,14 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 4 | The object in layers; the type label on every arrow; the type tree, open or closed; the compile plane for generics | El objeto por capas; la etiqueta de tipo en cada flecha; el árbol de tipos, abierto o cerrado; el plano de compilación para los genéricos |
 | 5 | The stack that unwinds; the resources closed in reverse order; the lambda object with the boxes of what it captured | La pila que se desarma; los recursos que se cierran en orden inverso; el objeto lambda con las cajas de lo que capturó |
 | 6 | The inner array of a list; the buckets of a map; the row with two ends; the pipeline an element travels | El arreglo interno de una lista; las cubetas de un mapa; la fila de dos extremos; la cadena por la que viaja un elemento |
 | 7 | Several stacks over one heap; the monitor of an object; the queue of tasks; virtual threads taking turns on their carriers | Varias pilas sobre un mismo montón; el monitor de un objeto; la cola de tareas; los hilos virtuales turnándose sobre sus portadores |
 | 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
 
-Four figures are not memory and are drawn by hand: the type tree, the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording: [TEACHING.md](TEACHING.md) says how.
+Three figures are not memory and are drawn by hand: the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording, and so is the type tree of unit 4, which comes from the compiler: [TEACHING.md](TEACHING.md) says how.
 
-Cuatro figuras no son memoria y se dibujan a mano: el árbol de tipos, la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación: [TEACHING.md](TEACHING.md) dice cómo.
+Tres figuras no son memoria y se dibujan a mano: la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación, y también el árbol de tipos de la unidad 4, que sale del compilador: [TEACHING.md](TEACHING.md) dice cómo.
 
 ## The live viewer / El visor en vivo
 
@@ -311,81 +310,43 @@ Las lecciones 15 a 21 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 4. Inheritance and types / Unidad 4. Herencia y tipos
 
+Lessons 22 to 28 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the layers of an object, journeys H and P, which go through 23, 27 and 28, and the magnifiers of the dispatch of a method and of the checks of the compiler.
+
+Las lecciones 22 a 28 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre las capas de un objeto, los recorridos H y P, que pasan por la 23, la 27 y la 28, y las lupas del despacho de un método y de las comprobaciones del compilador.
+
 **22 · An object in layers / Un objeto por capas**
 
-- Scope: an object carries the fields of its whole chain of classes. Constructors run from the top down; fields are hidden, not overridden.
-- Model: the object drawn in layers, from `Object` down; the order of construction, numbered.
-- Lab: a chain of constructors, a hidden field, initialization with inheritance.
 - Traps: a superclass with no constructor without arguments; the order of printing between static, instance and constructor; the hidden field read by the type of the reference; the overridden method called from the constructor of the parent.
-- Alcance: un objeto lleva los campos de toda su cadena de clases. Los constructores corren de arriba hacia abajo; los campos se ocultan, no se sobrescriben.
-- Modelo: el objeto dibujado por capas, de `Object` hacia abajo; el orden de construcción numerado.
-- Laboratorio: cadena de constructores, un campo oculto, inicialización con herencia.
 - Trampas: superclase sin constructor sin argumentos; el orden de impresión entre estático, instancia y constructor; el campo oculto leído por el tipo de la referencia; el método sobrescrito llamado desde el constructor del padre.
 
 **23 · Reference type, object type / Tipo de la referencia, tipo del objeto**
 
-- Scope: the compiler looks at the type of the variable to decide what can be called; while running, the body of the class of the object is used. The rules of overriding and `@Override`.
-- Model: the type label on the variable and the class in the object; one or the other changes and it shows which method runs or whether it stops compiling.
-- Lab: dynamic dispatch, hidden static methods, overrides that do not compile.
 - Traps: a method the type of the reference does not have; statics that look polymorphic; narrower access; a new checked exception; a private method is not overridden; field versus method.
-- Alcance: el compilador mira el tipo de la variable para decidir qué se puede llamar; al correr se usa el cuerpo de la clase del objeto. Reglas de sobrescritura y `@Override`.
-- Modelo: la etiqueta de tipo sobre la variable y la clase en el objeto; se cambia una u otra y se ve qué método corre o si deja de compilar.
-- Laboratorio: despacho dinámico, métodos estáticos ocultos, sobrescrituras que no compilan.
 - Trampas: un método que el tipo de la referencia no tiene; estáticos que parecen polimórficos; acceso más estrecho; una excepción verificada nueva; un privado no se sobrescribe; campo frente a método.
 
 **24 · The methods of Object / Los métodos de Object**
 
-- Scope: `equals`, `hashCode` and `toString`: who calls them and what contract they keep with each other.
-- Model: two equal objects, with and without `equals`; the same `hashCode` or not, which lesson 36 turns into buckets.
-- Lab: the signature of `equals`, the contract with `hashCode`, what `println` prints.
 - Traps: `equals(Book)` overloads instead of overriding; `equals` without `hashCode` in a `HashSet`; the default text of `toString`.
-- Alcance: `equals`, `hashCode` y `toString`: quién los llama y qué contrato tienen entre sí.
-- Modelo: dos objetos iguales, con y sin `equals`; el mismo `hashCode` o no, que la lección 36 convierte en cubetas.
-- Laboratorio: la firma de `equals`, el contrato con `hashCode`, lo que imprime `println`.
 - Trampas: `equals(Book)` sobrecarga en lugar de sobrescribir; `equals` sin `hashCode` en un `HashSet`; el texto por defecto de `toString`.
 
 **25 · Abstract classes and interfaces / Abstractas e interfaces**
 
-- Scope: an abstract class leaves methods pending; an interface provides abstract, `default`, `static` and `private` methods. A functional interface has one abstract method.
-- Model: the type tree, with what each level provides or leaves pending; two `default` methods that collide.
-- Lab: a conflict of `default` methods, statics of an interface, counting the abstract methods.
 - Traps: the implicit modifiers of an interface; implementing with narrower access; the class beats the interface; the static of an interface is not inherited; `abstract` with `final` or `private`; which methods count for being functional.
-- Alcance: una clase abstracta deja métodos pendientes; una interfaz aporta métodos abstractos, `default`, `static` y `private`. Una interfaz funcional tiene un solo método abstracto.
-- Modelo: el árbol de tipos, con lo que cada nivel aporta o deja pendiente; dos `default` que chocan.
-- Laboratorio: conflicto de `default`, estáticos de interfaz, contar los métodos abstractos.
 - Trampas: los modificadores implícitos de una interfaz; implementar con acceso más estrecho; la clase le gana a la interfaz; el estático de interfaz no se hereda; `abstract` con `final` o `private`; cuáles métodos cuentan para ser funcional.
 
 **26 · Closed hierarchies / Jerarquías cerradas**
 
-- Scope: `sealed` and `permits` close the list of subtypes; each subtype is `final`, `sealed` or `non-sealed`. So the compiler knows every case.
-- Model: the type tree with its closed border; a subtype with no permission stays out.
-- Lab: a sealed tree, a subtype with no modifier, `permits` left out.
 - Traps: the subtype with no modifier; a record is already `final`; `permits` to a class that does not extend; subtypes in another package.
-- Alcance: `sealed` y `permits` cierran la lista de subtipos; cada subtipo es `final`, `sealed` o `non-sealed`. Así el compilador conoce todos los casos.
-- Modelo: el árbol de tipos con el borde cerrado; un subtipo sin permiso queda afuera.
-- Laboratorio: un árbol sellado, un subtipo sin modificador, `permits` omitido.
 - Trampas: el subtipo sin modificador; un record ya es `final`; `permits` hacia una clase que no extiende; subtipos en otro paquete.
 
 **27 · Casts, instanceof and patterns / Cast, instanceof y patrones**
 
-- Scope: a cast changes the label of the arrow, never the object. `instanceof` with a pattern declares a variable that holds where the compiler knows it matched. Patterns in `switch` and record patterns.
-- Model: the arrow that changes its label; the `switch` as a funnel, where the order of the cases matters.
-- Lab: a cast that fails while running, the scope of a pattern variable, a `switch` of patterns, a record pattern.
 - Traps: the cast that compiles and fails; the impossible `instanceof` that does not compile; the pattern variable with `&&` and with `||`; the dominated case; the `switch` of patterns that does not cover everything; `case null`.
-- Alcance: un cast cambia la etiqueta de la flecha, nunca el objeto. `instanceof` con patrón declara una variable que vale donde el compilador sabe que coincidió. Patrones en `switch` y patrones de record.
-- Modelo: la flecha que cambia de etiqueta; el `switch` como embudo, donde el orden de los casos importa.
-- Laboratorio: un cast que falla al correr, el alcance de una variable de patrón, un `switch` de patrones, un patrón de record.
 - Trampas: el cast que compila y falla; el `instanceof` imposible que no compila; la variable de patrón con `&&` y con `||`; el caso dominado; el `switch` de patrones sin cubrir todo; `case null`.
 
 **28 · Generics: what the compiler sees / Genéricos: lo que ve el compilador**
 
-- Scope: the type parameter exists while compiling and not while running. Bounds, the wildcards `? extends` and `? super`, and what each lets you read or write. Warnings and the annotations that deal with them.
-- Model: two planes: while compiling the list carries its type label; while running, the label is gone.
-- Lab: erasure, wildcards, raw types with their warnings.
 - Traps: `List<Object>` is not a parent of `List<String>`; `add` on `? extends`; reading from `? super`; overloads that collide because of erasure; `new T()`; where `<T>` goes in a method; `@SafeVarargs`, `@SuppressWarnings` and `@Deprecated`.
-- Alcance: el parámetro de tipo existe al compilar y no al correr. Límites, comodines `? extends` y `? super`, y qué deja leer o escribir cada uno. Advertencias y las anotaciones que las tratan.
-- Modelo: dos planos: al compilar la lista lleva su etiqueta de tipo; al correr, la etiqueta no está.
-- Laboratorio: borrado, comodines, tipos crudos con sus advertencias.
 - Trampas: `List<Object>` no es padre de `List<String>`; `add` sobre `? extends`; leer de `? super`; sobrecargas que chocan por el borrado; `new T()`; dónde va `<T>` en un método; `@SafeVarargs`, `@SuppressWarnings` y `@Deprecated`.
 
 ### Unit 5. Exceptions and lambdas / Unidad 5. Excepciones y lambdas

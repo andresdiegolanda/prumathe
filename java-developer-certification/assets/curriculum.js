@@ -2317,6 +2317,749 @@ window.JAVA_COURSE = (() => {
     'jls-inner',
   );
 
+  // 22 An object in layers
+  add(
+    'inheritance',
+    'layers',
+    [
+      F(
+        B('One object, several layers', 'Un objeto, varias capas'),
+        [
+          M('Line 3 starts with new Book(). A single object appears on the heap, and it comes in layers: Object on top, then Item, then Book. Each class of the chain has its part, with the fields that class declares.', 'La línea 3 empieza con new Book(). En el montón aparece un solo objeto, y viene por capas: arriba Object, después Item, después Book. Cada clase de la cadena tiene su parte, con los campos que declara esa clase.', { calling: 3, mark: ['this->', 'layer this Item', 'layer this Book'] }),
+          M('title is declared in Item, and this Book has it. Line 4 writes book.title as if Book had declared it: the field is inherited.', 'title se declara en Item, y este Book lo tiene. La línea 4 escribe book.title como si lo hubiera declarado Book: el campo se hereda.', { after: 4, mark: ['book.title', 'layer book Item'] }),
+          M('pages is in Book\'s layer. An object created with new Item() would not have it.', 'pages está en la capa de Book. Un objeto creado con new Item() no lo tendría.', { after: 5, mark: ['book.pages', 'layer book Book'] }),
+          M('It prints Dune. Look at the heap: there is no separate Item anywhere. The Book is the Item.', 'Imprime Dune. Mirá el montón: no hay ningún Item aparte. El Book es el Item.', { after: 6, mark: ['book', 'out'] }),
+        ],
+        B('extends does not connect two objects. It says that every object of the subclass also has what the superclass declares: one new, one object, with the fields of its whole chain.', 'extends no conecta dos objetos. Dice que todo objeto de la subclase tiene también lo que declara la superclase: un new, un objeto, con los campos de toda su cadena.'),
+      ),
+      F(
+        B('Built from the top down', 'Se construye de arriba hacia abajo'),
+        [
+          M('The object already exists, whole, with every field at its default value, Item\'s as well as Book\'s.', 'El objeto ya existe, entero, con todos sus campos en el valor por defecto: los de Item y los de Book.', { calling: 3, mark: ['#1', 'this->'] }),
+          M('Before Book does anything itself, its constructor calls Item\'s. Nobody wrote super() in line 14: the compiler puts it there.', 'Antes de que Book haga algo propio, su constructor llama al de Item. Nadie escribió super() en la línea 14: lo pone el compilador.', { calling: 14, mark: ['#2', 'line'] }),
+          M('Item runs to the end: first its initializer, days = 21, and then the body of its constructor. Line 9 prints 21.', 'Item corre hasta el final: primero su inicializador, days = 21, y después el cuerpo de su constructor. La línea 9 imprime 21.', { after: 9, mark: ['#3', '#4', 'out'] }),
+          M('Now it is Book\'s turn, in the same order: its initializer stores 100 in pages.', 'Ahora le toca a Book, en el mismo orden: su inicializador guarda 100 en pages.', { after: 13, mark: ['#5', 'this.pages'] }),
+          M('And last, the body of its constructor: 310.', 'Y al final, el cuerpo de su constructor: 310.', { after: 3, mark: ['#6', 'book.pages'] }),
+        ],
+        B('A constructor that does not start with this(...) first calls a constructor of the superclass; if you do not write super(...), the compiler adds super() with no arguments. Then the initializers of that class run, and then the rest of its constructor. From Object down.', 'Un constructor que no empieza con this(...) llama primero a uno de su superclase; si no escribís super(...), el compilador agrega super() sin argumentos. Después corren los inicializadores de esa clase, y después el resto de su constructor. De Object hacia abajo.'),
+      ),
+      F(
+        B('Two fields with the same name', 'Dos campos con el mismo nombre'),
+        [
+          M('Item declares days, and Book declares another days. Nothing was replaced: the object has both boxes, one in each layer, with 21 and 7.', 'Item declara days, y Book declara otro days. Nada se reemplazó: el objeto tiene las dos cajas, una en cada capa, con 21 y 7.', { after: 3, mark: ['book.Item/days', 'book.days'] }),
+          M('Line 4 copies the arrow. The two variables point at the same object, but each arrow carries the label of its variable: Book and Item.', 'La línea 4 copia la flecha. Las dos variables apuntan al mismo objeto, pero cada flecha lleva la etiqueta de su variable: Book e Item.', { after: 4, mark: ['book', 'item'] }),
+          M('book is a Book, so book.days is the box in Book\'s layer. It prints 7.', 'book es un Book, así que book.days es la caja de la capa de Book. Imprime 7.', { after: 5, mark: ['book', 'book.days', 'out'] }),
+          M('item is an Item, so item.days is the box in Item\'s layer. It prints 21, from the same object.', 'item es un Item, así que item.days es la caja de la capa de Item. Imprime 21, desde el mismo objeto.', { after: 6, mark: ['item', 'item.Item/days', 'out'] }),
+        ],
+        B('A field with a repeated name hides the one above; it does not replace it. Which of the two you get depends on the declared type of the reference, not on the object. The next lesson shows that methods do the opposite.', 'Un campo con el nombre repetido oculta al de arriba; no lo reemplaza. Cuál de los dos te toca depende del tipo declarado de la referencia, no del objeto. La próxima lección muestra que con los métodos es al revés.'),
+      ),
+    ],
+    B('In the second scene, make Item\'s constructor call a method, and then make it need an int. In the third one, take the word int away from line 15. Before moving on, say how many boxes the object has.', 'En la segunda escena, hacé que el constructor de Item llame a un método, y después que pida un int. En la tercera, sacale la palabra int a la línea 15. Antes de avanzar, decí cuántas cajas tiene el objeto.'),
+    [
+      Q(
+        B('Book extends Item, and each class declares one field. What does new Book() create?', 'Book extiende Item, y cada clase declara un campo. ¿Qué crea new Book()?'),
+        [B('Two objects: a Book, with an arrow to its Item', 'Dos objetos: un Book, con una flecha hacia su Item'), B('One object, with both fields', 'Un objeto, con los dos campos'), B('One object, with the field of Book; the other one is in the class Item', 'Un objeto, con el campo de Book; el otro está en la clase Item')],
+        1,
+        B('One new, one object. It has room for the fields of every class of its chain.', 'Un new, un objeto. Tiene lugar para los campos de cada clase de su cadena.'),
+        [B('An arrow to another object is a field that somebody declares. extends declares none.', 'Una flecha hacia otro objeto es un campo que alguien declara. extends no declara ninguno.'), null, B('Only static fields live in the class. An instance field is in each object, whichever class declares it.', 'En la clase viven solo los campos estáticos. Un campo de instancia está en cada objeto, lo declare la clase que lo declare.')],
+      ),
+      Q(
+        ASK,
+        [prints('abcdef'), prints('dabcef'), prints('adbcef'), prints('adefbc')],
+        2,
+        B('First the two classes are initialized, the superclass first: a, d. Then the object is built from the top down, and in each class the block comes before the constructor: b, c, and then e, f.', 'Primero se inicializan las dos clases, la superclase antes: a, d. Después se construye el objeto de arriba hacia abajo, y en cada clase el bloque va antes que el constructor: b, c, y después e, f.'),
+        [B('It would mean finishing Item, class and object, before touching Book. Both classes are ready before any object starts to be built.', 'Sería terminar con Item, clase y objeto, antes de tocar Book. Las dos clases están listas antes de que se empiece a construir ningún objeto.'), B('A class is initialized after its superclass, never before.', 'Una clase se inicializa después de su superclase, nunca antes.'), null, B('The body of Book\'s constructor comes last: the first thing it does is call Item\'s.', 'El cuerpo del constructor de Book va al final: lo primero que hace es llamar al de Item.')],
+        'control/22/c1',
+      ),
+      Q(
+        ASK,
+        [prints('0 7 21'), prints('7 7 7'), prints('21 7 21'), prints('0 7 7')],
+        0,
+        B('Item\'s constructor calls Book\'s days(), whose field is still 0. Afterwards, item.days() runs the object\'s method, 7, and item.days reads the field that the type Item sees, 21.', 'El constructor de Item llama al days() de Book, cuyo campo todavía está en 0. Después, item.days() es el método del objeto, 7, e item.days es el campo que ve el tipo Item, 21.'),
+        [null, B('For the first 7, Book\'s initializer would have to run before Item\'s constructor. And it is not the object that decides which field is read.', 'Para el primer 7, el inicializador de Book tendría que correr antes que el constructor de Item. Y un campo no se elige por el objeto.'), B('The first call is made inside Item\'s constructor, but the object is a Book, so the overriding method runs.', 'La primera llamada está adentro del constructor de Item, pero el objeto es un Book: el que corre es el método que sobrescribe.'), B('The last one is a field, with no parentheses. item is declared Item, and that is the box it reads.', 'Lo último es un campo, sin paréntesis. item está declarada Item, y esa es la caja que lee.')],
+        'control/22/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Three constructors in a row', 'Tres constructores en fila'),
+        B('Comic extends Book, which extends Item. Each constructor prints a line. Say in what order they come out, and what each one says.', 'Comic extiende Book, que extiende Item. Cada constructor imprime una línea. Decí en qué orden salen, y qué dice cada una.'),
+        'cat lessons/22/Chain.java\njava lessons/22/Chain.java',
+        B('Item Dune!, Book 96 and Comic 48. The calls go up with their arguments already worked out, and the lines are printed on the way down.', 'Item Dune!, Book 96 y Comic 48. Las llamadas suben con sus argumentos ya calculados, y las líneas se imprimen al bajar.'),
+      ),
+      S(
+        B('Once per class, once per object', 'Una vez por clase, una vez por objeto'),
+        B('Two Books are created. The digits come from static blocks, and the letters, from what runs for each object. Write the whole line.', 'Se crean dos Book. Los dígitos son bloques estáticos, y las letras, lo que corre por cada objeto. Escribí la línea entera.'),
+        'cat lessons/22/Once.java\njava lessons/22/Once.java',
+        B('1 2 a b c d a b c d. The static part runs once, the superclass\'s first. The block that prints c is written below the constructor, and it still runs before d.', '1 2 a b c d a b c d. Lo estático corre una vez, primero la superclase. El bloque c está escrito debajo del constructor, y corre igual antes que d.'),
+      ),
+      S(
+        B('Reach the hidden field', 'Llegar al campo oculto'),
+        B('Book has its own days as well as Item\'s. The method all() reads them in three ways, before and after main changes one of them through an Item variable.', 'Book tiene su propio days y también el de Item. El método all() los lee de tres maneras, antes y después de que main cambie uno a través de una variable Item.'),
+        'cat lessons/22/Fields.java\njava lessons/22/Fields.java',
+        B('7 21 21 and then 7 30 30. super.days and a cast to Item both reach the hidden field, and item.days = 30 changed that one, not Book\'s.', '7 21 21 y después 7 30 30. super.days y un cast a Item llegan al oculto, e item.days = 30 cambió ese, no el de Book.'),
+      ),
+      S(
+        B('A method called too early', 'Un método llamado antes de tiempo'),
+        B('Item\'s constructor calls label(), which Book overrides to return its title. Predict the two lines.', 'El constructor de Item llama a label(), que Book sobrescribe para devolver su title. Predecí las dos líneas.'),
+        'cat lessons/22/Early.java\njava lessons/22/Early.java',
+        B('Item sees null, and then main sees Dune. Book\'s method ran before its field was initialized.', 'Item sees null, y después main sees Dune. El método de Book corrió antes que el inicializador de su campo.'),
+      ),
+      S(
+        B('A superclass that asks for something', 'Una superclase que pide algo'),
+        B('Item has only the constructor Item(String). Book writes no constructor, and Map writes one that does not call super(...). Which of the two compiles?', 'Item tiene solo el constructor Item(String). Book no escribe ningún constructor, y Map escribe uno que no llama a super(...). ¿Cuál de las dos compila?'),
+        'cat lessons/22/NoDefault.java\njavac -d /tmp/out lessons/22/NoDefault.java',
+        B('Neither: 2 errors, both constructor Item in class Item cannot be applied to given types. In Book, the default constructor calls super(); in Map, the compiler adds it at the start of the one that is written.', 'Ninguna: 2 errores, los dos constructor Item in class Item cannot be applied to given types. En Book, el constructor por defecto llama a super(); en Map, el compilador lo agrega al principio del que está escrito.'),
+      ),
+      S(
+        B('What the compiler does not let you extend or postpone', 'Lo que no se puede extender ni postergar'),
+        B('One class calls super(p) after an if, and the other one extends String. Look for the reason in each message.', 'Una clase llama a super(p) después de un if, y la otra extiende String. Buscá la razón en cada mensaje.'),
+        'cat lessons/22/TooLate.java lessons/22/FinalParent.java\njavac -d /tmp/out lessons/22/TooLate.java\njavac -d /tmp/out lessons/22/FinalParent.java',
+        B('call to super must be first statement in constructor: the layer above is built before this one does anything. And cannot inherit from final String.', 'call to super must be first statement in constructor: la capa de arriba se construye antes de que esta haga algo. Y cannot inherit from final String.'),
+      ),
+      check(22, 7),
+      LEAVE,
+    ],
+    'jls-class-members',
+  );
+
+  // 23 Reference type, object type
+  add(
+    'reference-and-object-type',
+    'two-types',
+    [
+      F(
+        B('Two questions about one call', 'Dos preguntas sobre una llamada'),
+        [
+          M('item is declared Item, and its arrow goes to a Book. That makes two types: the label of the arrow, which the compiler sees, and the class of the object, which is only known while running.', 'item está declarada Item, y su flecha va hacia un Book. Son dos tipos: la etiqueta de la flecha, que ve el compilador, y la clase del objeto, que se conoce recién al correr.', { after: 3, mark: ['item', 'item->'] }),
+          M('First question, while compiling: does Item have a days()? Yes, so the call is accepted. The compiler did not look at the object.', 'Primera pregunta, al compilar: ¿Item tiene un days()? Sí, así que la llamada se acepta. El compilador no miró el objeto.', { after: 3, mark: ['#call', 'item'] }),
+          M('Second question, while running: which body? The search starts at the class of the object. Book has its own days(), so it ends there, and line 13 is the one that runs.', 'Segunda pregunta, al correr: ¿qué cuerpo? La búsqueda empieza en la clase del objeto. Book tiene su propio days(), así que termina ahí, y corre la línea 13.', { calling: 4, mark: ['#Book', '#result', 'this'] }),
+          M('It prints 7.', 'Imprime 7.', { after: 4, mark: ['out'] }),
+        ],
+        B('The type of the variable decides what can be called; the class of the object decides which body runs. If the class does not have one, the search goes up to its superclass.', 'El tipo de la variable decide qué se puede llamar; la clase del objeto decide qué cuerpo corre. Si la clase no tiene uno, la búsqueda sube a su superclase.'),
+      ),
+      F(
+        B('What does not ask the object', 'Lo que no le pregunta al objeto'),
+        [
+          M('The two classes have a static kind(). The call is written with a variable in front, as if it asked the object.', 'Las dos clases tienen un kind() estático. La llamada está escrita con una variable adelante, como si le preguntara al objeto.', { after: 3, mark: ['item', '#call'] }),
+          M('A static method belongs to the class. The compiler already chose it with the declared type: Item\'s. Look at the new frame: it has no this.', 'Un método estático es de la clase. El compilador ya lo eligió con el tipo declarado: el de Item. Mirá el marco nuevo: no tiene this.', { calling: 4, mark: ['#Item', '#result', 'line'] }),
+          M('It prints item, although the object is a Book. Book\'s kind() hides the other one; it does not override it.', 'Imprime item, aunque el objeto es un Book. El kind() de Book oculta al otro; no lo sobrescribe.', { after: 4, mark: ['item->', 'out'] }),
+        ],
+        B('Only instance methods that are not private are looked for in the object. Static methods, fields and private methods are settled while compiling, from the type the line is looking through.', 'Solo los métodos de instancia que no son private se buscan en el objeto. Los métodos estáticos, los campos y los métodos private quedan resueltos al compilar, con el tipo desde el que mira la línea.'),
+      ),
+      F(
+        B('The rules for overriding', 'Las reglas para sobrescribir'),
+        [
+          M('Locked wants to replace Shelf\'s take(). It has the same name and the same parameters, so it is the same signature. That is what makes it an override.', 'Locked quiere reemplazar al take() de Shelf. Tiene el mismo nombre y los mismos parámetros, así que es la misma firma. Eso es lo que lo hace una sobrescritura.', { after: 3, mark: ['#signature', 'shelf->'] }),
+          M('The rest cannot break what Shelf promised. It returns a Book, which is an Item. And it is public, which is wider than no modifier.', 'El resto no puede romper lo que prometió Shelf. Devuelve un Book, que es un Item. Y es public, que es más amplio que sin modificador.', { after: 3, mark: ['#returns', '#access', '#throws'] }),
+          M('Line 4 only knows that shelf is a Shelf. It expects an Item, and it gets one, which happens to be a Book.', 'La línea 4 sabe solo que shelf es un Shelf. Espera un Item, y recibe uno, que resulta ser un Book.', { after: 4, mark: ['item', 'item->', '#result'] }),
+        ],
+        B('To override: the same signature, the same return type or a subtype, the same access or a wider one, and no new checked exception. @Override asks the compiler to check that there is something to override.', 'Para sobrescribir: la misma firma, el mismo tipo de retorno o un subtipo, el mismo acceso o uno más amplio, y ninguna excepción verificada nueva. @Override le pide al compilador que compruebe que hay algo que sobrescribir.'),
+      ),
+    ],
+    B('Change the object and then the method in the first scene, and what kind is in the second one. In the third one, break one rule at a time. Before looking, say who decides: the label or the object.', 'Cambiá el objeto y después el método en la primera escena, y qué es kind en la segunda. En la tercera, rompé una regla por vez. Antes de mirar, decí quién decide: la etiqueta o el objeto.'),
+    [
+      Q(
+        B('Item item = new Book(); Which type decides what about item.days()?', 'Item item = new Book(); ¿Qué tipo decide qué cosa en item.days()?'),
+        [B('Book decides both: whether it compiles and which body runs', 'Book decide las dos cosas: si compila y qué cuerpo corre'), B('Item decides both, because that is how item is declared', 'Item decide las dos cosas, porque así está declarada item'), B('Item decides whether it compiles; Book, which body runs', 'Item decide si compila; Book, qué cuerpo corre')],
+        2,
+        B('The compiler has the declared type and nothing else. While running, the search for the body starts at the class of the object.', 'El compilador tiene el tipo declarado y nada más. Al correr, la búsqueda del cuerpo empieza en la clase del objeto.'),
+        [B('If it were so, item.pages() would compile when only Book has it.', 'Si fuera así, item.pages() compilaría cuando solo lo tiene Book.'), B('That is how fields and static methods work, not instance methods.', 'Así funcionan los campos y los métodos estáticos, no los de instancia.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('xyz'), prints('ayc'), prints('abc'), prints('ayz')],
+        1,
+        B('The field and the static method go by the declared type, Item: a and c. The instance method goes by the object, a Book: y.', 'El campo y el método estático van por el tipo declarado, Item: a y c. El método de instancia va por el objeto, un Book: y.'),
+        [B('Only the method in the middle asks the object.', 'Solo el método del medio le pregunta al objeto.'), null, B('name() with parentheses is an instance method, and Book overrides it.', 'name() con paréntesis es un método de instancia, y Book lo sobrescribe.'), B('kind() is static: writing a variable in front does not make it ask the object.', 'kind() es estático: escribirle una variable adelante no hace que le pregunte al objeto.')],
+        'control/23/c1',
+      ),
+      Q(
+        ASK,
+        [prints('7'), prints('21'), R('It throws an Exception', 'Tira una Exception', { kind: 'throws', exception: 'java.lang.Exception' }), noCompile],
+        3,
+        B('Book\'s days() declares a checked exception that Item\'s does not. The override is rejected, whether it ever throws it or not.', 'El days() de Book anuncia una excepción verificada que el de Item no anuncia. La sobrescritura se rechaza, la tire o no.'),
+        [B('That would be the result without the throws clause.', 'Ese sería el resultado sin la cláusula throws.'), B('Having the same signature, Book\'s method is not an extra one that can be ignored: it is an invalid override.', 'Con la misma firma, el de Book no es un método aparte que se pueda ignorar: es una sobrescritura mal hecha.'), B('Declaring an exception does not throw it. And here nothing runs.', 'Anunciar una excepción no la tira. Y acá nada corre.'), null],
+        'control/23/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('The same line, three objects', 'La misma línea, tres objetos'),
+        B('An array of Item holds an Item, a Book and a Comic, and one line asks each of them for the same thing. Write the three lines it prints.', 'Un arreglo de Item guarda un Item, un Book y un Comic, y una sola línea les pide lo mismo a todos. Escribí las tres líneas que imprime.'),
+        'cat lessons/23/Calls.java\njava lessons/23/Calls.java',
+        B('item 21, then book, item 21, then book, item 7. Comic writes no label(), so Book\'s runs, and super.label() goes one class further up.', 'item 21, después book, item 21, después book, item 7. Comic no escribe label(), así que corre el de Book, y super.label() va una clase más arriba.'),
+      ),
+      S(
+        B('What the label does not offer', 'Lo que la etiqueta no ofrece'),
+        B('The object is always a Book, with days() and pages(). Look at the declared type of each variable and mark the lines that do not compile.', 'El objeto es siempre un Book, con days() y pages(). Mirá el tipo declarado de cada variable y marcá las líneas que no compilan.'),
+        'cat lessons/23/NotThere.java\njavac -d /tmp/out lessons/23/NotThere.java',
+        B('2 errors, cannot find symbol in lines 4 and 6: an Item offers no pages(), and an Object offers no days(). Line 8 is fine: var takes the type of new Book().', '2 errores, cannot find symbol en las líneas 4 y 6: un Item no ofrece pages(), y un Object no ofrece days(). La línea 8 está bien: var toma el tipo de new Book().'),
+      ),
+      S(
+        B('Two variables, one object', 'Dos variables, un objeto'),
+        B('book and item point at the same Book. Predict the two lines that read the field, the static method and the instance method, and then show().', 'book e item apuntan al mismo Book. Predecí las dos líneas que leen el campo, el método estático y el de instancia, y después show().'),
+        'cat lessons/23/NotByObject.java\njava lessons/23/NotByObject.java',
+        B('book Book a book, item Item a book, and of the item. Between the two lines only the first two words change; a book is the same, because the object is the same.', 'book Book a book, item Item a book, y of the item. Entre las dos líneas cambian solo las dos primeras palabras; a book es igual, porque el objeto es el mismo.'),
+      ),
+      S(
+        B('What an override may change', 'Lo que se puede cambiar al sobrescribir'),
+        B('take() goes from protected to public, from Item to Book, and from IOException to one of its subclasses. Does it compile?', 'take() pasa de protected a public, de Item a Book, y de IOException a una de sus subclases. ¿Compila?'),
+        'cat lessons/23/Allowed.java\njava lessons/23/Allowed.java',
+        B('21 and 310. The first line sees an Item and reads days; the second one has a Locked, and its take() is known to give a Book.', '21 y 310. La primera línea ve un Item y lee days; la segunda tiene un Locked, y se sabe que su take() da un Book.'),
+      ),
+      S(
+        B('Six broken rules', 'Seis reglas rotas'),
+        B('Each method of Child breaks a different rule. Say which one before you ask the compiler.', 'Cada método de Child rompe una regla distinta. Decí cuál antes de preguntarle al compilador.'),
+        'cat lessons/23/Broken.java\njavac -d /tmp/out lessons/23/Broken.java',
+        B('6 errors: weaker access, return type long is not compatible with int, overridden method does not throw Exception, overridden method is static, overriding method is static, and overridden method is final. A primitive return type has to be exactly the same.', '6 errores: weaker access, return type long is not compatible with int, overridden method does not throw Exception, overridden method is static, overriding method is static, y overridden method is final. Un tipo de retorno primitivo tiene que ser exactamente el mismo.'),
+      ),
+      S(
+        B('With and without @Override', 'Con y sin @Override'),
+        B('Book means to override extend(long), but writes int. Compile it as it is, and then run a copy without the annotation.', 'Book quiere sobrescribir extend(long), pero escribe int. Compilalo como está, y después corré una copia sin la anotación.'),
+        "cat lessons/23/Meant.java\njavac -d /tmp/out lessons/23/Meant.java\nsed 's/@Override//' lessons/23/Meant.java > /tmp/Meant.java\njava /tmp/Meant.java",
+        B('method does not override or implement a method from a supertype. The copy compiles and prints 1: for item, an Item, only extend(long) exists, and nobody overrides it.', 'method does not override or implement a method from a supertype. La copia compila e imprime 1: para item, un Item, existe solo extend(long), y nadie lo sobrescribe.'),
+      ),
+      check(23, 6),
+      LEAVE,
+    ],
+    'jls-locate-method',
+  );
+
+  // 24 The methods of Object
+  add(
+    'object-methods',
+    'equals-and-hash',
+    [
+      F(
+        B('Who answers when you ask equals', 'Quién contesta cuando preguntás equals'),
+        [
+          M('Two books with the same 310 pages: two objects, two arrows. b is declared Object, a type that fits any object.', 'Dos libros con las mismas 310 páginas: dos objetos, dos flechas. b está declarada Object, que es un tipo para cualquier objeto.', { after: 4, mark: ['a', 'b', 'a->', 'b->'] }),
+          M('a == b compares the arrows. They go to different places: false.', 'a == b compara las flechas. Van a lugares distintos: false.', { after: 5, mark: ['a', 'b', 'out'] }),
+          M('a.equals(b) is a call, so the class of the object is asked. Book writes no equals, and the search goes up to Object, which has one for everybody.', 'a.equals(b) es una llamada, así que se le pregunta a la clase del objeto. Book no escribe ningún equals, y la búsqueda sube hasta Object, que tiene uno para todos.', { after: 6, mark: ['#Book', '#Object', '#result'] }),
+          M('Object\'s version does the same as ==. It prints false: it knows nothing about pages.', 'El de Object hace lo mismo que ==. Imprime false: no sabe nada de páginas.', { after: 6, mark: ['out'] }),
+        ],
+        B('Every class has equals, hashCode and toString, because Object has them. Until a class overrides equals(Object), two objects are equal only when they are the same one.', 'Toda clase tiene equals, hashCode y toString, porque los tiene Object. Hasta que una clase sobrescribe equals(Object), dos objetos son iguales solo cuando son el mismo.'),
+      ),
+      F(
+        B('First the number, then the question', 'Primero el número, después la pregunta'),
+        [
+          M('A HashSet never keeps two equal objects. For now it is empty, and there are two equal books outside.', 'Un HashSet nunca guarda dos objetos iguales. Por ahora está vacío, y afuera hay dos libros iguales.', { after: 5, mark: ['set', 'a->', 'b->'] }),
+          M('Line 6 adds a. The program does not call hashCode anywhere: the set does, and it files the book under the answer, 310.', 'La línea 6 agrega a. El programa no llama a hashCode en ningún lado: lo llama el conjunto, y archiva el libro con la respuesta, 310.', { after: 6, mark: ['#1', 'a->'] }),
+          M('Line 7 asks whether b is there. First the number of b: also 310. Something is filed under that number, so now it is worth asking.', 'La línea 7 pregunta si b está. Primero el número de b: también 310. Hay algo con ese número, así que ahora vale la pena preguntar.', { after: [12, 2], mark: ['#2', 'b->'] }),
+          M('equals compares the two, and answers true. The set says yes, although it was given another object.', 'equals compara los dos, y contesta true. El conjunto dice que sí, aunque le dieron otro objeto.', { after: 7, mark: ['#3', 'out'] }),
+        ],
+        B('Equal objects must give the same hashCode. The other way round is not required: two different objects can share a number, and then equals decides. Whoever writes one writes the other.', 'Los objetos iguales tienen que dar el mismo hashCode. Al revés no hace falta: dos objetos distintos pueden compartir un número, y entonces decide equals. Quien escribe uno escribe el otro.'),
+      ),
+      F(
+        B('An object turned into text', 'Un objeto hecho texto'),
+        [
+          M('println receives an object and needs text. It asks the object: toString() opens, and line 4 never named it.', 'println recibe un objeto y necesita texto. Se lo pide al objeto: se abre toString(), y la línea 4 nunca lo nombró.', { calling: 4, mark: ['this->', '#1'] }),
+          M('What the method returns is what gets printed.', 'Lo que devuelve el método es lo que se imprime.', { after: 12, mark: ['#1', 'out'] }),
+          M('Joining an object to a String with + asks the same thing again.', 'Unir un objeto a un String con + vuelve a preguntar lo mismo.', { after: 5, mark: ['#2', 'out'] }),
+        ],
+        B('println and + call toString for you. Object\'s version gives the name of the class, an @ and the hashCode in hexadecimal: text whose only use is to tell you that nobody wrote a better one.', 'println y + llaman a toString por su cuenta. El de Object da el nombre de la clase, una @ y el hashCode en hexadecimal: un texto que sirve solo para darse cuenta de que nadie escribió uno mejor.'),
+      ),
+    ],
+    B('Write equals in the first scene, and then write it with the wrong parameter. In the other two, take away hashCode and toString. Before each step, say which class answers.', 'Escribí equals en la primera escena, y después escribilo con el parámetro equivocado. En las otras dos, sacá hashCode y toString. Antes de cada paso, decí qué clase contesta.'),
+    [
+      Q(
+        B('Book does not write equals. What does a.equals(b) say about two Books with the same data?', 'Book no escribe equals. ¿Qué contesta a.equals(b) sobre dos Book con los mismos datos?'),
+        [B('false: they are two objects, and Object\'s equals compares the arrows', 'false: son dos objetos, y el de Object compara las flechas'), B('true: Object\'s equals compares field by field', 'true: el de Object compara campo por campo'), B('It does not compile: Book has no equals to call', 'No compila: Book no tiene ningún equals al que llamar')],
+        0,
+        B('Object\'s equals gives true only for the same object, like ==.', 'El equals de Object da true solo para el mismo objeto, como ==.'),
+        [null, B('That is what a record does, with the equals that the compiler writes for it. An ordinary class gets none.', 'Eso hace un record, con el equals que le escribe el compilador. Una clase común no recibe ninguno.'), B('Book extends Object even if it does not say so, and inherits the one it has.', 'Book extiende Object aunque no lo diga, y hereda el que tiene.')],
+      ),
+      Q(
+        ASK,
+        [prints('true true'), prints('false false'), prints('true false'), noCompile],
+        2,
+        B('There are two equals. With b, a Book, the compiler chooses equals(Book), which compares pages. With c, an Object, it chooses equals(Object), which Book did not override: the arrows are different.', 'Hay dos equals. Con b, un Book, el compilador elige equals(Book), que compara páginas. Con c, un Object, elige equals(Object), que Book no sobrescribió: las flechas son distintas.'),
+        [B('For that, the parameter would have to be Object. As it is, it is an overload.', 'Para eso, el parámetro tendría que ser Object. Así como está, es una sobrecarga.'), B('The first call does reach Book\'s method: its argument is declared Book.', 'La primera llamada sí llega al método de Book: su argumento está declarado Book.'), null, B('Two methods with the same name and different parameters are allowed. @Override is what would have made it fail.', 'Dos métodos con el mismo nombre y distintos parámetros se pueden tener. Lo que lo habría hecho fallar es @Override.')],
+        'control/24/c1',
+      ),
+      Q(
+        ASK,
+        [prints('1'), prints('2'), prints('3'), noCompile],
+        1,
+        B('All three share the number 1, so the set has to ask equals. a and c are equal, and only one of them stays; b is different.', 'Los tres comparten el número 1, así que el conjunto tiene que preguntar equals. a y c son iguales, y queda uno solo; b es distinto.'),
+        [B('Sharing a hashCode does not make two objects equal. It is equals that has the last word.', 'Compartir el hashCode no hace iguales a dos objetos. La última palabra la tiene equals.'), null, B('That would be the result if equals were not written.', 'Ese sería el resultado si equals no estuviera escrito.'), B('A hashCode that always returns the same number is legal. It just makes for poor filing.', 'Un hashCode que devuelve siempre el mismo número es legal. Es solo una mala forma de archivar.')],
+        'control/24/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Listen to the set', 'Escuchá al conjunto'),
+        B('hashCode and equals print a line each time they are called. Follow what the set is asked and say when equals is not called.', 'hashCode y equals imprimen una línea cada vez que los llaman. Seguí las tres preguntas al conjunto y decí cuándo no se llama a equals.'),
+        'cat lessons/24/Asks.java\njava lessons/24/Asks.java',
+        B('hashCode of Dune when adding; hashCode and equals of Dune when looking for an equal one, and true; only hashCode of Emma, and false: there was nothing under its number.', 'hashCode of Dune al agregar; hashCode y equals de Dune al buscar uno igual, y true; solo hashCode of Emma, y false: no había nada con su número.'),
+      ),
+      S(
+        B('Two signatures that look right', 'Dos firmas que parecen bien'),
+        B('equals and hashCode are written with @Override, and neither of them compiles. Find the reason for each one.', 'equals y hashCode están escritos con @Override, y ninguno compila. Buscá la razón de cada uno.'),
+        'cat lessons/24/Signature.java\njavac -d /tmp/out lessons/24/Signature.java',
+        B('Line 14: method does not override or implement a method from a supertype, because the parameter has to be Object. Line 20: weaker access privileges; was public. The three methods of Object are public.', 'Línea 14: method does not override or implement a method from a supertype, porque el parámetro tiene que ser Object. Línea 20: weaker access privileges; was public. Los tres métodos de Object son public.'),
+      ),
+      S(
+        B('The contract, put to the test', 'El contrato, preguntado'),
+        B('Six questions for equals and two for hashCode. The first six include a null and a String. Write the four lines.', 'Seis preguntas a equals y dos a hashCode. Entre las primeras hay un null y un String. Escribí las cuatro líneas.'),
+        'cat lessons/24/Rules.java\njava lessons/24/Rules.java',
+        B('true true true, false false false, true and true. An object is equal to itself, the answer is the same in both directions, and no object is equal to null. The last true comes from two different books with the same number: it is allowed.', 'true true true, false false false, true y true. Un objeto es igual a sí mismo, la respuesta es la misma en las dos direcciones, y null no es igual a nadie. El último true son dos libros distintos con el mismo número: está permitido.'),
+      ),
+      S(
+        B('What println shows', 'Lo que muestra println'),
+        B('Book writes only hashCode, and it returns 255; Map writes toString. The last two lines have a variable with null.', 'Book escribe solo hashCode, y devuelve 255; Map escribe toString. Las dos últimas líneas tienen una variable con null.'),
+        'cat lessons/24/Text.java\njava lessons/24/Text.java',
+        B('Book@ff, a map, Lent: a map and null. The last line throws NullPointerException: println takes care of a null, and a call made by you does not.', 'Book@ff, a map, Lent: a map y null. La última línea tira NullPointerException: println se ocupa de un null, y una llamada tuya no.'),
+      ),
+      S(
+        B('Classes that did not write it, and one that is strict', 'Clases que no lo escribieron, y una que es estricta'),
+        B('Arrays and StringBuilder keep the equals they get from Object. Integer has its own. Predict the three pairs.', 'Los arreglos y StringBuilder se quedan con el equals de Object. Integer tiene el suyo. Predecí los tres pares.'),
+        'cat lessons/24/NotTheirs.java\njava lessons/24/NotTheirs.java',
+        B('false true, false true and true false. Arrays.equals compares the contents of two arrays. And 14L is boxed into a Long, which is never equal to an Integer.', 'false true, false true y true false. Arrays.equals compara el contenido de dos arreglos. Y 14L se envuelve en un Long, que nunca es igual a un Integer.'),
+      ),
+      check(24, 5),
+      LEAVE,
+    ],
+    'api-object',
+  );
+
+  // 25 Abstract classes and interfaces
+  add(
+    'abstract-and-interfaces',
+    'type-tree',
+    [
+      F(
+        B('A class with something left to do', 'Una clase con algo por hacer'),
+        [
+          M('The tree shows what each type gives. Item writes fine(), and leaves perDay() pending: a name with no body. That is why the class has to be abstract.', 'El árbol muestra lo que da cada tipo. Item escribe fine(), y deja perDay() pendiente: tiene nombre y no tiene cuerpo. Por eso la clase tiene que ser abstract.', { after: 3, mark: ['#Item', '#Item.perDay()', '#Item.fine(int)'] }),
+          M('Book writes the one that was missing. Nothing is left pending, so there can be objects of Book, like the one on the heap.', 'Book escribe el que faltaba. No queda nada pendiente, así que puede haber objetos de Book, como el que está en el montón.', { after: 3, mark: ['#Book', '#Book.perDay()', 'item->'] }),
+          M('item.fine(10) runs the body that Item wrote once for everybody.', 'item.fine(10) corre el cuerpo que Item escribió una sola vez para todos.', { calling: 4, mark: ['#Item.fine(int)'] }),
+          M('And line 10 calls perDay() without knowing who wrote it. The object is a Book: the search finds its body.', 'Y la línea 10 llama a perDay() sin saber quién lo escribió. El objeto es un Book: la búsqueda encuentra su cuerpo.', { calling: 10, mark: ['#Book.perDay()', 'this->'] }),
+          M('It prints 20.', 'Imprime 20.', { after: 4, mark: ['out'] }),
+        ],
+        B('An abstract class can have fields, constructors and whole methods, and also methods with no body. It has no objects of its own: the first class that is not abstract has to write everything that is pending.', 'Una clase abstracta puede tener campos, constructores y métodos enteros, y también métodos sin cuerpo. No tiene objetos propios: la primera clase que no es abstracta tiene que escribir todo lo pendiente.'),
+      ),
+      F(
+        B('What an interface provides', 'Lo que aporta una interfaz'),
+        [
+          M('Lendable has three methods, each of a different kind. days() is pending. end() is default: it comes with a body, for any class that does not write one. max() is static: it belongs to the interface.', 'Lendable tiene tres métodos, y cada uno es de otra clase. days() está pendiente. end() es default: trae un cuerpo para quien no escriba uno. max() es static: es de la interfaz.', { after: 3, mark: ['#Lendable.days()', '#Lendable.end()', '#Lendable.max()'] }),
+          M('Loan wrote only days(). For loan.end(), the default method runs.', 'Loan escribió solo days(). Para loan.end(), el que corre es el default.', { calling: 4, mark: ['#Lendable.end()', 'this->'] }),
+          M('The default method calls days(), and it is the object\'s that runs: 14. One more makes 15.', 'El default llama a days(), y ese es el del objeto: 14. Con uno más, 15.', { calling: 10, mark: ['#Loan.days()'] }),
+          M('max() is called on the interface, by name. No object is involved: 30.', 'max() se le pide a la interfaz, por su nombre. No participa ningún objeto: 30.', { after: 5, mark: ['#Lendable.max()', 'out'] }),
+        ],
+        B('In an interface a method with no body is public and abstract, and a field is public, static and final, even if it does not say so. A private method is only for the other methods of the interface. With a single abstract method, the interface is functional.', 'En una interfaz, un método sin cuerpo es public y abstract, y un campo es public, static y final, aunque no lo diga. Un método private es solo para los otros métodos de la interfaz. Con un solo método abstracto, la interfaz es funcional.'),
+      ),
+      F(
+        B('Two bodies for one method', 'Dos cuerpos para un método'),
+        [
+          M('Paper and Online do not know each other, and each one comes with a default days(). Loan implements both and writes nothing.', 'Paper y Online no se conocen, y cada una trae un days() default. Loan implementa las dos y no escribe nada.', { mark: ['#Paper.days()', '#Online.days()', '#Loan'] }),
+          M('Loan would inherit two bodies for one call. The compiler does not choose by the order in which they are written: it stops in line 13.', 'Loan recibiría dos cuerpos para una llamada. El compilador no elige por el orden en que están escritas: se frena en la línea 13.', { mark: ['#Loan.days()', 'line'] }),
+          M('types Paper and Online are incompatible. Somebody has to break the tie: that is what the control is for.', 'types Paper and Online are incompatible. Alguien tiene que desempatar: para eso está el control.', { mark: ['out'] }),
+        ],
+        B('Three rules, in order: what the class writes or inherits from a class wins over any default; between two interfaces, the one that extends the other wins; and if there is still a tie, the class has to write its own.', 'Tres reglas, en orden: lo que la clase escribe o hereda de una clase le gana a cualquier default; entre dos interfaces, gana la que extiende a la otra; y si sigue habiendo empate, la clase tiene que escribir el suyo.'),
+      ),
+    ],
+    B('In the first scene, leave perDay() unwritten and then ask for a new Item(). In the second one, call max() through the object. In the third one, break the tie in two ways. Before looking, say what is still pending.', 'En la primera escena, dejá perDay() sin escribir y después pedí un new Item(). En la segunda, llamá a max() por el objeto. En la tercera, desempatá de dos maneras. Antes de mirar, decí qué queda pendiente.'),
+    [
+      Q(
+        B('An interface declares int days(), boolean equals(Object o), a default method and a static one. Is it functional?', 'Una interfaz declara int days(), boolean equals(Object o), un método default y uno static. ¿Es funcional?'),
+        [B('No: it has two abstract methods, days() and equals(Object)', 'No: tiene dos métodos abstractos, days() y equals(Object)'), B('No: a functional interface cannot have default or static methods', 'No: una interfaz funcional no puede tener métodos default ni static'), B('Only if it is annotated with @FunctionalInterface', 'Solo si está anotada con @FunctionalInterface'), B('Yes: only days() counts', 'Sí: cuenta solo days()')],
+        3,
+        B('The abstract methods are counted, and the ones that are public methods of Object do not count: every object already has them.', 'Se cuentan los métodos abstractos, y no cuentan los que son métodos public de Object: todo objeto ya los tiene.'),
+        [B('Whatever class implements it already gets equals from Object. Nobody has it pending.', 'La implemente la clase que la implemente, equals ya viene de Object. No le queda pendiente a nadie.'), B('It can have any number of them: they have a body, so they are not abstract.', 'Puede tener todos los que quiera: tienen cuerpo, así que no son abstractos.'), B('The annotation only asks the compiler to check it. An interface that qualifies is functional without it.', 'La anotación solo le pide al compilador que lo compruebe. Una interfaz que cumple es funcional sin ella.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('21'), prints('7'), prints('28'), noCompile],
+        0,
+        B('Loan gets days() from the class Base and from the interface Online. The class\'s version wins, whatever the type of the variable.', 'Loan recibe days() de la clase Base y de la interfaz Online. Gana el de la clase, tenga el tipo que tenga la variable.'),
+        [null, B('The variable is an Online, and that only decides that days() can be called. The body comes from the object, which inherits it from Base.', 'La variable es un Online, y eso decide solo que se puede llamar a days(). El cuerpo es el del objeto, que lo tiene de Base.'), B('Only one body runs. To use both, Loan would have to write a method that called them.', 'Corre un solo cuerpo. Para usar los dos, Loan tendría que escribir un método que los llamara.'), B('A tie exists between two interfaces. Between a class and an interface there is none.', 'Un empate existe entre dos interfaces. Entre una clase y una interfaz no lo hay.')],
+        'control/25/c1',
+      ),
+      Q(
+        ASK,
+        [prints('14'), prints('7'), prints('0'), noCompile],
+        1,
+        B('Quick extends Lendable and overrides its default. That one is more specific, so there is no conflict even though Loan names both.', 'Quick extiende Lendable y sobrescribe su default. Ese es más específico, así que no hay conflicto aunque Loan nombre a las dos.'),
+        [B('Lendable\'s version was already overridden by Quick. Naming Lendable again, or naming it first, does not bring it back.', 'El de Lendable ya lo sobrescribió Quick. Volver a nombrar a Lendable, o nombrarla primero, no lo trae de vuelta.'), null, B('DAYS is a constant with its value, 14, from the start: a field of an interface is static and final.', 'DAYS es una constante con su valor, 14, desde el principio: un campo de una interfaz es static y final.'), B('It would be a conflict if neither of the two interfaces extended the other.', 'Sería un conflicto si ninguna de las dos interfaces extendiera a la otra.')],
+        'control/25/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Pending work, level by level', 'Lo pendiente, nivel por nivel'),
+        B('Item leaves two methods pending and has a constructor; Book writes one of them and stays abstract; Comic writes the other. Does any of Item\'s code run?', 'Item deja dos métodos pendientes y tiene un constructor; Book escribe uno y sigue siendo abstract; Comic escribe el otro. ¿Corre algo de Item?'),
+        'cat lessons/25/Levels.java\njava lessons/25/Levels.java',
+        B('building an item and comic 21. There is no new Item(), and still its constructor runs, for Item\'s layer inside the Comic.', 'building an item y comic 21. No hay ningún new Item(), y aun así corre su constructor, para la capa de Item adentro del Comic.'),
+      ),
+      S(
+        B('Words that exclude each other', 'Palabras que se excluyen'),
+        B('abstract says that somebody else has to write it. Go through the file and say why each combination makes no sense.', 'abstract dice que lo tiene que escribir otro. Recorré el archivo y decí por qué cada combinación no tiene sentido.'),
+        'cat lessons/25/Combos.java\njavac -d /tmp/out lessons/25/Combos.java',
+        B('6 errors: abstract does not go with final, private or static, nor with a body; a class with an abstract method has to be abstract, and an abstract class cannot be final.', '6 errores: abstract no va con final, private ni static, ni con un cuerpo; una clase con un método abstracto tiene que ser abstracta, y una clase abstracta no puede ser final.'),
+      ),
+      S(
+        B('A tie that is broken, and one that is not', 'Un empate que se resuelve, y otro que no'),
+        B('In Solved, Loan uses both default methods, and Gift uses its interface\'s. In Conflict, one of the interfaces has no body for days(). Does the other one\'s default method solve it?', 'En Solved, Loan usa los dos métodos default, y Gift, el de su interfaz. En Conflict, una de las interfaces no trae cuerpo para days(). ¿Lo resuelve el default de la otra?'),
+        'cat lessons/25/Solved.java lessons/25/Conflict.java\njava lessons/25/Solved.java\njavac -d /tmp/out lessons/25/Conflict.java',
+        B('28 and 14. Then Loan is not abstract and does not override abstract method days() in Paper: the default method of one interface does not fill in what another one leaves pending.', '28 y 14. Después Loan is not abstract and does not override abstract method days() in Paper: el default de una interfaz no completa lo que otra deja pendiente.'),
+      ),
+      S(
+        B('What stays in the interface', 'Lo que se queda en la interfaz'),
+        B('max() is static and twice() is private. Which of the four calls compile?', 'max() es static y twice() es private. ¿Cuáles de las cuatro llamadas compilan?'),
+        'cat lessons/25/NotInherited.java\njavac -d /tmp/out lessons/25/NotInherited.java',
+        B('Only the first one, Lendable.max(). 3 errors: illegal static interface method call, cannot find symbol for Loan.max(), and twice() has private access in Lendable.', 'Solo la primera, Lendable.max(). 3 errores: illegal static interface method call, cannot find symbol para Loan.max(), y twice() has private access in Lendable.'),
+      ),
+      S(
+        B('The words nobody writes', 'Las palabras que nadie escribe'),
+        B('The interface has a field and a method with no modifier. Look for two lines that forget what that means.', 'La interfaz tiene un campo y un método sin modificadores. Buscá dos líneas que se olvidan de lo que eso quiere decir.'),
+        'cat lessons/25/Implicit.java\njavac -d /tmp/out lessons/25/Implicit.java',
+        B('Line 4: cannot assign a value to static final variable DAYS. Line 15: weaker access privileges; was public.', 'Línea 4: cannot assign a value to static final variable DAYS. Línea 15: weaker access privileges; was public.'),
+      ),
+      S(
+        B('Count the abstract methods', 'Contá los métodos abstractos'),
+        B('() -> 14 creates an object of a functional interface: what follows the arrow is the body of its only abstract method. Say how many Rule has, and why none of the three in NotOne is accepted.', '() -> 14 crea un objeto de una interfaz funcional: su cuerpo es el del único método abstracto. Decí cuántos tiene Rule, y por qué no se acepta ninguna de las tres de NotOne.'),
+        'cat lessons/25/Count.java lessons/25/NotOne.java\njava lessons/25/Count.java\njavac -d /tmp/out lessons/25/NotOne.java',
+        B('14 28 and 21: equals and toString do not count, and Child inherits the one it needs. Then 3 errors, Unexpected @FunctionalInterface annotation: two abstract methods, none, and an abstract class, which is not an interface.', '14 28 y 21: equals y toString no cuentan, y Child hereda el que necesita. Después 3 errores, Unexpected @FunctionalInterface annotation: dos métodos abstractos, ninguno, y una clase abstracta, que no es una interfaz.'),
+      ),
+      check(25, 8),
+      LEAVE,
+    ],
+    'jls-interface-methods',
+  );
+
+  // 26 Closed hierarchies
+  add(
+    'sealed',
+    'closed-tree',
+    [
+      F(
+        B('A list of subclasses', 'Una lista de subclases'),
+        [
+          M('Anyone can extend an ordinary class, today or in ten years. Item is sealed: permits names who can, Book and Map, and nobody else. The bar has one door for each.', 'Una clase común la puede extender cualquiera, hoy o dentro de diez años. Item es sealed: permits nombra quiénes pueden, Book y Map, y nadie más. La barra tiene una puerta para cada una.', { after: 3, mark: ['#Item', '#Book', '#Map'] }),
+          M('Each class on the list extends Item, and says who can go below it. These two say final: nobody.', 'Cada una de la lista extiende Item, y dice qué pasa debajo de ella. Estas dos dicen final: nadie.', { after: 3, mark: ['#Book', '#Map'] }),
+          M('In memory nothing is different. A Book is an object like any other, and it prints 21: sealed is a matter for the compiler.', 'En la memoria no cambia nada. Un Book es un objeto como cualquier otro, e imprime 21: sealed es algo que cuida el compilador.', { after: 4, mark: ['item->', 'out'] }),
+        ],
+        B('sealed closes the list of direct subtypes. The parent names each child in permits, and each child extends the parent and says whether it is final, sealed or non-sealed. If the children are in the same file, permits can be left out.', 'sealed cierra la lista de subtipos directos. El padre nombra a cada hijo en permits, y cada hijo extiende al padre y dice si es final, sealed o non-sealed. Si los hijos están en el mismo archivo, permits se puede omitir.'),
+      ),
+      F(
+        B('Three doors', 'Tres puertas'),
+        [
+          M('Book is final: the branch ends there. Records are always final, so they do not need to say it.', 'Book es final: la rama termina ahí. Los records son siempre final, así que no hace falta que lo digan.', { after: 3, mark: ['#Book'] }),
+          M('Disc is sealed too: the branch goes on, with a list of its own. Only Audio can be below it.', 'Disc también es sealed: sigue, con una lista propia. Debajo puede estar solo Audio.', { after: 3, mark: ['#Disc', '#Audio'] }),
+          M('Map is non-sealed: from there down it is open again. CityMap extends it, and Item did not have to name it.', 'Map es non-sealed: de ahí para abajo vuelve a estar abierto. CityMap la extiende, e Item no tuvo que nombrarla.', { after: 3, mark: ['#Map', '#CityMap'] }),
+          M('A CityMap is a Map, and a Map is an Item. It prints 21.', 'Un CityMap es un Map, y un Map es un Item. Imprime 21.', { after: 4, mark: ['item->', 'out'] }),
+        ],
+        B('The list covers only the direct subtypes. Even with an open branch it is still complete: every Item is a Book, a Disc or a Map, or something below one of them.', 'La lista habla solo de los subtipos directos. Aun con una rama abierta sigue estando completa: todo Item es un Book, un Disc o un Map, o algo que está debajo de uno de ellos.'),
+      ),
+      F(
+        B('The compiler knows every case', 'El compilador conoce todos los casos'),
+        [
+          M('Item is a sealed interface with no permits: its subtypes are the ones in this file, the records Book and Map.', 'Item es una interfaz sealed sin permits: sus subtipos son los de este archivo, los records Book y Map.', { calling: [3, 2], mark: ['#Item', '#Book', '#Map'] }),
+          M('The switch in line 6 asks what the object is. case Map m means: if it is a Map. The next lesson is about these cases; here, look at what is not there.', 'El switch de la línea 6 pregunta qué es el objeto. case Map m quiere decir: si es un Map. La próxima lección trata sobre estos casos; acá, mirá lo que no está.', { after: 8, mark: ['line', 'item'] }),
+          M('There is no default. The compiler knows that an Item is a Book or a Map, both have their case, and there is nothing else to plan for.', 'No hay default. El compilador sabe que un Item es un Book o un Map, los dos tienen su caso, y no queda nada por prever.', { after: 8, mark: ['#Book', '#Map'] }),
+          M('It prints 7.', 'Imprime 7.', { after: 3, mark: ['out'] }),
+        ],
+        B('With a sealed interface or an abstract sealed class, a switch that has a case for every permitted subtype covers everything. If a subtype is added later, that switch stops compiling, which is exactly the warning you want.', 'Con una interfaz sealed o una clase abstracta sealed, un switch que tiene un caso para cada subtipo permitido lo cubre todo. Si más adelante se agrega un subtipo, ese switch deja de compilar, que es justo el aviso que uno quiere.'),
+      ),
+    ],
+    B('In the first scene, add a class that is not on the list, and then leave Map without its modifier. In the third one, add a record. Before looking, say which line the compiler will point at.', 'En la primera escena, agregá una clase que no está en la lista, y después dejá a Map sin su palabra. En la tercera, agregá un record. Antes de mirar, decí qué línea va a señalar el compilador.'),
+    [
+      Q(
+        B('Item is sealed and permits Book. What does class Book extends Item need?', 'Item es sealed y permite Book. ¿Qué le falta a class Book extends Item?'),
+        [B('Nothing: being named in permits is enough', 'Nada: alcanza con estar nombrada en permits'), B('To be final, because a permitted class cannot have subclasses', 'Ser final, porque una clase permitida no puede tener subclases'), B('To say final, sealed or non-sealed', 'Decir final, sealed o non-sealed')],
+        2,
+        B('The compiler asks each permitted subclass to say what happens below it, with one of the three words.', 'El compilador le pide a cada subclase permitida que diga qué pasa debajo de ella, con una de las tres palabras.'),
+        [B('Permission is the parent\'s part. The child still has to say what comes below it.', 'El permiso es la parte del padre. El hijo todavía tiene que decir cómo sigue.'), B('final is one of the three choices. With sealed or non-sealed it can have subclasses.', 'final es una de las tres salidas. Con sealed o non-sealed puede tener subclases.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('7'), prints('21'), R('It throws a MatchException', 'Tira una MatchException', { kind: 'throws', exception: 'java.lang.MatchException' }), noCompile],
+        0,
+        B('Map is non-sealed, so Atlas can extend it. An Atlas is a Map, and it goes into that case.', 'Map es non-sealed, así que Atlas la puede extender. Un Atlas es un Map, y entra en ese caso.'),
+        [null, B('An Atlas is not a Book: Book is a record, and nothing can extend it.', 'Un Atlas no es un Book: Book es un record, y nada lo puede extender.'), B('No Item is left without a case: whatever is below Map is a Map.', 'Ningún Item se queda sin caso: lo que esté debajo de Map es un Map.'), B('Item does not have to know Atlas. It closes its direct subtypes, and Map left its own door open.', 'Item no tiene por qué conocer a Atlas. Cierra sus subtipos directos, y Map dejó abierta su propia puerta.')],
+        'control/26/c1',
+      ),
+      Q(
+        ASK,
+        [prints('21'), prints('0'), R('It throws a ClassCastException', 'Tira una ClassCastException', { kind: 'throws', exception: 'java.lang.ClassCastException' }), noCompile],
+        3,
+        B('permits names Map, and Map does not implement Item. The list and the hierarchy have to agree on both sides, even if nobody uses Map.', 'permits nombra a Map, y Map no implementa Item. La lista y la jerarquía tienen que coincidir de los dos lados, aunque nadie use Map.'),
+        [B('It would print that if Map were taken off the list, or if it implemented Item.', 'Imprimiría eso si Map saliera de la lista, o si implementara Item.'), B('days() has a default body that returns 21. But nothing gets to run.', 'days() tiene un cuerpo default que devuelve 21. Pero nada llega a correr.'), B('There is no cast here. The list is checked while compiling, not while running.', 'Acá no hay ningún cast. La lista se comprueba al compilar, no al correr.'), null],
+        'control/26/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Ask the tree', 'Preguntale al árbol'),
+        B('Item permits a record, an enum and a non-sealed class. The program asks each class whether it is sealed, and then goes through three objects. Predict the five lines.', 'Item permite un record, un enum y una clase non-sealed. El programa le pregunta a cada clase si es sealed, y después recorre tres objetos. Predecí las cinco líneas.'),
+        'cat lessons/26/Tree.java\njava lessons/26/Tree.java',
+        B('true 3, false true, 21, 7 and 3. Neither the record nor the enum says final: they already are. And CityMap, which is not on the list, gets in through Map.', 'true 3, false true, 21, 7 y 3. Ni el record ni el enum dicen final: ya lo son. Y CityMap, que no está en la lista, entra por Map.'),
+      ),
+      S(
+        B('One with no modifier, one with no permission', 'Una sin palabra, otra sin permiso'),
+        B('Three classes extend Item. Say what is wrong with two of them.', 'Tres clases extienden Item. Decí qué tienen de malo dos de ellas.'),
+        'cat lessons/26/NotListed.java\njavac -d /tmp/out lessons/26/NotListed.java',
+        B('Line 11: sealed, non-sealed or final modifiers expected. Line 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause).', 'Línea 11: sealed, non-sealed or final modifiers expected. Línea 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause).'),
+      ),
+      S(
+        B('A list that says too much', 'Una lista que dice de más'),
+        B('permits names three classes. One does not extend anything, and another one is a grandchild. There is one more error at the end of the file.', 'permits nombra tres clases. Una no extiende nada, y otra es nieta. Hay un error más al final del archivo.'),
+        'cat lessons/26/WrongList.java\njavac -d /tmp/out lessons/26/WrongList.java',
+        B('3 errors: invalid permits clause for Map and for Comic, because the list is only for direct subclasses. And non-sealed modifier not allowed here: Desk has no sealed parent to open up.', '3 errores: invalid permits clause para Map y para Comic, porque la lista es solo para subclases directas. Y non-sealed modifier not allowed here: Desk no tiene un padre sealed que abrir.'),
+      ),
+      S(
+        B('Without permits', 'Sin permits'),
+        B('Item does not say whom it permits. The program prints the list that the compiler made. Is Disc on it?', 'Item no dice a quién permite. El programa imprime la lista que armó el compilador. ¿Está Disc?'),
+        'cat lessons/26/Omitted.java\njava lessons/26/Omitted.java',
+        B('[Book, Digital, Map]: the direct subtypes that are in the same file, here in alphabetical order. Disc is below Digital, on its list.', '[Book, Digital, Map]: los subtipos directos que están en el mismo archivo, acá en orden alfabético. Disc está debajo de Digital, en la lista de ella.'),
+      ),
+      S(
+        B('The same package', 'El mismo paquete'),
+        B('Now the parent and the child are in two packages. These lines write the two files, one per package, and compile them together.', 'Ahora el padre y el hijo están en dos paquetes. Estas líneas escriben los dos archivos, uno por paquete, y los compilan juntos.'),
+        "mkdir -p /tmp/two/library /tmp/two/shop\necho 'package library; public sealed class Item permits shop.Map {}' > /tmp/two/library/Item.java\necho 'package shop; public final class Map extends library.Item {}' > /tmp/two/shop/Map.java\njavac -d /tmp/out /tmp/two/library/Item.java /tmp/two/shop/Map.java",
+        B('class Item in unnamed module cannot extend a sealed class in a different package. Outside a named module, the parent and its permitted children have to share the package; inside one, the module.', 'class Item in unnamed module cannot extend a sealed class in a different package. Fuera de un módulo con nombre, el padre y sus hijos permitidos tienen que compartir el paquete; adentro de uno, el módulo.'),
+      ),
+      S(
+        B('Every case, or almost', 'Todos los casos, o casi'),
+        B('The same hierarchy and two switches. One has a case for Digital, and the other has one for Disc. Say which of them covers everything.', 'La misma jerarquía y dos switch. Uno tiene un caso para Digital, y el otro, para Disc. Decí cuál lo cubre todo.'),
+        'cat lessons/26/Covers.java lessons/26/Misses.java\njava lessons/26/Covers.java\njavac -d /tmp/out lessons/26/Misses.java',
+        B('2 21: a case for Digital takes everything below it. Then the switch expression does not cover all possible input values: a File would have nowhere to go.', '2 21: un caso para Digital recibe todo lo que está debajo. Después the switch expression does not cover all possible input values: un File no tendría adónde ir.'),
+      ),
+      check(26, 6),
+      LEAVE,
+    ],
+    'jls-sealed',
+  );
+
+  // 27 Casts, instanceof and patterns
+  add(
+    'casts-and-patterns',
+    'arrow-labels',
+    [
+      F(
+        B('Another label for the same arrow', 'Otra etiqueta para la misma flecha'),
+        [
+          M('item is an arrow labeled Item, and the object is a Book. On the right, the labels that this object accepts: Object, Item and Book. Map is on another branch.', 'item es una flecha con la etiqueta Item, y el objeto es un Book. A la derecha, las etiquetas que acepta este objeto: Object, Item y Book. Map es de otra rama.', { after: 3, mark: ['item', 'item->', '#Book', '#Map'] }),
+          M('Line 4 asks for the label Book. The object is asked, and it is one: book receives a copy of the arrow, with the new label.', 'La línea 4 pide la etiqueta Book. Se le pregunta al objeto, y lo es: book recibe una copia de la flecha, con la etiqueta nueva.', { after: 4, mark: ['book', '#Book', '#result'] }),
+          M('It is the same object, and it did not change at all. What changed is what can be asked: book.pages compiles, and item.pages would not.', 'El objeto es el mismo, y no cambió en nada. Lo que cambió es lo que se le puede pedir: book.pages compila, e item.pages no.', { after: 5, mark: ['item', 'book', 'book.pages', 'out'] }),
+        ],
+        B('A cast between references changes the label of an arrow, never the object. Going up needs no cast. Going down is a claim that is checked while running: if the object is not of that type, ClassCastException.', 'Un cast entre referencias cambia la etiqueta de una flecha, nunca el objeto. Para subir no hace falta un cast. Bajar es una afirmación que se comprueba al correr: si el objeto no es de ese tipo, ClassCastException.'),
+      ),
+      F(
+        B('Ask before you cast', 'Preguntar antes del cast'),
+        [
+          M('instanceof asks the same question as the cast, and answers with a boolean instead of an exception.', 'instanceof hace la misma pregunta que el cast, y contesta con un boolean en vez de una excepción.', { after: 3, mark: ['item', '#Book'] }),
+          M('With a name after the type, line 4 does three things at once: it asks, it casts and it declares b. The answer was true, so b exists, with the label Book.', 'Con un nombre después del tipo, la línea 4 hace tres cosas a la vez: pregunta, hace el cast y declara b. La respuesta fue true, así que b existe, con la etiqueta Book.', { after: 4, mark: ['b', '#result'] }),
+          M('With &&, line 5 is reached only if the first part gave true. That is why it can already use b. Line 6 prints 310.', 'Con &&, a la línea 5 se llega solo si la primera parte dio true. Por eso ya puede usar b. La línea 6 imprime 310.', { after: 6, mark: ['out', 'line'] }),
+          M('b is gone: it exists only where the compiler is sure that the test gave true.', 'b ya no está: servía solo donde el compilador está seguro de que la condición dio true.', { after: 6, mark: ['stack'] }),
+        ],
+        B('A pattern variable exists only where the compiler knows that the pattern matched: on the right of &&, inside the if, or after an if that leaves when it did not match. null is not an instance of anything: instanceof gives false.', 'Una variable de patrón existe solo donde el compilador sabe que el patrón coincidió: a la derecha de &&, adentro del if, o después de un if que se va cuando no coincidió. null no es instancia de nada: instanceof da false.'),
+      ),
+      F(
+        B('A switch that asks for types', 'Un switch que pregunta por tipos'),
+        [
+          M('An object goes into the switch, and falls through the cases from the top down. The first one that fits keeps it.', 'Al switch entra un objeto, y cae por los casos de arriba hacia abajo. El primero en el que entra se lo queda.', { calling: [3, 2], mark: ['#test', 'item->'] }),
+          M('Line 8 opens the record: Book(int p) matches a Book and takes its pages out into p. The type fits, but when p > 300 is not true for 120. The object goes on falling.', 'La línea 8 abre el record: Book(int p) coincide con un Book y saca sus pages a p. El tipo coincide, pero when p > 300 no se cumple con 120. El objeto sigue cayendo.', { after: 8, mark: ['#8', 'item.pages'] }),
+          M('case Book b has no condition. It stays here, with 21, and nobody looks at the case for Map.', 'case Book b no tiene condición. Se queda acá, con 21, y el caso de Map no lo mira nadie.', { after: 9, mark: ['#9', '#10', '#result'] }),
+          M('It prints 21.', 'Imprime 21.', { after: 4, mark: ['out'] }),
+        ],
+        B('In a switch with patterns the order counts: the specific case goes before the general one, or it does not compile. It has to cover every possible value, as a statement too. And null only goes in if there is a case null.', 'En un switch con patrones importa el orden: el caso específico va antes que el general, o no compila. Tiene que cubrir todos los valores posibles, también como sentencia. Y null entra solo si hay un case null.'),
+      ),
+    ],
+    B('In the first scene, ask for the wrong label, and then for an impossible one. In the second one, change && for ||. In the third one, swap the cases and send a null. Before looking, say whether it fails while compiling or while running.', 'En la primera escena, pedí la etiqueta equivocada, y después una imposible. En la segunda, cambiá && por ||. En la tercera, invertí los casos y mandá un null. Antes de mirar, decí si falla al compilar o al correr.'),
+    [
+      Q(
+        B('item is an Item that points at a Book. What does (Book) item do?', 'item es un Item que apunta a un Book. ¿Qué hace (Book) item?'),
+        [B('It turns the Item into a Book, and adds the missing fields', 'Convierte el Item en un Book, y le agrega los campos que faltan'), B('It creates a Book with the data of the Item', 'Crea un Book con los datos del Item'), B('It changes the declared type of item from then on', 'Cambia el tipo declarado de item de ahí en más'), B('It checks the object, and gives the same arrow as a Book', 'Comprueba el objeto, y da la misma flecha como Book')],
+        3,
+        B('The object was already a Book, with all its fields. The cast checks it and gives a reference with another type.', 'El objeto ya era un Book, con todos sus campos. El cast lo comprueba y da una referencia con otro tipo.'),
+        [B('No object changes class. If it were a plain Item, the cast would throw ClassCastException.', 'Ningún objeto cambia de clase. Si fuera un Item a secas, el cast tiraría ClassCastException.'), B('Only new creates objects. A cast between references creates none.', 'Los objetos los crea solo new. Un cast entre referencias no crea ninguno.'), B('item is still declared Item. What has the type Book is the cast expression.', 'item sigue declarada Item. La que tiene el tipo Book es la expresión.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('310'), R('It throws a ClassCastException', 'Tira una ClassCastException', { kind: 'throws', exception: 'java.lang.ClassCastException' }), R('It throws a NumberFormatException', 'Tira una NumberFormatException', { kind: 'throws', exception: 'java.lang.NumberFormatException' }), noCompile],
+        1,
+        B('An Object could be an Integer, so it compiles. While running, the object is a String, and a String is not an Integer.', 'Un Object podría ser un Integer, así que compila. Al correr, el objeto es un String, y un String no es un Integer.'),
+        [B('A cast does not read the text of a String. That is what Integer.valueOf is for.', 'Un cast no lee el texto de un String. Para eso está Integer.valueOf.'), null, B('That is what Integer.parseInt throws for text it cannot read. Here nobody tries to read a number.', 'Esa es la de Integer.parseInt con un texto malo. Acá nadie intenta leer un número.'), B('It would not compile if any were declared String: from String to Integer there is no possible cast.', 'No compilaría si any estuviera declarada String: de String a Integer no hay cast posible.')],
+        'control/27/c1',
+      ),
+      Q(
+        ASK,
+        [prints('ACD'), prints('BCB'), prints('BCD'), noCompile],
+        2,
+        B('7 is an Integer, but it is not greater than 10: it goes on to the second case. "x" is a String. And 7L is a Long, which is not an Integer: only default is left.', '7 es un Integer, pero no es mayor que 10: sigue hasta el segundo caso. "x" es un String. Y 7L es un Long, que no es un Integer: queda solo default.'),
+        [B('The first case has a condition, and 7 does not meet it.', 'El primer caso tiene una condición, y 7 no la cumple.'), B('Patterns look at the class of the object, and widen nothing: a Long never goes into Integer.', 'Los patrones miran la clase del objeto, y no ensanchan nada: un Long nunca entra en Integer.'), null, B('The case with when goes first and the general one after it, and default covers the rest.', 'El caso con when va primero y el general después, y default cubre el resto.')],
+        'control/27/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A Comic with several labels', 'Un Comic con varias etiquetas'),
+        B('One object is given several labels. Look for the cast that compiles and fails.', 'Un objeto pasa por cuatro cambios de etiqueta. Tres funcionan. Buscá el que compila y falla.'),
+        'cat lessons/27/Fails.java\njava lessons/27/Fails.java',
+        B('true, 48 and then ClassCastException: class Comic cannot be cast to class Map. The message names the class of the object, not the type of the variable.', 'true, 48 y después ClassCastException: class Comic cannot be cast to class Map. El mensaje nombra la clase del objeto, no el tipo de la variable.'),
+      ),
+      S(
+        B('Questions with only one answer', 'Preguntas con una sola respuesta'),
+        B('Book does not implement Lendable, and neither does Integer. One of the four questions compiles all the same. Which one, and why?', 'Book no implementa Lendable, y Integer tampoco. Una de las cuatro preguntas compila igual. ¿Cuál, y por qué?'),
+        'cat lessons/27/Never.java\njavac -d /tmp/out lessons/27/Never.java',
+        B('The first one: a subclass of Book could implement Lendable. Integer is final, so it could not; and no class can extend Book and Map at the same time. 3 errors.', 'La primera: una subclase de Book podría implementar Lendable. Integer es final, así que no podría; y ninguna clase puede extender Book y Map a la vez. 3 errores.'),
+      ),
+      S(
+        B('Where the variable lives', 'Dónde vive la variable'),
+        B('Three pattern variables: one is used after an if with return, another on the right of &&, and the last one after a while. Write the three lines.', 'Tres variables de patrón: una se usa después de un if con return, otra a la derecha de &&, y la última después de un while. Escribí las tres líneas.'),
+        'cat lessons/27/Scope.java\njava lessons/27/Scope.java',
+        B('4 -1 -1, Emma and 8. null does not match either, so size(null) gives -1. And the loop only ends when any is an Integer: that is why n exists after it.', '4 -1 -1, Emma y 8. null tampoco coincide, así que size(null) da -1. Y el bucle termina solo cuando any es un Integer: por eso n existe después.'),
+      ),
+      S(
+        B('Where it does not', 'Dónde no'),
+        B('Three lines use a variable where the compiler is not sure that it matched. Compare the third one with the size method of the previous step.', 'Tres líneas usan una variable donde el compilador no está seguro de que haya coincidido. Compará la tercera con el método size del paso anterior.'),
+        'cat lessons/27/OutOfScope.java\njavac -d /tmp/out lessons/27/OutOfScope.java',
+        B('3 errors, cannot find symbol: s on the right of ||, t after its if, and u after an if that prints but does not leave.', '3 errores, cannot find symbol: s a la derecha de ||, t después de su if, y u después de un if que imprime pero no se va.'),
+      ),
+      S(
+        B('Seven objects, seven cases', 'Siete objetos, siete casos'),
+        B('The switch has null, a condition, a record inside another one and a default. Say in which case each object of the array ends.', 'El switch tiene null, una condición, un record adentro de otro y un default. Decí en qué caso termina cada objeto del arreglo.'),
+        'cat lessons/27/Shapes.java\njava lessons/27/Shapes.java',
+        B('nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book and something else. The Loan with a null inside does not match Book(...): a record pattern never matches null.', 'nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book y something else. El Loan con un null adentro no coincide con Book(...): un patrón de record nunca coincide con null.'),
+      ),
+      S(
+        B('Cases nothing reaches, and values that fit nowhere', 'Casos que nunca llegan, y valores que no entran'),
+        B('In Dominated there are two cases in the wrong place. In Statement there is a switch that gives no value, with two cases.', 'En Dominated hay dos casos mal ubicados. En Statement hay un switch que no da ningún valor, con dos casos.'),
+        'cat lessons/27/Dominated.java lessons/27/Statement.java\njavac -d /tmp/out lessons/27/Dominated.java\njavac -d /tmp/out lessons/27/Statement.java',
+        B('this case label is dominated by a preceding case label, twice: a String is a CharSequence, and the Integer with no condition goes first. Then the switch statement does not cover all possible input values: with patterns, a statement has to cover them too.', 'this case label is dominated by a preceding case label, dos veces: un String es un CharSequence, y el Integer sin condición va primero. Después the switch statement does not cover all possible input values: con patrones, una sentencia también los tiene que cubrir.'),
+      ),
+      check(27, 7),
+      LEAVE,
+    ],
+    'jls-casting',
+  );
+
+  // 28 Generics: what the compiler sees
+  add(
+    'generics',
+    'two-planes',
+    [
+      F(
+        B('A type that is gone when the program runs', 'Un tipo que no está cuando el programa corre'),
+        [
+          M('Box<T> is a class with a type left open. a is a Box<String> and b is a Box<Integer>: on the compiler\'s plane, two different types.', 'Box<T> es una clase con un tipo por definir. a es un Box<String> y b es un Box<Integer>: en el plano del compilador, dos tipos distintos.', { after: 4, mark: ['#compiling', '#a', '#b'] }),
+          M('On the plane below, the arguments are gone. This is erasure: there is one class Box, and its field, declared T, is an Object.', 'En el plano de abajo, los argumentos no están. Es el borrado: hay una sola clase Box, y su campo, declarado T, es un Object.', { after: 4, mark: ['#running', '#Box.value', 'a->', 'b->'] }),
+          M('Then how does line 5 store an Object in a String? The compiler, which did know, wrote a cast there.', '¿Entonces cómo guarda la línea 5 un Object en un String? El compilador, que sí sabía, escribió un cast ahí.', { after: 5, mark: ['#cast', 'title'] }),
+          M('Both objects are asked for their class, and it is the same: true.', 'A los dos objetos se les pregunta la clase, y es la misma: true.', { after: [6, 2], mark: ['a->', 'b->', 'out'] }),
+        ],
+        B('A type argument exists while compiling: the compiler uses it to check and to write casts, and then erases it. While running, a T is its bound, or Object if it has none.', 'Un argumento de tipo existe al compilar: el compilador lo usa para comprobar y para escribir casts, y después lo borra. Al correr, una T es su límite, u Object si no tiene ninguno.'),
+      ),
+      F(
+        B('A label that says nothing', 'Una etiqueta que no dice nada'),
+        [
+          M('raw is declared Box, with no argument: a raw type. It is the same object as box, and through this arrow the compiler does not check anything.', 'raw está declarada Box, sin argumento: un tipo crudo. Es el mismo objeto que box, y por esta flecha el compilador no comprueba nada.', { after: 4, mark: ['#raw', 'raw', 'box'] }),
+          M('Line 5 puts an Integer in a box meant for a String. javac gives an unchecked warning and goes on. While running, nothing complains either: the field is an Object.', 'La línea 5 mete un Integer en una caja de String. javac da una advertencia, unchecked, y sigue. Al correr tampoco se queja nadie: el campo es un Object.', { after: 5, mark: ['box.value', 'box.value->'] }),
+          M('There is nothing wrong with line 6, and yet it is the one that breaks: the cast to String that the compiler added finds an Integer. ClassCastException, and not in the line that caused it.', 'La línea 6 está bien escrita, y es la que se rompe: el cast a String que agregó el compilador se encuentra un Integer. ClassCastException, y no en la línea que la causó.', { end: true, mark: ['#cast', 'line', 'out'] }),
+        ],
+        B('A raw type turns the checks off. The unchecked warning means exactly that: from here on, the compiler no longer answers for what is inside.', 'Un tipo crudo apaga las comprobaciones. Eso quiere decir la advertencia unchecked: de acá en adelante, el compilador no responde por lo que hay adentro.'),
+      ),
+      F(
+        B('What goes in and what comes out', 'Qué entra y qué sale'),
+        [
+          M('books is a Box<Book>. Line 5 looks at it through ? extends Item: a box of some type that is Item or is below it.', 'books es un Box<Book>. La línea 5 la mira a través de ? extends Item: una caja de algún tipo que es Item o está debajo.', { after: 5, mark: ['box', '#box'] }),
+          M('The first column says which boxes it could be. Box<Book> is one of them. Box<Object> is not.', 'La primera columna dice qué cajas podría ser. Box<Book> es una de ellas. Box<Object> no.', { after: 5, mark: ['#Item', '#Book', '#Map', '#Object'] }),
+          M('Whichever it is, what comes out is at least an Item. Line 6 can read it.', 'Sea cual sea, lo que sale es por lo menos un Item. La línea 6 la puede leer.', { after: 6, mark: ['item', '#Item', '#result'] }),
+          M('But look at the second column: nothing can go in. If the box were of Map, a Book would be out of place, and the compiler does not know which box it is.', 'Pero mirá la segunda columna: no puede entrar nada. Si la caja fuera de Map, un Book estaría fuera de lugar, y el compilador no sabe qué caja es.', { after: 6, mark: ['#Book', '#Map', '#result'] }),
+        ],
+        B('? extends Item is for taking out: you get an Item, and you can put in nothing but null. ? super Book is for putting in: a Book fits, and what comes out is only an Object. Without a wildcard, the argument has to be exactly the same.', '? extends Item es para sacar: te da un Item, y no podés poner nada más que null. ? super Book es para poner: un Book entra, y lo que sale es solo un Object. Sin comodín, el argumento tiene que ser exactamente el mismo.'),
+      ),
+    ],
+    B('In the second scene, give raw its argument back. In the third one, go through the four declarations of box. Before each one, say what can go in and what comes out.', 'En la segunda escena, devolvele a raw su argumento. En la tercera, recorré las cuatro declaraciones de box. Antes de cada una, decí qué puede entrar y qué sale.'),
+    [
+      Q(
+        B('A method receives a List<Object>. Can it be given a List<String>?', 'Un método recibe un List<Object>. ¿Se le puede pasar un List<String>?'),
+        [B('No: they are two unrelated types, although a String is an Object', 'No: son dos tipos sin relación, aunque un String sea un Object'), B('Yes: a String is an Object, so a list of String is a list of Object', 'Sí: un String es un Object, así que una lista de String es una lista de Object'), B('Yes, but it throws an exception if the method adds something that is not a String', 'Sí, pero tira una excepción si el método agrega algo que no es un String')],
+        0,
+        B('With List<Object>, the method could add anything. The compiler does not accept the call. For a list of any type there is List<?>.', 'Con List<Object>, el método podría agregar cualquier cosa. El compilador no acepta la llamada. Para una lista de cualquier tipo está List<?>.'),
+        [null, B('That would let the method put an Integer in a list of String. The arguments of a generic type have to be the same, unless there is a wildcard.', 'Dejaría que el método metiera un Integer en la lista de String. Los argumentos de un tipo genérico tienen que ser iguales, salvo que haya un comodín.'), B('That is how arrays work: a String[] is an Object[], and storing something else throws ArrayStoreException. A list keeps no such information while running.', 'Así funcionan los arreglos: un String[] es un Object[], y guardar otra cosa tira ArrayStoreException. Una lista no guarda esa información al correr.')],
+      ),
+      Q(
+        ASK,
+        [prints('1'), prints('2'), R('It throws a ClassCastException', 'Tira una ClassCastException', { kind: 'throws', exception: 'java.lang.ClassCastException' }), noCompile],
+        1,
+        B('Through raw nobody checks what goes in, and while running the list holds objects of any class. size() needs no cast, so nothing fails.', 'Por raw nadie comprueba lo que entra, y al correr la lista guarda objetos de cualquier clase. size() no necesita ningún cast, así que nada falla.'),
+        [B('The String did go in. The list does not know that it was a list of Integer.', 'El String entró. La lista no sabe que era una lista de Integer.'), null, B('That would happen when taking it out as an Integer: Integer n = days.get(1).', 'Eso pasaría al sacarlo como Integer: Integer n = days.get(1).'), B('With a raw type javac only warns. With days.add("Dune"), it would not compile.', 'Con un tipo crudo, javac solo advierte. Con days.add("Dune"), no compilaría.')],
+        'control/28/c1',
+      ),
+      Q(
+        ASK,
+        [prints('21'), prints('0'), R('It throws a ClassCastException', 'Tira una ClassCastException', { kind: 'throws', exception: 'java.lang.ClassCastException' }), noCompile],
+        3,
+        B('A Book can go in through ? super Book, and line 5 is fine. But what comes out is only known to be an Object, and line 6 wants an Item.', 'Por ? super Book puede entrar un Book, y la línea 5 está bien. Pero de lo que sale se sabe solo que es un Object, y la línea 6 quiere un Item.'),
+        [B('It is what would be printed with a cast in line 6, or by reading through items.', 'Es lo que se imprimiría con un cast en la línea 6, o leyendo por items.'), B('days starts at 21 in every Item. But nothing gets to run.', 'days arranca en 21 en todo Item. Pero nada llega a correr.'), B('The object would be a Book, and no cast would fail. It is the compiler that does not have that information.', 'El objeto sería un Book, y ningún cast fallaría. El que no tiene esa información es el compilador.'), null],
+        'control/28/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Two lists, one class', 'Dos listas, una clase'),
+        B('The program compares the class of a List<String> with that of a List<Integer>, and prints its name. Predict the three lines.', 'El programa compara la clase de un List<String> con la de un List<Integer>, e imprime su nombre. Predecí las tres líneas.'),
+        'cat lessons/28/Erasure.java\njava lessons/28/Erasure.java',
+        B('true, java.util.ArrayList and Dune. The name of the class says nothing about String.', 'true, java.util.ArrayList y Dune. El nombre de la clase no dice nada de String.'),
+      ),
+      S(
+        B('The cast nobody wrote', 'El cast que nadie escribió'),
+        B('javap -c shows the instructions of the class file. In main, look for the call to get and for what comes right after it.', 'javap -c muestra las instrucciones del archivo de clase. Entre las de main, buscá la llamada a get y lo que viene justo después.'),
+        "javac -d /tmp/out lessons/28/Erasure.java\njavap -c -cp /tmp/out Erasure | grep -A 1 'List.get:'",
+        B('List.get returns an Object, and the next instruction is checkcast, class java/lang/String: the cast that the compiler wrote for String first = titles.get(0).', 'List.get devuelve un Object, y la instrucción que sigue es checkcast, class java/lang/String: el cast que escribió el compilador para String first = titles.get(0).'),
+      ),
+      S(
+        B('One wildcard for each job', 'Un comodín para cada trabajo'),
+        B('sum only reads, fill only writes, and count does neither. Look at the wildcard of each one, and at the lists it accepts.', 'sum solo lee, fill solo escribe, y count no hace ninguna de las dos cosas. Mirá el comodín de cada uno, y las listas que acepta.'),
+        'cat lessons/28/Wildcards.java\njava lessons/28/Wildcards.java',
+        B('35.0 2.0 and then [7, 14] [Dune, 7, 14] 3. fill accepts a List<Number> and a List<Object>, because an Integer fits in both.', '35.0 2.0 y después [7, 14] [Dune, 7, 14] 3. fill acepta un List<Number> y un List<Object>, porque un Integer entra en las dos.'),
+      ),
+      S(
+        B('Three lines that do not compile, and one that does', 'Tres líneas que no compilan, y una que sí'),
+        B('The first three misuse a list of Integer. The last two do the same with an array. Say which ones the compiler lets through.', 'Las tres primeras usan mal una lista de Integer. Las dos últimas hacen lo mismo con un arreglo. Decí cuáles deja pasar el compilador.'),
+        'cat lessons/28/NotAllowed.java\njavac -d /tmp/out lessons/28/NotAllowed.java',
+        B('3 errors, in lines 7, 9 and 11, all of them with the list. The array compiles: it would fail while running, because an array does know the type of its elements.', '3 errores, en las líneas 7, 9 y 11, todos con la lista. El arreglo compila: fallaría al correr, porque un arreglo sí sabe de qué tipo es.'),
+      ),
+      S(
+        B('Read the warnings', 'Leé las advertencias'),
+        B('The same mistake as in the second scene, with a list. Compile it with the warnings on, and then run it. Which line prints the wrong list, and which one fails?', 'El mismo error que en la segunda escena, con una lista. Compilalo con las advertencias encendidas, y después correlo. ¿Qué línea imprime la lista mal, y cuál falla?'),
+        'cat lessons/28/RawList.java\njavac -Xlint:rawtypes,unchecked -d /tmp/out lessons/28/RawList.java\njava -cp /tmp/out RawList',
+        B('2 warnings: found raw type: List, and unchecked call to add(E). Then 1, [310] and ClassCastException in line 11, where the first String is taken out.', '2 warnings: found raw type: List, y unchecked call to add(E). Después 1, [310] y ClassCastException en la línea 11, donde se saca el primer String.'),
+      ),
+      S(
+        B('What erasure does not allow', 'Lo que el borrado no permite'),
+        B('Two methods that look different, and a class that asks too much of T. For each error, think what would be left of the line once T is gone.', 'Dos métodos que parecen distintos, y una clase que le pide cosas a T. Para cada error, pensá qué quedaría de la línea una vez que T no está.'),
+        'cat lessons/28/SameErasure.java lessons/28/NewT.java\njavac -d /tmp/out lessons/28/SameErasure.java\njavac -d /tmp/out lessons/28/NewT.java',
+        B('name clash: both have the same erasure, show(List). Then 5 errors: a primitive as an argument, new T(), generic array creation, a static field of type T, and an Object that cannot be safely cast to T.', 'name clash: los dos tienen el mismo borrado, show(List). Después 5 errores: una primitiva como argumento, new T(), generic array creation, un campo estático de tipo T, y un Object que no se puede convertir a T con seguridad.'),
+      ),
+      S(
+        B('Where <T> goes', 'Dónde va <T>'),
+        B('In a generic method, <T> goes before the return type, with its bound. Say what the bound of each one lets you call, and what T is in each line of main.', 'En un método genérico, <T> va antes del tipo de retorno, con su límite. Decí qué deja llamar el límite de cada uno, y qué es T en cada línea de main.'),
+        'cat lessons/28/Bounds.java\njava lessons/28/Bounds.java',
+        B('Ulysses, 21 and 1.5. With extends CharSequence, a T has length(); with extends Comparable<T>, compareTo(). In the last line, T is given explicitly: Bounds.<Number>first.', 'Ulysses, 21 y 1.5. Con extends CharSequence, una T tiene length(); con extends Comparable<T>, compareTo. En la última línea, T se da a mano: Bounds.<Number>first.'),
+      ),
+      S(
+        B('Three annotations for the compiler', 'Tres anotaciones para el compilador'),
+        B('Two of them turn a warning off, and the other one asks for it. Compile with every warning on, then a copy without @SafeVarargs, and compare.', 'Dos apagan una advertencia, y la otra la pide. Compilá con todas las advertencias encendidas, después una copia sin @SafeVarargs, y compará.'),
+        "cat lessons/28/Marks.java\njavac -Xlint:all -d /tmp/out lessons/28/Marks.java\nsed 's/@SafeVarargs//' lessons/28/Marks.java > /tmp/Marks.java\njavac -Xlint:all -d /tmp/out /tmp/Marks.java",
+        B('First 1 warning: old() in Shelf has been deprecated. Then 3: without @SafeVarargs there is one more where the method is declared, and another in the line that calls it. @SuppressWarnings goes on hiding the warning in its own method.', 'Primero 1 warning: old() in Shelf has been deprecated. Después 3: sin @SafeVarargs hay una más donde se declara el método, y otra en la línea que lo llama. @SuppressWarnings sigue tapando la de su método.'),
+      ),
+      check(28, 8),
+      LEAVE,
+    ],
+    'jls-erasure',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -2341,8 +3084,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.6.0',
-    kit: '0.4.0',
+    version: '0.7.0',
+    kit: '0.5.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Hidden.java","sha256":"d7c40e43f5898146a6a9f7bf62a876d5372faa2d60d2dcfb543c96b93c437573","kind":"prints","out":"7\n21\n"},
+    {"file":"HiddenNot.java","sha256":"c695892160e2125fbf35a159d4f5325333c262d4e6dd51c1ae61a730c0d74460","kind":"prints","out":"7\n7\n"},
+    {"file":"Layers.java","sha256":"634ffc60ed5f55abce58e1007b0e67bbebe55265de32ca753235761f4f84a4f0","kind":"prints","out":"Dune\n"},
+    {"file":"Order.java","sha256":"a4ac8497fbcff7bbce702987bb609d80c430044011566bc8f11c4f12ecf4cf9b","kind":"prints","out":"21\n"},
+    {"file":"OrderArg.java","sha256":"f1cb90d091fc45a53fc70884f8605f7829fa996c6c26caa8b4e1674fa7efe486","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":14,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"OrderCall.java","sha256":"091a990687b3588624eb68807db0118ec02f4b9514a5e114604940a2a10ca050","kind":"prints","out":"0\n"}
+  ]
+}

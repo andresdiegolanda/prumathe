@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Dominated.java","sha256":"b2ceb2fff06414a04a9cc678a4b78d9df333e86ccd61021e460a9eecf06e8fda","kind":"compile-error","errors":[{"code":"compiler.err.pattern.dominated","line":9,"message":"this case label is dominated by a preceding case label"},{"code":"compiler.err.pattern.dominated","line":11,"message":"this case label is dominated by a preceding case label"}]},
+    {"file":"Fails.java","sha256":"69ddd36efe58b0d45ced0b5be691635edad558be5c1c6a2ac22bc19451f344e4","kind":"throws","exception":"java.lang.ClassCastException","message":"class Comic cannot be cast to class Map (Comic and Map are in unnamed module of loader 'app')","line":8,"out":"true\n48\n"},
+    {"file":"Never.java","sha256":"9a7afcb2b132ad295f912168602d08bf5abea7f482aebb08dc7ab38cbb6e683e","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: java.lang.Integer cannot be converted to Lendable"},{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: Book cannot be converted to Map"},{"code":"compiler.err.prob.found.req","line":8,"message":"incompatible types: Book cannot be converted to Map"}]},
+    {"file":"OutOfScope.java","sha256":"984a45126b3231e0f304c6e36ce3de7b40051146535ed3c5e4df77a2446c49ee","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable s\n  location: class OutOfScope"},{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable t\n  location: class OutOfScope"},{"code":"compiler.err.cant.resolve.location","line":8,"message":"cannot find symbol\n  symbol:   variable u\n  location: class OutOfScope"}]},
+    {"file":"Scope.java","sha256":"86a07273f596149b100cd79489ad0124a8d73cd2014b1fbfca8124577f388602","kind":"prints","out":"4 -1 -1\nEmma\n8\n"},
+    {"file":"Shapes.java","sha256":"ba6ff77fed0d980d9c665aea07742803aa0ee6f02fbe6866355e43a198e5f0a2","kind":"prints","out":"nothing\nfew: 5\nmany: 50\nDUNE\nEmma for 21\na loan with no book\nsomething else\n"},
+    {"file":"Statement.java","sha256":"d46ce4eafa4726345afbd93bf52835e2edba2c38f1c30270fbb2876888b5921c","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive.statement","line":4,"message":"the switch statement does not cover all possible input values"}]}
+  ]
+}

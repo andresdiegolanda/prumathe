@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Closed.java","sha256":"1ccc96a95dd57ae7b5a8993570d130b545fe17c3ca305bf2cc0dd15db52463c4","kind":"prints","out":"21\n"},
+    {"file":"ClosedBare.java","sha256":"25e5683fe79c2da7abe2dda127ba317f935edde445ef7cb7d4984cbc4641d9db","kind":"compile-error","errors":[{"code":"compiler.err.non.sealed.sealed.or.final.expected","line":12,"message":"sealed, non-sealed or final modifiers expected"}]},
+    {"file":"ClosedOut.java","sha256":"362f81f1ea826f493ac6686f879c20474fd79c4ee5635730759512525a6b0448","kind":"compile-error","errors":[{"code":"compiler.err.cant.inherit.from.sealed","line":13,"message":"class is not allowed to extend sealed class: Item (as it is not listed in its 'permits' clause)"}]},
+    {"file":"Doors.java","sha256":"9295b8d5df107f19b9064617f1d329d9b9abe5cef153303faaef2585cbc00565","kind":"prints","out":"21\n"},
+    {"file":"DoorsFinal.java","sha256":"fd99fd32bc53fcf2f99859a721be17c54e57440e0b36e0eb7f3877850890a6ca","kind":"compile-error","errors":[{"code":"compiler.err.cant.inherit.from.final","line":16,"message":"cannot inherit from final Book"}]},
+    {"file":"Every.java","sha256":"5079e6fb4dbabb8dd63c4c1deb61f6c94a3d1f5679de244646bf38079994a1eb","kind":"prints","out":"7\n"},
+    {"file":"EveryMore.java","sha256":"9f04485fb80b0f5eefb5c4434d863d48e311525ea0a22ef2339fee681e282bca","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":6,"message":"the switch expression does not cover all possible input values"}]}
+  ]
+}

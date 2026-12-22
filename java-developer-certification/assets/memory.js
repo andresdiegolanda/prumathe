@@ -6,8 +6,9 @@
    in assets/models.js: { show, scenes: [{ program, control }] }. show names what a lesson adds to
    the drawing: pool (the String pool, as a part of the heap), cache (the wrappers that boxing
    reuses), returned (what a call answered and no variable received), lost (the count of the
-   objects nothing reaches) and classes (the class area, beside the heap: a box per initialized
-   class, with its static fields). Its panel, one of PANELS, draws beside memory what a line does
+   objects nothing reaches), classes (the class area, beside the heap: a box per initialized
+   class, with its static fields), layers (an object with a part for each class of its chain) and
+   labels (the declared type at the start of each arrow). Its panel, one of PANELS, draws beside memory what a line does
    with values, where it goes, or what the compiler decides. Runs in Node too, for
    scripts/check.mjs. */
 (() => {
@@ -16,7 +17,7 @@
   const VIEW = { w: 760, h: 376 };
   const CODE = { x: 8, y: 30, w: 330, h: 258 }, STACK = { x: 344, y: 30, w: 146, h: 258 }, HEAP = { x: 496, y: 30, w: 256, h: 258 }, OUT = { x: 8, y: 296, w: 744, h: 74 };
   const MONO = 'font-family="Cascadia Code,Consolas,monospace"';
-  const CODE_CHARS = 42, CODE_LINES = 16, OBJ_W = 120;
+  const CODE_CHARS = 42, CODE_LINES = 17, OBJ_W = 120;
   const cut = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + '…' : String(s));
   const isRef = (v) => typeof v === 'string' && v[0] === '@';
   const text = (x, y, s, size, fill, more = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${more}>${esc(s)}</text>`;
@@ -67,6 +68,12 @@
 
   const FIXED = ['line', 'out', 'code', 'stack', 'heap', 'pool', 'cache', 'lost'];
   const REGIONS = ['pool', 'cache'];
+  /* The name of a field inside its object: a field that hides one of a superclass has the same name,
+     and the hidden one carries its class (Item/days). */
+  const fieldKey = (o, f) => (f[3] && o.fields.filter((x) => x[0] === f[0]).length > 1 ? `${f[3]}/${f[0]}` : f[0]);
+  // The parts of an object, from Object down: each class with the fields it declares.
+  const layersOf = (o) => o.chain.map((name, k) => [name, o.fields.map((f, n) => [f, n]).filter(([f]) => (f[3] || o.chain.at(-1)) === name && (f[3] || k === o.chain.length - 1))]);
+  const LAYER = 12;
   /* Where every object of a recording goes on the heap: an object keeps its place in every step.
      The parts of the heap that have a name, when the model shows them, come first: each one is a
      region with its objects inside. The objects go down one column while it has room, so that an
@@ -91,7 +98,7 @@
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
     const bottom = staticsTop - (show.lost ? 20 : 0);
     const list = [...objects.values()].sort((a, b) => a.id - b.id);
-    const height = (o) => (o.items ? 56 : o.fields ? 22 + 24 * Math.max(1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
+    const height = (o) => (o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
     const place = new Map(), regions = [];
     let top = HEAP.y + 8;
     for (const kind of REGIONS) {
@@ -133,6 +140,8 @@
      points at (book.pages), an element (nums[1], grid[1][2], shelf[0].pages), the object at the
      end of an arrow (book->, shelf[0]->), a static field (count, Main.count), an object by its
      number in the recording (@2), for the ones no variable leads to, the box of a class (class Book),
+     a field that another one hides (book.Item/days), the part of an object that is of one class
+     (layer book Item),
      a part of the panel (#int, a
      rung of the ladder; #0, a row of the tape), or a part of the drawing (line, out, code, stack,
      heap, pool, cache, lost). */
@@ -141,6 +150,11 @@
     if (path[0] === '#') return `s${i}:p:${path.slice(1)}`;
     const { s } = stepAt(trace, i);
     if (path.startsWith('class ')) return (s.classes || []).some((x) => x[0] === path.slice(6)) ? `s${i}:c:${path.slice(6)}` : null;
+    const layer = /^layer (\S+) (\w+)$/.exec(path);
+    if (layer) {
+      const id = nodeOf(trace, i, /^@/.test(layer[1]) ? layer[1] : layer[1] + '->'), o = id && s.heap.find((x) => 'o:' + x.id === id.slice(id.indexOf(':') + 1));
+      return o && o.chain && o.chain.includes(layer[2]) ? `s${i}:l:${o.id}:${layer[2]}` : null;
+    }
     if (/^@\d+$/.test(path)) return s.heap.some((x) => '@' + x.id === path) ? `s${i}:o:${path.slice(1)}` : null;
     const object = path.endsWith('->');
     const parts = (object ? path.slice(0, -2) : path).match(/[^.[\]]+|\[\d+\]/g) || [];
@@ -169,10 +183,11 @@
         value = o.items[k];
         id = `s${i}:i:${o.id}:${k}`;
       } else {
-        const field = o.fields && o.fields.find((x) => x[0] === part);
+        const [name, owner] = part.split('/').reverse();
+        const field = o.fields && [...o.fields].reverse().find((x) => x[0] === name && (!owner || x[3] === owner));
         if (!field) return null;
         value = field[2];
-        id = `s${i}:f:${o.id}:${part}`;
+        id = `s${i}:f:${o.id}:${fieldKey(o, field)}`;
       }
     }
     if (!object) return id;
@@ -222,13 +237,21 @@
     fences: { min: 196, en: 'WHO CAN USE IT', es: 'QUIÉN LO PUEDE USAR' },
     record: { min: 124, en: 'WHAT THE RECORD HAS', es: 'LO QUE TIENE EL RECORD' },
     filter: { min: 104, en: 'THE CONSTRUCTOR FILTERS', es: 'EL CONSTRUCTOR FILTRA' },
+    dispatch: { min: 136, en: 'WHO DECIDES', es: 'QUIÉN DECIDE' },
+    override: { min: 142, en: 'DOES IT OVERRIDE?', es: '¿SOBRESCRIBE?' },
+    told: { min: 96, en: 'WHAT THE JDK ASKS', es: 'LO QUE PREGUNTA EL JDK' },
+    tree: { min: 150, en: 'TREE OF TYPES', es: 'ÁRBOL DE TIPOS' },
+    cast: { min: 126, en: 'LABELS THAT FIT', es: 'ETIQUETAS QUE LE QUEDAN' },
+    funnel: { min: 146, en: 'THE FUNNEL', es: 'EL EMBUDO' },
+    planes: { min: 142, en: 'TWO PLANES', es: 'DOS PLANOS' },
+    through: { min: 144, en: 'WHAT GOES THROUGH', es: 'QUÉ PASA' },
   };
   // The panels about what the compiler decides: they are drawn too when it stops the program.
-  const DECIDES = ['gate', 'fences'];
+  const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through'];
   const rowsOf = (s) => (s.tape || []).flatMap((r) => r.rows);
   // Text of a fixed width whatever the font: n characters of w each.
   const fixed = (x, y, s, size, w, fill, more = '') => (s ? text(x, y, s, size, fill, `textLength="${(s.length * w).toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="mem-pre" ${MONO} ${more}`) : '');
-  const caption = (r, env, kind) => (r.whole ? '' : text(r.x + 8, r.y + 13, env.t(PANELS[kind].en, PANELS[kind].es), 8.5, env.C.blue, `letter-spacing="1" font-weight="700" ${MONO}`));
+  const caption = (r, env, kind) => (r.whole || kind === 'planes' ? '' : text(r.x + 8, r.y + 13, env.t(PANELS[kind].en, PANELS[kind].es), 8.5, env.C.blue, `letter-spacing="1" font-weight="700" ${MONO}`));
 
   const PANEL = {};
 
@@ -654,7 +677,7 @@
       const self = m[1] === 'new' ? f.vars.find((v) => v[0] === 'this') : null;
       return { key: self ? self[2] : m[2], type: m[2], made: !!self };
     };
-    const boxes = (s, t) => (t.made ? ((s.heap.find((o) => '@' + o.id === t.key) || {}).fields || []).map((f) => [f[0], f[2]]) : s.statics.filter((k) => k[0] === t.type).map((k) => [k[1], k[3]])).filter((f) => !/\$/.test(f[0]));
+    const boxes = (s, t) => (t.made ? ((s.heap.find((o) => '@' + o.id === t.key) || {}).fields || []).map((f, n, all) => [fieldKey({ fields: all }, f), f[2]]) : s.statics.filter((k) => k[0] === t.type).map((k) => [k[1], k[3]])).filter((f) => !/\$/.test(f[0]));
     const shown = (s, v) => {
       const o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
       return !o ? v : o.text !== undefined && !o.fields ? (o.opaque ? o.text : `"${o.text}"`) : o.name || o.type;
@@ -667,7 +690,9 @@
     for (let k = 1; k <= i; k++) {
       const s = trace.steps[k], prev = trace.steps[k - 1], ran = target(prev.stack.at(-1)), opens = s.call ? target(s.stack.at(-1)) : null;
       const m = ran && members.filter((x) => x.class === ran.type && s.line >= x.line && s.line <= x.to).sort((a, b) => a.to - a.line - (b.to - b.line))[0];
-      if (m) {
+      // The constructor of the superclass opens before anything else of this one, written or not.
+      if (ran && opens && opens.key === ran.key && opens.type !== ran.type) add(ran, k, 'super', /^super\s*\(/.test(trace.source[s.line - 1].trim()) ? brief(trace.source[s.line - 1]) : 'super()', []);
+      else if (m) {
         const src = trace.source[s.line - 1].trim(), code = brief(src.replace(/^(static )?\{\s*(?=\S)/, '').replace(/\s*\}$/, '')).replace(/[,;]$/, '').replace(/ \{$/, '');
         const old = new Map(boxes(prev, ran)), fields = boxes(s, ran).filter((f) => old.get(f[0]) !== f[1]);
         const last = rows.at(-1);
@@ -693,21 +718,22 @@
     block: ['block', 'bloque'],
     constructor: ['constructor', 'constructor'],
     this: ['this(...)', 'this(...)'],
+    super: ['goes up', 'sube'],
     'static-field': ['static initializer', 'inicializador static'],
     'static-block': ['static block', 'bloque static'],
     constant: ['constant', 'constante'],
   };
   const badge = (x, y, n, fill, ink) => `<circle cx="${x}" cy="${y}" r="6.2" fill="${fill}"/>` + text(x, y + 2.9, n, 8.2, ink, `text-anchor="middle" font-weight="700" ${MONO}`);
   PANEL.birth = (c) => {
-    const { trace, i, env, r, node } = c, { C, t } = env;
-    const rows = birthOf(trace, i), pitch = 17, y0 = r.y + (r.whole ? 12 : 22), room = Math.floor((r.y + r.h - y0 - 2) / pitch);
+    const { trace, i, env, r, node, show } = c, { C, t } = env;
+    const rows = birthOf(trace, i), pitch = 17, whose = show && show.layers ? 42 : 0, y0 = r.y + (r.whole ? 12 : 22), room = Math.floor((r.y + r.h - y0 - 2) / pitch);
     if (!rows.length) return node('p:none', t('Nothing yet', 'Todavía nada'), t('No object of this program is being built yet.', 'Todavía no se está armando ningún objeto de este programa.'), text(r.x + r.w / 2, y0 + 24, t('no object is being built yet', 'todavía no se arma ningún objeto'), 10.5, C.muted, 'text-anchor="middle"'));
     let g = '';
     const from = Math.max(0, rows.length - room);
     rows.slice(from).forEach((row, k) => {
       const y = y0 + k * pitch, now = row.step === i, [en, es] = STAGES[row.kind], color = now ? C.orange : row.made ? C.green : C.blue;
-      const whose = row.made ? t(`Step ${row.n} of this ${row.type} object`, `Paso ${row.n} de este objeto ${row.type}`) : t(`Step ${row.n} of the initialization of class ${row.type}`, `Paso ${row.n} de la inicialización de la clase ${row.type}`);
-      g += node('p:' + (from + k + 1), row.text, `${whose}: ${t(en, es)}. ${row.text}`, `<rect x="${r.x + 4}" y="${y}" width="${r.w - 8}" height="${pitch - 2}" rx="4" fill="${now ? C.amber : C.white}"/>` + badge(r.x + 13, y + 7.5, row.n, color, C.white) + text(r.x + 23, y + 11, t(en, es), 8.6, C.muted) + text(r.x + 105, y + 11, cut(row.text, 24), 9.8, C.ink, MONO));
+      const of = row.made ? t(`Step ${row.n} of this ${row.type} object`, `Paso ${row.n} de este objeto ${row.type}`) : t(`Step ${row.n} of the initialization of class ${row.type}`, `Paso ${row.n} de la inicialización de la clase ${row.type}`);
+      g += node('p:' + (from + k + 1), row.text, `${of}: ${t(en, es)}. ${row.text}`, `<rect x="${r.x + 4}" y="${y}" width="${r.w - 8}" height="${pitch - 2}" rx="4" fill="${now ? C.amber : C.white}"/>` + badge(r.x + 13, y + 7.5, row.n, color, C.white) + (whose ? text(r.x + 23, y + 11, cut(row.type, 7), 9, C.blue, `font-weight="700" ${MONO}`) : '') + text(r.x + 23 + whose, y + 11, whose && row.kind === 'default' ? t('defaults', 'por defecto') : t(en, es), 8.6, C.muted) + text(r.x + (whose ? 123 : 105), y + 11, cut(row.text, whose ? 21 : 24), 9.8, C.ink, MONO));
     });
     return g;
   };
@@ -837,6 +863,254 @@
     return g;
   };
 
+  // The object a name led to, looked for from this step back: its class, or null when it is not known yet.
+  function classOf(c, name) {
+    if (c.trace.kind !== 'runs') return null;
+    for (let k = c.i; k >= 0; k--) {
+      const s = c.trace.steps[k];
+      for (const f of [...s.stack].reverse()) {
+        const v = f.vars.find((x) => x[0] === name), o = v && isRef(v[2]) && s.heap.find((x) => '@' + x.id === v[2]);
+        if (o) return o.type;
+      }
+    }
+    return null;
+  }
+  // A line of a panel about types: it says how the question of the lesson ended.
+  const verdict = (r, C, str, color, foot = 22) => `<rect x="${r.x + 6}" y="${r.y + r.h - foot + 1}" width="${r.w - 12}" height="17" rx="5" fill="${C.white}" stroke="${color}"/>` + text(r.x + r.w / 2, r.y + r.h - foot + 13, cut(str, 48), 9.6, color, 'text-anchor="middle" font-weight="650"');
+  const pill = (x, y, str, fill, ink, size = 7.6) => `<rect x="${x}" y="${y}" width="${(str.length * size * 0.6 + 7).toFixed(1)}" height="12" rx="6" fill="${fill}"/>` + text(x + 3.5, y + 9, str, size, ink, `font-weight="650" ${MONO}`);
+
+  /* Two questions about one use of a member: what the declared type offers, which is what the
+     compiler looks at, and which body runs, which the class of the object says. */
+  PANEL.dispatch = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env;
+    // A field that no other class of the chain hides asks nothing: it is left out.
+    const list = (trace.sends || []).filter((x) => x.kind !== 'field' || Object.values(x.runs).some((ch) => ch.filter((k) => k[1]).length > 1));
+    const a = about(list, c);
+    if (!a) return node('p:none', t('No call', 'Ninguna llamada'), t('This program asks nothing through a reference.', 'Este programa no pide nada a través de una referencia.'), '');
+    const y0 = r.y + (r.whole ? 8 : 18), missing = a.kind === 'missing', color = missing ? C.red : C.blue;
+    const has = missing ? t(`${a.type} has no ${a.of}`, `${a.type} no tiene ${a.of}`) : t(`${a.of}: there is one in ${a.owner}`, `${a.of}: hay uno en ${a.owner}`);
+    let g = node('p:call', a.text, t(`While compiling, only the declared type counts: ${a.on} is ${a.type}. `, `Al compilar cuenta solo el tipo declarado: ${a.on} es ${a.type}. `) + has + '.', `<rect x="${r.x + 6}" y="${y0}" width="${r.w - 12}" height="33" rx="5" fill="${C.white}" stroke="${color}" stroke-width="${missing ? 2 : 1.2}"/>` + text(r.x + 12, y0 + 13, cut(a.text, 22), 10.5, C.ink, `font-weight="700" ${MONO}`) + text(r.x + r.w - 12, y0 + 13, cut(`${a.on}: ${a.type}`, 18), 9.6, C.blue, `text-anchor="end" font-weight="700" ${MONO}`) + text(r.x + 12, y0 + 27, `${missing ? '✗' : '✓'} ${t('compiling', 'al compilar')}: ${has}`, 9.2, missing ? C.red : C.muted));
+    if (missing) {
+      const where = Object.entries(a.in).map(([k, line]) => t(`${k} has it, in line ${line}`, `${k} lo tiene, en la línea ${line}`)).join(', ');
+      return g + node('p:result', where, where, text(r.x + r.w / 2, y0 + 62, where, 10, C.muted, 'text-anchor="middle"') + text(r.x + r.w / 2, y0 + 78, t('the compiler does not look there', 'el compilador no mira ahí'), 10, C.muted, 'text-anchor="middle"')) + verdict(r, C, t(`the type ${a.type} does not offer ${a.of}`, `el tipo ${a.type} no ofrece ${a.of}`), C.red);
+    }
+    const cls = classOf(c, a.on), chain = cls && a.runs[cls], y1 = y0 + 40;
+    if (!chain) return g + node('p:object', t('The object', 'El objeto'), t('There is no object to ask yet.', 'Todavía no hay un objeto al que preguntarle.'), text(r.x + r.w / 2, y1 + 32, t('the object is not here yet', 'el objeto todavía no está'), 10.2, C.muted, 'text-anchor="middle"'));
+    const byObject = a.kind === 'instance';
+    let at = byObject ? chain.findIndex((k) => k[3]) : chain.findIndex((k) => k[0] === a.owner && k[1]);
+    if (at < 0) at = 0;
+    const n = chain.length, gap = 14, bw = Math.min(92, (r.w - 12 - (n - 1) * gap) / n), x0 = r.x + (r.w - n * bw - (n - 1) * gap) / 2, top = y1 + 14, h = 33;
+    g += text(r.x + 10, y1 + 8, byObject ? t(`running: the object is a ${cls}, and the search starts there`, `al correr: el objeto es un ${cls}, y se busca desde ahí`) : t(`running: the object is a ${cls}, and nobody asks it`, `al correr: el objeto es un ${cls}, y nadie le pregunta`), 9.2, C.muted);
+    chain.forEach((k, m) => {
+      const x = x0 + m * (bw + gap), win = m === at, passed = byObject && m < at, other = k[1] && !k[3];
+      const says = win ? t('This is the one that runs.', 'Es el que corre.') : other ? t(`It has ${k[1]}, which is another signature.`, `Tiene ${k[1]}, que es otra firma.`) : k[1] ? t('It has one, and it is not the one that runs.', 'Tiene uno, y no es el que corre.') : t('It does not write one.', 'No escribe uno propio.');
+      const what = k[1] || (passed ? t('none', 'ninguno') : '');
+      g += node('p:' + k[0], k[0], `${k[0]}. ${says}`, `<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="5" fill="${win ? C.amber : C.white}" stroke="${win ? C.orange : C.line}" stroke-width="${win ? 2 : 1}"/>` + text(x + bw / 2, top + 13, cut(k[0], Math.floor((bw - 6) / 6)), 10, win ? C.ink : C.muted, `text-anchor="middle" font-weight="700" ${MONO}`) + text(x + bw / 2, top + 26, cut(what, Math.floor((bw - 4) / 4.9)), 8, other ? C.red : win ? C.ink : C.muted, `text-anchor="middle" ${MONO}`));
+      if (m) g += `<path d="M${x - gap + 1} ${top + h / 2}H${x - 3}" stroke="${byObject && m <= at ? C.orange : C.line}" stroke-width="1.6" marker-end="url(#arrow-${(byObject && m <= at ? C.orange : C.line).slice(1)})"/>`;
+    });
+    const won = chain[at], line = won[2] ? t(`line ${won[2]}`, `línea ${won[2]}`) : t('in the JDK', 'del JDK');
+    const end = byObject ? t(`${won[0]}'s version runs, ${line}`, `corre el de ${won[0]}, ${line}`) : { static: t(`static: ${a.type} decides, not the object`, `static: decide ${a.type}, no el objeto`), private: t(`private: only ${a.owner} knows it`, `private: solo ${a.owner} lo conoce`), field: t(`a field: ${a.type} decides, not the object`, `un campo: decide ${a.type}, no el objeto`), super: t(`super: ${a.owner}'s, whatever the object is`, `super: el de ${a.owner}, sea lo que sea el objeto`) }[a.kind];
+    return g + node('p:result', end, end, verdict(r, C, end, byObject ? C.orange : C.blue));
+  };
+
+  // The rules of overriding: the method of the superclass, the one of the subclass, and the four things they are compared by.
+  PANEL.override = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env, list = trace.overrides || [];
+    const o = list.find((x) => (trace.errors || []).some((e) => e.line === x.line)) || list[0];
+    if (!o) return node('p:none', t('Nothing to compare', 'Nada que comparar'), t('No method here has the name of one above it.', 'Ningún método tiene acá el nombre de uno de arriba.'), '');
+    const y0 = r.y + (r.whole ? 12 : 19), pitch = Math.min(26, (r.y + r.h - y0 - 15 - 24) / 4), h = pitch - 3, X = [r.x + 66, r.x + 146], W = 76;
+    let g = text(X[0] + W / 2, y0 + 7, o.parent, 9.6, C.muted, `text-anchor="middle" font-weight="700" ${MONO}`) + text(X[1] + W / 2, y0 + 7, o.class, 9.6, C.ink, `text-anchor="middle" font-weight="700" ${MONO}`);
+    const names = { signature: ['signature', 'firma'], returns: ['returns', 'devuelve'], access: ['access', 'acceso'], throws: ['throws', 'throws'] };
+    const rule = {
+      signature: ['The same name and the same parameters. If not, it is another method.', 'El mismo nombre y los mismos parámetros. Si no, es otro método.'],
+      returns: ['The same type, or a subtype of it.', 'El mismo tipo, o un subtipo.'],
+      access: ['The same access or a wider one, never a narrower one.', 'El mismo acceso o uno más amplio, nunca uno más estrecho.'],
+      throws: ['No checked exception that the method above does not declare.', 'Ninguna excepción verificada que el de arriba no anuncie.'],
+    };
+    const same = o.checks[0][3];
+    o.checks.forEach(([what, up, down, ok], k) => {
+      const y = y0 + 13 + k * pitch, off = !same && k > 0, say = (v) => (v === '' ? t('nothing', 'nada') : v === 'package' ? t('no modifier', 'sin modificador') : v);
+      const cell = (x, v, on) => `<rect x="${x}" y="${y}" width="${W}" height="${h}" rx="4" fill="${on ? C.amber : C.white}" stroke="${on ? C.orange : C.line}"/>` + text(x + W / 2, y + h / 2 + 3.2, cut(say(v), 15), v === 'package' || v === '' ? 8.4 : 9, off ? C.muted : C.ink, `text-anchor="middle" ${v === 'package' || v === '' ? '' : MONO}`);
+      g += node('p:' + what, t(...names[what]), t(...rule[what]), text(r.x + 10, y + h / 2 + 3.2, t(...names[what]), 9.4, C.blue, 'font-weight="650"') + cell(X[0], up, false) + cell(X[1], down, up !== down) + text(r.x + r.w - 17, y + h / 2 + 4, off ? '·' : ok ? '✓' : '✗', 12, off ? C.muted : ok ? C.green : C.red, 'text-anchor="middle" font-weight="700"'));
+    });
+    const bad = o.checks.find((x) => !x[3]), end = !bad ? t(`it overrides ${o.parent}'s`, `sobrescribe al de ${o.parent}`) : bad[0] === 'signature' ? (o.marked ? t('@Override, and there is nothing above to override', '@Override, y arriba no hay nada que sobrescribir') : t('another method: it is overloaded', 'es otro método: queda sobrecargado')) : { returns: t('the type it returns does not fit', 'el tipo que devuelve no sirve'), access: t('narrower access: it does not compile', 'acceso más estrecho: no compila'), throws: t('a new checked exception: it does not compile', 'una excepción verificada nueva: no compila') }[bad[0]];
+    return g + node('p:result', end, end, verdict(r, C, end, bad ? C.red : C.green));
+  };
+
+  // What the methods of the program were asked by the JDK, and what each one answered, in order.
+  PANEL.told = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, y0 = r.y + (r.whole ? 12 : 20);
+    // The most rows the drawing will need, so that a row keeps its place in every step.
+    const pitch = Math.min(17, (r.y + r.h - y0 - 2) / Math.max(1, trace.steps.flatMap((p) => (p.told || []).filter((x) => x.jdk)).length));
+    const named = (v) => {
+      if (!isRef(v)) return v;
+      const f = trace.steps[i].stack[0], found = f && f.vars.find((x) => x[2] === v), o = s.heap.find((x) => '@' + x.id === v);
+      return found ? found[0] : o ? o.type : v;
+    };
+    const rows = trace.steps.slice(0, i + 1).flatMap((p, k) => (p.told || []).filter((x) => x.jdk).map((x) => ({ text: `${named(x.on)}.${x.method}(${x.with.map(named).join(', ')})`, value: named(x.value), k })));
+    // The one that is running has not answered yet.
+    const top = s.stack.at(-1), self = s.stack.length > 1 && top.vars.find((v) => v[0] === 'this');
+    if (self && ['equals', 'hashCode', 'toString'].includes(top.method)) rows.push({ text: `${named(self[2])}.${top.method}(${top.vars.filter((v) => v[0] === 'o').map((v) => named(v[2])).join(', ')})`, value: '…', k: i });
+    if (!rows.length) return node('p:none', t('No question yet', 'Ninguna pregunta'), t('The JDK has called no method that this program writes.', 'El JDK no llamó a ningún método que escriba este programa.'), text(r.x + r.w / 2, y0 + 24, t('no method of this program was asked', 'no le preguntó a ningún método del programa'), 10, C.muted, 'text-anchor="middle"'));
+    return rows
+      .map((x, k) => {
+        const y = y0 + k * pitch, now = x.k === i;
+        return node('p:' + (k + 1), x.text, x.value === '…' ? t(`The JDK called ${x.text}, and it is running.`, `El JDK llamó a ${x.text}, y está corriendo.`) : t(`The JDK called ${x.text}, and it answered ${x.value}.`, `El JDK llamó a ${x.text}, y contestó ${x.value}.`), `<rect x="${r.x + 5}" y="${y}" width="${r.w - 10}" height="${pitch - 2}" rx="4" fill="${now ? C.amber : C.white}" stroke="${now ? C.orange : C.line}"/>` + text(r.x + 11, y + pitch / 2 + 2.5, cut(x.text, 22), 9.8, C.ink, MONO) + text(r.x + r.w - 11, y + pitch / 2 + 2.5, cut(`→ ${x.value}`, 18), 9.8, now ? C.orange : C.green, `text-anchor="end" font-weight="700" ${MONO}`));
+      })
+      .join('');
+  };
+
+  // How deep each type is under the ones it extends, and every type above one.
+  const typeOf = (trace, name) => (trace.types || []).find((x) => x.name === name);
+  const depthOf = (trace, x) => (x.up.length ? 1 + Math.max(...x.up.map((u) => depthOf(trace, typeOf(trace, u)))) : 0);
+  const aboveOf = (trace, name) => (typeOf(trace, name) ? [name, ...typeOf(trace, name).up.flatMap((u) => aboveOf(trace, u))] : [name]);
+  /* What a class receives twice: default methods with one signature from two interfaces, when neither
+     extends the other, the class writes none and no superclass has it. */
+  function clashOf(trace, x) {
+    if (x.kind === 'interface') return [];
+    const all = [...new Set(aboveOf(trace, x.name))].map((n) => typeOf(trace, n)), from = new Map();
+    for (const u of all) for (const [of, how] of u.has) if (how === 'default') from.set(of, [...(from.get(of) || []), u.name]);
+    return [...from].filter(([of, owners]) => owners.filter((o) => !owners.some((p) => p !== o && aboveOf(trace, p).includes(o))).length > 1 && !all.some((u) => u.kind !== 'interface' && u.has.some((m) => m[0] === of))).map(([of]) => of);
+  }
+  /* The tree of types: a box for each class and interface of the program, under what it extends or
+     implements, with what it provides (●) and what it leaves pending (○). A sealed type has a bar
+     under it, with a door for each subtype it permits. */
+  PANEL.tree = (c) => {
+    const { trace, s, env, r, node } = c, { C, t } = env, list = trace.types || [];
+    const alive = new Set(s ? s.heap.filter((o) => !o.gone).map((o) => o.type) : []);
+    // The method that has just run or, when a call is open, the one it went into.
+    const ends = list.map((x, k) => (list[k + 1] ? list[k + 1].line - 1 : trace.source.length)), at = s ? (s.call ? s.stack.at(-1).line : s.line) : 0;
+    const rows = (x) => [
+      ...x.has.map(([of, how, line]) => ({ id: `${x.name}.${of}`, line, sign: how === 'abstract' ? '○' : '●', text: (['static', 'private', 'default'].includes(how) ? how + ' ' : '') + of, color: how === 'abstract' ? C.orange : how === 'default' || how === 'static' ? C.blue : C.green, how })),
+      ...(['interface', 'abstract'].includes(x.kind) ? [] : x.pending.map((of) => ({ id: `${x.name}.${of}`, sign: '✗', text: of, color: C.red, how: 'pending' }))),
+      ...clashOf(trace, x).map((of) => ({ id: `${x.name}.${of}`, sign: '✗', text: `${of} ×2`, color: C.red, how: 'clash' })),
+    ];
+    const barred = (x) => x.up.map((u) => typeOf(trace, u)).some((u) => (u.door === 'sealed' && !u.permits.includes(x.name)) || u.door === 'final'), silent = (x) => x.door === 'open' && x.up.some((u) => typeOf(trace, u).door === 'sealed');
+    const tag = (x) => [x.door === 'open' || x.kind === 'record' ? '' : x.door, x.kind === 'class' ? '' : x.kind].filter(Boolean).join(' ') || (silent(x) && !barred(x) ? t('says nothing', 'no dice nada') : '');
+    const levels = [];
+    for (const x of list) (levels[depthOf(trace, x)] ||= []).push(x);
+    // Under a parent go its own children: each level keeps the order of the one above.
+    levels.forEach((l, k) => k && l.sort((a, b) => levels[k - 1].indexOf(typeOf(trace, a.up[0])) - levels[k - 1].indexOf(typeOf(trace, b.up[0]))));
+    const box = new Map(), tall = (x) => 16 + (tag(x) ? 9 : 0) + rows(x).length * 11 + (rows(x).length ? 3 : 1);
+    let y = r.y + (r.whole ? 10 : 18);
+    const used = levels.reduce((n, l) => n + Math.max(...l.map(tall)), 0), gap = levels.length < 2 ? 21 : Math.max(13, Math.min(21, (r.y + r.h - 3 - y - used) / (levels.length - 1)));
+    for (const l of levels) {
+      const w = Math.min(118, (r.w - 12 - (l.length - 1) * 7) / l.length), x0 = r.x + (r.w - l.length * w - (l.length - 1) * 7) / 2;
+      l.forEach((x, k) => box.set(x.name, { x: x0 + k * (w + 7), y, w, h: tall(x) }));
+      y += Math.max(...l.map(tall)) + gap;
+    }
+    let g = '';
+    for (const x of list) {
+      const b = box.get(x.name), kids = list.filter((k) => k.up.includes(x.name));
+      if (x.door === 'sealed' && kids.length) {
+        const from = Math.min(b.x, ...kids.map((k) => box.get(k.name).x + 6)), to = Math.max(b.x + b.w, ...kids.map((k) => box.get(k.name).x + box.get(k.name).w - 6));
+        g += `<path d="M${from} ${b.y + b.h + 9}H${to}" stroke="${C.blue}" stroke-width="3.4" stroke-linecap="round"/>`;
+      }
+      for (const k of kids) {
+        const p = box.get(k.name), kx = p.x + p.w / 2, px = Math.min(Math.max(kx, b.x + 8), b.x + b.w - 8), bottom = b.y + b.h, shut = x.door === 'final' || (x.door === 'sealed' && !x.permits.includes(k.name));
+        const same = x.up.length || kids.length > 1 || k.up.length > 1 ? px : b.x + b.w / 2;
+        if (shut) g += `<path d="M${kx} ${p.y - 1}V${x.door === 'final' ? bottom + 9 : bottom + 13}" stroke="${C.red}" stroke-width="1.8" stroke-dasharray="4 3"/>` + text(kx + 9, p.y - 2, '✗', 12, C.red, 'text-anchor="middle" font-weight="700"');
+        else g += `<path d="M${kx} ${p.y - 1}V${bottom + 9}L${same} ${bottom + 2}" fill="none" stroke="${C.muted}" stroke-width="1.5" marker-end="url(#arrow-${C.muted.slice(1)})"/>` + (x.door === 'sealed' ? `<circle cx="${kx}" cy="${bottom + 9}" r="4" fill="${C.white}" stroke="${C.blue}" stroke-width="1.6"/>` : '');
+      }
+    }
+    const doors = { final: t(' final: nothing can extend it.', ' final: nada lo puede extender.'), sealed: t(' sealed: only the types it permits can extend it.', ' sealed: solo lo pueden extender los tipos que permite.'), 'non-sealed': t(' non-sealed: anyone can extend it again.', ' non-sealed: otra vez lo puede extender cualquiera.'), open: '' };
+    const kinds = { class: t('A class.', 'Una clase.'), abstract: t('An abstract class: it cannot have objects of its own.', 'Una clase abstracta: no puede tener objetos propios.'), interface: t('An interface.', 'Una interfaz.'), record: t('A record.', 'Un record.'), enum: t('An enum.', 'Un enum.') };
+    const what = { abstract: t('left pending: whoever wants to have objects writes it', 'queda pendiente: lo escribe quien quiera tener objetos'), body: t('provided, with its body', 'aportado, con su cuerpo'), default: t('provided by the interface, with its body', 'aportado por la interfaz, con su cuerpo'), static: t('of the type itself: it is not inherited from an interface', 'del tipo mismo: de una interfaz no se hereda'), private: t('only for the type that writes it', 'solo para el tipo que lo escribe'), pending: t('pending, and this class is not abstract', 'pendiente, y esta clase no es abstracta'), clash: t('received twice, and nobody chooses', 'recibido dos veces, y nadie elige') };
+    list.forEach((x, k) => {
+      const b = box.get(x.name), bad = barred(x) || silent(x), on = alive.has(x.name), color = bad ? C.red : on ? C.green : C.blue, label = tag(x);
+      g += node('p:' + x.name, x.name, `${x.name}. ${kinds[x.kind]}${doors[x.door]}${on ? t(' There is an object of it on the heap.', ' Hay un objeto suyo en el montón.') : ''}`, `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="${C.white}" stroke="${color}" stroke-width="${x.door === 'open' ? 1.2 : 2.2}"${x.kind === 'interface' || x.kind === 'abstract' ? ' stroke-dasharray="5 3"' : ''}/><path d="M${b.x + 5} ${b.y}h${b.w - 10}a5 5 0 0 1 5 5v9h-${b.w}v-9a5 5 0 0 1 5-5z" fill="${color}"/>` + text(b.x + b.w / 2, b.y + 11, cut(x.name, Math.floor((b.w - 6) / 5.9)), 9.8, C.white, `text-anchor="middle" font-weight="700" ${MONO}`) + (label ? text(b.x + b.w / 2, b.y + 22.5, label, 8, bad ? C.red : C.muted, 'text-anchor="middle"') : ''));
+      rows(x).forEach((m, n) => {
+        const ry = b.y + 16 + (label ? 9 : 0) + n * 11, last = x.has.filter((h) => h[2] <= at).at(-1), runs = m.line && at >= x.line && at <= ends[k] && last && last[2] === m.line;
+        g += node('p:' + m.id, m.text, `${m.id}: ${what[m.how]}.`, `<rect x="${b.x + 2}" y="${ry}" width="${b.w - 4}" height="10.5" rx="3" fill="${runs ? C.amber : C.white}"/>` + text(b.x + 6, ry + 8.4, m.sign, 8.4, m.color, 'font-weight="700"') + text(b.x + 16, ry + 8.4, cut(m.text, Math.floor((b.w - 19) / 5.05)), 8.4, m.color === C.red ? C.red : C.ink, MONO));
+      });
+    });
+    return g;
+  };
+
+  // The labels an object accepts: the types it has above it. A cast or an instanceof asks for one of them.
+  PANEL.cast = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, a = about(trace.tests || [], c);
+    if (!a) return node('p:none', t('No question', 'Ninguna pregunta'), t('This program has no cast and no instanceof.', 'Este programa no tiene ningún cast ni ningún instanceof.'), '');
+    const types = [...(trace.types || [])].filter((x) => x.kind !== 'interface' || x.name === a.from || x.name === a.to).sort((x, y) => depthOf(trace, x) - depthOf(trace, y)).map((x) => x.name);
+    const list = ['Object', ...types, ...(a.to === 'Object' || types.includes(a.to) ? [] : [a.to])], cls = classOf(c, a.on), fits = cls ? new Set(['Object', ...aboveOf(trace, cls)]) : null;
+    const never = (trace.errors || []).some((e) => e.line === a.line), done = s && trace.steps.slice(1, i + 1).some((x) => x.line === a.line), y0 = r.y + (r.whole ? 10 : 18), pitch = Math.min(22, (r.y + r.h - y0 - 14 - 24) / list.length), h = pitch - 3;
+    let g = text(r.x + 10, y0 + 8, cls ? t(`the object is a ${cls}: these labels fit`, `el objeto es un ${cls}: le quedan estas etiquetas`) : t('no object yet: only the declared types', 'todavía sin objeto: solo los tipos declarados'), 9.2, C.muted);
+    list.forEach((name, k) => {
+      const y = y0 + 14 + k * pitch, asked = name === a.to, declared = name === a.from, ok = fits && fits.has(name);
+      let body = `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${h}" rx="4" fill="${ok ? C.mint : C.white}" stroke="${asked ? C.orange : C.line}" stroke-width="${asked ? 2 : 1}"/>` + text(r.x + 13, y + h / 2 + 3.4, name, 10, fits && !ok ? C.muted : C.ink, `font-weight="650" ${MONO}`) + text(r.x + r.w - 17, y + h / 2 + 4, fits ? (ok ? '✓' : '✗') : '·', 11.5, !fits ? C.muted : ok ? C.green : C.red, 'text-anchor="middle" font-weight="700"');
+      if (declared) body += pill(r.x + 66, y + h / 2 - 6, `${a.on}`, C.blue, C.white);
+      if (asked) body += pill(r.x + (declared ? 110 : 66), y + h / 2 - 6, cut(a.kind === 'cast' ? `(${name})` : `instanceof ${name}`, 22), C.orange, C.white);
+      g += node('p:' + name, name, (fits ? (ok ? t(`A ${cls} is also a ${name}.`, `Un ${cls} también es un ${name}.`) : t(`A ${cls} is not a ${name}.`, `Un ${cls} no es un ${name}.`)) : name + '.') + (declared ? t(` It is the declared type of ${a.on}.`, ` Es el tipo declarado de ${a.on}.`) : '') + (asked ? t(` It is the one ${a.text} asks for.`, ` Es el que pide ${a.text}.`) : ''), body);
+    });
+    const ok = fits && fits.has(a.to);
+    const end = never ? t(`no ${a.from} can be a ${a.to}: it does not compile`, `ningún ${a.from} puede ser un ${a.to}: no compila`) : trace.errors && a.name ? t(`${a.name} exists only where the test gave true`, `${a.name} existe solo donde la condición dio true`) : !done ? t(`line ${a.line} has not asked yet`, `la línea ${a.line} todavía no preguntó`) : a.kind === 'cast' ? (ok ? t(`the same object, with the label ${a.to}`, `el mismo objeto, con la etiqueta ${a.to}`) : t(`a ${cls} is not a ${a.to}: exception`, `un ${cls} no es un ${a.to}: excepción`)) : ok ? t(`true${a.name ? `: ${a.name} gets the arrow, labeled ${a.to}` : ''}`, `true${a.name ? `: ${a.name} recibe la flecha, como ${a.to}` : ''}`) : t('false: no variable is born', 'false: no nace ninguna variable');
+    return g + node('p:result', end, end, verdict(r, C, end, never || (done && !ok) ? C.red : done ? C.green : C.muted));
+  };
+
+  // The switch with patterns as a funnel: the object goes down case by case, and the first one it fits takes it.
+  PANEL.funnel = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, f = (trace.funnels || [])[0];
+    if (!f) return '';
+    const y0 = r.y + (r.whole ? 10 : 18), n = f.cases.length, pitch = Math.min(38, (r.y + r.h - y0 - 24 - 24) / n), h = Math.min(26, pitch - 5), inside = ([a, b], l) => l >= a && l <= b;
+    const open = s ? trace.steps.findIndex((x, k) => k <= i && x.line === f.line) : -1, inFrame = s && s.stack.length ? s.stack.at(-1).line : 0;
+    // The cases the program went into, in order: each one it left for another had a when that gave false.
+    const into = (list) => list.map((l) => f.cases.findIndex((k) => inside([k.line, k.to], l))).filter((k) => k >= 0);
+    const seen = open < 0 ? [] : into([...trace.steps.slice(open, i + 1).map((x) => x.line), inFrame]);
+    // Back at the first line of the switch from a case that is not the one it ends in: its when gave false, and the next one is still to be tried.
+    const depth = open < 0 ? 0 : trace.steps[open].stack.length, over = open < 0 ? -1 : trace.steps.findIndex((x, k) => k > open && x.stack.length < depth), last = open < 0 ? -1 : into(trace.steps.slice(open, over < 0 ? undefined : over + 1).map((x) => x.line)).at(-1);
+    const left = seen.length && seen.at(-1) !== last && inFrame === f.line ? seen.at(-1) : -1, at = left >= 0 || !seen.length ? -1 : seen.at(-1), error = trace.errors && trace.errors[0], dead = error ? f.cases.findIndex((k) => k.line === error.line) : -1, cut2 = s && s.exception && s.line === f.line;
+    const cls = classOf(c, f.on), value = cls || (open >= 0 || (s && s.stack.some((x) => x.vars.some((v) => v[0] === f.on && v[2] === 'null'))) ? 'null' : '');
+    let g = node('p:test', f.on, t(`What goes into the switch: ${f.on}, declared ${f.type}${value ? `, and now ${value === 'null' ? 'null' : 'a ' + value}` : ''}.`, `Lo que entra al switch: ${f.on}, declarada ${f.type}${value ? `, y ahora ${value === 'null' ? 'null' : 'un ' + value}` : ''}.`), `<rect x="${r.x + 6}" y="${y0}" width="${r.w - 12}" height="19" rx="5" fill="${C.white}" stroke="${C.blue}"/>` + text(r.x + 13, y0 + 13, `${f.on}: ${f.type}`, 10, C.blue, `font-weight="700" ${MONO}`) + (value ? text(r.x + r.w - 13, y0 + 13, value === 'null' ? 'null' : t(`a ${value}`, `un ${value}`), 10, C.ink, `text-anchor="end" font-weight="700" ${MONO}`) : ''));
+    const top = y0 + 23, side = (k) => 6 + (k * 26) / n;
+    g += `<path d="M${r.x + side(0) - 3} ${top - 1}L${r.x + side(n) - 3} ${top + n * pitch}M${r.x + r.w - side(0) + 3} ${top - 1}L${r.x + r.w - side(n) + 3} ${top + n * pitch}" stroke="${C.muted}" stroke-width="2"/>`;
+    f.cases.forEach((k, m) => {
+      const y = top + m * pitch, x = r.x + side(m) + 2, w = r.w - 2 * side(m) - 4, on = m === at, past = at >= 0 ? m < at : m <= left, bad = m === dead;
+      const failed = past && seen.includes(m), label = k.label + (k.when ? ` when ${k.when}` : '');
+      const says = bad ? t('No object ever gets here: a case above takes them all.', 'Ningún objeto llega hasta acá: un caso de arriba se los queda a todos.') : on ? t('The object fits here, and goes no further.', 'El objeto entra acá, y no sigue.') : failed ? t(`The type fits, but ${k.when} gave false.`, `El tipo coincide, pero ${k.when} dio false.`) : past ? t('The object is not of this type.', 'El objeto no es de este tipo.') : at >= 0 ? t('Nobody looked at this one.', 'A este no lo miró nadie.') : t('Not tried yet.', 'Todavía no se probó.');
+      g += node('p:' + k.line, 'case ' + label, `case ${label}. ${says}`, `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${on ? C.amber : bad ? C.fail : C.white}" stroke="${on ? C.orange : bad ? C.red : C.line}" stroke-width="${on || bad ? 2 : 1}"${at >= 0 && m > at ? ' stroke-dasharray="4 3"' : ''}/>` + text(x + 8, y + h / 2 + 3.4, cut(label, 29), 9.8, (at >= 0 && m > at) || past ? C.muted : C.ink, `font-weight="${on ? 700 : 500}" ${MONO}`) + text(x + w - 10, y + h / 2 + 4, on ? '✓' : past || bad ? '✗' : '·', 11.5, on ? C.green : past || bad ? C.red : C.muted, 'text-anchor="middle" font-weight="700"'));
+    });
+    const end = dead >= 0 ? t(`line ${error.line}: nothing would ever reach it`, `línea ${error.line}: nada llegaría nunca hasta ahí`) : error ? t('an object could fall through: it does not compile', 'un objeto podría pasar de largo: no compila') : cut2 ? t('null fits none: NullPointerException', 'null no entra en ninguno: NullPointerException') : at >= 0 ? t(`the first that fits: line ${f.cases[at].line}`, `el primero que coincide: línea ${f.cases[at].line}`) : t('the cases are tried from the top down', 'los casos se prueban de arriba hacia abajo');
+    return g + node('p:result', end, end, verdict(r, C, end, dead >= 0 || error || cut2 ? C.red : at >= 0 ? C.green : C.muted));
+  };
+
+  // Two planes: the types the compiler works with, and what is left of them when the program runs.
+  PANEL.planes = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, all = trace.generics || [];
+    const seen = (g) => g.what === 'field' || !s || s.stack.some((f) => f.vars.some((v) => v[0] === g.name));
+    const rows = all.filter((g) => g.what === 'field' || g.what === 'var').filter(seen).slice(0, 4), max = Math.min(4, all.filter((g) => g.what === 'field' || g.what === 'var').length);
+    const ran = s ? new Set(trace.steps.slice(0, i + 1).map((x) => x.line)) : null, casts = all.filter((g) => g.what === 'cast' && ran && ran.has(g.line)), cast = casts.at(-1);
+    const h = 17 + max * 12, y1 = r.y + 6, y2 = y1 + h + 7, x = r.x + 6, w = r.w - 12, slant = 7;
+    const plane = (y, color, fill) => `<path d="M${x + slant} ${y}H${x + w}L${x + w - slant} ${y + h}H${x}Z" fill="${fill}" stroke="${color}" stroke-width="1.5"/>`;
+    let g = node('p:compiling', t('While compiling', 'Al compilar'), t('What the compiler knows: every type with its argument.', 'Lo que sabe el compilador: cada tipo con su argumento.'), plane(y1, C.blue, C.white) + text(x + 14, y1 + 11, t('WHILE COMPILING', 'AL COMPILAR'), 8, C.blue, `letter-spacing="1" font-weight="700" ${MONO}`));
+    g += node('p:running', t('While running', 'Al correr'), t('What is left when the program runs: the arguments are gone.', 'Lo que queda cuando el programa corre: los argumentos no están.'), plane(y2, C.green, C.white) + text(x + 14, y2 + 11, t('WHILE RUNNING', 'AL CORRER'), 8, C.green, `letter-spacing="1" font-weight="700" ${MONO}`));
+    rows.forEach((v, k) => {
+      const a = y1 + 22.5 + k * 12, b = y2 + 22.5 + k * 12, raw = v.what === 'var' && v.type === v.plain, gone = v.type.slice(v.plain.length);
+      g += node('p:' + v.name, v.name, raw ? t(`${v.name} is declared ${v.type}, with no argument: a raw type. The compiler checks nothing about what goes in.`, `${v.name} está declarada ${v.type}, sin argumento: un tipo crudo. El compilador no comprueba nada de lo que entra.`) : t(`${v.name} is ${v.type} for the compiler, and ${v.plain} while running.`, `${v.name} es ${v.type} para el compilador, y ${v.plain} al correr.`), text(x + 14, a, cut(v.name, 9), 9.8, C.ink, MONO) + text(x + 84, a, cut(v.type, 24), 9.8, raw ? C.red : C.blue, `font-weight="700" ${MONO}`) + text(x + 10, b, cut(v.name, 9), 9.8, C.ink, MONO) + text(x + 80, b, v.plain, 9.8, C.green, `font-weight="700" ${MONO}`) + (v.what === 'var' && gone ? text(x + 80 + v.plain.length * 5.9 + 3, b, cut(gone, 20), 9.8, C.muted, `opacity="0.45" ${MONO}`) + `<path d="M${x + 80 + v.plain.length * 5.9 + 2} ${b - 3}h${Math.min(20, gone.length) * 5.9 + 3}" stroke="${C.red}" stroke-width="1.3"/>` : ''));
+    });
+    if (cast) {
+      const y = y2 + h + 5, bad = s.exception && s.line === cast.line, color = bad ? C.red : C.orange;
+      const label = t(`line ${cast.line}, javac adds: (${cast.to}) ${cast.text}`, `línea ${cast.line}, javac agrega: (${cast.to}) ${cast.text}`);
+      g += node('p:cast', label, t(`The field gives an ${cast.plain}. The compiler writes a cast to ${cast.to}, and it is checked while running.`, `El campo da un ${cast.plain}. El compilador escribe un cast a ${cast.to}, que se comprueba al correr.`), `<rect x="${x}" y="${y}" width="${w}" height="16" rx="5" fill="${C.white}" stroke="${color}"/>` + text(x + w / 2, y + 11.5, cut(label, 46), 9, color, 'text-anchor="middle" font-weight="650"'));
+    }
+    return g;
+  };
+
+  // What a variable with one type argument lets through: which boxes it could be pointing at, what can be put in and what comes out.
+  PANEL.through = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, all = (trace.generics || []).filter((g) => g.what === 'through');
+    const reach = trace.errors ? trace.errors[0].line : Math.max(0, ...trace.steps.slice(0, i + 1).filter((x) => x.stack.length === 1).map((x) => x.line)), a = all.filter((g) => g.line <= reach).at(-1) || all[0];
+    if (!a) return '';
+    const y0 = r.y + (r.whole ? 10 : 18), plain = a.type.replace(/<.*$/, ''), pitch = Math.min(24, (r.y + r.h - y0 - 33 - 24) / a.rows.length), h = pitch - 2.5, X = [r.x + 118, r.x + 171, r.x + 224];
+    let g = node('p:' + a.name, a.type, t(`${a.name} is declared ${a.type}.`, `${a.name} está declarada ${a.type}.`), `<rect x="${r.x + 6}" y="${y0}" width="${r.w - 12}" height="18" rx="5" fill="${C.white}" stroke="${C.blue}"/>` + text(r.x + 13, y0 + 12.5, `${a.type} ${a.name}`, 10.2, C.blue, `font-weight="700" ${MONO}`));
+    [t('may be', 'puede ser'), t('goes in', 'entra'), t('comes out', 'sale')].forEach((x, k) => (g += text(X[k], y0 + 28, x, 8.6, C.muted, 'text-anchor="middle" font-weight="650"')));
+    a.rows.forEach(([name, may, put], k) => {
+      const y = y0 + 32 + k * pitch, mid = y + h / 2 + 3.6, sign = (x, ok) => text(x, mid, ok ? '✓' : '✗', 11, ok ? C.green : C.red, 'text-anchor="middle" font-weight="700"'), out = name === a.out;
+      g += node('p:' + name, name, t(`${a.name} ${may ? 'may' : 'cannot'} point at a ${plain}<${name}>. A ${name} ${put ? 'can' : 'cannot'} be put in through it.${out ? ` What comes out is known to be a ${name}.` : ''}`, `${a.name} ${may ? 'puede' : 'no puede'} apuntar a un ${plain}<${name}>. Un ${name} ${put ? 'puede' : 'no puede'} entrar por ella.${out ? ` De lo que sale se sabe que es un ${name}.` : ''}`), `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${h}" rx="4" fill="${put || may || out ? C.mint : C.white}" fill-opacity="${put || may || out ? 0.6 : 1}" stroke="${C.line}"/>` + text(r.x + 11, mid, `${plain}<${name}>`, 9.4, C.ink, MONO) + sign(X[0], may) + sign(X[1], put) + (out ? text(X[2], mid, name, 9.4, C.purple, `text-anchor="middle" font-weight="700" ${MONO}`) : ''));
+    });
+    const into = a.rows.filter((x) => x[2]).map((x) => x[0]).join(', '), end = t(`in: ${into || 'nothing but null'}. Out: ${a.out}`, `entra: ${into || 'nada más que null'}. Sale: ${a.out}`);
+    return g + node('p:result', end, end, verdict(r, C, end, C.blue));
+  };
+
   function draw(trace, i, lay, env, visible) {
 
     const { C, t, details } = env;
@@ -850,12 +1124,14 @@
     const arrows = [];
     // A value in its box: a primitive as it prints, null, or the dot an arrow starts from. owner is
     // the place of the object the box is in, for a field or an element.
-    const valueBox = (x, y, w, h, v, changed, owner) => {
+    const valueBox = (x, y, w, h, v, changed, owner, label) => {
       const fill = changed ? C.amber : v === 'null' ? C.panel : C.mint, stroke = changed ? C.orange : C.line;
       let inner;
       if (isRef(v)) {
-        inner = `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="4" fill="${C.purple}"/>`;
-        arrows.push([x + w / 2, y + h / 2, +v.slice(1), owner]);
+        // With labels, the declared type goes at the start of the arrow: it is what the compiler sees of the object.
+        const said = lay.show.labels && label && w >= 50 ? cut(label, Math.floor((w - 20) / 4.6)) : '', dot = said ? x + w - 8 : x + w / 2;
+        inner = `<circle cx="${dot}" cy="${y + h / 2}" r="4" fill="${C.purple}"/>` + (said ? `<rect x="${x + 2.5}" y="${y + h / 2 - 6.5}" width="${w - 17}" height="13" rx="3" fill="${C.blue}"/>` + text(x + 2.5 + (w - 17) / 2, y + h / 2 + 2.8, said, 7.6, C.white, `text-anchor="middle" font-weight="700" ${MONO}`) : '');
+        arrows.push([dot, y + h / 2, +v.slice(1), owner]);
       } else {
         // A narrow box, as the ones of an array, writes smaller so that null fits.
         const size = w < 30 ? 9.5 : 11;
@@ -901,7 +1177,7 @@
         const before = prev && prev.stack[fi] && prev.stack[fi].method === f.method ? prev.stack[fi].vars.find((p) => p[0] === v[0]) : null;
         const changed = !!prev && (!before || before[2] !== v[2]);
         g += text(x + 8, ry + 9, cut(v[1], 13), v[1].length > 11 ? 7.3 : 8.5, C.blue, MONO) + text(x + 8, ry + 21, cut(v[0], 10), 11, C.ink, MONO);
-        g += node(`v:${fi}:${v[0]}`, `${v[1]} ${v[0]}`, t(`Variable ${v[0]}, declared ${v[1]}, in the frame of ${f.method}. It holds ${holds(v[2])}.`, `Variable ${v[0]}, declarada ${v[1]}, en el marco de ${f.method}. Guarda ${holds(v[2])}.`), valueBox(x + w - 66, ry + 4, 60, 20, v[2], changed));
+        g += node(`v:${fi}:${v[0]}`, `${v[1]} ${v[0]}`, t(`Variable ${v[0]}, declared ${v[1]}, in the frame of ${f.method}. It holds ${holds(v[2])}.`, `Variable ${v[0]}, declarada ${v[1]}, en el marco de ${f.method}. Guarda ${holds(v[2])}.`), valueBox(x + w - 66, ry + 4, 60, 20, v[2], changed, undefined, v[1]));
       });
       fy += h + 8;
     });
@@ -927,7 +1203,7 @@
     if (lay.show.panel === 'birth') for (const row of birthOf(trace, at)) for (const f of row.fields) wrote.set(`${row.key}.${f}`, row);
     if (lay.panel) {
       const r = lay.panel;
-      g += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + caption(r, env, lay.show.panel) + PANEL[lay.show.panel]({ trace, i: at, s, prev, env, r, node });
+      g += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + caption(r, env, lay.show.panel) + PANEL[lay.show.panel]({ trace, i: at, s, prev, env, r, node, show: lay.show });
     }
     for (const r of lay.regions) {
       const pool = r.kind === 'pool';
@@ -959,12 +1235,23 @@
           inside += text(cx + cw / 2, p.y + 28, k, 7.5, C.muted, `text-anchor="middle" ${MONO}`) + node(`i:${o.id}:${k}`, `[${k}]`, t(`Element ${k} of the array. It holds ${holds(v)}.`, `Elemento ${k} del arreglo. Guarda ${holds(v)}.`), valueBox(cx + 1, p.y + 31, cw - 2, 19, v, changed, p));
         });
       } else {
+        // With layers, each class of the chain has its part of the object, from Object down, with the fields it declares.
+        const place = new Map();
+        if (lay.show.layers && o.chain) {
+          let ly = p.y + 18;
+          for (const [name, own] of layersOf(o)) {
+            const h = LAYER + 24 * own.length;
+            inside += node(`l:${o.id}:${name}`, name, own.length ? t(`The part of the object that is of ${name}: ${own.map(([f]) => f[0]).join(', ')}.`, `La parte del objeto que es de ${name}: ${own.map(([f]) => f[0]).join(', ')}.`) : t(`The part of the object that is of ${name}. It declares no field${name === 'Object' ? ' that is seen here' : ''}.`, `La parte del objeto que es de ${name}. No declara ningún campo${name === 'Object' ? ' que se vea acá' : ''}.`), `<rect x="${p.x + 2}" y="${ly + 0.5}" width="${p.w - 4}" height="${h - 1}" rx="3" fill="${C.panel}" fill-opacity="0.75" stroke="${C.line}" stroke-width="0.8"/>` + text(p.x + 6, ly + 9.4, name, 8, C.muted, `font-weight="700" ${MONO}`));
+            own.forEach(([, n], m) => place.set(n, ly + LAYER - 1 + m * 24));
+            ly += h;
+          }
+        }
         o.fields.forEach((f, k) => {
-          const ry = p.y + 20 + k * 24, changed = !!old && old.fields[k][2] !== f[2];
+          const ry = place.has(k) ? place.get(k) : p.y + 20 + k * 24, changed = !!old && old.fields[k][2] !== f[2];
           // What the compiler adds to an object of an inner or a local class: the outer object and the copies of what it captured.
-          const outer = f[0].startsWith('this$'), copy = f[0].startsWith('val$'), name = outer ? `${f[1]}.this` : copy ? f[0].slice(4) : f[0], step = wrote.get(`@${o.id}.${f[0]}`);
+          const outer = f[0].startsWith('this$'), copy = f[0].startsWith('val$'), name = outer ? `${f[1]}.this` : copy ? f[0].slice(4) : f[0], step = wrote.get(`@${o.id}.${fieldKey(o, f)}`);
           inside += text(p.x + 6, ry + 9, outer ? t('hidden', 'oculta') : copy ? cut(`${f[1]} ${t('copy', 'copia')}`, 11) : cut(f[1], 9), 8, outer || copy ? C.purple : C.blue, MONO) + text(p.x + 6, ry + 20, cut(name, outer ? 11 : 9), outer ? 8.6 : 10.5, C.ink, MONO);
-          inside += node(`f:${o.id}:${f[0]}`, `${f[1]} ${name}`, outer ? t(`The hidden arrow of an inner object: ${name}, the ${f[1]} it was created from. It holds ${holds(f[2])}.`, `La flecha oculta de un objeto interno: ${name}, el ${f[1]} desde el que se creó. Guarda ${holds(f[2])}.`) : copy ? t(`A copy of the local variable ${name}, made when the object was created. It holds ${holds(f[2])}.`, `Una copia de la variable local ${name}, hecha al crear el objeto. Guarda ${holds(f[2])}.`) : t(`Field ${f[0]} of this ${o.type} object, declared ${f[1]}${f[3] ? ' in ' + f[3] : ''}. It holds ${holds(f[2])}.`, `Campo ${f[0]} de este objeto ${o.type}, declarado ${f[1]}${f[3] ? ' en ' + f[3] : ''}. Guarda ${holds(f[2])}.`), valueBox(p.x + p.w - 59, ry + 3, 54, 18, f[2], changed, p)) + (step ? badge(p.x + p.w - 60, ry + 12, step.n, step.step === at ? C.orange : C.green, C.white) : '');
+          inside += node(`f:${o.id}:${fieldKey(o, f)}`, `${f[1]} ${name}`, outer ? t(`The hidden arrow of an inner object: ${name}, the ${f[1]} it was created from. It holds ${holds(f[2])}.`, `La flecha oculta de un objeto interno: ${name}, el ${f[1]} desde el que se creó. Guarda ${holds(f[2])}.`) : copy ? t(`A copy of the local variable ${name}, made when the object was created. It holds ${holds(f[2])}.`, `Una copia de la variable local ${name}, hecha al crear el objeto. Guarda ${holds(f[2])}.`) : t(`Field ${f[0]} of this ${o.type} object, declared ${f[1]}${f[3] ? ' in ' + f[3] : ''}. It holds ${holds(f[2])}.`, `Campo ${f[0]} de este objeto ${o.type}, declarado ${f[1]}${f[3] ? ' en ' + f[3] : ''}. Guarda ${holds(f[2])}.`), valueBox(p.x + p.w - 59, ry + 3, 54, 18, f[2], changed, p, f[1])) + (step ? badge(p.x + p.w - 60, ry + 12, step.n, step.step === at ? C.orange : C.green, C.white) : '');
         });
       }
       const what = o.items ? t(`An array ${o.type} with ${o.items.length} elements: one object on the heap, with one box per element.`, `Un arreglo ${o.type} de ${o.items.length} elementos: un objeto en el montón, con una caja por elemento.`) : o.text !== undefined && !o.fields && !o.opaque ? t(`A String object with the text "${o.text}".`, `Un objeto String con el texto "${o.text}".`) : t(`An object of class ${o.type}, on the heap.`, `Un objeto de la clase ${o.type}, en el montón.`) + (o.said ? t(` Its toString answers ${o.text}`, ` Su toString contesta ${o.text}`) : '');
@@ -1144,10 +1431,10 @@
   }
 
   // What the recorder has to bring for each panel, besides memory: scripts/verify.mjs asks it.
-  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records' };
+  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics' };
   // Those a recording has once, for the whole program, even when it does not compile.
-  const LISTS = ['members', 'records', 'calls', 'access'];
-  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
+  const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics'];
+  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
   root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, needs, NEEDS };
 })();

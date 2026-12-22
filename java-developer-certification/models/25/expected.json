@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Clash.java","sha256":"6ef1b2733104c64ce00f1a7a1c0027ed5740de958f33ce9ea3385211938b1dc6","kind":"compile-error","errors":[{"code":"compiler.err.types.incompatible","line":13,"message":"types Paper and Online are incompatible;\n  class Loan inherits unrelated defaults for days() from types Paper and Online"}]},
+    {"file":"ClashClass.java","sha256":"90b009383e5097eebce8b66c3c8778e9e96d5ad99a99b7d6abbf94851addaab0","kind":"prints","out":"21\n"},
+    {"file":"ClashOwn.java","sha256":"f0d5a0cacadfee609d2ff93a96533e2b4affa04d646c7d4cd7dfa90f86600aa6","kind":"prints","out":"21\n"},
+    {"file":"Pending.java","sha256":"2e33943bcc1e7c676694e76aeada14160392c52f31fa7344c21f04e4a2ebfef5","kind":"prints","out":"20\n"},
+    {"file":"PendingNew.java","sha256":"05b4cb04ad0984c6f7314973db8b9dda167c741d642ee7df0cf9cddc4de1f919","kind":"compile-error","errors":[{"code":"compiler.err.abstract.cant.be.instantiated","line":3,"message":"Item is abstract; cannot be instantiated"}]},
+    {"file":"PendingNot.java","sha256":"c084c51956af7f18e294c01aca61e7ea13773640a1cccce21886ec96fe4c10c5","kind":"compile-error","errors":[{"code":"compiler.err.does.not.override.abstract","line":13,"message":"Book is not abstract and does not override abstract method perDay() in Item"}]},
+    {"file":"Provides.java","sha256":"f9d32f194e11162fdf3133b76ad0d6597a13d270a30069bfd040628f9fa288a7","kind":"prints","out":"15\n30\n"},
+    {"file":"ProvidesAccess.java","sha256":"fde7cc9346e4c8459d00636556611f40458aa247adcec6f7a53a1e78a5eeab47","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":14,"message":"days() in Loan cannot implement days() in Lendable\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"ProvidesStatic.java","sha256":"eef457b95aeebba8f816f57c5eae7ad2273457509f98db115f8589ed5da97dce","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":5,"message":"cannot find symbol\n  symbol:   method max()\n  location: variable loan of type Loan"}]}
+  ]
+}

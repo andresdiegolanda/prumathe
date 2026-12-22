@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Allowed.java","sha256":"92f57c54f8e0104d4c89c7e940b9462bb639e111e2fcef1b37c115f47eaf3071","kind":"prints","out":"21\n310\n"},
+    {"file":"Broken.java","sha256":"21d13e6418ee457ef28991c2c262d9109bb5f76dc14d26061ef542caedd959b9","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":17,"message":"days() in Child cannot override days() in Parent\n  attempting to assign weaker access privileges; was public"},{"code":"compiler.err.override.incompatible.ret","line":18,"message":"pages() in Child cannot override pages() in Parent\n  return type long is not compatible with int"},{"code":"compiler.err.override.meth.doesnt.throw","line":19,"message":"copies() in Child cannot override copies() in Parent\n  overridden method does not throw java.lang.Exception"},{"code":"compiler.err.override.meth","line":20,"message":"rooms() in Child cannot override rooms() in Parent\n  overridden method is static"},{"code":"compiler.err.override.static","line":21,"message":"floors() in Child cannot override floors() in Parent\n  overriding method is static"},{"code":"compiler.err.override.meth","line":22,"message":"doors() in Child cannot override doors() in Parent\n  overridden method is final"}]},
+    {"file":"Calls.java","sha256":"01042f7abf4ce3bedcae64617f77cc4c9becc1937abc19514792b08d87bb2ded","kind":"prints","out":"item 21\nbook, item 21\nbook, item 7\n"},
+    {"file":"Meant.java","sha256":"24254dcb956258896877cb2b278f1532a573cc3ecef1f33f59db60681c678419","kind":"compile-error","errors":[{"code":"compiler.err.method.does.not.override.superclass","line":15,"message":"method does not override or implement a method from a supertype"}]},
+    {"file":"NotByObject.java","sha256":"04c846755cad10d0e580a60fce39f9166d814dd4e0697208f0f0ea04e3512b00","kind":"prints","out":"book Book a book\nitem Item a book\nof the item\n"},
+    {"file":"NotThere.java","sha256":"a60bba98539b32e99c131943e8fb181ca98d344d61193c9dae7c4eec41b6f5d9","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method pages()\n  location: variable item of type Item"},{"code":"compiler.err.cant.resolve.location.args","line":6,"message":"cannot find symbol\n  symbol:   method days()\n  location: variable same of type java.lang.Object"}]}
+  ]
+}

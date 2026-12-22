@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"d767f0ad9de597cc924a4f7342193b4222e01eb3fdd71bd5c6984eb7f2017456","kind":"prints","out":"7\n"},
+    {"file":"c2.java","sha256":"608103a23c133e4701c1eaf96ea8f92b50cf966b5789e2c6213a5c82561eef20","kind":"compile-error","errors":[{"code":"compiler.err.invalid.permits.clause","line":9,"message":"invalid permits clause\n  (subclass Map must extend sealed class)"}]}
+  ]
+}

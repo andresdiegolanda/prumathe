@@ -130,10 +130,10 @@
         tech: 'Java',
         title: B('Java SE 21 Developer', 'Java SE 21 Developer'),
         text: B(
-          'Preparation for the Oracle exam 1Z0-830, for people who write Java every day and never saw what is underneath. Every concept is one drawing of the code, the stack, the heap and the console, made from a recording of the code running on a pinned JDK. It is being published unit by unit: memory, values and flow, and classes and objects are out.',
-          'Preparación del examen 1Z0-830 de Oracle, para quien escribe Java todos los días y nunca vio lo que hay debajo. Cada concepto es un mismo dibujo del código, la pila, el montón y la consola, hecho con una grabación del código corriendo en un JDK fijado. Se publica unidad por unidad: ya están la memoria, valores y flujo, y clases y objetos.',
+          'Preparation for the Oracle exam 1Z0-830, for people who write Java every day and never saw what is underneath. Every concept is one drawing of the code, the stack, the heap and the console, made from a recording of the code running on a pinned JDK. It is being published unit by unit: memory, values and flow, classes and objects, and inheritance and types are out.',
+          'Preparación del examen 1Z0-830 de Oracle, para quien escribe Java todos los días y nunca vio lo que hay debajo. Cada concepto es un mismo dibujo del código, la pila, el montón y la consola, hecho con una grabación del código corriendo en un JDK fijado. Se publica unidad por unidad: ya están la memoria, valores y flujo, clases y objetos, y herencia y tipos.',
         ),
-        stats: [B('22 of 53 lessons', '22 de 53 lecciones'), B('173 lab steps', '173 pasos de lab'), B('Exam 1Z0-830', 'Examen 1Z0-830')],
+        stats: [B('29 of 53 lessons', '29 de 53 lecciones'), B('237 lab steps', '237 pasos de lab'), B('Exam 1Z0-830', 'Examen 1Z0-830')],
         needs: B('Docker with Compose v2 and about 1 GB of disk. No JDK on your machine: the kit brings its own.', 'Docker con Compose v2 y alrededor de 1 GB de disco. Ningún JDK en tu máquina: el kit trae el suyo.'),
         links: [
           ['index.html', B('Open the course', 'Abrir el curso'), true],

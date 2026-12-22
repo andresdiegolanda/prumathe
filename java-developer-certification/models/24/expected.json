@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Hash.java","sha256":"3ea506166ef02afd1d9ff379739b6d8b67f9d5af14175036b88981030ccb7973","kind":"prints","out":"true\n"},
+    {"file":"HashNone.java","sha256":"3bbd40ba76578c498f5f6151cbc5035ffd45d34f42043103b7070c4cda02dcd0","kind":"prints","out":"false\n"},
+    {"file":"Same.java","sha256":"f494162d0f22a994474b4775a5a596f1c919b8f72c0349c674e2c35440d70171","kind":"prints","out":"false\nfalse\n"},
+    {"file":"SameOther.java","sha256":"49113f292b4d80e7cdd5a57a8f595f50242d5310a8c7689347261504baba8698","kind":"prints","out":"false\nfalse\n"},
+    {"file":"SameOwn.java","sha256":"2c3fcaec2bee796c476ef0b282df24e4a13c5808027152c945c5c556a719ed6e","kind":"prints","out":"false\ntrue\n"},
+    {"file":"Text.java","sha256":"62a0e01391d3c8c06ca0f5f4c375d04fd5eddc7f3f38d2d9aa011c10630d51f2","kind":"prints","out":"Book of 310\nLent: Book of 310\n"},
+    {"file":"TextNone.java","sha256":"a1699140de1339163538f933971c4c6ccc73f0994cdf910c83a1606f3052bc39","kind":"prints","out":"Book@136\nLent: Book@136\n"}
+  ]
+}

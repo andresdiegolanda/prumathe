@@ -56,7 +56,7 @@ const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.po
 const more = new Map();
 for (const model of Object.values(ctx.window.JAVA_MODELS)) {
   for (const scene of model.scenes ?? []) {
-    const nn = scene.program.slice(0, 2), shows = [model.show, scene.show].filter(Boolean);
+    const nn = scene.program.slice(0, 2), shows = [model.show, scene.show, ...Object.values(model.asks ?? {})].filter(Boolean);
     more.set(nn, new Set([...(more.get(nn) ?? []), ...shows.flatMap((s) => ctx.window.JavaMemory.needs(s))]));
   }
 }

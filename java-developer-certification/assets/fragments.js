@@ -270,6 +270,97 @@ window.JAVA_FRAGMENTS = {
    }
   ]
  },
+ "control/22/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println();\n  }\n}\n\nclass Item {\n  static { System.out.print(\"a\"); }\n  { System.out.print(\"b\"); }\n  Item() { System.out.print(\"c\"); }\n}\n\nclass Book extends Item {\n  static { System.out.print(\"d\"); }\n  { System.out.print(\"e\"); }\n  Book() { System.out.print(\"f\"); }\n}",
+  "kind": "prints",
+  "out": "adbcef\n"
+ },
+ "control/22/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.print(item.days() + \" \");\n    System.out.println(item.days);\n  }\n}\n\nclass Item {\n  int days = 21;\n  Item() {\n    System.out.print(days() + \" \");\n  }\n  int days() { return days; }\n}\n\nclass Book extends Item {\n  int days = 7;\n  int days() { return days; }\n}",
+  "kind": "prints",
+  "out": "0 7 21\n"
+ },
+ "control/23/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item i = new Book();\n    System.out.print(i.name + i.name());\n    System.out.println(i.kind());\n  }\n}\n\nclass Item {\n  String name = \"a\";\n  String name() { return \"b\"; }\n  static String kind() { return \"c\"; }\n}\n\nclass Book extends Item {\n  String name = \"x\";\n  String name() { return \"y\"; }\n  static String kind() { return \"z\"; }\n}",
+  "kind": "prints",
+  "out": "ayc\n"
+ },
+ "control/23/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.days());\n  }\n}\n\nclass Item {\n  int days() {\n    return 21;\n  }\n}\n\nclass Book extends Item {\n  int days() throws Exception {\n    return 7;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.meth.doesnt.throw",
+    "line": 15,
+    "message": "days() in Book cannot override days() in Item\n  overridden method does not throw java.lang.Exception"
+   }
+  ]
+ },
+ "control/24/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book();\n    Book b = new Book();\n    Object c = b;\n    System.out.print(a.equals(b) + \" \");\n    System.out.println(a.equals(c));\n  }\n}\n\nclass Book {\n  int pages = 310;\n  public boolean equals(Book o) {\n    return o.pages == pages;\n  }\n}",
+  "kind": "prints",
+  "out": "true false\n"
+ },
+ "control/24/c2": {
+  "code": "import java.util.HashSet;\npublic class Main {\n  public static void main(String[] args) {\n    Book a = new Book(310);\n    Book b = new Book(500);\n    Book c = new Book(310);\n    var set = new HashSet<Book>();\n    set.add(a); set.add(b); set.add(c);\n    System.out.println(set.size());\n  }\n}\nclass Book {\n  int pages;\n  Book(int p) { pages = p; }\n  public int hashCode() { return 1; }\n  public boolean equals(Object o) {\n    return o instanceof Book k\n        && k.pages == pages;\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "control/25/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Online loan = new Loan();\n    System.out.println(loan.days());\n  }\n}\n\ninterface Online {\n  default int days() { return 7; }\n}\n\nclass Base {\n  public int days() { return 21; }\n}\n\nclass Loan extends Base\n    implements Online {\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "control/25/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Lendable item = new Loan();\n    System.out.println(item.days());\n  }\n}\ninterface Lendable {\n  int DAYS = 14;\n  default int days() { return DAYS; }\n}\ninterface Quick extends Lendable {\n  default int days() {\n    return DAYS / 2;\n  }\n}\nclass Loan implements Lendable, Quick {\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "control/26/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Atlas();\n    int days = switch (item) {\n      case Book b -> 21;\n      case Map m -> 7;\n    };\n    System.out.println(days);\n  }\n}\n\nsealed interface Item { }\nrecord Book() implements Item { }\nnon-sealed class Map implements Item { }\nclass Atlas extends Map { }",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "control/26/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.days());\n  }\n}\n\nsealed interface Item\n    permits Book, Map {\n  default int days() { return 21; }\n}\nrecord Book() implements Item { }\nrecord Map() { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.permits.clause",
+    "line": 9,
+    "message": "invalid permits clause\n  (subclass Map must extend sealed class)"
+   }
+  ]
+ },
+ "control/27/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"310\";\n    Integer pages = (Integer) any;\n    System.out.println(pages);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')",
+  "line": 4,
+  "out": ""
+ },
+ "control/27/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.print(of(7));\n    System.out.print(of(\"x\"));\n    System.out.println(of(7L));\n  }\n  static String of(Object any) {\n    return switch (any) {\n      case Integer n when n > 10 -> \"A\";\n      case Integer n -> \"B\";\n      case String s -> \"C\";\n      default -> \"D\";\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "BCD\n"
+ },
+ "control/28/c1": {
+  "code": "import java.util.ArrayList;\n\npublic class Main {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    days.add(14);\n    ArrayList raw = days;\n    raw.add(\"Dune\");\n    System.out.println(days.size());\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "control/28/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Box<Item> items = new Box<>();\n    Box<? super Book> box = items;\n    box.value = new Book();\n    Item item = box.value;\n    System.out.println(item.days);\n  }\n}\n\nclass Box<T> { T value; }\nclass Item { int days = 21; }\nclass Book extends Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: capture#1 of ? super Book cannot be converted to Item"
+   }
+  ]
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

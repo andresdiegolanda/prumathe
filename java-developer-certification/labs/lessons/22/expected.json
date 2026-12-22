@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Chain.java","sha256":"b35ac251090a12c2b1c89bb5f7bc2c966b09ee1aeb9b11c011c65808d708e332","kind":"prints","out":"Item Dune!\nBook 96\nComic 48\n"},
+    {"file":"Early.java","sha256":"472738221a6f34760fc7ecded48dfd56c5e361e048ab569145deaed1ff81c571","kind":"prints","out":"Item sees null\nmain sees Dune\n"},
+    {"file":"Fields.java","sha256":"a3dfedc683a15cd9923fb3f1e0eb49ca40ced5e18e790afdb68c91086dbea875","kind":"prints","out":"7 21 21\n7 30 30\n"},
+    {"file":"FinalParent.java","sha256":"0f4a8424f6a2e9c11922769514e38fe0d413193a6498838db41551c69d1206a9","kind":"compile-error","errors":[{"code":"compiler.err.cant.inherit.from.final","line":7,"message":"cannot inherit from final java.lang.String"}]},
+    {"file":"NoDefault.java","sha256":"48056e4fc1570f64b70eca489b0322e516cdbd6c5849bebde52cb9837c9041a4","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":15,"message":"constructor Item in class Item cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"},{"code":"compiler.err.cant.apply.symbol","line":18,"message":"constructor Item in class Item cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"Once.java","sha256":"0b82fcb092c14ae92914ff9f9b0a5e04d501ec7baa4f5b164ba65862e841c8c6","kind":"prints","out":"1 2 a b c d a b c d \n"},
+    {"file":"TooLate.java","sha256":"097e3b9d213f227b7ebc36b52611236baadd1532f4a7cfd9dcfab31c2296c139","kind":"compile-error","errors":[{"code":"compiler.err.call.must.be.first.stmt.in.ctor","line":18,"message":"call to super must be first statement in constructor"}]}
+  ]
+}

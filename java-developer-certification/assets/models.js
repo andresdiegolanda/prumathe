@@ -5,9 +5,10 @@
    A beat is M(en, es, moves), as in curriculum.js: after, calling, start or end choose the step of
    the recording, and mark and at name what to point at by its path (pages, book.pages, book->,
    nums[1], grid[1][2], @2, line, out, code, stack, heap, pool, cache, lost). show names what the
-   lesson adds to the drawing: pool, cache, returned, lost, classes, and panel, what is drawn beside
-   memory: tape, ladder, block, time, rulers, flow, turns, birth, gate, fences, record or filter. A
-   scene with a show of its own does not use the one of the lesson. In a scene with a tape, eval: k shows a line half run, with k parts of its
+   lesson adds to the drawing: pool, cache, returned, lost, classes, layers, labels, and panel, what
+   is drawn beside memory: tape, ladder, block, time, rulers, flow, turns, birth, gate, fences,
+   record, filter, dispatch, override, told, tree, cast, funnel, planes or through. A scene with a
+   show of its own does not use the one of the lesson, and asks gives a show to a question. In a scene with a tape, eval: k shows a line half run, with k parts of its
    expression evaluated; #name marks a part of the panel. assets/memory.js draws them and reads the
    beats. */
 window.JAVA_MODELS = (() => {
@@ -795,6 +796,401 @@ window.JAVA_MODELS = (() => {
                 M('Line 10 stores another value in days, after the object was created.', 'La línea 10 guarda otro valor en days, después de creado el objeto.', { mark: ['code'] }),
                 M('The copy and the variable would say different things. The compiler does not allow that: it stops in line 6, where the class uses days.', 'La copia y la variable dirían cosas distintas. El compilador no lo permite: se frena en la línea 6, donde la clase usa days.', { mark: ['line', 'stack'] }),
                 M('local variables referenced from an inner class must be final or effectively final.', 'local variables referenced from an inner class must be final or effectively final.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    layers: {
+      show: { layers: true, labels: true },
+      scenes: [
+        { program: '22/Layers' },
+        {
+          program: '22/Order',
+          show: { layers: true, panel: 'birth' },
+          control: {
+            key: 'above',
+            label: B('Item()', 'Item()'),
+            options: [['22/Order', 'prints days', 'imprime days'], ['22/OrderCall', 'calls show()', 'llama a show()'], ['22/OrderArg', 'needs an int', 'quiere un int']],
+            stories: {
+              '22/OrderCall': [
+                M('Now Item\'s constructor calls show(), and Book overrides show(). The object is a Book from the start, so it is Book\'s version that opens.', 'Ahora el constructor de Item llama a show(), y Book sobrescribe show(). El objeto es un Book desde el principio, así que el que se abre es el de Book.', { calling: 7, mark: ['this->', '#2'] }),
+                M('But Book\'s turn has not come yet: its pages = 100 has not run. show() finds the default value, and prints 0.', 'Pero todavía no llegó el turno de Book: su pages = 100 no corrió. show() encuentra el valor por defecto, e imprime 0.', { after: 13, mark: ['this.pages', 'out'] }),
+                M('The 100 arrives afterwards, when nobody is looking. That is why a constructor should not call a method that a subclass can override.', 'El 100 llega después, cuando ya nadie mira. Por eso un constructor no debería llamar a un método que una subclase pueda sobrescribir.', { after: 3, mark: ['book.pages', '#3'] }),
+              ],
+              '22/OrderArg': [
+                M('Item now has a single constructor, and it needs an int. Book\'s constructor, in line 14, does not begin with super(...).', 'Item ahora tiene un solo constructor, y quiere un int. El de Book, en la línea 14, no empieza con super(...).', { mark: ['line'] }),
+                M('So the compiler puts super() there itself, with nothing between the parentheses, and Item has no constructor that takes no arguments.', 'Entonces el compilador pone ahí super() por su cuenta, sin nada entre los paréntesis, y Item no tiene un constructor para eso.', { mark: ['stack'] }),
+                M('constructor Item in class Item cannot be applied to given types. The fix is super(21) as the first statement of Book\'s constructor.', 'constructor Item in class Item cannot be applied to given types. Se resuelve con super(21) como primera línea de Book.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '22/Hidden',
+          control: {
+            key: 'own',
+            label: B('In Book', 'En Book'),
+            options: [['22/Hidden', 'int days = 7', 'int days = 7'], ['22/HiddenNot', '{ days = 7; }', '{ days = 7; }']],
+            stories: {
+              '22/HiddenNot': [
+                M('Without the word int, line 15 declares nothing: it stores 7 in the days that Book inherits. There is only one box.', 'Sin la palabra int, la línea 15 no declara nada: guarda 7 en el days que Book hereda. Hay una sola caja.', { after: 3, mark: ['book.days', 'layer book Item'] }),
+                M('item and book look at the same box, and the two lines print 7.', 'item y book miran la misma caja, y las dos líneas imprimen 7.', { after: 6, mark: ['item', 'book', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'two-types': {
+      show: { labels: true, layers: true, panel: 'dispatch' },
+      scenes: [
+        {
+          program: '23/Dispatch',
+          control: {
+            key: 'line',
+            label: B('Lines 3 and 4', 'Las líneas 3 y 4'),
+            options: [['23/Dispatch', 'Book, days()', 'Book, days()'], ['23/DispatchItem', 'Item, days()', 'Item, days()'], ['23/DispatchPages', 'Book, pages()', 'Book, pages()']],
+            stories: {
+              '23/DispatchItem': [
+                M('The variable is the same, and so is the call. Only the object changed: now it is an Item.', 'La variable es la misma, y la llamada también. Cambió solo el objeto: ahora es un Item.', { after: 3, mark: ['item', 'item->'] }),
+                M('The search starts at the class of the object, Item, and finds days() right there.', 'La búsqueda empieza en la clase del objeto, Item, y encuentra days() ahí mismo.', { calling: 4, mark: ['#Item', '#result'] }),
+                M('It prints 21. One call, two results: the object decides which.', 'Imprime 21. Una llamada, dos resultados: decide el objeto.', { after: 4, mark: ['out'] }),
+              ],
+              '23/DispatchPages': [
+                M('The object would be a Book, and Book has pages(). But the compiler does not look at objects: it looks at item, which is declared Item.', 'El objeto sería un Book, y Book tiene pages(). Pero el compilador no mira objetos: mira a item, que está declarada Item.', { mark: ['line', '#call'] }),
+                M('Item offers no pages(), so the call has no meaning for it, whatever the variable holds.', 'Item no ofrece ningún pages(), así que para él la llamada no quiere decir nada, guarde lo que guarde la variable.', { mark: ['#result'] }),
+                M('cannot find symbol. Nothing runs.', 'cannot find symbol. Nada corre.', { mark: ['out', 'stack'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '23/Static',
+          control: {
+            key: 'what',
+            label: B('kind is', 'kind es'),
+            options: [['23/Static', 'static', 'static'], ['23/StaticField', 'a field', 'un campo'], ['23/StaticPrivate', 'private', 'private']],
+            stories: {
+              '23/StaticField': [
+                M('Now kind is a field, declared in both classes. The object has the two boxes.', 'Ahora kind es un campo, declarado en las dos clases. El objeto tiene las dos cajas.', { after: 3, mark: ['item.Item/kind', 'item.kind'] }),
+                M('item.kind reads the field of the declared type, Item. Fields are hidden, not overridden: it prints item.', 'item.kind lee el del tipo declarado, Item. Los campos se ocultan, no se sobrescriben: imprime item.', { after: 4, mark: ['#Item', '#result', 'item.Item/kind', 'out'] }),
+              ],
+              '23/StaticPrivate': [
+                M('item.show() is an ordinary call. Book has no show(), so the search goes up and finds Item\'s.', 'item.show() es una llamada común. Book no tiene show(), así que la búsqueda sube y encuentra el de Item.', { calling: 4, mark: ['#Item', '#result'] }),
+                M('Inside show(), kind() is Item\'s private method. Nobody outside Item knows about it, so nobody can override it: Book\'s kind() is another method with the same name.', 'Adentro de show(), kind() es el private de Item. Nadie fuera de Item lo conoce, así que nadie lo puede sobrescribir: el kind() de Book es otro método con el mismo nombre.', { calling: 9, mark: ['#Item', '#Book', '#result'] }),
+                M('It prints item, although the object is a Book.', 'Imprime item, aunque el objeto sea un Book.', { after: 4, mark: ['item->', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '23/Rules',
+          show: { labels: true, panel: 'override' },
+          control: {
+            key: 'rule',
+            label: B('take()', 'take()'),
+            options: [['23/Rules', 'public', 'public'], ['23/RulesAccess', 'private', 'private'], ['23/RulesThrows', 'throws', 'throws'], ['23/RulesOther', '(int n)', '(int n)']],
+            stories: {
+              '23/RulesAccess': [
+                M('Shelf\'s take() can be used from anywhere in the package. Locked wants to make its version private.', 'El de Shelf se puede usar desde todo el paquete. Locked quiere dejar el suyo private.', { mark: ['#access', 'line'] }),
+                M('Whoever has a Shelf is allowed to call take(), and the object could be a Locked: the promise would be broken. The access can stay the same or open up, never close.', 'Quien tiene un Shelf puede llamar a take(), y el objeto podría ser un Locked: se rompería la promesa. El acceso puede quedar igual o abrirse, nunca cerrarse.', { mark: ['#result'] }),
+                M('take() in Locked cannot override take() in Shelf.', 'take() in Locked cannot override take() in Shelf.', { mark: ['out'] }),
+              ],
+              '23/RulesThrows': [
+                M('Now Locked\'s version declares Exception, a checked exception. Shelf\'s declares none.', 'Ahora el de Locked anuncia Exception, una excepción verificada. El de Shelf no anuncia ninguna.', { mark: ['#throws', 'line'] }),
+                M('Line 4 calls take() on a Shelf without taking any precautions, because Shelf gave no warning. An override can declare the same checked exceptions, more specific ones or fewer, never a new one.', 'La línea 4 llama a take() sobre un Shelf sin ninguna precaución, porque Shelf no avisó. El que sobrescribe puede anunciar las mismas excepciones verificadas, otras más específicas o menos, nunca una nueva.', { mark: ['#result'] }),
+                M('The compiler stops here. With an unchecked exception, such as IllegalStateException, it would not.', 'El compilador se frena acá. Con una excepción no verificada, como IllegalStateException, no lo haría.', { mark: ['out', 'stack'] }),
+              ],
+              '23/RulesOther': [
+                M('take(int) has the same name and another parameter. It does not replace take(): Locked would have both.', 'take(int) tiene el mismo nombre y otro parámetro. No reemplaza a take(): Locked tendría los dos.', { mark: ['#signature', 'line'] }),
+                M('Without @Override this would compile, and line 4 would go on using Shelf\'s. With it, the compiler checks what you meant, and says no.', 'Sin @Override esto compilaría, y la línea 4 seguiría usando el de Shelf. Con ella, el compilador comprueba lo que quisiste hacer, y dice que no.', { mark: ['#result', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'equals-and-hash': {
+      show: { panel: 'dispatch' },
+      asks: { 'control/24/c2': { panel: 'told' } },
+      scenes: [
+        {
+          program: '24/Same',
+          control: {
+            key: 'equals',
+            label: B('Book writes', 'Book escribe'),
+            options: [['24/Same', 'no equals', 'ningún equals'], ['24/SameOwn', 'equals(Object)', 'equals(Object)'], ['24/SameOther', 'equals(Book)', 'equals(Book)']],
+            stories: {
+              '24/SameOwn': [
+                M('Now Book overrides equals(Object). The object a is a Book, so the search stops there and never reaches Object\'s.', 'Ahora Book sobrescribe equals(Object). El objeto a es un Book, así que la búsqueda se frena ahí y no llega nunca al de Object.', { calling: 6, mark: ['#Book', '#result'] }),
+                M('Lines 12 and 13 ask two things: that the other one is a Book, and that it has the same pages. a and b are still two objects: a == b printed false.', 'Las líneas 12 y 13 preguntan dos cosas: que el otro sea un Book, y que tenga las mismas pages. a y b siguen siendo dos objetos: a == b imprimió false.', { calling: 6, mark: ['this->', 'o->', 'out'] }),
+                M('It prints true. It is now Book that decides what counts as equal.', 'Imprime true. Qué quiere decir igual lo decide ahora Book.', { after: 6, mark: ['out'] }),
+              ],
+              '24/SameOther': [
+                M('This equals receives a Book, not an Object. It has another signature, so it overrides nothing: Book has two methods called equals.', 'Este equals recibe un Book, no un Object. Tiene otra firma, así que no sobrescribe nada: Book tiene dos métodos que se llaman equals.', { after: 4, mark: ['#Book', '#call'] }),
+                M('b is declared Object, and the compiler chooses equals(Object). That is the signature the search looks for, and the only version is Object\'s.', 'b está declarada Object, y el compilador elige equals(Object). La búsqueda va detrás de ese, y la única versión es la de Object.', { after: 6, mark: ['b', '#Object', '#result'] }),
+                M('It prints false, with no warning at all. @Override above line 11 would have been an error.', 'Imprime false, y nadie avisó. @Override arriba de la línea 11 habría sido un error.', { after: 6, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '24/Hash',
+          show: { panel: 'told' },
+          control: {
+            key: 'hash',
+            label: B('hashCode', 'hashCode'),
+            options: [['24/Hash', 'returns pages', 'devuelve pages'], ['24/HashNone', 'is not written', 'no está escrito']],
+            stories: {
+              '24/HashNone': [
+                M('Book has equals and no hashCode. The set asks for the number all the same, and gets the one Object gives, which has nothing to do with pages.', 'Book tiene equals y no hashCode. El conjunto pide el número igual, y recibe el de Object, que no tiene nada que ver con pages.', { after: 6, mark: ['#none', 'a->'] }),
+                M('b also has a number of its own. The set does not find it, and does not even get to ask equals: it prints false, with an equal book inside.', 'b también tiene un número propio. El conjunto no lo encuentra, y ni llega a preguntar equals: imprime false, con un libro igual adentro.', { after: 7, mark: ['#none', 'b->', 'out'] }),
+                M('Nothing failed, and there was no warning. What was broken is the contract: equal objects have to give the same hashCode.', 'Nada falló y nada avisó. Lo que se rompió es el contrato: los objetos iguales tienen que dar el mismo hashCode.', { after: 7, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '24/Text',
+          show: { panel: 'told' },
+          control: {
+            key: 'text',
+            label: B('toString', 'toString'),
+            options: [['24/Text', 'is written', 'está escrito'], ['24/TextNone', 'is not written', 'no está escrito']],
+            stories: {
+              '24/TextNone': [
+                M('Book has no toString of its own, so Object\'s answers. To build its text it asks the object for its hashCode.', 'Sin un toString propio, contesta el de Object. Para armar su texto le pide el hashCode al objeto.', { calling: 4, mark: ['#1', 'this->'] }),
+                M('The name of the class, an @ and that number in hexadecimal: 310 is 136. In a class that does not write hashCode either, the number can change from one run to the next.', 'El nombre de la clase, una @ y ese número en hexadecimal: 310 es 136. En una clase que tampoco escribe hashCode, el número puede cambiar de una corrida a otra.', { after: 10, mark: ['#1', 'out'] }),
+                M('The concatenation gives the same text. It is not an address in memory, and it says nothing about what the object holds.', 'La concatenación da el mismo texto. No es una dirección de memoria, y no dice nada de lo que guarda el objeto.', { after: 5, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'type-tree': {
+      show: { panel: 'tree' },
+      scenes: [
+        {
+          program: '25/Pending',
+          control: {
+            key: 'what',
+            label: B('Change', 'Cambiá'),
+            options: [['25/Pending', 'nothing', 'nada'], ['25/PendingNot', 'Book without perDay()', 'Book sin perDay()'], ['25/PendingNew', 'new Item()', 'new Item()']],
+            stories: {
+              '25/PendingNot': [
+                M('Book extends Item and writes nothing. It inherits fine, which is done, and perDay, which is pending.', 'Book extiende Item y no escribe nada. Hereda fine, que está hecho, y perDay, que está pendiente.', { mark: ['#Book', '#Item.perDay()'] }),
+                M('A class that can have objects cannot have anything pending. It has two options: write perDay(), or be abstract too.', 'Una clase que puede tener objetos no puede tener nada pendiente. Le quedan dos salidas: escribir perDay(), o ser abstract también.', { mark: ['#Book.perDay()', 'line'] }),
+                M('Book is not abstract and does not override abstract method perDay() in Item.', 'Book is not abstract and does not override abstract method perDay() in Item.', { mark: ['out'] }),
+              ],
+              '25/PendingNew': [
+                M('Line 3 asks for an object of Item itself. What would item.fine(10) do, if perDay() has no body?', 'La línea 3 pide un objeto de Item mismo. ¿Qué haría item.fine(10), si perDay() no tiene cuerpo?', { mark: ['line', '#Item.perDay()'] }),
+                M('That is why it is not allowed: Item is abstract; cannot be instantiated. A variable of type Item is fine; an object of Item is not.', 'Por eso no se puede: Item is abstract; cannot be instantiated. Una variable de tipo Item está bien; un objeto de Item, no.', { mark: ['#Item', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '25/Provides',
+          control: {
+            key: 'what',
+            label: B('Change', 'Cambiá'),
+            options: [['25/Provides', 'nothing', 'nada'], ['25/ProvidesStatic', 'loan.max()', 'loan.max()'], ['25/ProvidesAccess', 'days() without public', 'days() sin public']],
+            stories: {
+              '25/ProvidesStatic': [
+                M('Line 5 asks for max() through a Loan. With a static method of a class that would compile.', 'La línea 5 pide max() a través de un Loan. Con un método estático de una clase, eso compilaría.', { mark: ['line', '#Loan'] }),
+                M('The static methods of an interface are not inherited: max() belongs to Lendable, and it can only be called as Lendable.max().', 'Los métodos estáticos de una interfaz no se heredan: max() es de Lendable, y se llama solo Lendable.max().', { mark: ['#Lendable.max()', 'out'] }),
+              ],
+              '25/ProvidesAccess': [
+                M('In Lendable, days() has no modifier, and yet it is public: everything an interface declares is, unless it says private.', 'En Lendable, days() no tiene modificador, y sin embargo es public: todo lo que declara una interfaz lo es, salvo que diga private.', { mark: ['#Lendable.days()'] }),
+                M('In a class, no modifier means the package. Loan would be closing what the interface opened, and an override cannot do that.', 'En una clase, sin modificador quiere decir el paquete. Loan estaría cerrando lo que la interfaz abrió, y al sobrescribir eso no se puede.', { mark: ['#Loan.days()', 'line'] }),
+                M('attempting to assign weaker access privileges; was public.', 'attempting to assign weaker access privileges; was public.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '25/Clash',
+          control: {
+            key: 'who',
+            label: B('days()', 'days()'),
+            options: [['25/Clash', 'two interfaces', 'dos interfaces'], ['25/ClashOwn', 'Loan decides', 'decide Loan'], ['25/ClashClass', 'and a class', 'y una clase']],
+            stories: {
+              '25/ClashOwn': [
+                M('Loan writes its own days(). There is no longer a tie: the class\'s own method is the one that counts.', 'Loan escribe su propio days(). Ya no hay empate: vale el de la clase.', { calling: 4, mark: ['#Loan.days()'] }),
+                M('Inside, it can use one of the two by naming its interface: Paper.super.days().', 'Adentro puede usar uno de los dos nombrando su interfaz: Paper.super.days().', { calling: 15, mark: ['#Paper.days()', 'line'] }),
+                M('It prints 21.', 'Imprime 21.', { after: 4, mark: ['out'] }),
+              ],
+              '25/ClashClass': [
+                M('Now Paper is a class, and Loan extends it. The other days() still comes from an interface, as a default.', 'Ahora Paper es una clase, y Loan la extiende. El otro days() sigue viniendo de una interfaz, como default.', { after: 3, mark: ['#Paper', '#Online'] }),
+                M('There is no tie: a method that comes from a class always beats a default one. A default method is only for classes that have nothing else.', 'No hay empate: un método que viene de una clase siempre le gana a uno default. Un default es solo para quien no tiene nada.', { calling: 4, mark: ['#Paper.days()'] }),
+                M('It prints 21, and Loan did not have to write anything.', 'Imprime 21, y Loan no tuvo que escribir nada.', { after: 4, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'closed-tree': {
+      show: { panel: 'tree' },
+      scenes: [
+        {
+          program: '26/Closed',
+          control: {
+            key: 'sub',
+            label: B('Subclasses', 'Subclases'),
+            options: [['26/Closed', 'the two of the list', 'las dos de la lista'], ['26/ClosedOut', 'and a Disc', 'y un Disc'], ['26/ClosedBare', 'Map with no modifier', 'Map sin modificador']],
+            stories: {
+              '26/ClosedOut': [
+                M('Disc also says extends Item, and it even says final. But Item did not name it.', 'Disc también dice extends Item, y hasta dice final. Pero Item no lo nombró.', { mark: ['#Disc', '#Item'] }),
+                M('The bar has no door for it, and it stays outside: the compiler refuses line 13.', 'La barra no tiene una puerta para él, y queda afuera: el compilador rechaza la línea 13.', { mark: ['#Disc', 'line'] }),
+                M('not listed in its permits clause: both sides have to agree. The parent names the child, and the child extends the parent.', 'not listed in its permits clause: tienen que estar de acuerdo los dos lados. El padre nombra al hijo, y el hijo extiende al padre.', { mark: ['out'] }),
+              ],
+              '26/ClosedBare': [
+                M('Map is on the list, and it does extend Item. What is missing is a modifier of its own.', 'Map está en la lista, y extiende Item. Lo que falta es una palabra suya.', { mark: ['#Map', 'line'] }),
+                M('If it said nothing, anyone could extend Map, and the list would no longer be complete without anybody having decided so. The compiler wants it said.', 'Si no dijera nada, cualquiera podría extender Map, y la lista dejaría de estar completa sin que nadie lo hubiera decidido. El compilador quiere que se diga.', { mark: ['#Map', '#Item'] }),
+                M('sealed, non-sealed or final modifiers expected.', 'sealed, non-sealed or final modifiers expected.', { mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '26/Doors',
+          control: {
+            key: 'extends',
+            label: B('The last class extends', 'La última clase extiende'),
+            options: [['26/Doors', 'Map', 'Map'], ['26/DoorsFinal', 'Book', 'Book']],
+            stories: {
+              '26/DoorsFinal': [
+                M('Novel wants to extend Book, which is final: no class goes below it.', 'Novel quiere extender Book, que es final: abajo no va ninguna clase.', { mark: ['#Novel', '#Book'] }),
+                M('cannot inherit from final Book. What sets the three words apart is who can go below: nobody, the ones on a list, or anyone.', 'cannot inherit from final Book. Las tres palabras se distinguen por lo que dejan abajo: nada, una lista, o cualquiera.', { mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '26/Every',
+          control: {
+            key: 'types',
+            label: B('Item permits', 'Item permite'),
+            options: [['26/Every', 'Book and Map', 'Book y Map'], ['26/EveryMore', 'and Disc', 'y Disc']],
+            stories: {
+              '26/EveryMore': [
+                M('Somebody adds the record Disc, in line 15. The switch in line 6 was not touched.', 'Alguien agrega el record Disc, en la línea 15. El switch de la línea 6 no se tocó.', { mark: ['#Disc', '#Item'] }),
+                M('An Item can now be three things, and the switch answers for two. As it has to give a value, the compiler does not let it through.', 'Un Item ahora puede ser tres cosas, y el switch contesta por dos. Como tiene que dar un valor, el compilador no lo deja pasar.', { mark: ['line', 'out'] }),
+                M('This is what a closed hierarchy is for: whoever adds a type finds out where it is missing. A default would have hidden it.', 'Para esto sirve cerrar la jerarquía: quien agrega un tipo se entera de dónde falta. Un default lo habría escondido.', { mark: ['#Disc'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'arrow-labels': {
+      show: { labels: true, panel: 'cast' },
+      asks: { 'control/27/c2': { panel: 'funnel' } },
+      scenes: [
+        {
+          program: '27/Label',
+          control: {
+            key: 'cast',
+            label: B('Line 4 asks for a', 'La línea 4 pide un'),
+            options: [['27/Label', 'Book', 'Book'], ['27/LabelFails', 'Map', 'Map'], ['27/LabelNever', 'String', 'String']],
+            stories: {
+              '27/LabelFails': [
+                M('The same object, a Book, behind the same variable. Line 4 asks to see it as a Map.', 'El mismo objeto, un Book, detrás de la misma variable. La línea 4 pide verlo como un Map.', { after: 3, mark: ['item->', '#Map'] }),
+                M('It compiles, because an Item could be a Map, and the compiler does not know which one it is. While running, the object is asked, and it is not one.', 'Compila, porque un Item podría ser un Map, y el compilador no sabe cuál es. Al correr se le pregunta al objeto, y no lo es.', { end: true, mark: ['#Map', '#result'] }),
+                M('ClassCastException. The variable map never comes to exist.', 'ClassCastException. La variable map no llega a existir.', { end: true, mark: ['line', 'out'] }),
+              ],
+              '27/LabelNever': [
+                M('String is not in Item\'s tree. And no class could be both: String is final and does not extend Item.', 'String no está en el árbol de Item. Y ninguna clase podría ser las dos cosas: String es final y no extiende Item.', { mark: ['#String', '#Item'] }),
+                M('Here the compiler does know the answer, so it does not wait: incompatible types.', 'Acá el compilador sí sabe la respuesta, así que no espera: incompatible types.', { mark: ['line', '#result', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '27/Test',
+          control: {
+            key: 'how',
+            label: B('The test', 'La condición'),
+            options: [['27/Test', 'and b.pages > 300', 'y b.pages > 300'], ['27/TestOr', 'or b.pages > 300', 'o b.pages > 300'], ['27/TestNot', 'is not a Book', 'no es un Book']],
+            stories: {
+              '27/TestOr': [
+                M('With ||, the right side is evaluated only when the left one gave false: exactly when item is not a Book.', 'Con ||, el lado derecho se evalúa solo cuando el izquierdo dio false: justo cuando item no es un Book.', { mark: ['line'] }),
+                M('Then b has nothing to hold. For the compiler, b does not exist there: cannot find symbol.', 'Entonces b no tiene qué guardar. Para el compilador, ahí b no existe: cannot find symbol.', { mark: ['line', 'out', '#result'] }),
+              ],
+              '27/TestNot': [
+                M('The question is negated: if item is not a Book, the method ends here.', 'La pregunta está negada: si item no es un Book, el método termina acá.', { after: 3, mark: ['item', '#Book'] }),
+                M('So whoever gets past the if has a Book, and the compiler knows it: b exists from there to the end of the method.', 'Así que quien pasa del if tiene un Book, y el compilador lo sabe: b existe desde ahí hasta el final del método.', { after: 4, mark: ['b', '#result'] }),
+                M('Line 6 is outside the if, and it uses b. It prints 310.', 'La línea 6 está afuera del if, y usa b. Imprime 310.', { after: 6, mark: ['b', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '27/Funnel',
+          show: { labels: true, panel: 'funnel' },
+          control: {
+            key: 'case',
+            label: B('Change', 'Cambiá'),
+            options: [['27/Funnel', 'nothing', 'nada'], ['27/FunnelOrder', 'Book b goes first', 'Book b va primero'], ['27/FunnelNull', 'null comes in', 'entra null']],
+            stories: {
+              '27/FunnelOrder': [
+                M('Now case Book b is on top, with no condition: it keeps every Book.', 'Ahora case Book b está arriba, sin condición: se queda con todos los Book.', { mark: ['#8'] }),
+                M('No Book would ever reach the one below. A case that nothing can reach is an error: the specific one goes first.', 'Ningún Book llegaría nunca al de abajo. Un caso al que nada puede llegar es un error: el específico va primero.', { mark: ['#9', '#result'] }),
+                M('this case label is dominated by a preceding case label.', 'this case label is dominated by a preceding case label.', { mark: ['out'] }),
+              ],
+              '27/FunnelNull': [
+                M('null has no class, so it is neither a Book nor a Map. No pattern in this switch accepts it.', 'null no tiene clase, así que no es un Book ni un Map. Ningún patrón de este switch lo recibe.', { calling: 3, mark: ['item', '#test'] }),
+                M('The switch throws NullPointerException before trying any case. With a case null -> 0, it would have had somewhere to go.', 'El switch tira NullPointerException antes de probar ningún caso. Con un case null -> 0, habría tenido por dónde salir.', { end: true, mark: ['#result', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'two-planes': {
+      show: { panel: 'planes' },
+      asks: { 'control/28/c2': { panel: 'through' } },
+      scenes: [
+        { program: '28/Erased' },
+        {
+          program: '28/Raw',
+          control: {
+            key: 'type',
+            label: B('raw is declared', 'raw se declara'),
+            options: [['28/Raw', 'Box', 'Box'], ['28/RawNot', 'Box<String>', 'Box<String>']],
+            stories: {
+              '28/RawNot': [
+                M('With its type argument, the declaration says what can go in. The object would be the same.', 'Con su argumento, la declaración dice qué puede entrar. El objeto sería el mismo.', { mark: ['#raw'] }),
+                M('Line 5 no longer compiles: int cannot be converted to String. The mistake shows up where it is made, and not further down.', 'La línea 5 ya no compila: int cannot be converted to String. El error aparece donde se comete, y no más abajo.', { mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '28/Wild',
+          show: { panel: 'through' },
+          control: {
+            key: 'box',
+            label: B('Box of', 'Box de'),
+            options: [['28/Wild', '? extends Item', '? extends Item'], ['28/WildPut', 'put in', 'poner'], ['28/WildSuper', '? super Book', '? super Book'], ['28/WildPlain', 'Item', 'Item']],
+            stories: {
+              '28/WildPut': [
+                M('The same box, declared ? extends Item, and line 6 tries to put a Book in it.', 'La misma caja, declarada ? extends Item, y la línea 6 intenta ponerle un Book.', { mark: ['line', '#box'] }),
+                M('The real box could be a Box<Map>, and a Book does not belong in there. As the compiler does not know which one it is, nothing goes in, only null.', 'La caja verdadera podría ser un Box<Map>, y un Book ahí adentro sería mentira. Como el compilador no sabe cuál es, no entra nada, solo null.', { mark: ['#Map', '#Book', '#result'] }),
+                M('Book cannot be converted to capture#1 of ? extends Item: that is how the compiler names a type it does not know.', 'Book cannot be converted to capture#1 of ? extends Item: así nombra el compilador a un tipo que no conoce.', { mark: ['out'] }),
+              ],
+              '28/WildSuper': [
+                M('? super Book says the opposite: a box of Book, or of something above it. Here it is a Box<Item>.', '? super Book dice lo contrario: la caja es de Book, o de algo que está arriba. Acá es un Box<Item>.', { after: 4, mark: ['box', '#Item', '#Object', '#Book'] }),
+                M('A Book fits in all of them, so line 5 can put one in.', 'En todas entra un Book, así que la línea 5 puede poner uno.', { after: 5, mark: ['box.value', '#Book'] }),
+                M('What comes out is another matter: it could be anything that the box can hold. All that is certain is that it is an Object.', 'Lo que sale es otra cosa: podría ser cualquier cosa que admita la caja. Lo único seguro es que es un Object.', { after: 6, mark: ['any', '#Object', '#result'] }),
+              ],
+              '28/WildPlain': [
+                M('Without the wildcard, Box<Item> means exactly that one. A Book is an Item, and still a Box<Book> is not a Box<Item>.', 'Sin el comodín, Box<Item> quiere decir exactamente ese. Un Book es un Item, y aun así un Box<Book> no es un Box<Item>.', { mark: ['#Book', '#Item'] }),
+                M('If it were allowed, a Map could be put in through box, and books would find a Map in a box meant for Book. The compiler stops it in line 5.', 'Si se pudiera, por box entraría un Map, y books se encontraría un Map en una caja de Book. El compilador lo frena en la línea 5.', { mark: ['#Map', 'line', 'out'] }),
               ],
             },
           },

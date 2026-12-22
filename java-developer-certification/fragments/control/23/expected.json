@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"139b7ed8cf0a67c6894526305593d7fcffde587a7f90421eb4dcaa841eec86d2","kind":"prints","out":"ayc\n"},
+    {"file":"c2.java","sha256":"53e4d67ec5b47b3d7f6580910811265575e75bbce1493442626b5e2ee36fdf56","kind":"compile-error","errors":[{"code":"compiler.err.override.meth.doesnt.throw","line":15,"message":"days() in Book cannot override days() in Item\n  overridden method does not throw java.lang.Exception"}]}
+  ]
+}

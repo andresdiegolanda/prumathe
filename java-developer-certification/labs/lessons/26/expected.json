@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Covers.java","sha256":"9471cd4065e8d94c6d84a0738e587fe1588104a5755d39d3f0eb3af2117a89a1","kind":"prints","out":"2 21\n"},
+    {"file":"Misses.java","sha256":"8da1c3dae60feab9efbeba3bcbc5625e8e31ecf603892a5df3c07282b5b0f93d","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":7,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"NotListed.java","sha256":"a89cf2d8e9027b69ea227500017450fa6937ca8f397dd8e72e6e185bd3b2c0a1","kind":"compile-error","errors":[{"code":"compiler.err.non.sealed.sealed.or.final.expected","line":11,"message":"sealed, non-sealed or final modifiers expected"},{"code":"compiler.err.cant.inherit.from.sealed","line":13,"message":"class is not allowed to extend sealed class: Item (as it is not listed in its 'permits' clause)"}]},
+    {"file":"Omitted.java","sha256":"4f36acafdbf80f37deb4a2b2c976e1b1b02d96206e3a71403d7216633ec14d80","kind":"prints","out":"[Book, Digital, Map]\n"},
+    {"file":"Tree.java","sha256":"da4b2471c0d827fdf4699bb1f4dacb17a8f48c1da3955a3a90128da069b76549","kind":"prints","out":"true 3\nfalse true\n21\n7\n3\n"},
+    {"file":"WrongList.java","sha256":"ab812a98cf13baebd2e3dca9415727e1fd6b8b1f97550d5c4e01295025139ffb","kind":"compile-error","errors":[{"code":"compiler.err.invalid.permits.clause","line":7,"message":"invalid permits clause\n  (subclass Map must extend sealed class)"},{"code":"compiler.err.invalid.permits.clause","line":7,"message":"invalid permits clause\n  (subclass Comic must extend sealed class)"},{"code":"compiler.err.non.sealed.with.no.sealed.supertype","line":15,"message":"non-sealed modifier not allowed here\n  (class Desk does not have any sealed supertypes)"}]}
+  ]
+}

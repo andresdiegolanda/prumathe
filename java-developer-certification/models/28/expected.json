@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Erased.java","sha256":"d615f7095891431dcfbc3bab9466d28cc0d9a25cee4b4b7db2d55fd896934ce0","kind":"prints","out":"true\n"},
+    {"file":"Raw.java","sha256":"c80485d8852d68d4e719375a9b037ad82806ea7ee2f04df7ed2f69d9e40b6427","kind":"throws","exception":"java.lang.ClassCastException","message":"class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')","line":6,"out":""},
+    {"file":"RawNot.java","sha256":"7cc4d3cee6fb450395e57bb6322279fd299fcc0680685363b9ba0c68ef6cc6f8","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: int cannot be converted to java.lang.String"}]},
+    {"file":"Wild.java","sha256":"64fef3f808264ba8456f8512a25613d661284d98ce8c476193dbf3385bc1b287","kind":"prints","out":""},
+    {"file":"WildPlain.java","sha256":"04959e6996b0c368443c72243ce322b342747f20873683aadbfbc9cbb82c234b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: Box<Book> cannot be converted to Box<Item>"}]},
+    {"file":"WildPut.java","sha256":"975a022a1de96ffab57ab14d5885681c91a809acb170413dddf10e3f86dbabff","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: Book cannot be converted to capture#1 of ? extends Item"}]},
+    {"file":"WildSuper.java","sha256":"8575cd7925e6e5ca02bc6b2f6c0a72e05eedce364bc056b0a6025c7ca1d9848f","kind":"prints","out":""}
+  ]
+}

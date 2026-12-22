@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Dispatch.java","sha256":"24e94f466ed2c2357e74811bd0e26078beb30daab0b31cf7d27bbc5333113b52","kind":"prints","out":"7\n"},
+    {"file":"DispatchItem.java","sha256":"0695801aa119b6af0c4a3ee11400a1b689220e89eb4d3c7fd86beeb8e9413c70","kind":"prints","out":"21\n"},
+    {"file":"DispatchPages.java","sha256":"2c7f0f50e870dbf22e24d9c0b64c1aa0c313c580b36bafe0823416cc6d717247","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method pages()\n  location: variable item of type Item"}]},
+    {"file":"Rules.java","sha256":"b91959db0a1e692bccb7c0402187cf956270198ee079a1942109ce972bd61fa3","kind":"prints","out":""},
+    {"file":"RulesAccess.java","sha256":"f3f41dd4cc3b460deebc4295d74ef5956229b1f78c887042fd54e8fab59f3146","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":13,"message":"take() in Locked cannot override take() in Shelf\n  attempting to assign weaker access privileges; was package"}]},
+    {"file":"RulesOther.java","sha256":"81dad0d4787dc06b900c5b64411ee2828e5389a1384990f36ded3c4b4dcdbebf","kind":"compile-error","errors":[{"code":"compiler.err.method.does.not.override.superclass","line":13,"message":"method does not override or implement a method from a supertype"}]},
+    {"file":"RulesThrows.java","sha256":"86e6845b6bee505a6df6c60d377a10241c5c2f3ae29a486bb8e698693b53c606","kind":"compile-error","errors":[{"code":"compiler.err.override.meth.doesnt.throw","line":13,"message":"take() in Locked cannot override take() in Shelf\n  overridden method does not throw java.lang.Exception"}]},
+    {"file":"Static.java","sha256":"af2ea8df895acc73701e4acb4f57064046f98a4d24144db0a284ee37878bcbf1","kind":"prints","out":"item\n"},
+    {"file":"StaticField.java","sha256":"1385ccff887ba356709ca6e8685a2949d5feb2133fbacb76b2eccfe4c2c0c314","kind":"prints","out":"item\n"},
+    {"file":"StaticPrivate.java","sha256":"8a4d8e9f25814e025ddc79fee8cdc838ac3ce279236e8b15a2554f4c3d10508f","kind":"prints","out":"item\n"}
+  ]
+}

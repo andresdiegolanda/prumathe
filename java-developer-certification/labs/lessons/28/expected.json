@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Bounds.java","sha256":"5cf1b71ca029fb665d96930635af7096cf53ec7ede9f5b1ebd66c1358e91a98a","kind":"prints","out":"Ulysses\n21\n1.5\n"},
+    {"file":"Erasure.java","sha256":"8c17e43cafbc7a8b02f6bbdd8ae3939f0db54de092377ce6337d5a1298f7154f","kind":"prints","out":"true\njava.util.ArrayList\nDune\n"},
+    {"file":"Marks.java","sha256":"545076b5709fd6be33b628ea5fcb7c12dc10d25842a74b76e8f76b32432dfaa6","kind":"prints","out":"2\n7\nUlysses\n"},
+    {"file":"NewT.java","sha256":"01ce21192b53b4efb55adb0ff65bf3afd59f00110ecca8856235f356c6ad3477","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":10,"message":"non-static type variable T cannot be referenced from a static context"},{"code":"compiler.err.type.found.req","line":3,"message":"unexpected type\n  required: reference\n  found:    int"},{"code":"compiler.err.type.found.req","line":8,"message":"unexpected type\n  required: class\n  found:    type parameter T"},{"code":"compiler.err.generic.array.creation","line":9,"message":"generic array creation"},{"code":"compiler.err.instanceof.reifiable.not.safe","line":13,"message":"java.lang.Object cannot be safely cast to T"}]},
+    {"file":"NotAllowed.java","sha256":"0adc88621494144699f06c078eb192665bcc81232d07924de666c0c32fe408f5","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: java.util.List<java.lang.Integer> cannot be converted to java.util.List<java.lang.Number>"},{"code":"compiler.err.prob.found.req","line":9,"message":"incompatible types: int cannot be converted to capture#1 of ? extends java.lang.Number"},{"code":"compiler.err.prob.found.req","line":11,"message":"incompatible types: capture#2 of ? super java.lang.Integer cannot be converted to java.lang.Integer"}]},
+    {"file":"RawList.java","sha256":"2a2667389475f0781f5d50baf2c3475777941c01336b05927448e09bdc2fdecc","kind":"throws","exception":"java.lang.ClassCastException","message":"class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')","line":11,"out":"1\n[310]\n"},
+    {"file":"SameErasure.java","sha256":"a6e3216abaa00eea9df3f422a1761b3dd49a625444daebb3e5c49ed83d488084","kind":"compile-error","errors":[{"code":"compiler.err.name.clash.same.erasure","line":12,"message":"name clash: show(java.util.List<java.lang.Integer>) and show(java.util.List<java.lang.String>) have the same erasure"}]},
+    {"file":"Wildcards.java","sha256":"3fb78a61aba4adad705a23482b1e391816794abaa93695068fe67559560b4c04","kind":"prints","out":"35.0 2.0\n[7, 14] [Dune, 7, 14] 3\n"}
+  ]
+}

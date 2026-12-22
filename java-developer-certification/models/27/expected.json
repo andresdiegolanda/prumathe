@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Funnel.java","sha256":"58fb2844f746eefa93d130a68e8558b0b71c286cd5de87e1af3e6af33f6e2d2d","kind":"prints","out":"21\n"},
+    {"file":"FunnelNull.java","sha256":"06587f6b3c9943c149db16ce01055eddf328550c56d10d57a1dc54e82dfbc2da","kind":"throws","exception":"java.lang.NullPointerException","line":7,"out":""},
+    {"file":"FunnelOrder.java","sha256":"8ef91ac25d221e90c758fc347337f13a7e309da9263175add775c7d3da2fc7ec","kind":"compile-error","errors":[{"code":"compiler.err.pattern.dominated","line":9,"message":"this case label is dominated by a preceding case label"}]},
+    {"file":"Label.java","sha256":"92a5393101a00165a93dc1389608c7a871258bd156edd80b2585856e848bcd69","kind":"prints","out":"310\n"},
+    {"file":"LabelFails.java","sha256":"a5e17e461af9270b199a9c933eb3b970d3bf4541f8a8078773b875ff6ef6ec8c","kind":"throws","exception":"java.lang.ClassCastException","message":"class Book cannot be cast to class Map (Book and Map are in unnamed module of loader 'app')","line":4,"out":""},
+    {"file":"LabelNever.java","sha256":"a810ce3d3cf9398882f2fb3d654837e2eb9ff1fc55c6fc6453c3b99f6d273e16","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: Item cannot be converted to java.lang.String"}]},
+    {"file":"Test.java","sha256":"731963e4a2354974813160dbb615b7f8db874e0b93c993bd7a296fc8c07a8d5b","kind":"prints","out":"310\n"},
+    {"file":"TestNot.java","sha256":"ba8c893c11fca78fdb8f1e57c53ecc31a7d137c2cf2deddcbdc105ff78c08faf","kind":"prints","out":"310\n"},
+    {"file":"TestOr.java","sha256":"066911607c3ef3337a45292e3910f4dfd383edada2c773883a7bff57939cf1f0","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   variable b\n  location: class TestOr"}]}
+  ]
+}
