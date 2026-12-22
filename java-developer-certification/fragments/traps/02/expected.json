@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Inherited.java","sha256":"88e9596acf1b71e50941dea41f0bbb676030584c7106638d0f316f0daabb6a3a","kind":"prints","out":"false\n"},
+    {"file":"OtherArrow.java","sha256":"5a6a8036ee8cc8eed63959c229f06080512b97157d0797f64a3acea1cc1f0c8c","kind":"prints","out":"30\n"},
+    {"file":"SameContent.java","sha256":"657bd2afabb1e8cf2839b3745e2f51e448e25beeca0abdc5102a9b2c992dd73c","kind":"prints","out":"false\n"}
+  ]
+}

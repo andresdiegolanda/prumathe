@@ -7,7 +7,7 @@ window.JAVA_EXAM = {
   name: 'Java SE 21 Developer Professional',
   credential: 'Oracle Certified Professional: Java SE 21 Developer',
   source: 'https://mylearn.oracle.com/ou/exam/java-se-21-developer-professional-1z0-830/105037/139080/220555',
-  read: '2026-12-21',
+  read: '2026-12-22',
   delivery: 'Proctored Online',
   format: 'Multiple Choice',
   minutes: 120,

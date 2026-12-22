@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab and its three checkpoint questions ([TEACHING.md](TEACHING.md)). Still to build in every lesson: its traps and its part of the bank; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish; and the choice between the fragment of a question and the whole program that wraps it. The home page of the course will add the entrance to the exam layer.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 07, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 08 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio y sus tres preguntas de control ([TEACHING.md](TEACHING.md)). Falta construir en cada lección: sus trampas y su parte del banco; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve. La portada del curso va a sumar la entrada a la capa de examen.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 07, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 08 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -58,80 +58,76 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-**The bank.** 428 training questions, apart from the 159 checkpoint questions and the 100 of the two exam forms. Three kinds: one answer; several answers, with the number said in the stem; and "what is the result?", with "does not compile" and "throws an exception" among the options. Each question carries its identifier, the exam it holds for, its objective, its lesson, its trap, the stem and the options in both languages, its fragment, feedback for every option, its official source and its record. The feedback opens the model. The correct option is spread over the positions and is not the longest one.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 07, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-**El banco.** 428 preguntas de entrenamiento, aparte de las 159 de control y de las 100 de las dos formas de examen. Tres tipos: una respuesta; varias respuestas, con la cantidad dicha en el enunciado; y "¿cuál es el resultado?", con "no compila" y "tira una excepción" entre las opciones. Cada pregunta lleva su identificador, el examen para el que vale, su objetivo, su lección, su trampa, el enunciado y las opciones en los dos idiomas, su fragmento, una devolución por opción, su fuente oficial y su registro. La devolución abre el modelo. La opción correcta se reparte entre las posiciones y no es la más larga.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 07, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The catalog of traps.** Each trap has a name, the official rule that explains it, its smallest example, executed, and its drawing, which is the step of the model where it shows. The lessons name theirs, between three and seven each, and every question of the bank declares the one it uses.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 54 are written, the ones of lessons 01 to 07.
 
-**El catálogo de trampas.** Cada trampa tiene un nombre, la regla oficial que la explica, su ejemplo mínimo, ejecutado, y su dibujo, que es el paso del modelo donde se ve. Las lecciones nombran las suyas, entre tres y siete cada una, y cada pregunta del banco declara la que usa.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 54, las de las lecciones 01 a 07.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
 **Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
 
-**The review cards.** For what has to be known by heart: default values, the ranges of the types, the order of overloading, the three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle. Each card comes from a lesson and links its source.
+**The review cards still to write.** The ranges of the types, the order of overloading, the three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
 
-**Las fichas de repaso.** Para lo que hay que saber de memoria: valores por defecto, rangos de los tipos, el orden de la sobrecarga, las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle. Cada ficha sale de una lección y enlaza su fuente.
+**Las fichas de repaso que faltan.** Los rangos de los tipos, el orden de la sobrecarga, las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
 
 **The pages of the exam.** The exam sheet, the topics and the coverage matrix are pages of the course. The matrix shows, for every objective, its lessons, its models, its labs and its questions.
 
 **Las páginas del examen.** La ficha del examen, el temario y la matriz de cobertura son páginas del curso. La matriz muestra, para cada objetivo, sus lecciones, sus modelos, sus laboratorios y sus preguntas.
 
-**The split by objective.** The bank of a lesson goes to one objective, its main one. The split of each form follows the number of objectives of each topic, because the exam page does not say how much each topic weighs.
+**The split by objective and by lesson.** The bank of a lesson goes to one objective, its main one. Beside each lesson, how many questions it has: the number is the one of its line in [`assets/curriculum.js`](../assets/curriculum.js), and `node scripts/check.mjs` fails when a written lesson has another. The split of each form follows the number of objectives of each topic, because the exam page does not say how much each topic weighs.
 
-**El reparto por objetivo.** El banco de una lección va a un solo objetivo, el principal. El reparto de cada forma sigue la cantidad de objetivos de cada tema, porque la página del examen no dice cuánto pesa cada uno.
+**El reparto por objetivo y por lección.** El banco de una lección va a un solo objetivo, el principal. Al lado de cada lección, cuántas preguntas tiene: el número es el de su línea en [`assets/curriculum.js`](../assets/curriculum.js), y `node scripts/check.mjs` falla cuando una lección escrita tiene otra cantidad. El reparto de cada forma sigue la cantidad de objetivos de cada tema, porque la página del examen no dice cuánto pesa cada uno.
 
-| Objective / Objetivo | Bank / Banco | From lessons / De las lecciones | Each form / Cada forma |
+| Objective / Objetivo | Bank / Banco | From lessons, with how many each / De las lecciones, con cuántas cada una | Each form / Cada forma |
 |---|---|---|---|
-| 1.1 | 28 | 05, 08, 09 | 3 |
-| 1.2 | 18 | 04, 10 | 2 |
-| 1.3 | 14 | 11, 12 | 1 |
-| 2.1 | 18 | 13, 14 | 3 |
-| 3.1 | 30 | 01, 02, 07, 21 | 2 |
-| 3.2 | 34 | 03, 15, 16, 19 | 3 |
-| 3.3 | 10 | 17 | 1 |
-| 3.4 | 8 | 18 | 1 |
-| 3.5 | 42 | 22, 23, 24, 26, 27 | 4 |
-| 3.6 | 10 | 25 | 2 |
-| 3.7 | 8 | 20 | 1 |
-| 4.1 | 26 | 29, 30, 31 | 3 |
-| 5.1 | 36 | 06, 35, 36, 37 | 4 |
-| 6.1 | 34 | 33, 34, 38, 39 | 3 |
-| 6.2 | 10 | 40 | 2 |
-| 7.1 | 14 | 49, 50 | 2 |
-| 7.2 | 8 | 51 | 2 |
-| 8.1 | 22 | 41, 42, 44 | 2 |
-| 8.2 | 8 | 43 | 2 |
-| 8.3 | 6 | 45 | 1 |
-| 9.1 | 8 | 46 | 1 |
-| 9.2 | 6 | 47 | 1 |
-| 9.3 | 8 | 48 | 2 |
-| 10.1 | 8 | 52 | 2 |
-| E1 | 4 | 32 | within 4.1 / dentro de 4.1 |
+| 1.1 | 28 | 05 (8), 08 (10), 09 (10) | 3 |
+| 1.2 | 18 | 04 (8), 10 (10) | 2 |
+| 1.3 | 14 | 11 (8), 12 (6) | 1 |
+| 2.1 | 18 | 13 (10), 14 (8) | 3 |
+| 3.1 | 30 | 01 (6), 02 (8), 07 (8), 21 (8) | 2 |
+| 3.2 | 34 | 03 (8), 15 (10), 16 (8), 19 (8) | 3 |
+| 3.3 | 10 | 17 (10) | 1 |
+| 3.4 | 8 | 18 (8) | 1 |
+| 3.5 | 42 | 22 (10), 23 (10), 24 (6), 26 (6), 27 (10) | 4 |
+| 3.6 | 10 | 25 (10) | 2 |
+| 3.7 | 8 | 20 (8) | 1 |
+| 4.1 | 26 | 29 (8), 30 (10), 31 (8) | 3 |
+| 5.1 | 36 | 06 (8), 35 (10), 36 (10), 37 (8) | 4 |
+| 6.1 | 34 | 33 (8), 34 (8), 38 (8), 39 (10) | 3 |
+| 6.2 | 10 | 40 (10) | 2 |
+| 7.1 | 14 | 49 (8), 50 (6) | 2 |
+| 7.2 | 8 | 51 (8) | 2 |
+| 8.1 | 22 | 41 (8), 42 (6), 44 (8) | 2 |
+| 8.2 | 8 | 43 (8) | 2 |
+| 8.3 | 6 | 45 (6) | 1 |
+| 9.1 | 8 | 46 (8) | 1 |
+| 9.2 | 6 | 47 (6) | 1 |
+| 9.3 | 8 | 48 (8) | 2 |
+| 10.1 | 8 | 52 (8) | 2 |
+| E1 | 4 | 32 (4) | within 4.1 / dentro de 4.1 |
 | E2 | marked in 23, 25 and 28 / marcadas en 23, 25 y 28 | | within 3.5 / dentro de 3.5 |
-| E3 | 10 | 28 | within 5.1 / dentro de 5.1 |
+| E3 | 10 | 28 (10) | within 5.1 / dentro de 5.1 |
 | Total | 428 | | 50 |
 
 ## The game / El juego
 
-The exam is a program that has to end with no errors. Each topic is a module and each question, a test. What is left to master is the `exit code`, and the goal is to reach the exam with `exit code 0`. It uses the words of the big picture and trains the stance the exam asks for: being the compiler and the machine.
+The words of the game, its round, its boss, its points and its `exit code` are built ([TEACHING.md](TEACHING.md)). Still to build:
 
-El examen es un programa que tiene que terminar sin errores. Cada tema es un módulo y cada pregunta, un test. Lo que falta dominar es el `exit code`, y la meta es llegar al examen con `exit code 0`. Usa las palabras del panorama y entrena la postura que pide el examen: ser el compilador y la máquina.
+Las palabras del juego, su ronda, su jefe, sus puntos y su `exit code` están construidos ([TEACHING.md](TEACHING.md)). Falta construir:
 
 | Mechanic / Mecánica | Name | Nombre | Rule | Regla |
 |---|---|---|---|---|
-| Round / Ronda | Incremental compilation | Compilación incremental | 8 questions of a lesson or of a module: first the failed ones, then the new ones | 8 preguntas de una lección o de un módulo: primero las falladas, después las nuevas |
 | Daily round / Ronda diaria | Nightly build | Build nocturno | 5 questions fixed by date, the same for everybody; it keeps the streak | 5 preguntas fijas por fecha, iguales para todos; sostiene la racha |
 | Sudden death / Muerte súbita | Uncaught exception | Excepción sin capturar | Every module mixed; it ends at the first mistake; it keeps the record | Todos los módulos mezclados; termina en el primer error; guarda el récord |
-| Unit boss / Jefe de unidad | Module release | Release del módulo | 10 questions with three `catch` as lives; it is beaten with 8 | 10 preguntas con tres `catch` como vidas; se vence con 8 |
-| Points / Puntos | XP | XP | For each right answer, with an extra for a streak inside the round | Por acierto, con un extra por racha adentro de la ronda |
 | Ranks / Rangos | The way of the big picture: Source, Bytecode, Loaded class, Main thread, Hot code, Runtime image | El camino del panorama: Fuente, Bytecode, Clase cargada, Hilo main, Código caliente, Imagen de ejecución | | |
-| Pending / Lo pendiente | `exit code` | `exit code` | Questions not mastered: a question is mastered with two right answers on different days, and comes back when it is failed | Preguntas sin dominar: una pregunta se domina con dos aciertos en días distintos, y vuelve si se falla |
 
-The round and the boss of each unit arrive with their unit; the daily round, sudden death and the ranks arrive with the exam forms. Progress is kept in the browser and, with the optional sign-in, on the server of the published site. That server keeps labs and checkpoints by lesson: the bank, the points and the forms need a change there.
+The daily round, sudden death and the ranks arrive with the exam forms; the round and the boss of each unit, with their unit. The progress of the bank stays in the browser. With the optional sign-in the server of the published site keeps labs and checkpoints by lesson: the bank, the points and the forms need a change there.
 
-La ronda y el jefe de cada unidad llegan con su unidad; la ronda diaria, la muerte súbita y los rangos llegan con las formas de examen. El progreso queda en el navegador y, con el ingreso opcional, en el servidor del sitio publicado. Ese servidor guarda laboratorios y controles por lección: el banco, los puntos y las formas piden un cambio ahí.
+La ronda diaria, la muerte súbita y los rangos llegan con las formas de examen; la ronda y el jefe de cada unidad, con su unidad. El avance del banco queda en el navegador. Con el ingreso opcional, el servidor del sitio publicado guarda laboratorios y controles por lección: el banco, los puntos y las formas piden un cambio ahí.
 
 ## To settle while building / Para resolver al construir
 
@@ -166,52 +162,6 @@ Un anexo para ese examen no está decidido. Dos cosas lo abaratan y están desde
 The 53 lessons are written, and each one owns its scope, its model and its lab. What is left here of each one is its traps, which the catalog and the bank will take. The title, the objectives and the number of questions are in [`assets/curriculum.js`](../assets/curriculum.js).
 
 Las 53 lecciones están escritas, y cada una es dueña de su alcance, su modelo y su laboratorio. De cada una quedan acá sus trampas, que van a tomar el catálogo y el banco. El título, los objetivos y la cantidad de preguntas están en [`assets/curriculum.js`](../assets/curriculum.js).
-
-### Units 0 and 1 / Unidades 0 y 1
-
-Lessons 00 to 07 are written. What is left of each one is its traps, for the catalog and the bank.
-
-Las lecciones 00 a 07 están escritas. De cada una quedan sus trampas, para el catálogo y el banco.
-
-**00 · Before you start / Antes de empezar**
-
-- Traps: none; it presents the catalog and the five official assumptions of the exam.
-- Trampas: ninguna; presenta el catálogo y las cinco suposiciones oficiales del examen.
-
-**01 · A primitive and an object / Una primitiva y un objeto**
-
-- Traps: the local with no value assigned; the field that looks empty; the copy that does not link.
-- Trampas: la local sin asignar; el campo que parece vacío; la copia que no une.
-
-**02 · Two arrows, one object / Dos flechas, un objeto**
-
-- Traps: `==` between objects with the same content; `equals` not overridden; the change read through the other arrow.
-- Trampas: `==` entre objetos con el mismo contenido; `equals` sin sobrescribir; el cambio que se lee por la otra flecha.
-
-**03 · What travels in a call / Lo que viaja en una llamada**
-
-- Traps: reassigning the parameter does not change the caller; "objects are passed by reference"; the returned value nobody stores.
-- Trampas: reasignar el parámetro no cambia al que llamó; "los objetos se pasan por referencia"; el valor devuelto que nadie guarda.
-
-**04 · A String does not change / Un String no cambia**
-
-- Traps: the result nobody stored; `==` with literals and with concatenation; `+=` creates another object.
-- Trampas: el resultado que nadie guardó; `==` con literales y con concatenación; `+=` crea otro objeto.
-
-**05 · Boxes for primitives / Cajas para primitivas**
-
-- Traps: 127 and 128; the `null` that is unboxed; `==` between `int` and `Integer`; `parseInt` versus `valueOf`.
-- Trampas: 127 y 128; el `null` que se desenvuelve; `==` entre `int` e `Integer`; `parseInt` frente a `valueOf`.
-
-**06 · An array is an object / Un arreglo es un objeto**
-
-- Traps: declarations that do not compile; `length` versus `length()`; `ArrayStoreException`; `==` between arrays; `clone` copies arrows.
-- Trampas: declaraciones que no compilan; `length` frente a `length()`; `ArrayStoreException`; `==` entre arreglos; `clone` copia flechas.
-
-**07 · No arrows left / Sin flechas**
-
-- Traps: counting the eligible objects at a given line; the island of references; `System.gc()` forces nothing; calling a static method through a `null` reference.
-- Trampas: contar los objetos elegibles en una línea dada; la isla de referencias; `System.gc()` no fuerza nada; llamar a un método estático con una referencia `null`.
 
 ### Unit 2. Values and flow / Unidad 2. Valores y flujo
 

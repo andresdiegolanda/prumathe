@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"c274e068708f7c62439ff63d54d121aa4c8cce0a467eafd8e277d5b9ff631529","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":8,"message":"variable lent might not have been initialized"}]},
+    {"file":"q2.java","sha256":"20fed3b0bfdc3c72fc2856d3e802a62dd888189088e7831232741f2ac0b91972","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":6,"message":"variable fee might not have been initialized"}]},
+    {"file":"q2a.java","sha256":"8ad37e7721b1c9a3437c20c1039fa8be04250d6864ede459a998cdb4157bc884","kind":"prints","out":"0\n"},
+    {"file":"q2b.java","sha256":"95791a6ba33fbb65c713782d96c769bf3625ab83940415629549b6245417f79f","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":6,"message":"variable fee might not have been initialized"}]},
+    {"file":"q2c.java","sha256":"466a012ed342980246e4d8b21e1b5d889a6c97aee2767988f2cb969c73a6ebd5","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: <nulltype> cannot be converted to int"}]},
+    {"file":"q2d.java","sha256":"0889a5ed3644265b65a79de0dbd641afd51d36a6ca6b15ffd62e607c3961e4ee","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":7,"message":"variable fee might not have been initialized"}]},
+    {"file":"q3.java","sha256":"1c96de29dde0467bf98e692b211129eaf6efbd9ca32a6c669dea3adfdf6c66ff","kind":"prints","out":"0.0 false\n"},
+    {"file":"q4.java","sha256":"6f6c37b7a1167cad3ad0be16459d264cb6d8cc342c52445993988e2f63f1f7a9","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"},
+    {"file":"q5.java","sha256":"851740cde87d3cdf592f02d3dc368bfcda2449c7315716d8f1afe27bf4ba4d21","kind":"prints","out":"310 96\n100\n"},
+    {"file":"q6.java","sha256":"9fdc49f5a4aaad7d61c581471b391ecaf00785a1f809b5d2b7fd09ed14c31671","kind":"prints","out":"3 8\n3\n"}
+  ]
+}

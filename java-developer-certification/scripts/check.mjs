@@ -9,6 +9,11 @@
    whose every beat names a step of its recording and objects that are in it, a lab whose commands
    name programs of the kit, and a checkpoint whose right answers agree with the records; and when
    a recording does not end as the record of its program says.
+   Of the exam layer (assets/bank) it fails when a question has no record, when its right options
+   are not the ones the record gives, when it lacks a feedback, a trap of the catalog, its source or
+   one of the two languages, when the right option can be guessed by its length or its place, when a
+   lesson does not have the questions of the plan, and when a fragment is there twice, or is the one
+   of a checkpoint question.
    It also validates the big picture with its own engine, and compares it with the recordings: every
    cell of the scene with the instant it says it draws, what every step of a magnifier states with
    its step of the recording, and the line every stop names with the line that ran.
@@ -200,10 +205,12 @@ const world = { window: {} };
 for (const f of ['assets/figures.js', 'assets/glossary.js', 'assets/reference.js', 'assets/memory.js', 'assets/models.js', ...files.filter((x) => /^assets\/traces\/.*\.js$/.test(x)).sort()]) vm.runInNewContext(read(f), world);
 const { JAVA_MODELS: models, JAVA_REFERENCE: refs, JAVA_GLOSSARY: glossary, JavaMemory: memory } = world.window;
 const traces = world.window.JAVA_TRACES || {};
+// The recordings of the questions and of the traps come from fragments; the others, from models.
+const treeOf = (key) => (/^(control|bank|traps)\//.test(key) ? 'fragments' : 'models');
 // A recording is another run of a program that has a record: same text, same JDK, same end.
 for (const [key, t] of Object.entries(traces)) {
   const where = `assets/traces (${key})`;
-  const r = results.get(key.startsWith('control/') ? key : 'models/' + key);
+  const r = results.get(treeOf(key) === 'fragments' ? key : 'models/' + key);
   if (!r) {
     fail(where, 'is the recording of a program that has no record; run node scripts/verify.mjs');
     continue;
@@ -211,7 +218,7 @@ for (const [key, t] of Object.entries(traces)) {
   if (t.jdk !== course.jdk) fail(where, `was recorded with JDK ${t.jdk}; the course pins ${course.jdk}`);
   // The recording of a folder is its commands: what each one printed is what its record says, and the graph is of the modules its files declare.
   if (t.project) {
-    const at = `${key.startsWith('control/') ? 'fragments' : 'models'}/${key}`, dir = rel(at);
+    const at = `${treeOf(key)}/${key}`, dir = rel(at);
     // It has been said: run.txt chooses a file that is not there.
     if (chosenOf(dir).some((f) => !files.includes(`${at}/${f}`))) continue;
     if (t.sha256 !== r.sha256 || t.source.join('\n') !== textOf(dir, chosenOf(dir)) || t.others.join() !== filesOf(dir).filter((f) => !chosenOf(dir).includes(f)).join()) fail(where, 'is behind its program; run node scripts/verify.mjs');
@@ -230,7 +237,7 @@ for (const [key, t] of Object.entries(traces)) {
   if (sha(t.source.join('\n') + '\n') !== r.sha256) fail(where, 'is behind its program; run node scripts/verify.mjs');
   const end = t.kind === 'runs' ? t.steps[t.steps.length - 1] : null;
   const kind = t.kind === 'compile-error' ? 'compile-error' : end?.exception ? 'throws' : end?.stuck ? 'timeout' : r.kind === 'exit' ? 'exit' : 'prints';
-  if (end?.stuck) endless.delete(`${key.startsWith('control/') ? 'fragments' : 'models'}/${key}.java`);
+  if (end?.stuck) endless.delete(`${treeOf(key)}/${key}.java`);
   if (kind !== r.kind || (end && end.out !== r.out) || (end?.exception && end.exception.type !== r.exception)) fail(where, `does not end as its record says: ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
 }
 // How many objects nothing reaches once a line has run, counted on the recording of a fragment.
@@ -341,11 +348,121 @@ for (const f of course.faq) {
   for (const s of f.see ?? []) if (!written.has(s)) fail('assets/curriculum.js', `a frequent question sends to ${s}, which is not a written lesson`);
 }
 // What the build generates from the fragments is the code that was recorded.
-const shown = load('assets/fragments.js', 'JAVA_FRAGMENTS');
+const shown = { ...load('assets/fragments.js', 'JAVA_FRAGMENTS'), ...load('assets/fragments-bank.js', 'JAVA_FRAGMENTS') };
 for (const [key, r] of results) {
-  if (!key.startsWith('control/') && !key.startsWith('bank/') && !key.startsWith('exam/') && !key.startsWith('picture/')) continue;
+  if (!/^(control|bank|traps|exam|picture)\//.test(key)) continue;
   if (!shown[key] || shown[key].kind !== r.kind || sha(shown[key].code + '\n') !== r.sha256) fail('assets/fragments.js', `is behind ${key}; run node scripts/build.mjs`);
 }
+
+// The exam layer: the traps, the cards and the bank of each lesson that has them (assets/bank/NN.js).
+const banks = files.filter((f) => /^assets\/bank\/\d\d\.js$/.test(f)).sort();
+for (const f of ['assets/bank.js', ...banks]) vm.runInNewContext(read(f), world);
+const Bank = world.window.JavaBank, layer = Object.values(Bank.lessons);
+const ruled = (at, key) => {
+  const [title, url, day] = refs.rules[key] ?? [];
+  if (!title || !/^https:\/\/docs\.oracle\.com\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(at, `names the source ${key}, which assets/reference.js does not have with its title, its official address and the day it was read`);
+};
+// The drawing a question or a trap opens, checked as the scene of a lesson.
+const drawing = (at, lesson, key, see) => {
+  const own = models[lesson.visual] ?? {}, show = own.asks?.[key] ?? own.show;
+  models[key] = { show, scenes: [{ program: key }] };
+  for (const p of memory.problems(key, models[key], () => (see?.after === undefined ? [] : [see]))) fail(at, p);
+};
+const used = new Set(), trapIds = new Set(), bankIds = new Set();
+let bankQuestions = 0, bankTraps = 0, bankCards = 0;
+const places = (at, list) => {
+  const n = [];
+  for (const q of list) for (const i of q.right) n[i] = (n[i] ?? 0) + 1;
+  const total = n.reduce((a, b) => a + (b ?? 0), 0), most = Math.max(...n.map((x) => x ?? 0));
+  if (most > total / 3) fail(at, `has ${most} of its ${total} right options in place ${String.fromCharCode(65 + n.indexOf(most))}: no place can have more than a third`);
+};
+if (banks.length !== layer.length) fail('assets/bank', `has ${banks.length} files and ${layer.length} lessons`);
+for (const l of layer) {
+  const nn = String(l.number).padStart(2, '0'), where = `assets/bank/${nn}.js`, lesson = course.lessons[l.number];
+  if (!lesson || lesson.slug !== l.slug || !banks.includes(where)) {
+    fail(where, `is not the one of lesson ${l.number}, ${l.slug}`);
+    continue;
+  }
+  if (!lesson.objectives.includes(l.objective)) fail(where, `goes to objective ${l.objective}, which the lesson does not teach`);
+  if (!l.exams?.includes(exam.code)) fail(where, `does not say that it holds for exam ${exam.code}`);
+  if (l.bank.length !== lesson.bank) fail(where, `has ${l.bank.length} questions, and the plan gives it ${lesson.bank}`);
+  if (l.traps.length < 3 || l.traps.length > 7) fail(where, `names ${l.traps.length} traps; a lesson names from three to seven`);
+  for (const x of l.traps) {
+    const at = `${where} trap ${x.id}`;
+    bankTraps++;
+    if (trapIds.has(x.id)) fail(at, 'has the id of another trap');
+    trapIds.add(x.id);
+    used.add(x.fragment);
+    if (!both(x.name) || !both(x.rule) || !both(x.see)) fail(at, 'needs its name, its rule and what its drawing shows, in both languages');
+    ruled(at, x.source);
+    if (!results.has(x.fragment)) fail(at, `its example ${x.fragment} has no record; run node scripts/verify.mjs`);
+    else drawing(at, lesson, x.fragment, x.see);
+    if (traces[x.fragment]?.kind === 'runs' && x.see?.after === undefined) fail(at, 'its example runs, so it has to say at which step of the drawing it shows');
+    if (!l.bank.some((q) => q.trap === x.id)) fail(at, 'is set by no question of its lesson');
+  }
+  for (const c of l.cards) {
+    const at = `${where} card ${c.id}`;
+    bankCards++;
+    if (!both(c.front) || !both(c.back) || c.rows?.some((r) => r.length !== 2 || r.some((x) => !(typeof x === 'string' ? x : both(x))))) fail(at, 'needs its two sides in both languages');
+    ruled(at, c.source);
+  }
+  if (!l.cards.length) fail(where, 'has no review cards');
+  for (const q of l.bank) {
+    const at = `${where} question ${q.id}`;
+    bankQuestions++;
+    if (!/^[a-z0-9-]+\/q\d+$/.test(q.id) || bankIds.has(q.id)) fail(at, 'needs an id of its own: q and a number');
+    bankIds.add(q.id);
+    if (!both(q.stem)) fail(at, 'needs its stem in both languages');
+    if (!l.traps.some((x) => x.id === q.trap)) fail(at, `sets the trap ${q.trap}, which its lesson does not have in the catalog`);
+    if (!q.source.length) fail(at, 'has no source');
+    q.source.forEach((s) => ruled(at, s));
+    if (q.options.length < 4 || q.options.length > 6) fail(at, `has ${q.options.length} options; a question of the bank has from four to six`);
+    if (!q.right.length || q.right.length === q.options.length) fail(at, 'needs at least a right option and a wrong one');
+    const own = results.get(q.fragment);
+    if (own) {
+      used.add(q.fragment);
+      drawing(at, lesson, q.fragment, q.see);
+    } else if (!q.options.every((o) => o.is?.ran)) fail(at, `has no record of ${q.fragment}; run node scripts/verify.mjs`);
+    q.options.forEach((o, i) => {
+      const L = String.fromCharCode(65 + i);
+      if (!both(o.text)) fail(at, `option ${L} needs its text in both languages`);
+      if (!both(o.feedback)) fail(at, `option ${L} has no feedback in both languages`);
+      if (!o.is) return fail(at, `option ${L} states nothing that can be compared, and names no source`);
+      if (o.is.cites) return ruled(at, o.is.cites);
+      const key = Bank.fragmentOf(q, o), r = results.get(key);
+      if (o.is.ran) {
+        used.add(key);
+        if (!r) return fail(at, `option ${L} has no record of ${key}; run node scripts/verify.mjs`);
+        drawing(at, lesson, key, o.is);
+      }
+      if (r && Bank.agrees(o.is, r, traces[key], memory) !== q.right.includes(i)) fail(at, `${q.right.includes(i) ? 'marks as right option ' + L + ', and' : 'does not mark as right option ' + L + ', and'} ${key} did ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
+    });
+    if (q.kind === 'result' && !(q.options.some((o) => o.is?.kind === 'compile-error') && q.options.some((o) => o.is?.kind === 'throws'))) fail(at, 'asks for the result, so its options have to include that it does not compile and that it throws an exception');
+    for (const lang of ['en', 'es']) {
+      const long = (i) => q.options[i].text?.[lang]?.length ?? 0, most = Math.max(...q.right.map(long));
+      if (!q.options.some((_, i) => !q.right.includes(i) && long(i) >= most)) fail(at, `its right option is the longest one in ${lang}`);
+      const said = { 2: { en: 'two', es: 'dos' }, 3: { en: 'three', es: 'tres' } }[q.right.length]?.[lang];
+      if (q.right.length > 1 && !q.stem?.[lang]?.includes(said)) fail(at, `does not say in ${lang} how many options are right`);
+    }
+  }
+  places(where, l.bank);
+}
+if (layer.length) places('assets/bank', layer.flatMap((l) => l.bank));
+for (const key of results.keys()) if (/^(bank|traps)\//.test(key) && !used.has(key)) fail(`fragments/${key}.java`, 'is used by no question and no trap');
+// The same code twice, or code of a checkpoint in the bank: what changes is only the spaces.
+const codes = new Map(), kinds = ['control', 'bank', 'exam', 'traps'];
+for (const key of kinds.flatMap((kind) => [...results.keys()].filter((k) => k.startsWith(kind + '/')))) {
+  const same = shown[key]?.code.replace(/\bclass \w+(?= \{\n  (?:public )?static)/, 'class').replace(/\s+/g, '');
+  if (same && codes.has(same)) fail(`fragments/${key}`, `is the same code as ${codes.get(same)}`);
+  else codes.set(same, key);
+}
+const index = load('assets/bank/index.js', 'JAVA_BANK_INDEX');
+for (const l of layer) {
+  const x = index.lessons[l.number];
+  if (JSON.stringify([x?.slug, x?.questions, x?.traps.map((y) => [y.id, y.name.en, y.name.es]), x?.cards]) !== JSON.stringify([l.slug, l.bank.map((q) => q.id), l.traps.map((y) => [y.id, y.name.en, y.name.es]), l.cards.length])) fail('assets/bank/index.js', `is behind lesson ${l.number}; run node scripts/build.mjs`);
+  if (!fs.existsSync(rel(`practice-unit-${course.lessons[l.number]?.unit}.html`))) fail('assets/bank', `lesson ${l.number} has no page of its unit; run node scripts/build.mjs`);
+}
+if (!fs.existsSync(rel('practice.html')) || !read('assets/app.js').includes('${practiceLink()}')) fail('practice.html', 'is missing, or the home page does not link it');
 
 // 6. The big picture. The shared engine validates its data; what it says of memory is compared
 //    with the recordings, and every lesson and command it names with the lessons.
@@ -450,4 +567,4 @@ if (failures.length > 0) {
   console.error(`\n${failures.length} problem${failures.length === 1 ? '' : 's'} found.`);
   process.exit(1);
 }
-console.log(`PASS: ${text.size} text files, ${course.lessons.length} of ${all.length} lessons written in ${course.units.length} units, ${ids.size} objectives of the exam covered, ${questions} checkpoint questions, ${fragments} programs in ${folders.size} folders with a record of JDK ${course.jdk}. Big picture: ${Object.keys(picture.nodes).length} pieces, ${picture.journeys.length} journeys, ${stops} stops (${recorded} on a recording), ${Object.keys(picture.lupas).length} magnifiers with ${Object.values(picture.lupas).reduce((n, m) => n + m.steps.length, 0)} steps, ${facts} statements compared with the recordings.`);
+console.log(`PASS: ${text.size} text files, ${course.lessons.length} of ${all.length} lessons written in ${course.units.length} units, ${ids.size} objectives of the exam covered, ${questions} checkpoint questions, ${fragments} programs in ${folders.size} folders with a record of JDK ${course.jdk}. Exam layer: ${bankQuestions} questions of the bank, ${bankTraps} traps and ${bankCards} review cards in ${layer.length} lessons. Big picture: ${Object.keys(picture.nodes).length} pieces, ${picture.journeys.length} journeys, ${stops} stops (${recorded} on a recording), ${Object.keys(picture.lupas).length} magnifiers with ${Object.values(picture.lupas).reduce((n, m) => n + m.steps.length, 0)} steps, ${facts} statements compared with the recordings.`);

@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Copy.java","sha256":"ab727bf9e7b3e472d95bfac8ec95ec74cf54f1ccb606e2f08fa48a3cb23f2d3b","kind":"prints","out":"4\n"},
+    {"file":"Field.java","sha256":"17dc1b811c2a2f82edd0297e9a4673e7ecce176c2d6c48d709758afa8386ece7","kind":"prints","out":"0\nnull\n"},
+    {"file":"Local.java","sha256":"1cb2a48d23bbbc6332c83de581a46c381e90c10b8ed20772819c506095048503","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":4,"message":"variable days might not have been initialized"}]}
+  ]
+}

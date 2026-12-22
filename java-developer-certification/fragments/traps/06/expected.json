@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Declared.java","sha256":"f7266a33c01f0ad3666d8b1d4f0c41ec3aa9f168196fc2f1265c3d753494f249","kind":"compile-error","errors":[{"code":"compiler.err.array.dimension.missing","line":3,"message":"array dimension missing"}]},
+    {"file":"Length.java","sha256":"9b2b99302eaa00d0f25ea5b95c57ff1b4040dcadab61c87909a0185deed11032","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method length()\n  location: variable days of type int[]"}]},
+    {"file":"SameNumbers.java","sha256":"b3e18a7fa541cdf003834064496a32f216ba1959faeb95957edffe335bda4deb","kind":"prints","out":"false\n"},
+    {"file":"Shared.java","sha256":"37089714d2d3cafdd27b3ac94e14c8e001c500ce050505e9c398cdc73e5a48b5","kind":"prints","out":"30\n"},
+    {"file":"Stored.java","sha256":"ee4ab6674f46a875bd420bf490b34855a5b24e38fc58386d96817f9c480f38a5","kind":"throws","exception":"java.lang.ArrayStoreException","message":"java.lang.Integer","line":4,"out":""}
+  ]
+}

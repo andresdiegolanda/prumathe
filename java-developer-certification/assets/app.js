@@ -5,7 +5,8 @@
     $ = (s) => document.querySelector(s);
   const id = document.body.dataset.lesson,
     about = document.body.dataset.page === 'about',
-    home = id === undefined && !about,
+    practising = document.body.dataset.page === 'practice',
+    home = id === undefined && !about && !practising,
     prefix = id === undefined ? '' : '../';
   let lang = 'en',
     progress = {},
@@ -39,7 +40,7 @@
   const query = new URLSearchParams(location.search);
   if (['en', 'es'].includes(query.get('lang'))) lang = query.get('lang');
   if (id !== undefined) {
-    if (['learn', 'lab', 'check', 'sources'].includes(query.get('view')))
+    if (['learn', 'lab', 'check', 'exam', 'sources'].includes(query.get('view')))
       currentTab = query.get('view');
     frame = Math.max(0, Math.min(2, Number(query.get('step')) || 0));
   }
@@ -86,6 +87,16 @@
   function aboutLink() {
     return `${prefix}the-exam.html?lang=${lang}&theme=${theme}`;
   }
+  /* The exam layer (assets/practice.js), in its own pages and in the lessons that have a part of it. */
+  const practice = window.JavaPractice
+    ? window.JavaPractice({ t, L, e, gloss, course, refs, prefix, link, lang: () => lang, theme: () => theme, render: () => render(), modelOf, address: (q) => { try { history.replaceState({}, '', '?' + q); } catch {} } })
+    : null;
+  const examTab = lesson && practice?.forLesson(lesson);
+  if (currentTab === 'exam' && !examTab) currentTab = 'learn';
+  const TABS = ['learn', 'lab', 'check', ...(examTab ? ['exam'] : []), 'sources'];
+  function practiceLink() {
+    return `${prefix}practice.html?lang=${lang}&theme=${theme}`;
+  }
   function save() {
     try {
       localStorage.setItem('java-course-language', lang);
@@ -104,7 +115,7 @@
     return course.lessons.filter((l) => progress[l.slug]?.quiz && progress[l.slug]?.lab).length;
   }
   function header() {
-    return `<header><span class="brand"><a class="brand-site" href="https://prumathe.com/" aria-label="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}" title="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}">${icon}</a><a class="brand-course" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}"><span><strong>Java SE 21 Developer</strong><small>${t('Exam 1Z0-830 · a visual guide', 'Examen 1Z0-830 · una guía visual')}</small></span></a></span><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / JAVA SE 21 · 1Z0-830</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><a class="btn extra" href="${aboutLink()}">${t('The exam', 'El examen')}</a><button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/java-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
+    return `<header><span class="brand"><a class="brand-site" href="https://prumathe.com/" aria-label="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}" title="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}">${icon}</a><a class="brand-course" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}"><span><strong>Java SE 21 Developer</strong><small>${t('Exam 1Z0-830 · a visual guide', 'Examen 1Z0-830 · una guía visual')}</small></span></a></span><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / JAVA SE 21 · 1Z0-830</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><a class="btn extra" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn extra" href="${practiceLink()}">${t('Practice', 'Entrenar')}</a><button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/java-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
   }
   // The published version, when the site build wrote it into the page: date and commit,
   // shown on the course home in place of the motto.
@@ -170,7 +181,7 @@
         ? `<a class="unit-row ${i === homeUnit ? 'mobile-active' : ''}" href="${link(group[0])}">${body}<span class="unit-arrow" aria-hidden="true">↗</span></a>`
         : `<span class="unit-row unit-later ${i === homeUnit ? 'mobile-active' : ''}">${body}<span class="unit-soon">${t('soon', 'pronto')}</span></span>`;
     };
-    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM WHAT A VARIABLE HOLDS TO EXAM 1Z0-830', 'DE QUÉ GUARDA UNA VARIABLE AL EXAMEN 1Z0-830')}</span><h1>${t('Learn Java.<br>See every<br><em>box and arrow.</em>', 'Aprendé Java.<br>Mirá cada<br><em>caja y flecha.</em>')}</h1><p class="home-lead">${t('Follow a value. Copy an arrow. Watch the compiler stop a line. Then answer what the exam asks: what does this code do?', 'Seguí un valor. Copiá una flecha. Mirá cómo el compilador frena una línea. Y después respondé lo que pregunta el examen: ¿qué hace este código?')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${score() ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn" href="${prefix}downloads/java-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('OF', 'DE')} ${total} ${t('LESSONS', 'LECCIONES')}</span><span>JDK ${e(course.jdk.split('+')[0])}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(total - 1).padStart(2, '0')}</span></div>${course.units.map(row).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the models. An independent course: the exam is Oracle’s.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos. Un curso independiente: el examen es de Oracle.')}</p></section></main>`;
+    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM WHAT A VARIABLE HOLDS TO EXAM 1Z0-830', 'DE QUÉ GUARDA UNA VARIABLE AL EXAMEN 1Z0-830')}</span><h1>${t('Learn Java.<br>See every<br><em>box and arrow.</em>', 'Aprendé Java.<br>Mirá cada<br><em>caja y flecha.</em>')}</h1><p class="home-lead">${t('Follow a value. Copy an arrow. Watch the compiler stop a line. Then answer what the exam asks: what does this code do?', 'Seguí un valor. Copiá una flecha. Mirá cómo el compilador frena una línea. Y después respondé lo que pregunta el examen: ¿qué hace este código?')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${score() ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${practiceLink()}">▶ ${t('Train for the exam', 'Entrená para el examen')}</a><a class="btn" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn" href="${prefix}downloads/java-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('OF', 'DE')} ${total} ${t('LESSONS', 'LECCIONES')}</span><span>JDK ${e(course.jdk.split('+')[0])}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(total - 1).padStart(2, '0')}</span></div>${course.units.map(row).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the models. An independent course: the exam is Oracle’s.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos. Un curso independiente: el examen es de Oracle.')}</p></section></main>`;
   }
   /* The page of the exam: its sheet and its topics as Oracle publishes them (assets/exam.js), and
      next to every objective the lessons that teach it. */
@@ -209,10 +220,11 @@
   }
   function mainView() {
     if (reading()) return documentView();
-    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
+    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs${examTab ? ' five' : ''}" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
       ['learn', t('Understand', 'Entendé'), '3'],
       ['lab', t('Lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
+      ...(examTab ? [['exam', t('Exam', 'Examen'), '▶']] : []),
       ['sources', t('Go deeper', 'Profundizá'), '↗'],
     ]
       .map(
@@ -226,6 +238,7 @@
   function panelContent() {
     if (currentTab === 'check') return quizView();
     if (currentTab === 'sources') return sourcesView();
+    if (currentTab === 'exam') return practice.lessonView(lesson);
     const data = window.JavaVisuals.render(lesson.visual, frame, sim, lang, theme);
     return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn step-btn" data-anim-step="-1" aria-label="${t('Previous step', 'Paso anterior')}">◀ ${t('Step', 'Paso')}</button><button class="btn primary step-btn" data-anim-step="1" aria-label="${t('Next step', 'Paso siguiente')}">${t('Step', 'Paso')} ▶</button><span class="step-count"></span>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><p class="model-note">${t('This model plays in your browser, from a recording of its code on the pinned JDK. The lab is real code that runs on your machine.', 'Este modelo se reproduce en tu navegador, desde una grabación de su código en el JDK fijado. El laboratorio es código real que corre en tu máquina.')}</p>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/java-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Lab activity', 'Actividad de laboratorio') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
   }
@@ -372,19 +385,20 @@
   }
   /* A question opens its model: the recording of its own fragment, with the drawing of the course,
      step by step. It is offered once the question has an answer. */
-  function openQuestionModel(qi) {
-    const q = lesson.quiz[qi], trace = (window.JAVA_TRACES || {})[q.fragment];
-    if (!trace) return;
+  /* The recording of a fragment, drawn with what its lesson adds to the drawing: how many steps it
+     is walked in, what each one says, and at which one it opens, see, as a beat names it. */
+  function modelOf(fragment, visual, see = null) {
+    const trace = (window.JAVA_TRACES || {})[fragment];
     // A question can ask for a panel of its own: asks, in its model.
-    const model = window.JAVA_MODELS[lesson.visual] || {}, shows = (model.asks || {})[q.fragment] || model.show;
-    const name = 'question:' + q.fragment;
-    window.JAVA_MODELS[name] = { show: shows, scenes: [{ program: q.fragment }] };
+    const model = window.JAVA_MODELS[visual] || {}, shows = (model.asks || {})[fragment] || model.show;
+    const name = 'question:' + fragment;
+    window.JAVA_MODELS[name] = { show: shows, scenes: [{ program: fragment }] };
     const v = JavaVisuals.render(name, 0, {}, lang, theme);
     // A line that evaluates an expression is walked part by part when the lesson shows its tape.
     const keys = trace.kind === 'runs' ? JavaMemory.walk(trace, shows) : [];
     const steps = keys.map((key) => JavaMemory.stepAt(trace, key).s);
-    let k = 0;
-    const caption = () => {
+    const beat = see && steps.length ? JavaVisuals.beats([{ en: '', es: '', ...see }], lang, theme, { visual: name, frame: 0, sim: {} })[0] : null;
+    const caption = (k) => {
       if (!steps.length) return t('The compiler stops this code: there are no steps to walk.', 'El compilador frena este código: no hay pasos que recorrer.');
       const s = steps[k];
       // A program that is a folder is walked command by command.
@@ -402,25 +416,43 @@
       if (s.call) return t(`Line ${s.line} calls a method of the program: its frame is open.`, `La línea ${s.line} llama a un método del programa: su marco está abierto.`);
       return t(`Line ${s.line} has just run.`, `La línea ${s.line} acaba de ejecutarse.`);
     };
+    return {
+      svg: v.svg,
+      total: steps.length,
+      start: beat ? Math.max(0, keys.indexOf(beat.step)) : 0,
+      caption,
+      show: (area, k) => {
+        if (steps.length) area.querySelectorAll('.mem-step').forEach((g) => g.classList.toggle('off', +g.dataset.step !== keys[k]));
+        area.querySelectorAll('.anim-mark').forEach((n) => n.classList.remove('anim-mark'));
+        if (beat && keys[k] === beat.step) (beat.mark || []).forEach((m) => area.querySelector(`[data-node="${m}"]`)?.classList.add('anim-mark'));
+      },
+      bind: (area) => bindObjects(v, area),
+    };
+  }
+  function openQuestionModel(qi) {
+    const q = lesson.quiz[qi];
+    if (!(window.JAVA_TRACES || {})[q.fragment]) return;
+    const m = modelOf(q.fragment, lesson.visual);
+    let k = 0;
     dialog(
       t('The question, step by step', 'La pregunta, paso a paso'),
-      `<div class="expanded-model question-model" id="qmodel">${v.svg}</div><div class="diagram-tools">${steps.length ? `<button class="btn step-btn" data-q-step="-1">◀ ${t('Step', 'Paso')}</button><button class="btn primary step-btn" data-q-step="1">${t('Step', 'Paso')} ▶</button><span class="step-count" id="q-count"></span>` : ''}</div><p id="q-caption" aria-live="polite"></p>`,
+      `<div class="expanded-model question-model" id="qmodel">${m.svg}</div><div class="diagram-tools">${m.total ? `<button class="btn step-btn" data-q-step="-1">◀ ${t('Step', 'Paso')}</button><button class="btn primary step-btn" data-q-step="1">${t('Step', 'Paso')} ▶</button><span class="step-count" id="q-count"></span>` : ''}</div><p id="q-caption" aria-live="polite"></p>`,
     );
     $('#dialog').classList.add('wide-dialog');
     const show = () => {
-      if (steps.length) $('#qmodel').querySelectorAll('.mem-step').forEach((g) => g.classList.toggle('off', +g.dataset.step !== keys[k]));
-      if ($('#q-count')) $('#q-count').textContent = `${t('step', 'paso')} ${k + 1} / ${steps.length}`;
-      $('#q-caption').textContent = caption();
+      m.show($('#qmodel'), k);
+      if ($('#q-count')) $('#q-count').textContent = `${t('step', 'paso')} ${k + 1} / ${m.total}`;
+      $('#q-caption').textContent = m.caption(k);
     };
     document.querySelectorAll('[data-q-step]').forEach(
       (el) =>
         (el.onclick = () => {
-          k = Math.max(0, Math.min(steps.length - 1, k + +el.dataset.qStep));
+          k = Math.max(0, Math.min(m.total - 1, k + +el.dataset.qStep));
           show();
         }),
     );
     show();
-    bindObjects(v, $('#qmodel'));
+    m.bind($('#qmodel'));
   }
   function quizCompletion() {
     return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? t('✓ Lab, marked by you', '✓ Laboratorio, marcado por vos') : t('○ Lab', '○ Laboratorio')} &nbsp; ${progress[lesson.slug]?.quiz ? t('✓ Checkpoint, passed', '✓ Control, aprobado') : t('○ Checkpoint', '○ Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to lab', 'Volvé al laboratorio')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
@@ -452,6 +484,7 @@
       ['learn', t('Understand', 'Entendé')],
       ['lab', t('Lab', 'Laboratorio')],
       ['check', t('Checkpoint', 'Control')],
+      ...(examTab ? [['exam', t('Exam', 'Examen')]] : []),
       ['sources', t('Go deeper', 'Profundizá')],
     ];
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
@@ -459,8 +492,9 @@
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Lab', 'Laboratorio')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/java-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div></section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
+    const exam = examTab ? `<section class="doc-section" id="doc-exam"><h2 class="doc-title">${t('Exam', 'Examen')}</h2><div class="reference-wrap">${practice.lessonView(lesson)}</div></section>` : '';
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
-    return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}</main></div>`;
+    return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${exam}${sources}</main></div>`;
   }
   function sourcesView() {
     const source = refs.sources[lesson.source];
@@ -471,25 +505,27 @@
     document.documentElement.dataset.theme = theme;
     document.title = about
       ? t('The exam', 'El examen') + ' · Java SE 21 Developer'
+      : practising
+        ? practice.title() + ' · Java SE 21 Developer'
       : home
         ? t('Java SE 21 Developer. A visual guide to exam 1Z0-830', 'Java SE 21 Developer. Una guía visual del examen 1Z0-830')
         : L(lesson.title) + ' · Java SE 21 Developer';
     const scrolled = window.scrollY;
     stopAnimation();
     $('#app').innerHTML =
-      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
+      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : practising ? practice.screen() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
     fitLessons();
     // The reading skin scrolls the document; a re-render must not send the reader back to the top.
     if (theme === 'reading' && scrolled) window.scrollTo(0, scrolled);
   }
   function updateURL() {
-    if (!lesson) return;
+    if (!lesson && !practising) return;
     const u = new URL(location.href);
     u.searchParams.set('lang', lang);
     u.searchParams.set('theme', theme);
-    u.searchParams.set('view', currentTab);
-    if (currentTab === 'learn') u.searchParams.set('step', frame);
+    if (lesson) u.searchParams.set('view', currentTab);
+    if (lesson && currentTab === 'learn') u.searchParams.set('step', frame);
     else u.searchParams.delete('step');
     try {
       history.replaceState({}, '', u);
@@ -643,6 +679,7 @@
         location.href = link(course.lessons.find((l) => l.unit === +event.target.value));
       };
     bindObjects();
+    if (practising) practice.bind();
   }
   function bindObjects(model = null, target = null) {
     (target || document).querySelectorAll('[data-node]').forEach((el) => {
@@ -1256,11 +1293,14 @@
       return;
     if (ev.target.getAttribute('role') === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(ev.key)) {
       ev.preventDefault();
-      const tabs = ['learn', 'lab', 'check', 'sources'];
-      currentTab = tabs[(tabs.indexOf(currentTab) + (ev.key === 'ArrowRight' ? 1 : 3)) % 4];
+      currentTab = TABS[(TABS.indexOf(currentTab) + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
       surface = currentTab === 'lab' ? 'notes' : 'visual';
       updatePanel();
       $('#tab-' + currentTab)?.focus();
+      return;
+    }
+    if (practising && practice.key(ev)) {
+      ev.preventDefault();
       return;
     }
     if (ev.key.toLowerCase() === 'g') openGlossary();

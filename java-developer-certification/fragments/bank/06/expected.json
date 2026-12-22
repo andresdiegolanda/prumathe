@@ -1,0 +1,17 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1a.java","sha256":"2d82c69a08e049cb4e76fa3be835ab8b6042e16738150718127a19b2348b2be7","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":3,"message":"']' expected"},{"code":"compiler.err.not.stmt","line":3,"message":"not a statement"},{"code":"compiler.err.not.stmt","line":3,"message":"not a statement"}]},
+    {"file":"q1b.java","sha256":"ee6a39c3293d57a7193dfc4a6e8b4891d17fea96d73d2add35c415543faa5ec1","kind":"prints","out":""},
+    {"file":"q1c.java","sha256":"0dea2e84d6c45df00538bdf945eefb8835c6e854399fab89d767938a04f2da78","kind":"prints","out":""},
+    {"file":"q1d.java","sha256":"d720d087315f42a411661caef0b9b8252b04ba40d4c9d94488d97328d00e055d","kind":"compile-error","errors":[{"code":"compiler.err.illegal.array.creation.both.dimension.and.initialization","line":3,"message":"array creation with both dimension expression and initialization is illegal"}]},
+    {"file":"q2.java","sha256":"81485e1e3791dbba924da07b9140e62f1965983c4042154cc0c0ddb43b183936","kind":"prints","out":"2 3 1"},
+    {"file":"q3.java","sha256":"6c0e9156c38aebf480f5c5edac37e474c4451deccf938a8473b98a99af7ecd63","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":5,"message":"cannot find symbol\n  symbol:   method length()\n  location: variable names of type java.lang.String[]"},{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable length\n  location: class java.lang.String"}]},
+    {"file":"q4.java","sha256":"f0c7adb3baf1e9599eeb849932bf02ed79240bc640046d165f910aaa6af5c76a","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 4 out of bounds for length 4","line":6,"out":"7\n"},
+    {"file":"q5.java","sha256":"c83403881c778f58de48dc61be893841790415bfda714d5fa7ab984082f1c8eb","kind":"throws","exception":"java.lang.ArrayStoreException","message":"java.lang.String","line":5,"out":""},
+    {"file":"q6.java","sha256":"e606e0e5ccc85c285669676d6f050c195c1f53e1b90f39dbca0e4c0feeb29c3a","kind":"prints","out":"false false true"},
+    {"file":"q7.java","sha256":"423d34346ff218b979f4c277399e73730c81aa1cda52bb1bc73edba2c254f292","kind":"prints","out":"90 0"},
+    {"file":"q8.java","sha256":"d3525377ea273ee80f398798058e9c59c9bb876f654893730300934a53b356cc","kind":"prints","out":"9 3"}
+  ]
+}

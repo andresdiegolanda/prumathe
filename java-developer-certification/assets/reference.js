@@ -2,8 +2,43 @@
    Language Specification for Java SE 21, or the page of the API documentation of Java SE 21, that
    treats the subject of the lesson. further has the other sources that a lesson of unit 2 onwards
    says something from, by the slug of the lesson, each with the day it was read. picture has the sources of what the big picture says and no
-   lesson does, each with the day it was read. The glossary of the course is assets/glossary.js. */
+   lesson does, each with the day it was read. rules has the rule that decides each question, each trap
+   and each card of the exam layer (assets/bank), by the number of its section or by the name of its
+   page, each with the day it was read. The glossary of the course is assets/glossary.js. */
 window.JAVA_REFERENCE = {
+  rules: {
+    'jls-3.10.5': ['JLS 21, 3.10.5: String Literals', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.5', '2026-12-22'],
+    'jls-4.2': ['JLS 21, 4.2: Primitive Types and Values', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2', '2026-12-22'],
+    'jls-4.3.1': ['JLS 21, 4.3.1: Objects', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3.1', '2026-12-22'],
+    'jls-4.12.4': ['JLS 21, 4.12.4: final Variables', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.4', '2026-12-22'],
+    'jls-4.12.5': ['JLS 21, 4.12.5: Initial Values of Variables', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12.5', '2026-12-22'],
+    'jls-5.1.7': ['JLS 21, 5.1.7: Boxing Conversion', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7', '2026-12-22'],
+    'jls-5.1.8': ['JLS 21, 5.1.8: Unboxing Conversion', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.8', '2026-12-22'],
+    'jls-8.4.1': ['JLS 21, 8.4.1: Formal Parameters', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.1', '2026-12-22'],
+    'jls-10.2': ['JLS 21, 10.2: Array Variables', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.2', '2026-12-22'],
+    'jls-10.4': ['JLS 21, 10.4: Array Access', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.4', '2026-12-22'],
+    'jls-10.5': ['JLS 21, 10.5: Array Store Exception', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.5', '2026-12-22'],
+    'jls-10.7': ['JLS 21, 10.7: Array Members', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html#jls-10.7', '2026-12-22'],
+    'jls-12.6.1': ['JLS 21, 12.6.1: Implementing Finalization', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.6.1', '2026-12-22'],
+    'jls-14.8': ['JLS 21, 14.8: Expression Statements', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.8', '2026-12-22'],
+    'jls-14.17': ['JLS 21, 14.17: The return Statement', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.17', '2026-12-22'],
+    'jls-15.10': ['JLS 21, 15.10: Array Creation and Access Expressions', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.10', '2026-12-22'],
+    'jls-15.11.1': ['JLS 21, 15.11.1: Field Access Using a Primary', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.11.1', '2026-12-22'],
+    'jls-15.12.4': ['JLS 21, 15.12.4: Run-Time Evaluation of Method Invocation', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4', '2026-12-22'],
+    'jls-15.18.1': ['JLS 21, 15.18.1: String Concatenation Operator +', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.18.1', '2026-12-22'],
+    'jls-15.21': ['JLS 21, 15.21: Equality Operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21', '2026-12-22'],
+    'jls-15.21.1': ['JLS 21, 15.21.1: Numerical Equality', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.1', '2026-12-22'],
+    'jls-15.21.3': ['JLS 21, 15.21.3: Reference Equality', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.21.3', '2026-12-22'],
+    'jls-15.26': ['JLS 21, 15.26: Assignment Operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26', '2026-12-22'],
+    'jls-15.26.2': ['JLS 21, 15.26.2: Compound Assignment Operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26.2', '2026-12-22'],
+    'jls-15.29': ['JLS 21, 15.29: Constant Expressions', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.29', '2026-12-22'],
+    'jls-16': ['JLS 21, 16: Definite Assignment', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-16.html', '2026-12-22'],
+    'api-integer': ['Java SE 21 API: Integer', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html', '2026-12-22'],
+    'api-long': ['Java SE 21 API: Long', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html', '2026-12-22'],
+    'api-object': ['Java SE 21 API: Object', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html', '2026-12-22'],
+    'api-string': ['Java SE 21 API: String', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html', '2026-12-22'],
+    'api-system': ['Java SE 21 API: System', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html', '2026-12-22'],
+  },
   sources: {
     'jls-execution': ['The Java Language Specification, Java SE 21 · Chapter 12, Execution', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html'],
     'jls-variables': ['The Java Language Specification, Java SE 21 · 4.12, Variables', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.12'],

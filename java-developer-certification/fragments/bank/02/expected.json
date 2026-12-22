@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"d1dfc0637509dfe320eef46d72910f64aa7fc311da4a9ab49470ee51df7d7681","kind":"prints","out":"false\ntrue\ntrue\nfalse\n"},
+    {"file":"q2.java","sha256":"e2257a9f43c0210f4d1f6e78fa8c21b70aaa3587b93fdfb8ac08db43d3639cb2","kind":"prints","out":"two one\n"},
+    {"file":"q3.java","sha256":"c7c5b6646b58b509274492f9b7b0c3f6e0706c6c309e4b3566f9a7891e10c96a","kind":"prints","out":"false true"},
+    {"file":"q4.java","sha256":"63a74cb43fc97e02fd13eff7f77365431b7fa01b8019a44b29c793f12a76c4cd","kind":"prints","out":"false\nfalse\nfalse\ntrue\n"},
+    {"file":"q5.java","sha256":"c6d06b09956cfec05899e04fb10a517c2d703f7571767c13952a6fdb574bd408","kind":"prints","out":"false true"},
+    {"file":"q6.java","sha256":"c9b7bc5d94d7d99db187fa5f3321f09a3bf66fd7f92fec75b223938a0fb7f81c","kind":"prints","out":"90 1\n"},
+    {"file":"q7.java","sha256":"3f5dac669eae06958965f58ade690e6c2f6b3c2ae46adab7187b28fe7ba17a42","kind":"prints","out":"120\n"},
+    {"file":"q8.java","sha256":"6bf62fc9e5194e237b77d96ad0f9b21ef09a8eb409df55b74abc6d548609c234","kind":"prints","out":"false\n"}
+  ]
+}

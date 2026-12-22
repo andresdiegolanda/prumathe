@@ -4,8 +4,9 @@
    It builds the image of the kit. Then, in its container, "lab record" writes expected.json in
    each folder of labs/lessons, of fragments and of models that holds a program (a .java file, or a
    folder with its sources and run.txt, the commands that compile it and run it), and
-   "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/control-NN.js from
-   fragments/control/NN: what memory holds after each line, and what the panel of that lesson
+   "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/KIND-NN.js from
+   fragments/KIND/NN, where KIND is control (the checkpoints), bank (the questions of the exam
+   layer) or traps (the examples of its catalog): what memory holds after each line, and what the panel of that lesson
    draws besides (how the expressions were evaluated, the lines of the decisions and the loops, the
    changes of hour, the classes that are initialized, what the compiler knows of each class, call
    and member), which its model names in assets/models.js. It also compiles the programs whose
@@ -55,7 +56,7 @@ const volumes = mounts.flatMap(([host, inside]) => ['-v', `${path.join(root, hos
 const commands = [];
 const recorded = [...withJava('labs/lessons', 'lessons'), ...withJava('fragments', 'fragments'), ...withJava('models', 'models')];
 for (const folder of recorded) commands.push(`echo && echo ${folder} && lab record ${folder}`);
-const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.posix.basename(f)}.js`]), ...withJava('fragments/control', 'fragments/control').map((f) => [f, `traces/control-${path.posix.basename(f)}.js`])];
+const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.posix.basename(f)}.js`]), ...['control', 'bank', 'traps'].flatMap((kind) => withJava(`fragments/${kind}`, `fragments/${kind}`).map((f) => [f, `traces/${kind}-${path.posix.basename(f)}.js`]))];
 // What each lesson adds to the recordings: what its model shows, by the number of its programs.
 const more = new Map();
 for (const model of Object.values(ctx.window.JAVA_MODELS)) {

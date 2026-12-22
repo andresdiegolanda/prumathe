@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Mixed.java","sha256":"6caa63de373aeed29fa35d452001dd38aceb508f08f335cfb637fc7e7fd0e396","kind":"prints","out":"true\n"},
+    {"file":"Null.java","sha256":"ab79ff453543bf24ea7bd2d46ba2e20ca85bb28e652b092c239534918dced341","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"fee\" is null","line":4,"out":""},
+    {"file":"Parse.java","sha256":"9cc0f640f08e4ef887f71dd544f4d5d1600896effe276d703071f1fc8c8103ed","kind":"prints","out":"80\n"},
+    {"file":"Range.java","sha256":"6a775b0a1ee5ae1b90205bfaf22bca8e454f7eecf702aafce00639fb34d99022","kind":"prints","out":"true\ntrue\n"}
+  ]
+}

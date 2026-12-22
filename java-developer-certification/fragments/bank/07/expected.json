@@ -1,0 +1,18 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"d46399e8c012b9ce0f5be4c80ba32c1c2f9b84a06eef02f92a5a46596167ee13","kind":"prints","out":"0\n"},
+    {"file":"q2.java","sha256":"68574cc2a381c3c05365dc9431537f05b53618298dec11cc1ac9f781c76959d5","kind":"prints","out":"0\n"},
+    {"file":"q3.java","sha256":"5c45712cd3b5f12ee971494a3427dc42a423994e67a595631bdc6b191389f09f","kind":"prints","out":"0\n"},
+    {"file":"q4.java","sha256":"e5df49bcdde9901282b534016f8a9d6e72a82a95e3fbad97059df1e32bbb02f4","kind":"prints","out":"0\n"},
+    {"file":"q5.java","sha256":"d33b77f9b723b5553697a3625a27524a5779161f1b8e9f3dfc6d07d3806a1526","kind":"prints","out":"here\n"},
+    {"file":"q6.java","sha256":"44ebcfb6a5c546de913b2130ebb9c213307e860f1d40331fbfd744d36c2436eb","kind":"prints","out":"end\n"},
+    {"file":"q6a.java","sha256":"40a9b3b14905022d46b35e44130d22cdfdec99215dc4c2a72d9a75ec43150502","kind":"prints","out":"end\n"},
+    {"file":"q6b.java","sha256":"71b8a15d8b58a1b680de791f9d53a65b9c2d3b2035731b66a43d235034b17b4b","kind":"prints","out":"end\n"},
+    {"file":"q6c.java","sha256":"4a1631a532211361bee6f3ad02f18973fe805f2fc320e90f3e34fe271c2a208f","kind":"prints","out":"end\n"},
+    {"file":"q6d.java","sha256":"366328e2ef7aa5897d5cae6cabbd61866709dfdbfdd99992f178ffdd0bc7c843","kind":"prints","out":"end\n"},
+    {"file":"q7.java","sha256":"57dd202a4fa8917763d057ea569dbc99c16715d0b1458998bd25b667eab9cbd4","kind":"prints","out":"find 3\n"},
+    {"file":"q8.java","sha256":"4c293345fe9c4dce14d1ee58b30323f44b8e38dae475e6546366c3a595535928","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot read field \"id\" because \"m\" is null","line":9,"out":"1\ntrue\n"}
+  ]
+}

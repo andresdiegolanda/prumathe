@@ -1,0 +1,18 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"d0e30bc3f467e2fae072e2a13e9bafe8ac3282f2fb2340340e1c6151ebca4a2b","kind":"prints","out":"[ B-17 ]\n"},
+    {"file":"q2.java","sha256":"595a585829cb351ecc1d0c77fa23ba16935e8882db58acfe27accc5741777109","kind":"prints","out":"emma\n"},
+    {"file":"q2a.java","sha256":"bceac6620c772d361fb8c1012d1de63c6089d5881807170c64760c2977431f7b","kind":"prints","out":"emma\n"},
+    {"file":"q2b.java","sha256":"ecf6980f2db33d4ac7bb17d2f5040bc17b086ae698aad0e7feebba195af9f974","kind":"prints","out":"emma\n"},
+    {"file":"q2c.java","sha256":"0fd83d61e2637308409853cb5700d184abdc9c11f468385eeac075458a2dd182","kind":"compile-error","errors":[{"code":"compiler.err.unexpected.type","line":4,"message":"unexpected type\n  required: variable\n  found:    value"}]},
+    {"file":"q2d.java","sha256":"5380f94961093f4094d7aeec6038a636e49158645e70b37ffe3a0ffa09303abf","kind":"prints","out":"EMMA\n"},
+    {"file":"q3.java","sha256":"0cb0b6b847abf18adea03a82504154d9dd43e1f347b2241a77c6c90f20146d8b","kind":"prints","out":"false\ntrue\nfalse\ntrue\n"},
+    {"file":"q4.java","sha256":"06ab8901b2ddfd1be314cdd580230825d76f3d121bf56cf2b856361721442cb4","kind":"prints","out":"false true"},
+    {"file":"q5.java","sha256":"ad237dd5531a608f3b12c5b5f317292ebe090bcd2c28b01aaf11357cf8ffb3e3","kind":"prints","out":"false\n"},
+    {"file":"q6.java","sha256":"7611bb428389a3007bc7ee31cc492f6641b37de2d47f1ba55aa56952a2c4bb4b","kind":"prints","out":"Labs Labs!\n"},
+    {"file":"q7.java","sha256":"433b057b2996976b2fa0d87ff084bbdc1da40eeba8c2ce540fbc1480c42e598d","kind":"prints","out":"Dune II, Dune\n"},
+    {"file":"q8.java","sha256":"30f4a9c247b7850a0716049631fc349f87bc30ad68946bc07d93c1cd554b231b","kind":"prints","out":"loans 5\n"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"a69edb96389441788db91e975521f8494dd4edadb67e3856ee980b6acb66af13","kind":"prints","out":"false\nfalse\ntrue\nfalse\n"},
+    {"file":"q2.java","sha256":"c86f300f1f49b043968b9aa82767559907ebb7ecd7f67bb3d37aeaef79bec03f","kind":"prints","out":"false\ntrue\ntrue\nfalse\n"},
+    {"file":"q3.java","sha256":"9e5ee0603c151b157a6af95a898330d5df0c568fe8a368486acc09b155245f64","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"<local2>.days\" is null","line":5,"out":"null\n"},
+    {"file":"q4.java","sha256":"8b9c3c34d047b8b3aca7e9037067c16958fff024a69c66d239970da454183649","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"limit\" is null","line":7,"out":"true\nlimit: null\n"},
+    {"file":"q5.java","sha256":"a463292005a88f7c53c6a6fd85f6eb5a3b5f3bc293b900a105b4800742e9def6","kind":"prints","out":"true true true"},
+    {"file":"q6.java","sha256":"fc554bdd1abeb968469adb28f5d20748d59c054edc0394f3dae0fdc72f8ba6bb","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"},
+    {"file":"q7.java","sha256":"0542a8c3c2a8d82e6e599e877c2c52634bd589c7b15044b1661f9aa140f3e8b7","kind":"throws","exception":"java.lang.NumberFormatException","message":"For input string: \"12 \"","line":5,"out":"12\n"},
+    {"file":"q8.java","sha256":"b409f299c00d3d7d612045b9677009577c3ac47471b0334d15f5f5e4b7436cd9","kind":"prints","out":"int Integer int "}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"70f2a580cfc9375403bd2ee7b50d7465d8ad472bd9449fd11a129af21201f740","kind":"prints","out":"21\n"},
+    {"file":"q2.java","sha256":"02d890fd06db4650e2ef048255467996050b36c14fcc1bd8a704f71733457bdd","kind":"prints","out":"0 96\n"},
+    {"file":"q3.java","sha256":"fd13f9f3fe5ad007cb39627265d8984e00348bc1cf3046675cc95558d0cdf9df","kind":"prints","out":"21\n"},
+    {"file":"q4.java","sha256":"a4adab92aab922fbfb2dc950a2f33c62794657e07179208daf10da8fc75f0f76","kind":"prints","out":"310 311\n"},
+    {"file":"q5.java","sha256":"7d0544c27c8edd2fe14d22efb64ddafea51d55fb3b74aac20f3d726d7118952a","kind":"prints","out":"true\nfalse\n96\n"},
+    {"file":"q6.java","sha256":"be6bdac3271990050aecec06ecbeea89fb9cbeccbc477d1d54203c0aa3334996","kind":"prints","out":"5 3\n"},
+    {"file":"q7.java","sha256":"b41506affa06edb33e15389c0801f98c120b3abf19153303fee997fdfa51a014","kind":"compile-error","errors":[{"code":"compiler.err.final.parameter.may.not.be.assigned","line":9,"message":"final parameter l may not be assigned"}]},
+    {"file":"q8.java","sha256":"97f7e9c0a739814ac02254b9cf4d8504477a0c84df3e42aacf0f361750b09dc1","kind":"prints","out":"30 7\n"}
+  ]
+}
