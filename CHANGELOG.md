@@ -6,6 +6,9 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`java-developer-certification/`](java-developer-certification/) 0.5.0, kit 0.3.0: unidad 2 completa, lecciones 08 a 14, de los tipos numéricos a los bucles. El dibujo suma un panel que sale de la grabación (escalera de tipos, evaluación, fechas, zonas, decisiones y vueltas), y la barra lateral ya no corta títulos. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la unidad 2 de Java pasa a "Hecho" y entra en curso la unidad 3, lecciones 15 a 21.
+- [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md): regla nueva, la lista de lecciones de una unidad se desplaza adentro de la barra lateral cuando no entra.
 - [`tablero.md`](tablero.md): en el curso de Java, las lecciones de las unidades 2 a 8 pasan antes que la capa de examen. Entra en curso la card de la unidad 2, lecciones 08 a 14, y la fase 2 deja de esperar.
 - [`java-developer-certification/`](java-developer-certification/) 0.4.0, kit sin cambios: cada pieza del panorama muestra un ejemplo de lo que guarda, con su ficha, y el archivo de clase muestra el bytecode de main que javac escribió para el Hello.java de al lado, guardado por `scripts/verify.mjs` desde `javap -c -l`. Cada comprobación de javac trae un ejemplo grabado de `fragments/picture`. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
 - [`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md): regla nueva, el código en una tabla del panorama lleva la sangría con un blanco que no es espacio.

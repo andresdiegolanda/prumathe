@@ -205,6 +205,10 @@ const lostAfter = (key, line) => {
   return i > 0 ? t.steps[i].heap.filter((o) => o.gone && !o.unheld).length : undefined;
 };
 const written = new Set(course.lessons.map((l) => l.slug));
+for (const [slug, list] of Object.entries(refs.further ?? {})) {
+  if (!all.some((l) => l.slug === slug)) fail('assets/reference.js', `has further sources for ${slug}, which is not a lesson`);
+  if (!list.length || list.some(([title, url, day]) => !title || !/^https:\/\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day))) fail('assets/reference.js', `the further sources of ${slug} need their title, their address and the day they were read`);
+}
 const seenModels = new Set();
 let questions = 0;
 const matches = (is, r, key) => (is.lost !== undefined ? lostAfter(key, is.after) === is.lost : is.kind === r.kind && (is.out === undefined || is.out === r.out) && (is.exception === undefined || r.exception === is.exception));

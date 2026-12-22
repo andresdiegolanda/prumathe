@@ -216,3 +216,10 @@ Una tabla del motor común parte su texto en los espacios y un dibujo SVG junta 
 
 Origen: Java SE 21 Developer 0.4.0, al mostrar Hello.java adentro del archivo fuente del panorama: todas sus líneas salieron pegadas al margen ([CHANGELOG](../../CHANGELOG.md), 2026-12-22).
 Control: el `check.mjs` del curso compara las filas del archivo fuente, con U+2800 vuelto espacio, con el texto de `models/00/Hello.java`.
+
+### La lista de lecciones de una unidad se desplaza cuando no entra
+
+Si las lecciones de una unidad no entran en la barra lateral, la lista se desplaza adentro de la barra, sin cortar ningún título, y arranca con la lección abierta a la vista. Limitar la cantidad de lecciones por unidad o acortar títulos alcanza mientras los títulos son cortos; con títulos de dos renglones, una unidad de siete ya no entra.
+
+Origen: Java SE 21 Developer 0.2.0. A 1366 por 768, en español, la barra lateral de la unidad 1 cortaba la lección 06 y no mostraba la 07; la pasada de navegador de esa versión no lo vio y [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) no lo detecta. La 0.5.0 hizo desplazable la lista ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
+Control: pasada de navegador que abre la primera y la última lección de cada unidad a 1366 por 768 y a 1280 por 720, en los dos idiomas, y comprueba que la lección abierta se ve entera y que se llega a la última.

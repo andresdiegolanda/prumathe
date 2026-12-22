@@ -40,7 +40,8 @@ final class Runner {
   static final int SECONDS = 10;
 
   private static final Pattern THROWN = Pattern.compile("^Exception in thread \"main\" ([\\w.$]+)(?:: (.*))?$", Pattern.MULTILINE);
-  private static final Pattern FRAME = Pattern.compile("\\(\\w+\\.java:(\\d+)\\)");
+  /** A frame of the program: the ones of the JDK name their module, with a slash. */
+  private static final Pattern FRAME = Pattern.compile("^\\s+at [\\w.$<>]+\\(\\w+\\.java:(\\d+)\\)", Pattern.MULTILINE);
 
   /** One compiler error: its key, which does not depend on the language, its line and its text. */
   record Problem(String code, long line, String message) {}
@@ -91,7 +92,7 @@ final class Runner {
   }
 
   /** The source in memory, under the file name the compiler expects for it. */
-  private static final class Source extends SimpleJavaFileObject {
+  static final class Source extends SimpleJavaFileObject {
     private final String text;
 
     Source(String type, String text) {
@@ -108,8 +109,8 @@ final class Runner {
   /** The names the file declares: its package, its public type, its first type and the type with main. */
   private record Names(String pack, String publicType, String firstType, String mainType) {}
 
-  /** A source file compiled into a folder of its own: its classes and its main class, or its errors. */
-  record Compiled(String name, String sha256, String source, Path work, String main, List<Problem> errors) {}
+  /** A source file compiled into a folder of its own: its classes and its main class, or its errors. The unit is the name the compiler expects for it. */
+  record Compiled(String name, String unit, String sha256, String source, Path work, String main, List<Problem> errors) {}
 
   static Compiled compile(Path file) throws Exception {
     String name = file.getFileName().toString();
@@ -134,7 +135,7 @@ final class Runner {
       }
     }
     String main = names.mainType() == null ? null : names.pack().isEmpty() ? names.mainType() : names.pack() + "." + names.mainType();
-    return new Compiled(name, sha, source, work, main, errors);
+    return new Compiled(name, qualified, sha, source, work, main, errors);
   }
 
   static void delete(Path work) throws IOException {

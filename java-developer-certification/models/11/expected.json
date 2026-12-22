@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Days.java","sha256":"b7ad5aee739f1eccbc9dbde60a8701b988fbd932f2763bffcc05bd2a6dbc1ff9","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Seconds","line":8,"out":"2026-03-11\n"},
+    {"file":"Hours.java","sha256":"abfd50537756436776138b260dc163e088255a1ee9af3b259b9ba486559dc7a3","kind":"prints","out":"2026-03-11T10:00\n2026-03-10T22:00\n"},
+    {"file":"Once.java","sha256":"9617840684e22c72b7ef15c9e36967bdee961d7bd8c3bebb35bc0454a7dc90f5","kind":"prints","out":"2026-02-28\n2026-03-31\n"},
+    {"file":"Plus.java","sha256":"54103af98b237c90510f25af994f764178e4a102533af9de509a485ec4f48dcd","kind":"prints","out":"2026-03-09\n2026-03-23\n"},
+    {"file":"Twice.java","sha256":"bb829cfc7abf3bf5234bf1a6fcbc1a799ad274fa666f08038f49ddf41bc05b67","kind":"prints","out":"2026-02-28\n2026-03-28\n"}
+  ]
+}

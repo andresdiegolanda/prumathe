@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Both.java","sha256":"77d1cca8ba7be3822af51b3d5019eacbd9455e642169faf79c6c0fd10bf4b122","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":4,"out":""},
+    {"file":"Order.java","sha256":"614fe403193314ba988f2cea1a4b74dba795e5eeca2844a15b5a243b1c3ba2d8","kind":"prints","out":"8 28\n12\n"},
+    {"file":"Same.java","sha256":"b1809986a3a49ddfa0a9f29c45a5e69816be2830879389ada9845682283d3e0a","kind":"prints","out":"5\n"},
+    {"file":"Short.java","sha256":"c88c807281837180e8634c6b88cec01f2c412ab3ef449595152fc7401359767a","kind":"prints","out":"false\n"},
+    {"file":"Steps.java","sha256":"6869b74bb7b7f4adfa8f5d250fe03b1eba2175057d79568ce65a856a4740499b","kind":"prints","out":"12\n7\n"}
+  ]
+}

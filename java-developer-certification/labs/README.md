@@ -6,9 +6,9 @@ Ejecutá los comandos desde esta carpeta. El kit usa **Eclipse Temurin 21.0.13.1
 
 ## First run / Primera ejecución
 
-Kit 0.2.0. You need Docker Desktop or Docker Engine with Compose, and internet for the first download of the JDK image: about 210 MB to download, and about 680 MB on disk once built. No JDK is needed on your machine.
+Kit 0.3.0. You need Docker Desktop or Docker Engine with Compose, and internet for the first download of the JDK image: about 210 MB to download, and about 680 MB on disk once built. No JDK is needed on your machine.
 
-Kit 0.2.0. Necesitás Docker Desktop o Docker Engine con Compose, e internet para la primera descarga de la imagen del JDK: unos 210 MB de descarga, y unos 680 MB en disco una vez construida. No hace falta un JDK en tu máquina.
+Kit 0.3.0. Necesitás Docker Desktop o Docker Engine con Compose, e internet para la primera descarga de la imagen del JDK: unos 210 MB de descarga, y unos 680 MB en disco una vez construida. No hace falta un JDK en tu máquina.
 
 ```sh
 docker compose build
@@ -43,7 +43,7 @@ El kit suma un solo comando propio, `lab`:
 | Command / Comando | What it does / Qué hace |
 |---|---|
 | `lab check N` | Runs every program of lesson N and compares what it does with the record of the kit, `lessons/NN/expected.json`. One line per program: `PASS` or `FAIL`. / Corre cada programa de la lección N y compara lo que hace con el registro del kit, `lessons/NN/expected.json`. Una línea por programa: `PASS` o `FAIL`. |
-| `lab trace File.java` | Runs one program step by step and prints its recording: what memory holds after each line, as the models of the course draw it. / Corre un programa paso a paso e imprime su grabación: lo que hay en memoria después de cada línea, como lo dibujan los modelos del curso. |
+| `lab trace File.java` | Runs one program step by step and prints its recording: what memory holds after each line, as the models of the course draw it. After the file you can add `tape`, how each expression was evaluated, part by part; `flow`, the lines of its decisions and its loops; or `zones`, the changes of hour of its time zones. / Corre un programa paso a paso e imprime su grabación: lo que hay en memoria después de cada línea, como lo dibujan los modelos del curso. Después del archivo podés agregar `tape`, cómo se evaluó cada expresión, parte por parte; `flow`, las líneas de sus decisiones y sus bucles; o `zones`, los cambios de hora de sus zonas horarias. |
 | `lab help` | Lists the commands and the JDK in use. / Lista los comandos y el JDK en uso. |
 
 A program does one of three things, and the record says which: it prints, it throws an exception, or it does not compile. `lab check` runs each program with the language, the country and the time zone fixed (English, US, UTC), so a date or a number prints the same on every machine. A program you run by hand uses the settings of the container, which are the same ones. One difference shows in the message of a `NullPointerException`: `lab check` compiles with `-g`, which keeps the names of the local variables, so its message names the variable (`"book" is null`); `java File.java` does not, and its message numbers it (`"<local1>" is null`).
@@ -87,6 +87,6 @@ No reemplaces esta línea por una limpieza global de Docker: alcanza solo lo que
 
 ## Maintenance / Mantenimiento
 
-`lab record FOLDER` writes the record of a folder again, and `lab traces FOLDER OUT` records every program of a folder step by step into one file; `node scripts/verify.mjs`, from the course folder, does both for every folder. The tool is in `tools/course/lab`: `Lab.java` dispatches the commands, `Runner.java` compiles one file with the compiler of the JDK, runs it in another JVM and says what happened, and `Tracer.java` runs it under the debugging interface of the JDK and records what memory holds after each line.
+`lab record FOLDER` writes the record of a folder again, and `lab traces FOLDER OUT` records every program of a folder step by step into one file; `node scripts/verify.mjs`, from the course folder, does both for every folder. The tool is in `tools/course/lab`: `Lab.java` dispatches the commands, `Runner.java` compiles one file with the compiler of the JDK, runs it in another JVM and says what happened, and `Tracer.java` runs it under the debugging interface of the JDK and records what memory holds after each line. An expression happens inside a line, where that interface does not stop: `Evaluator.java` rewrites the program so that every part of every expression goes through `Tape.java`, which writes down its value, runs it once more and checks that it prints the same.
 
-`lab record CARPETA` vuelve a escribir el registro de una carpeta, y `lab traces CARPETA SALIDA` graba paso a paso cada programa de una carpeta en un solo archivo; `node scripts/verify.mjs`, desde la carpeta del curso, hace las dos cosas con todas. La herramienta está en `tools/course/lab`: `Lab.java` deriva los comandos, `Runner.java` compila un archivo con el compilador del JDK, lo corre en otra JVM y dice qué pasó, y `Tracer.java` lo corre bajo la interfaz de depuración del JDK y graba lo que hay en memoria después de cada línea.
+`lab record CARPETA` vuelve a escribir el registro de una carpeta, y `lab traces CARPETA SALIDA` graba paso a paso cada programa de una carpeta en un solo archivo; `node scripts/verify.mjs`, desde la carpeta del curso, hace las dos cosas con todas. La herramienta está en `tools/course/lab`: `Lab.java` deriva los comandos, `Runner.java` compila un archivo con el compilador del JDK, lo corre en otra JVM y dice qué pasó, y `Tracer.java` lo corre bajo la interfaz de depuración del JDK y graba lo que hay en memoria después de cada línea. Una expresión ocurre adentro de una línea, donde esa interfaz no se detiene: `Evaluator.java` reescribe el programa para que cada parte de cada expresión pase por `Tape.java`, que anota su valor, lo corre una vez más y comprueba que imprima lo mismo.

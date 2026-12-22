@@ -91,6 +91,97 @@ window.JAVA_FRAGMENTS = {
   "kind": "prints",
   "out": "3\n"
  },
+ "control/08/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    byte b = 120;\n    b += 10;\n    int n = Integer.MAX_VALUE;\n    n++;\n    System.out.println(b + \" \" + (n < 0));\n  }\n}",
+  "kind": "prints",
+  "out": "-126 true\n"
+ },
+ "control/08/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var total = 10;\n    total = total / 4.0;\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: possible lossy conversion from double to int"
+   }
+  ]
+ },
+ "control/09/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int i = 3;\n    int r = i++ + i;\n    System.out.println(r + \" \" + i);\n  }\n}",
+  "kind": "prints",
+  "out": "7 4\n"
+ },
+ "control/09/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int x = -7;\n    int half = x / 2;\n    int rest = x % 2;\n    System.out.println(half + \" \" + rest);\n  }\n}",
+  "kind": "prints",
+  "out": "-3 -1\n"
+ },
+ "control/10/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    StringBuilder b;\n    b = new StringBuilder(\"ab\");\n    String s = b.append(\"c\").toString();\n    b.append(\"d\");\n    s.concat(\"e\");\n    System.out.println(s + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "abc abcd\n"
+ },
+ "control/10/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String t = \"\"\"\n        one\n          two\"\"\";\n    System.out.println(t.length());\n  }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
+ "control/11/c1": {
+  "code": "import java.time.LocalDate;\n\npublic class Main {\n  public static void main(String[] args) {\n    var d = LocalDate.of(2026, 1, 31);\n    d = d.plusMonths(1);\n    d.plusDays(1);\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "2026-02-28\n"
+ },
+ "control/11/c2": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var d = LocalDate.of(2026, 3, 9);\n    var p = Period.ofMonths(1).ofDays(10);\n    System.out.println(d.plus(p));\n  }\n}",
+  "kind": "prints",
+  "out": "2026-03-19\n"
+ },
+ "control/12/c1": {
+  "code": "import java.time.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    ZonedDateTime a = ZonedDateTime.of(\n        2026, 1, 15, 18, 0, 0, 0,\n        ZoneId.of(\"Europe/Rome\"));\n    var b = a.withZoneSameInstant(\n        ZoneId.of(\"America/Lima\"));\n    System.out.println(a.equals(b));\n    System.out.println(a.isEqual(b));\n  }\n}",
+  "kind": "prints",
+  "out": "false\ntrue\n"
+ },
+ "control/12/c2": {
+  "code": "import java.time.*;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n  public static void main(String[] args) {\n    Instant a = Instant.parse(\n        \"2026-01-31T00:00:00Z\");\n    var b = a.plus(1, ChronoUnit.DAYS);\n    System.out.println(b);\n    var c = a.plus(1, ChronoUnit.MONTHS);\n    System.out.println(c);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported unit: Months",
+  "line": 10,
+  "out": "2026-02-01T00:00:00Z\n"
+ },
+ "control/13/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int day = 5;\n    int fee = 0;\n    switch (day) {\n      default:\n        fee += 1;\n      case 1:\n        fee += 10;\n        break;\n      case 2:\n        fee += 100;\n    }\n    System.out.println(fee);\n  }\n}",
+  "kind": "prints",
+  "out": "11\n"
+ },
+ "control/13/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int type = 1;\n    int days = switch (type) {\n      case 1 -> 14;\n      case 2 -> {\n        int extra = 7;\n      }\n      default -> 0;\n    };\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.rule.completes.normally",
+    "line": 8,
+    "message": "switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"
+   }
+  ]
+ },
+ "control/14/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    outer:\n    for (int i = 0; i < 3; i++) {\n      for (int j = 0; j < 3; j++) {\n        if (j == i) {\n          continue outer;\n        }\n        n++;\n      }\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "control/14/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    while (true) {\n      n++;\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreachable.stmt",
+    "line": 7,
+    "message": "unreachable statement"
+   }
+  ]
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

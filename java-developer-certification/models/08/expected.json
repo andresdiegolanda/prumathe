@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Down.java","sha256":"a39d22717eede5332c9b5b849d228239736fc3ca5ba64cf927ed03d55341cafc","kind":"prints","out":"54\n9\n"},
+    {"file":"DownNo.java","sha256":"916adb6270eaff22b69ee4beae194c9313f6dd45e60d43c151120645be06830f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from int to byte"}]},
+    {"file":"Sum.java","sha256":"7242c546d6756fbf365343bedc168ddc9137e3550b6123c95520c32421cb92ef","kind":"prints","out":"150\n"},
+    {"file":"SumByte.java","sha256":"c9f139a00b72527721cd667f5aa504d19dccfa1da0ed2626736caffd8c19d9ab","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from int to byte"}]},
+    {"file":"SumInto.java","sha256":"0b9a4ad8ed922c5fd56b8f159378200433f4fd04b4722a1aeefc3bfbcfa1bc66","kind":"prints","out":"-106\n"},
+    {"file":"Up.java","sha256":"8b0ad8c0a5493356c807fedab34046a814f86b5f2fc69f86d351047ae378d25c","kind":"prints","out":"14.0\n"}
+  ]
+}

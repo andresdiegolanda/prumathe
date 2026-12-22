@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"54cff4e4443c0dca251eb9602f7d91a46b89ec6669f84490e60a377c5b8431a6","kind":"prints","out":"7 4\n"},
+    {"file":"c2.java","sha256":"8e37f3a9602b87b8cdb46754392fa3ee7d081d76d9db611f7153360de978d222","kind":"prints","out":"-3 -1\n"}
+  ]
+}

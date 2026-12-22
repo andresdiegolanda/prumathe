@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"ByIndex.java","sha256":"a3ea9cab0036b821dee247a63c1336bf674bb5be89c1f90a5f4a9ae0084ac5cd","kind":"prints","out":"0\n"},
+    {"file":"Count.java","sha256":"6ab78dad52849c9411ce34d6ee9aa845e57feb2425afd40a42b80eaca3f7d4cc","kind":"prints","out":"6\n"},
+    {"file":"Do.java","sha256":"d1bdb6032b53966507a52b93c4317644e6bc5fb71698d491d7c9c715ec412697","kind":"prints","out":"turn\n4\n"},
+    {"file":"Each.java","sha256":"2400a1d353cbf9d4a466ed652cb99a3ac749fd50eba89a51260eff692a168a30","kind":"prints","out":"0\n0\n0\n310\n"},
+    {"file":"Inner.java","sha256":"bf414f58c63a747e2e7c813504faa0e843fe83efb8ed9bbb0043f6dce94658b6","kind":"prints","out":"0 0\n1 0\n2 0\n"},
+    {"file":"Leave.java","sha256":"4f7b062cbb282f7f69f30bae355c8101e2bbce6d6441ce01ab83f822714d9893","kind":"prints","out":"0 0\n"},
+    {"file":"Next.java","sha256":"b332bb8ccc0623df7e11774545d4434392c866a512b043ae7a79a629685389ab","kind":"prints","out":"0 0\n1 0\n2 0\n"},
+    {"file":"While.java","sha256":"7fbbc24c5c77dfe9039797edec348dd3b682db3a46a5c46afecf47969a515beb","kind":"prints","out":"3\n"}
+  ]
+}

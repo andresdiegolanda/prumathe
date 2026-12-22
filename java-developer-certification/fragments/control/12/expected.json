@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"d655e0a88a02d32808996fba17e99df73f60fd15b69911b0c3060c6e2dc86c16","kind":"prints","out":"false\ntrue\n"},
+    {"file":"c2.java","sha256":"f47bc033e00a47555573d3424818544e9ecfb5c98b586611c4701f60cbc41110","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Months","line":10,"out":"2026-02-01T00:00:00Z\n"}
+  ]
+}

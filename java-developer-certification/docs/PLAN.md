@@ -18,7 +18,6 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 2 | The evaluation tape, where an expression is reduced step by step with the type of every result; the timeline; the pointer that branches | La cinta de evaluación, donde una expresión se reduce paso a paso con el tipo de cada resultado; la línea de tiempo; el puntero que se bifurca |
 | 3 | The object built in numbered steps; the class area, with the statics and the constants of an enum; the gate of the compiler with its candidates | El objeto que se arma por pasos numerados; la zona de clases, con los estáticos y las constantes de un enum; la puerta del compilador con sus candidatos |
 | 4 | The object in layers; the type label on every arrow; the type tree, open or closed; the compile plane for generics | El objeto por capas; la etiqueta de tipo en cada flecha; el árbol de tipos, abierto o cerrado; el plano de compilación para los genéricos |
 | 5 | The stack that unwinds; the resources closed in reverse order; the lambda object with the boxes of what it captured | La pila que se desarma; los recursos que se cierran en orden inverso; el objeto lambda con las cajas de lo que capturó |
@@ -26,9 +25,9 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 | 7 | Several stacks over one heap; the monitor of an object; the queue of tasks; virtual threads taking turns on their carriers | Varias pilas sobre un mismo montón; el monitor de un objeto; la cola de tareas; los hilos virtuales turnándose sobre sus portadores |
 | 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
 
-Six figures are not memory and are drawn by hand: the evaluation tape, the timeline, the type tree, the pipeline (streams, and input and output), the module graph and the ladder of bundles.
+Four figures are not memory and are drawn by hand: the type tree, the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording: [TEACHING.md](TEACHING.md) says how.
 
-Seis figuras no son memoria y se dibujan a mano: la cinta de evaluación, la línea de tiempo, el árbol de tipos, la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles.
+Cuatro figuras no son memoria y se dibujan a mano: el árbol de tipos, la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación: [TEACHING.md](TEACHING.md) dice cómo.
 
 ## The live viewer / El visor en vivo
 
@@ -231,81 +230,43 @@ Las lecciones 00 a 07 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 2. Values and flow / Unidad 2. Valores y flujo
 
+Lessons 08 to 14 are written. What is left of each one is its traps, for the catalog and the bank, and the stops of the big picture: journey P, about what the compiler stops, goes through 08, 13 and 14.
+
+Las lecciones 08 a 14 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y las paradas del panorama: el recorrido P, sobre lo que el compilador frena, pasa por la 08, la 13 y la 14.
+
 **08 · Types that widen / Tipos que se ensanchan**
 
-- Scope: the eight types, their literals, numeric promotion, implicit conversion, the cast and overflow. What `var` infers.
-- Model: a ladder of types by size; a value goes up losing nothing or is cut when it goes down.
-- Lab: promotion in a sum, a cast that cuts, a compound operator, valid and invalid uses of `var`.
 - Traps: `byte + byte` gives `int`; the `long` literal without `L` and the `float` one without `f`; `+=` compiles where `= +` does not; `var` with no initializer, with `null` or as a field; silent overflow.
-- Alcance: los ocho tipos, sus literales, la promoción numérica, la conversión implícita, el cast y el desbordamiento. Qué infiere `var`.
-- Modelo: una escalera de tipos por tamaño; un valor sube sin perder nada o se recorta al bajar.
-- Laboratorio: promoción en una suma, cast que recorta, operador compuesto, usos válidos e inválidos de `var`.
 - Trampas: `byte + byte` da `int`; el literal `long` sin `L` y el `float` sin `f`; `+=` compila donde `= +` no; `var` sin inicializar, con `null` o como campo; el desbordamiento callado.
 
 **09 · The order of an expression / El orden de una expresión**
 
-- Scope: precedence, associativity and operands from left to right; pre and post increment; short circuit; the type of a ternary; the `Math` API.
-- Model: the evaluation tape: the expression is reduced step by step, with the type of every partial result.
-- Lab: precedence, increments, short circuit with side effects, division and remainder, the roundings of `Math`.
 - Traps: `i = i++`; `x++ + ++x`; `&` versus `&&`; `=` inside an `if`; the type `Math.round` returns; `%` with negatives; dividing by zero, integer and decimal.
-- Alcance: precedencia, asociatividad y operandos de izquierda a derecha; pre y post incremento; cortocircuito; el tipo de un ternario; la API `Math`.
-- Modelo: la cinta de evaluación: la expresión se reduce paso a paso, con el tipo de cada resultado parcial.
-- Laboratorio: precedencia, incrementos, cortocircuito con efectos, división y módulo, redondeos de `Math`.
 - Trampas: `i = i++`; `x++ + ++x`; `&` frente a `&&`; `=` adentro de un `if`; el tipo que devuelve `Math.round`; `%` con negativos; dividir por cero entero y decimal.
 
 **10 · Building text / Armar texto**
 
-- Scope: the `String` API; `StringBuilder`, which does change in place; text blocks and their indentation.
-- Model: a `StringBuilder` that changes inside its box, next to Strings that multiply; the indentation rule of a text block.
-- Lab: `substring`, `strip`, `replace`; chained methods on `StringBuilder`; three text blocks.
 - Traps: the exclusive end of `substring`; chaining on `String` and on `StringBuilder`; `equals` between two `StringBuilder`; the opening line, the closing indentation and the trailing spaces of a text block.
-- Alcance: la API de `String`; `StringBuilder`, que sí cambia en su lugar; los bloques de texto y su sangría.
-- Modelo: un `StringBuilder` que cambia adentro de su caja, al lado de Strings que se multiplican; la regla de sangría de un bloque de texto.
-- Laboratorio: `substring`, `strip`, `replace`; métodos encadenados sobre `StringBuilder`; tres bloques de texto.
 - Trampas: el fin exclusivo de `substring`; encadenar sobre `String` y sobre `StringBuilder`; `equals` entre dos `StringBuilder`; la línea de apertura, la sangría de cierre y los espacios finales de un bloque de texto.
 
 **11 · Dates that do not change / Fechas que no cambian**
 
-- Scope: `LocalDate`, `LocalTime` and `LocalDateTime` are immutable and are created with factories. `Period` measures in days, months and years; `Duration`, in exact time.
-- Model: a timeline: the original date does not move and a new one appears.
-- Lab: adding and subtracting, an invalid date, `Period` and `Duration` on the wrong type.
 - Traps: the `plusDays` nobody stored; `Period.ofDays(1).ofMonths(1)`; `Duration` on a `LocalDate`; months that start at 1; `new LocalDate()` does not compile.
-- Alcance: `LocalDate`, `LocalTime` y `LocalDateTime` son inmutables y se crean con fábricas. `Period` mide en días, meses y años; `Duration`, en tiempo exacto.
-- Modelo: una línea de tiempo: la fecha original no se mueve y aparece otra nueva.
-- Laboratorio: sumar y restar, una fecha inválida, `Period` y `Duration` sobre el tipo equivocado.
 - Trampas: el `plusDays` que nadie guardó; `Period.ofDays(1).ofMonths(1)`; `Duration` sobre un `LocalDate`; meses que empiezan en 1; `new LocalDate()` no compila.
 
 **12 · An instant and a zone / Un instante y una zona**
 
-- Scope: `Instant` is a point on the timeline; a zone translates it to local time. With daylight saving there are hours that do not exist and hours that repeat.
-- Model: two parallel rulers, UTC and a zone with a change of hour: local time jumps or repeats.
-- Lab: converting between zones; adding one day and adding 24 hours across a change of hour.
 - Traps: a day is not always 24 hours; the hour that does not exist; units `Instant` does not accept; `equals` versus `isEqual` between zones.
-- Alcance: `Instant` es un punto en la línea de tiempo; una zona lo traduce a hora local. Con horario de verano hay horas que no existen y horas que se repiten.
-- Modelo: dos reglas paralelas, UTC y una zona con cambio de hora: la hora local salta o se repite.
-- Laboratorio: convertir entre zonas; sumar un día y sumar 24 horas a través de un cambio de hora.
 - Trampas: un día no siempre son 24 horas; la hora que no existe; unidades que `Instant` no admite; `equals` frente a `isEqual` entre zonas.
 
 **13 · Deciding / Decidir**
 
-- Scope: `if` and `else`; `switch` as a statement and as an expression; arrow or colon; `yield`; exhaustiveness.
-- Model: the line pointer walking the branches; a `switch` with colons lets execution fall into the next case.
-- Lab: falling through cases, `switch` as an expression, a `switch` that does not cover everything.
 - Traps: the missing `break`; mixing arrow and colon; an expression without `default`; a missing `yield`; a label that is not a constant; types `switch` does not accept; variables shared between cases.
-- Alcance: `if` y `else`; `switch` como sentencia y como expresión; flecha o dos puntos; `yield`; exhaustividad.
-- Modelo: el puntero de línea que recorre las ramas; un `switch` con dos puntos deja caer la ejecución al caso siguiente.
-- Laboratorio: caída entre casos, `switch` como expresión, un `switch` que no cubre todo.
 - Trampas: el `break` que falta; mezclar flecha y dos puntos; expresión sin `default`; `yield` ausente; etiqueta que no es constante; tipos que `switch` no admite; variables compartidas entre casos.
 
 **14 · Repeating / Repetir**
 
-- Scope: `for`, enhanced `for`, `while` and `do while`; `break`, `continue` and labels; the scope of the loop variable; unreachable code.
-- Model: the line pointer with a counter of turns; two nested loops with a label.
-- Lab: labels, `do while`, a file with unreachable code.
 - Traps: `continue` with a label; the semicolon after the `for`; the variable out of scope; code after an infinite loop; the enhanced `for` does not change an array of primitives.
-- Alcance: `for`, `for` mejorado, `while` y `do while`; `break`, `continue` y etiquetas; el alcance de la variable del bucle; código inalcanzable.
-- Modelo: el puntero de línea con un contador de vueltas; dos bucles anidados con etiqueta.
-- Laboratorio: etiquetas, `do while`, un archivo con código inalcanzable.
 - Trampas: `continue` con etiqueta; el punto y coma después del `for`; la variable fuera de alcance; código después de un bucle infinito; el `for` mejorado no cambia un arreglo de primitivas.
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos

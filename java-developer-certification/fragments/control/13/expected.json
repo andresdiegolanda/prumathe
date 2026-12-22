@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"69e3a1ad934d501235e54004040513ca1981fcc779d62c1e65cbfb4a98d1fa83","kind":"prints","out":"11\n"},
+    {"file":"c2.java","sha256":"a34e1bd7b76150877f533934c1dd0bf3514ae8d65e5c30c7e7a2afe1953a8e65","kind":"compile-error","errors":[{"code":"compiler.err.rule.completes.normally","line":8,"message":"switch rule completes without providing a value\n  (switch rules in switch expressions must either provide a value or throw)"}]}
+  ]
+}

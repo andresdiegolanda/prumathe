@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Arrow.java","sha256":"cabec8e30c009e7b1d2236b5de1a1983b1e776d644eebfb78f70fefdee757246","kind":"prints","out":"call\n"},
+    {"file":"Branch.java","sha256":"31cce0b194614023e84c2e3ba2ad5595e795fbb28af55503872c8a9502244375","kind":"prints","out":"late\nend\n"},
+    {"file":"BranchTwo.java","sha256":"a10c25f1b6c21126469f90a06f365305be6b6532a8583ef1f2e648ab597344ea","kind":"prints","out":"lost\nlate\nend\n"},
+    {"file":"Fall.java","sha256":"a83cee212ff5cebb5698ae5b6d9e830ad8c9d9e60a2ee3a07f7ce638fdaf1e10","kind":"prints","out":"call\nfine\n"},
+    {"file":"Value.java","sha256":"bca7a3441f073ce0100d253184496c826ea533295f81bcc748236220fdf54006","kind":"prints","out":"14\n"},
+    {"file":"ValueNo.java","sha256":"583c5f926a95e8d72b0af4e9e493685e87d9e358e8f05dcae13c73df64e68d8c","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"ValueYield.java","sha256":"22ece0fc747ebf9b01ccddfe541a8d18824803fb95319466e9f721ccac3a2e25","kind":"prints","out":"21\n"}
+  ]
+}

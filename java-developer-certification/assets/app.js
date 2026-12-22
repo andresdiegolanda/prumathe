@@ -130,6 +130,34 @@
       )
       .join('');
   }
+  /* When the lessons of a unit do not fit in the sidebar the list scrolls inside it. The open lesson
+     is in sight from the start, and a lesson that is only half inside is not drawn until the list
+     moves, so no title is ever cut. */
+  function fitLessons() {
+    const list = document.querySelector('.sidebar nav');
+    if (!list || !list.clientHeight) return;
+    const items = [...list.children];
+    list.style.paddingBottom = '';
+    const place = (el) => [el.offsetTop - items[0].offsetTop, el.offsetTop - items[0].offsetTop + el.offsetHeight];
+    const show = () => {
+      const top = list.scrollTop, bottom = top + list.clientHeight;
+      items.forEach((el) => el.classList.toggle('half', place(el)[0] < top - 1 || place(el)[1] > bottom + 1));
+    };
+    const open = items.find((el) => el.classList.contains('current'));
+    if (open) {
+      const next = open.nextElementSibling || open;
+      // The one after it too, when there is room: the list says that it goes on.
+      const last = place(next)[1] - place(open)[0] <= list.clientHeight ? next : open;
+      const first = items.find((el) => place(el)[0] >= place(last)[1] - list.clientHeight) || open;
+      // It starts at a whole lesson; a little room at the end lets it get there.
+      const missing = place(first)[0] + list.clientHeight - list.scrollHeight;
+      if (missing > 0 && first !== items[0]) list.style.paddingBottom = missing + 'px';
+      list.scrollTop = place(first)[0];
+    }
+    list.onscroll = show;
+    show();
+  }
+  window.addEventListener('resize', fitLessons);
   function homeView() {
     const next = course.lessons.find((l) => !progress[l.slug]?.quiz || !progress[l.slug]?.lab) || course.lessons[0];
     const planned = course.planned || [], total = course.lessons.length + planned.length;
@@ -350,13 +378,16 @@
     const name = 'question:' + q.fragment;
     window.JAVA_MODELS[name] = { show: (window.JAVA_MODELS[lesson.visual] || {}).show, scenes: [{ program: q.fragment }] };
     const v = JavaVisuals.render(name, 0, {}, lang, theme);
-    const steps = trace.kind === 'runs' ? trace.steps : [];
+    // A line that evaluates an expression is walked part by part when the lesson shows its tape.
+    const keys = trace.kind === 'runs' ? JavaMemory.walk(trace, (window.JAVA_MODELS[lesson.visual] || {}).show) : [];
+    const steps = keys.map((key) => JavaMemory.stepAt(trace, key).s);
     let k = 0;
     const caption = () => {
       if (!steps.length) return t('The compiler stops this code: there are no steps to walk.', 'El compilador frena este código: no hay pasos que recorrer.');
       const s = steps[k];
       if (!k) return t('The program is about to run its first line.', 'El programa está por ejecutar su primera línea.');
       if (s.exception) return t(`Line ${s.line} throws ${s.exception.type}, and nothing catches it: the program ends here.`, `La línea ${s.line} tira ${s.exception.type}, y nada la captura: el programa termina acá.`);
+      if (keys[k] % 1) return t(`Line ${s.line} is running.`, `La línea ${s.line} está corriendo.`);
       if (s.call) return t(`Line ${s.line} calls a method of the program: its frame is open.`, `La línea ${s.line} llama a un método del programa: su marco está abierto.`);
       return t(`Line ${s.line} has just run.`, `La línea ${s.line} acaba de ejecutarse.`);
     };
@@ -366,7 +397,7 @@
     );
     $('#dialog').classList.add('wide-dialog');
     const show = () => {
-      if (steps.length) $('#qmodel').querySelectorAll('.mem-step').forEach((g) => g.classList.toggle('off', +g.dataset.step !== k));
+      if (steps.length) $('#qmodel').querySelectorAll('.mem-step').forEach((g) => g.classList.toggle('off', +g.dataset.step !== keys[k]));
       if ($('#q-count')) $('#q-count').textContent = `${t('step', 'paso')} ${k + 1} / ${steps.length}`;
       $('#q-caption').textContent = caption();
     };
@@ -422,7 +453,7 @@
   }
   function sourcesView() {
     const source = refs.sources[lesson.source];
-    return `<section class="source-card"><span class="eyebrow">${t('PRIMARY REFERENCE', 'REFERENCIA PRIMARIA')}</span><h2>${t('Follow the idea to its source.', 'Seguí la idea hasta su fuente.')}</h2><p>${t(`Course baseline: Java SE 21, on JDK ${course.jdk}. Official references were checked on ${dateText()}. The lessons are written independently, from the specification and the API documentation; no question of the real exam is used.`, `Base del curso: Java SE 21, sobre el JDK ${course.jdk}. Referencias oficiales verificadas el ${dateText()}. Las lecciones son originales, escritas desde la especificación y la documentación de la API; no se usa ninguna pregunta del examen real.`)}</p><a href="${source[1]}" target="_blank" rel="noopener noreferrer">${e(source[0])} ↗</a></section><section class="source-card"><h2>${t('Read the experiment itself.', 'Leé el experimento por dentro.')}</h2><p>${t('Every program of the lab is in the kit, under labs/lessons, with the record of what the pinned JDK did with it: what it printed, which exception it threw or which error the compiler gave. The models of this lesson are drawn from recordings of real runs.', 'Cada programa del laboratorio está en el kit, en labs/lessons, con el registro de lo que el JDK fijado hizo con él: qué imprimió, qué excepción tiró o qué error dio el compilador. Los modelos de esta lección se dibujan desde grabaciones de corridas reales.')}</p><a href="${prefix}labs/compose.yaml" download>compose.yaml ↓</a> &nbsp; <a href="${prefix}downloads/java-labs.zip" download>${t('Complete lab kit', 'Kit completo')} ↓</a></section><section class="source-card"><h2>${t('Make it stick.', 'Hacé que te quede.')}</h2><p>${t('Before each command, predict its ending: the compiler stops it, it throws an exception, or it prints, and what. Keep a small notebook: prediction, observed result and the rule that explains it. Repeat the lab after a day without reading the steps first.', 'Antes de cada comando, predecí su final: lo frena el compilador, tira una excepción o imprime, y qué. Llevá un cuaderno breve: predicción, resultado observado y la regla que lo explica. Repetí el laboratorio al día siguiente sin leer primero los pasos.')}</p><button class="btn" data-action="glossary">${t('Explore the visual glossary', 'Explorá el glosario visual')} →</button></section><section class="source-card forum-card"><span class="eyebrow">${t('DISCUSSION', 'DISCUSIÓN')}</span><h2>${t('Talk about this lesson.', 'Hablá de esta lección.')}</h2><p>${t('Questions, what you observed, what did not match the model. The thread of this lesson lives in GitHub Discussions; reading is open, posting needs a GitHub account. Nothing is loaded from the forum until you open it.', 'Preguntas, lo que observaste, lo que no coincidió con el modelo. El hilo de esta lección vive en GitHub Discussions; leer es abierto, publicar pide una cuenta de GitHub. No se carga nada del foro hasta que lo abrís.')}</p><div class="forum" id="forum"><button class="btn primary" data-action="forum">${t('Open the discussion', 'Abrir la discusión')} →</button></div></section>`;
+    return `<section class="source-card"><span class="eyebrow">${t('PRIMARY REFERENCE', 'REFERENCIA PRIMARIA')}</span><h2>${t('Follow the idea to its source.', 'Seguí la idea hasta su fuente.')}</h2><p>${t(`Course baseline: Java SE 21, on JDK ${course.jdk}. Official references were checked on ${dateText()}. The lessons are written independently, from the specification and the API documentation; no question of the real exam is used.`, `Base del curso: Java SE 21, sobre el JDK ${course.jdk}. Referencias oficiales verificadas el ${dateText()}. Las lecciones son originales, escritas desde la especificación y la documentación de la API; no se usa ninguna pregunta del examen real.`)}</p><a href="${source[1]}" target="_blank" rel="noopener noreferrer">${e(source[0])} ↗</a>${(refs.further?.[lesson.slug] || []).map(([title, url]) => `<br><a href="${url}" target="_blank" rel="noopener noreferrer">${e(title)} ↗</a>`).join('')}</section><section class="source-card"><h2>${t('Read the experiment itself.', 'Leé el experimento por dentro.')}</h2><p>${t('Every program of the lab is in the kit, under labs/lessons, with the record of what the pinned JDK did with it: what it printed, which exception it threw or which error the compiler gave. The models of this lesson are drawn from recordings of real runs.', 'Cada programa del laboratorio está en el kit, en labs/lessons, con el registro de lo que el JDK fijado hizo con él: qué imprimió, qué excepción tiró o qué error dio el compilador. Los modelos de esta lección se dibujan desde grabaciones de corridas reales.')}</p><a href="${prefix}labs/compose.yaml" download>compose.yaml ↓</a> &nbsp; <a href="${prefix}downloads/java-labs.zip" download>${t('Complete lab kit', 'Kit completo')} ↓</a></section><section class="source-card"><h2>${t('Make it stick.', 'Hacé que te quede.')}</h2><p>${t('Before each command, predict its ending: the compiler stops it, it throws an exception, or it prints, and what. Keep a small notebook: prediction, observed result and the rule that explains it. Repeat the lab after a day without reading the steps first.', 'Antes de cada comando, predecí su final: lo frena el compilador, tira una excepción o imprime, y qué. Llevá un cuaderno breve: predicción, resultado observado y la regla que lo explica. Repetí el laboratorio al día siguiente sin leer primero los pasos.')}</p><button class="btn" data-action="glossary">${t('Explore the visual glossary', 'Explorá el glosario visual')} →</button></section><section class="source-card forum-card"><span class="eyebrow">${t('DISCUSSION', 'DISCUSIÓN')}</span><h2>${t('Talk about this lesson.', 'Hablá de esta lección.')}</h2><p>${t('Questions, what you observed, what did not match the model. The thread of this lesson lives in GitHub Discussions; reading is open, posting needs a GitHub account. Nothing is loaded from the forum until you open it.', 'Preguntas, lo que observaste, lo que no coincidió con el modelo. El hilo de esta lección vive en GitHub Discussions; leer es abierto, publicar pide una cuenta de GitHub. No se carga nada del foro hasta que lo abrís.')}</p><div class="forum" id="forum"><button class="btn primary" data-action="forum">${t('Open the discussion', 'Abrir la discusión')} →</button></div></section>`;
   }
   function render() {
     document.documentElement.lang = lang === 'es' ? 'es-AR' : 'en';
@@ -437,6 +468,7 @@
     $('#app').innerHTML =
       `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
+    fitLessons();
     // The reading skin scrolls the document; a re-render must not send the reader back to the top.
     if (theme === 'reading' && scrolled) window.scrollTo(0, scrolled);
   }

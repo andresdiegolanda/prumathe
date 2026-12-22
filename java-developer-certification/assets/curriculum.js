@@ -881,6 +881,734 @@ window.JAVA_COURSE = (() => {
     'jls-unreachable',
   );
 
+  // 08 Types that widen
+  add(
+    'numeric-types',
+    'ladder',
+    [
+      F(
+        B('Going up is free', 'Subir es gratis'),
+        [
+          M('On the right there is a ladder with the numeric types: the narrow ones at the bottom, the wide ones on top. The bar under each name is its size in bits. days is a byte, 8 bits, and stands on the lowest rung.', 'A la derecha hay una escalera con los tipos numéricos: los angostos abajo, los anchos arriba. La barra debajo de cada nombre es su tamaño en bits. days es un byte, 8 bits, y está en el escalón más bajo.', { after: 3, mark: ['days', '#byte'] }),
+          M('Line 4 copies its value into an int. Every byte fits in an int, so the value goes up by itself: that is a widening conversion, and it needs no cast.', 'La línea 4 copia su valor a un int. Todo byte entra en un int, así que el valor sube solo: eso es un ensanchamiento, y no necesita cast.', { after: 4, mark: ['total', '#int', '#cut'] }),
+          M('From int to long, the same.', 'De int a long, lo mismo.', { after: 5, mark: ['big', '#long'] }),
+          M('And from long to double. The value is still 14, now written with a point: the type changed, not the amount.', 'Y de long a double. El valor sigue siendo 14, ahora escrito con punto: cambió el tipo, no la cantidad.', { after: 6, mark: ['exact', '#double'] }),
+          M('println receives a double and prints 14.0.', 'println recibe un double e imprime 14.0.', { after: 7, mark: ['out'] }),
+        ],
+        B('Up the ladder a value converts by itself. Between whole types it arrives exact; an int or a long that goes to float, or a long that goes to double, can arrive rounded.', 'Hacia arriba, un valor se convierte solo. Entre tipos enteros llega exacto; un int o un long que va a float, o un long que va a double, puede llegar redondeado.'),
+      ),
+      F(
+        B('Going down cuts', 'Bajar recorta'),
+        [
+          M('pages is an int with 310. A byte goes from -128 to 127.', 'pages es un int con 310. Un byte va de -128 a 127.', { after: 3, mark: ['pages', '#int'] }),
+          M('(byte) is a cast: it tells the compiler to go down anyway. A byte has room for 8 bits, so it keeps the last 8 of the 310 and drops the rest. What is left reads 54.', '(byte) es un cast: le dice al compilador que baje igual. Un byte tiene lugar para 8 bits, así que se queda con los últimos 8 del 310 y descarta los demás. Lo que queda se lee 54.', { after: 4, mark: ['cut', '#cut'] }),
+          M('From double to int the cut is another one: what is after the point is dropped. 9.99 gives 9. A cast does not round.', 'De double a int el recorte es otro: se descarta lo que sigue al punto. 9.99 da 9. Un cast no redondea.', { after: 6, mark: ['whole', '#cut'] }),
+          M('54 and 9. No message, no exception: whoever writes the cast takes the loss.', '54 y 9. Ningún mensaje, ninguna excepción: quien escribe el cast se hace cargo de la pérdida.', { after: 8, mark: ['out'] }),
+        ],
+        B('Down the ladder there is no way without a cast, and the cast keeps only what fits: the low bits between whole types, the whole part from a double.', 'Hacia abajo no se pasa sin un cast, y el cast conserva solo lo que entra: los bits bajos entre tipos enteros, la parte entera desde un double.'),
+      ),
+      F(
+        B('An addition is made in int', 'Una suma se hace en int'),
+        [
+          M('a and b are two bytes, with 100 and 50.', 'a y b son dos bytes, con 100 y 50.', { after: 4, mark: ['a', 'b', '#byte'] }),
+          M('Before adding, Java takes both operands up to int: that is numeric promotion. byte + byte is an int, and 150 has room. With a long, a float or a double among the operands, they all go up to that type.', 'Antes de sumar, Java sube los dos operandos a int: eso es la promoción numérica. byte + byte es un int, y el 150 tiene lugar. Con un long, un float o un double entre los operandos, suben todos a ese tipo.', { after: 5, mark: ['sum', '#int', '#cut'] }),
+          M('It prints 150. That is why sum is declared int.', 'Imprime 150. Por eso sum está declarada int.', { after: 6, mark: ['out'] }),
+        ],
+        B('No arithmetic happens below int. The result of byte + byte does not fit back into a byte without a cast, except with +=, which has one inside.', 'Ninguna cuenta se hace por debajo de int. El resultado de byte + byte no vuelve a un byte sin un cast, salvo con +=, que lleva uno adentro.'),
+      ),
+    ],
+    B('In the second scene, remove the cast. In the third one, change what line 5 does with the sum, and say before each step whether it compiles.', 'En la segunda escena, sacá el cast. En la tercera, cambiá qué hace la línea 5 con la suma, y decí antes de cada paso si compila.'),
+    [
+      Q(
+        B('a and b are two short variables. What is the type of a + b?', 'a y b son dos variables short. ¿De qué tipo es a + b?'),
+        [B('short, because both operands are short', 'short, porque los dos operandos son short'), B('The type of the variable that receives it', 'El de la variable que lo recibe'), B('int, because both are promoted first', 'int, porque primero se promueven los dos')],
+        2,
+        B('Arithmetic is made in int, long, float or double, never in a narrower type. A short goes up to int before the addition, so the result is an int.', 'Las cuentas se hacen en int, long, float o double, nunca en un tipo más angosto. Un short sube a int antes de la suma, así que el resultado es un int.'),
+        [B('That is why short c = a + b; does not compile: the sum is no longer a short.', 'Por eso short c = a + b; no compila: la suma ya no es un short.'), B('The type of an expression comes from its operands. Where the result goes is looked at afterwards.', 'El tipo de una expresión sale de sus operandos. Adónde va el resultado se mira después.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('-126 true'), prints('130 false'), noCompile, R('It throws ArithmeticException', 'Tira ArithmeticException', { kind: 'throws', exception: 'java.lang.ArithmeticException' })],
+        0,
+        B('b += 10 adds in int, 130, and casts back to byte: the 8 bits that are left read -126. n++ goes past the largest int and comes out at the smallest one, which is negative. Neither says anything.', 'b += 10 suma en int, 130, y vuelve a byte con un cast: los 8 bits que quedan se leen -126. n++ se pasa del int más grande y sale por el más chico, que es negativo. Ninguna de las dos avisa.'),
+        [null, B('A byte ends at 127 and an int at 2147483647: neither variable can hold those results.', 'Un byte termina en 127 y un int en 2147483647: ninguna de las dos variables puede guardar esos resultados.'), B('b = b + 10 would not compile. b += 10 does: the compound operator has a cast to the type of b inside.', 'b = b + 10 no compilaría. b += 10 sí: el operador compuesto lleva adentro un cast al tipo de b.'), B('Overflow does not throw. With whole numbers, only dividing by zero does.', 'El desbordamiento no tira nada. Con números enteros, solo lo hace dividir por cero.')],
+        'control/08/c1',
+      ),
+      Q(
+        ASK,
+        [prints('2.5'), prints('2'), prints('2.0'), noCompile],
+        3,
+        B('var gives total the type of its initializer, int, and that type does not change. total / 4.0 is a double, and a double does not go down to an int without a cast: line 4 does not compile.', 'var le da a total el tipo de su inicializador, int, y ese tipo no cambia. total / 4.0 es un double, y un double no baja a un int sin un cast: la línea 4 no compila.'),
+        [B('For that, total would have to be a double. var decided int on line 3, when it saw the 10.', 'Para eso total tendría que ser un double. var decidió int en la línea 3, cuando vio el 10.'), B('The cut from 2.5 to 2 needs a cast, and nobody wrote it.', 'El recorte de 2.5 a 2 necesita un cast, y nadie lo escribió.'), B('A double 2.0 would come from an integer division, 10 / 4. Here the 4.0 makes the division a double one.', 'Un double 2.0 saldría de una división entera, 10 / 4. Acá el 4.0 hace que la división sea de double.'), null],
+        'control/08/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('The type in which an operation is made', 'El tipo en el que se hace una cuenta'),
+        B('A sum of two bytes, and the same division written twice. Say what each println shows; the second one hides where the decimals are lost.', 'Una suma de dos bytes, y la misma división escrita de dos maneras. Decí qué muestra cada println; el segundo esconde dónde se pierden los decimales.'),
+        'cat lessons/08/Promote.java\njava lessons/08/Promote.java',
+        B('150, and then 3.0 3.5. days / 2 is a division of two int: it gives 3, and only then goes up to double. With 2.0, days goes up first.', '150, y después 3.0 3.5. days / 2 es una división de dos int: da 3, y recién después sube a double. Con 2.0, days sube primero.'),
+      ),
+      S(
+        B('What a cast leaves', 'Qué deja un cast'),
+        B('Three casts that go down, and two between char and int. A char is a number of 16 bits with no sign: the code of a character.', 'Tres casts que bajan, y dos entre char e int. Un char es un número de 16 bits sin signo: el código de un carácter.'),
+        'cat lessons/08/Cast.java\njava lessons/08/Cast.java',
+        B('54, then 9 -9, then B 65. With a negative number the part after the point is dropped too: -9.99 gives -9, not -10.', '54, después 9 -9, después B 65. Con un número negativo también se descarta lo que sigue al punto: -9.99 da -9, no -10.'),
+      ),
+      S(
+        B('The cast inside +=', 'El cast de adentro de +='),
+        B('Every line assigns a result that is wider than its variable, and there is no cast in sight. Follow pages: 10, by 1.5, over 4.', 'Cada línea asigna un resultado más ancho que su variable, y no hay ningún cast a la vista. Seguí a pages: 10, por 1.5, sobre 4.'),
+        'cat lessons/08/Compound.java\njava lessons/08/Compound.java',
+        B('16 3. pages *= 1.5 is pages = (int) (pages * 1.5), so 15; and 15 / 4 is an integer division, 3.', '16 3. pages *= 1.5 es pages = (int) (pages * 1.5), o sea 15; y 15 / 4 es una división entera, 3.'),
+      ),
+      S(
+        B('Past the largest int', 'Más allá del int más grande'),
+        B('The same addition three times: in int, in long and with a method of Math. Say which one notices that the result does not fit.', 'La misma suma tres veces: en int, en long y con un método de Math. Decí cuál se da cuenta de que el resultado no entra.'),
+        'cat lessons/08/Overflow.java\njava lessons/08/Overflow.java',
+        B('-2147483648, then 2147483648, and then an ArithmeticException with the message integer overflow. The operator + never notices; Math.addExact is the one that does.', '-2147483648, después 2147483648, y después una ArithmeticException con el mensaje integer overflow. El operador + nunca se da cuenta; la que sí es Math.addExact.'),
+      ),
+      S(
+        B('The type of a literal', 'El tipo de un literal'),
+        B('A whole number written in the code is an int, and one with a point is a double, unless a letter says otherwise. Compile the two files and count the errors.', 'Un número entero escrito en el código es un int, y uno con punto es un double, salvo que una letra diga otra cosa. Compilá los dos archivos y contá los errores.'),
+        'cat lessons/08/Large.java lessons/08/Literals.java\njavac -d /tmp/out lessons/08/Large.java\njavac -d /tmp/out lessons/08/Literals.java',
+        B('First, integer number too large: 3000000000 is read as an int, before anything looks at the long on its left; it needs the L. Then 3 errors, all possible lossy conversion: 1.5 is a double and needs the f, 200 does not fit in a byte, and 10L is a long.', 'Primero, integer number too large: 3000000000 se lee como un int, antes de que nada mire el long que tiene a la izquierda; le falta la L. Después 3 errores, todos possible lossy conversion: 1.5 es un double y le falta la f, 200 no entra en un byte, y 10L es un long.'),
+      ),
+      S(
+        B('What var takes', 'Qué toma var'),
+        B('var asks the compiler to write the type, and it takes it from the initializer. The first program uses it well. The other two show where it cannot: a field, and a local whose initializer does not say a type.', 'var le pide al compilador que escriba el tipo, y él lo toma del inicializador. El primer programa lo usa bien. Los otros dos muestran dónde no se puede: un campo, y una local cuyo inicializador no dice un tipo.'),
+        'cat lessons/08/Infer.java lessons/08/InferField.java lessons/08/InferNot.java\njava lessons/08/Infer.java\njavac -d /tmp/out lessons/08/InferField.java\njavac -d /tmp/out lessons/08/InferNot.java',
+        B("155.0 4: total is a double, because an int by a double is one. Then 'var' is not allowed here, on the field. Then 4 errors: later has no initializer, null has no type, {310, 96} needs an explicit type, and pages is an int that cannot take 9.5.", "155.0 4: total es un double, porque un int por un double lo es. Después 'var' is not allowed here, en el campo. Después 4 errores: later no tiene inicializador, null no tiene tipo, {310, 96} necesita un tipo explícito, y pages es un int que no puede recibir 9.5."),
+      ),
+      check(8, 9),
+      LEAVE,
+    ],
+    'jls-conversions',
+  );
+
+  // 09 The order of an expression
+  add(
+    'expressions',
+    'tape',
+    [
+      F(
+        B('Who groups with whom', 'Quién se agrupa con quién'),
+        [
+          M('On the right, the evaluation tape: the expression of the line on top and, under it, one row for each part that turns into a value. Line 6 is about to be evaluated.', 'A la derecha, la cinta de evaluación: arriba, la expresión de la línea y, debajo, una fila por cada parte que se convierte en un valor. La línea 6 está por evaluarse.', { after: 6, eval: 0, mark: ['#0'] }),
+          M('The operands are read from left to right: a, b and c. The multiplication has higher precedence than the subtraction, so it takes the 6 and the 2: 12.', 'Los operandos se leen de izquierda a derecha: a, b y c. La multiplicación tiene más precedencia que la resta, así que se lleva el 6 y el 2: 12.', { after: 6, eval: 4, mark: ['#4'] }),
+          M('Only then the subtraction: 8, an int, which goes to r.', 'Recién entonces la resta: 8, un int, que va a r.', { after: 6, mark: ['#5', 'r'] }),
+          M('In line 7 the parentheses group the subtraction. It is evaluated as soon as its two operands are ready, before c is read: 14, and then 28.', 'En la línea 7 los paréntesis agrupan la resta. Se evalúa apenas están sus dos operandos, antes de leer c: 14, y después 28.', { after: 7, mark: ['#3', 's'] }),
+          M('With two operators of the same precedence, the one on the left goes first: 20 - 6, and then 14 - 2. It gives 12, not 16.', 'Con dos operadores de la misma precedencia, primero va el de la izquierda: 20 - 6, y después 14 - 2. Da 12, no 16.', { after: 8, mark: ['#3', 't'] }),
+        ],
+        B('Precedence and parentheses say which operands belong to each operator. The operands themselves are always evaluated from left to right.', 'La precedencia y los paréntesis dicen qué operandos son de cada operador. Los operandos en sí se evalúan siempre de izquierda a derecha.'),
+      ),
+      F(
+        B('The value it gives and the value it leaves', 'El valor que da y el valor que deja'),
+        [
+          M('x holds 5, and line 4 changes it twice.', 'x guarda 5, y la línea 4 lo cambia dos veces.', { after: 4, eval: 0, mark: ['x', '#0'] }),
+          M('x++ gives the value from before, 5, and adds one to the variable: x already holds 6 while the rest of the line waits.', 'x++ da el valor de antes, 5, y le suma uno a la variable: x ya guarda 6 mientras el resto de la línea espera.', { after: 4, eval: 1, mark: ['x', '#1'] }),
+          M('++x adds first and gives the new value: 7.', '++x suma primero y da el valor nuevo: 7.', { after: 4, eval: 2, mark: ['x', '#2'] }),
+          M('5 + 7 is 12. The + never sees x: it receives the two values that each side gave.', '5 + 7 es 12. El + nunca ve a x: recibe los dos valores que dio cada lado.', { after: 4, mark: ['#3', 'r'] }),
+          M('It prints 12, and x is 7.', 'Imprime 12, y x vale 7.', { after: 6, mark: ['out', 'x'] }),
+        ],
+        B('x++ gives the old value and ++x the new one. Both leave the variable changed at once, before the next operand is read.', 'x++ da el valor viejo y ++x el nuevo. Los dos dejan la variable cambiada en el momento, antes de que se lea el operando siguiente.'),
+      ),
+      F(
+        B('What is not evaluated', 'Lo que no se evalúa'),
+        [
+          M('n is 0, and line 4 divides by n. Even so, this program does not fail.', 'n vale 0, y la línea 4 divide por n. Aun así, este programa no falla.', { after: 4, eval: 0, mark: ['n', '#0'] }),
+          M('&& evaluates its left side first: 0 != 0 is false.', '&& evalúa primero su lado izquierdo: 0 != 0 es false.', { after: 4, eval: 2, mark: ['#2'] }),
+          M('With false on the left, the result is false whatever is on the right. So && does not evaluate the right side: the division never happens. The tape crosses it out.', 'Con false a la izquierda, el resultado es false haya lo que haya a la derecha. Así que && no evalúa el lado derecho: la división nunca ocurre. La cinta la tacha.', { after: 4, mark: ['#3', 'many'] }),
+          M('It prints false.', 'Imprime false.', { after: 5, mark: ['out'] }),
+        ],
+        B('&& stops at a false on its left and || at a true: the right side is not evaluated, with whatever it would have done. & and | always evaluate both.', '&& se detiene con un false a su izquierda y || con un true: el lado derecho no se evalúa, con todo lo que habría hecho. & y | evalúan siempre los dos.'),
+      ),
+    ],
+    B('Change line 4 in the second scene and the operator in the third one. Before each step, say what the next row of the tape will be.', 'Cambiá la línea 4 en la segunda escena y el operador en la tercera. Antes de cada paso, decí cuál va a ser la fila siguiente de la cinta.'),
+    [
+      Q(
+        B('In the expression a() + b() * c(), which method is called first?', 'En la expresión a() + b() * c(), ¿a qué método se llama primero?'),
+        [B('b, because the multiplication has higher precedence', 'A b, porque la multiplicación tiene más precedencia'), B('a, because operands go from left to right', 'A a, porque los operandos van de izquierda a derecha'), B('The language does not say: it depends on the JVM', 'El lenguaje no lo dice: depende de la JVM')],
+        1,
+        B('The calls are operands, and operands are evaluated from left to right: a, b, c. Precedence decides that b and c are multiplied before adding, not who is called first.', 'Las llamadas son operandos, y los operandos se evalúan de izquierda a derecha: a, b, c. La precedencia decide que b y c se multipliquen antes de sumar, no a quién se llama primero.'),
+        [B('Precedence groups b() with c(). By the time they are multiplied, a() has already answered.', 'La precedencia agrupa b() con c(). Cuando se multiplican, a() ya contestó.'), null, B('The language does say: from left to right, on any JVM.', 'El lenguaje sí lo dice: de izquierda a derecha, en cualquier JVM.')],
+      ),
+      Q(
+        ASK,
+        [prints('6 4'), prints('8 4'), prints('7 4'), prints('7 3')],
+        2,
+        B('i++ gives 3 and leaves 4 in i. The second operand reads i after that, so it is 4: 3 + 4 is 7, and i is 4.', 'i++ da 3 y deja 4 en i. El segundo operando lee i después de eso, así que es 4: 3 + 4 es 7, e i vale 4.'),
+        [B('That would be 3 + 3. The second i is read after i++ has changed it.', 'Eso sería 3 + 3. La segunda i se lee después de que i++ la cambió.'), B('That would be 4 + 4. i++ gives the value from before adding: 3.', 'Eso sería 4 + 4. i++ da el valor de antes de sumar: 3.'), null, B('The sum is right, but i++ does change the variable: it ends at 4.', 'La suma está bien, pero i++ sí cambia la variable: termina en 4.')],
+        'control/09/c1',
+      ),
+      Q(
+        ASK,
+        [prints('-3 -1'), prints('-4 1'), prints('-3 1'), prints('-4 -1')],
+        0,
+        B('An integer division rounds toward zero: -7 / 2 is -3, not -4. And the remainder has the sign of the dividend: -3 * 2 is -6, and what is missing to reach -7 is -1.', 'Una división entera redondea hacia cero: -7 / 2 es -3, no -4. Y el resto lleva el signo del dividendo: -3 * 2 es -6, y lo que falta para llegar a -7 es -1.'),
+        [null, B('That is rounding down, as Math.floorDiv does. The operator / goes toward zero.', 'Eso es redondear hacia abajo, como hace Math.floorDiv. El operador / va hacia cero.'), B('-3 * 2 + 1 is -5, not -7: with a negative dividend the remainder is negative or zero.', '-3 * 2 + 1 es -5, no -7: con un dividendo negativo, el resto es negativo o cero.'), B('-4 * 2 - 1 is -9, not -7. The quotient and the remainder always rebuild the dividend.', '-4 * 2 - 1 es -9, no -7. El cociente y el resto siempre reconstruyen el dividendo.')],
+        'control/09/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Precedence, with numbers and with text', 'Precedencia, con números y con texto'),
+        B('Four expressions with no variables. In the third one + changes its meaning halfway: it adds until it meets a String, and joins from there.', 'Cuatro expresiones sin variables. En la tercera, + cambia de significado a mitad de camino: suma hasta que encuentra un String, y desde ahí une.'),
+        'cat lessons/09/Precedence.java\njava lessons/09/Precedence.java',
+        B('14, 12, 3a12 and true. 1 + 2 is still an addition; "3a" + 1 no longer is. And && groups before ||: true || (false && false).', '14, 12, 3a12 y true. 1 + 2 todavía es una suma; "3a" + 1 ya no. Y && se agrupa antes que ||: true || (false && false).'),
+      ),
+      S(
+        B('Increments inside a calculation', 'Incrementos adentro de una cuenta'),
+        B('Write down the value of i after each line. The last assignment is the one of the model.', 'Anotá el valor de i después de cada línea. La última asignación es la del modelo.'),
+        'cat lessons/09/Increments.java\njava lessons/09/Increments.java',
+        B('6 10 5, and then 5: i++ * 2 uses the 3, ++i * 2 uses the 5, and i = i++ changes nothing.', '6 10 5, y después 5: i++ * 2 usa el 3, ++i * 2 usa el 5, e i = i++ no cambia nada.'),
+      ),
+      S(
+        B('See who gets called', 'Mirá a quién se llama'),
+        B('ask prints its name and gives the answer it was handed. Mark the calls that will not happen, and then run it.', 'ask imprime su nombre y da la respuesta que le pasaron. Marcá las llamadas que no van a ocurrir, y después correlo.'),
+        'cat lessons/09/Circuit.java\njava lessons/09/Circuit.java',
+        B('a, c, e, f, and then false true false. b and d are not there: && and || did not need them. With & the two are called.', 'a, c, e, f, y después false true false. b y d no están: && y || no los necesitaron. Con & se llama a los dos.'),
+      ),
+      S(
+        B('Division and remainder', 'División y resto'),
+        B('Quotients and remainders: with negatives, with a double and by zero. The last two divide by zero in different types.', 'Cocientes y restos: con negativos, con un double y por cero. Los dos últimos dividen por cero en tipos distintos.'),
+        'cat lessons/09/Division.java\njava lessons/09/Division.java',
+        B('3 -3, -1 1, 3.5, Infinity, and then an ArithmeticException with the message / by zero. The sign of % is the one of the left operand; a double divided by zero gives Infinity, and an int throws.', '3 -3, -1 1, 3.5, Infinity, y después una ArithmeticException con el mensaje / by zero. El signo de % es el del operando izquierdo; un double dividido por cero da Infinity, y un int tira.'),
+      ),
+      S(
+        B('The roundings of Math', 'Los redondeos de Math'),
+        B('Look at the type of each result: with a point it is a double. The last line is a ternary with an int on one side and a double on the other.', 'Mirá el tipo de cada resultado: con punto, es un double. La última línea es un ternario con un int de un lado y un double del otro.'),
+        'cat lessons/09/Rounding.java\njava lessons/09/Rounding.java',
+        B('3 -2, -3.0 -2.0, 2.0 4.0 and 1.0. round goes up when it is halfway, also with negatives, and gives a long; rint goes to the even one and gives a double. The ternary has one type for both sides, double, so the 1 comes out as 1.0.', '3 -2, -3.0 -2.0, 2.0 4.0 y 1.0. round va hacia arriba cuando está justo en el medio, también con negativos, y da un long; rint va al par y da un double. El ternario tiene un solo tipo para los dos lados, double, así que el 1 sale como 1.0.'),
+      ),
+      S(
+        B('One = where two were needed', 'Un = donde hacían falta dos'),
+        B('An assignment is an expression too: it gives the value it stored. Say why the compiler refuses it inside this if, and why it refuses the last line.', 'Una asignación también es una expresión: da el valor que guardó. Decí por qué el compilador la rechaza adentro de este if, y por qué rechaza la última línea.'),
+        'cat lessons/09/AssignIf.java\njavac -d /tmp/out lessons/09/AssignIf.java',
+        B('2 errors. int cannot be converted to boolean: copies = 5 gives 5, and an if needs a boolean. And possible lossy conversion from long to int: Math.round of a double gives a long.', '2 errores. int cannot be converted to boolean: copies = 5 da 5, y un if necesita un boolean. Y possible lossy conversion from long to int: Math.round de un double da un long.'),
+      ),
+      check(9, 6),
+      LEAVE,
+    ],
+    'jls-evaluation',
+  );
+
+  // 10 Building text
+  add(
+    'text',
+    'builder',
+    [
+      F(
+        B('A text that does change', 'Un texto que sí cambia'),
+        [
+          M('First, what you already know: concat answers with another String and does not touch the one of s. Nobody kept the answer, so s still reads Du.', 'Primero, lo que ya sabés: concat contesta con otro String y no toca el de s. Nadie guardó la respuesta, así que s sigue leyendo Du.', { after: 4, mark: ['s->', '@2'] }),
+          M('A StringBuilder is another class: an object with characters inside that can be changed.', 'Un StringBuilder es de otra clase: un objeto con caracteres adentro que se pueden cambiar.', { after: 7, mark: ['b', 'b->'] }),
+          M('append writes in that same object. No new object appeared and nobody had to store anything: the text inside the box is another one.', 'append escribe en ese mismo objeto. No apareció ningún objeto nuevo y nadie tuvo que guardar nada: el texto de adentro de la caja es otro.', { after: 8, mark: ['b->'] }),
+          M('Du, and then Dune.', 'Du, y después Dune.', { after: 9, mark: ['out'] }),
+        ],
+        B('The methods of String answer with another object; append, insert, delete, replace and reverse of StringBuilder change their own.', 'Los métodos de String contestan con otro objeto; append, insert, delete, replace y reverse de StringBuilder cambian el suyo.'),
+      ),
+      F(
+        B('A chain over one object', 'Una cadena sobre un solo objeto'),
+        [
+          M('a points at a StringBuilder.', 'a apunta a un StringBuilder.', { after: 4, mark: ['a', 'a->'] }),
+          M('append changes the object and answers with an arrow to that same object. b receives it: two names for one StringBuilder.', 'append cambia el objeto y contesta con una flecha hacia ese mismo objeto. b la recibe: dos nombres para un solo StringBuilder.', { after: 5, mark: ['a', 'b', 'a->'] }),
+          M('What changes through b is seen through a.', 'Lo que cambia por b se ve por a.', { after: 6, mark: ['a->'] }),
+          M('a prints * Dune!, and a == b is true.', 'a imprime * Dune!, y a == b es true.', { after: 8, mark: ['out'] }),
+        ],
+        B('In a chain over a StringBuilder every call works on the same object. In a chain over a String every call works on the answer of the previous one.', 'En una cadena sobre un StringBuilder, cada llamada trabaja sobre el mismo objeto. En una cadena sobre un String, cada llamada trabaja sobre la respuesta de la anterior.'),
+      ),
+      F(
+        B('The margin of a text block', 'El margen de un bloque de texto'),
+        [
+          M('A text block starts with three quotes and a change of line. Its lines are indented to look tidy in the code, and that indentation is not part of the text. The compiler looks for the line with fewest spaces in front, and counts the one of the closing mark: 8.', 'Un bloque de texto empieza con tres comillas y un cambio de línea. Sus líneas llevan sangría para quedar prolijas en el código, y esa sangría no es parte del texto. El compilador busca la línea con menos espacios adelante, y cuenta la de la marca de cierre: 8.', { start: true, mark: ['#margin'] }),
+          M('Every line loses those 8. What is over stays: the 2 spaces of the second line. And every change of line is a \\n, the last one too, because the closing mark is on a line of its own.', 'Cada línea pierde esos 8. Lo que sobra queda: los 2 espacios de la segunda línea. Y cada cambio de línea es un \\n, también el último, porque la marca de cierre está en una línea propia.', { after: 3, mark: ['#result', 'card->'] }),
+          M('It is a String like any other: print writes it as it is.', 'Es un String como cualquier otro: print lo escribe tal cual.', { after: 7, mark: ['out'] }),
+        ],
+        B('The line with fewest spaces in front decides the margin, and the line of the closing mark counts when it is alone. If the mark follows the text, there is no last \\n.', 'La línea con menos espacios adelante decide el margen, y la de la marca de cierre cuenta cuando está sola. Si la marca va pegada al texto, no hay último \\n.'),
+      ),
+    ],
+    B('In the second scene, change the class of the text and count the objects. In the third one, move the closing mark and say how many spaces each line keeps.', 'En la segunda escena, cambiá la clase del texto y contá los objetos. En la tercera, mové la marca de cierre y decí cuántos espacios conserva cada línea.'),
+    [
+      Q(
+        B('a and b are two different StringBuilder objects, both with the text Dune. What does a.equals(b) give?', 'a y b son dos objetos StringBuilder distintos, los dos con el texto Dune. ¿Qué da a.equals(b)?'),
+        [B('true, because equals compares the characters', 'true, porque equals compara los caracteres'), B('false, because it only compares the object', 'false, porque solo compara el objeto'), B('It does not compile: it has no equals', 'No compila: no tiene equals')],
+        1,
+        B('StringBuilder does not define an equals of its own: it uses the one of Object, which is true only for the same object. To compare the texts, compare their toString(), or use compareTo.', 'StringBuilder no define un equals propio: usa el de Object, que es true solo para el mismo objeto. Para comparar los textos, compará sus toString(), o usá compareTo.'),
+        [B('The equals that compares characters is the one of String. StringBuilder does not have it.', 'El equals que compara caracteres es el de String. StringBuilder no lo tiene.'), null, B('Every class has an equals: the one it defines, or the one it inherits from Object.', 'Toda clase tiene un equals: el que define, o el que hereda de Object.')],
+      ),
+      Q(
+        ASK,
+        [prints('abc abc'), prints('abcd abcd'), prints('abce abcd'), prints('abc abcd')],
+        3,
+        B('toString makes a String with what the builder has at that moment: abc. The next append changes the builder and not that String. And s.concat answers with another String, which nobody kept.', 'toString hace un String con lo que el StringBuilder tiene en ese momento: abc. El append siguiente cambia el StringBuilder y no ese String. Y s.concat contesta con otro String, que nadie guardó.'),
+        [B('The second append did change the object of b: it does not need an assignment.', 'El segundo append sí cambió el objeto de b: no necesita una asignación.'), B('s is a String of its own, made before the d. Nothing changes it afterwards.', 's es un String propio, hecho antes de la d. Nada lo cambia después.'), B('concat does not change s. To have the e, the line would need s = s.concat("e").', 'concat no cambia s. Para tener la e, la línea necesitaría s = s.concat("e").'), null],
+        'control/10/c1',
+      ),
+      Q(
+        ASK,
+        [prints('9'), prints('10'), prints('7'), prints('25')],
+        0,
+        B('The margin is 8 spaces. What is left is one, a \\n and two spaces with two: 3 + 1 + 5 is 9. The closing mark follows the text, so there is no last \\n.', 'El margen es de 8 espacios. Queda one, un \\n y dos espacios con two: 3 + 1 + 5 es 9. La marca de cierre va pegada al texto, así que no hay último \\n.'),
+        [null, B('That would count a \\n at the end. It is there only when the closing mark has its own line.', 'Eso contaría un \\n al final. Está solo cuando la marca de cierre tiene su propia línea.'), B('The two spaces in front of two are beyond the margin: they stay in the text.', 'Los dos espacios de adelante de two pasan el margen: quedan en el texto.'), B('The spaces of the margin are not part of the String: the compiler takes them away.', 'Los espacios del margen no son parte del String: el compilador los saca.')],
+        'control/10/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('A piece of a text', 'Un pedazo de un texto'),
+        B('substring receives where it starts and where it ends, and the end is not included. Number the letters of library from 0 and say what each line prints.', 'substring recibe dónde empieza y dónde termina, y el final no se incluye. Numerá las letras de library desde 0 y decí qué imprime cada línea.'),
+        'cat lessons/10/Slices.java\njava lessons/10/Slices.java',
+        B('bra, 3, 3 l, true, and then a StringIndexOutOfBoundsException. substring(2, 5) has 5 - 2 letters; substring(7) starts right after the last one and is empty; 9 is beyond the end.', 'bra, 3, 3 l, true, y después una StringIndexOutOfBoundsException. substring(2, 5) tiene 5 - 2 letras; substring(7) empieza justo después de la última y está vacío; 9 se pasa del final.'),
+      ),
+      S(
+        B('Clean and join', 'Limpiar y unir'),
+        B('Six methods of String. Each one answers with something new, and raw never changes.', 'Seis métodos de String. Cada uno contesta con algo nuevo, y raw nunca cambia.'),
+        'cat lessons/10/Clean.java\njava lessons/10/Clean.java',
+        B('[Dune], false true, june, and a-b-c abab. isBlank is true for a text with nothing but white space.', '[Dune], false true, june, y a-b-c abab. isBlank es true para un texto que solo tiene espacios en blanco.'),
+      ),
+      S(
+        B('One object, five changes', 'Un objeto, cinco cambios'),
+        B('Every call works on the same line. Keep the text on paper and change it with each one: delete and replace do not include their end either.', 'Cada llamada trabaja sobre el mismo line. Llevá el texto en papel y cambialo con cada una: delete y replace tampoco incluyen su final.'),
+        'cat lessons/10/Builder.java\njava lessons/10/Builder.java',
+        B('* Dune 310, June 310 8, and 013 enuJ. reverse changed the object as well: it did not make a copy.', '* Dune 310, June 310 8, y 013 enuJ. reverse también cambió el objeto: no hizo una copia.'),
+      ),
+      S(
+        B('Two builders with the same text', 'Dos StringBuilder con el mismo texto'),
+        B('Three ways of comparing them. Say which ones look at the characters.', 'Tres formas de compararlos. Decí cuáles miran los caracteres.'),
+        'cat lessons/10/Equal.java\njava lessons/10/Equal.java',
+        B('false, true and 0. equals is the one of Object; the String of each one has an equals that compares characters; and compareTo gives 0 when the texts are the same.', 'false, true y 0. equals es el de Object; el String de cada uno tiene un equals que compara caracteres; y compareTo da 0 cuando los textos son iguales.'),
+      ),
+      S(
+        B('Three text blocks', 'Tres bloques de texto'),
+        B('The program prints the length of each block and then its text, with a dot for each space and a bar at its end. In the third one, a \\ at the end of a line joins it to the next one, and \\s is a space that is not taken away.', 'El programa imprime el largo de cada bloque y después su texto, con un punto por cada espacio y una barra al final. En el tercero, una \\ al final de una línea la une con la siguiente, y \\s es un espacio que no se saca.'),
+        'cat lessons/10/Blocks.java\njava lessons/10/Blocks.java',
+        B('11 10 11. The bar shows where each one ends: on a line of its own in the first and the third, which end in \\n, and beside the 310 in the second. In the third one, Dune and 310 share a line, and the two \\s survive at its end.', '11 10 11. La barra muestra dónde termina cada uno: en una línea propia en el primero y el tercero, que terminan en \\n, y al lado del 310 en el segundo. En el tercero, Dune y 310 comparten una línea, y los dos \\s sobreviven al final.'),
+      ),
+      S(
+        B('The opening line', 'La línea de apertura'),
+        B('A block with everything on one line. Compile it.', 'Un bloque con todo en una sola línea. Compilalo.'),
+        'cat lessons/10/Opening.java\njavac -d /tmp/out lessons/10/Opening.java',
+        B('illegal text block open delimiter sequence, missing line terminator, twice: after the three quotes nothing can follow but a change of line, and javac also reads the closing ones as an opening.', 'illegal text block open delimiter sequence, missing line terminator, dos veces: después de las tres comillas no puede venir nada más que un cambio de línea, y javac lee también las de cierre como una apertura.'),
+      ),
+      check(10, 6),
+      LEAVE,
+    ],
+    'api-stringbuilder',
+  );
+
+  // 11 Dates that do not change
+  add(
+    'dates',
+    'timeline',
+    [
+      F(
+        B('The date that did not move', 'La fecha que no se movió'),
+        [
+          M('LocalDate.of creates a date: year, month and day. Months start at 1, so 3 is March. Below the heap there is a timeline, with a mark for each date the program makes.', 'LocalDate.of crea una fecha: año, mes y día. Los meses empiezan en 1, así que 3 es marzo. Debajo del montón hay una línea de tiempo, con una marca por cada fecha que hace el programa.', { after: 5, mark: ['lent', '#2026-03-09'] }),
+          M('plusDays(14) makes another date, 14 days later. Nobody keeps it, as with the methods of a String.', 'plusDays(14) hace otra fecha, 14 días después. Nadie la guarda, igual que con los métodos de un String.', { after: 6, mark: ['@2', '#2026-03-23'] }),
+          M('lent is where it was: it prints 2026-03-09.', 'lent está donde estaba: imprime 2026-03-09.', { after: 7, mark: ['lent->', 'out'] }),
+          M('Now the answer goes to due. The first date does not move; what changes is that a variable holds the second one.', 'Ahora la respuesta va a due. La primera fecha no se mueve; lo que cambia es que una variable guarda la segunda.', { after: 8, mark: ['due', '#2026-03-23'] }),
+          M('It prints 2026-03-23.', 'Imprime 2026-03-23.', { after: 9, mark: ['out'] }),
+        ],
+        B('LocalDate, LocalTime and LocalDateTime are immutable. Whatever adds or subtracts answers with another object, and if nobody keeps it, it is lost.', 'LocalDate, LocalTime y LocalDateTime son inmutables. Lo que suma o resta contesta con otro objeto, y si nadie lo guarda, se pierde.'),
+      ),
+      F(
+        B('Months do not all measure the same', 'No todos los meses miden lo mismo'),
+        [
+          M('end is 31 January.', 'end es el 31 de enero.', { after: 5, mark: ['end', '#2026-01-31'] }),
+          M('One month later would be 31 February, which does not exist. plusMonths does not fail and does not go on into March: it stays on the last valid day, 28 February.', 'Un mes después sería el 31 de febrero, que no existe. plusMonths no falla ni sigue de largo hacia marzo: se queda en el último día válido, el 28 de febrero.', { after: 6, mark: ['one', '#2026-02-28'] }),
+          M('From there, another month: 28 March. The 31 was lost on the way, because one does not remember where it came from.', 'Desde ahí, otro mes: el 28 de marzo. El 31 se perdió en el camino, porque one no recuerda de dónde vino.', { after: 7, mark: ['two', '#2026-03-28'] }),
+          M('2026-02-28 and 2026-03-28.', '2026-02-28 y 2026-03-28.', { after: 9, mark: ['out'] }),
+        ],
+        B('Adding months keeps the day when it exists and, when it does not, takes the last one of the month. Creating a date that does not exist is another thing: that throws.', 'Sumar meses conserva el día cuando existe y, cuando no, toma el último del mes. Crear una fecha que no existe es otra cosa: eso tira una excepción.'),
+      ),
+      F(
+        B('Two ways of measuring time', 'Dos formas de medir el tiempo'),
+        [
+          M('a is a LocalDateTime: a date with its hour.', 'a es un LocalDateTime: una fecha con su hora.', { after: 5, mark: ['a', 'a->'] }),
+          M('A Period is an amount of days, months and years: P2D, two days. It moves the date and leaves the hour alone.', 'Un Period es una cantidad de días, meses y años: P2D, dos días. Mueve la fecha y deja la hora como está.', { after: 7, mark: ['b', '#2026-03-11T10:00'] }),
+          M('A Duration is an amount of exact time, in seconds: PT36H, 36 hours. It crosses midnight and moves both.', 'Una Duration es una cantidad de tiempo exacto, en segundos: PT36H, 36 horas. Cruza la medianoche y mueve las dos cosas.', { after: 9, mark: ['c', '#2026-03-10T22:00'] }),
+          M('A LocalDateTime accepts both, because it has a date and an hour.', 'Un LocalDateTime acepta las dos, porque tiene fecha y hora.', { after: 10, mark: ['out'] }),
+        ],
+        B('Period for the calendar, Duration for the clock. A LocalDate only accepts a Period and a LocalTime only a Duration: the other one throws while the program runs.', 'Period para el calendario, Duration para el reloj. Un LocalDate solo acepta un Period y un LocalTime solo una Duration: la otra tira una excepción mientras el programa corre.'),
+      ),
+    ],
+    B('In the second scene, add two months at once and compare. In the third one, take the hour away from a and say which line stops the program.', 'En la segunda escena, sumá dos meses de una vez y compará. En la tercera, sacale la hora a a y decí qué línea detiene el programa.'),
+    [
+      Q(
+        B('day is a LocalDate. Which of these can be added to it with day.plus(...)?', 'day es un LocalDate. ¿Cuál de estos se le puede sumar con day.plus(...)?'),
+        [B('Duration.ofDays(1), because it is one day', 'Duration.ofDays(1), porque es un día'), B('Both: a day is a day in the two classes', 'Los dos: un día es un día en las dos clases'), B('Period.ofDays(1), an amount of calendar days', 'Period.ofDays(1), una cantidad de días del calendario')],
+        2,
+        B('A LocalDate has days, months and years, and that is what a Period adds. A Duration adds seconds, even when it is created with ofDays, and a LocalDate has none.', 'Un LocalDate tiene días, meses y años, y eso es lo que suma un Period. Una Duration suma segundos, aunque se cree con ofDays, y un LocalDate no tiene.'),
+        [B('That Duration is 86400 seconds. The LocalDate has no seconds: UnsupportedTemporalTypeException.', 'Esa Duration son 86400 segundos. El LocalDate no tiene segundos: UnsupportedTemporalTypeException.'), B('They measure different things: a Period, days of the calendar; a Duration, exact time.', 'Miden cosas distintas: un Period, días del calendario; una Duration, tiempo exacto.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('2026-03-01'), prints('2026-02-28'), prints('2026-03-03'), R('It throws DateTimeException', 'Tira DateTimeException', { kind: 'throws', exception: 'java.time.DateTimeException' })],
+        1,
+        B('plusMonths(1) from 31 January stays on the last valid day of February, the 28th, and d keeps it. plusDays(1) answers with 1 March, and nobody keeps that one.', 'plusMonths(1) desde el 31 de enero se queda en el último día válido de febrero, el 28, y d lo guarda. plusDays(1) contesta con el 1 de marzo, y ese no lo guarda nadie.'),
+        [B('That would need d = d.plusDays(1). Without the assignment, the answer is lost.', 'Para eso haría falta d = d.plusDays(1). Sin la asignación, la respuesta se pierde.'), null, B('The days that do not fit in February are not carried to March: the day is adjusted to the last valid one.', 'Los días que no entran en febrero no pasan a marzo: el día se ajusta al último válido.'), B('LocalDate.of throws with a day that does not exist. plusMonths adjusts the day.', 'LocalDate.of tira la excepción con un día que no existe. plusMonths ajusta el día.')],
+        'control/11/c1',
+      ),
+      Q(
+        ASK,
+        [prints('2026-04-19'), prints('2026-04-09'), noCompile, prints('2026-03-19')],
+        3,
+        B('ofMonths and ofDays are static: each one makes a new Period and knows nothing of the previous one. The last one wins, so p is 10 days, not 1 month and 10 days.', 'ofMonths y ofDays son estáticos: cada uno hace un Period nuevo y no sabe nada del anterior. Gana el último, así que p son 10 días, no 1 mes y 10 días.'),
+        [B('For a month and ten days, Period.of(0, 1, 10), or Period.ofMonths(1).plusDays(10).', 'Para un mes y diez días, Period.of(0, 1, 10), o Period.ofMonths(1).plusDays(10).'), B('The one that is left is the last, ofDays(10). The month is the one that disappears.', 'El que queda es el último, ofDays(10). El que desaparece es el mes.'), B('It compiles: a static method can be called through an object, which is ignored.', 'Compila: un método estático se puede llamar a través de un objeto, que se ignora.'), null],
+        'control/11/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Add and subtract', 'Sumar y restar'),
+        B('The same date all along. Say what each line prints; the last one adds two hours to 23:30, with no date to carry them to.', 'La misma fecha todo el tiempo. Decí qué imprime cada línea; la última le suma dos horas a las 23:30, sin una fecha a la que pasarlas.'),
+        'cat lessons/11/Shift.java\njava lessons/11/Shift.java',
+        B('2026-01-31, then 2026-02-28 2025-12-31, then 01:30: a LocalTime goes past midnight and starts again.', '2026-01-31, después 2026-02-28 2025-12-31, después 01:30: un LocalTime pasa la medianoche y vuelve a empezar.'),
+      ),
+      S(
+        B('A day that does not exist', 'Un día que no existe'),
+        B('29 February in two years. The compiler accepts both lines: for it, they are three int.', 'El 29 de febrero en dos años. El compilador acepta las dos líneas: para él son tres int.'),
+        'cat lessons/11/Invalid.java\njava lessons/11/Invalid.java',
+        B("2024-02-29, and then a DateTimeException with the message Invalid date 'February 29' as '2026' is not a leap year.", "2024-02-29, y después una DateTimeException con el mensaje Invalid date 'February 29' as '2026' is not a leap year."),
+      ),
+      S(
+        B('How Period and Duration are written', 'Cómo se escriben Period y Duration'),
+        B('The distance between two dates and between two hours, and some amounts made by hand. P is for a period, and what comes after T is time.', 'La distancia entre dos fechas y entre dos horas, y algunas cantidades hechas a mano. P es de período, y lo que viene después de la T es tiempo.'),
+        'cat lessons/11/Lengths.java\njava lessons/11/Lengths.java',
+        B('P2M5D, P1M, P45D PT1H30M and PT-1H. The chain of two of gives only the second; 45 days are not turned into months; and from 9 to 8 the Duration is negative.', 'P2M5D, P1M, P45D PT1H30M y PT-1H. La cadena de dos of da solo el segundo; 45 días no se convierten en meses; y de 9 a 8 la Duration es negativa.'),
+      ),
+      S(
+        B('The amount that does not go', 'La cantidad que no va'),
+        B('An hour of opening: one line adds a Duration and the other a Period. Say which one can.', 'Una hora de apertura: una línea le suma una Duration y la otra un Period. Decí cuál puede.'),
+        'cat lessons/11/WrongUnit.java\njava lessons/11/WrongUnit.java',
+        B('15:00, which is 30 hours later without saying which day, and then an UnsupportedTemporalTypeException with the message Unsupported unit: Days.', '15:00, que es 30 horas después sin decir de qué día, y después una UnsupportedTemporalTypeException con el mensaje Unsupported unit: Days.'),
+      ),
+      S(
+        B('No new', 'Sin new'),
+        B('These classes are created with of, now or parse. Try with new.', 'Estas clases se crean con of, now o parse. Probá con new.'),
+        'cat lessons/11/NoNew.java\njavac -d /tmp/out lessons/11/NoNew.java',
+        B('constructor LocalDate in class LocalDate cannot be applied to given types. The class has no public constructor: its dates come from its static methods.', 'constructor LocalDate in class LocalDate cannot be applied to given types. La clase no tiene ningún constructor público: sus fechas salen de sus métodos estáticos.'),
+      ),
+      check(11, 5),
+      LEAVE,
+    ],
+    'api-localdate',
+  );
+
+  // 12 An instant and a zone
+  add(
+    'zones',
+    'clocks',
+    [
+      F(
+        B('One instant, read on two clocks', 'Un instante, leído en dos relojes'),
+        [
+          M('An Instant is a point in time, the same for everybody. It is written in UTC, the clock of reference: the Z at the end says so. Below the heap there are two rulers over the same stretch of time, the one of UTC and the one of Rome.', 'Un Instant es un punto en el tiempo, el mismo para todos. Se escribe en UTC, el reloj de referencia: lo dice la Z del final. Debajo del montón hay dos reglas sobre el mismo tramo de tiempo, la de UTC y la de Roma.', { after: 5, mark: ['now', '#now', '#utc'] }),
+          M('atZone reads that point on the clock of a zone. In January, Rome is one hour ahead of UTC: 18:00. That difference is the offset, +01:00.', 'atZone lee ese punto en el reloj de una zona. En enero, Roma está una hora adelante de UTC: las 18:00. Esa diferencia es el desfase, +01:00.', { after: [7, 2], mark: ['rome', '#rome', '#Europe/Rome'] }),
+          M('A ZonedDateTime keeps the date and the hour, the offset and the zone. Its text shows the three.', 'Un ZonedDateTime guarda la fecha y la hora, el desfase y la zona. Su texto muestra las tres cosas.', { after: 10, mark: ['rome->', 'out'] }),
+          M('It is another way of reading the same point: going back to Instant gives the one of the start, and equals says true.', 'Es otra forma de leer el mismo punto: volver a Instant da el del principio, y equals dice true.', { after: 12, mark: ['same', 'out'] }),
+        ],
+        B('An Instant is a point; a zone says which hour its clock shows at that point. The offset is not of the zone but of the zone at that moment.', 'Un Instant es un punto; una zona dice qué hora muestra su reloj en ese punto. El desfase no es de la zona sino de la zona en ese momento.'),
+      ),
+      F(
+        B('The hour that does not exist', 'La hora que no existe'),
+        [
+          M('The night of 29 March 2026 in Rome. a is 01:30, still with offset +01:00.', 'La noche del 29 de marzo de 2026 en Roma. a son las 01:30, todavía con desfase +01:00.', { after: [5, 2], mark: ['a', '#a'] }),
+          M('Look at the ruler of Rome: after 01 comes 03. At 02:00 the clock jumps to 03:00, and there is no mark for 02.', 'Mirá la regla de Roma: después de la 01 viene la 03. A las 02:00 el reloj salta a las 03:00, y no hay marca para las 02.', { after: [5, 2], mark: ['#Europe/Rome'] }),
+          M('Line 8 asks for 02:30 that night. It does not fail: it moves the hour forward by the length of the jump, and gives 03:30 with offset +02:00.', 'La línea 8 pide las 02:30 de esa noche. No falla: corre la hora hacia adelante lo que mide el salto, y da las 03:30 con desfase +02:00.', { after: [8, 2], mark: ['b', '#b'] }),
+          M('The printed text is not the one that was asked for.', 'El texto impreso no es el que se pidió.', { after: 12, mark: ['b->', 'out'] }),
+        ],
+        B('With daylight saving there is a night with an hour that does not exist and another with an hour that happens twice. Neither one throws an exception.', 'Con horario de verano hay una noche con una hora que no existe y otra con una hora que pasa dos veces. Ninguna de las dos tira una excepción.'),
+      ),
+      F(
+        B('One day is not 24 hours', 'Un día no son 24 horas'),
+        [
+          M('a is noon of 28 March, the day before the jump.', 'a es el mediodía del 28 de marzo, el día antes del salto.', { after: [5, 2], mark: ['a', '#a'] }),
+          M('plusDays(1) works with the calendar: next day, same hour on the clock. That night had one hour less, so only 23 hours went by.', 'plusDays(1) trabaja con el calendario: día siguiente, misma hora en el reloj. Esa noche tuvo una hora menos, así que pasaron solo 23 horas.', { after: 8, mark: ['b', '#b'] }),
+          M('plusHours(24) works with the instant: exactly 24 hours later on the ruler of UTC. On the clock of Rome it is 13:00.', 'plusHours(24) trabaja con el instante: exactamente 24 horas después en la regla de UTC. En el reloj de Roma son las 13:00.', { after: 9, mark: ['c', '#c'] }),
+          M('12 and 13: same start, and two different hours.', '12 y 13: el mismo punto de partida, y dos horas distintas.', { after: 11, mark: ['out'] }),
+        ],
+        B('Days, and a Period, move the calendar and keep the hour of the clock. Hours, and a Duration, move the instant. They differ only when a change of hour is in between.', 'Los días, y un Period, mueven el calendario y conservan la hora del reloj. Las horas, y una Duration, mueven el instante. Difieren solo cuando hay un cambio de hora en el medio.'),
+      ),
+    ],
+    B('Change the month or the night in each scene. Before each step, find on the ruler of Rome the hour that is about to come out.', 'Cambiá el mes o la noche en cada escena. Antes de cada paso, buscá en la regla de Roma la hora que está por salir.'),
+    [
+      Q(
+        B('The clock of a zone jumps forward one hour tonight. zdt is a ZonedDateTime at noon today, in that zone. How many hours are there from zdt to zdt.plusDays(1)?', 'El reloj de una zona salta una hora hacia adelante esta noche. zdt es un ZonedDateTime de hoy al mediodía, en esa zona. ¿Cuántas horas hay de zdt a zdt.plusDays(1)?'),
+        [B('23: it is noon again, and the night was shorter', '23: es otra vez mediodía, y la noche fue más corta'), B('24: a day always has 24 hours', '24: un día siempre tiene 24 horas'), B('25: the hour that was jumped is added', '25: se suma la hora que se saltó')],
+        0,
+        B('plusDays keeps the hour of the clock: noon tomorrow. In between there is one hour that did not exist, so the real time is 23 hours.', 'plusDays conserva la hora del reloj: mañana al mediodía. En el medio hay una hora que no existió, así que el tiempo real son 23 horas.'),
+        [null, B('A Duration of one day is always 24 hours. A day of the calendar, in a zone with changes of hour, is not.', 'Una Duration de un día son siempre 24 horas. Un día del calendario, en una zona con cambios de hora, no.'), B('The 25 hours come in the other change, when the clock goes back and one hour is repeated.', 'Las 25 horas salen en el otro cambio, cuando el reloj vuelve atrás y una hora se repite.')],
+      ),
+      Q(
+        ASK,
+        [R('It prints true and then true', 'Imprime true y después true', { kind: 'prints', out: 'true\ntrue\n' }), R('It prints true and then false', 'Imprime true y después false', { kind: 'prints', out: 'true\nfalse\n' }), R('It prints false and then true', 'Imprime false y después true', { kind: 'prints', out: 'false\ntrue\n' }), R('It prints false and then false', 'Imprime false y después false', { kind: 'prints', out: 'false\nfalse\n' })],
+        2,
+        B('a and b are the same instant read on two clocks: 18:00 in Rome, 12:00 in Lima. isEqual compares the instants: true. equals also compares the hour, the offset and the zone: false.', 'a y b son el mismo instante leído en dos relojes: 18:00 en Roma, 12:00 en Lima. isEqual compara los instantes: true. equals compara también la hora, el desfase y la zona: false.'),
+        [B('equals asks for the same date, hour, offset and zone. Here the zone is another one.', 'equals pide la misma fecha, hora, desfase y zona. Acá la zona es otra.'), B('It is the other way round: isEqual is the one that only looks at the instant.', 'Es al revés: la que mira solo el instante es isEqual.'), null, B('withZoneSameInstant keeps the instant, as its name says: isEqual is true.', 'withZoneSameInstant conserva el instante, como dice su nombre: isEqual es true.')],
+        'control/12/c1',
+      ),
+      Q(
+        ASK,
+        [R('It prints 1 February and then 28 February', 'Imprime el 1 de febrero y después el 28 de febrero', { kind: 'prints', out: '2026-02-01T00:00:00Z\n2026-02-28T00:00:00Z\n' }), R('It prints one line and then throws UnsupportedTemporalTypeException', 'Imprime una línea y después tira UnsupportedTemporalTypeException', { kind: 'throws', exception: 'java.time.temporal.UnsupportedTemporalTypeException', out: '2026-02-01T00:00:00Z\n' }), R('It throws UnsupportedTemporalTypeException and prints nothing', 'Tira UnsupportedTemporalTypeException y no imprime nada', { kind: 'throws', exception: 'java.time.temporal.UnsupportedTemporalTypeException', out: '' }), noCompile],
+        1,
+        B('An Instant accepts units up to DAYS, which for it are 24 exact hours. A month does not have a fixed length, and an Instant has no calendar to look it up in: MONTHS throws.', 'Un Instant acepta unidades hasta DAYS, que para él son 24 horas exactas. Un mes no tiene un largo fijo, y un Instant no tiene un calendario donde mirarlo: MONTHS tira la excepción.'),
+        [B('That is what a ZonedDateTime or a LocalDate would do. An Instant does not know about months.', 'Eso es lo que haría un ZonedDateTime o un LocalDate. Un Instant no sabe de meses.'), null, B('DAYS is one of the units an Instant accepts: line 8 works, and line 9 prints.', 'DAYS es una de las unidades que acepta un Instant: la línea 8 funciona, y la 9 imprime.'), B('plus accepts any ChronoUnit when compiling. Whether the object supports it is seen while running.', 'plus acepta cualquier ChronoUnit al compilar. Si el objeto la admite se ve al correr.')],
+        'control/12/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('From one zone to another', 'De una zona a otra'),
+        B('Two ways of changing the zone of a ZonedDateTime. Say which one keeps the instant and which one keeps the hour that is written.', 'Dos formas de cambiarle la zona a un ZonedDateTime. Decí cuál conserva el instante y cuál conserva la hora escrita.'),
+        'cat lessons/12/Convert.java\njava lessons/12/Convert.java',
+        B('12:00-05:00 in Lima with withZoneSameInstant, 18:00-05:00 with withZoneSameLocal, which is another instant, and then the point in UTC: 2026-01-15T17:00:00Z.', '12:00-05:00 en Lima con withZoneSameInstant, 18:00-05:00 con withZoneSameLocal, que es otro instante, y después el punto en UTC: 2026-01-15T17:00:00Z.'),
+      ),
+      S(
+        B('One day and 24 hours', 'Un día y 24 horas'),
+        B('The two sums of the model, and the Duration that measures how much time really went by.', 'Las dos sumas del modelo, y la Duration que mide cuánto tiempo pasó de verdad.'),
+        'cat lessons/12/NextDay.java\njava lessons/12/NextDay.java',
+        B('12:00 13:00, PT23H and true: that day had 23 hours, and a Period of one day does the same as plusDays(1).', '12:00 13:00, PT23H y true: ese día tuvo 23 horas, y un Period de un día hace lo mismo que plusDays(1).'),
+      ),
+      S(
+        B('The hour that happens twice', 'La hora que pasa dos veces'),
+        B('First the night of October, and in the last line the one of March. Say which hour the clock shows after adding one hour to 02:30.', 'Primero la noche de octubre, y en la última línea la de marzo. Decí qué hora muestra el reloj después de sumarle una hora a las 02:30.'),
+        'cat lessons/12/Twice.java\njava lessons/12/Twice.java',
+        B('02:30 02:30, +02:00 +01:00 and 03:30. The same hour twice, with another offset; and the 02:30 of March, which does not exist, moved to 03:30.', '02:30 02:30, +02:00 +01:00 y 03:30. La misma hora dos veces, con otro desfase; y las 02:30 de marzo, que no existen, corridas a las 03:30.'),
+      ),
+      S(
+        B('Equal in what', 'Iguales en qué'),
+        B('The same instant in Rome and in UTC, compared in three ways.', 'El mismo instante en Roma y en UTC, comparado de tres maneras.'),
+        'cat lessons/12/Compare.java\njava lessons/12/Compare.java',
+        B('false, true and true: equals looks at the hour and the zone as well; isEqual, and the two Instant, only at the point.', 'false, true y true: equals mira también la hora y la zona; isEqual, y los dos Instant, solo el punto.'),
+      ),
+      S(
+        B('What an Instant can add', 'Qué puede sumar un Instant'),
+        B('One day and one month. The day goes over the change of hour in Rome: say whether that matters to an Instant.', 'Un día y un mes. El día pasa por encima del cambio de hora de Roma: decí si eso le importa a un Instant.'),
+        'cat lessons/12/Units.java\njava lessons/12/Units.java',
+        B('2026-03-29T11:00:00Z, 24 exact hours later, and then an UnsupportedTemporalTypeException with the message Unsupported unit: Months.', '2026-03-29T11:00:00Z, 24 horas exactas después, y después una UnsupportedTemporalTypeException con el mensaje Unsupported unit: Months.'),
+      ),
+      check(12, 5),
+      LEAVE,
+    ],
+    'api-zoneddatetime',
+  );
+
+  // 13 Deciding
+  add(
+    'deciding',
+    'branches',
+    [
+      F(
+        B('One way out of several', 'Un camino entre varios'),
+        [
+          M('days is 20. On the right, the way: each test in a box, with one exit for true and another for false.', 'days vale 20. A la derecha, el camino: cada condición en una caja, con una salida para true y otra para false.', { after: 3, mark: ['days', '#4'] }),
+          M('20 > 30 is false. The pointer jumps over the first block and goes to the else, where there is another if.', '20 > 30 es false. El puntero salta por encima del primer bloque y va al else, donde hay otro if.', { after: 4, mark: ['line', '#4'] }),
+          M('20 > 14 is true: it goes into this block.', '20 > 14 es true: entra en este bloque.', { after: 6, mark: ['#6', '#7'] }),
+          M('It prints late, and the pointer jumps to the line after the whole chain. The last else is not even looked at.', 'Imprime late, y el puntero salta a la línea que sigue a toda la cadena. El último else ni se mira.', { after: 7, mark: ['line', '#7', 'out'] }),
+        ],
+        B('In a chain of if and else if, only the first block whose test is true runs. An else belongs to the nearest if that does not have one.', 'En una cadena de if y else if corre solo el primer bloque cuya condición es true. Un else es del if más cercano que no tenga uno.'),
+      ),
+      F(
+        B('A switch that falls', 'Un switch que cae'),
+        [
+          M('week is 2. The switch evaluates it once and goes straight to the label with that value, case 2. It does not go through case 1.', 'week vale 2. El switch lo evalúa una sola vez y va directo a la etiqueta con ese valor, case 2. No pasa por case 1.', { after: 4, mark: ['#test', '#7'] }),
+          M('It prints call. And nothing closes this case: with a colon, a label says where to enter, not where to leave.', 'Imprime call. Y nada cierra este caso: con dos puntos, una etiqueta dice por dónde entrar, no por dónde salir.', { after: 8, mark: ['line', '#7', 'out'] }),
+          M('So execution falls into case 3 and prints fine too. Nobody compared week with 3.', 'Así que la ejecución cae en case 3 e imprime también fine. Nadie comparó week con 3.', { after: 10, mark: ['line', '#9', 'out'] }),
+          M('break leaves the switch. Without it, default would have run as well.', 'break sale del switch. Sin él, también habría corrido default.', { after: 11, mark: ['line', '#9'] }),
+        ],
+        B('With a colon, execution goes on into the next case until a break or the end. With an arrow, only its case runs. The two forms cannot be mixed in one switch.', 'Con dos puntos, la ejecución sigue en el caso siguiente hasta un break o el final. Con flecha, corre solo su caso. Las dos formas no se pueden mezclar en un mismo switch.'),
+      ),
+      F(
+        B('A switch that gives a value', 'Un switch que da un valor'),
+        [
+          M('Here the switch is an expression: it is on the right of an =, and it has to give a value. type is 2, and the label of the first case has two values.', 'Acá el switch es una expresión: está a la derecha de un =, y tiene que dar un valor. type vale 2, y la etiqueta del primer caso tiene dos valores.', { after: 4, mark: ['#test', '#5'] }),
+          M('What is after the arrow is the value of the whole switch: 14.', 'Lo que está después de la flecha es el valor de todo el switch: 14.', { after: 5, mark: ['line', '#5'] }),
+          M('It goes back to line 4, and only now days exists, with its 14.', 'Vuelve a la línea 4, y recién ahora existe days, con su 14.', { after: [4, 2], mark: ['days', 'line'] }),
+          M('It prints 14.', 'Imprime 14.', { after: 12, mark: ['out'] }),
+        ],
+        B('A switch expression has to cover every value its selector can have; for an int or a String, that takes a default. A case with a block gives its value with yield.', 'Un switch que es expresión tiene que cubrir todos los valores que puede tener su selector; para un int o un String, eso pide un default. Un caso con bloque da su valor con yield.'),
+      ),
+    ],
+    B('Separate the two if in the first scene, change the colons for arrows in the second one, and take out the default in the third one. Before each step, say where the pointer goes.', 'Separá los dos if en la primera escena, cambiá los dos puntos por flechas en la segunda y sacá el default en la tercera. Antes de cada paso, decí adónde va el puntero.'),
+    [
+      Q(
+        B('type is an int. When does a switch expression over type need a default?', 'type es un int. ¿Cuándo necesita un default un switch que es expresión sobre type?'),
+        [B('Never: with no match it gives 0', 'Nunca: si nada coincide, da 0'), B('Always: the cases cannot list every int', 'Siempre: los casos no pueden listar todos los int'), B('Only when it uses colons, not arrows', 'Solo cuando usa dos puntos, no flechas')],
+        1,
+        B('An expression has to have a value in every case. A few constants do not cover an int, so the compiler asks for a default. Over an enum, listing all its constants is enough.', 'Una expresión tiene que tener un valor en todos los casos. Unas pocas constantes no cubren un int, así que el compilador pide un default. Sobre un enum alcanza con listar todas sus constantes.'),
+        [B('There is no value by default for an expression. If a value of type were left out, the program would not compile.', 'Una expresión no tiene un valor por defecto. Si quedara afuera un valor de type, el programa no compilaría.'), null, B('Covering every value is asked of the switch for being an expression, whatever sign follows its labels.', 'Cubrir todos los valores se le pide al switch por ser una expresión, sea cual sea el signo que sigue a sus etiquetas.')],
+      ),
+      Q(
+        ASK,
+        [prints('1'), prints('10'), prints('111'), prints('11')],
+        3,
+        B('No label is 5, so it enters at default, even though it is the first one: fee is 1. There is no break there, so it falls into case 1 and adds 10. That break leaves the switch: 11.', 'Ninguna etiqueta es 5, así que entra por default, aunque esté primero: fee vale 1. Ahí no hay break, así que cae en case 1 y suma 10. Ese break sale del switch: 11.'),
+        [B('That would need a break after fee += 1. Without it, execution falls into the next case.', 'Para eso haría falta un break después de fee += 1. Sin él, la ejecución cae en el caso siguiente.'), B('It enters at default, not at case 1. What is in default runs first.', 'Entra por default, no por case 1. Primero corre lo que hay en default.'), B('The break of case 1 stops it before case 2.', 'El break de case 1 lo detiene antes de case 2.'), null],
+        'control/13/c1',
+      ),
+      Q(
+        ASK,
+        [prints('14'), prints('0'), noCompile, prints('7')],
+        2,
+        B('The block of case 2 ends without giving a value: it needs a yield. The compiler asks for it in every case of a switch expression, also in the one that would not run.', 'El bloque de case 2 termina sin dar un valor: necesita un yield. El compilador lo pide en todos los casos de un switch que es expresión, también en el que no correría.'),
+        [B('type is 1 and that case is right. But the compiler reads the whole switch before anything runs.', 'type vale 1 y ese caso está bien. Pero el compilador lee todo el switch antes de que algo corra.'), B('default is for the values with no label. And nothing runs here.', 'default es para los valores sin etiqueta. Y acá nada corre.'), null, B('A variable inside the block is not the value of the block. For that, yield extra.', 'Una variable de adentro del bloque no es el valor del bloque. Para eso, yield extra.')],
+        'control/13/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Where it enters and how far it falls', 'Por dónde entra y hasta dónde cae'),
+        B('The same switch with three values. Two labels share a body, default is in the middle, and there is only one break. Write what each day prints.', 'El mismo switch con tres valores. Dos etiquetas comparten cuerpo, default está en el medio, y hay un solo break. Escribí qué imprime cada día.'),
+        'cat lessons/13/Falls.java\njava lessons/13/Falls.java',
+        B('day 1: start. day 3: middle. day 9: other and middle: it enters at default and falls into case 3.', 'day 1: start. day 3: middle. day 9: other y middle: entra por default y cae en case 3.'),
+      ),
+      S(
+        B('A switch in a return', 'Un switch en un return'),
+        B('The selector is a String. One case has two values, another one a block with yield.', 'El selector es un String. Un caso tiene dos valores, otro un bloque con yield.'),
+        'cat lessons/13/Rule.java\njava lessons/13/Rule.java',
+        B('7 21 0. map is in no case, so it takes the default.', '7 21 0. map no está en ningún caso, así que toma el default.'),
+      ),
+      S(
+        B('One block for all the cases', 'Un solo bloque para todos los casos'),
+        B('case 1 declares fee and case 2 uses it. day is 2: say whether it compiles, and what it prints.', 'case 1 declara fee y case 2 la usa. day vale 2: decí si compila, y qué imprime.'),
+        'cat lessons/13/Shared.java\njava lessons/13/Shared.java',
+        B('5. The braces are the ones of the switch: fee can be used from its declaration to the last brace, and case 2 assigns it before reading it. With arrows, each case would have its own variables.', '5. Las llaves son las del switch: fee se puede usar desde su declaración hasta la última llave, y case 2 la asigna antes de leerla. Con flechas, cada caso tendría sus propias variables.'),
+      ),
+      S(
+        B('The value that is missing', 'El valor que falta'),
+        B('A switch expression over an enum with three constants, and two cases. type is BOOK, which does have its case.', 'Un switch que es expresión sobre un enum con tres constantes, y dos casos. type es BOOK, que sí tiene su caso.'),
+        'cat lessons/13/Missing.java\njavac -d /tmp/out lessons/13/Missing.java',
+        B('the switch expression does not cover all possible input values: MAP is missing. A case MAP or a default would do.', 'the switch expression does not cover all possible input values: falta MAP. Alcanza con un case MAP o con un default.'),
+      ),
+      S(
+        B('What a label cannot be', 'Lo que una etiqueta no puede ser'),
+        B('Two files that do not compile: one mixes arrow and colon; the other has a variable as a label, and a selector of type long.', 'Dos archivos que no compilan: uno mezcla flecha y dos puntos; el otro tiene una variable como etiqueta, y un selector de tipo long.'),
+        'cat lessons/13/Mixed.java lessons/13/Labels.java\njavac -d /tmp/out lessons/13/Mixed.java\njavac -d /tmp/out lessons/13/Labels.java',
+        B('different case kinds used in the switch. Then 2 errors: constant expression required, on limit but not on last, which is final and starts with a constant; and selector type long is not allowed. Neither are float, double or boolean.', 'different case kinds used in the switch. Después 2 errores: constant expression required, en limit pero no en last, que es final y arranca con una constante; y selector type long is not allowed. Tampoco se puede con float, double ni boolean.'),
+      ),
+      check(13, 6),
+      LEAVE,
+    ],
+    'jls-switch',
+  );
+
+  // 14 Repeating
+  add(
+    'repeating',
+    'turns',
+    [
+      F(
+        B('One turn at a time', 'De a una vuelta'),
+        [
+          M('Line 4 has three parts. The first one runs only once: i starts at 1. Then the test, 1 <= 3: true, so there is a first turn. On the right, the count of the turns.', 'La línea 4 tiene tres partes. La primera corre una sola vez: i arranca en 1. Después la condición, 1 <= 3: true, así que hay una primera vuelta. A la derecha, la cuenta de las vueltas.', { after: 4, mark: ['i', '#1', '#test'] }),
+          M('The body runs, and the pointer goes back up to line 4.', 'Corre el cuerpo, y el puntero vuelve a subir a la línea 4.', { after: 5, mark: ['total', 'line'] }),
+          M('Now line 4 runs its third part, i++, and tests again: 2 <= 3. Second turn.', 'Ahora la línea 4 corre su tercera parte, i++, y vuelve a comprobar: 2 <= 3. Segunda vuelta.', { after: [4, 2], mark: ['i', '#2', '#test'] }),
+          M('After the third turn i becomes 4, and 4 <= 3 is false: the loop ends. i goes away with it: its box is no longer in the frame.', 'Después de la tercera vuelta i pasa a 4, y 4 <= 3 es false: el bucle termina. i se va con él: su caja ya no está en el marco.', { after: [4, 4], mark: ['#test', '#3'] }),
+          M('1 + 2 + 3: it prints 6.', '1 + 2 + 3: imprime 6.', { after: 7, mark: ['out'] }),
+        ],
+        B('for and while test before each turn, so they can run zero times. do while tests after it: it always runs at least once.', 'for y while comprueban antes de cada vuelta, así que pueden correr cero veces. do while comprueba después: corre siempre al menos una vez.'),
+      ),
+      F(
+        B('A loop inside another', 'Un bucle adentro de otro'),
+        [
+          M('Two loops: the outer one, with i, has a name, outer. For each turn of i the inner one starts again, with j at 0.', 'Dos bucles: el de afuera, con i, tiene un nombre, outer. Por cada vuelta de i, el de adentro arranca de nuevo, con j en 0.', { after: 5, mark: ['i', 'j', '#1', '#1.1'] }),
+          M('Turn 1.1 reaches line 9 and prints 0 0.', 'La vuelta 1.1 llega a la línea 9 e imprime 0 0.', { after: 9, mark: ['out', '#1.1'] }),
+          M('In turn 1.2, j is 1, and the line that runs is continue outer. It cuts the inner loop and goes on with the next turn of the loop that has that name.', 'En la vuelta 1.2, j vale 1, y la línea que corre es continue outer. Corta el bucle de adentro y sigue con la vuelta siguiente del bucle que tiene ese nombre.', { after: 7, mark: ['line', '#1.2', '#1'] }),
+          M('i is 1, and the inner loop will start again from 0.', 'i vale 1, y el bucle de adentro va a arrancar otra vez desde 0.', { after: [4, 2], mark: ['i', '#2'] }),
+          M('Three turns of i, and in each one only j at 0 got to print.', 'Tres vueltas de i, y en cada una solo j en 0 llegó a imprimir.', { end: true, mark: ['out', '#3'] }),
+        ],
+        B('break ends a loop and continue ends a turn. Without a name they speak of the loop they are in; with one, of the loop that has it.', 'break termina un bucle y continue termina una vuelta. Sin nombre hablan del bucle en el que están; con nombre, del bucle que lo tiene.'),
+      ),
+      F(
+        B('The variable of the enhanced for', 'La variable del for mejorado'),
+        [
+          M('An array with three int, and an enhanced for: in each turn, p receives a copy of the next box.', 'Un arreglo con tres int, y un for mejorado: en cada vuelta, p recibe una copia de la caja siguiente.', { after: 4, mark: ['p', 'pages[0]', '#1'] }),
+          M('p = 0 changes the box of p, in the frame. The one of the array still has its 310.', 'p = 0 cambia la caja de p, en el marco. La del arreglo sigue con su 310.', { after: 5, mark: ['p', 'pages[0]'] }),
+          M('Second turn: p receives a copy of the next box, 96.', 'Segunda vuelta: p recibe una copia de la caja siguiente, 96.', { after: [4, 2], mark: ['p', 'pages[1]', '#2'] }),
+          M('It printed 0 three times, and pages[0] is still 310: the array did not change.', 'Imprimió 0 tres veces, y pages[0] sigue siendo 310: el arreglo no cambió.', { after: 8, mark: ['out', 'pages->'] }),
+        ],
+        B('The variable of an enhanced for is a copy of the element. Assigning it does not touch the array; to write in the array, an index is needed.', 'La variable de un for mejorado es una copia del elemento. Asignarla no toca el arreglo; para escribir en el arreglo hace falta un índice.'),
+      ),
+    ],
+    B('In each scene, change the option under the model and say, before the last step, how many turns there will be and what it prints.', 'En cada escena, cambiá la opción que está debajo del modelo y decí, antes del último paso, cuántas vueltas va a haber y qué imprime.'),
+    [
+      Q(
+        B('Which loop runs its body at least once, whatever its test says?', '¿Qué bucle corre su cuerpo al menos una vez, diga lo que diga su condición?'),
+        [B('do while', 'do while'), B('while', 'while'), B('for', 'for')],
+        0,
+        B('do while goes into the body first and tests at the end of the turn. while and for test before the first turn: with false, they do not run at all.', 'do while entra primero en el cuerpo y comprueba al final de la vuelta. while y for comprueban antes de la primera: con false, no corren ni una vez.'),
+        [null, B('while tests before going in. If the test is false from the start, there is no turn.', 'while comprueba antes de entrar. Si la condición es false desde el principio, no hay ninguna vuelta.'), B('The test of a for is evaluated before the first turn, right after its first part.', 'La condición de un for se evalúa antes de la primera vuelta, justo después de su primera parte.')],
+      ),
+      Q(
+        ASK,
+        [prints('6'), prints('9'), prints('0'), prints('3')],
+        3,
+        B('In each turn of i, the inner loop counts until j equals i, and continue outer goes on with the next i. That is 0 + 1 + 2 times: 3.', 'En cada vuelta de i, el bucle de adentro cuenta hasta que j es igual a i, y continue outer sigue con el i siguiente. Son 0 + 1 + 2 veces: 3.'),
+        [B('6 is what a plain continue would give: it would skip only the turn in which j equals i, and count the other two.', '6 es lo que daría un continue sin nombre: saltaría solo la vuelta en la que j es igual a i, y contaría las otras dos.'), B('9 would be all the turns of the two loops. In every turn of i, the jump cuts some.', '9 serían todas las vueltas de los dos bucles. En cada vuelta de i, el salto corta algunas.'), B('With i at 0 it does not count any, but the loop goes on with 1 and 2. That would be break outer.', 'Con i en 0 no cuenta ninguna, pero el bucle sigue con 1 y con 2. Eso sería break outer.'), null],
+        'control/14/c1',
+      ),
+      Q(
+        ASK,
+        [R('It never ends and prints nothing', 'No termina nunca y no imprime nada', { kind: 'timeout' }), prints('0'), noCompile, prints('1')],
+        2,
+        B('while (true) with no break never ends, and the compiler knows it: line 7 can never run. A statement that cannot be reached is an error, so nothing gets to run.', 'while (true) sin ningún break no termina nunca, y el compilador lo sabe: la línea 7 no puede correr jamás. Una sentencia inalcanzable es un error, así que nada llega a correr.'),
+        [B('That is what would happen without line 7. With it, the program does not even compile.', 'Eso pasaría sin la línea 7. Con ella, el programa ni siquiera compila.'), B('For line 7 to print, the loop would have to end. There is no way out of it.', 'Para que la línea 7 imprima, el bucle tendría que terminar. No hay salida.'), null, B('The body would run again and again, not once. And line 7 stops the compiler first.', 'El cuerpo correría una y otra vez, no una sola. Y la línea 7 frena antes al compilador.')],
+        'control/14/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Two jumps with a name', 'Dos saltos con nombre'),
+        B('Rows and seats. Follow the two jumps on paper: one cuts a row, the other cuts everything.', 'Filas y asientos. Seguí los dos saltos en papel: uno corta una fila, el otro corta todo.'),
+        'cat lessons/14/Labels.java\njava lessons/14/Labels.java',
+        B('1 1 and 2 1. At seat 2 it goes on with the next row; in row 3 it leaves both loops before printing.', '1 1 y 2 1. En el asiento 2 sigue con la fila siguiente; en la fila 3 sale de los dos bucles antes de imprimir.'),
+      ),
+      S(
+        B('Zero turns or one', 'Cero vueltas o una'),
+        B('The same false test in a while and in a do while.', 'La misma condición false en un while y en un do while.'),
+        'cat lessons/14/Once.java\njava lessons/14/Once.java',
+        B('do 5, and then 6. The while printed nothing.', 'do 5, y después 6. El while no imprimió nada.'),
+      ),
+      S(
+        B('A semicolon too many', 'Un punto y coma de más'),
+        B('Look at the end of the line of the for, and say how many times turns++ runs.', 'Mirá el final de la línea del for, y decí cuántas veces corre turns++.'),
+        'cat lessons/14/Semicolon.java\njava lessons/14/Semicolon.java',
+        B('1. The ; is the whole body of the for: three empty turns. The block below is not part of the loop.', '1. El ; es todo el cuerpo del for: tres vueltas vacías. El bloque de abajo no es parte del bucle.'),
+      ),
+      S(
+        B('Copies of numbers and copies of arrows', 'Copias de números y copias de flechas'),
+        B('Two enhanced for: over an array of int and over an array of Book. Neither one uses an index. Say which change is seen afterwards.', 'Dos for mejorados: sobre un arreglo de int y sobre un arreglo de Book. Ninguno usa un índice. Decí qué cambio se ve después.'),
+        'cat lessons/14/Shelf.java\njava lessons/14/Shelf.java',
+        B('310 0. p is a copy of a number. b is a copy of an arrow, and through it the Book of the array is reached.', '310 0. p es una copia de un número. b es una copia de una flecha, y por ella se llega al Book del arreglo.'),
+      ),
+      S(
+        B('Outside the loop', 'Afuera del bucle'),
+        B('The variable of a for lives in its parentheses and in its body. Compile and see which line fails.', 'La variable de un for vive en sus paréntesis y en su cuerpo. Compilá y mirá qué línea falla.'),
+        'cat lessons/14/Outside.java\njavac -d /tmp/out lessons/14/Outside.java',
+        B('lessons/14/Outside.java:6: error: cannot find symbol, and below it, variable i.', 'lessons/14/Outside.java:6: error: cannot find symbol, y debajo, variable i.'),
+      ),
+      S(
+        B('Lines that can never run', 'Líneas que no pueden correr nunca'),
+        B('Two of them: one after a loop with no way out and one after a break. Find them before compiling.', 'Son dos: una después de un bucle sin salida y otra después de un break. Encontralas antes de compilar.'),
+        'cat lessons/14/Dead.java\njavac -d /tmp/out lessons/14/Dead.java',
+        B('unreachable statement, twice, on lines 6 and 12.', 'unreachable statement, dos veces, en las líneas 6 y 12.'),
+      ),
+      check(14, 6),
+      LEAVE,
+    ],
+    'jls-loops',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -905,8 +1633,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.4.0',
-    kit: '0.2.0',
+    version: '0.5.0',
+    kit: '0.3.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

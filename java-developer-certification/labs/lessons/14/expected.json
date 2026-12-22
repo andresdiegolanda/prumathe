@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Dead.java","sha256":"59ae2e3fcd85dbc9447d914c6f1e6e8f677f1654ab3dccf45e99d04afc67907f","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":6,"message":"unreachable statement"},{"code":"compiler.err.unreachable.stmt","line":12,"message":"unreachable statement"}]},
+    {"file":"Labels.java","sha256":"eea1f0869d07a45ff4bc309e5cb094685c9091573b3938f8d0ba4b0f0ea68350","kind":"prints","out":"1 1\n2 1\n"},
+    {"file":"Once.java","sha256":"6293f553f207ebef5c37b3109532300c28a4749912e588b4b083bb57a867326b","kind":"prints","out":"do 5\n6\n"},
+    {"file":"Outside.java","sha256":"892a5744a000f1df35a210d5dff891bc2ee5450381e73d56a9a1a24323468d14","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable i\n  location: class Outside"}]},
+    {"file":"Semicolon.java","sha256":"86365a5d9106136099c79bf83bc9f4d8b093a93a5c863c17efc230519ecf4293","kind":"prints","out":"1\n"},
+    {"file":"Shelf.java","sha256":"cd2767bc24c174b625ea5650abbe81cce91377ed9161f29ce75afb6d159c7730","kind":"prints","out":"310 0\n"}
+  ]
+}

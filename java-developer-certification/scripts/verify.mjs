@@ -4,7 +4,9 @@
    It builds the image of the kit. Then, in its container, "lab record" writes expected.json in
    each folder of labs/lessons, of fragments and of models that holds a .java file, and
    "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/control-NN.js from
-   fragments/control/NN: what memory holds after each line. It also compiles the programs whose
+   fragments/control/NN: what memory holds after each line, and what the panel of that lesson
+   draws besides (how the expressions were evaluated, the lines of the decisions and the loops, the
+   changes of hour), which its model names in assets/models.js. It also compiles the programs whose
    bytecode the big picture shows and writes what javap -c -l prints for them in
    assets/traces/bytecode.js. A file changes only when a result or the JDK changed, so "git diff"
    afterwards shows exactly what moved; scripts/build.mjs and scripts/check.mjs then say whether
@@ -18,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', 'curriculum.js'), 'utf8'), ctx);
+for (const name of ['curriculum', 'memory', 'models']) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 const course = ctx.window.JAVA_COURSE;
 const image = `java-certification-lab:${course.kit}`;
 
@@ -49,7 +51,16 @@ const commands = [];
 const recorded = [...withJava('labs/lessons', 'lessons'), ...withJava('fragments', 'fragments'), ...withJava('models', 'models')];
 for (const folder of recorded) commands.push(`echo && echo ${folder} && lab record ${folder}`);
 const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.posix.basename(f)}.js`]), ...withJava('fragments/control', 'fragments/control').map((f) => [f, `traces/control-${path.posix.basename(f)}.js`])];
-for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab traces ${folder} ${out} ${folder.replace(/^(models|fragments)\//, String())}`);
+// What each lesson adds to the recordings: the panels its model shows, by the number of its programs.
+const more = new Map();
+for (const model of Object.values(ctx.window.JAVA_MODELS)) {
+  for (const scene of model.scenes ?? []) {
+    const nn = scene.program.slice(0, 2), panels = [model.show?.panel, scene.show?.panel].filter(Boolean);
+    more.set(nn, new Set([...(more.get(nn) ?? []), ...panels.flatMap((p) => ctx.window.JavaMemory.NEEDS[p].split(',').filter(Boolean))]));
+  }
+}
+const extra = (folder) => [...(more.get(path.posix.basename(folder)) ?? [])].sort().join(',');
+for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab traces ${folder} ${out} ${folder.replace(/^(models|fragments)\//, String())} ${extra(folder)}`);
 // The bytecode of the big picture: each program is compiled alone with javac, as the course
 // compiles it, and javap -c -l prints the code of its methods with the line each instruction
 // comes from. The JDK that did it is the one java -version names.

@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Cast.java","sha256":"39dcec4521c7aeff6afd99b52f475b86d759c0bf9dacaf03e84a85de7646a08f","kind":"prints","out":"54\n9 -9\nB 65\n"},
+    {"file":"Compound.java","sha256":"e69c19f6e603678018057b968b32036647cad698c998b7dd75396b3870b4a75a","kind":"prints","out":"16 3\n"},
+    {"file":"Infer.java","sha256":"0a439cff263beedc74400eca270428e8433bd4a5e9986c7e656f0c90472a1320","kind":"prints","out":"155.0 4\n"},
+    {"file":"InferField.java","sha256":"be04fd3ba52c983f37b254d4b7e0838a17fd4b4d9dbb269c5cc96683bac858dc","kind":"compile-error","errors":[{"code":"compiler.err.restricted.type.not.allowed.here","line":2,"message":"'var' is not allowed here"}]},
+    {"file":"InferNot.java","sha256":"1c0581e896f6b555df85c9569ad3019999afb6a0d8342f5babca34c5fe0a766c","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable later\n  (cannot use 'var' on variable without initializer)"},{"code":"compiler.err.cant.infer.local.var.type","line":4,"message":"cannot infer type for local variable nothing\n  (variable initializer is 'null')"},{"code":"compiler.err.cant.infer.local.var.type","line":5,"message":"cannot infer type for local variable many\n  (array initializer needs an explicit target-type)"},{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: possible lossy conversion from double to int"}]},
+    {"file":"Large.java","sha256":"81fea0395554623401c32620f0e315a9fe1b27bf8fc19957366d08aa785d3c2b","kind":"compile-error","errors":[{"code":"compiler.err.int.number.too.large","line":3,"message":"integer number too large"}]},
+    {"file":"Literals.java","sha256":"1f7bac2f97dc2a0ea6aed6cbc8d9badf373da9f2b5973e5c03bda08171d96b07","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from double to float"},{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: possible lossy conversion from int to byte"},{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"Overflow.java","sha256":"fe6bde980a093362b3023a1225b7d09d554cf19788e6acd48a5508acd8a9d9e0","kind":"throws","exception":"java.lang.ArithmeticException","message":"integer overflow","line":6,"out":"-2147483648\n2147483648\n"},
+    {"file":"Promote.java","sha256":"960f39d794b4b751279eaafec88f0b04864b3c61bf340644d7d2b8b71f404083","kind":"prints","out":"150\n3.0 3.5\n"}
+  ]
+}

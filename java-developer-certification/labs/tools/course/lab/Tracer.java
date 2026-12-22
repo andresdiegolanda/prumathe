@@ -43,6 +43,12 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.time.zone.ZoneOffsetTransition;
+import java.time.zone.ZoneRules;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -53,6 +59,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Runs one source file under the debugging interface of the JDK (JDI) and records, line by line,
@@ -64,16 +72,24 @@ import java.util.TreeSet;
  * The first step is the program about to run its first line. Objects get small numbers in the
  * order they are first seen, so that two recordings of the same program are the same text.
  *
- * <p>Three things about an object are asked to the program itself, because nothing else knows
+ * <p>Four things about an object are asked to the program itself, because nothing else knows
  * them: whether a String is the one the pool keeps for a literal of the program (pool), whether
- * a wrapper is the one that valueOf hands out for its value (cache), and the message of an
- * exception. And an object that a method of String or of java.time hands to a line of the
+ * a wrapper is the one that valueOf hands out for its value (cache), the message of an
+ * exception, and what the toString of a StringBuilder or of an object of java.time answers
+ * (said). And an object that a method of String or of java.time hands to a line of the
  * program, and that the line stores nowhere, is recorded as well (unheld): that is how a result
  * nobody keeps gets into the drawing.
+ *
+ * <p>A recording can bring more: tape, how the expressions of each line were evaluated, and flow,
+ * the lines of each decision and of each loop, both from {@link Evaluator}; and zones, the changes
+ * of hour of the zones of the program near its instants, as this JDK has them.
  */
 final class Tracer {
   /** A recording stops here: a model shows a few lines, never a long run. */
   static final int MAX_STEPS = 300;
+
+  /** What a recording can bring besides memory. */
+  static final Set<String> MORE = Set.of("tape", "flow", "zones");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -89,11 +105,17 @@ final class Tracer {
   private Set<Integer> before = new HashSet<>();
   private final Set<Integer> flight = new HashSet<>();
   private final ByteArrayOutputStream printed = new ByteArrayOutputStream();
-  private final StringBuilder steps = new StringBuilder();
+  /** What a method of the JDK has just handed out, until the next step can ask it for its text. */
+  private final Map<Integer, ObjectReference> handed = new LinkedHashMap<>();
+  private final List<StringBuilder> steps = new ArrayList<>();
+  /** The line that each step ended; -1 for a step with a call open. */
+  private final List<Integer> ended = new ArrayList<>();
+  /** The switch expressions of the program, when its flow is recorded. */
+  private List<int[]> values = List.of();
   private int count;
 
   /** The recording of one file, as one line of JSON. */
-  static String trace(Path file) throws Exception {
+  static String trace(Path file, Set<String> more) throws Exception {
     Runner.Compiled c = Runner.compile(file);
     try {
       StringBuilder b = new StringBuilder("{\"file\":").append(Runner.quote(c.name())).append(",\"jdk\":").append(Runner.quote(Runtime.version().toString())).append(",\"source\":[");
@@ -116,8 +138,15 @@ final class Tracer {
           tracer.literals.addAll(literals(p));
         }
       }
+      if (more.contains("flow")) tracer.values = Evaluator.values(c);
       boolean whole = tracer.run(c.work(), c.main());
-      return b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[").append(tracer.steps).append("]}").toString();
+      if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
+      b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
+      for (int i = 0; i < tracer.steps.size(); i++) b.append(i == 0 ? "" : ",").append(tracer.steps.get(i)).append('}');
+      b.append(']');
+      if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
+      if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
+      return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
     }
@@ -149,6 +178,45 @@ final class Tracer {
       for (int index : strings) found.add(text[index]);
     }
     return found;
+  }
+
+  /** Gives each step the expressions its line evaluated: both runs ended their lines in the same order. */
+  private void tape(List<Evaluator.Entry> entries) {
+    Deque<Evaluator.Entry> left = new ArrayDeque<>(entries);
+    for (int i = 0; i < steps.size(); i++) {
+      List<String> own = new ArrayList<>();
+      // A line evaluates each of its expressions once: the second time is another turn of a loop.
+      Set<Integer> seen = new HashSet<>();
+      while (!left.isEmpty() && left.peek().line() == ended.get(i) && seen.add(left.peek().root())) own.add(left.poll().json());
+      if (!own.isEmpty()) steps.get(i).append(",\"tape\":[").append(String.join(",", own)).append(']');
+    }
+    if (!left.isEmpty()) throw new IllegalStateException("no step for the expressions of line " + left.peek().line());
+  }
+
+  private static final Pattern ZONED = Pattern.compile("\\d{4}-[\\dT:.-]+(?:[+-][\\d:]+|Z)\\[([\\w/]+)]");
+  private static final Pattern INSTANT = Pattern.compile("\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z(?!\\[)");
+
+  /** For each zone the program used, its offset four days before the first instant of the recording and every change until four days after the last one. */
+  private String zones() {
+    String all = String.join("", steps);
+    TreeSet<Instant> instants = new TreeSet<>();
+    TreeSet<String> names = new TreeSet<>();
+    for (Matcher m = ZONED.matcher(all); m.find(); ) {
+      instants.add(ZonedDateTime.parse(m.group()).toInstant());
+      names.add(m.group(1));
+    }
+    for (Matcher m = INSTANT.matcher(all); m.find(); ) instants.add(Instant.parse(m.group()));
+    List<String> zones = new ArrayList<>();
+    for (String name : names) {
+      ZoneRules rules = ZoneId.of(name).getRules();
+      Instant at = instants.first().minus(4, ChronoUnit.DAYS), last = instants.last().plus(4, ChronoUnit.DAYS);
+      StringBuilder b = new StringBuilder(Runner.quote(name)).append(":[[").append(Runner.quote(at.toString())).append(',').append(Runner.quote(rules.getOffset(at).toString())).append(']');
+      for (ZoneOffsetTransition t = rules.nextTransition(at); t != null && t.getInstant().isBefore(last); t = rules.nextTransition(t.getInstant())) {
+        b.append(",[").append(Runner.quote(t.getInstant().toString())).append(',').append(Runner.quote(t.getOffsetAfter().toString())).append(']');
+      }
+      zones.add(b.append(']').toString());
+    }
+    return "{" + String.join(",", zones) + "}";
   }
 
   /** Runs the program, one step per line; false when it was stopped for being too long. */
@@ -203,7 +271,7 @@ final class Tracer {
             int now = frames(e.thread()).size();
             snapshot(e.thread(), pending, now > depth, now < depth, null);
             depth = now;
-            pending = at.lineNumber();
+            pending = line(at, pending);
             if (count >= MAX_STEPS) {
               whole = false;
               vm.exit(0);
@@ -219,8 +287,9 @@ final class Tracer {
               requests.deleteEventRequests(requests.methodExitRequests());
             }
           } else if (event instanceof ExceptionEvent e) {
-            // Nothing catches it: the program ends here, on the line that was running.
-            snapshot(e.thread(), e.location().lineNumber(), false, false, e.exception());
+            // Nothing catches it: the program ends here, on its line that was running, even when a method of the JDK throws.
+            List<StackFrame> own = frames(e.thread());
+            snapshot(e.thread(), own.get(own.size() - 1).location().lineNumber(), false, false, e.exception());
             requests.deleteEventRequests(requests.stepRequests());
             requests.deleteEventRequests(requests.methodExitRequests());
           } else if (event instanceof VMDeathEvent || event instanceof VMDisconnectEvent) {
@@ -234,6 +303,13 @@ final class Tracer {
     }
     out.join(2000);
     return whole;
+  }
+
+  /** The line of a place. What happens to the value of a switch expression has no line of its own in the class file and shows up on its last case: it belongs to the line where the switch starts. */
+  private int line(Location at, int ran) {
+    int line = at.lineNumber();
+    for (int[] v : values) if (line >= v[2] && line <= v[3] && ran >= v[1] && ran < v[2]) return v[0];
+    return line;
   }
 
   private static Thread pump(InputStream from, OutputStream to) {
@@ -290,6 +366,8 @@ final class Tracer {
       value(object, inside);
       int number = numbers.get(object.uniqueID());
       thread = null;
+      object.disableCollection();
+      handed.put(number, object);
       last.put(number, describe(object, number, inside) + ",\"unheld\":true");
     } catch (Exception unknown) {
       // Not recorded: the drawing shows what the variables reach.
@@ -352,15 +430,25 @@ final class Tracer {
   private void snapshot(ThreadReference thread, int line, boolean call, boolean back, ObjectReference exception) throws Exception {
     this.thread = thread;
     Deque<ObjectReference> todo = new ArrayDeque<>();
-    StringBuilder b = new StringBuilder(count++ == 0 ? "" : ",").append("{\"line\":").append(line);
+    StringBuilder b = new StringBuilder("{\"line\":").append(line);
+    count++;
+    steps.add(b);
+    ended.add(call ? -1 : line);
+    // At the moment it was handed out nothing could be asked to it; now it can.
+    for (Map.Entry<Integer, ObjectReference> one : handed.entrySet()) {
+      last.put(one.getKey(), describe(one.getValue(), one.getKey(), new ArrayDeque<>()) + ",\"unheld\":true");
+      one.getValue().enableCollection();
+    }
+    handed.clear();
     if (call) b.append(",\"call\":true");
     b.append(",\"stack\":[");
     boolean firstFrame = true;
-    for (StackFrame frame : frames(thread)) {
+    List<StackFrame> own = frames(thread);
+    for (StackFrame frame : own) {
       Method method = frame.location().method();
       String owner = simple(method.declaringType().name());
       String name = method.isConstructor() ? "new " + owner : method.isStaticInitializer() ? "static " + owner : method.name().startsWith("lambda$") ? "lambda" : method.name();
-      b.append(firstFrame ? "" : ",").append("{\"method\":").append(Runner.quote(name)).append(",\"line\":").append(frame.location().lineNumber()).append(",\"vars\":[");
+      b.append(firstFrame ? "" : ",").append("{\"method\":").append(Runner.quote(name)).append(",\"line\":").append(frame == own.get(own.size() - 1) ? line(frame.location(), line) : frame.location().lineNumber()).append(",\"vars\":[");
       firstFrame = false;
       boolean first = true;
       ObjectReference self = frame.thisObject();
@@ -440,14 +528,19 @@ final class Tracer {
       if (text != null) b.append(",\"message\":").append(Runner.quote(text));
       b.append('}');
     }
-    steps.append(b).append('}');
   }
 
   /** The message of an exception, asked to the exception itself: some messages are written only when asked for. */
   private String message(ObjectReference exception) {
+    return ask(exception, "getMessage");
+  }
+
+  /** What a method with no arguments that returns a String answers. */
+  private String ask(ObjectReference object, String method) {
+    if (thread == null) return null;
     try {
-      Method get = exception.referenceType().methodsByName("getMessage", "()Ljava/lang/String;").get(0);
-      Value text = call(exception, null, get, List.of());
+      Method get = object.referenceType().methodsByName(method, "()Ljava/lang/String;").stream().filter(m -> !m.isAbstract()).findFirst().orElseThrow();
+      Value text = call(object, null, get, List.of());
       return text instanceof StringReference s ? s.value() : null;
     } catch (Exception unknown) {
       return null;
@@ -481,6 +574,14 @@ final class Tracer {
     }
     boolean box = BOXES.contains(type);
     if (!box && !types.contains(type)) {
+      if (type.equals("java.lang.StringBuilder") || (type.startsWith("java.time.") && object.referenceType().fieldByName("detailMessage") == null)) {
+        // Its text says what it holds. A class that is not public goes by the name of the one it extends.
+        String text = ask(object, "toString");
+        ReferenceType known = object.referenceType();
+        while (known instanceof ClassType c && !c.isPublic() && c.superclass() != null) known = c.superclass();
+        StringBuilder said = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(simple(known.name())));
+        return said.append(text == null ? "" : ",\"text\":" + Runner.quote(text)).append(",\"opaque\":true,\"said\":true").toString();
+      }
       // An object of the JDK: its class is enough, what it keeps inside is not the program's.
       Field message = object.referenceType().fieldByName("detailMessage");
       if (message != null && object.getValue(message) instanceof StringReference s) b.append(",\"text\":").append(Runner.quote(s.value()));

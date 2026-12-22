@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"AssignIf.java","sha256":"a13484b5a274c65dc71067bfaae38c192da813a0a2c5f7f3ce08f9d1e9369676","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: int cannot be converted to boolean"},{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: possible lossy conversion from long to int"}]},
+    {"file":"Circuit.java","sha256":"4046b240dcf176b38571edba25bae73d26930fb363afd1ddf62d2971844ed298","kind":"prints","out":"a\nc\ne\nf\nfalse true false\n"},
+    {"file":"Division.java","sha256":"a460b155b42307f58ddfb63a8356f8ce69d6db9423ea41be3d96b382d44dfaf2","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":8,"out":"3 -3\n-1 1\n3.5\nInfinity\n"},
+    {"file":"Increments.java","sha256":"73cdb9474fe76153a552703ca9f93a35c5414d44c1c129a228fc6d81d482716c","kind":"prints","out":"6 10 5\n5\n"},
+    {"file":"Precedence.java","sha256":"84e6b2ea3dcbc2b2759a6c0afd5a4b7e715619bb2b9c4801cdc0f6c93a4a5408","kind":"prints","out":"14\n12\n3a12\ntrue\n"},
+    {"file":"Rounding.java","sha256":"4a8f8b32a9041d4d81a2bf3f2c36ec12d88cd8e3138cac0661dfd59c7ce6672e","kind":"prints","out":"3 -2\n-3.0 -2.0\n2.0 4.0\n1.0\n"}
+  ]
+}

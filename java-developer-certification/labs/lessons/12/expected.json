@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Compare.java","sha256":"596fce75d6777e1029fdfcc8ffbdf4f2adab3c211f69ab7a4beced7e41e15ad9","kind":"prints","out":"false\ntrue\ntrue\n"},
+    {"file":"Convert.java","sha256":"1b7f0793d4e139eeea6f374e3033097b2edf3bddb286257b89838876039ae365","kind":"prints","out":"2026-01-15T12:00-05:00[America/Lima]\n2026-01-15T18:00-05:00[America/Lima]\n2026-01-15T17:00:00Z\n"},
+    {"file":"NextDay.java","sha256":"bf28ed7aec208675e468dd488b34c30d3ce290bab16f01f644bc653643b34982","kind":"prints","out":"12:00 13:00\nPT23H\ntrue\n"},
+    {"file":"Twice.java","sha256":"2e255914bd283b9c881c69c30b0416f49eebe137db1b448c11bb8d525a55eece","kind":"prints","out":"02:30 02:30\n+02:00 +01:00\n03:30\n"},
+    {"file":"Units.java","sha256":"6928a9926e9d3363bd8e6165fda538976a33eebfb9e007d47d60cc415c0f1c73","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Months","line":8,"out":"2026-03-29T11:00:00Z\n"}
+  ]
+}

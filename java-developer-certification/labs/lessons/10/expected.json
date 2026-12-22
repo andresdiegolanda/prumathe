@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Blocks.java","sha256":"1358f811ffbeedb2c365c44e3fc0c43a0c47795c465545788286445f08f4e0ed","kind":"prints","out":"11 10 11\nDune\n..310\n|\nDune\n..310|\nDune.310..\n|\n"},
+    {"file":"Builder.java","sha256":"251fdfc5b151a090d87c5144ab74439041788fa8fa9f07d4bf638f7b2aa7f9c9","kind":"prints","out":"* Dune 310\nJune 310 8\n013 enuJ\n"},
+    {"file":"Clean.java","sha256":"1d2699f3928302d05932db665f4ce0a304ea253ecb32e2fa6e08f2a897a45f91","kind":"prints","out":"[Dune]\nfalse true\njune\na-b-c abab\n"},
+    {"file":"Equal.java","sha256":"bc22708ef45f5eac842b58f50cdc68f9abaf58ea9391aa9ff8e93a245ae1d813","kind":"prints","out":"false\ntrue\n0\n"},
+    {"file":"Opening.java","sha256":"3f19a02a3544ccc2cd180483c77d98f103a2f7803640d37a590ef298a52e5d40","kind":"compile-error","errors":[{"code":"compiler.err.illegal.text.block.open","line":3,"message":"illegal text block open delimiter sequence, missing line terminator"},{"code":"compiler.err.illegal.text.block.open","line":3,"message":"illegal text block open delimiter sequence, missing line terminator"}]},
+    {"file":"Slices.java","sha256":"f7a410dda3d9beb6eeea2ad4e28bb629e64848ca2cdb4ed054f74283288c7824","kind":"throws","exception":"java.lang.StringIndexOutOfBoundsException","message":"Range [5, 9) out of bounds for length 7","line":8,"out":"bra\n3\n3 l\ntrue\n"}
+  ]
+}

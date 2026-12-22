@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Block.java","sha256":"7a57d2248966b8666c45e57db79cd57a86d721c2f3fa994d6fecdd94e24c1235","kind":"prints","out":"Dune\n  310 pages\n"},
+    {"file":"BlockEnd.java","sha256":"65fa838cfb738fac88efbe3327c92d11151173d66dd6b9ddbc9de8d4315e25dd","kind":"prints","out":"Dune\n  310 pages"},
+    {"file":"BlockLeft.java","sha256":"66c74e9176871ff86160dab8dbf961f10da42ff95476b98ff29d6f5c06ab7a7f","kind":"prints","out":"  Dune\n    310 pages\n"},
+    {"file":"Chain.java","sha256":"2130b6cd6cc1cc104bfbe93742198cc7479d54710000c7eae6899d19ba2a51e1","kind":"prints","out":"* Dune!\ntrue\n"},
+    {"file":"ChainText.java","sha256":"7577e65e91fe71d534ee8ccf9ee0286301a283d2c5c1fadd5a2358c450091e85","kind":"prints","out":"Dune\nfalse\n"},
+    {"file":"Grow.java","sha256":"e9e49c8ba225b14cfb06fdd3d4da2af2e51c04c1901fa92af43bb145293a9273","kind":"prints","out":"Du\nDune\n"}
+  ]
+}

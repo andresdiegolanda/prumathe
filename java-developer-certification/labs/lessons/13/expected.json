@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Falls.java","sha256":"b322adbb301abf9a8c847b504ef443a3554ba7826633d5df08fedee19f135f6e","kind":"prints","out":"day 1\n  start\nday 3\n  middle\nday 9\n  other\n  middle\n"},
+    {"file":"Labels.java","sha256":"58fb6760c257e828aead062a47e6efca9b2543f6c0d8e183af4ce051ef18dd24","kind":"compile-error","errors":[{"code":"compiler.err.const.expr.req","line":7,"message":"constant expression required"},{"code":"compiler.err.selector.type.not.allowed","line":11,"message":"selector type long is not allowed"}]},
+    {"file":"Missing.java","sha256":"3187b9bfa253664fa6572bbc47911d22f97c7e8d6834e8deaea5eb3cefb281b7","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"Mixed.java","sha256":"1a92aa250d7ff8f5538e751283d542e896aa89e73db73b7119815bb05b27b334","kind":"compile-error","errors":[{"code":"compiler.err.switch.mixing.case.types","line":6,"message":"different case kinds used in the switch"}]},
+    {"file":"Rule.java","sha256":"a97d622c78e74590516bce5c8f6dc07fc36a0b57bd09d2badd837c93717416d7","kind":"prints","out":"7 21 0\n"},
+    {"file":"Shared.java","sha256":"9430b6cd6b51a385bf878d6547970bbd2c9b7cd5911c4ce72f4f0c91fdcf5311","kind":"prints","out":"5\n"}
+  ]
+}

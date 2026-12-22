@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Invalid.java","sha256":"1f7501b121bd5365761a36d06dc4d17700aa7444c03f977235696b6bddd23029","kind":"throws","exception":"java.time.DateTimeException","message":"Invalid date 'February 29' as '2026' is not a leap year","line":6,"out":"2024-02-29\n"},
+    {"file":"Lengths.java","sha256":"f4fbc1e7a1d3a5ecc470136d16cb5840bce412c173e8a206eedd9f65ab1c756f","kind":"prints","out":"P2M5D\nP1M\nP45D PT1H30M\nPT-1H\n"},
+    {"file":"NoNew.java","sha256":"ea97282d01f8520ea88c451027218aa21c998b0126ad8f482256a0bcb551ab98","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":5,"message":"constructor LocalDate in class java.time.LocalDate cannot be applied to given types;\n  required: int,int,int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"Shift.java","sha256":"f4af71dda28d7d71913dcabdf1ef2dd9408049d4814cd771f870a488bb4041c8","kind":"prints","out":"2026-01-31\n2026-02-28 2025-12-31\n01:30\n"},
+    {"file":"WrongUnit.java","sha256":"4f619e94f3fe22cac763bf93214f805634c5b9aff79753f7872da99f86e55c7b","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported unit: Days","line":7,"out":"15:00\n"}
+  ]
+}

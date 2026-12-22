@@ -7,6 +7,12 @@
 .mem-pre {
   white-space: pre;
 }
+/* An operator is read as it is typed: no font may join != or <= into one sign. */
+svg text,
+pre,
+code {
+  font-variant-ligatures: none;
+}
 .mem-step.off {
   display: none;
 }
@@ -203,6 +209,14 @@ html[data-theme='projector'] {
   min-height: 5rem;
   overflow-y: auto;
   padding-right: 4px;
+  scrollbar-width: thin;
+}
+/* A lesson that is only half inside the list: app.js shows it when the list moves (fitLessons). */
+.sidebar nav .lesson-link {
+  flex: none;
+}
+.sidebar nav .lesson-link.half {
+  opacity: 0;
 }
 
 /* The code of a checkpoint question, as the exam shows it. */

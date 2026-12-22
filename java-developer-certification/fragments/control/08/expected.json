@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"28221890be2d7d34967734fb0710dd709e29b6b818085cb80b6c0cb45264fefd","kind":"prints","out":"-126 true\n"},
+    {"file":"c2.java","sha256":"0eff9fcd8f041dca08995c5a4fc5451ee6349e64f476b4f9babc1efee065263f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from double to int"}]}
+  ]
+}

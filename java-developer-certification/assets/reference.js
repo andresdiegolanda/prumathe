@@ -1,6 +1,7 @@
 /* Primary sources per lesson, checked on the date in curriculum.js: the section of The Java
    Language Specification for Java SE 21, or the page of the API documentation of Java SE 21, that
-   treats the subject of the lesson. picture has the sources of what the big picture says and no
+   treats the subject of the lesson. further has the other sources that a lesson of unit 2 onwards
+   says something from, by the slug of the lesson, each with the day it was read. picture has the sources of what the big picture says and no
    lesson does, each with the day it was read. The glossary of the course is assets/glossary.js. */
 window.JAVA_REFERENCE = {
   sources: {
@@ -12,6 +13,54 @@ window.JAVA_REFERENCE = {
     'jls-boxing': ['The Java Language Specification, Java SE 21 · 5.1.7, Boxing Conversion', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7'],
     'jls-arrays': ['The Java Language Specification, Java SE 21 · Chapter 10, Arrays', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-10.html'],
     'jls-unreachable': ['The Java Language Specification, Java SE 21 · 12.6.1, Implementing Finalization', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.6.1'],
+    'jls-conversions': ['The Java Language Specification, Java SE 21 · Chapter 5, Conversions and Contexts', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html'],
+    'jls-evaluation': ['The Java Language Specification, Java SE 21 · 15.7, Evaluation Order', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.7'],
+    'api-stringbuilder': ['Java SE 21 API · StringBuilder', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html'],
+    'api-localdate': ['Java SE 21 API · LocalDate', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html'],
+    'api-zoneddatetime': ['Java SE 21 API · ZonedDateTime', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html'],
+    'jls-switch': ['The Java Language Specification, Java SE 21 · 14.11, The switch Statement', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11'],
+    'jls-loops': ['The Java Language Specification, Java SE 21 · 14.12 to 14.16, the loops, break and continue', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.12'],
+  },
+  further: {
+    'numeric-types': [
+      ['The Java Language Specification, Java SE 21 · 3.10.1, Integer Literals, and 3.10.2, Floating-Point Literals', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.1', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 4.2, Primitive Types and Values', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 14.4, Local Variable Declarations', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.4', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 15.26.2, Compound Assignment Operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.26.2', '2026-12-22'],
+      ['Java SE 21 API · Math', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', '2026-12-22'],
+    ],
+    expressions: [
+      ['The Java Language Specification, Java SE 21 · 15.14.2, Postfix Increment, and 15.15.1, Prefix Increment', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.14.2', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 15.17, Multiplicative Operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 15.22 to 15.25, the logical and the conditional operators', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.23', '2026-12-22'],
+      ['Java SE 21 API · Math', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html', '2026-12-22'],
+    ],
+    text: [
+      ['Java SE 21 API · String', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 3.10.6, Text Blocks', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6', '2026-12-22'],
+    ],
+    dates: [
+      ['Java SE 21 API · LocalTime', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalTime.html', '2026-12-22'],
+      ['Java SE 21 API · LocalDateTime', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html', '2026-12-22'],
+      ['Java SE 21 API · Period', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Period.html', '2026-12-22'],
+      ['Java SE 21 API · Duration', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html', '2026-12-22'],
+    ],
+    zones: [
+      ['Java SE 21 API · Instant', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html', '2026-12-22'],
+      ['Java SE 21 API · ZoneId', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZoneId.html', '2026-12-22'],
+      ['Java SE 21 API · Period', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Period.html', '2026-12-22'],
+    ],
+    deciding: [
+      ['The Java Language Specification, Java SE 21 · 14.9, The if Statement', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.9', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 14.21, The yield Statement', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.21', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 15.28, switch Expressions', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.28', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 6.3, Scope of a Declaration', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3', '2026-12-22'],
+    ],
+    repeating: [
+      ['The Java Language Specification, Java SE 21 · 14.7, Labeled Statements', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.7', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 14.22, Unreachable Statements', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.22', '2026-12-22'],
+      ['The Java Language Specification, Java SE 21 · 6.3, Scope of a Declaration', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.3', '2026-12-22'],
+    ],
   },
   picture: [
     ['The Java Language Specification, Java SE 21 · 4.2, Primitive Types and Values', 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.2', '2026-12-21'],
