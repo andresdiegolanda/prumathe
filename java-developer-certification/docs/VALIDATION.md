@@ -14,9 +14,9 @@ Cada pieza del panorama muestra un ejemplo de lo que guarda, con una ficha que d
 
 **Los programas.** En Windows 11 con Docker Desktop, `node scripts/verify.mjs` corrió cada programa con el JDK 21.0.13.1+2-LTS: no cambió ningún registro ni ninguna grabación, y escribió el registro de `fragments/picture` y el bytecode de Hello. **El navegador.** Con Chrome sin interfaz, a 1900 por 1150 y a 1600 por 1000, en los dos idiomas, en Clásica y Oscura: cada ejemplo adentro de su pieza, la ficha de cada uno de los 19 abierta, el recorrido A de la primera parada a la última, sin errores de página. `node scripts/build.mjs`, `node scripts/check.mjs`, la construcción del sitio, el control de la raíz y `node scripts/test-visual.mjs java-developer-certification` pasan; este último midió las 26 piezas del panorama en los dos idiomas.
 
-**Not executed.** The fonts of another system, until the workflow of the course runs in Linux after the push; the skins Reading and Projector, other browsers and a screen reader.
+**Not executed.** The fonts of another system, until `suites.yml` runs `scripts/test-visual.mjs` on Linux at night; the skins Reading and Projector, other browsers and a screen reader.
 
-**No ejecutado.** Las fuentes de otro sistema, hasta que el workflow del curso corra en Linux después del push; las apariencias Lectura y Proyector, otros navegadores y un lector de pantalla.
+**No ejecutado.** Las fuentes de otro sistema, hasta que `suites.yml` corra `scripts/test-visual.mjs` en Linux de noche; las apariencias Lectura y Proyector, otros navegadores y un lector de pantalla.
 
 ## 0.3.1 and kit 0.2.0, 21 December 2026 / 0.3.1 y kit 0.2.0, 21 de diciembre de 2026
 
