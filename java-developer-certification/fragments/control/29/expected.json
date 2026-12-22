@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"ffac8c00b3f1da426294397ba91a74b13fcaa85c0317d6cd055077ba859b02f3","kind":"prints","out":"acd\n"},
+    {"file":"c2.java","sha256":"1549935ca91c5852b455f9075cb75e690a477fc7de4a4822f7ba060cad2513af","kind":"compile-error","errors":[{"code":"compiler.err.except.never.thrown.in.try","line":7,"message":"exception java.io.IOException is never thrown in body of corresponding try statement"}]}
+  ]
+}

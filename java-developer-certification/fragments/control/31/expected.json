@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"d76fe8d5cc7bb4dc8221efb4a7b68f1af0a2dbd1aa95aff7d205708ab4c7e34b","kind":"prints","out":"close catch\n"},
+    {"file":"c2.java","sha256":"44a38e3e98e65c0866210d11b2c8f44f2dc9e826c4eb4ca23786c224d68a1adb","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"}]}
+  ]
+}

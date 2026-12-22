@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Capture.java","sha256":"989136a35b54591b87c4e8d27bb89a29e7267f233084165e18f605c5fdfab74e","kind":"prints","out":"21 400\n"},
+    {"file":"CaptureChange.java","sha256":"aaf5eabce6129e3b2855a5469c3596b55596a043349de70eb13f0a86d408cd7f","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":7,"message":"local variables referenced from a lambda expression must be final or effectively final"}]},
+    {"file":"CaptureField.java","sha256":"4d5a56ebcd451ec5f6f5ea141393fe07d52349b0c2c8dd1dba68cc6f2ceeaed9","kind":"prints","out":"14 310\n"},
+    {"file":"Later.java","sha256":"6a9e564bc9c9a90f65ec8afef64d1554f477dee34110a6dfd263e75ad55ebe8b","kind":"prints","out":"ready\nlent\nlent\n"},
+    {"file":"LaterClass.java","sha256":"93b18818b004e8eb596f43672238ddf111a260d502d3670ac921bca94db348d9","kind":"prints","out":"ready\nlent\nlent\n"},
+    {"file":"LaterNever.java","sha256":"91a8f232829b3779f803606e025e33a63d4deeb5af98f1216448d77bf315c882","kind":"prints","out":"ready\n"},
+    {"file":"Shape.java","sha256":"cc11674dfcff239d5476a7b1200a48db445455b259d210306eaa4ff741b80796","kind":"prints","out":"true\n"},
+    {"file":"ShapeParams.java","sha256":"aa85931f02d78580410bcf0ed51b786e38d1ac5ca972568e8aa05d8ebe4eb9eb","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: incompatible parameter types in lambda expression"}]},
+    {"file":"ShapeThrows.java","sha256":"683bb97d264bf975b7bc6b191519fb5c819067cbb56e463fdf9de5185b958597","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
+    {"file":"ShapeVar.java","sha256":"9a8d3b3d333a3014d200ff7a7cf432b97baaf357b3653f417e1e0c9aef5d4904","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable rule\n  (lambda expression needs an explicit target-type)"}]}
+  ]
+}

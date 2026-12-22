@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Ambiguous.java","sha256":"ef6afc600af2dbe08e959eeea4d58d609c97d1a62a4e1dabfa764c0f39f83f09","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: invalid method reference\n    reference to toString is ambiguous\n      both method toString(int) in java.lang.Integer and method toString() in java.lang.Integer match"},{"code":"compiler.err.invalid.mref","line":9,"message":"invalid method reference\n  cannot find symbol\n    symbol:   method size(java.lang.String)\n    location: class java.lang.String"}]},
+    {"file":"Families.java","sha256":"534eb2beb296d4a0379aef8025c9985b70ae7a67f1d7603b67c8451f20f11816","kind":"prints","out":"true DUNE\nBook[title=Emma, pages=474]\n"},
+    {"file":"Four.java","sha256":"1b895bdc4f90e88b58109bf30c8ff45a47d341a6c96cec13c067ad3af11bfaab","kind":"prints","out":"21 4 7\n3 ammE 3\n"},
+    {"file":"NoFit.java","sha256":"c4187b06d0682c07dbdb84a07fc28082b2dfde972a81f7abf35d25259f7d129a","kind":"compile-error","errors":[{"code":"compiler.err.type.found.req","line":8,"message":"unexpected type\n  required: reference\n  found:    int"},{"code":"compiler.err.wrong.number.type.args","line":9,"message":"wrong number of type arguments; required 1"},{"code":"compiler.err.prob.found.req","line":10,"message":"incompatible types: incompatible parameter types in lambda expression"},{"code":"compiler.err.prob.found.req","line":11,"message":"incompatible types: bad return type in lambda expression\n    boolean cannot be converted to java.lang.Integer"},{"code":"compiler.err.prob.found.req","line":13,"message":"incompatible types: java.util.function.BiFunction<java.lang.Integer,java.lang.Integer,java.lang.Integer> cannot be converted to java.util.function.BinaryOperator<java.lang.Integer>"}]},
+    {"file":"Order.java","sha256":"89615d7dcf5cdc48db1d7a538a342f1f06ad767e419a249def7cf4027bd3b782","kind":"prints","out":"16 10\ntrue false\nEmma, 4\n"},
+    {"file":"Primitives.java","sha256":"2384600eb65dd8987e1df78d989a6af3e2028afd0b5007b35d13a80e723f4028","kind":"prints","out":"4 *** true\n21 10.5 3.0\n"}
+  ]
+}

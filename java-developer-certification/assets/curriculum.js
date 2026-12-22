@@ -3060,6 +3060,642 @@ window.JAVA_COURSE = (() => {
     'jls-erasure',
   );
 
+  // 29 An exception unwinds the stack
+  add(
+    'exceptions',
+    'unwinding',
+    [
+      F(
+        B('Down the stack, frame by frame', 'Bajar por la pila, marco por marco'),
+        [
+          M('Three frames: main called lend, and lend called check. main is inside a try.', 'Tres marcos: main llamó a lend, y lend llamó a check. main está adentro de un try.', { calling: 11, mark: ['stack'] }),
+          M('Line 15 creates an object and throws it. It is an object like any other, with its message inside, but no variable holds it: it is on its way.', 'La línea 15 crea un objeto y lo tira. Es un objeto como cualquier otro, con su mensaje adentro, pero no lo guarda ninguna variable: está en camino.', { after: 15, mark: ['@1', '#check'] }),
+          M('check has no catch, so its frame goes away. The exception reaches lend, which was in the middle of line 11, and there is no catch there either.', 'check no tiene un catch, así que su marco se va. La excepción llega a lend, que estaba en medio de la línea 11, y ahí tampoco hay.', { after: 15, falls: 1, mark: ['#check', '#lend', 'line'] }),
+          M('main does have one, and it accepts a RuntimeException: e receives the arrow. The frame of lend is gone, and its line 12 never ran.', 'main sí tiene uno, y acepta una RuntimeException: e recibe la flecha. El marco de lend ya no está, y su línea 12 no corrió nunca.', { after: 5, mark: ['e', 'e->', '#main'] }),
+          M('The program carries on after the catch, not from where it broke. It prints open.', 'El programa sigue después del catch, no donde se cortó. Imprime open.', { after: 8, mark: ['out'] }),
+        ],
+        B('throw cuts off the line that is running, and the frames go away one by one until one of them has a catch that accepts the exception. If none does, the thread ends. The line that was cut off is never resumed.', 'throw corta la línea que está corriendo, y los marcos se van de a uno hasta que algún método tiene un catch que acepta la excepción. Si ninguno lo tiene, el hilo termina. A la línea cortada no vuelve nadie.'),
+      ),
+      F(
+        B('Who answers for it', 'Quién responde por ella'),
+        [
+          M('The class of an exception tells you what kind it is. LateException extends Exception, and there is no RuntimeException above it, so it is checked.', 'La clase de una excepción dice de qué tipo es. LateException extiende Exception, y arriba no hay ninguna RuntimeException: es verificada.', { start: true, mark: ['#LateException', '#Exception', '#kind'] }),
+          M('lend throws it and does not catch it. It has to say so, with throws in line 10: a warning for whoever calls it.', 'lend la tira y no la captura. Lo tiene que decir, con throws en la línea 10: un aviso para quien lo llame.', { calling: 4, mark: ['#lend'] }),
+          M('main calls lend, so now it is up to main to answer. It does, with a catch.', 'main llama a lend, así que ahora le toca responder a main. Responde, con un catch.', { after: 5, mark: ['#main', 'e'] }),
+          M('The compiler checked all this before anything ran: every method on the way catches it or declares it.', 'El compilador comprobó todo esto antes de que algo corriera: cada método del camino la captura o la declara.', { after: 6, mark: ['#result', 'out'] }),
+        ],
+        B('Checked: Throwable, Exception and everything below them, except RuntimeException and Error. A checked exception must be caught or declared with throws. An unchecked one can be caught too, but the compiler does not insist.', 'Verificada: Throwable, Exception y lo que está debajo, salvo RuntimeException y Error. Hay que capturarla o declararla con throws. Una no verificada también se puede capturar, pero el compilador no pide nada.'),
+      ),
+      F(
+        B('An exception of your own', 'Una excepción propia'),
+        [
+          M('Late is a class like any other. new Late(15) builds the object: the message goes up to the superclass, and days is a field of its own.', 'Late es una clase como cualquier otra. new Late(15) arma el objeto: el mensaje sube a la superclase, y days es suyo.', { after: 15, mark: ['this->', 'this.days'] }),
+          M('throw sends it on its way. For a moment no variable points at it.', 'throw lo manda. Por un momento, ninguna variable lo apunta.', { after: 4, mark: ['line', '@1'] }),
+          M('The catch gives it an arrow again. It brought along what was known where things went wrong.', 'El catch le vuelve a dar una flecha. Lo que se sabía en el lugar que falló vino con ella.', { after: 5, mark: ['e', 'e->', 'e.days'] }),
+          M('That is why writing your own can pay off: getMessage() is for people, and days is for the program.', 'Por eso vale la pena escribir una propia: getMessage() es para la gente, y days es para el programa.', { after: 7, mark: ['out'] }),
+        ],
+        B('Your own exception extends Exception if the caller should be made to deal with it, and RuntimeException if not. The message, and the cause if there is one, are passed to super.', 'Una excepción propia extiende Exception si quien llama tiene que responder, y RuntimeException si no. El mensaje, y la causa si la hay, van a super.'),
+      ),
+    ],
+    B('In the first scene, move the catch to lend, and then take it away. In the second one, change one word at a time. Before looking, say which lines will not run and what the compiler will complain about.', 'En la primera escena, llevá el catch a lend, y después sacalo. En la segunda, cambiá una palabra por vez. Antes de mirar, decí qué líneas no van a correr y qué va a pedir el compilador.'),
+    [
+      Q(
+        B('A method with no try calls another one, and that one throws. What happens to the remaining lines of the first method?', 'Un método sin try llama a otro, y ese otro tira una excepción. ¿Qué pasa con las líneas del primero que faltaban correr?'),
+        [B('They run once a catch has taken the exception', 'Corren cuando algún catch tomó la excepción'), B('They do not run: its frame goes away', 'No corren: su marco se va'), B('They run, and then the exception goes on to the caller', 'Corren, y después la excepción sigue hacia quien llamó'), B('They run only if the exception is unchecked', 'Corren solo si la excepción es no verificada')],
+        1,
+        B('With no catch of its own, the method is abandoned in the middle of a line. The program goes on after the catch that takes the exception, wherever it is.', 'Sin un catch, del método se sale en medio de su línea. El programa sigue después del catch que toma la excepción, esté donde esté.'),
+        [B('The catch does not send the program back. By then the frame of this method no longer exists.', 'El catch no manda el programa para atrás. Para entonces el marco de este método ya no existe.'), null, B('That is what a finally is for. Without one, not one more line runs.', 'Para eso está el finally. Sin uno, no corre ni una línea más.'), B('Checked or unchecked is something the compiler looks at. While running, both go down the stack in the same way.', 'Verificada o no verificada es algo que mira el compilador. Al correr, las dos bajan por la pila de la misma manera.')],
+      ),
+      Q(
+        ASK,
+        [prints('abcd'), prints('aecd'), prints('ac'), prints('acd')],
+        3,
+        B('second throws, and first has no try: its e is not printed. In main the block is cut before b, the catch prints c, and the program goes on with d.', 'second tira, y first no tiene try: su e no se imprime. En main el bloque se corta antes de la b, el catch imprime c, y el programa sigue con la d.'),
+        [B('After the call that failed, nothing else in the try runs: there is no b.', 'Después de la llamada que falló no corre nada más del try: no hay b.'), B('first was waiting in its first line, and its frame went away. The e is printed by the next one.', 'first esperaba en su primera línea, y su marco se fue. La e está en la siguiente.'), B('The exception ended in the catch. What comes after the try runs as usual.', 'La excepción terminó en el catch. Lo que viene después del try corre como siempre.'), null],
+        'control/29/c1',
+      ),
+      Q(
+        ASK,
+        [noCompile, prints('open'), prints('closed'), R('It throws an IOException', 'Tira una IOException', { kind: 'throws', exception: 'java.io.IOException' })],
+        0,
+        B('IOException is checked, and nothing in the block can throw it: println declares no exception. A catch that can never run is an error.', 'IOException es verificada, y nada del bloque la puede tirar: println no declara ninguna excepción. Un catch que no puede correr nunca es un error.'),
+        [null, B('That would be the output with catch (Exception e), or with an unchecked type such as RuntimeException.', 'Sería así con catch (Exception e), o con una no verificada, como RuntimeException.'), B('The block has no reason to fail.', 'El bloque no tiene por qué fallar.'), B('No line throws it, and in any case nothing gets to run.', 'No la tira ninguna línea. Además, nada llega a correr.')],
+        'control/29/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Read a stack trace', 'Leé una traza'),
+        B('Nobody catches this one. Before running it, say which of the four texts gets printed. Then read the trace from top to bottom.', 'A esta no la captura nadie. Antes de correrlo, decí cuál de los cuatro textos se llega a imprimir. Después leé la traza de arriba hacia abajo.'),
+        'cat lessons/29/Trace.java\njava lessons/29/Trace.java',
+        B('open, and then the exception: only 3 copies. The first at is the line that threw it, in take; the ones below are the lines that were waiting, in lend and in main.', 'open, y después la excepción: only 3 copies. El primer at es la línea que la tiró, en take; los de abajo son las líneas que esperaban, en lend y en main.'),
+      ),
+      S(
+        B('Two ways to answer', 'Dos maneras de responder'),
+        B('read throws a checked exception. first passes it on and second takes it. Find the word that makes the difference.', 'read tira una excepción verificada. first la deja pasar y second se la queda. Buscá la palabra que hace la diferencia.'),
+        'cat lessons/29/Answers.java\njava lessons/29/Answers.java',
+        B('main: no name and second: no name. first has throws, so it is main that needs the catch.', 'main: no name y second: no name. first tiene throws, así que el que necesita el catch es main.'),
+      ),
+      S(
+        B('One too many, one too few', 'Uno de más, uno de menos'),
+        B('There are three places with an IOException or an Exception. The compiler complains about two. Which ones?', 'Hay tres lugares con una IOException o una Exception. El compilador se queja de dos. ¿De cuáles?'),
+        'cat lessons/29/Unreported.java\njavac -d /tmp/out lessons/29/Unreported.java',
+        B('2 errors: nobody answers for read in line 5, and the catch in line 8 waits for something that its try cannot throw. The one with Exception is allowed.', '2 errores: por el read de la línea 5 no responde nadie, y el catch de la línea 8 espera algo que su try no puede tirar. El de Exception está permitido.'),
+      ),
+      S(
+        B('Eight operations', 'Ocho operaciones'),
+        B('Each case of the switch does something that looks harmless. Write down the exception of each one before running it. One of them throws nothing.', 'Cada caso del switch hace algo que parece inofensivo. Anotá la excepción de cada uno antes de correrlo. Uno no tira nada.'),
+        'cat lessons/29/Common.java\njava lessons/29/Common.java',
+        B('Cases 1 to 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation and StringIndexOutOfBounds. In 8 the division is between doubles: Infinity, and no exception.', 'De 1 a 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation y StringIndexOutOfBounds. En 8 la división es entre double: Infinity, y ninguna excepción.'),
+      ),
+      S(
+        B('An exception that carries another one', 'Una excepción que lleva otra adentro'),
+        B('lend catches a NumberFormatException and throws a LoanException in its place, with the first one as its cause. Look at what each one adds.', 'lend captura una NumberFormatException y tira en su lugar una LoanException, con la primera como causa. Mirá qué agrega cada una.'),
+        'cat lessons/29/Own.java\njava lessons/29/Own.java',
+        B('bad loan, Emma and then the cause. As main throws it again, the program ends, and the trace has two parts: the second one begins with Caused by.', 'bad loan, Emma y después la causa. Como main la vuelve a tirar, el programa termina, y la traza tiene dos partes: la segunda empieza con Caused by.'),
+      ),
+      S(
+        B('What catch (Exception e) lets through', 'Lo que catch (Exception e) deja pasar'),
+        B('A method that calls itself forever, and an assertion. Both throw something that is not an Exception. Say what each catch does.', 'Un método que se llama a sí mismo para siempre, y una aserción. Los dos tiran algo que no es una Exception. Decí qué hace cada catch.'),
+        'cat lessons/29/Deep.java\njava lessons/29/Deep.java',
+        B('StackOverflowError true: there was no room for more frames, and it was catch (Error e) that took it. Then AssertionError goes past catch (Exception e) and ends the program.', 'StackOverflowError true: los marcos no entraron, y la tomó el catch de Error. Después AssertionError pasa de largo por catch (Exception e) y termina el programa.'),
+      ),
+      check(29, 6),
+      LEAVE,
+    ],
+    'jls-exceptions',
+  );
+
+  // 30 try, catch and finally
+  add(
+    'try-catch-finally',
+    'three-ways',
+    [
+      F(
+        B('Three ways through a try', 'Tres caminos por un try'),
+        [
+          M('read receives "31", and 310 divided by 31 is 10. The block goes on, line by line.', 'read recibe "31", y 310 dividido 31 es 10. El bloque sigue, línea por línea.', { after: 8, mark: ['#try', 'n'] }),
+          M('It reached the end and nothing was thrown. The catch is skipped: it is only for when something fails.', 'Llegó hasta el final y no se tiró nada. El catch se saltea: es solo para cuando algo falla.', { after: 9, mark: ['#10', 'out'] }),
+          M('The finally does run. That is its job: whatever has to happen no matter how the block ended.', 'El finally sí corre. Para eso está: para lo que tiene que pasar sea cual sea el camino.', { after: 13, mark: ['#finally', 'out'] }),
+          M('And the method goes on, in line 15.', 'Y el método sigue, en la línea 15.', { after: 15, mark: ['#result', 'out'] }),
+        ],
+        B('Nothing thrown: the whole block, then the finally, and the method goes on. Caught: the block up to the line that fails, the catch, the finally, and the method goes on. Not caught: the block up to the line that fails, the finally, and out of the method. The finally runs every time.', 'Sin excepción: el bloque, el finally, y sigue. Capturada: hasta la línea que falla, el catch, el finally, y sigue. Sin capturar: hasta la línea que falla, el finally, y afuera del método. El finally está siempre.'),
+      ),
+      F(
+        B('The first one that fits', 'El primero que sirve'),
+        [
+          M('who is null, and line 12 asks for its length: NullPointerException.', 'who es null, y la línea 12 le pide su largo: NullPointerException.', { after: 12, mark: ['who', '@1'] }),
+          M('Both catch blocks would accept it, because a NullPointerException is also a RuntimeException. They are asked from the top down, and the first one takes it.', 'Los dos catch la aceptarían, porque una NullPointerException también es una RuntimeException. Se les pregunta de arriba hacia abajo, y se la queda el primero.', { after: 5, mark: ['#5', 'e'] }),
+          M('Only one catch runs. The other one is not even asked, and other is never printed.', 'Corre un solo catch. Al otro ni se le pregunta, y nadie imprime other.', { after: 6, mark: ['#7', 'out'] }),
+        ],
+        B('The catch blocks go from the most specific to the most general; the other way round, it does not compile. With A | B, a single block handles two types, as long as neither is a parent of the other.', 'Los catch van del más específico al más general; al revés no compila. Con A | B, un bloque sirve para dos tipos, siempre que ninguno esté arriba del otro.'),
+      ),
+      F(
+        B('A return that waits', 'Un return que espera'),
+        [
+          M('Line 8 works out what it is going to return: 21. But there is a finally, so the method cannot end yet. The 21 waits.', 'La línea 8 calcula lo que va a devolver: 21. Pero hay un finally, así que el método todavía no puede terminar. El 21 espera.', { after: 8, mark: ['#try', '#result', 'days'] }),
+          M('The finally puts 0 in days. The box changes, and the 21 does not: what was waiting is the value, not the variable.', 'El finally pone 0 en days. La caja cambia, y el 21 no: lo que esperaba es el valor, no la variable.', { after: 10, mark: ['days', '#try'] }),
+          M('The finally prints bye, and now the method does end.', 'El finally imprime bye, y ahora sí termina el método.', { after: 11, mark: ['#finally', 'out'] }),
+          M('It returned 21.', 'Devolvió 21.', { after: 3, mark: ['#result', 'out'] }),
+        ],
+        B('return first works out its value and then lets the finally run. If the finally has a return of its own, or throws, what was waiting is lost: a value or an exception.', 'return primero calcula su valor y después deja correr el finally. Si el finally tiene un return propio, o tira, lo que esperaba se pierde: un valor o una excepción.'),
+      ),
+    ],
+    B('In the first scene, read the three texts. In the second one, change the order of the catch blocks and join them. In the third one, let the finally return. Before each one, say what is printed and in what order.', 'En la primera escena, leé los tres textos. En la segunda, cambiá el orden de los catch y unilos. En la tercera, dejá que el finally devuelva. Antes de cada una, decí qué se imprime y en qué orden.'),
+    [
+      Q(
+        B('A try has two catch blocks, and the first one throws a new exception. What does the second one do with it?', 'Un try tiene dos catch, y el primero tira una excepción nueva. ¿Qué hace el segundo con ella?'),
+        [B('It takes it, if it accepts its type', 'Se la queda, si acepta su tipo'), B('It takes it, but only after the finally', 'Se la queda, pero recién después del finally'), B('Nothing: it only answers for the block', 'Nada: responde solo por el bloque')],
+        2,
+        B('The catch blocks of a try look at what its block throws. Whatever one of them throws goes to an enclosing try, after the finally.', 'Los catch de un try miran lo que tira su bloque. Lo que sale de uno de ellos va hacia un try de más afuera, después del finally.'),
+        [B('It would, if the exception came from the block. Two catch blocks of the same try never run one after the other.', 'Se la quedaría si viniera del bloque. Dos catch del mismo try no corren nunca uno después del otro.'), B('The finally does run, but no other catch of this try does after it.', 'El finally sí corre, pero después no corre ningún otro catch de este try.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('abc'), prints('ab'), prints('a'), noCompile],
+        0,
+        B('What waits is the value of the return, and here it is an arrow. The finally changes the object it points at, which is the same one that main receives.', 'Lo que espera es el valor del return, y acá es una flecha. El finally cambia el objeto al que apunta, que es el mismo que recibe main.'),
+        [null, B('That would be right for an int, where the value itself waits, or for a String, which cannot change. A StringBuilder changes in place.', 'Sería así con un int, donde espera el valor mismo, o con un String, que no puede cambiar. Un StringBuilder cambia en su lugar.'), B('append("b") runs before the finally: it is part of working out the return.', 'append("b") corre antes del finally: es parte de calcular el return.'), B('append gives back the same StringBuilder, so the type is right.', 'append devuelve el mismo StringBuilder, así que el tipo está bien.')],
+        'control/30/c1',
+      ),
+      Q(
+        ASK,
+        [prints('one'), prints('two one'), R('It prints one and then two', 'Imprime one y después two', { kind: 'prints', out: 'one\ntwo ' }), R('It throws a NumberFormatException', 'Tira una NumberFormatException', { kind: 'throws', exception: 'java.lang.NumberFormatException' })],
+        1,
+        B('The catch throws another exception, and before it leaves read the finally prints two. main catches it and prints its message.', 'El catch tira otra excepción, y antes de que salga de read el finally imprime two. main la captura e imprime su mensaje.'),
+        [B('The finally also runs when the catch ends by throwing.', 'El finally corre también cuando el catch termina tirando.'), null, B('main prints one only when the exception gets there, and the finally goes before that.', 'main imprime one recién cuando le llega la excepción, y el finally va antes.'), B('That one was caught. The one that leaves read is the new one.', 'Esa se capturó. La que sale de read es la nueva.')],
+        'control/30/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Which catch?', '¿Qué catch?'),
+        B('Four texts go through the same try. For each one, say which catch block takes it, if any.', 'Cuatro textos pasan por el mismo try. Para cada uno, decí qué catch se lo queda, si es que alguno.'),
+        'cat lessons/30/FirstFits.java\njava lessons/30/FirstFits.java',
+        B('310 2, not a number, ArithmeticException and NullPointerException. The last two go into the same catch, the one with |. The one for RuntimeException never had to run.', '310 2, not a number, ArithmeticException y NullPointerException. Los dos últimos entran en el mismo catch, el de la |. El de RuntimeException no tuvo que correr nunca.'),
+      ),
+      S(
+        B('Three the compiler rejects', 'Tres que el compilador rechaza'),
+        B('Each one breaks a rule about catch blocks. Say which rule before reading the message.', 'Cada error rompe una regla de los catch. Decí cuál antes de leer el mensaje.'),
+        'cat lessons/30/Refused.java lessons/30/Related.java\njavac -d /tmp/out lessons/30/Refused.java\njavac -d /tmp/out lessons/30/Related.java',
+        B('In Refused, has already been caught, because the parent is above the child, and multi-catch parameter e may not be assigned. In Related, the two types are related by subclassing.', 'En Refused, has already been caught, porque el padre está arriba del hijo, y multi-catch parameter e may not be assigned. En Related, los dos tipos son padre e hijo: related by subclassing.'),
+      ),
+      S(
+        B('A finally that nobody can skip', 'Un finally que nadie puede saltear'),
+        B('continue, break and return leave the try early. Write the whole output before running it.', 'continue, break y return salen antes del try. Escribí toda la salida antes de correrlo.'),
+        'cat lessons/30/Always.java\njava lessons/30/Always.java',
+        B('finally appears for 0, 1, 2 and 3, although only 0 and 2 print lend. At the end, finally, before leaving goes before left.', 'finally aparece para 0, 1, 2 y 3, aunque solo 0 y 2 imprimen lend. Al final, finally, before leaving va antes que left.'),
+      ),
+      S(
+        B('What is returned', 'Qué se devuelve'),
+        B('Three methods with a return in the try and something in the finally. In which ones does the finally change what main sees?', 'Tres métodos con un return en el try y algo en el finally. ¿En cuáles el finally cambia lo que ve main?'),
+        'cat lessons/30/Returns.java\njava lessons/30/Returns.java',
+        B('21, 0 and 14. In the first one the value was already waiting. In the second one what waited was an arrow, and the object changed. In the third one there are two returns, and the last one counts.', '21, 0 y 14. En el primero el valor ya estaba esperando. En el segundo lo que esperaba era una flecha, y el objeto cambió. En el tercero hay dos return, y vale el último.'),
+      ),
+      S(
+        B('The real problem, hidden', 'El verdadero problema, tapado'),
+        B('lend fails for one reason, and its finally fails for another. Which message does main see? Is the first one anywhere?', 'lend falla por un motivo, y su finally falla por otro. ¿Qué mensaje ve main? ¿Está el primero en algún lado?'),
+        'cat lessons/30/Hidden.java\njava lessons/30/Hidden.java',
+        B('no shelf, null: there is no cause either. The trace at the end does not mention the real problem in any line.', 'no shelf, null: tampoco hay una causa. La traza del final no nombra the real problem en ninguna línea.'),
+      ),
+      S(
+        B('A catch that throws', 'Un catch que tira'),
+        B('The second catch accepts exactly what the first one throws. Say whether it runs.', 'El segundo catch acepta justo lo que tira el primero. Decí si corre.'),
+        'cat lessons/30/FromCatch.java\njava lessons/30/FromCatch.java',
+        B('first catch, finally and main: two. second catch is never printed.', 'first catch, finally y main: two. second catch no se imprime nunca.'),
+      ),
+      check(30, 7),
+      LEAVE,
+    ],
+    'jls-try',
+  );
+
+  // 31 Resources that close themselves
+  add(
+    'try-with-resources',
+    'closing-resources',
+    [
+      F(
+        B('The last one opened, the first one closed', 'El último en abrirse, el primero en cerrarse'),
+        [
+          M('Inside the parentheses, two shelves are opened, from left to right. The two variables exist only in this try.', 'Adentro de los paréntesis se abren dos estantes, de izquierda a derecha. Las dos variables existen solo en este try.', { after: 4, mark: ['a', 'b', '#a', '#b'] }),
+          M('The block runs, and prints lend.', 'El bloque corre, e imprime lend.', { after: 5, mark: ['out'] }),
+          M('The block is over. Nobody wrote close(), and it is called all the same: first on b, which was opened last.', 'El bloque terminó. Nadie escribió close(), y se llama igual: primero sobre b, que se abrió último.', { after: 14, mark: ['#b', 'this', 'out'] }),
+          M('Then on a. The order is reversed because what was opened later may be using what was opened earlier.', 'Después sobre a. Va al revés porque lo que se abrió después puede estar usando lo que se abrió antes.', { after: [14, 2], mark: ['#a', 'out'] }),
+          M('The finally comes last, and finds everything closed.', 'El finally viene al final, y encuentra todo cerrado.', { after: 7, mark: ['#result', 'out'] }),
+        ],
+        B('try (…) closes what it opened, in reverse order, as soon as its block ends, however it ends. A resource has to be an AutoCloseable.', 'try (…) cierra lo que abrió, en orden inverso, apenas termina su bloque, bien o mal. El recurso tiene que ser un AutoCloseable.'),
+      ),
+      F(
+        B('Closed before the catch', 'Cerrados antes del catch'),
+        [
+          M('The block throws, with both shelves open.', 'El bloque tira, con los dos estantes abiertos.', { after: 5, mark: ['@3', '#a', '#b'] }),
+          M('Before looking for a catch, they are closed: b and then a. Meanwhile the exception waits.', 'Antes de buscar un catch, se cierran: b y después a. Mientras tanto, la excepción espera.', { after: [14, 2], mark: ['#b', '#a', '@3', 'out'] }),
+          M('Now the catch takes it. a and b are no longer in the frame: from here they cannot be used.', 'Ahora la toma el catch. a y b ya no están en el marco: desde acá no se pueden usar.', { after: 6, mark: ['e', 'e->', 'stack'] }),
+          M('It prints torn, after the two close lines.', 'Imprime torn, después de los dos close.', { after: 7, mark: ['out'] }),
+        ],
+        B('The order is always the same: block, close(), catch, finally. In the catch and in the finally, the resources are already closed and their names do not exist.', 'El orden es siempre el mismo: bloque, close(), catch, finally. En el catch y en el finally, los recursos ya están cerrados y sus nombres no existen.'),
+      ),
+      F(
+        B('Two exceptions, and only one gets out', 'Dos excepciones, sale una'),
+        [
+          M('The block throws torn. The shelf is still open.', 'El bloque tira torn. El estante sigue abierto.', { after: 4, mark: ['@2', '#a'] }),
+          M('Closing it goes wrong too: close() throws stuck. There are two exceptions now, and only one can leave.', 'Cerrarlo también sale mal: close() tira stuck. Ahora hay dos excepciones, y puede salir una sola.', { after: 14, mark: ['#torn', '#stuck', '#a'] }),
+          M('The first one leaves: it is the one that says what went wrong. The other one is not lost: it is attached to the first, as a suppressed exception.', 'Sale la primera: es la que dice qué salió mal. La otra no se pierde. Queda colgada de la primera, como suprimida.', { after: 5, mark: ['e', 'e->', '@3', '#stuck'] }),
+          M('getSuppressed() returns an array with the ones it carries. It prints torn 1.', 'getSuppressed() da un arreglo con las que lleva. Imprime torn 1.', { after: [6, 2], mark: ['out'] }),
+        ],
+        B('If both the block and close() throw, the exception from the block is the one that gets out, and the ones from close() travel with it as suppressed. If only close() throws, that is the one that gets out.', 'Si tiran el bloque y close(), sale la excepción del bloque y las de close() quedan suprimidas en ella. Si tira solo close(), sale esa.'),
+      ),
+    ],
+    B('In the first scene, put null in b, and use two shelves from before. In the third one, make only close() fail, and then close by hand. Before each one, say in what order things are closed and which exception gets out.', 'En la primera escena, poné null en b, y usá dos estantes de antes. En la tercera, hacé que falle solo close(), y después cerrá a mano. Antes de cada una, decí en qué orden se cierran las cosas y qué excepción sale.'),
+    [
+      Q(
+        B('A try with resources also has a catch and a finally. Its block throws an exception that the catch accepts. What runs first?', 'Un try con recursos tiene también un catch y un finally. Su bloque tira una excepción que el catch acepta. ¿Qué corre primero?'),
+        [B('The close() of the resources', 'El close() de los recursos'), B('The catch, with the resources open', 'El catch, con los recursos abiertos'), B('The finally, which closes them', 'El finally, que los cierra')],
+        0,
+        B('The resources are closed as soon as the block ends. Then the catch, and last of all the finally.', 'Los recursos se cierran apenas termina el bloque. Después el catch, y al final el finally.'),
+        [null, B('When the catch runs they are already closed, and their variables are out of scope.', 'Cuando corre el catch ya están cerrados, y sus variables no se ven.'), B('The finally is the last thing to run, and it does not close them: they were closed long before.', 'El finally es lo último que corre, y no los cierra: se cerraron mucho antes.')],
+      ),
+      Q(
+        ASK,
+        [prints('catch'), prints('close close catch'), prints('close catch'), prints('body close catch')],
+        2,
+        B('new Door(null) throws, so b never gets to exist and the block does not run. a was already open: it is closed, and then the catch runs.', 'new Door(null) tira, así que b no llega a existir y el bloque no corre. a ya estaba abierta: se cierra, y después corre el catch.'),
+        [B('a had been opened. What was opened is closed, even if the next resource fails.', 'a ya se había abierto. Lo que se abrió se cierra, aunque falle el recurso que sigue.'), B('b was never created, so there is nothing there to close.', 'b no se creó nunca: ahí no hay nada que cerrar.'), null, B('The block only runs once every resource is open.', 'El bloque corre recién cuando todos los recursos están abiertos.')],
+        'control/31/c1',
+      ),
+      Q(
+        ASK,
+        [R('It prints open, close and bye', 'Imprime open, close y bye', { kind: 'prints', out: 'open\nclose\nbye\n' }), R('It prints open, bye and close', 'Imprime open, bye y close', { kind: 'prints', out: 'open\nbye\nclose\n' }), R('It prints open and bye', 'Imprime open y bye', { kind: 'prints', out: 'open\nbye\n' }), noCompile],
+        3,
+        B('close() declares Exception, a checked one, and the try calls it. Nobody catches it, and main does not declare it.', 'close() declara Exception, una verificada, y el try lo llama. Nadie la captura, y main no la declara.'),
+        [B('That would be its output if close() did not have throws Exception, or if main did.', 'Esa sería su salida si close() no tuviera throws Exception, o si lo tuviera main.'), B('Closing goes before the finally. But nothing gets to run here.', 'El cierre va antes que el finally. Pero acá nada llega a correr.'), B('close() is always called, even though nobody writes it.', 'close() se llama siempre, aunque no lo escriba nadie.'), null],
+        'control/31/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('In reverse, and before the catch', 'Al revés, y antes del catch'),
+        B('Three resources, one of them null, a block that throws, a catch and a finally. Number the lines of the output before running it.', 'Tres recursos, uno de ellos null, un bloque que tira, un catch y un finally. Numerá las líneas de la salida antes de correrlo.'),
+        'cat lessons/31/Reverse.java\njava lessons/31/Reverse.java',
+        B('open novels, open maps, the block, close maps, close novels, the catch and finally. Nobody tried to close the null one.', 'open novels, open maps, el bloque, close maps, close novels, el catch y finally. El que era null no lo intentó cerrar nadie.'),
+      ),
+      S(
+        B('Two attached to one', 'Dos que cuelgan de una'),
+        B('The block throws, and so do both calls to close(). In the second try only the calls to close() fail. For each one, say which exception gets out and which ones it carries.', 'El bloque tira, y los dos close() también. En el segundo try fallan solo los close(). Para cada uno, decí qué excepción sale y cuáles lleva.'),
+        'cat lessons/31/Carried.java\njava lessons/31/Carried.java',
+        B('torn page carries maps is stuck and novels is stuck, in the order in which they were closed. In the second one maps is stuck gets out, and the trace shows the other one as Suppressed.', 'torn page lleva maps is stuck y novels is stuck, en el orden en que se cerraron. En el segundo sale maps is stuck, y la traza muestra la otra como Suppressed.'),
+      ),
+      S(
+        B('One that never opens', 'Uno que no llega a abrirse'),
+        B('The second shelf fails in its constructor. Is the first one left open?', 'El segundo estante falla en su constructor. ¿El primero queda abierto?'),
+        'cat lessons/31/HalfOpen.java\njava lessons/31/HalfOpen.java',
+        B('open novels, close novels and the catch. The block did not run.', 'open novels, close novels y el catch. El bloque no corrió.'),
+      ),
+      S(
+        B('A resource from before', 'Un recurso de antes'),
+        B('page is created outside, and the try only names it. After the try the variable is still there. And the reader?', 'page se crea afuera, y el try solo la nombra. Después del try la variable sigue ahí. ¿Y el lector?'),
+        'cat lessons/31/Before.java\njava lessons/31/Before.java',
+        B('D, and then IOException: Stream closed. The arrow is there; what it points at no longer works.', 'D, y después IOException: Stream closed. La flecha está; aquello a lo que apunta ya no sirve.'),
+      ),
+      S(
+        B('Four things you cannot do', 'Cuatro usos que no se permiten'),
+        B('Changing a resource, using it in the finally, opening a String, and naming a variable that had two values. Match each one with its error.', 'Cambiar un recurso, usarlo en el finally, abrir un String, y nombrar una variable que tuvo dos valores. Uní cada uno con su error.'),
+        'cat lessons/31/NotAllowed.java lessons/31/NotFinal.java\njavac -d /tmp/out lessons/31/NotAllowed.java\njavac -d /tmp/out lessons/31/NotFinal.java',
+        B('3 errors: may not be assigned, cannot find symbol and not applicable to variable type. In NotFinal, novels is neither final nor effectively final.', '3 errores: may not be assigned, cannot find symbol y not applicable to variable type. En NotFinal, novels no es final ni efectivamente final.'),
+      ),
+      S(
+        B('A close() you have to answer for', 'Un close() que pide respuesta'),
+        B('Quiet and Loud do the same thing: nothing. Only one of them makes the code that uses it catch something. Look at their close().', 'Quiet y Loud hacen lo mismo: nada. Solo uno obliga a quien lo usa a capturar algo. Mirá sus close().'),
+        'cat lessons/31/MustAnswer.java\njavac -d /tmp/out lessons/31/MustAnswer.java',
+        B('1 error, for Loud: exception thrown from implicit call to close(). AutoCloseable declares throws Exception, and a class can declare less, or nothing.', '1 error, por Loud: exception thrown from implicit call to close(). AutoCloseable declara throws Exception, y una clase puede declarar menos, o nada.'),
+      ),
+      check(31, 7),
+      LEAVE,
+    ],
+    'jls-twr',
+  );
+
+  // 32 Leaving a record
+  add(
+    'logging',
+    'two-gates',
+    [
+      F(
+        B('A threshold', 'Un umbral'),
+        [
+          M('log is the logger called lib. Its gate is open from WARNING up. Behind it there is a handler, Screen, open from INFO up.', 'log es el logger que se llama lib. Su puerta está abierta de WARNING para arriba. Detrás hay un manejador, Screen, abierto de INFO para arriba.', { after: 7, mark: ['log', '#logger', '#handler'] }),
+          M('lent has the level INFO, which is below WARNING. It stops at the first gate, and the handler never hears about it.', 'lent tiene el nivel INFO, que está debajo de WARNING. Se queda en la primera puerta, y el manejador ni se entera.', { after: 8, mark: ['#logger', '#message', '#result'] }),
+          M('late is WARNING. It passes the logger, passes the handler, and it is the handler that writes it.', 'late es WARNING. Pasa el logger, pasa el manejador, y el que lo escribe es el manejador.', { after: 15, mark: ['#logger', '#handler', 'out'] }),
+        ],
+        B('A level is a threshold: it lets through its own messages and those above it. From the top down: SEVERE, WARNING, INFO, CONFIG, FINE, FINER, FINEST.', 'Un nivel es un umbral: deja pasar el suyo y los que están arriba. De arriba hacia abajo: SEVERE, WARNING, INFO, CONFIG, FINE, FINER, FINEST.'),
+      ),
+      F(
+        B('Two gates, not one', 'Dos puertas, no una'),
+        [
+          M('Someone wants to see more detail, and lowers the level of the logger to FINE.', 'Alguien quiere ver más detalle, y baja el nivel del logger a FINE.', { after: 8, mark: ['#logger'] }),
+          M('The message passes the logger and gets to the handler. But the handler has a level of its own, and a ConsoleHandler starts at INFO.', 'El mensaje pasa el logger y le llega al manejador. Pero el manejador tiene un nivel propio, y un ConsoleHandler arranca en INFO.', { after: 14, mark: ['this', 'r', '#handler'] }),
+          M('With the configuration the JDK ships, the root logger has a handler too, which writes to the terminal, and it is also at INFO. Nothing comes out anywhere.', 'Con la configuración que trae el JDK, el logger raíz también tiene un manejador, que escribe en la terminal, y también está en INFO. No sale nada por ningún lado.', { after: 16, mark: ['#handler2', '#result', 'out'] }),
+        ],
+        B('A message comes out if it passes the level of its logger and that of a handler. To see FINE, both have to be lowered.', 'Un mensaje sale si pasa el nivel de su logger y el de un manejador. Para ver FINE hay que bajar los dos.'),
+      ),
+      F(
+        B('What a child gets from its parent', 'Lo que un hijo toma de su padre'),
+        [
+          M('The names make a family: because of the dot, lib.web is a child of lib.', 'Los nombres arman una familia: por el punto, lib.web es hijo de lib.', { after: 5, mark: ['lib', 'web'] }),
+          M('lib is set to WARNING, and web has no level of its own. So the one that counts for web is its parent\'s: WARNING.', 'lib recibe el nivel WARNING, y a web nadie le dio ninguno. Entonces para web cuenta el de su padre: WARNING.', { after: 8, mark: ['#logger', 'web'] }),
+          M('lent is INFO, and it stops at the gate of web.', 'lent es INFO, y se queda en la puerta de web.', { after: 9, mark: ['#logger', '#result'] }),
+          M('late passes. web has no handlers, and the message goes to those of its parent.', 'late pasa. web no tiene manejadores, y el mensaje va a los de su padre.', { after: 15, mark: ['#handler', 'out'] }),
+        ],
+        B('A logger with no level uses that of the nearest parent that has one. Its messages go to its own handlers and to those of its parents, up to the root, unless you call setUseParentHandlers(false).', 'Un logger sin nivel usa el del padre más cercano que tenga uno. Sus mensajes van a sus manejadores y a los de sus padres, hasta la raíz, salvo que haya setUseParentHandlers(false).'),
+      ),
+    ],
+    B('In the first scene, take the level away from the logger. In the second one, open one gate and then the other. In the third one, give web a level, and then a handler. Before each one, say how many times the message comes out.', 'En la primera escena, sacale el nivel al logger. En la segunda, abrí una puerta y después la otra. En la tercera, dale a web un nivel, y después un manejador. Antes de cada una, decí cuántas veces sale el mensaje.'),
+    [
+      Q(
+        B('log is at WARNING. What does log.info(report()) do with the method report()?', 'log está en WARNING. ¿Qué hace log.info(report()) con el método report()?'),
+        [B('It does not call it: the message is below the level', 'No lo llama: el mensaje está debajo del nivel'), B('It calls it, and nobody uses the text', 'Lo llama, y el texto no lo usa nadie'), B('It calls it only if some handler is at INFO', 'Lo llama solo si algún manejador está en INFO')],
+        1,
+        B('The arguments of a call are evaluated before the call. The level is looked at inside info, when the text already exists. With log.info(() -> report()) it would not be built.', 'Los argumentos de una llamada se evalúan antes de la llamada. El nivel se mira adentro de info, cuando el texto ya existe. Con log.info(() -> report()) no se armaría.'),
+        [B('That is what happens with a lambda in its place: it is called only if the message is going to be logged.', 'Eso pasa con una lambda en su lugar: se la llama solo si el mensaje se va a registrar.'), null, B('The handlers are not asked until the message has passed the logger, and this one does not.', 'A los manejadores no se les pregunta hasta que el mensaje pasa el logger, y este no pasa.')],
+      ),
+      Q(
+        ASK,
+        [prints('SEVERE false'), prints('INFO true'), prints('null true'), prints('null false')],
+        3,
+        B('getLevel returns the level set on this logger, and nobody set one. isLoggable does use the one inherited from shop, SEVERE, and WARNING is below it.', 'getLevel da el nivel que le dieron a este logger, y no le dieron ninguno. isLoggable sí usa el que toma de shop, SEVERE, y WARNING está debajo.'),
+        [B('SEVERE is the one that counts, but it is not its own: getLevel returns null.', 'Usa SEVERE, pero no es suyo: getLevel da null.'), B('INFO is the level of the root logger, and shop is nearer.', 'INFO es el del logger raíz, y shop está más cerca.'), B('It would be true with the INFO of the root, but its parent shop is at SEVERE.', 'Sería true con el INFO de la raíz, pero su padre shop está en SEVERE.'), null],
+        'control/32/c1',
+      ),
+      Q(
+        ASK,
+        [R('It prints a, b and c', 'Imprime a, b y c', { kind: 'prints', out: 'a\nb\nc\n' }), R('It prints b and c', 'Imprime b y c', { kind: 'prints', out: 'b\nc\n' }), R('It prints only c', 'Imprime solo c', { kind: 'prints', out: 'c\n' }), R('It prints nothing', 'No imprime nada', { kind: 'prints', out: '' })],
+        2,
+        B('The logger lets b and c through. The handler is a ConsoleHandler, which starts at INFO: CONFIG is below, and only c gets through both.', 'El logger deja pasar b y c. El manejador es un ConsoleHandler, que arranca en INFO: CONFIG está debajo, y solo c pasa por las dos puertas.'),
+        [B('FINE is below CONFIG: a does not even pass the logger.', 'FINE está debajo de CONFIG: a no pasa ni el logger.'), B('That would need the handler to be at CONFIG too.', 'Sería así si el manejador también estuviera en CONFIG.'), null, B('WARNING is above the two levels.', 'WARNING está por encima de los dos niveles.')],
+        'control/32/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Without setting anything', 'Sin configurar nada'),
+        B('Three messages and no configuration. Run it as it is, and then without the error output of the terminal, where the messages go.', 'Tres mensajes y ninguna configuración. Correlo como está, y después sin la salida de error de la terminal, que es adonde van los mensajes.'),
+        'cat lessons/32/Default.java\njava lessons/32/Default.java\njava lessons/32/Default.java 2> /dev/null',
+        B('SEVERE: fire and INFO: lent, each one under a line with the date and the time of your run. 21 days is not there. The second time only the two println are left: own level: null, and INFO true, FINE false.', 'SEVERE: fire e INFO: lent, cada uno debajo de una línea con la fecha y la hora de tu corrida. 21 days no está. La segunda vez quedan solo los dos println: own level: null, e INFO true, FINE false.'),
+      ),
+      S(
+        B('The ladder of levels', 'La escalera de niveles'),
+        B('The program sets each level in turn, and counts how many of the seven get through. Predict the numbers.', 'El programa pone cada nivel por turno, y cuenta cuántos de los siete pasan. Predecí los números.'),
+        'cat lessons/32/Ladder.java\njava lessons/32/Ladder.java',
+        B('From SEVERE, which lets through 1, to FINEST, which lets through 7. Each level has a number, and they are compared by it. With OFF, not even SEVERE.', 'Desde SEVERE, que deja pasar 1, hasta FINEST, que deja pasar 7. Cada nivel tiene un número, y se comparan por él. Con OFF, ni SEVERE.'),
+      ),
+      S(
+        B('The gate you forget', 'La puerta que uno se olvida'),
+        B('The logger is at ALL, and even so one of the config messages is not printed. The format of the messages is set in a property, so that they have no date.', 'El logger está en ALL, y aun así uno de los config no se imprime. El formato de los mensajes se fija en una propiedad, para que no tengan fecha.'),
+        'cat lessons/32/Plain.java\njava lessons/32/Plain.java',
+        B('Only CONFIG: after. before came while the handler was still at INFO, and never is FINE.', 'Solo CONFIG: after. before llegó cuando el manejador todavía estaba en INFO, y never es FINE.'),
+      ),
+      S(
+        B('A family of loggers', 'Una familia de loggers'),
+        B('library.loans says five things, and changes on the way. For each number, say whether it comes out, and through which handlers.', 'library.loans dice cinco cosas, y cambia en el camino. Para cada número, decí si sale, y por qué manejadores.'),
+        'cat lessons/32/Family.java\njava lessons/32/Family.java',
+        B('one stops at the WARNING of its parent. three comes out although library is at WARNING, because loans already had its own level. four comes out twice, and five only through loans.', 'one se queda en el WARNING de su padre. three sale aunque library esté en WARNING, porque loans ya tenía un nivel propio. four sale dos veces, y five solo por loans.'),
+      ),
+      S(
+        B('What a message that is not logged costs', 'Lo que cuesta un mensaje que no se registra'),
+        B('Neither of the two info messages gets through. Say how many times report runs.', 'Ninguno de los dos info pasa. Decí cuántas veces corre report.'),
+        'cat lessons/32/Cost.java\njava lessons/32/Cost.java',
+        B('built 1 both times. The first call builds its text for nothing; the second one hands over a lambda, and nobody calls it.', 'built 1 las dos veces. La primera llamada arma su texto para nada; la segunda entrega una lambda, y no la llama nadie.'),
+      ),
+      check(32, 5),
+      LEAVE,
+    ],
+    'api-logger',
+  );
+
+  // 33 A lambda is an object
+  add(
+    'lambdas',
+    'lambda-object',
+    [
+      F(
+        B('An object with a body that waits', 'Un objeto con un cuerpo que espera'),
+        [
+          M('Lines 3 and 4 print nothing. They create an object that implements Runnable, and the body of the lambda is the code of its run().', 'Las líneas 3 y 4 no imprimen nada. Crean un objeto que implementa Runnable, y el cuerpo de la lambda es el código de su run().', { after: 3, mark: ['task', 'task->'] }),
+          M('ready is printed first, although it is written further down.', 'ready se imprime primero, aunque esté escrito más abajo.', { after: 5, mark: ['out'] }),
+          M('Now somebody calls run(). A frame opens for the body, and only then does line 4 run.', 'Ahora alguien llama a run(). Se abre un marco para el cuerpo, y recién ahí corre la línea 4.', { calling: 6, mark: ['stack', 'task->'] }),
+          M('Each call runs it again. One object, two calls, and lent twice.', 'Cada llamada lo vuelve a correr. Un objeto, dos llamadas, y lent dos veces.', { after: [4, 2], mark: ['out'] }),
+        ],
+        B('Evaluating a lambda produces an object of a class that implements its functional interface. The body does not run at that point: it runs each time somebody calls the method of the interface.', 'Evaluar una lambda da un objeto de una clase que implementa su interfaz funcional. El cuerpo no corre ahí: corre cada vez que alguien llama al método de la interfaz.'),
+      ),
+      F(
+        B('Copies of what was in the boxes', 'Copias de lo que había en las cajas'),
+        [
+          M('The body uses two variables of main, days and book. The object keeps a copy of what was in each box: the 21, and the arrow.', 'El cuerpo usa dos variables de main, days y book. El objeto guarda una copia de lo que había en cada caja: el 21, y la flecha.', { after: 5, mark: ['task.days', 'task.book'] }),
+          M('Then the book changes: it has 400 pages. The copied arrow points at that same book.', 'Después el libro cambia: tiene 400 páginas. La flecha copiada apunta a ese mismo libro.', { after: 8, mark: ['book.pages', 'task.book'] }),
+          M('When the body runs, its frame receives the copies. It does not look at the variables of main.', 'Cuando corre el cuerpo, su marco recibe las copias. No mira las variables de main.', { calling: 9, mark: ['days', 'book', 'stack'] }),
+          M('It prints 21 400: the value it had copied, and the book as it is now.', 'Imprime 21 400: el valor que había copiado, y el libro como está ahora.', { after: 6, mark: ['out'] }),
+        ],
+        B('A lambda captures values, not variables. That is why the local variables it uses have to be final or effectively final. A field is not captured: it is read when the body runs.', 'Una lambda captura valores, no variables. Por eso las variables locales que usa tienen que ser final o efectivamente final. Un campo no se captura: se lee cuando corre el cuerpo.'),
+      ),
+      F(
+        B('It takes its shape from the interface', 'Toma su forma de la interfaz'),
+        [
+          M('Rule is a functional interface: it has one abstract method, ok. A Book goes in, and a boolean comes out.', 'Rule es una interfaz funcional: tiene un solo método abstracto, ok. Entra un Book, y sale un boolean.', { after: 3, mark: ['#target'] }),
+          M('The lambda has that same shape: one parameter, and a body that yields a boolean. Nobody wrote the type of b: it comes from ok.', 'La lambda tiene esa misma forma: un parámetro, y un cuerpo que da un boolean. El tipo de b no lo escribió nadie: viene de ok.', { after: 3, mark: ['#lambda', '#in', '#out'] }),
+          M('Line 5 calls ok, and the body runs with b pointing at that book.', 'La línea 5 llama a ok, y el cuerpo corre con b apuntando a ese libro.', { calling: 5, mark: ['b', 'book', 'rule->'] }),
+          M('310 is greater than 300: true.', '310 es mayor que 300: true.', { after: 5, mark: ['out'] }),
+        ],
+        B('What goes in has to fit, and so do what comes out and what is thrown. The interface supplies the types; a lambda on its own has none.', 'Tiene que encajar lo que entra, lo que sale y lo que se tira. Los tipos los pone la interfaz; una lambda, sola, no tiene ninguno.'),
+      ),
+    ],
+    B('In the first scene, do not call the lambda. In the second one, change days, and then make it a field. In the third one, try the shapes that do not fit. Before each one, say whether it compiles and what it prints.', 'En la primera escena, no llames a la lambda. En la segunda, cambiá days, y después hacelo un campo. En la tercera, probá las formas que no encajan. Antes de cada una, decí si compila y qué imprime.'),
+    [
+      Q(
+        B('The body of a lambda uses the local variable days. What does its object keep?', 'El cuerpo de una lambda usa la variable local days. ¿Qué guarda su objeto?'),
+        [B('An arrow to the frame where days lives', 'Una flecha hacia el marco donde vive days'), B('The name days, to look for it when the body runs', 'El nombre days, para buscarlo cuando corra el cuerpo'), B('Nothing: the body cannot use local variables', 'Nada: el cuerpo no puede usar variables locales'), B('A copy of the value that days had', 'Una copia del valor que tenía days')],
+        3,
+        B('It copies what is in the box when the lambda is evaluated. The frame of days may be gone by the time the body runs, and it makes no difference.', 'Copia lo que hay en la caja cuando se evalúa la lambda. Para cuando corra el cuerpo, el marco de days puede no existir, y da lo mismo.'),
+        [B('No arrow points at a frame: arrows go to objects of the heap. And the frame may be gone before the body runs.', 'Ninguna flecha apunta a un marco: van a objetos del montón. Y el marco se puede ir antes de que corra el cuerpo.'), B('If it looked for it later, it would see its changes. That is why days is not allowed to change.', 'Si la buscara después, vería sus cambios. Por eso no se deja que days cambie.'), B('It can use them if they are final or effectively final.', 'Las puede usar si son final o efectivamente final.'), null],
+      ),
+      Q(
+        ASK,
+        [prints('cab'), prints('abc'), prints('cbb'), noCompile],
+        0,
+        B('The loop only creates two objects, each one with a copy of its s. Then c is printed, and after that somebody calls them, in order.', 'El bucle solo crea dos objetos, cada uno con una copia de su s. Después se imprime c, y recién entonces alguien los llama, en orden.'),
+        [null, B('Creating a lambda does not run its body. The first thing that is printed is c.', 'Crear una lambda no corre su cuerpo. Lo primero que se imprime es c.'), B('Each turn has an s of its own, and each lambda copied a different one.', 'Cada vuelta tiene su propia s, y cada lambda copió una distinta.'), B('s is declared inside the loop and never changes. It would not compile with i, which does change.', 's se declara adentro del bucle y no cambia nunca. No compilaría con i, que sí cambia.')],
+        'control/33/c1',
+      ),
+      Q(
+        ASK,
+        [prints('true'), prints('false'), noCompile],
+        2,
+        B('The parameter of a lambda lives among the variables of its method, and there is already an s there. variable s is already defined.', 'El parámetro de una lambda convive con las variables de su método, y ahí ya hay una s. variable s is already defined.'),
+        [B('That would be the output if the parameter had another name.', 'Sería así si el parámetro tuviera otro nombre.'), B('The s of main plays no part in ok(""). But this does not compile.', 'La s de main no tiene nada que ver con ok(""). Pero esto no compila.'), null],
+        'control/33/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('Eight ways to write one', 'Ocho formas de escribirla'),
+        B('With and without parentheses, with types, with var, with braces. Compare each lambda with the interface on its left.', 'Con y sin paréntesis, con tipos, con var, con llaves. Compará cada lambda con la interfaz de su izquierda.'),
+        'cat lessons/33/Forms.java\njava lessons/33/Forms.java',
+        B('Dune true false true and false true 21. Only a single parameter with no type can go without parentheses. With braces, the return has to be written.', 'Dune true false true y false true 21. Solo un parámetro único y sin tipo puede ir sin paréntesis. Con llaves, el return hay que escribirlo.'),
+      ),
+      S(
+        B('Lambdas that do not fit', 'Lambdas que no encajan'),
+        B('Five lines, five different reasons. Say which one it is before compiling.', 'Cinco líneas, cinco motivos distintos. Decí cuál es antes de compilar.'),
+        'cat lessons/33/BadForms.java\njavac -d /tmp/out lessons/33/BadForms.java',
+        B('5 errors: var gives no type, Object is not a functional interface, text already exists, one parameter is missing, and a String is not an Integer.', '5 errores: var no da un tipo, Object no es una interfaz funcional, text ya existe, falta un parámetro, y un String no es un Integer.'),
+      ),
+      S(
+        B('Lambdas that are not even well formed', 'Lambdas que ni están bien escritas'),
+        B('Either every parameter has a type or none does, and var does not mix with the rest. Two parameters always need parentheses. And a block needs a statement.', 'Los tipos de los parámetros van en todos o en ninguno, y sin mezclar var. Dos parámetros necesitan siempre paréntesis. Y un bloque necesita una sentencia.'),
+        'cat lessons/33/Mixed.java\njavac -d /tmp/out lessons/33/Mixed.java',
+        B('invalid lambda parameter declaration, twice, with the reason in parentheses. The other two lines get the message not a statement: without parentheses, x, y is not read as the parameters of a lambda, and 21 on its own is not a statement.', 'invalid lambda parameter declaration, dos veces, con el motivo entre paréntesis. Las otras dos líneas reciben not a statement: sin paréntesis, x, y no se lee como los parámetros de una lambda, y 21 solo no es una sentencia.'),
+      ),
+      S(
+        B('What each one keeps', 'Lo que guarda cada una'),
+        B('A list of tasks that nobody runs until the end. For name, count and limit, say whether the lambda sees the value from before or the last one.', 'Una lista de tareas que nadie corre hasta el final. Para name, count y limit, decí si la lambda ve el valor de antes o el último.'),
+        'cat lessons/33/Keeps.java\njava lessons/33/Keeps.java',
+        B('nothing has run yet, Emma, Bruno and 1 14. Each name was copied. With count, what was copied is the arrow to the array, whose box did change. And limit is a field: the last value.', 'nothing has run yet, Emma, Bruno y 1 14. Cada name se copió. De count se copió la flecha al arreglo, cuya caja sí cambió. Y limit es un campo: el último valor.'),
+      ),
+      S(
+        B('Variables that change', 'Variables que cambian'),
+        B('Four lambdas want a variable that has more than one value. Look for the line that changes each one: it can be before, after or inside.', 'Cuatro lambdas quieren una variable que tiene más de un valor. Buscá la línea que cambia cada una: puede estar antes, después o adentro.'),
+        'cat lessons/33/Changes.java\njavac -d /tmp/out lessons/33/Changes.java',
+        B('The same message four times: must be final or effectively final. The i of a for changes in every turn; the variable of a for-each does not.', 'El mismo mensaje cuatro veces: must be final or effectively final. La i de un for cambia en cada vuelta; la variable de un for-each no.'),
+      ),
+      S(
+        B('A checked exception inside', 'Una verificada adentro'),
+        B('Three lambdas call the same method, which throws IOException. Two of them compile. What does the interface of each one declare?', 'Tres lambdas llaman al mismo método, que tira IOException. Dos compilan. ¿Qué declara la interfaz de cada una?'),
+        'cat lessons/33/Throws.java\njavac -d /tmp/out lessons/33/Throws.java',
+        B('1 error, in line 15: unreported exception. The call() of Callable declares throws Exception; the get() of Supplier declares nothing, so the body has to take care of it. The throws clause of main does not help: the body belongs to the lambda, not to main.', '1 error, en la línea 15: unreported exception. El call() de Callable declara throws Exception; el get() de Supplier no declara nada, así que se tiene que ocupar el cuerpo. El throws de main no sirve: el cuerpo no lo corre main.'),
+      ),
+      S(
+        B('Who is this', 'Quién es this'),
+        B('The same code, this.name, in a lambda and in an anonymous class. Predict the two lines.', 'El mismo código, this.name, en una lambda y en una clase anónima. Predecí las dos líneas.'),
+        'cat lessons/33/Me.java\njava lessons/33/Me.java',
+        B('outer and inner. In a lambda, this is the object of the method where it is written. In an anonymous class it is the new object.', 'outer e inner. En una lambda, this es el objeto del método donde está escrita. En una clase anónima es el objeto nuevo.'),
+      ),
+      check(33, 7),
+      LEAVE,
+    ],
+    'jls-lambdas',
+  );
+
+  // 34 The shapes of a function
+  add(
+    'functional-interfaces',
+    'function-shapes',
+    [
+      F(
+        B('Four families', 'Cuatro familias'),
+        [
+          M('Four functions, and none has run. Look at the pieces: what goes in on the left, the method that is called, and what comes out on the right.', 'Cuatro funciones, y ninguna corrió. Mirá las piezas: a la izquierda lo que entra, después el método que se llama, y a la derecha lo que sale.', { after: 10, mark: ['#make', '#big', '#days', '#show'] }),
+          M('Supplier: nothing goes in, and something comes out. get() returns a Book.', 'Supplier: no entra nada, y sale algo. get() da un Book.', { after: 12, mark: ['#make', 'book'] }),
+          M('Predicate: something goes in, and a yes or a no comes out. test(book) returns true.', 'Predicate: entra algo, y sale un sí o un no. test(book) da true.', { after: 7, mark: ['#big'] }),
+          M('Function: something goes in, and something else comes out. apply(book) takes a Book and returns an Integer.', 'Function: entra algo, y sale otra cosa. apply(book) recibe un Book y da un Integer.', { after: 9, mark: ['#days'] }),
+          M('Consumer: something goes in, and nothing comes out. accept(31) prints it, and that is all.', 'Consumer: entra algo, y no sale nada. accept(31) lo imprime, y eso es todo.', { after: 11, mark: ['#show', 'out'] }),
+        ],
+        B('Supplier, get. Consumer, accept. Predicate, test. Function, apply. With Bi there are two parameters. An operator is a function whose types are all the same: UnaryOperator and BinaryOperator.', 'Supplier, get. Consumer, accept. Predicate, test. Function, apply. Con Bi son dos parámetros. Un operador es una Function cuyos tipos son todos el mismo: UnaryOperator y BinaryOperator.'),
+      ),
+      F(
+        B('Two made into one', 'Dos hechas una'),
+        [
+          M('andThen does not call anything. It returns another function, which keeps an arrow to each of the two.', 'andThen no llama a nada. Da otra función, y esa guarda una flecha a cada una de las dos.', { after: 10, mark: ['both', 'both->', '#text'] }),
+          M('Somebody calls both with 14. twice goes first, and gives 28.', 'Alguien llama a both con 14. Primero va twice, y da 28.', { after: 6, mark: ['#in', '#twice', '#middle'] }),
+          M('What comes out of one goes into the other: add receives the 28 and gives 35.', 'Lo que sale de una entra en la otra: add recibe el 28 y da 35.', { after: 8, mark: ['#middle', '#add', '#out'] }),
+          M('It prints 35.', 'Imprime 35.', { after: 11, mark: ['out'] }),
+        ],
+        B('a.andThen(b): first a, then b. a.compose(b): first b, then a. What the first one returns has to fit what the second one takes.', 'a.andThen(b): primero a, después b. a.compose(b): primero b, después a. Lo que da la primera tiene que encajar en lo que recibe la segunda.'),
+      ),
+      F(
+        B('A method that is already written', 'Un método que ya está escrito'),
+        [
+          M('Book::pages is another way of writing b -> b.pages(). It has no parentheses, because nothing is called here.', 'Book::pages es otra forma de escribir b -> b.pages(). No lleva paréntesis, porque acá no se llama a nada.', { after: 6, mark: ['f', 'f->', '#lambda'] }),
+          M('On the left there is a class, not an object, and pages is not static. So the object is what goes in.', 'A la izquierda hay una clase, no un objeto, y pages no es static. Entonces el objeto es lo que entra.', { after: 6, mark: ['#in', '#target'] }),
+          M('apply(dune) calls pages() on dune.', 'apply(dune) llama a pages() sobre dune.', { calling: 8, mark: ['this', 'dune'] }),
+          M('It prints 310.', 'Imprime 310.', { after: 8, mark: ['out'] }),
+        ],
+        B('There are four: Class::staticMethod, object::method, Class::method, where the object is the first parameter, and Class::new. What fits is decided by the interface, as with a lambda.', 'Son cuatro: Clase::métodoStatic, objeto::método, Clase::método, donde el objeto es el primer parámetro, y Clase::new. Lo que encaja lo decide la interfaz, como con una lambda.'),
+      ),
+    ],
+    B('In the second scene, change andThen to compose, and then try two pieces that do not fit. In the third one, go through the four references. Before each one, say what goes in and what comes out.', 'En la segunda escena, cambiá andThen por compose, y después probá dos piezas que no encajan. En la tercera, recorré las cuatro referencias. Antes de cada una, decí qué entra y qué sale.'),
+    [
+      Q(
+        B('Which interface is meant for a function that takes a Book and returns an int, with no wrapper?', '¿Qué interfaz es para una función que recibe un Book y da un int, sin envoltorio?'),
+        [B('Function<Book, int>', 'Function<Book, int>'), B('IntFunction<Book>', 'IntFunction<Book>'), B('ToIntFunction<Book>', 'ToIntFunction<Book>'), B('IntSupplier', 'IntSupplier')],
+        2,
+        B('To in the name is about what comes out: ToIntFunction returns an int. Without To, the Int is about what goes in.', 'El To del nombre habla de lo que sale: ToIntFunction da un int. Sin To, el Int habla de lo que entra.'),
+        [B('A primitive cannot be a type argument: it does not compile. With Integer it would, and there would be a wrapper.', 'Una primitiva no puede ser un argumento de tipo: no compila. Con Integer sí, y habría un envoltorio.'), B('It is the other way round: it takes an int and returns a Book.', 'Es al revés: recibe un int y da un Book.'), null, B('It returns an int, but it takes nothing.', 'Da un int, pero no recibe nada.')],
+      ),
+      Q(
+        ASK,
+        [prints('30'), prints('21'), prints('20'), noCompile],
+        1,
+        B('In compose, what is inside the parentheses goes first: 2 * 10 is 20, and then add gives 21.', 'En compose va primero lo que está adentro del paréntesis: 2 * 10 es 20, y después add da 21.'),
+        [B('That would be andThen: first 2 + 1, then 3 * 10.', 'Eso sería andThen: primero 2 + 1, después 3 * 10.'), null, B('That is what comes out of ten. add is still to run.', 'Eso es lo que sale de ten. Falta que corra add.'), B('The four types are Integer: the two pieces fit in both orders. And var is fine here, because compose does have a type.', 'Los cuatro tipos son Integer: las dos piezas encajan en los dos órdenes. Y var acá está bien, porque compose sí tiene un tipo.')],
+        'control/34/c1',
+      ),
+      Q(
+        ASK,
+        [noCompile, prints('21'), prints('0'), R('It throws a ClassCastException', 'Tira una ClassCastException', { kind: 'throws', exception: 'java.lang.ClassCastException' })],
+        0,
+        B('Integer has a static toString(int) and a toString() with no parameters. Both fit a function from Integer to String, and the compiler does not choose: the reference is ambiguous.', 'Integer tiene un toString(int) static y un toString() sin parámetros. Los dos encajan en una función de Integer a String, y el compilador no elige: la referencia es ambigua.'),
+        [null, B('That would be the output with a lambda, n -> n.toString(), which says which one it wants.', 'Sería así con una lambda, n -> n.toString(), que dice cuál quiere.'), B('No line uses a 0. And nothing gets to run.', 'Ninguna línea usa un 0. Y nada llega a correr.'), B('Nothing here is converted while running: the problem comes up while compiling.', 'Acá no se convierte nada al correr: el problema aparece al compilar.')],
+        'control/34/c2',
+      ),
+    ],
+    [
+      OPEN,
+      S(
+        B('One interface for each shape', 'Una interfaz para cada forma'),
+        B('Seven functions. Cover the left side of each line, and say from the lambda which interface it could be.', 'Siete funciones. Tapá el lado izquierdo de cada línea, y decí por la lambda qué interfaz podría ser.'),
+        'cat lessons/34/Families.java\njava lessons/34/Families.java',
+        B('true DUNE and Book[title=Emma, pages=474]. loud could also be a Function<String, String>, and add a BiFunction with three Integer: with an operator you do not repeat the type.', 'true DUNE y Book[title=Emma, pages=474]. loud también podría ser una Function<String, String>, y add una BiFunction con tres Integer: un operador ahorra repetir el tipo.'),
+      ),
+      S(
+        B('With primitives, without wrappers', 'Con primitivas, sin envoltorios'),
+        B('The names say what goes in and what comes out. For each one, write its signature, and then look at the method that is called.', 'Los nombres dicen qué entra y qué sale. Para cada una, escribí su firma, y después mirá el método que se llama.'),
+        'cat lessons/34/Primitives.java\njava lessons/34/Primitives.java',
+        B('4 *** true and 21 10.5 3.0. The method changes its name when what comes out is a primitive: applyAsInt, applyAsDouble. In a predicate it is still test.', '4 *** true y 21 10.5 3.0. El método cambia de nombre cuando lo que sale es una primitiva: applyAsInt, applyAsDouble. En un predicado sigue siendo test.'),
+      ),
+      S(
+        B('Pieces that do not fit', 'Piezas que no encajan'),
+        B('Five lines that do not compile. In the last one the two types look the same. Why is it not allowed?', 'Cinco líneas que no compilan. En la última los dos tipos parecen lo mismo. ¿Por qué no se puede?'),
+        'cat lessons/34/NoFit.java\njavac -d /tmp/out lessons/34/NoFit.java',
+        B('5 errors. A primitive as an argument, one argument too many, a parameter where there is none, a boolean for an Integer, and a BiFunction that is not a BinaryOperator: it is the operator that extends BiFunction, not the other way round.', '5 errores. Una primitiva como argumento, un argumento de más, un parámetro donde no va ninguno, un boolean por un Integer, y una BiFunction que no es un BinaryOperator: el que extiende BiFunction es el operador, y no al revés.'),
+      ),
+      S(
+        B('Order counts', 'El orden cuenta'),
+        B('andThen and compose with the same two functions, and then predicates and consumers. Work out the five results by hand.', 'andThen y compose con las mismas dos funciones, y después predicados y consumidores. Calculá los cinco resultados a mano.'),
+        'cat lessons/34/Order.java\njava lessons/34/Order.java',
+        B('16 10, then true false, and Emma, 4. With 3: (3 + 1) squared is 16, and 3 squared plus 1 is 10. A Consumer has andThen and no compose: nothing comes out of it.', '16 10, después true false, y Emma, 4. Con 3: (3 + 1) al cuadrado es 16, y 3 al cuadrado más 1 es 10. Un Consumer tiene andThen y no tiene compose: de él no sale nada.'),
+      ),
+      S(
+        B('The kinds of reference', 'Las clases de referencia'),
+        B('Six references. For each one, write the lambda it replaces. Then look at title, which changes before anyone calls.', 'Seis referencias. Para cada una, escribí la lambda que reemplaza. Después mirá title, que cambia antes de que alguien llame.'),
+        'cat lessons/34/Four.java\njava lessons/34/Four.java',
+        B('21 4 7 and 3 ammE 3. bound kept the String that title had at the time, Dune: 4. unbound receives the String when it is called: Ulysses, 7. int[]::new receives the length.', '21 4 7 y 3 ammE 3. bound se quedó con el String que tenía title, Dune: 4. unbound recibe el String cuando la llaman: Ulysses, 7. int[]::new recibe el largo.'),
+      ),
+      S(
+        B('A reference with two owners', 'Una referencia con dos dueños'),
+        B('Five functions that are almost the same. Two do not compile. Look for the reason in the methods of Integer and String.', 'Cinco funciones casi iguales. Dos no compilan. Buscá el motivo en los métodos de Integer y de String.'),
+        'cat lessons/34/Ambiguous.java\njavac -d /tmp/out lessons/34/Ambiguous.java',
+        B('In line 5, reference to toString is ambiguous. In line 9, there is no size in String. Written as lambdas, b and c say which of the two toString they want, and they compile.', 'En la línea 5, reference to toString is ambiguous. En la línea 9, no hay un size en String. Escritas como lambdas, b y c dicen cuál de los dos toString quieren, y compilan.'),
+      ),
+      check(34, 6),
+      LEAVE,
+    ],
+    'api-function',
+  );
+
   // The next lesson goes above this line.
 
   // The frequently asked questions: what came up while doing the labs and no lesson answers where it came up.
@@ -3084,8 +3720,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.7.0',
-    kit: '0.5.0',
+    version: '0.8.0',
+    kit: '0.6.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

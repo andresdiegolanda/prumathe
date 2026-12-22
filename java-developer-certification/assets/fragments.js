@@ -361,6 +361,90 @@ window.JAVA_FRAGMENTS = {
    }
   ]
  },
+ "control/29/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      System.out.print(\"a\");\n      first();\n      System.out.print(\"b\");\n    } catch (IllegalStateException e) {\n      System.out.print(\"c\");\n    }\n    System.out.println(\"d\");\n  }\n  static void first() {\n    second();\n    System.out.print(\"e\");\n  }\n  static void second() {\n    throw new IllegalStateException();\n  }\n}",
+  "kind": "prints",
+  "out": "acd\n"
+ },
+ "control/29/c2": {
+  "code": "import java.io.IOException;\n\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      System.out.println(\"open\");\n    } catch (IOException e) {\n      System.out.println(\"closed\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "line": 7,
+    "message": "exception java.io.IOException is never thrown in body of corresponding try statement"
+   }
+  ]
+ },
+ "control/30/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(text());\n  }\n  static StringBuilder text() {\n    var s = new StringBuilder(\"a\");\n    try {\n      return s.append(\"b\");\n    } finally {\n      s.append(\"c\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "abc\n"
+ },
+ "control/30/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      read(\"x\");\n    } catch (RuntimeException e) {\n      System.out.println(e.getMessage());\n    }\n  }\n  static void read(String s) {\n    try {\n      Integer.parseInt(s);\n    } catch (NumberFormatException e) {\n      throw new RuntimeException(\"one\");\n    } finally {\n      System.out.print(\"two \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "two one\n"
+ },
+ "control/31/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var a = new Door(\"a\");\n         var b = new Door(null)) {\n      System.out.print(\"body \");\n    } catch (NullPointerException e) {\n      System.out.println(\"catch\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  int size;\n  Door(String s) { size = s.length(); }\n  public void close() {\n    System.out.print(\"close \");\n  }\n}",
+  "kind": "prints",
+  "out": "close catch\n"
+ },
+ "control/31/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"open\");\n    } finally {\n      System.out.println(\"bye\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Exception {\n    System.out.println(\"close\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.implicit.close",
+    "line": 3,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"
+   }
+  ]
+ },
+ "control/32/c1": {
+  "code": "import java.util.logging.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    var a = Logger.getLogger(\"shop\");\n    var b = Logger.getLogger(\"shop.web\");\n    a.setLevel(Level.SEVERE);\n    System.out.println(b.getLevel() + \" \"\n        + b.isLoggable(Level.WARNING));\n  }\n}",
+  "kind": "prints",
+  "out": "null false\n"
+ },
+ "control/32/c2": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setUseParentHandlers(false);\n    log.addHandler(new Out());\n    log.setLevel(Level.CONFIG);\n    log.fine(\"a\");\n    log.config(\"b\");\n    log.warning(\"c\");\n  }\n}\nclass Out extends ConsoleHandler {\n  public void publish(LogRecord r) {\n    if (isLoggable(r))\n      System.out.println(r.getMessage());\n  }\n}",
+  "kind": "prints",
+  "out": "c\n"
+ },
+ "control/33/c1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String[] names = {\"a\", \"b\"};\n    Runnable[] all = new Runnable[2];\n    for (int i = 0; i < 2; i++) {\n      String s = names[i];\n      all[i] = () -> System.out.print(s);\n    }\n    System.out.print(\"c\");\n    for (Runnable r : all) r.run();\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "cab\n"
+ },
+ "control/33/c2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = \"Dune\";\n    Rule rule = s -> s.isEmpty();\n    System.out.println(rule.ok(\"\"));\n  }\n}\ninterface Rule {\n  boolean ok(String s);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 4,
+    "message": "variable s is already defined in method main(java.lang.String[])"
+   }
+  ]
+ },
+ "control/34/c1": {
+  "code": "import java.util.function.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Function<Integer, Integer> add =\n        n -> n + 1;\n    Function<Integer, Integer> ten =\n        n -> n * 10;\n    var f = add.compose(ten);\n    System.out.println(f.apply(2));\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "control/34/c2": {
+  "code": "import java.util.function.*;\n\npublic class Main {\n  public static void main(String[] args) {\n    Function<Integer, String> f =\n        Integer::toString;\n    System.out.println(f.apply(21));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: invalid method reference\n    reference to toString is ambiguous\n      both method toString(int) in java.lang.Integer and method toString() in java.lang.Integer match"
+   }
+  ]
+ },
  "picture/Assign": {
   "code": "public class Assign {\n  public static void main(String[] args) {\n    int total;\n    total++;\n  }\n}",
   "kind": "compile-error",

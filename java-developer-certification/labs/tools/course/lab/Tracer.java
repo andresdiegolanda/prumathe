@@ -87,8 +87,16 @@ import java.util.regex.Pattern;
  * is recorded line by line too. With chain, an object says the classes it is made of, from Object
  * down; with told, a step says what each method of the classes of the program answered since the
  * step before, and whether the program or the JDK had asked. The rest comes from {@link Declared}
- * (members, records, calls and access) and from {@link Lineage} (types, sends, overrides, tests,
- * funnels and generics), and is there even when the program does not compile.
+ * (members, records, calls and access), from {@link Lineage} (types, sends, overrides, tests,
+ * funnels and generics) and from {@link Bodies} (tries, risks, functions, joins and logs), and is
+ * there even when the program does not compile.
+ *
+ * <p>With unwind, a throw is a step of its own: the whole stack is still there, and thrown says the
+ * frames the exception will go through and the line where something waits for it. While no variable
+ * holds the exception the steps say it is flying; and every exception says its message, its cause
+ * and the ones it carries as suppressed. With lambdas, the object of a lambda says its line and
+ * what it captured, with the names of the program. With loggers, a step says the level, the parent
+ * and the handlers of each logger the program names, and of the root one.
  *
  * <p>An object of an inner class keeps the object it was created from in a field that the compiler
  * adds, and an object of a local class the variables it captured: those are recorded as fields.
@@ -98,7 +106,7 @@ final class Tracer {
   static final int MAX_STEPS = 300;
 
   /** What a recording can bring besides memory. */
-  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics");
+  static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs");
 
   private static final List<String> JDK = List.of("java.*", "javax.*", "jdk.*", "sun.*", "com.sun.*");
   private static final Set<String> BOXES = Set.of("java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte", "java.lang.Character", "java.lang.Boolean", "java.lang.Double", "java.lang.Float");
@@ -129,6 +137,21 @@ final class Tracer {
   private boolean chains;
   /** What the methods of the program answered since the last step, when it is recorded. */
   private List<String> told;
+  /** Whether a throw is a step of its own, and exceptions say what they carry. */
+  private boolean unwind;
+  /** What the step about to be written says of an exception that has just been thrown. */
+  private String thrown;
+  /** An exception that no variable holds yet, and how many frames are left where something waits for it. */
+  private ObjectReference flying;
+  private int landing;
+  /** The exceptions left on the way when another one was thrown: closing a resource throws them again, and a finally that throws loses them. */
+  private final Map<ObjectReference, Integer> waiting = new LinkedHashMap<>();
+  /** The lambdas of the program, when they are recorded, and the one each object came from. */
+  private List<Bodies.Function> lambdas;
+  private final Map<Integer, Bodies.Function> made = new HashMap<>();
+  /** Whether each step says how the loggers are set. */
+  private boolean loggers;
+  private int now;
   private int count;
 
   /** The recording of one file, as one line of JSON. */
@@ -145,7 +168,7 @@ final class Tracer {
           Runner.Problem p = c.errors().get(i);
           b.append(i == 0 ? "" : ",").append("{\"code\":").append(Runner.quote(p.code())).append(",\"line\":").append(p.line()).append(",\"message\":").append(Runner.quote(p.message())).append('}');
         }
-        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append('}').toString();
+        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append('}').toString();
       }
       if (c.main() == null) return b.append("\"kind\":\"no-main\"}").toString();
       Tracer tracer = new Tracer();
@@ -160,6 +183,14 @@ final class Tracer {
       tracer.classes = more.contains("classes");
       tracer.chains = more.contains("chain");
       if (more.contains("told")) tracer.told = new ArrayList<>();
+      tracer.unwind = more.contains("unwind");
+      tracer.loggers = more.contains("loggers");
+      if (more.contains("lambdas")) {
+        tracer.lambdas = Bodies.functions(c);
+        // The first time a lambda is evaluated the JDK prepares its class, with thousands of calls that are not the program's.
+        tracer.patterns = new HashSet<>(tracer.patterns);
+        for (Bodies.Function f : tracer.lambdas) tracer.patterns.add(f.line());
+      }
       boolean whole = tracer.run(c.work(), c.main());
       if (more.contains("tape")) tracer.tape(Evaluator.evaluate(c, c.main(), tracer.output()));
       b.append("\"kind\":\"runs\",\"truncated\":").append(!whole).append(",\"steps\":[");
@@ -167,7 +198,7 @@ final class Tracer {
       b.append(']');
       if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
       if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
-      b.append(Declared.json(c, more)).append(Lineage.json(c, more));
+      b.append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more));
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
@@ -317,7 +348,7 @@ final class Tracer {
               answer.enable();
               answers.add(answer);
             }
-            ExceptionRequest thrown = requests.createExceptionRequest(null, false, true);
+            ExceptionRequest thrown = requests.createExceptionRequest(null, unwind, true);
             thrown.enable();
             depth = frames(thread).size();
             snapshot(thread, 0, false, false, null);
@@ -354,8 +385,15 @@ final class Tracer {
               tell(e);
             }
           } else if (event instanceof ExceptionEvent e) {
-            // Nothing catches it: the program ends here, on its line that was running, even when a method of the JDK throws.
+            // What the JDK throws and catches by itself is not the program's.
+            if (e.catchLocation() != null && !types.contains(e.catchLocation().declaringType().name())) continue;
             List<StackFrame> own = frames(e.thread());
+            if (unwind) thrown(e, own);
+            if (e.catchLocation() != null) {
+              snapshot(e.thread(), own.get(own.size() - 1).location().lineNumber(), false, false, null);
+              continue;
+            }
+            // Nothing catches it: the program ends here, on its line that was running, even when a method of the JDK throws.
             snapshot(e.thread(), own.get(own.size() - 1).location().lineNumber(), false, false, e.exception());
             requests.deleteEventRequests(requests.stepRequests());
             requests.deleteEventRequests(requests.methodExitRequests());
@@ -370,6 +408,28 @@ final class Tracer {
     }
     out.join(2000);
     return whole;
+  }
+
+  /** What an exception that has just been thrown has ahead: each frame, from the one that threw it, with its line and the line where something waits for it, or 0. */
+  private void thrown(ExceptionEvent e, List<StackFrame> own) {
+    Location caught = e.catchLocation();
+    List<String> path = new ArrayList<>();
+    if (flying != null && !flying.equals(e.exception())) waiting.put(flying, landing);
+    waiting.remove(e.exception());
+    landing = 0;
+    for (int i = own.size() - 1; i >= 0 && landing == 0; i--) {
+      Location at = own.get(i).location();
+      if (caught != null && at.method().equals(caught.method())) landing = i + 1;
+      path.add("[" + Runner.quote(named(at.method())) + "," + at.lineNumber() + "," + (landing > 0 ? caught.lineNumber() : 0) + "]");
+    }
+    flying = e.exception();
+    thrown = String.join(",", path);
+  }
+
+  /** The name of a method as its frame shows it. */
+  private static String named(Method method) {
+    String owner = simple(method.declaringType().name());
+    return method.isConstructor() ? "new " + owner : method.isStaticInitializer() ? "static " + owner : method.name().startsWith("lambda$") ? "lambda" : method.name();
   }
 
   /** Asks for one event per line of the program, going into the methods it calls. */
@@ -455,11 +515,12 @@ final class Tracer {
     List<String> with = new ArrayList<>();
     for (Value v : frame.getArgumentValues()) with.add(Runner.quote(brief(v)));
     boolean jdk = e.thread().frameCount() > 1 && !types.contains(e.thread().frame(1).location().declaringType().name());
-    told.add("{\"on\":" + Runner.quote(frame.thisObject() == null ? "" : brief(frame.thisObject())) + ",\"in\":" + Runner.quote(simple(e.method().declaringType().name())) + ",\"method\":" + Runner.quote(e.method().name()) + ",\"with\":[" + String.join(",", with) + "],\"value\":" + Runner.quote(brief(e.returnValue())) + ",\"jdk\":" + jdk + "}");
+    told.add("{\"on\":" + Runner.quote(frame.thisObject() == null ? "" : brief(frame.thisObject())) + ",\"in\":" + Runner.quote(simple(e.method().declaringType().name())) + ",\"method\":" + Runner.quote(lambdas == null ? e.method().name() : named(e.method())) + ",\"with\":[" + String.join(",", with) + "],\"value\":" + Runner.quote(brief(e.returnValue())) + ",\"jdk\":" + jdk + (lambdas == null ? "" : ",\"at\":" + e.method().location().lineNumber()) + "}");
   }
 
   /** A value in a few characters, without giving a number to an object that has none yet. */
   private String brief(Value value) {
+    if (lambdas != null && value instanceof ObjectReference box && BOXES.contains(box.referenceType().name())) return box.getValue(box.referenceType().fieldByName("value")).toString();
     if (value instanceof StringReference s) return "\"" + s.value() + "\"";
     if (value instanceof ObjectReference o && !numbers.containsKey(o.uniqueID())) return simple(o.referenceType().name());
     return value(value, new ArrayDeque<>());
@@ -522,6 +583,8 @@ final class Tracer {
     this.thread = thread;
     Deque<ObjectReference> todo = new ArrayDeque<>();
     StringBuilder b = new StringBuilder("{\"line\":").append(line);
+    now = line;
+    List<String> records = loggers ? loggers(thread.virtualMachine(), todo) : List.of();
     count++;
     steps.add(b);
     ended.add(call ? -1 : line);
@@ -538,7 +601,7 @@ final class Tracer {
     for (StackFrame frame : own) {
       Method method = frame.location().method();
       String owner = simple(method.declaringType().name());
-      String name = method.isConstructor() ? "new " + owner : method.isStaticInitializer() ? "static " + owner : method.name().startsWith("lambda$") ? "lambda" : method.name();
+      String name = named(method);
       b.append(firstFrame ? "" : ",").append("{\"method\":").append(Runner.quote(name)).append(",\"line\":").append(frame == own.get(own.size() - 1) ? line(frame.location(), line) : frame.location().lineNumber()).append(",\"vars\":[");
       firstFrame = false;
       boolean first = true;
@@ -585,6 +648,24 @@ final class Tracer {
       int number = numbers.get(object.uniqueID());
       if (reached.add(number)) last.put(number, describe(object, number, todo));
     }
+    // An exception that no variable holds: the one that has just been thrown, or one on its way. It lands when a catch stores it, and it is lost when its frame ends in another way.
+    if (flying != null) {
+      Integer known = numbers.get(flying.uniqueID());
+      if (thrown == null && ((known != null && reached.contains(known)) || own.size() < landing)) {
+        flying = null;
+        waiting.clear();
+        before.remove(known);
+      } else {
+        value(flying, todo);
+        waiting.values().removeIf(at -> own.size() < at);
+        for (ObjectReference other : waiting.keySet()) value(other, todo);
+        while (!todo.isEmpty()) {
+          ObjectReference object = todo.poll();
+          int number = numbers.get(object.uniqueID());
+          if (reached.add(number)) last.put(number, describe(object, number, todo));
+        }
+      }
+    }
     // Objects of the classes of the program that no variable ever held: created and dropped.
     Set<Integer> live = new HashSet<>(reached);
     for (ReferenceType type : loaded) {
@@ -620,6 +701,7 @@ final class Tracer {
       told.clear();
     }
     if (classes) b.append("],\"classes\":[").append(String.join(",", started));
+    if (loggers) b.append("],\"loggers\":[").append(String.join(",", records));
     b.append("],\"heap\":[");
     first = true;
     for (Map.Entry<Integer, String> entry : last.entrySet()) {
@@ -628,12 +710,100 @@ final class Tracer {
       first = false;
     }
     b.append("],\"out\":").append(Runner.quote(output()));
+    if (flying != null) b.append(",\"flying\":").append(numbers.get(flying.uniqueID()));
+    if (thrown != null) {
+      b.append(",\"thrown\":[").append(thrown).append(']');
+      thrown = null;
+    }
     if (exception != null) {
       b.append(",\"exception\":{\"ref\":").append(numbers.get(exception.uniqueID())).append(",\"type\":").append(Runner.quote(exception.referenceType().name()));
       String text = message(exception);
       if (text != null) b.append(",\"message\":").append(Runner.quote(text));
       b.append('}');
     }
+  }
+
+  /** Each logger that the program names, and the root one, whose name is empty: its own level, the one that counts, its parent, whether it uses the handlers of its parent, and its own handlers with their levels. */
+  private List<String> loggers(VirtualMachine vm, Deque<ObjectReference> todo) throws Exception {
+    Map<String, ObjectReference> named = new java.util.TreeMap<>();
+    for (ReferenceType type : vm.classesByName("java.util.logging.Logger")) {
+      for (ReferenceType t : withSubclasses(vm, type)) {
+        for (ObjectReference logger : t.instances(0)) {
+          String name = ask(logger, "getName");
+          if (name != null && (name.isEmpty() || literals.contains(name))) named.put(name, logger);
+        }
+      }
+    }
+    List<String> all = new ArrayList<>();
+    for (Map.Entry<String, ObjectReference> one : named.entrySet()) {
+      ObjectReference logger = one.getValue();
+      String own = level(logger), counts = own;
+      for (ObjectReference up = logger; counts == null && up != null; counts = up == null ? null : level(up)) up = (ObjectReference) get(up, "getParent");
+      ObjectReference parent = (ObjectReference) get(logger, "getParent");
+      List<String> handlers = new ArrayList<>();
+      if (get(logger, "getHandlers") instanceof ArrayReference list) {
+        // A handler of the program is held by its logger, which is an object of the JDK.
+        for (Value handler : list.getValues()) if (types.contains(((ObjectReference) handler).referenceType().name())) value(handler, todo);
+        for (Value handler : list.getValues()) handlers.add("[" + Runner.quote(simple(((ObjectReference) handler).referenceType().name())) + "," + Runner.quote(String.valueOf(level((ObjectReference) handler))) + "]");
+      }
+      all.add("{\"name\":" + Runner.quote(one.getKey()) + ",\"level\":" + (own == null ? "null" : Runner.quote(own)) + ",\"counts\":" + Runner.quote(String.valueOf(counts)) + ",\"parent\":" + (parent == null ? "null" : Runner.quote(ask(parent, "getName"))) + ",\"up\":" + get(logger, "getUseParentHandlers") + ",\"handlers\":[" + String.join(",", handlers) + "]}");
+    }
+    return all;
+  }
+
+  private static List<ReferenceType> withSubclasses(VirtualMachine vm, ReferenceType type) {
+    List<ReferenceType> all = new ArrayList<>(List.of(type));
+    for (ReferenceType t : vm.allClasses()) if (t instanceof ClassType c && !t.equals(type) && t.name().startsWith("java.util.logging.") && type.equals(c.superclass())) all.add(t);
+    return all;
+  }
+
+  private String level(ObjectReference of) throws Exception { return get(of, "getLevel") instanceof ObjectReference level ? ask(level, "getName") : null; }
+
+  /** What a method with no arguments answers. */
+  private Value get(ObjectReference object, String method) throws Exception {
+    Method get = object.referenceType().methodsByName(method).stream().filter(m -> !m.isAbstract() && m.argumentTypeNames().isEmpty()).findFirst().orElseThrow();
+    return call(object, null, get, List.of());
+  }
+
+  /** The object of a lambda: the interface it implements, its line and what it captured. The fields of its class have no names of the program: the compiler says which variable each one is. */
+  private String lambda(ObjectReference object, int number, Deque<ObjectReference> todo) {
+    ClassType type = (ClassType) object.referenceType();
+    String of = simple(type.interfaces().get(0).name());
+    List<Field> fields = type.fields().stream().filter(f -> !f.isStatic()).toList();
+    boolean own = types.contains(type.name().replaceFirst("\\$\\$Lambda.*$", ""));
+    Bodies.Function from = made.get(number);
+    if (own && from == null) {
+      // The one of the line that has just run. A loop makes several objects from the same one.
+      List<Bodies.Function> like = lambdas.stream().filter(f -> f.target().equals(of) && f.captures().size() == fields.size()).toList();
+      List<Bodies.Function> here = like.stream().filter(f -> f.line() == now).toList();
+      if (here.isEmpty()) here = like;
+      from = here.stream().filter(f -> !made.containsValue(f)).findFirst().orElse(here.isEmpty() ? null : here.get(0));
+      if (from != null) made.put(number, from);
+    }
+    StringBuilder b = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(of)).append(",\"lambda\":").append(from == null ? "{}" : "{\"line\":" + from.line() + ",\"text\":" + Runner.quote(from.text()) + "}").append(",\"fields\":[");
+    for (int i = 0; i < fields.size(); i++) {
+      Field f = fields.get(i);
+      b.append(i == 0 ? "" : ",").append('[').append(Runner.quote(from == null ? f.name() : from.captures().get(i))).append(',').append(Runner.quote(simple(f.typeName()))).append(',').append(Runner.quote(value(object.getValue(f), todo))).append(']');
+    }
+    return b.append(']').toString();
+  }
+
+  /** What an exception carries: its message, its cause and the ones that were suppressed. */
+  private String carries(ObjectReference exception, Deque<ObjectReference> todo) {
+    StringBuilder b = new StringBuilder(",\"throwable\":true");
+    String text = message(exception);
+    if (text != null) b.append(",\"message\":").append(Runner.quote(text));
+    if (exception.getValue(exception.referenceType().fieldByName("cause")) instanceof ObjectReference cause && !cause.equals(exception)) b.append(",\"cause\":").append(Runner.quote(value(cause, todo)));
+    try {
+      if (thread != null && get(exception, "getSuppressed") instanceof ArrayReference list && list.length() > 0) {
+        List<String> all = new ArrayList<>();
+        for (Value one : list.getValues()) all.add(Runner.quote(value(one, todo)));
+        b.append(",\"suppressed\":[").append(String.join(",", all)).append(']');
+      }
+    } catch (Exception unknown) {
+      // Drawn without them.
+    }
+    return b.toString();
   }
 
   /** The message of an exception, asked to the exception itself: some messages are written only when asked for. */
@@ -672,6 +842,8 @@ final class Tracer {
   private String describe(ObjectReference object, int number, Deque<ObjectReference> todo) {
     String type = object.referenceType().name();
     StringBuilder b = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(simple(type)));
+    if (lambdas != null && type.contains("$$Lambda")) return lambda(object, number, todo);
+    boolean fails = unwind && object.referenceType().fieldByName("detailMessage") != null;
     if (object instanceof StringReference s) return b.append(",\"text\":").append(Runner.quote(s.value())).append(pooled(s, number) ? ",\"pool\":true" : "").toString();
     if (object instanceof ArrayReference array) {
       b.append(",\"items\":[");
@@ -688,6 +860,10 @@ final class Tracer {
         StringBuilder said = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(simple(known.name())));
         return said.append(text == null ? "" : ",\"text\":" + Runner.quote(text)).append(",\"opaque\":true,\"said\":true").toString();
       }
+      if (fails) return b.append(carries(object, todo)).append(",\"opaque\":true").toString();
+      // A logger is known by its name.
+      if (loggers && type.equals("java.util.logging.Logger")) return b.append(",\"text\":").append(Runner.quote(String.valueOf(ask(object, "getName")))).append(",\"opaque\":true").toString();
+      if (loggers && type.equals("java.util.logging.LogRecord")) return b.append(",\"text\":").append(Runner.quote(String.valueOf(message(object)))).append(",\"opaque\":true").toString();
       // An object of the JDK: its class is enough, what it keeps inside is not the program's.
       Field message = object.referenceType().fieldByName("detailMessage");
       if (message != null && object.getValue(message) instanceof StringReference s) b.append(",\"text\":").append(Runner.quote(s.value()));
@@ -704,6 +880,7 @@ final class Tracer {
     }
     String constant = constant(object);
     if (constant != null) b.append(",\"name\":").append(Runner.quote(constant));
+    if (fails) b.append(carries(object, todo));
     b.append(",\"fields\":[");
     boolean first = true;
     for (ReferenceType t : chain) {

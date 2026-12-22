@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Body.java","sha256":"e6061e8e6afbcfd2719f1bf35b59fb9f6477e2c2fd8a6c3838c786e9cc19af9a","kind":"prints","out":"close b\nclose a\ntorn\n"},
+    {"file":"BodyPlain.java","sha256":"d0bed11b0830beaa46ba52909fcc870f2d84ece1daae458eba348982e70c7eb5","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: try-with-resources not applicable to variable type\n    (Shelf cannot be converted to java.lang.AutoCloseable)"},{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: try-with-resources not applicable to variable type\n    (Shelf cannot be converted to java.lang.AutoCloseable)"}]},
+    {"file":"BodyUses.java","sha256":"9f109b63a27c7e0a1f7cba1efe39cc4356d5edebf8e681767ae354944756e7b6","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable a\n  location: class BodyUses"}]},
+    {"file":"Closing.java","sha256":"554ad635d70ce4c6405dd7dbf38c82e403ce541e6ec7e9439ffbfb9c4e481d5f","kind":"prints","out":"lend\nclose b\nclose a\nbye\n"},
+    {"file":"ClosingBefore.java","sha256":"4e5176f4a31cb36b6f1aed55937c17a465d279220d4cb657275570bc7dbe0f59","kind":"prints","out":"lend\nclose a\nclose b\nbye\n"},
+    {"file":"ClosingNull.java","sha256":"a97d7f8c5b16a36cd18309693dcf9330ec2c0a887ab28aa6bc6714b099189359","kind":"prints","out":"lend\nclose a\nbye\n"},
+    {"file":"Suppressed.java","sha256":"6b24ad140075cbdba9c13416a86cbdaccd82ca9efb07446568f5245cac895daa","kind":"prints","out":"torn 1\n"},
+    {"file":"SuppressedOld.java","sha256":"864b96297debadc353be823e4abc06d099301f1d999e014ed2c6c9158e695d87","kind":"throws","exception":"java.lang.RuntimeException","message":"stuck","line":13,"out":""},
+    {"file":"SuppressedOnly.java","sha256":"78bb17b399485e024036eb6131d6b497534755c8d1f2258bead4bb85951e56a1","kind":"prints","out":"lend\nstuck 0\n"}
+  ]
+}

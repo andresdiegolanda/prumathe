@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Cost.java","sha256":"d831d5e15568a1e126d08c7505e3daf577d9cbb5678f2d65f827f72bde35fccd","kind":"prints","out":"built 1\nbuilt 1\n"},
+    {"file":"Default.java","sha256":"6f89f52fb024f9dad42e1443cf6d8915e9868202abd0c64b220f6205040f76e6","kind":"prints","out":"own level: null\nINFO true, FINE false\n"},
+    {"file":"Family.java","sha256":"d0db6d6c3be68762741191927e1b656d8fc40338518c8ba1c30894db122cf912","kind":"prints","out":"library null\nlibrary > library.loans: two\nlibrary > library.loans: three\nloans > library.loans: four\nlibrary > library.loans: four\nloans > library.loans: five\n"},
+    {"file":"Ladder.java","sha256":"35b035ff1a57c5ff4b99258601d99f4648c810922a66fde01e5238950417d810","kind":"prints","out":"SEVERE 1000 lets through 1\nWARNING 900 lets through 2\nINFO 800 lets through 3\nCONFIG 700 lets through 4\nFINE 500 lets through 5\nFINER 400 lets through 6\nFINEST 300 lets through 7\nOFF false\n"},
+    {"file":"Plain.java","sha256":"2beddbade5d3a0ea007166df47ae537ebd6039fdd6d9b6778f88d98bc5dc9d55","kind":"prints","out":"CONFIG: after\n"}
+  ]
+}

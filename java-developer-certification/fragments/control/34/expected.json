@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"49b53a52c793b5f11d9c1273f25d3a585f8f0222d8a22e72f8cfa79dc298a2f6","kind":"prints","out":"21\n"},
+    {"file":"c2.java","sha256":"e5148fce0da8c113332ed3cce2ca75ec9f1351d399ab7deefe83619404908c38","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: invalid method reference\n    reference to toString is ambiguous\n      both method toString(int) in java.lang.Integer and method toString() in java.lang.Integer match"}]}
+  ]
+}

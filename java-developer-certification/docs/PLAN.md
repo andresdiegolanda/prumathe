@@ -18,14 +18,13 @@ Una lección se construye con su modelo de tres escenas, su laboratorio y sus tr
 
 | Unit / Unidad | Added to the drawing | Lo que se suma al dibujo |
 |---|---|---|
-| 5 | The stack that unwinds; the resources closed in reverse order; the lambda object with the boxes of what it captured | La pila que se desarma; los recursos que se cierran en orden inverso; el objeto lambda con las cajas de lo que capturó |
 | 6 | The inner array of a list; the buckets of a map; the row with two ends; the pipeline an element travels | El arreglo interno de una lista; las cubetas de un mapa; la fila de dos extremos; la cadena por la que viaja un elemento |
 | 7 | Several stacks over one heap; the monitor of an object; the queue of tasks; virtual threads taking turns on their carriers | Varias pilas sobre un mismo montón; el monitor de un objeto; la cola de tareas; los hilos virtuales turnándose sobre sus portadores |
 | 8 | The pipes of input and output; the object graph turned into bytes; the path in segments; the module graph; the ladder of bundles | Las tuberías de entrada y salida; el grafo de objetos hecho bytes; el camino por segmentos; el grafo de módulos; la escalera de bundles |
 
-Three figures are not memory and are drawn by hand: the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording, and so is the type tree of unit 4, which comes from the compiler: [TEACHING.md](TEACHING.md) says how.
+Three figures are not memory and are drawn by hand: the pipeline (streams, and input and output), the module graph and the ladder of bundles. The ones of unit 2 are built, and come out of the recording, and so are the type tree of unit 4 and the shapes of the functions of unit 5, which come from the compiler: [TEACHING.md](TEACHING.md) says how.
 
-Tres figuras no son memoria y se dibujan a mano: la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación, y también el árbol de tipos de la unidad 4, que sale del compilador: [TEACHING.md](TEACHING.md) dice cómo.
+Tres figuras no son memoria y se dibujan a mano: la tubería (streams, y entrada y salida), el grafo de módulos y la escalera de bundles. Las de la unidad 2 están construidas, y salen de la grabación, y también el árbol de tipos de la unidad 4 y las formas de las funciones de la unidad 5, que salen del compilador: [TEACHING.md](TEACHING.md) dice cómo.
 
 ## The live viewer / El visor en vivo
 
@@ -33,9 +32,9 @@ The recorder of the kit is built: `lab trace File.java` prints the recording of 
 
 El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
 
-Still to solve in the recorder: it does not look inside the objects of the JDK, so what is reached only through a collection is recorded as unreachable; and it has not been tried with several threads, virtual threads or lambdas.
+Still to solve in the recorder: it does not look inside the objects of the JDK, so what is reached only through a collection is recorded as unreachable; and it has not been tried with several threads or virtual threads.
 
-Falta resolver en el grabador: no mira adentro de los objetos del JDK, así que aquello a lo que se llega solo a través de una colección queda grabado como inalcanzable; y no se probó con varios hilos, hilos virtuales ni lambdas.
+Falta resolver en el grabador: no mira adentro de los objetos del JDK, así que aquello a lo que se llega solo a través de una colección queda grabado como inalcanzable; y no se probó con varios hilos ni con hilos virtuales.
 
 ## The big picture / El panorama
 
@@ -351,70 +350,38 @@ Las lecciones 22 a 28 están escritas. De cada una quedan sus trampas, para el c
 
 ### Unit 5. Exceptions and lambdas / Unidad 5. Excepciones y lambdas
 
+Lessons 29 to 34 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey I, an exception goes up the stack, through 29, 30 and 31; the magnifier of try-with-resources inside, for 31; and the pieces of the lambda object and of the logging handler, which wait for a journey that stops at them, in 33 and 32.
+
+Las lecciones 29 a 34 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido I, una excepción sube por la pila, por la 29, la 30 y la 31; la lupa de try-with-resources por dentro, para la 31; y las piezas del objeto lambda y del manejador de logging, que esperan un recorrido que pare en ellas, en la 33 y la 32.
+
 **29 · An exception unwinds the stack / Una excepción desarma la pila**
 
-- Scope: an exception is an object; `throw` cuts the frame and goes down the stack to a `catch` or to the end of the thread. Checked and unchecked; exceptions of one's own.
-- Model: the exception object goes down frame by frame; where the `catch` is can be chosen.
-- Lab: propagation with its trace, a checked one not declared, an exception of one's own.
 - Traps: the checked one not declared; the `catch` of a checked one the `try` cannot throw; `Error` versus `Exception`; which exception each common operation throws.
-- Alcance: una excepción es un objeto; `throw` corta el marco y baja por la pila hasta un `catch` o hasta terminar el hilo. Verificadas y no verificadas; excepciones propias.
-- Modelo: el objeto excepción baja marco por marco; se elige dónde está el `catch`.
-- Laboratorio: propagación con su traza, una verificada sin declarar, una excepción propia.
 - Trampas: la verificada sin declarar; el `catch` de una verificada que el `try` no puede tirar; `Error` frente a `Exception`; qué excepción tira cada operación común.
 
 **30 · try, catch and finally / try, catch y finally**
 
-- Scope: the order of the `catch` blocks, multi-catch and `finally`, which always runs. What is returned when there is a `return` in more than one place.
-- Model: the line pointer with three ways: normal, caught and not caught.
-- Lab: the order of the `catch` blocks, `return` in `finally`, multi-catch.
 - Traps: the unreachable `catch`; multi-catch with parent and child; the `return` of `finally` overrides the one of the `try`; the value is evaluated before `finally`; the exception of `finally` hides the original one.
-- Alcance: el orden de los `catch`, el multi-catch y `finally`, que corre siempre. Qué se devuelve cuando hay `return` en más de un lugar.
-- Modelo: el puntero de línea con tres caminos: normal, capturado y sin capturar.
-- Laboratorio: orden de los `catch`, `return` en `finally`, multi-catch.
 - Trampas: el `catch` inalcanzable; multi-catch con padre e hijo; el `return` de `finally` pisa al del `try`; el valor se evalúa antes de `finally`; la excepción de `finally` tapa a la original.
 
 **31 · Resources that close themselves / Recursos que se cierran solos**
 
-- Scope: try-with-resources closes in reverse order, before the `catch` and the `finally`, and hangs on the main exception the ones the closing throws.
-- Model: stacked resources that close from the top down; the main exception with its suppressed ones.
-- Lab: the order of closing, suppressed exceptions, a resource declared before.
 - Traps: the order of closing; using the resource in the `catch`; which one is the main exception; a resource that is not `AutoCloseable`; `close()` that forces a catch.
-- Alcance: try-with-resources cierra en orden inverso, antes del `catch` y del `finally`, y cuelga de la excepción principal las que tira el cierre.
-- Modelo: recursos apilados que se cierran de arriba hacia abajo; la excepción principal con sus suprimidas.
-- Laboratorio: orden de cierre, excepciones suprimidas, un recurso declarado antes.
 - Trampas: el orden de cierre; usar el recurso en el `catch`; cuál es la excepción principal; un recurso que no es `AutoCloseable`; `close()` que obliga a capturar.
 
 **32 · Leaving a record / Dejar registro**
 
-- Scope: the basics of the logging API: a `Logger` by name, levels as a threshold, and handlers that decide where each message goes.
-- Model: a message that passes or does not pass the threshold of the logger and the one of the handler.
-- Lab: levels and a child logger.
 - Traps: the message below the level does not come out; the order of the levels; what a logger inherits from its parent.
-- Alcance: lo básico de la API de logging: un `Logger` por nombre, niveles como umbral, y manejadores que deciden adónde va cada mensaje.
-- Modelo: un mensaje que pasa o no pasa por el umbral del logger y por el del manejador.
-- Laboratorio: niveles y un logger hijo.
 - Trampas: el mensaje por debajo del nivel no sale; el orden de los niveles; qué hereda un logger de su padre.
 
 **33 · A lambda is an object / Una lambda es un objeto**
 
-- Scope: a lambda creates an object that implements a functional interface. It captures values, not variables, and its body runs when somebody calls it.
-- Model: the lambda object on the heap, with the boxes of what it captured; the body runs only when it is called.
-- Lab: capture, deferred execution, valid and invalid ways of writing a lambda.
 - Traps: the captured variable that changes later; invalid syntax; a lambda assigned to `var`; a parameter that repeats a local name; a checked exception the interface does not declare.
-- Alcance: una lambda crea un objeto que implementa una interfaz funcional. Captura valores, no variables, y su cuerpo corre cuando alguien lo llama.
-- Modelo: el objeto lambda en el montón, con las cajas de lo que capturó; el cuerpo corre recién al llamarlo.
-- Laboratorio: captura, ejecución diferida, formas válidas e inválidas de escribir una lambda.
 - Trampas: la variable capturada que después cambia; sintaxis inválida; una lambda asignada a `var`; un parámetro que repite un nombre local; una verificada que la interfaz no declara.
 
 **34 · The shapes of a function / Las formas de una función**
 
-- Scope: the families of `java.util.function`, how they compose and the four kinds of method reference.
-- Model: pieces with the shape of an input and of an output, which fit or do not fit.
-- Lab: choosing the interface by the signature, composing functions, method references.
 - Traps: which interface matches a signature; `andThen` versus `compose`; primitive types as a type parameter; `BiFunction` versus `BinaryOperator`; an ambiguous method reference.
-- Alcance: las familias de `java.util.function`, cómo se componen y las cuatro clases de referencia a método.
-- Modelo: piezas con forma de entrada y de salida, que encajan o no encajan.
-- Laboratorio: elegir la interfaz por la firma, componer funciones, referencias a métodos.
 - Trampas: qué interfaz corresponde a una firma; `andThen` frente a `compose`; tipos primitivos como parámetro de tipo; `BiFunction` frente a `BinaryOperator`; una referencia a método ambigua.
 
 ### Unit 6. Collections and streams / Unidad 6. Colecciones y streams

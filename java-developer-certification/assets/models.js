@@ -5,11 +5,13 @@
    A beat is M(en, es, moves), as in curriculum.js: after, calling, start or end choose the step of
    the recording, and mark and at name what to point at by its path (pages, book.pages, book->,
    nums[1], grid[1][2], @2, line, out, code, stack, heap, pool, cache, lost). show names what the
-   lesson adds to the drawing: pool, cache, returned, lost, classes, layers, labels, and panel, what
-   is drawn beside memory: tape, ladder, block, time, rulers, flow, turns, birth, gate, fences,
-   record, filter, dispatch, override, told, tree, cast, funnel, planes or through. A scene with a
-   show of its own does not use the one of the lesson, and asks gives a show to a question. In a scene with a tape, eval: k shows a line half run, with k parts of its
-   expression evaluated; #name marks a part of the panel. assets/memory.js draws them and reads the
+   lesson adds to the drawing: pool, cache, returned, lost, classes, layers, labels, unwind, lambdas,
+   and panel, what is drawn beside memory: tape, ladder, block, time, rulers, flow, turns, birth,
+   gate, fences, record, filter, dispatch, override, told, tree, cast, funnel, planes, through,
+   unwind, risks, ways, closing, levels, shape, pieces or pipe. A scene with a show of its own does
+   not use the one of the lesson, and asks gives a show to a question. In a scene with a tape,
+   eval: k shows a line half run, with k parts of its expression evaluated; in one with a throw,
+   falls: k shows it with k frames left behind; #name marks a part of the panel. assets/memory.js draws them and reads the
    beats. */
 window.JAVA_MODELS = (() => {
   const B = (en, es) => ({ en, es });
@@ -1191,6 +1193,381 @@ window.JAVA_MODELS = (() => {
               '28/WildPlain': [
                 M('Without the wildcard, Box<Item> means exactly that one. A Book is an Item, and still a Box<Book> is not a Box<Item>.', 'Sin el comodín, Box<Item> quiere decir exactamente ese. Un Book es un Item, y aun así un Box<Book> no es un Box<Item>.', { mark: ['#Book', '#Item'] }),
                 M('If it were allowed, a Map could be put in through box, and books would find a Map in a box meant for Book. The compiler stops it in line 5.', 'Si se pudiera, por box entraría un Map, y books se encontraría un Map en una caja de Book. El compilador lo frena en la línea 5.', { mark: ['#Map', 'line', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    unwinding: {
+      show: { unwind: true, panel: 'unwind' },
+      asks: { 'control/29/c2': { panel: 'risks' } },
+      scenes: [
+        {
+          program: '29/Falling',
+          control: {
+            key: 'catch',
+            label: B('The catch is in', 'El catch está en'),
+            options: [['29/Falling', 'main', 'main'], ['29/FallingLend', 'lend()', 'lend()'], ['29/FallingNone', 'no method', 'ningún lado']],
+            stories: {
+              '29/FallingLend': [
+                M('The try is in lend this time. check has no catch, so its frame goes away. The next one down is lend, and it does have one.', 'Esta vez el try está en lend. check no tiene catch, así que su marco se va. El que sigue es lend, y tiene uno.', { after: 15, falls: 1, mark: ['#check', '#lend'] }),
+                M('lend stays on the stack, and e receives the arrow. Line 9 was left out: nobody goes back to it.', 'lend se queda en la pila, y e recibe la flecha. La línea 9 quedó afuera: nadie vuelve a ella.', { after: 10, mark: ['e', 'e->', '#result'] }),
+                M('main never hears about it. For main, line 3 was a call that ended well, and line 4 prints open.', 'main ni se entera. Para main, la línea 3 fue una llamada que terminó bien, y la línea 4 imprime open.', { after: 4, mark: ['out'] }),
+              ],
+              '29/FallingNone': [
+                M('There is no try anywhere. check and lend are gone, and main is the last one left to ask.', 'No hay un try en ningún lado. check y lend ya no están, y main es el último al que preguntarle.', { after: 11, falls: 2, mark: ['#check', '#lend', '#main'] }),
+                M('main has no catch either. With no frames left, the thread ends, and the class and the message of the exception are printed. Nobody got to print open.', 'main tampoco tiene un catch. Sin marcos, el hilo termina, y se imprimen la clase y el mensaje de la excepción. Nadie llegó a imprimir open.', { after: 11, falls: 3, mark: ['#result', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '29/Checked',
+          show: { panel: 'risks' },
+          control: {
+            key: 'change',
+            label: B('Change', 'Cambiá'),
+            options: [['29/Checked', 'nothing', 'nada'], ['29/CheckedMute', 'no throws', 'sin throws'], ['29/CheckedNever', 'no throw', 'sin throw'], ['29/CheckedRuntime', 'its parent', 'su padre']],
+            stories: {
+              '29/CheckedMute': [
+                M('lend no longer says throws LateException, and it has no catch either.', 'lend ya no dice throws LateException, y tampoco tiene un catch.', { mark: ['#lend', 'line'] }),
+                M('It is checked, so somebody has to answer. The compiler wants one or the other: caught, or declared to be thrown.', 'Es verificada, así que alguien tiene que responder. El compilador pide una de las dos cosas: caught, o declared to be thrown.', { mark: ['#kind', '#result', 'out'] }),
+              ],
+              '29/CheckedNever': [
+                M('Now nothing in the try can throw a LateException, and the catch is still waiting for one.', 'Ahora nada del try puede tirar una LateException, y el catch la sigue esperando.', { mark: ['#catch', 'line'] }),
+                M('For a checked exception that is an error: the compiler knows every line that could throw it, and there is none.', 'Con una excepción verificada eso es un error: el compilador conoce todas las líneas que la podrían tirar, y no hay ninguna.', { mark: ['#result', 'out'] }),
+                M('With catch (Exception e) it would compile: under Exception there are unchecked ones too, and those can come from anywhere.', 'Con catch (Exception e) compilaría: debajo de Exception también hay no verificadas, y esas pueden venir de cualquier lado.', { mark: ['#Exception'] }),
+              ],
+              '29/CheckedRuntime': [
+                M('LateException now extends RuntimeException. That single word makes it unchecked.', 'LateException ahora extiende RuntimeException. Esa sola palabra la hace no verificada.', { start: true, mark: ['#RuntimeException', '#LateException', '#kind'] }),
+                M('There is no catch and no throws, and the compiler did not mind. The program runs.', 'No hay ni catch ni throws, y el compilador no los pidió. Corrió.', { calling: 3, mark: ['#lend', '#result'] }),
+                M('But unchecked does not mean harmless: line 8 throws it, nobody catches it, and the program ends.', 'Pero no verificada no quiere decir inofensiva: la línea 8 la tira, nadie la captura, y el programa termina.', { end: true, falls: 2, mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '29/Carries',
+          show: { unwind: true },
+          control: {
+            key: 'type',
+            label: B('Line 5', 'La línea 5'),
+            options: [['29/Carries', 'Late e', 'Late e'], ['29/CarriesParent', 'RuntimeException e', 'RuntimeException e']],
+            stories: {
+              '29/CarriesParent': [
+                M('A catch accepts its type and everything under it: a RuntimeException e would take a Late just as well.', 'Un catch acepta su tipo y todo lo que está debajo: un RuntimeException e también se quedaría con una Late.', { mark: ['code'] }),
+                M('What changes is what you can ask for through e. A RuntimeException has getMessage() but no days: line 7 does not compile, even though the object would have that field.', 'Lo que cambia es lo que se puede pedir por e. Una RuntimeException tiene getMessage(), y no tiene days: la línea 7 no compila, aunque el objeto lo tendría.', { mark: ['line', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'three-ways': {
+      show: { unwind: true, panel: 'ways' },
+      asks: { 'control/30/c2': { unwind: true } },
+      scenes: [
+        {
+          program: '30/Ways',
+          control: {
+            key: 'text',
+            label: B('read of', 'read de'),
+            options: [['30/Ways', '"31"', '"31"'], ['30/WaysCaught', '"x"', '"x"'], ['30/WaysNot', '"0"', '"0"']],
+            stories: {
+              '30/WaysCaught': [
+                M('"x" is not a number: parseInt throws a NumberFormatException. The block ends there, and line 9 does not run.', '"x" no es un número: parseInt tira una NumberFormatException. El bloque termina ahí, y la línea 9 no corre.', { after: 8, mark: ['#try', 'line'] }),
+                M('The catch is for that type, so it takes it. e has the arrow, and the exception is no longer on its way.', 'El catch es de ese tipo, así que se la queda. e tiene la flecha, y la excepción ya no está en camino.', { after: 10, mark: ['#10', 'e', 'e->'] }),
+                M('Then the finally, and after it line 15, as if nothing had happened. A caught exception is over.', 'Después el finally, y después la línea 15, como si nada. Una excepción capturada se terminó.', { after: 15, mark: ['#finally', 'out'] }),
+              ],
+              '30/WaysNot': [
+                M('"0" is a number, and dividing by it throws an ArithmeticException. The only catch is for another type.', '"0" es un número, y dividir por él tira una ArithmeticException. El único catch es de otro tipo.', { after: 8, mark: ['#try', '#10'] }),
+                M('The exception wants to leave the method. Before it does, the finally runs: line 13 prints read.', 'La excepción quiere salir del método. Antes de que salga corre el finally: la línea 13 imprime read.', { after: 13, mark: ['#finally', 'out'] }),
+                M('Then it goes on its way. Line 15 is never reached, and nobody catches it: the program ends.', 'Después sigue su camino. A la línea 15 no se llega nunca, y nadie la captura: el programa termina.', { end: true, falls: 2, mark: ['#result', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '30/Order',
+          control: {
+            key: 'order',
+            label: B('Order', 'Orden'),
+            options: [['30/Order', 'child first', 'primero el hijo'], ['30/OrderWide', 'parent first', 'primero el padre'], ['30/OrderMulti', 'A | B', 'A | B'], ['30/OrderBoth', 'child | parent', 'hijo | padre']],
+            stories: {
+              '30/OrderWide': [
+                M('RuntimeException is on top now. A NullPointerException is one, so the first catch would always take it.', 'Ahora RuntimeException está arriba. Una NullPointerException es una de ellas, así que se la quedaría el primer catch, siempre.', { mark: ['#5', '#7'] }),
+                M('Nothing could ever reach the second one. The compiler says so: has already been caught. The specific type goes first.', 'Al segundo no podría llegar nada. El compilador lo dice: has already been caught. El tipo específico va primero.', { mark: ['#result', 'line', 'out'] }),
+              ],
+              '30/OrderMulti': [
+                M('One catch for two types, joined with |. Either of them ends up here.', 'Un solo catch para dos tipos, unidos con |. Cualquiera de los dos entra acá.', { after: 5, mark: ['#5', 'e'] }),
+                M('Look at the type of e in the frame: RuntimeException, what the two have in common. And e is final: it cannot be given another value.', 'Mirá el tipo de e en el marco: RuntimeException, lo que los dos tienen en común. Y e es final: no se le puede dar otro valor.', { after: 5, mark: ['e'] }),
+                M('It prints one of two.', 'Imprime one of two.', { after: 7, mark: ['out'] }),
+              ],
+              '30/OrderBoth': [
+                M('NullPointerException is already a RuntimeException. Naming both adds nothing.', 'NullPointerException ya es una RuntimeException. Nombrar las dos no agrega nada.', { mark: ['#5'] }),
+                M('The compiler does not let it through: the types of a multi-catch cannot be parent and child.', 'El compilador no lo deja pasar: los tipos de un multi-catch no pueden ser padre e hijo.', { mark: ['#result', 'line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '30/Returned',
+          control: {
+            key: 'finally',
+            label: B('Change', 'Cambiá'),
+            options: [['30/Returned', 'nothing', 'nada'], ['30/ReturnedTwice', 'finally returns', 'finally devuelve'], ['30/ReturnedLost', 'and try throws', 'y try tira']],
+            stories: {
+              '30/ReturnedTwice': [
+                M('The try has its 21 ready, and the finally begins.', 'El try tiene su 21 listo, y empieza el finally.', { after: 8, mark: ['#try'] }),
+                M('But now the finally has a return of its own. It ends the method there, with 0, and the 21 is thrown away.', 'Pero ahora el finally tiene un return propio. Termina el método ahí, con 0, y el 21 se descarta.', { after: 11, mark: ['#finally', '#try', '#result'] }),
+                M('It prints 0. It compiles, and it is hardly ever what anyone meant.', 'Imprime 0. Compila, y casi nadie lo quiere así.', { after: 3, mark: ['out'] }),
+              ],
+              '30/ReturnedLost': [
+                M('The try throws, and there is no catch: the exception has to leave the method. First, the finally.', 'El try tira, y no hay catch: la excepción tiene que salir del método. Primero, el finally.', { after: [8, 2], mark: ['#try', '@1'] }),
+                M('The finally returns 0. The method ends normally, with a value, and by now nobody can tell that something went wrong.', 'El finally devuelve 0. El método termina normalmente, con un valor, y ya nadie sabe que algo salió mal.', { after: 11, mark: ['#finally', '#result', '@1'] }),
+                M('main prints 0. The exception was lost, and nothing says so: this is why a finally should not return.', 'main imprime 0. La excepción se perdió, y nada lo avisa: por eso un finally no debería devolver nada.', { after: 3, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'closing-resources': {
+      show: { unwind: true, panel: 'closing' },
+      asks: { 'control/31/c1': { unwind: true } },
+      scenes: [
+        {
+          program: '31/Closing',
+          control: {
+            key: 'where',
+            label: B('The shelves', 'Los estantes'),
+            options: [['31/Closing', 'a, then b', 'a, después b'], ['31/ClosingBefore', 'from before', 'de antes'], ['31/ClosingNull', 'b = null', 'b = null']],
+            stories: {
+              '31/ClosingBefore': [
+                M('The two shelves already existed. The try only names them, and in another order: first b, then a.', 'Los dos estantes ya existían. El try solo los nombra, y en otro orden: primero b, después a.', { after: 6, mark: ['a', 'b', '#a', '#b'] }),
+                M('What counts is the order inside the parentheses: a is the last one there, so it is closed first.', 'Lo que cuenta es el orden adentro de los paréntesis: a es el último de ahí, así que se cierra primero.', { after: 15, mark: ['#a', '#result', 'out'] }),
+                M('After the try the variables are still there, with their arrows to two closed shelves. For this they have to be final, or never change.', 'Después del try las variables siguen ahí, con sus flechas a dos estantes cerrados. Para esto tienen que ser final, o no cambiar nunca.', { after: 8, mark: ['a', 'b', 'out'] }),
+              ],
+              '31/ClosingNull': [
+                M('b is null: there is no object. It is allowed.', 'b es null: no hay ningún objeto. Está permitido.', { after: 4, mark: ['b', '#b'] }),
+                M('When closing, a null is skipped. There is no NullPointerException.', 'Al cerrar, un null se saltea. No hay NullPointerException.', { after: 14, mark: ['#b', '#a', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '31/Body',
+          control: {
+            key: 'change',
+            label: B('Change', 'Cambiá'),
+            options: [['31/Body', 'nothing', 'nada'], ['31/BodyUses', 'a in the catch', 'a en el catch'], ['31/BodyPlain', 'plain class', 'clase común']],
+            stories: {
+              '31/BodyUses': [
+                M('Line 7 wants to use a in the catch. By then both shelves are closed.', 'La línea 7 quiere usar a en el catch. Para entonces los dos estantes están cerrados.', { mark: ['line', '#a', '#b'] }),
+                M('And the compiler does not even know the name: a exists inside the try, and nowhere else. cannot find symbol.', 'Y el compilador ni conoce el nombre: a existe adentro del try, y en ningún otro lado. cannot find symbol.', { mark: ['#result', 'out'] }),
+              ],
+              '31/BodyPlain': [
+                M('Shelf still has a close() method, but it no longer says implements AutoCloseable.', 'Shelf sigue teniendo un método close(), pero ya no dice implements AutoCloseable.', { mark: ['#a', '#b'] }),
+                M('Having the method is not enough: try-with-resources only accepts an AutoCloseable.', 'Con tener el método no alcanza. try-with-resources acepta solo un tipo que sea un AutoCloseable.', { mark: ['#result', 'line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '31/Suppressed',
+          control: {
+            key: 'fails',
+            label: B('It fails', 'Falla'),
+            options: [['31/Suppressed', 'twice', 'dos veces'], ['31/SuppressedOnly', 'on closing', 'al cerrar'], ['31/SuppressedOld', 'by hand', 'a mano']],
+            stories: {
+              '31/SuppressedOnly': [
+                M('The block runs well this time, and prints lend. The one that fails is close().', 'Esta vez el bloque corre bien, e imprime lend. El que falla es close().', { after: 14, mark: ['#a', '@2'] }),
+                M('There was no other exception, so this is the one that gets out. The catch gets it like any other, with nothing suppressed.', 'No había otra excepción, así que la que sale es esta. El catch la recibe como a cualquier otra, sin ninguna suprimida.', { after: 5, mark: ['e', 'e->', '#result'] }),
+                M('It prints stuck 0.', 'Imprime stuck 0.', { after: [6, 2], mark: ['out'] }),
+              ],
+              '31/SuppressedOld': [
+                M('The old way: a finally that calls close(). The block has thrown torn, and the finally has to run before the exception leaves.', 'La forma vieja: un try con un finally que llama a close(). El bloque tiró torn, y el finally tiene que correr antes de que salga.', { calling: 7, mark: ['#torn', '@2'] }),
+                M('close() throws too. The new exception takes the place of the first one, and no record is kept of the first one.', 'close() también tira. La excepción nueva ocupa el lugar de la primera, y de la primera no toma nota nadie.', { after: 13, mark: ['#torn', '#stuck', '#result'] }),
+                M('The program ends saying stuck. What really went wrong, the torn page, was lost.', 'El programa termina diciendo stuck. Lo que de verdad salió mal, la página rota, se perdió.', { end: true, falls: 2, mark: ['out', '#torn'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'two-gates': {
+      show: { panel: 'levels' },
+      asks: { 'control/32/c1': {} },
+      scenes: [
+        {
+          program: '32/Threshold',
+          control: {
+            key: 'level',
+            label: B('Level', 'Nivel'),
+            options: [['32/Threshold', 'WARNING', 'WARNING'], ['32/ThresholdNone', 'none', 'ninguno'], ['32/ThresholdOff', 'OFF', 'OFF']],
+            stories: {
+              '32/ThresholdNone': [
+                M('Nobody gave lib a level: its own is null. So it uses that of its parent, the root logger, which is INFO.', 'Nadie le dio un nivel a lib: el suyo es null. Entonces usa el de su padre, el logger raíz, que es INFO.', { after: 6, mark: ['#logger'] }),
+                M('So lent comes out: INFO is exactly the level, and that is enough.', 'Así que lent sale: INFO es justo el nivel, y con eso alcanza.', { after: 15, mark: ['#logger', '#handler', 'out'] }),
+                M('FINE is below. The message goes nowhere, and so will every fine() until somebody lowers the level.', 'FINE está más abajo. Se queda adentro, y eso le pasa a todo fine() hasta que alguien baja el nivel.', { after: 8, mark: ['#logger', '#result'] }),
+              ],
+              '32/ThresholdOff': [
+                M('OFF is above every level: the gate is closed from top to bottom.', 'OFF está por encima de todos los niveles: la puerta está cerrada de arriba abajo.', { after: 7, mark: ['#logger'] }),
+                M('Not even SEVERE gets through. The other end is ALL, which lets everything in.', 'Ni SEVERE pasa. El otro extremo es ALL, que deja entrar todo.', { after: 9, mark: ['#logger', '#result'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '32/Second',
+          control: {
+            key: 'fine',
+            label: B('FINE for', 'FINE para'),
+            options: [['32/Second', 'the logger', 'el logger'], ['32/SecondFine', 'both', 'los dos'], ['32/SecondOnly', 'the handler', 'el manejador']],
+            stories: {
+              '32/SecondFine': [
+                M('Now line 8 lowers the level of screen as well: its gate is open down to FINE.', 'Ahora la línea 8 baja también el nivel de screen: su puerta está abierta hasta FINE.', { after: 8, mark: ['#handler'] }),
+                M('The message gets through both gates, and 21 days comes out.', 'El mensaje pasa por las dos puertas, y sale 21 days.', { after: 15, mark: ['#logger', '#handler', 'out'] }),
+                M('The handler of the root logger did not print it: it is still at INFO. Each handler decides for itself.', 'El manejador del logger raíz no lo imprimió: sigue en INFO. Cada manejador decide lo suyo.', { after: 16, mark: ['#handler2', '#result'] }),
+              ],
+              '32/SecondOnly': [
+                M('The handler is open down to FINE, and the logger was left as it was: it inherits INFO from the root.', 'El manejador está abierto hasta FINE, y el logger quedó como estaba: toma INFO de la raíz.', { after: 8, mark: ['#logger', '#handler'] }),
+                M('The message stops at the first gate. The handler does not even hear about it: no call to publish.', 'El mensaje se queda en la primera puerta. El manejador ni se entera: no hay llamada a publish.', { after: 9, mark: ['#logger', '#result'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '32/Child',
+          control: {
+            key: 'web',
+            label: B('web has', 'web tiene'),
+            options: [['32/Child', 'nothing', 'nada'], ['32/ChildOwn', 'a level', 'un nivel'], ['32/ChildTwice', 'a handler', 'un manejador']],
+            stories: {
+              '32/ChildOwn': [
+                M('Line 9 gives web a level of its own, INFO, below that of its parent.', 'La línea 9 le da a web un nivel propio, INFO, más bajo que el de su padre.', { after: 9, mark: ['#logger', 'web'] }),
+                M('The message lent passes the gate of web, and goes straight to the handler of lib. The level of lib, WARNING, was not looked at again.', 'El mensaje lent pasa la puerta de web, y va directo al manejador de lib. El nivel de lib, WARNING, no se volvió a mirar.', { after: 15, mark: ['#handler', '#result', 'out'] }),
+              ],
+              '32/ChildTwice': [
+                M('web gets a handler of its own, and it still uses its parent\'s.', 'web recibe un manejador propio, y sigue usando el de su padre.', { after: 9, mark: ['#handler', '#handler2'] }),
+                M('One message, two handlers: late is printed twice. To avoid it, web would need setUseParentHandlers(false).', 'Un mensaje, dos manejadores: late se imprime dos veces. Para evitarlo, web necesitaría setUseParentHandlers(false).', { after: [16, 2], mark: ['#result', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'lambda-object': {
+      show: { lambdas: true },
+      asks: { 'control/33/c2': { lambdas: true, panel: 'shape' } },
+      scenes: [
+        {
+          program: '33/Later',
+          control: {
+            key: 'task',
+            label: B('task', 'task'),
+            options: [['33/Later', 'a lambda', 'una lambda'], ['33/LaterNever', 'never called', 'nadie la llama'], ['33/LaterClass', 'anonymous class', 'clase anónima']],
+            stories: {
+              '33/LaterNever': [
+                M('The object is created all the same, with its body kept for later.', 'El objeto se crea igual, con su cuerpo guardado para después.', { after: 3, mark: ['task', 'task->'] }),
+                M('Nobody calls run(), and the program ends without printing lent. A body that nobody calls does nothing.', 'Nadie llama a run(), y el programa termina sin imprimir lent. Un cuerpo que nadie llama no hace nada.', { end: true, mark: ['out'] }),
+              ],
+              '33/LaterClass': [
+                M('The same thing with an anonymous class: an object that implements Runnable, and a method that waits.', 'Lo mismo con una clase anónima: un objeto que implementa Runnable, y un método que espera.', { after: [3, 2], mark: ['task', 'task->'] }),
+                M('Look at the frame of run: it has a this, which is the object itself. A lambda has no this of its own.', 'Mirá el marco de run: tiene un this, el propio objeto. Una lambda no tiene un this propio.', { calling: 9, mark: ['this', 'stack'] }),
+                M('What it prints is the same.', 'Lo que imprime es lo mismo.', { end: true, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '33/Capture',
+          control: {
+            key: 'days',
+            label: B('days', 'days'),
+            options: [['33/Capture', 'does not change', 'no cambia'], ['33/CaptureChange', 'changes', 'cambia'], ['33/CaptureField', 'is static', 'es static']],
+            stories: {
+              '33/CaptureChange': [
+                M('Line 8 gives days another value. Which one would the lambda have, 21 or 14?', 'La línea 8 le da otro valor a days. ¿Cuál tendría la lambda, 21 o 14?', { mark: ['code'] }),
+                M('The compiler does not let the question arise: a local variable that a lambda captures has to be final, or never change after its first value.', 'El compilador no deja que exista la pregunta: una variable local que una lambda captura tiene que ser final, o no cambiar después de su primer valor.', { mark: ['line', 'out'] }),
+              ],
+              '33/CaptureField': [
+                M('Now days belongs to the class. The lambda copied book, and nothing else: there is no box for days in it.', 'Ahora days es de la clase. La lambda copió book, y nada más: adentro no hay una caja para days.', { after: 5, mark: ['task->', 'task.book', 'days'] }),
+                M('Line 8 changes the field. That is allowed: a field is not captured, it is read when the body runs.', 'La línea 8 cambia el campo. Eso está permitido: un campo no se captura, se lee cuando corre el cuerpo.', { after: 8, mark: ['days'] }),
+                M('It prints 14 310.', 'Imprime 14 310.', { after: 6, mark: ['out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '33/Shape',
+          show: { lambdas: true, panel: 'shape' },
+          control: {
+            key: 'rule',
+            label: B('rule', 'rule'),
+            options: [['33/Shape', 'b -> …', 'b -> …'], ['33/ShapeParams', '() -> …', '() -> …'], ['33/ShapeVar', 'var', 'var'], ['33/ShapeThrows', 'it throws', 'tira']],
+            stories: {
+              '33/ShapeParams': [
+                M('ok receives a Book, and this lambda receives nothing. What comes out would be fine: a boolean.', 'ok recibe un Book, y esta lambda no recibe nada. Lo que sale estaría bien: un boolean.', { mark: ['#in', '#out'] }),
+                M('You may not need the parameter, but it has to be there. incompatible parameter types in lambda expression.', 'Que el parámetro no haga falta no es excusa: tiene que estar. incompatible parameter types in lambda expression.', { mark: ['#result', 'out'] }),
+              ],
+              '33/ShapeVar': [
+                M('var takes the type of what is on its right. And a lambda, by itself, has none: it could be for any interface with this shape.', 'var toma el tipo de lo que tiene a la derecha. Y una lambda, sola, no tiene ninguno: podría ser para cualquier interfaz con esta forma.', { mark: ['#target', '#lambda'] }),
+                M('Each one is waiting for the other. lambda expression needs an explicit target-type.', 'Cada uno espera al otro. lambda expression needs an explicit target-type.', { mark: ['line', 'out'] }),
+              ],
+              '33/ShapeThrows': [
+                M('What goes in and what comes out are right. But thick can throw Exception, a checked one.', 'Lo que entra y lo que sale están bien. Pero thick puede tirar Exception, una verificada.', { mark: ['#in', '#out', '#throws'] }),
+                M('Whoever calls ok does not expect it: ok declares nothing. The body has to catch it, or the interface has to declare it.', 'Quien llama a ok no la espera: ok no declara nada. La tiene que capturar el cuerpo, o la tiene que declarar la interfaz.', { mark: ['#result', 'line', 'out'] }),
+              ],
+            },
+          },
+        },
+      ],
+    },
+    'function-shapes': {
+      show: { lambdas: true, panel: 'shape' },
+      asks: { 'control/34/c1': { lambdas: true, panel: 'pipe' } },
+      scenes: [
+        { program: '34/Families', show: { lambdas: true, panel: 'pieces' } },
+        {
+          program: '34/Compose',
+          show: { lambdas: true, panel: 'pipe' },
+          control: {
+            key: 'both',
+            label: B('both', 'both'),
+            options: [['34/Compose', 'andThen', 'andThen'], ['34/ComposeBefore', 'compose', 'compose'], ['34/ComposeFit', 'it does not fit', 'no encaja']],
+            stories: {
+              '34/ComposeBefore': [
+                M('twice.compose(add) turns the order around: what is inside the parentheses runs first.', 'twice.compose(add) da vuelta el orden: lo que está adentro del paréntesis corre primero.', { after: 10, mark: ['#text', '#add', '#twice'] }),
+                M('add receives the 14 and hands over 21.', 'add recibe el 14 y pasa 21.', { after: 8, mark: ['#in', '#add', '#middle'] }),
+                M('twice makes it 42. With the same two functions, andThen gave 35.', 'twice lo hace 42. Con las mismas dos funciones, andThen dio 35.', { after: 11, mark: ['#out', 'out'] }),
+              ],
+              '34/ComposeFit': [
+                M('text gives a String, and add wants an Integer. The two pieces do not connect.', 'text da un String, y add quiere un Integer. Las dos piezas no se unen.', { mark: ['#text', '#middle', '#add'] }),
+                M('The compiler is the one to notice: andThen cannot be applied to this function. text.compose(add) would fit, and give 21 days.', 'El que se da cuenta es el compilador: andThen no se puede aplicar a esta función. text.compose(add) encajaría, y daría 21 days.', { mark: ['#result', 'line', 'out'] }),
+              ],
+            },
+          },
+        },
+        {
+          program: '34/Unbound',
+          control: {
+            key: 'kind',
+            label: B('f', 'f'),
+            options: [['34/Unbound', 'Book::pages', 'Book::pages'], ['34/Bound', 'dune::pages', 'dune::pages'], ['34/Static', 'Book::half', 'Book::half'], ['34/Maker', 'Book::new', 'Book::new']],
+            stories: {
+              '34/Bound': [
+                M('On the left there is an object, not a class. f already has its book: look at the arrow inside it.', 'A la izquierda hay un objeto, no una clase. f ya tiene su libro: mirá la flecha que lleva adentro.', { after: 7, mark: ['f->', 'f.dune', '#lambda'] }),
+                M('So nothing needs to go in. It is a Supplier, and get() asks that book for its pages.', 'Así que no hace falta que entre nada. Es un Supplier, y get() le pide sus páginas a ese libro.', { calling: 8, mark: ['#in', '#target', 'this'] }),
+              ],
+              '34/Static': [
+                M('half is static: there is no object to ask. What goes in is its argument.', 'half es static: no hay un objeto al que pedirle nada. Lo que entra es su argumento.', { after: 6, mark: ['#lambda', '#in'] }),
+                M('It is written like Book::pages, and the compiler tells them apart by looking at the method. It prints 155.', 'Se escribe igual que Book::pages, y el compilador los distingue mirando el método. Imprime 155.', { after: 8, mark: ['#result', 'out'] }),
+              ],
+              '34/Maker': [
+                M('Book::new is the constructor. What goes in is what the constructor receives, and what comes out is the new object.', 'Book::new es el constructor. Lo que entra es lo que recibe el constructor, y lo que sale es el objeto nuevo.', { after: 5, mark: ['#lambda', '#in', '#out'] }),
+                M('Until then there was no book. Line 7 calls apply, and now there is one.', 'Hasta ahí no había ningún libro. La línea 7 llama a apply, y ahora hay uno.', { after: 7, mark: ['dune', 'dune->'] }),
               ],
             },
           },

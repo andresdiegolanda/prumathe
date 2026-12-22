@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Child.java","sha256":"0ce54f013b3ef22597396bd6f4c9c645a794e93bc25c324209b8515104ede626","kind":"prints","out":"late\n"},
+    {"file":"ChildOwn.java","sha256":"dc0e4f6edeb0017ac9576372b3c3e11015485d4e9d42b793375af0327317e30f","kind":"prints","out":"lent\n"},
+    {"file":"ChildTwice.java","sha256":"319739f6fad034f8076a085c45a91f136253db4e0d57e34c90d6e25f008a4feb","kind":"prints","out":"late\nlate\n"},
+    {"file":"Second.java","sha256":"36c9b7ab11f1f6f4ef1574b0f06e568a5e37a056c2ebb026085d70c8e167bfb2","kind":"prints","out":""},
+    {"file":"SecondFine.java","sha256":"a3ecf941e24bbefbc60231de5c23f8d08df94397c714b612913d037bca20dff0","kind":"prints","out":"21 days\n"},
+    {"file":"SecondOnly.java","sha256":"0587f8082135432aaee04b6296d3c8d4d24e34282b5a704dd718c442888b9f58","kind":"prints","out":""},
+    {"file":"Threshold.java","sha256":"de8f7b78c64332c3a662bf85a81b0f360f29d8a41cd0d5778557795447dbb15c","kind":"prints","out":"late\n"},
+    {"file":"ThresholdNone.java","sha256":"93312e6dfc3d028d83a170e593f8cd8caeae19aa45547ce1b7e6728fe8793fb5","kind":"prints","out":"lent\n"},
+    {"file":"ThresholdOff.java","sha256":"02021b76f47f76f0de8f5f5b903b7954a0ef22d217890fb14b7ffd969ffa3f98","kind":"prints","out":""}
+  ]
+}

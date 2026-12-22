@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Always.java","sha256":"44fdb2cf89d971b81be93072b33ecf9432ef9631227f4c1b00e27258532ddfa6","kind":"prints","out":"lend 0\nfinally 0\nfinally 1\nlend 2\nfinally 2\nfinally 3\nfinally, before leaving\nleft\n"},
+    {"file":"FirstFits.java","sha256":"27156c6baf330df3d9b6d8d9f1f0962469429d6e3445514e0ae227129c72ee1d","kind":"prints","out":"310 2\nnot a number\nArithmeticException\nNullPointerException\n"},
+    {"file":"FromCatch.java","sha256":"9df2c36b5b765697cf25637f1a93d0133c22d7c29a58b00333d88d62f5cfcfcc","kind":"prints","out":"first catch\nfinally\nmain: two\n"},
+    {"file":"Hidden.java","sha256":"76ff1202ce2c7387979ca3ce24fd6c7b24e9987238d6849f3146bea2a5aeff79","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"no shelf","line":20,"out":"no shelf, null\n"},
+    {"file":"Refused.java","sha256":"90228fc6c15d22222547115431f28aa9ac8c87c655002d7c51290ac574faefdf","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.parameter.may.not.be.assigned","line":13,"message":"multi-catch parameter e may not be assigned"},{"code":"compiler.err.except.already.caught","line":7,"message":"exception java.lang.NumberFormatException has already been caught"}]},
+    {"file":"Related.java","sha256":"51a29a861601b223a55cc09f0b79b9961ca01aad87617d70ec390f8b610e1649","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.types.must.be.disjoint","line":5,"message":"Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.NumberFormatException is a subclass of alternative java.lang.RuntimeException"}]},
+    {"file":"Returns.java","sha256":"c6e5dc6f8f6ffeda044a901c34dea257dd43b674acfb66f6d8819de55f833027","kind":"prints","out":"21\n0\n14\n"}
+  ]
+}

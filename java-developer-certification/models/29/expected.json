@@ -1,0 +1,15 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Carries.java","sha256":"b355b9b1a62f12f9cb85a44701c40da7f551549b5316ae0967d5dbcc6f4c9759","kind":"prints","out":"late\n15\n"},
+    {"file":"CarriesParent.java","sha256":"d9adc9199b1bc8c38d6e866074f7fd609ff654d6960c182a19a31868d1f7fa2f","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable days\n  location: variable e of type java.lang.RuntimeException"}]},
+    {"file":"Checked.java","sha256":"1f397caea2f3c1ca581130dc1a34e26f0d649aef2b019e82d3ff92e895645c62","kind":"prints","out":"late\n"},
+    {"file":"CheckedMute.java","sha256":"0ab863f97dff8c3313a1a5e4ec4e179a0b80c79531cc2e0e8e41bd155fa24384","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":8,"message":"unreported exception LateException; must be caught or declared to be thrown"}]},
+    {"file":"CheckedNever.java","sha256":"e407b92f638612394665eba30d216f1d6786f2156cd664a85f3a2f37da2496a7","kind":"compile-error","errors":[{"code":"compiler.err.except.never.thrown.in.try","line":5,"message":"exception LateException is never thrown in body of corresponding try statement"}]},
+    {"file":"CheckedRuntime.java","sha256":"9147cc495061ad032a6008e4d7e0d97e9943df786289369119e7157f1a9e6d91","kind":"throws","exception":"LateException","line":8,"out":""},
+    {"file":"Falling.java","sha256":"b09a4039b4b3005e9992ec1d2c5133a7d06060e4a0fa0b380ec846326d7e22cf","kind":"prints","out":"late\nopen\n"},
+    {"file":"FallingLend.java","sha256":"8f7814667e83f6ecd8e0cc839315336c7f24eba977ddbec3b49d8383101c78d0","kind":"prints","out":"late\nopen\n"},
+    {"file":"FallingNone.java","sha256":"f738f725fd72a24d678b65a5cecbcf739f856164c3450ac4305ce388a11b1e2b","kind":"throws","exception":"java.lang.RuntimeException","message":"late","line":11,"out":""}
+  ]
+}

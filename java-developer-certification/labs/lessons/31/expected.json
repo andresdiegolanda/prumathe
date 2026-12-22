@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Before.java","sha256":"0044afff5e045a4b34dff4a1fe44ec8c600de2d65dc46ba5c08b79286b54c7b9","kind":"throws","exception":"java.io.IOException","message":"Stream closed","line":10,"out":"D\n"},
+    {"file":"Carried.java","sha256":"4b06fb6c37fe3687652de8887bfb44f68d7095b1b6354e21b95580d8160cc745","kind":"throws","exception":"java.lang.IllegalStateException","message":"maps is stuck","line":17,"out":"torn page\n  carries: maps is stuck\n  carries: novels is stuck\nnothing wrong here\n"},
+    {"file":"HalfOpen.java","sha256":"f4edd8b751275ce7cf1b82d5d5704ebe86e5daebeebcdfaf855bb1e2b4ec9caa","kind":"prints","out":"open novels\nclose novels\ncatch: a shelf with no name\n"},
+    {"file":"MustAnswer.java","sha256":"ab62d022f28a49af7a3402d4dcb3c8611a1734aebc99739e8a713b898881d1b7","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":6,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'loud'"}]},
+    {"file":"NotAllowed.java","sha256":"e2fc9a84d1751b08f285837f6fc2ab0c81ee6f42d170814c312e7e991f547331","kind":"compile-error","errors":[{"code":"compiler.err.try.resource.may.not.be.assigned","line":4,"message":"auto-closeable resource shelf may not be assigned"},{"code":"compiler.err.cant.resolve.location","line":9,"message":"cannot find symbol\n  symbol:   variable shelf\n  location: class NotAllowed"},{"code":"compiler.err.prob.found.req","line":11,"message":"incompatible types: try-with-resources not applicable to variable type\n    (java.lang.String cannot be converted to java.lang.AutoCloseable)"}]},
+    {"file":"NotFinal.java","sha256":"6f43a76e1d453d8d408afb5addea3d20a0ec6028714c4970545ac5f36884f292","kind":"compile-error","errors":[{"code":"compiler.err.try.with.resources.expr.effectively.final.var","line":5,"message":"variable novels used as a try-with-resources resource neither final nor effectively final"}]},
+    {"file":"Reverse.java","sha256":"ce4e9fbcc115c6ed369d5a8c66c9f0addbf9b6797fdf0f65cc101e49df6c13e2","kind":"prints","out":"open novels\nopen maps\nlending from novels and maps\nclose maps\nclose novels\ncatch: closed for the day\nfinally\n"}
+  ]
+}

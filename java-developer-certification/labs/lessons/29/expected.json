@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Answers.java","sha256":"bf221ae058eb635e85e6bbee60b40bd1b22349fabc9480bb1c31e66654142b6b","kind":"prints","out":"main: no name\nsecond: no name\n"},
+    {"file":"Common.java","sha256":"0ed06d93fdb67acd877866ec9ce91579766f686b32c360196678bde509e7589c","kind":"prints","out":"1 NullPointerException\n2 ArrayIndexOutOfBoundsException\n3 ArithmeticException\n4 ClassCastException\n5 NumberFormatException\n6 UnsupportedOperationException\n7 StringIndexOutOfBoundsException\nInfinity\n8 fine\n"},
+    {"file":"Deep.java","sha256":"81080ae9651ae890e39e063cf1098158b7ca8939b7f1cbce861ee7835c83b456","kind":"throws","exception":"java.lang.AssertionError","message":"pages: -1","line":25,"out":"StackOverflowError true\n"},
+    {"file":"Own.java","sha256":"f597ee398b494a4c609d2c994cabccfb7c26d843a6b37e034836574b0207c53f","kind":"throws","exception":"LoanException","message":"bad loan","line":16,"out":"bad loan, Emma\njava.lang.NumberFormatException: For input string: \"x\"\n"},
+    {"file":"Trace.java","sha256":"9517d1afdc36019c4d09549958aff8688f53e84aa8cc455a41ccdeefacda6753","kind":"throws","exception":"java.lang.IllegalStateException","message":"only 3 copies","line":14,"out":"open\n"},
+    {"file":"Unreported.java","sha256":"d5e0c9cfe6cee1118f7c9319aa78a85f41a1f61c45a8db1de2c7104dd3464bc4","kind":"compile-error","errors":[{"code":"compiler.err.except.never.thrown.in.try","line":8,"message":"exception java.io.IOException is never thrown in body of corresponding try statement"},{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":5,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]}
+  ]
+}

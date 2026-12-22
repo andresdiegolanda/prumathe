@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Bound.java","sha256":"456874f1a734cb33c7311cafa974a550e97ca96d2d23bebab426ad3eb00c0146","kind":"prints","out":"310\n"},
+    {"file":"Compose.java","sha256":"ca3e1e2c14762a2d2d36feb9ef655359c8d4c82e6c789f83bc3477002a820d9a","kind":"prints","out":"35\n"},
+    {"file":"ComposeBefore.java","sha256":"290321751199331cbfde6b3105f40d37ce18f07b9d8ee37b9f1bd9837fd1cfe5","kind":"prints","out":"42\n"},
+    {"file":"ComposeFit.java","sha256":"0b752bc11854efecd5bf88edfa53c016877e25e015dc5167e9133fb765e9a1a2","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":10,"message":"method andThen in interface java.util.function.Function<T,R> cannot be applied to given types;\n  required: java.util.function.Function<? super java.lang.String,? extends V>\n  found:    java.util.function.Function<java.lang.Integer,java.lang.Integer>\n  reason: cannot infer type-variable(s) V\n    (argument mismatch; java.util.function.Function<java.lang.Integer,java.lang.Integer> cannot be converted to java.util.function.Function<? super java.lang.String,? extends V>)"}]},
+    {"file":"Families.java","sha256":"0434167fd67fa28eb4948818b67a88e80ca13076c5a8bbc2188fd56c36d67a59","kind":"prints","out":"31\n"},
+    {"file":"Maker.java","sha256":"3e35530c2844c1e715f68a81f2efe7c1b5b05e4197a4e4d9ed662e62de722276","kind":"prints","out":"310\n"},
+    {"file":"Static.java","sha256":"521292c7ed1e22b7123edada886ca6c19374e22f68766666b37cbb66d53f2885","kind":"prints","out":"155\n"},
+    {"file":"Unbound.java","sha256":"f824dabb2e591daa9560983d0bebe565d2501e529eb16da4c70786a0fa0f2d6d","kind":"prints","out":"310\n"}
+  ]
+}

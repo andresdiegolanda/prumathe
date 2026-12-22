@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"c1.java","sha256":"97da403ddb3e04191888ce5fac2e4c6e9828726e38af2c7febff16326005e763","kind":"prints","out":"cab\n"},
+    {"file":"c2.java","sha256":"1ebb803f496b7607eeeedf136885988e5b76e4a74ba80c888fa8dbc07e067083","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":4,"message":"variable s is already defined in method main(java.lang.String[])"}]}
+  ]
+}

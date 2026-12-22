@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"Order.java","sha256":"016d95bc499f8aa7048d3abea1fde758d3c3f2b452484bb9c0b318d1328255cb","kind":"prints","out":"nobody\n"},
+    {"file":"OrderBoth.java","sha256":"ef29ea02edf2c6d335a15c083e5b1803a41d67e2c6092aa83a70f04f5a00fd16","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.types.must.be.disjoint","line":6,"message":"Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.NullPointerException is a subclass of alternative java.lang.RuntimeException"}]},
+    {"file":"OrderMulti.java","sha256":"fc0722713c34faf9c9087979d5e30d9269d196c5736db41ec60de65122a57211","kind":"prints","out":"one of two\n"},
+    {"file":"OrderWide.java","sha256":"474b34202ea6a583b7305af30662e75abe1e89c7802eea3540b1afc3e299c624","kind":"compile-error","errors":[{"code":"compiler.err.except.already.caught","line":7,"message":"exception java.lang.NullPointerException has already been caught"}]},
+    {"file":"Returned.java","sha256":"88c4164bf9850956492174b645bdf5acf5529c3305cb4afbbc8a25e1f7ce1886","kind":"prints","out":"bye\n21\n"},
+    {"file":"ReturnedLost.java","sha256":"be6a0700b823754300ee849e38c1f089f96874fdd7f6bdbd419249400fa2d375","kind":"prints","out":"0\n"},
+    {"file":"ReturnedTwice.java","sha256":"3a13ea3a5444bc903ca11451c650c06feb06dbf621943f148d89c86570c9cafb","kind":"prints","out":"0\n"},
+    {"file":"Ways.java","sha256":"aedbf64c9ea8cc3d860fa1b5d2556f67cba778dd7f96b70b8f7a122878400261","kind":"prints","out":"10\nread\nnext\nopen\n"},
+    {"file":"WaysCaught.java","sha256":"271b8b893537a2c347c74435f146b88a71ce4e9e9c5306e1f3f3aca5635c8787","kind":"prints","out":"not a number\nread\nnext\nopen\n"},
+    {"file":"WaysNot.java","sha256":"d886574cddb821bea598197bff190d99dcb45620f63203955f23efb00e0a3de8","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":8,"out":"read\n"}
+  ]
+}

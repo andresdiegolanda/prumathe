@@ -7,8 +7,9 @@
    the drawing: pool (the String pool, as a part of the heap), cache (the wrappers that boxing
    reuses), returned (what a call answered and no variable received), lost (the count of the
    objects nothing reaches), classes (the class area, beside the heap: a box per initialized
-   class, with its static fields), layers (an object with a part for each class of its chain) and
-   labels (the declared type at the start of each arrow). Its panel, one of PANELS, draws beside memory what a line does
+   class, with its static fields), layers (an object with a part for each class of its chain),
+   labels (the declared type at the start of each arrow), unwind (a throw frame by frame, and what an
+   exception carries) and lambdas (what the object of a lambda captured). Its panel, one of PANELS, draws beside memory what a line does
    with values, where it goes, or what the compiler decides. Runs in Node too, for
    scripts/check.mjs. */
 (() => {
@@ -55,10 +56,19 @@
      between the one of the step before and its own: 3.01 is step 4 with nothing evaluated yet,
      3.02 with one part. walk lists the steps of a recording with those, when the model shows them. */
   const partOf = (i, k) => Number((i - 1 + (k + 1) / 100).toFixed(2));
-  const walk = (trace, show = {}) => trace.steps.flatMap((s, i) => [...(show.panel === 'tape' && i > 0 && rowsOf(s).length > 1 ? rowsOf(s).map((_, k) => partOf(i, k)) : []), i]);
+  /* A throw leaves the frames one by one, and the JVM does it at once: after the step of a throw
+     come the ones with a frame less each, up to the frame where something waits for the exception or,
+     when nothing does, until there is none. 7.02 is step 7 with two frames left. */
+  const fallsOf = (s) => (s.thrown ? s.thrown.length - (s.thrown.at(-1)[2] ? 1 : 0) : 0);
+  const fallOf = (i, k) => Number((i + k / 100).toFixed(2));
+  const walk = (trace, show = {}) => trace.steps.flatMap((s, i) => [...(show.panel === 'tape' && i > 0 && rowsOf(s).length > 1 ? rowsOf(s).map((_, k) => partOf(i, k)) : []), i, ...Array.from({ length: fallsOf(s) }, (_, k) => fallOf(i, k + 1))]);
   function stepAt(trace, key) {
-    const i = Math.ceil(key);
+    const i = Math.ceil(key), low = Math.floor(key);
     if (i === key) return { i, s: trace.steps[i], prev: i > 0 ? trace.steps[i - 1] : null };
+    if (trace.steps[low].thrown) {
+      const s = trace.steps[low], left = Math.round((key - low) * 100), stay = s.stack.length - left;
+      return { i: low, s: { ...s, left, line: s.thrown[left] ? s.thrown[left][1] : s.line, stack: s.stack.map((f, n) => (n < stay ? f : { ...f, vars: [], size: f.vars.length, ghost: true })) }, prev: s };
+    }
     const k = Math.round((key - i + 1) * 100) - 1, done = trace.steps[i], prev = trace.steps[i - 1];
     // Memory is still the one of the step before, except for the variables a part has already changed.
     const now = new Map(rowsOf(done).slice(0, k).filter((r) => r.now).map((r) => r.now));
@@ -74,12 +84,14 @@
   // The parts of an object, from Object down: each class with the fields it declares.
   const layersOf = (o) => o.chain.map((name, k) => [name, o.fields.map((f, n) => [f, n]).filter(([f]) => (f[3] || o.chain.at(-1)) === name && (f[3] || k === o.chain.length - 1))]);
   const LAYER = 12;
+  // Beside the panels that draw the functions themselves, the object of a lambda is only its name and what it captured.
+  const slim = (show) => ['pieces', 'pipe'].includes(show.panel);
   /* Where every object of a recording goes on the heap: an object keeps its place in every step.
      The parts of the heap that have a name, when the model shows them, come first: each one is a
      region with its objects inside. The objects go down one column while it has room, so that an
      arrow from the stack crosses no other object; the second column is for what does not fit. */
   function layout(trace, show = {}) {
-    const objects = new Map(), long = new Set(), classes = new Map();
+    const objects = new Map(), long = new Set(), classes = new Map(), carries = new Map();
     // With the class area, the heap is its left half, one column of objects, and the classes the right one.
     const area = show.classes ? { x: HEAP.x + 134, w: 122 } : null, heapW = area ? 128 : HEAP.w;
     let statics = 0;
@@ -88,7 +100,8 @@
       if (!area) statics = Math.max(statics, s.statics.length);
       for (const o of s.heap) {
         if (!objects.has(o.id) && (show.returned || !o.unheld)) objects.set(o.id, o);
-        if (o.said && o.text && o.text.length > 18) long.add(o.id);
+        if ((o.said && o.text && o.text.length > 18) || (o.throwable && (o.type.length > 17 || (o.message || '').length > 19))) long.add(o.id);
+        if (o.throwable) carries.set(o.id, Math.max(carries.get(o.id) || 0, (o.suppressed ? 1 : 0) + (o.cause ? 1 : 0)));
       }
     }
     // The panel of the lesson: the place of the heap when there is no object, its bottom when there is.
@@ -98,7 +111,7 @@
     const staticsTop = HEAP.y + heapH - (statics ? 26 + 24 * statics : 0);
     const bottom = staticsTop - (show.lost ? 20 : 0);
     const list = [...objects.values()].sort((a, b) => a.id - b.id);
-    const height = (o) => (o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
+    const height = (o) => (o.throwable ? 37 + 24 * ((o.fields || []).length + carries.get(o.id)) : o.lambda ? (slim(show) ? 21 : 36) + 24 * o.fields.length : o.items ? 56 : show.layers && o.chain && o.fields ? 19 + LAYER * o.chain.length + 24 * o.fields.length : o.fields ? 22 + 24 * Math.max(show.panel === 'levels' ? 0 : 1, o.fields.length) : o.said || (show.panel && o.opaque) ? 37 : 42);
     const place = new Map(), regions = [];
     let top = HEAP.y + 8;
     for (const kind of REGIONS) {
@@ -206,6 +219,10 @@
       return { step: undefined, mark: (b.mark || []).map(fixed).filter(Boolean), at: b.at ? fixed(b.at) || undefined : undefined, bad: step === -1 ? ['step'] : [] };
     }
     const bad = [];
+    if (b.falls !== undefined) {
+      if (b.falls > 0 && b.falls <= fallsOf(trace.steps[step])) step = fallOf(step, b.falls);
+      else bad.push('falls ' + b.falls);
+    }
     if (b.eval !== undefined) {
       if (step > 0 && b.eval < rowsOf(trace.steps[step]).length) step = partOf(step, b.eval);
       else bad.push('eval ' + b.eval);
@@ -245,9 +262,17 @@
     funnel: { min: 146, en: 'THE FUNNEL', es: 'EL EMBUDO' },
     planes: { min: 142, en: 'TWO PLANES', es: 'DOS PLANOS' },
     through: { min: 144, en: 'WHAT GOES THROUGH', es: 'QUÉ PASA' },
+    unwind: { min: 136, en: 'ON ITS WAY', es: 'EN CAMINO' },
+    risks: { min: 150, en: 'WHO ANSWERS FOR IT', es: 'QUIÉN RESPONDE' },
+    ways: { min: 142, en: 'THE WAYS OF A TRY', es: 'LOS CAMINOS DE UN TRY' },
+    closing: { min: 132, en: 'CLOSED IN REVERSE ORDER', es: 'SE CIERRAN EN ORDEN INVERSO' },
+    levels: { min: 146, en: 'TWO GATES', es: 'DOS PUERTAS' },
+    shape: { min: 152, en: 'DOES IT FIT?', es: '¿ENCAJA?' },
+    pieces: { min: 134, en: 'WHAT GOES IN, WHAT COMES OUT', es: 'QUÉ ENTRA, QUÉ SALE' },
+    pipe: { min: 100, en: 'ONE AFTER THE OTHER', es: 'UNA DESPUÉS DE LA OTRA' },
   };
   // The panels about what the compiler decides: they are drawn too when it stops the program.
-  const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through'];
+  const DECIDES = ['gate', 'fences', 'dispatch', 'override', 'tree', 'cast', 'funnel', 'planes', 'through', 'risks', 'ways', 'closing', 'shape', 'pieces', 'pipe'];
   const rowsOf = (s) => (s.tape || []).flatMap((r) => r.rows);
   // Text of a fixed width whatever the font: n characters of w each.
   const fixed = (x, y, s, size, w, fill, more = '') => (s ? text(x, y, s, size, fill, `textLength="${(s.length * w).toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="mem-pre" ${MONO} ${more}`) : '');
@@ -1111,8 +1136,264 @@
     return g + node('p:result', end, end, verdict(r, C, end, C.blue));
   };
 
-  function draw(trace, i, lay, env, visible) {
+  // ---- The panels of exceptions, resources, loggers and functions.
 
+  // The last step, up to one, where something was thrown: -1 when nothing was.
+  const thrownAt = (trace, i) => {
+    for (let k = i; k >= 0; k--) if (trace.steps[k].thrown) return k;
+    return -1;
+  };
+  const flown = (step) => step.heap.find((o) => o.id === step.flying);
+  const endOf = (a) => (a.finally ? a.finally[1] : a.catches.length ? a.catches.at(-1).to : a.body[1]);
+  // The try a panel talks about: the smallest one around a line or, when there is none, the first one of the program.
+  const tryAt = (list, line) => list.filter((a) => line >= a.line && line <= endOf(a)).sort((a, b) => endOf(a) - a.line - (endOf(b) - b.line))[0] || list[0];
+
+  // The way of an exception: the frames it goes through, from the one that threw it, and the one where something waits for it.
+  PANEL.unwind = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, y0 = r.y + (r.whole ? 10 : 19), from = thrownAt(trace, i), mid = r.x + r.w / 2;
+    if (from < 0) return node('p:none', t('No exception yet', 'Todavía ninguna excepción'), t('No line has thrown anything yet.', 'Ninguna línea tiró nada todavía.'), text(mid, y0 + 34, t('no line has thrown anything yet', 'ninguna línea tiró nada todavía'), 10.2, C.muted, 'text-anchor="middle"'));
+    const step = trace.steps[from], path = step.thrown, ex = flown(step), last = path.at(-1), lands = last[2] > 0;
+    const gone = s.left !== undefined ? s.left : from === i ? 0 : path.length - 1, here = lands && gone === path.length - 1;
+    const a = lands && (trace.tries || []).filter((x) => x.in === last[0]).sort((x, y) => y.line - x.line).find((x) => last[1] >= x.line && last[1] <= endOf(x)), takes = a && a.catches.some((k) => k.line === last[2]), late = a && !takes && a.finally && last[2] >= a.finally[0];
+    let g = node('p:exception', ex.type, t(`What travels: an object of class ${ex.type}.`, `Lo que viaja: un objeto de la clase ${ex.type}.`), `<rect x="${r.x + 6}" y="${y0}" width="${r.w - 12}" height="17" rx="5" fill="${C.white}" stroke="${C.red}"/>` + text(r.x + 13, y0 + 12, cut(`${ex.type}${ex.message ? ': ' + ex.message : ''}`, 38), 9.8, C.red, `font-weight="700" ${MONO}`));
+    const top = y0 + 21, pitch = Math.min(24, (r.y + r.h - top - 24) / path.length), h = pitch - 3;
+    path.forEach(([method, line], k) => {
+      const y = top + k * pitch, end = k === path.length - 1, left = k < gone, now = k === gone, ok = now && here;
+      const right = left ? t('no catch: it leaves', 'sin catch: se va') : ok ? (takes ? t(`catch in line ${last[2]}`, `catch en la línea ${last[2]}`) : late ? t(`finally first, line ${last[2]}`, `primero el finally, línea ${last[2]}`) : t('closes its resources', 'cierra sus recursos')) : now ? t('is there a catch here?', '¿hay un catch acá?') : '';
+      const says = left ? t(`${method} had nothing waiting for it. Its frame is gone, and the line where it was is not finished.`, `${method} no tenía nada que la esperara. Su marco se fue, y la línea en la que estaba no se termina.`) : ok ? t(`${method} has something for it, and its frame stays.`, `${method} tiene algo para ella, y su marco se queda.`) : t(`${method} is in line ${line}.`, `${method} está en la línea ${line}.`);
+      g += node('p:' + method, method, says, `<rect x="${r.x + 6}" y="${y}" width="${r.w - 12}" height="${h}" rx="4" fill="${ok ? C.mint : now ? C.amber : C.white}" stroke="${ok ? C.green : now ? C.orange : left ? C.red : C.line}" stroke-width="${now ? 1.8 : 1}"${left ? ' stroke-dasharray="4 3"' : ''}/>` + text(r.x + 13, y + h / 2 + 3.4, cut(method, 11), 10, left ? C.muted : C.ink, `font-weight="650" ${MONO}`) + text(r.x + 84, y + h / 2 + 3.2, t(`line ${line}`, `línea ${line}`), 8.8, C.muted) + text(r.x + r.w - 26, y + h / 2 + 3.2, right, 9, left ? C.red : ok ? C.green : C.ink, 'text-anchor="end"') + text(r.x + r.w - 16, y + h / 2 + 4, left ? '✗' : ok ? '✓' : end && !now ? '·' : '', 11.5, left ? C.red : ok ? C.green : C.muted, 'text-anchor="middle" font-weight="700"'));
+    });
+    const out = !lands && gone === path.length;
+    const end = out ? t('no frame is left: the thread ends', 'no queda ningún marco: el hilo termina') : here ? (takes ? t(`the catch takes it, and the program goes on`, `el catch la toma, y el programa sigue`) : t('it stops for a moment, and then goes on', 'se detiene un momento, y después sigue')) : t('it goes down the stack, frame by frame', 'baja por la pila, marco por marco');
+    return g + node('p:result', end, end, verdict(r, C, end, out ? C.red : here ? C.green : C.orange));
+  };
+
+  // Who answers for an exception: the classes above it, which say whether it is checked, and what each method does about it.
+  PANEL.risks = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env, list = trace.risks || [], error = (trace.errors || [])[0], y0 = r.y + (r.whole ? 12 : 20);
+    const useless = (trace.tries || []).flatMap((a) => a.catches).find((k) => error && k.line === error.line);
+    const first = list.find((x) => x.what === 'throw') || list[0], chain = (first ? first.chain : useless ? useless.above[0] : ['Throwable']).slice().reverse();
+    const free = chain.includes('RuntimeException') || chain.includes('Error'), W = r.w - 12;
+    // The classes, from Throwable down to the one that is thrown.
+    const gap = 9, bw = (W - gap * (chain.length - 1)) / chain.length;
+    let g = '';
+    chain.forEach((name, k) => {
+      const x = r.x + 6 + k * (bw + gap), end = k === chain.length - 1, frees = name === 'RuntimeException' || name === 'Error', size = Math.min(9.6, (bw - 6) / (name.length * 0.6));
+      g += node('p:' + name, name, end ? t(`${name}, the class of the exception.`, `${name}, la clase de la excepción.`) : frees ? t(`Everything under ${name} is unchecked.`, `Todo lo que está debajo de ${name} es no verificado.`) : t(`${name}, above it.`, `${name}, arriba de ella.`), `<rect x="${x}" y="${y0}" width="${bw}" height="20" rx="5" fill="${end ? C.amber : frees ? C.mint : C.white}" stroke="${end ? C.orange : frees ? C.green : C.line}" stroke-width="${end || frees ? 1.8 : 1}"/>` + text(x + bw / 2, y0 + 13.4, name, size.toFixed(1), end || frees ? C.ink : C.muted, `text-anchor="middle" font-weight="650" ${MONO}`));
+      if (k) g += `<path d="M${x - 1} ${y0 + 10}H${x - gap + 2}" stroke="${C.muted}" stroke-width="1.4" marker-end="url(#arrow-${C.muted.slice(1)})"/>`;
+    });
+    const kind = free ? t('unchecked: the compiler asks nobody about it', 'no verificada: el compilador no le pregunta a nadie') : t('checked: somebody has to answer for it', 'verificada: alguien tiene que responder por ella');
+    g += node('p:kind', kind, free ? t('Under RuntimeException or Error, an exception is unchecked.', 'Debajo de RuntimeException o de Error, una excepción es no verificada.') : t('It has neither RuntimeException nor Error above it: it is checked.', 'No tiene arriba ni RuntimeException ni Error: es verificada.'), text(r.x + r.w / 2, y0 + 34, kind, 9.8, free ? C.green : C.blue, 'text-anchor="middle" font-weight="650"'));
+    const rows = list.filter((x) => x.type === (first && first.type)).slice(0, 3), top = y0 + 41, pitch = Math.min(38, (r.y + r.h - top - 24) / Math.max(1, rows.length)), h = pitch - 4;
+    rows.forEach((x, k) => {
+      const y = top + k * pitch, ok = x.catch > 0 || x.declared, bad = !ok && !free;
+      const cell = (cx, on, label) => `<rect x="${cx}" y="${y + h / 2 - 8}" width="74" height="16" rx="8" fill="${on ? C.mint : C.panel}" stroke="${on ? C.green : C.line}"/>` + text(cx + 37, y + h / 2 + 3.2, label, 8.8, on ? C.ink : C.muted, `text-anchor="middle" ${MONO}`);
+      const says = free ? t('Nobody has to say anything.', 'Nadie tiene que decir nada.') : x.catch > 0 ? t(`The catch in line ${x.catch} answers.`, `Responde el catch de la línea ${x.catch}.`) : x.declared ? t('It declares it with throws: whoever calls it has to answer.', 'La declara con throws: tiene que responder quien lo llame.') : t('Neither a catch nor throws.', 'Ni un catch ni throws.');
+      g += node('p:' + x.in, `${x.in}, ${t('line', 'línea')} ${x.line}`, `${x.in}, ${t('line', 'línea')} ${x.line}: ${x.text}. ${says}`, `<rect x="${r.x + 6}" y="${y}" width="${W}" height="${h}" rx="5" fill="${C.white}" stroke="${bad ? C.red : C.line}" stroke-width="${bad ? 2 : 1}"/>` + text(r.x + 13, y + h / 2 + 3.4, cut(x.in, 7), 10, C.ink, `font-weight="700" ${MONO}`) + text(r.x + 58, y + h / 2 + 3, t(`l. ${x.line}`, `l. ${x.line}`), 8.6, C.muted) + cell(r.x + 82, x.catch > 0, 'catch') + cell(r.x + 160, x.declared, 'throws') + text(r.x + r.w - 14, y + h / 2 + 4, free && !ok ? '·' : ok ? '✓' : '✗', 11.5, free && !ok ? C.muted : ok ? C.green : C.red, 'text-anchor="middle" font-weight="700"'));
+    });
+    if (useless && !rows.length) g += node('p:catch', t(`catch, line ${useless.line}`, `catch, línea ${useless.line}`), t('The try has no line that can throw it.', 'El try no tiene ninguna línea que la pueda tirar.'), `<rect x="${r.x + 6}" y="${top}" width="${W}" height="30" rx="5" fill="${C.fail}" stroke="${C.red}" stroke-width="2"/>` + text(r.x + 13, top + 19, cut(`catch (${useless.types.join(' | ')})`, 32), 9.8, C.ink, `font-weight="650" ${MONO}`) + text(r.x + r.w - 16, top + 19, '✗', 11.5, C.red, 'text-anchor="middle" font-weight="700"'));
+    const loose = rows.find((x) => !x.catch && !x.declared), end = useless ? t('no line of the try can throw it', 'ninguna línea del try la puede tirar') : free ? t('it compiles, whoever answers', 'compila, responda quien responda') : loose ? t(`${loose.in}: nobody answers in line ${loose.line}`, `${loose.in}: nadie responde en la línea ${loose.line}`) : t('every method on its way answers', 'todos los métodos del camino responden');
+    return g + node('p:result', end, end, verdict(r, C, end, useless || (loose && !free) ? C.red : C.green));
+  };
+
+  // A try as the ways through it: its block, each catch and the finally, with the ones the program went through, what each catch said and the value that waits to be returned.
+  PANEL.ways = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, error = (trace.errors || [])[0], a = tryAt(trace.tries || [], error ? error.line : s.line);
+    if (!a) return '';
+    const y0 = r.y + (r.whole ? 10 : 19), blocks = [{ id: 'try', from: a.body[0], to: a.body[1], tail: a.body[0] === a.body[1] }, ...a.catches.map((k, n) => ({ id: String(k.line), from: k.line, to: k.to, k, n, tail: !a.finally && n === a.catches.length - 1 })), ...(a.finally ? [{ id: 'finally', from: a.finally[0], to: a.finally[1], tail: true }] : [])];
+    const inside = (b, l) => l >= b.from && (b.tail ? l <= b.to : l < b.to), steps = s ? trace.steps.slice(1, i + 1) : [], went = (b) => steps.some((x) => inside(b, x.line));
+    // What was thrown inside the block, and the catch that took it: the ones before it said no.
+    const ev = steps.filter((x) => x.thrown && x.thrown.some((p) => p[0] === a.in && inside(blocks[0], p[1]))).at(-1), entry = ev && ev.thrown.find((p) => p[0] === a.in && inside(blocks[0], p[1])), type = ev && flown(ev).type, took = entry ? a.catches.findIndex((k) => k.line === entry[2]) : -1;
+    // The value of a return: the one its variable had when the line ran.
+    const returned = (test) => {
+      const x = a.returns.filter((y) => test(y.line)).map((y) => ({ ...y, step: steps.findIndex((z) => z.line === y.line && !z.call) })).filter((y) => y.step >= 0).at(-1);
+      if (!x) return null;
+      const before = trace.steps[x.step], f = before && before.stack.at(-1), v = f && f.vars.find((y) => y[0] === x.text), told = trace.steps.flatMap((p) => p.told || []).find((m) => m.method === a.in), arrow = isRef(v ? v[2] : told && told.value);
+      return { ...x, value: arrow ? t('an arrow', 'una flecha') : v ? v[2] : x.text, it: arrow ? t('the arrow', 'la flecha') : t(`the ${v ? v[2] : x.text}`, `el ${v ? v[2] : x.text}`) };
+    };
+    const fin = blocks.at(-1).id === 'finally' ? blocks.at(-1) : null, first = returned((l) => !fin || !inside(fin, l)), second = fin && returned((l) => inside(fin, l));
+    const pitch = Math.min(36, (r.y + r.h - y0 - 24) / blocks.length), h = Math.min(27, pitch - 5), x0 = r.x + 26, w = r.w - 32, ended = !!s && steps.some((x) => (x.told || []).some((m) => m.method === a.in)), nowAt = s && !ended ? blocks.findIndex((b) => inside(b, s.line)) : -1;
+    let g = '', rail = null;
+    blocks.forEach((b, n) => {
+      const y = y0 + n * pitch, mid = y + h / 2, ran = went(b), now = n === nowAt && ran, bad = error && b.k && error.line >= b.from && (b.tail ? error.line <= b.to : error.line < b.to);
+      const said = !b.k || error ? '' : took === b.n ? 'yes' : ev && (took < 0 || b.n < took) ? 'no' : 'unasked';
+      const label = b.k ? `catch ${b.k.types.join(' | ')}` : b.id, split = b.k && b.k.types.length > 1, size = b.k ? 9.6 : 10.4;
+      const ret = b.id === 'try' ? first : b.id === 'finally' ? second : null, lost = ret === first && second;
+      const right = ret ? `return ${ret.value}` : b.id === 'try' && ev ? cut(type, 22) : '';
+      const says = b.id === 'try' ? (ev ? t(`The block was cut by a ${type}.`, `Al bloque lo cortó una ${type}.`) : ran ? t('The block ran, and nothing was thrown.', 'El bloque corrió, y no se tiró nada.') : t('The block has not run.', 'El bloque no corrió.')) : b.id === 'finally' ? t('It runs whatever the way was.', 'Corre sea cual sea el camino.') : bad ? t('The compiler does not accept this catch.', 'El compilador no acepta este catch.') : said === 'yes' ? t('It accepts the exception: it runs, and no other catch does.', 'Acepta la excepción: corre, y ningún otro catch lo hace.') : said === 'no' ? t('The exception is not of this type.', 'La excepción no es de este tipo.') : t('Nobody asked it.', 'Nadie le preguntó.');
+      if (ran) {
+        if (rail !== null) g += `<path d="M${r.x + 15} ${rail + 7}V${mid - 8}" stroke="${C.orange}" stroke-width="2" marker-end="url(#arrow-${C.orange.slice(1)})"/>`;
+        rail = mid;
+      }
+      g += `<circle cx="${r.x + 15}" cy="${mid}" r="5.5" fill="${now ? C.orange : ran ? C.green : C.white}" stroke="${ran ? 'none' : C.muted}"${ran ? '' : ' stroke-dasharray="2 2"'}/>`;
+      g += node('p:' + b.id, label, says, `<rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="5" fill="${bad ? C.fail : now ? C.amber : ran ? C.mint : C.white}" stroke="${bad ? C.red : now ? C.orange : ran ? C.green : C.line}" stroke-width="${bad || now ? 2 : 1.2}"${ran || error ? '' : ' stroke-dasharray="4 3"'}/>` + text(x0 + 8, split ? mid - 1.8 : mid + 3.5, split ? `catch ${b.k.types[0]}` : label, size, ran || error ? C.ink : C.muted, `font-weight="700" ${MONO}`) + (split ? text(x0 + 8, mid + 9, `    | ${b.k.types.slice(1).join(' | ')}`, size, ran || error ? C.ink : C.muted, `class="mem-pre" font-weight="700" ${MONO}`) : '') + (right ? text(x0 + w - 8, mid + 3.5, right, 9.4, ret ? (lost ? C.muted : C.purple) : C.red, `text-anchor="end" font-weight="700" ${MONO}`) : '') + (lost ? `<path d="M${x0 + w - 8 - right.length * 5.7} ${mid}H${x0 + w - 7}" stroke="${C.red}" stroke-width="1.5"/>` : '') + (b.k ? text(x0 + w - 12, mid + 4, bad ? '✗' : said === 'yes' ? '✓' : said === 'no' ? '✗' : '', 11.5, said === 'yes' ? C.green : C.red, 'text-anchor="middle" font-weight="700"') : ''));
+    });
+    const entered = went(blocks[0]);
+    const end = error ? (/already/.test(error.message) ? t(`line ${error.line}: a catch above already takes it`, `línea ${error.line}: un catch de arriba ya se la queda`) : /subclass/.test(error.message) ? t('one of the two already includes the other', 'una de las dos ya incluye a la otra') : t(`line ${error.line} does not compile`, `la línea ${error.line} no compila`)) : !entered ? t('the block has not started', 'el bloque todavía no empezó') : second ? (ev && took < 0 ? t(`it returns ${second.value}: the exception is lost`, `devuelve ${second.value}: la excepción se pierde`) : first ? t(`it returns ${second.value}: ${first.it} is lost`, `devuelve ${second.value}: ${first.it} se pierde`) : t(`it returns ${second.value}`, `devuelve ${second.value}`)) : first ? (ended ? t(`it returns ${first.value}`, `devuelve ${first.value}`) : t(`${first.it} is ready, and waits for finally`, `${first.it} ya está, y espera al finally`)) : ev && took >= 0 ? t(`the catch in line ${a.catches[took].line} takes it`, `la toma el catch de la línea ${a.catches[took].line}`) : ev ? t('no catch takes it: it goes on to the caller', 'ningún catch la toma: sigue hacia quien llamó') : t('nothing thrown: no catch runs', 'no se tiró nada: no corre ningún catch');
+    return g + node('p:result', end, end, verdict(r, C, end, error || (ev && took < 0) || second ? C.red : entered ? C.green : C.muted));
+  };
+
+  // The resources of a try, the last one opened on top, how each one is, and the exceptions around them: the one that goes out, the ones it carries and the one that is lost.
+  PANEL.closing = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, all = trace.tries || [], a = all.find((x) => x.resources.length) || all[0], error = (trace.errors || [])[0], y0 = r.y + (r.whole ? 12 : 19);
+    if (!a) return '';
+    const steps = s ? trace.steps.slice(0, i + 1) : [], inTry = (f) => f.method === a.in, list = a.resources.map((x) => {
+      let id = null, seen = false;
+      for (const p of steps) for (const f of p.stack.filter(inTry)) for (const v of f.vars) if (v[0] === x.name) ((seen = true), (id = v[2]));
+      const closes = (p) => p.stack.length > 1 && p.stack.at(-1).method === 'close' && p.stack.at(-1).vars.some((v) => v[0] === 'this' && v[2] === id);
+      const start = id && id !== 'null' ? steps.findIndex(closes) : -1, over = start >= 0 && !closes(steps.at(-1)), failed = start >= 0 && steps.some((p, k) => k >= start && p.thrown && p.thrown[0][0] === 'close' && closes(p));
+      return { ...x, state: error ? 'none' : !seen ? 'none' : id === 'null' ? 'null' : over ? 'closed' : start >= 0 ? 'closing' : 'open', start, failed };
+    });
+    const order = list.filter((x) => x.start >= 0).sort((x, y) => x.start - y.start), heap = s ? s.heap.filter((o) => o.throwable) : [], most = Math.max(0, ...(trace.steps || []).map((p) => p.heap.filter((o) => o.throwable).length));
+    const n = Math.max(1, list.length) + most, pitch = Math.min(24, (r.y + r.h - y0 - 24) / n), h = pitch - 3, plain = (x) => (trace.errors || []).some((e) => e.line === x.line && /AutoCloseable/.test(e.message)), bad = error && list.find(plain), loud = error && (trace.risks || []).find((x) => x.what === 'close' && x.checked && !x.catch && !x.declared);
+    const row = (k, id, name, right, says, fill, edge, ink, dash) => node('p:' + id, name, says, `<rect x="${r.x + 6}" y="${y0 + k * pitch}" width="${r.w - 12}" height="${h}" rx="5" fill="${fill}" stroke="${edge}" stroke-width="1.5"${dash ? ' stroke-dasharray="4 3"' : ''}/>` + text(r.x + 13, y0 + k * pitch + h / 2 + 3.4, cut(name, 24), 9.8, C.ink, `font-weight="700" ${MONO}`) + text(r.x + r.w - 13, y0 + k * pitch + h / 2 + 3.4, right, 9.2, ink, 'text-anchor="end" font-weight="650"'));
+    let g = '';
+    [...list].reverse().forEach((x, k) => {
+      const nth = order.indexOf(x) + 1, S = { none: ['', C.white, C.line, C.muted], null: [t('null: nothing to close', 'null: nada que cerrar'), C.panel, C.line, C.muted], open: [t('open', 'abierto'), C.mint, C.green, C.green], closing: [x.failed ? t('close() throws', 'close() tira') : t('closing', 'cerrándose'), C.amber, C.orange, x.failed ? C.red : C.ink], closed: [x.failed ? t(`${nth}: close() threw`, `${nth}: close() tiró`) : t(`closed: number ${nth}`, `cerrado: número ${nth}`), C.white, x.failed ? C.red : C.muted, x.failed ? C.red : C.ink] }[x.state];
+      const right = error ? (loud ? `close() throws ${loud.type}` : bad ? (plain(x) ? t('not AutoCloseable', 'no es AutoCloseable') : '') : t('only inside the try', 'solo adentro del try')) : S[0], wrong = error && (plain(x) || (loud && loud.line === x.line));
+      g += row(k, x.name, `${x.name}: ${x.type}`, right, `${x.name}. ${right}.`, error ? (wrong ? C.fail : C.white) : S[1], error ? (wrong ? C.red : C.line) : S[2], error ? (wrong ? C.red : C.muted) : S[3], x.state === 'closed' || x.state === 'null');
+    });
+    if (!list.length) g += row(0, 'hand', t('no resource', 'ningún recurso'), t(`close() by hand, line ${a.finally[0] + 1}`, `close() a mano, línea ${a.finally[0] + 1}`), t('The program calls close() by itself, in the finally.', 'El programa llama a close() por su cuenta, en el finally.'), C.white, C.line, C.muted, false);
+    const held = (o) => steps.some((p) => p.stack.some((f) => f.vars.some((v) => v[2] === '@' + o.id))), carried = (o) => heap.some((p) => (p.suppressed || []).includes('@' + o.id));
+    const role = (o) => (carried(o) ? 'carried' : s.flying === o.id || (held(o) && !o.gone) ? 'out' : o.gone && !held(o) ? 'lost' : o.gone ? 'done' : 'waits');
+    const later = s ? trace.steps.slice(i + 1) : [], again = heap.some((o) => role(o) === 'waits' && later.some((p) => p.flying === o.id));
+    heap.forEach((o, k) => {
+      const what = role(o), dead = what === 'lost' || (what === 'waits' && !later.some((p) => p.flying === o.id)), words = dead ? t('lost', 'perdida') : { carried: t('suppressed', 'suprimida'), out: again ? t('thrown by close()', 'la tiró close()') : t('the one that gets out', 'la que sale'), waits: t('waits', 'espera'), done: t('handled', 'atendida') }[what];
+      g += row(Math.max(1, list.length) + k, o.message || o.type, `${o.type}: ${o.message || ''}`, words, `${o.type}: ${o.message || ''}. ${words}.`, dead ? C.fail : what === 'carried' ? C.panel : C.white, dead ? C.red : what === 'out' ? C.orange : C.line, dead ? C.red : what === 'out' ? C.orange : C.muted, what === 'waits' || dead);
+    });
+    const lost = heap.some((o) => role(o) === 'lost' || (role(o) === 'waits' && !later.some((p) => p.flying === o.id))), open = list.filter((x) => x.state === 'open').length, closing = list.some((x) => x.state === 'closing');
+    const end = loud ? t('nobody answers for its close()', 'nadie responde por su close()') : bad ? t('the compiler does not know how to close it', 'el compilador no sabe cómo cerrarlo') : error ? t('the catch is outside: they are closed by then', 'el catch está afuera: ya se cerraron') : lost ? t('the first exception is lost', 'la primera excepción se pierde') : heap.some(carried) ? t('the first one gets out, and carries the other', 'sale la primera, y lleva a la otra') : again ? t('the first one waits: it is not forgotten', 'la primera espera: no se olvida') : !list.length ? t('nobody helps: it is all in your hands', 'nadie ayuda: todo queda en tus manos') : order.length && !open && !closing ? t('closed, before any catch or finally', 'cerrados, antes de cualquier catch o finally') : order.length ? t('the last one opened is the first one closed', 'el último en abrirse es el primero en cerrarse') : open ? t(`${open} open`, `${open} ${open > 1 ? 'abiertos' : 'abierto'}`) : t('nothing is open yet', 'todavía no se abrió nada');
+    return g + node('p:result', end, end, verdict(r, C, end, error || lost ? C.red : order.length ? C.green : C.muted));
+  };
+
+  // The levels, and the gates a message has to go through: the one of its logger and the one of each handler. A gate is open from its level up.
+  const LEVELS = [['SEVERE', 1000], ['WARNING', 900], ['INFO', 800], ['CONFIG', 700], ['FINE', 500], ['FINER', 400], ['FINEST', 300]];
+  const levelOf = (name) => (name === 'OFF' ? Infinity : name === 'ALL' ? -Infinity : (LEVELS.find((x) => x[0] === name) || [0, 0])[1]);
+  // The gates of a message: its logger, and then its handlers and the ones of its parents, while each logger passes it up.
+  function gatesOf(s, log) {
+    const f = s.stack.find((x) => x.vars.some((v) => v[0] === log.on)), v = f && f.vars.find((x) => x[0] === log.on), o = v && s.heap.find((x) => '@' + x.id === v[2]), list = s.loggers || [], own = o && list.find((x) => x.name === o.text);
+    if (!own) return null;
+    const handlers = [];
+    for (let l = own; l; l = l.up && l.parent !== null ? list.find((x) => x.name === l.parent) : null) for (const [name, level] of l.handlers) handlers.push({ name, level, of: l.name });
+    let from = own;
+    while (from.level === null && from.parent !== null) from = list.find((x) => x.name === from.parent);
+    return { logger: { name: own.name, level: own.counts, from: from.name }, handlers, passes: levelOf(log.level) >= levelOf(own.counts) };
+  }
+  PANEL.levels = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, y0 = r.y + (r.whole ? 10 : 19), log = about(trace.logs || [], c), sent = trace.steps.slice(1, i + 1).some((x) => x.line === log.line), G = gatesOf(s, log);
+    const top = y0 + 27, pitch = Math.min(15, (r.y + r.h - top - 24) / 7), rowY = (k) => top + k * pitch, at = LEVELS.findIndex((x) => x[0] === log.level), cols = G ? [{ ...G.logger, logger: true }, ...G.handlers] : [], cw = Math.min(78, 176 / Math.max(2, cols.length)), cx = (k) => r.x + 70 + k * cw;
+    const root = (name) => name || t('root', 'raíz');
+    let g = '';
+    LEVELS.forEach(([name], k) => (g += text(r.x + 10, rowY(k) + pitch / 2 + 3, name, 8.6, sent && k === at ? C.orange : C.muted, `${sent && k === at ? 'font-weight="700"' : ''} ${MONO}`)));
+    let reached = 0;
+    cols.forEach((q, k) => {
+      const x = cx(k) + 3, w = cw - 8, bar = levelOf(q.level), open = LEVELS.filter((l) => l[1] >= bar).length, asked = q.logger || G.passes, ok = asked && levelOf(log.level) >= bar;
+      if (!q.logger && ok) reached++;
+      const says = q.logger ? t(`The logger ${root(q.name)} lets through ${q.level} and above${q.from !== q.name ? `, a level that it takes from ${root(q.from)}` : ''}.`, `El logger ${root(q.name)} deja pasar ${q.level} y lo que está arriba${q.from !== q.name ? `, un nivel que toma de ${root(q.from)}` : ''}.`) : t(`${q.name}, a handler of ${root(q.of)}, lets through ${q.level} and above.`, `${q.name}, un manejador de ${root(q.of)}, deja pasar ${q.level} y lo que está arriba.`);
+      g += node('p:' + (q.logger ? 'logger' : k === 1 ? 'handler' : 'handler' + k), q.name, says, `<rect x="${x}" y="${y0}" width="${w}" height="${27 + 7 * pitch}" rx="5" fill="${C.white}" stroke="${q.logger ? C.blue : C.green}" stroke-width="1.4"/>` + (open ? `<rect x="${x + 2}" y="${top}" width="${w - 4}" height="${open * pitch}" rx="3" fill="${C.mint}"/>` : '') + (open < 7 ? `<path d="M${x + 1} ${top + open * pitch}H${x + w - 1}" stroke="${C.red}" stroke-width="2"/>` : '') + text(x + w / 2, y0 + 11, cut(root(q.name), Math.floor((w - 4) / 5.6)), 9.2, q.logger ? C.blue : C.green, `text-anchor="middle" font-weight="700" ${MONO}`) + text(x + w / 2, y0 + 21.5, cut(q.level + (q.logger && q.from !== q.name ? (cols.length > 2 ? '←' : ' ← ') + root(q.from) : ''), Math.floor((w - 2) / 4.2)), 7, C.muted, `text-anchor="middle" ${MONO}`) + (sent && asked ? text(x + w / 2, rowY(at) + pitch / 2 + 4, ok ? '✓' : '✗', 12, ok ? C.green : C.red, 'text-anchor="middle" font-weight="700"') : ''));
+    });
+    if (!cols.length) return g + node('p:none', t('No logger yet', 'Todavía ningún logger'), t('The logger of this program does not exist yet.', 'El logger de este programa todavía no existe.'), text(r.x + 160, top + 40, t('no logger yet', 'todavía ningún logger'), 10, C.muted, 'text-anchor="middle"'));
+    if (sent) {
+      const y = rowY(at) + pitch / 2, go = (x1, x2) => `<path d="M${x1} ${y}H${x2}" stroke="${C.orange}" stroke-width="2.4" marker-end="url(#arrow-${C.orange.slice(1)})"/>`;
+      g += node('p:message', log.text, t(`The message "${log.text}", of level ${log.level}.`, `El mensaje "${log.text}", de nivel ${log.level}.`), go(r.x + 50, cx(0) + 2) + (G.passes ? cols.slice(1).map((_, k) => go(cx(k) + cw - 5, cx(k + 1) + 2)).join('') : ''));
+    }
+    const stops = G.handlers.length - reached, end = !sent ? t('a gate is open from its level up', 'una puerta está abierta de su nivel para arriba') : !G.passes ? t(`"${log.text}" stops at the logger`, `"${log.text}" se queda en el logger`) : !G.handlers.length ? t('no handler: it goes nowhere', 'ningún manejador: no va a ningún lado') : reached === 0 ? t(`"${log.text}" passes the logger and no handler`, `"${log.text}" pasa el logger y ningún manejador`) : reached === 1 && !stops ? t(`"${log.text}" gets through both`, `"${log.text}" pasa por las dos`) : stops ? t(`"${log.text}" gets through ${reached} of ${reached + stops} handlers`, `"${log.text}" pasa por ${reached} de ${reached + stops} manejadores`) : t(`"${log.text}" gets through ${reached} handlers`, `"${log.text}" pasa por ${reached} manejadores`);
+    return g + node('p:result', end, end, verdict(r, C, end, !sent ? C.muted : reached ? C.green : C.red));
+  };
+
+  // A method reference written as the lambda it stands for: its parameters and its body.
+  function asLambda(f) {
+    if (f.kind === 'lambda') return { params: f.params, body: f.text.replace(/^.*?->\s*/, '') };
+    const used = new Map(), params = (f.in || []).map((type) => {
+      const n = type[0].toLowerCase(), k = (used.get(n) || 0) + 1;
+      used.set(n, k);
+      return k > 1 ? n + k : n;
+    });
+    const [first, ...rest] = params;
+    return { params, body: { new: `new ${f.on}(${params.join(', ')})`, static: `${f.on}.${f.name}(${params.join(', ')})`, bound: `${f.on}.${f.name}(${params.join(', ')})`, unbound: `${first}.${f.name}(${rest.join(', ')})` }[f.kind] };
+  }
+  // The shape of an interface over the one of a lambda or of a method reference: what goes in, the method, and what comes out.
+  PANEL.shape = (c) => {
+    const { trace, env, r, node } = c, { C, t } = env, f = about(trace.functions || [], c), error = (trace.errors || [])[0];
+    if (!f) return '';
+    const y0 = r.y + (r.whole ? 26 : 24), X = [r.x + 7, r.x + 76, r.x + 182], W = [64, 101, 67], like = asLambda(f), h = 25, y1 = y0 + 58, fit = (str, w, max = 10) => Math.min(max, (w - 7) / (Math.max(1, str.length) * 0.6)).toFixed(1);
+    const name = r.whole ? [r.x + 9, y0 - 5, `font-weight="700" ${MONO}`] : [r.x + r.w - 9, r.y + 13, `text-anchor="end" font-weight="700" ${MONO}`];
+    const box = (k, y, str, fill, edge, dash) => `<rect x="${X[k]}" y="${y}" width="${W[k]}" height="${h}" rx="${k === 1 ? 5 : 11}" fill="${fill}" stroke="${edge}" stroke-width="1.6"${dash ? ' stroke-dasharray="4 3"' : ''}/>` + text(X[k] + W[k] / 2, y + h / 2 + 3.4, str, fit(str, W[k]), C.ink, `text-anchor="middle" font-weight="650" ${MONO}`);
+    const go = (y, color) => [X[1], X[2]].map((x) => `<path d="M${x - 5} ${y + h / 2}h3" stroke="${color}" stroke-width="1.6"/>`).join('');
+    let g = '';
+    const target = f.target;
+    if (target) {
+      const into = f.in.join(', ') || t('nothing', 'nada');
+      g += node('p:target', target, t(`${target} has one abstract method, ${f.method}: it receives ${into} and gives ${f.out}.`, `${target} tiene un solo método abstracto, ${f.method}: recibe ${into} y da ${f.out}.`), text(name[0], name[1], target, 9.6, C.blue, name[2]) + box(0, y0, f.in.join(', ') || '( )', C.white, C.blue) + box(1, y0, f.method, C.white, C.blue) + box(2, y0, f.out, C.white, C.blue) + go(y0, C.blue));
+    } else g += node('p:target', t('No interface', 'Ninguna interfaz'), t('var takes its type from what is on its right, and a lambda has no type of its own.', 'var toma su tipo de lo que tiene a la derecha, y una lambda no tiene un tipo propio.'), text(name[0], name[1], 'var', 9.6, C.red, name[2]) + `<rect x="${X[0]}" y="${y0}" width="${r.w - 14}" height="${h}" rx="5" fill="${C.white}" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="5 4"/>` + text(r.x + r.w / 2, y0 + h / 2 + 3.4, t('which interface?', '¿qué interfaz?'), 10.5, C.red, 'text-anchor="middle" font-weight="650"'));
+    // Two methods can fit a reference, and then the compiler takes neither: what goes in and what comes out are right.
+    const vague = !!error && f.kind !== 'lambda' && /ambiguous/.test(error.message), edge = (ok) => (ok ? C.green : C.red), F = vague ? { in: true, out: true, throws: true } : f.fits, body = vague ? t('which one?', '¿cuál?') : cut(like.body, 22);
+    g += node('p:lambda', f.text, f.kind === 'lambda' ? t(`The lambda: ${f.text}.`, `La lambda: ${f.text}.`) : vague ? t(`${f.text} could be ${f.on}.${f.name}(${like.params[0]}) or ${like.params[0]}.${f.name}().`, `${f.text} podría ser ${f.on}.${f.name}(${like.params[0]}) o ${like.params[0]}.${f.name}().`) : t(`${f.text} means ${like.params.length === 1 ? like.params[0] : `(${like.params.join(', ')})`} -> ${like.body}.`, `${f.text} quiere decir ${like.params.length === 1 ? like.params[0] : `(${like.params.join(', ')})`} -> ${like.body}.`), box(0, y1, like.params.join(', ') || '( )', F.in ? C.mint : C.fail, edge(F.in)) + box(1, y1, body, F.throws && !vague ? C.amber : C.fail, F.throws && !vague ? C.orange : C.red) + box(2, y1, f.gives || (vague ? f.out : '…'), F.out ? C.mint : C.fail, edge(F.out)) + go(y1, C.orange) + text(r.x + 9, y1 + h + 12, cut(f.text, 36), 9.6, C.orange, `font-weight="700" ${MONO}`));
+    if (target)
+      [[0, F.in, t('what goes in', 'lo que entra')], [2, F.out, t('what comes out', 'lo que sale')]].forEach(([k, ok, says]) => {
+        const x = X[k] + W[k] / 2;
+        g += node(k ? 'p:out' : 'p:in', says, ok ? t(`${says}: it fits.`, `${says}: encaja.`) : t(`${says}: it does not fit.`, `${says}: no encaja.`), `<path d="M${x} ${y0 + h + 2}V${y1 - 2}" stroke="${edge(ok)}" stroke-width="1.6"${ok ? '' : ' stroke-dasharray="3 3"'}/><circle cx="${x}" cy="${(y0 + h + y1) / 2}" r="8" fill="${C.white}" stroke="${edge(ok)}"/>` + text(x, (y0 + h + y1) / 2 + 4, ok ? '✓' : '✗', 11.5, edge(ok), 'text-anchor="middle" font-weight="700"'));
+      });
+    if (!F.throws) g += node('p:throws', F.loose, t(`The body can throw ${F.loose}, a checked exception, and ${f.method} does not declare it.`, `El cuerpo puede tirar ${F.loose}, una excepción verificada, y ${f.method} no la declara.`), text(X[1] + W[1] / 2, y1 - 11, `✗ throws ${F.loose}`, 9, C.red, `text-anchor="middle" font-weight="700" ${MONO}`));
+    const other = error && F.in && F.out && F.throws, end = !target ? t('no interface says which shape it has', 'ninguna interfaz dice qué forma tiene') : vague ? t('two methods fit: it is ambiguous', 'encajan dos métodos: es ambigua') : other ? (/already defined/.test(error.message) ? t('its parameter has the name of a local variable', 'su parámetro se llama como una variable local') : /effectively final/.test(error.message) ? t('it captures a variable that changes', 'captura una variable que cambia') : t(`line ${error.line} does not compile`, `la línea ${error.line} no compila`)) : !F.in ? t('what goes in does not fit', 'lo que entra no encaja') : !F.throws ? t(`${f.method} does not declare ${F.loose}`, `${f.method} no declara ${F.loose}`) : !F.out ? t('what comes out does not fit', 'lo que sale no encaja') : t(`it fits: the object is a ${target.replace(/<.*$/, '')}`, `encaja: el objeto es un ${target.replace(/<.*$/, '')}`);
+    return g + node('p:result', end, end, verdict(r, C, end, error ? C.red : C.green));
+  };
+
+  // What went into a function of the program and what came out, the last time it ran up to a step.
+  function valuesOf(trace, i, f) {
+    const say = (v, p) => {
+      const o = isRef(v) && p.heap.find((x) => '@' + x.id === v);
+      return !o ? v : o.fields && o.type === 'Integer' ? o.fields[0][2] : o.text !== undefined ? `"${o.text}"` : o.type;
+    };
+    for (let k = i; k > 0; k--) {
+      const p = trace.steps[k], q = (p.told || []).filter((x) => x.at === f.body && (x.method === 'lambda' || x.method === f.name || f.kind === 'new')).at(-1);
+      if (q) return { k, in: q.with.map((v) => say(v, p)).join(', '), out: say(q.value, p) };
+      if (p.stack.at(-1).method === 'lambda' && p.stack.at(-1).line === f.body && p.call) return { k, in: p.stack.at(-1).vars.filter((v) => !(f.captures || []).includes(v[0])).map((v) => say(v[2], p)).join(', '), out: f.out === 'void' ? null : '…' };
+    }
+    return null;
+  }
+  // The functions of the program as pieces: the variable, what goes in, the method that is called and what comes out, with the values of its last call.
+  PANEL.pieces = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, list = (trace.functions || []).filter((f) => f.target).slice(0, 5), y0 = r.y + (r.whole ? 12 : 19), pitch = Math.min(34, (r.y + r.h - y0 - 4) / list.length), h = pitch - 4;
+    const cell = (x, y, w, str, fill, edge, ink, round) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${round}" fill="${fill}" stroke="${edge}" stroke-width="1.3"/>` + text(x + w / 2, y + h / 2 + 3.3, str, Math.min(9.6, (w - 6) / (Math.max(1, str.length) * 0.6)).toFixed(1), ink, `text-anchor="middle" font-weight="650" ${MONO}`);
+    return list
+      .map((f, k) => {
+        const y = y0 + k * pitch, v = s ? valuesOf(trace, i, f) : null, now = v && (v.k === i || s.line === f.body), into = f.in.join(', '), bad = (trace.errors || []).some((e) => e.line >= f.line && e.line <= f.to);
+        const says = t(`${f.variable || f.text} is a ${f.target}: ${f.method} receives ${into || 'nothing'} and gives ${f.out}.`, `${f.variable || f.text} es un ${f.target}: ${f.method} recibe ${into || 'nada'} y da ${f.out}.`) + (v ? t(` Last call: ${v.in || 'nothing'} in, ${v.out === null ? 'nothing' : v.out} out.`, ` Última llamada: entró ${v.in || 'nada'}, salió ${v.out === null ? 'nada' : v.out}.`) : '');
+        return node('p:' + (f.variable || k + 1), f.target, says, `<rect x="${r.x + 4}" y="${y - 1.5}" width="${r.w - 8}" height="${h + 3}" rx="6" fill="${bad ? C.fail : now ? C.amber : C.white}" stroke="${bad ? C.red : now ? C.orange : 'none'}"/>` + text(r.x + 9, y + h / 2 + 3.3, cut(f.variable || f.text, 8), 9.6, C.ink, `font-weight="700" ${MONO}`) + cell(r.x + 57, y, 62, v && v.in ? v.in : into || '( )', v && v.in ? C.mint : C.panel, v && v.in ? C.green : C.blue, v && v.in ? C.ink : C.blue, 9) + cell(r.x + 124, y, 56, f.method, C.white, C.line, C.ink, 4) + cell(r.x + 185, y, 62, v && v.out !== null ? v.out : f.out, v && v.out !== null ? C.mint : C.panel, v && v.out !== null ? C.green : C.blue, v && v.out !== null ? C.ink : C.blue, 9));
+      })
+      .join('');
+  };
+
+  // Two functions made into one: the value that goes in, the one that runs first, what it hands to the other, and what comes out.
+  PANEL.pipe = (c) => {
+    const { trace, i, s, env, r, node } = c, { C, t } = env, j = (trace.joins || [])[0];
+    if (!j) return '';
+    const y0 = r.y + (r.whole ? 30 : 20), W = [42, 52, 42, 52, 42], gap = (r.w - 12 - W.reduce((a, b) => a + b, 0)) / 4, X = W.map((_, k) => r.x + 6 + W.slice(0, k).reduce((a, b) => a + b + gap, 0)), y1 = y0 + 25, h = 26;
+    const run = (q) => {
+      const f = (trace.functions || []).find((x) => x.variable === q[0]);
+      return f && s ? valuesOf(trace, i, f) : null;
+    };
+    const a = run(j.first), b = run(j.second), size = (str, w) => Math.min(9.8, (w - 5) / (Math.max(1, str.length) * 0.6)).toFixed(1);
+    const at = [a && a.in, null, a && a.out !== '…' && a.out, null, b && b.out !== '…' && b.out], types = [j.first[1], '', j.first[2], '', j.second[2]];
+    let g = node('p:text', j.text, t(`${j.text}: ${j.first[0]} runs first, and what it gives goes into ${j.second[0]}.`, `${j.text}: primero corre ${j.first[0]}, y lo que da entra en ${j.second[0]}.`), text(r.x + r.w / 2, y0 + 8, j.text, 10.6, C.blue, `text-anchor="middle" font-weight="700" ${MONO}`));
+    [0, 2, 4].forEach((k) => {
+      const on = !!at[k], bad = k === 2 && !j.fits, str = on ? at[k] : types[k];
+      g += node(['p:in', '', 'p:middle', '', 'p:out'][k], str, k === 0 ? t(`What goes in: ${types[0]}.`, `Lo que entra: ${types[0]}.`) : k === 4 ? t(`What comes out: ${types[4]}.`, `Lo que sale: ${types[4]}.`) : bad ? t(`${j.first[0]} gives ${types[2]}, and ${j.second[0]} receives ${j.second[1]}.`, `${j.first[0]} da ${types[2]}, y ${j.second[0]} recibe ${j.second[1]}.`) : t(`What ${j.first[0]} hands to ${j.second[0]}: ${types[2]}.`, `Lo que ${j.first[0]} le pasa a ${j.second[0]}: ${types[2]}.`), `<rect x="${X[k]}" y="${y1}" width="${W[k]}" height="${h}" rx="11" fill="${bad ? C.fail : on ? C.mint : C.panel}" stroke="${bad ? C.red : on ? C.green : C.blue}" stroke-width="1.5"/>` + text(X[k] + W[k] / 2, y1 + h / 2 + 3.3, str, size(str, W[k]), on ? C.ink : bad ? C.red : C.blue, `text-anchor="middle" font-weight="650" ${MONO}`));
+    });
+    [[1, j.first, a], [3, j.second, b]].forEach(([k, q, v]) => {
+      const now = v && v.k === i;
+      g += node('p:' + q[0], q[0], t(`${q[0]}: ${q[1]} in, ${q[2]} out.`, `${q[0]}: entra ${q[1]}, sale ${q[2]}.`), `<rect x="${X[k]}" y="${y1 - 3}" width="${W[k]}" height="${h + 6}" rx="5" fill="${now ? C.amber : C.white}" stroke="${v ? C.orange : C.line}" stroke-width="${now ? 2 : 1.4}"/>` + text(X[k] + W[k] / 2, y1 + h / 2 + 3.4, q[0], size(q[0], W[k]), C.ink, `text-anchor="middle" font-weight="700" ${MONO}`));
+    });
+    [0, 1, 2, 3].forEach((k) => {
+      const x = X[k] + W[k] + 0.5, bad = k === 2 && !j.fits;
+      g += bad ? text(x + gap / 2, y1 + h / 2 + 4, '✗', 11, C.red, 'text-anchor="middle" font-weight="700"') : `<path d="M${x} ${y1 + h / 2}h${gap - 1}" stroke="${C.orange}" stroke-width="1.8"/>`;
+    });
+    const end = j.fits ? t(`first ${j.first[0]}, then ${j.second[0]}`, `primero ${j.first[0]}, después ${j.second[0]}`) : t(`${j.first[0]} gives ${j.first[2]}, ${j.second[0]} wants ${j.second[1]}`, `${j.first[0]} da ${j.first[2]}, ${j.second[0]} quiere ${j.second[1]}`);
+    return g + node('p:result', end, end, verdict(r, C, end, j.fits ? C.green : C.red));
+  };
+
+  function draw(trace, i, lay, env, visible) {
     const { C, t, details } = env;
     const { s, prev, i: at } = stepAt(trace, i), half = at !== i;
     const pre = `s${i}:`;
@@ -1154,7 +1435,7 @@
     g += node('code', t('Code', 'Código'), t('The code of the program. The orange line is the one that has just run; grey lines have not run yet.', 'El código del programa. La línea naranja es la que acaba de ejecutarse; las grises todavía no corrieron.'), code);
     if (s.line) {
       const y = CODE.y + 18 + (s.line - 1) * pitch;
-      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
+      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
     }
     // In a lesson about flow, the pointer says where it goes when it is not to the line below.
     const next = s.stack.length ? s.stack[s.stack.length - 1].line : 0;
@@ -1170,7 +1451,13 @@
     g += node('stack', t('Stack', 'Pila'), t('The stack: one frame for every call in progress. A frame keeps the local variables of its call, and goes away when the call ends.', 'La pila: un marco por cada llamada en curso. Un marco guarda las variables locales de su llamada, y se va cuando la llamada termina.'), stack);
     let fy = STACK.y + 8;
     s.stack.forEach((f, fi) => {
-      const top = fi === s.stack.length - 1, x = STACK.x + 6, w = STACK.w - 12, h = 24 + 28 * f.vars.length + (f.vars.length ? 2 : 6);
+      const size = f.size ?? f.vars.length, top = fi === s.stack.length - 1 - (s.left || 0), x = STACK.x + 6, w = STACK.w - 12, h = 24 + 28 * size + (size ? 2 : 6);
+      // A frame the exception has just gone through: it is no longer there.
+      if (f.ghost) {
+        g += `<rect x="${x}" y="${fy}" width="${w}" height="${h}" rx="6" fill="none" stroke="${C.red}" stroke-width="1.4" stroke-dasharray="5 4"/>` + text(x + 8, fy + 15, f.method, 11, C.muted, `font-weight="650" ${MONO}`) + text(x + w - 8, fy + 15, t('gone', 'se fue'), 9.5, C.red, 'text-anchor="end" font-weight="650"');
+        fy += h + 8;
+        return;
+      }
       g += `<rect x="${x}" y="${fy}" width="${w}" height="${h}" rx="6" fill="${C.white}" stroke="${top ? C.green : C.line}" stroke-width="${top ? 1.5 : 1}"/>` + text(x + 8, fy + 15, f.method, 11, top ? C.green : C.muted, `font-weight="650" ${MONO}`);
       f.vars.forEach((v, vi) => {
         const ry = fy + 22 + vi * 28;
@@ -1219,11 +1506,23 @@
       const p = lay.place.get(o.id), old = was(o), fresh = !!prev && !old;
       // A StringBuilder is the same object with another text: the change is inside its box.
       const moved = !!old && !!o.said && old.text !== o.text;
-      const edge = o.gone ? C.muted : fresh || moved ? C.orange : C.green;
-      const state = o.unheld ? t(' A call answered with it and no variable received it: nothing can reach it.', ' Una llamada lo devolvió y ninguna variable lo recibió: nada puede alcanzarlo.') : o.gone ? t(' Nothing reaches it any more: no variable holds an arrow to it.', ' Ya nada lo alcanza: ninguna variable guarda una flecha hacia él.') : o.flight ? t(' The call has just returned it: no variable holds it until its line ends.', ' La llamada acaba de devolverlo: ninguna variable lo guarda hasta que termine su línea.') : '';
-      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh ? 2 : 1.5}"${o.gone || o.flight ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
+      const flying = s.flying === o.id || (!!o.throwable && !o.gone && !s.stack.some((f) => f.vars.some((v) => v[2] === '@' + o.id)) && !s.heap.some((x) => (x.suppressed || []).includes('@' + o.id) || x.cause === '@' + o.id));
+      const edge = o.gone ? C.muted : flying ? C.red : fresh || moved ? C.orange : C.green;
+      const state = flying ? t(' No variable holds it: it is on its way.', ' Ninguna variable la guarda: está en camino.') : o.unheld ? t(' A call answered with it and no variable received it: nothing can reach it.', ' Una llamada lo devolvió y ninguna variable lo recibió: nada puede alcanzarlo.') : o.gone ? t(' Nothing reaches it any more: no variable holds an arrow to it.', ' Ya nada lo alcanza: ninguna variable guarda una flecha hacia él.') : o.flight ? t(' The call has just returned it: no variable holds it until its line ends.', ' La llamada acaba de devolverlo: ninguna variable lo guarda hasta que termine su línea.') : '';
+      let body = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${C.white}" stroke="${edge}" stroke-width="${fresh || flying ? 2 : 1.5}"${o.gone || o.flight || flying ? ' stroke-dasharray="4 3"' : ''}/><path d="M${p.x + 6} ${p.y}h${p.w - 12}a6 6 0 0 1 6 6v12h-${p.w}v-12a6 6 0 0 1 6-6z" fill="${edge}"/>` + text(p.x + 7, p.y + 13, cut(o.lambda ? 'λ ' + o.type : o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.name ? `${o.type.replace(/\.\d+$/, '')}.${o.name}${/\.\d+$/.test(o.type) ? ' {}' : ''}` : o.type, Math.floor(p.w / 6.6)), 10.5, C.white, `font-weight="650" ${MONO}`);
       let inside = '';
-      if (o.text !== undefined && !o.fields) {
+      const thin = slim(lay.show), lower = o.throwable ? 17 : o.lambda ? (thin ? 1 : 16) : 0;
+      if (o.throwable) body += text(p.x + p.w / 2, p.y + 31, o.message === undefined ? t('no message', 'sin mensaje') : cut(`"${o.message}"`, Math.floor(p.w / 6.4)), 10, o.message === undefined ? C.muted : C.ink, `text-anchor="middle" ${o.message === undefined ? '' : MONO}`);
+      if (o.lambda && !thin) body += text(p.x + 7, p.y + 30, o.lambda.text && !o.lambda.text.includes('->') ? cut(o.lambda.text, 20) : o.lambda.line ? t(`body: line ${o.lambda.line}`, `cuerpo: línea ${o.lambda.line}`) : t('made by the JDK', 'la arma el JDK'), 9.4, C.muted);
+      // What an exception carries: the one that caused it, and the ones that were suppressed.
+      if (o.throwable)
+        [...(o.cause ? [[t('cause', 'causa'), [o.cause], 'cause']] : []), ...(o.suppressed ? [[t('suppressed', 'suprimidas'), o.suppressed, 'suppressed']] : [])].forEach(([name, list, id], k) => {
+          const ry = p.y + 37 + 24 * ((o.fields || []).length + k), w = 54 / list.length;
+          inside += text(p.x + 6, ry + 14, name, 9, C.purple, 'font-weight="650"') + node(`f:${o.id}:${id}`, name, id === 'cause' ? t('The exception that caused this one: getCause gives it.', 'La excepción que causó esta: la da getCause.') : t('The exceptions that were thrown while the resources were closed: getSuppressed gives them.', 'Las excepciones que se tiraron al cerrar los recursos: las da getSuppressed.'), list.map((v, n) => valueBox(p.x + p.w - 59 + n * w, ry + 1, w - (list.length > 1 ? 2 : 0), 18, v, !!old && !old[id], p)).join(''));
+        });
+      if (o.throwable && !o.fields) {
+        // An exception of the JDK: its message is all it shows.
+      } else if (o.text !== undefined && !o.fields) {
         if (moved) body += `<rect x="${p.x + 4}" y="${p.y + 20}" width="${p.w - 8}" height="${p.h - 23}" rx="4" fill="${C.amber}"/>`;
         body += text(p.x + p.w / 2, p.y + (o.said ? 31 : 33), cut((o.opaque ? o.text : `"${o.text}"`).replace(/\n/g, '\\n'), Math.floor(p.w / 6.5)), 10.5, C.ink, `text-anchor="middle" ${MONO}`);
       } else if (o.opaque) {
@@ -1247,14 +1546,14 @@
           }
         }
         o.fields.forEach((f, k) => {
-          const ry = place.has(k) ? place.get(k) : p.y + 20 + k * 24, changed = !!old && old.fields[k][2] !== f[2];
+          const ry = place.has(k) ? place.get(k) : p.y + 20 + lower + k * 24, changed = !!old && old.fields[k][2] !== f[2];
           // What the compiler adds to an object of an inner or a local class: the outer object and the copies of what it captured.
-          const outer = f[0].startsWith('this$'), copy = f[0].startsWith('val$'), name = outer ? `${f[1]}.this` : copy ? f[0].slice(4) : f[0], step = wrote.get(`@${o.id}.${fieldKey(o, f)}`);
+          const outer = f[0].startsWith('this$'), copy = f[0].startsWith('val$') || !!(o.lambda && o.lambda.line), name = outer ? `${f[1]}.this` : f[0].startsWith('val$') ? f[0].slice(4) : f[0], step = wrote.get(`@${o.id}.${fieldKey(o, f)}`);
           inside += text(p.x + 6, ry + 9, outer ? t('hidden', 'oculta') : copy ? cut(`${f[1]} ${t('copy', 'copia')}`, 11) : cut(f[1], 9), 8, outer || copy ? C.purple : C.blue, MONO) + text(p.x + 6, ry + 20, cut(name, outer ? 11 : 9), outer ? 8.6 : 10.5, C.ink, MONO);
           inside += node(`f:${o.id}:${fieldKey(o, f)}`, `${f[1]} ${name}`, outer ? t(`The hidden arrow of an inner object: ${name}, the ${f[1]} it was created from. It holds ${holds(f[2])}.`, `La flecha oculta de un objeto interno: ${name}, el ${f[1]} desde el que se creó. Guarda ${holds(f[2])}.`) : copy ? t(`A copy of the local variable ${name}, made when the object was created. It holds ${holds(f[2])}.`, `Una copia de la variable local ${name}, hecha al crear el objeto. Guarda ${holds(f[2])}.`) : t(`Field ${f[0]} of this ${o.type} object, declared ${f[1]}${f[3] ? ' in ' + f[3] : ''}. It holds ${holds(f[2])}.`, `Campo ${f[0]} de este objeto ${o.type}, declarado ${f[1]}${f[3] ? ' en ' + f[3] : ''}. Guarda ${holds(f[2])}.`), valueBox(p.x + p.w - 59, ry + 3, 54, 18, f[2], changed, p, f[1])) + (step ? badge(p.x + p.w - 60, ry + 12, step.n, step.step === at ? C.orange : C.green, C.white) : '');
         });
       }
-      const what = o.items ? t(`An array ${o.type} with ${o.items.length} elements: one object on the heap, with one box per element.`, `Un arreglo ${o.type} de ${o.items.length} elementos: un objeto en el montón, con una caja por elemento.`) : o.text !== undefined && !o.fields && !o.opaque ? t(`A String object with the text "${o.text}".`, `Un objeto String con el texto "${o.text}".`) : t(`An object of class ${o.type}, on the heap.`, `Un objeto de la clase ${o.type}, en el montón.`) + (o.said ? t(` Its toString answers ${o.text}`, ` Su toString contesta ${o.text}`) : '');
+      const what = o.lambda ? t(`The object that a lambda gives: its class implements ${o.type}.`, `El objeto que da una lambda: su clase implementa ${o.type}.`) + (o.lambda.line ? t(` Its body is in line ${o.lambda.line}, and it has not run because of being here.`, ` Su cuerpo está en la línea ${o.lambda.line}, y no corrió por estar acá.`) : '') : o.items ? t(`An array ${o.type} with ${o.items.length} elements: one object on the heap, with one box per element.`, `Un arreglo ${o.type} de ${o.items.length} elementos: un objeto en el montón, con una caja por elemento.`) : o.text !== undefined && !o.fields && !o.opaque ? t(`A String object with the text "${o.text}".`, `Un objeto String con el texto "${o.text}".`) : t(`An object of class ${o.type}, on the heap.`, `Un objeto de la clase ${o.type}, en el montón.`) + (o.said ? t(` Its toString answers ${o.text}`, ` Su toString contesta ${o.text}`) : '');
       g += node(`o:${o.id}`, o.type, what + state, body) + inside;
     }
     // The count a lesson about reachability asks for: the objects of this step that nothing reaches.
@@ -1310,7 +1609,8 @@
     if (trace.kind === 'compile-error') red = trace.errors.map((x) => `${trace.file}:${x.line}: error: ${x.message.split('\n')[0]}`);
     else {
       lines = s.out ? s.out.replace(/\n$/, '').split('\n') : [];
-      if (s.exception) red = [`Exception in thread "main" ${s.exception.type}${s.exception.message ? ': ' + s.exception.message : ''}`];
+      // While the frames are leaving, the end of the thread has not printed anything yet.
+      if (s.exception && (s.left || 0) >= fallsOf(s)) red = [`Exception in thread "main" ${s.exception.type}${s.exception.message ? ': ' + s.exception.message : ''}`];
     }
     // A line longer than the console goes on in the next one, as in a terminal.
     const WIDE = 102;
@@ -1379,8 +1679,8 @@
       const decides = DECIDES.includes(shows.panel) ? shows.panel : null;
       return { svg: titles(env, true, { decides }) + drawError(trace, env, decides), story, view: VIEW };
     }
-    const lay = layout(trace, shows), show = state.__step !== undefined ? state.__step : trace.steps.length - 1;
-    return { svg: titles(env, false, lay) + walk(trace, lay.show).map((i) => draw(trace, i, lay, env, i === show)).join(''), story, view: VIEW };
+    const lay = layout(trace, shows), steps = walk(trace, lay.show), show = state.__step !== undefined ? state.__step : steps.at(-1);
+    return { svg: titles(env, false, lay) + steps.map((i) => draw(trace, i, lay, env, i === show)).join(''), story, view: VIEW };
   }
 
   /* What scripts/check.mjs asks of a model of memory: every program has its recording, the code
@@ -1402,6 +1702,15 @@
         for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
         if (trace.kind === 'runs') {
           if (wants.classes && !trace.steps[0].classes) out.push(`${where}: its recording has no classes; run node scripts/verify.mjs`);
+          if (wants.panel === 'levels') {
+            if (!trace.steps[0].loggers) out.push(`${where}: its recording has no loggers; run node scripts/verify.mjs`);
+            // The gates the panel draws, against what came out: one line for each handler of the program that lets the message through.
+            else
+              for (const log of trace.logs) {
+                const j = trace.steps.findIndex((s) => s.line === log.line), k = trace.steps.findIndex((s, n) => n >= j && s.stack.length === 1), G = j > 0 && gatesOf(trace.steps[k], log), lines = (s) => s.out.split('\n').length;
+                if (G && lines(trace.steps[k]) - lines(trace.steps[j - 1]) !== (G.passes ? G.handlers.filter((h) => h.name !== 'ConsoleHandler' && levelOf(log.level) >= levelOf(h.level)).length : 0)) out.push(`${where}: the gates of line ${log.line} do not agree with what the program printed`);
+              }
+          }
           if (trace.truncated) out.push(`${where}: the recording was cut for being too long`);
           const show = sc.show || model.show || {};
           for (const need of ['flow', 'zones']) if (show.panel && NEEDS[show.panel].includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
@@ -1431,10 +1740,10 @@
   }
 
   // What the recorder has to bring for each panel, besides memory: scripts/verify.mjs asks it.
-  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics' };
+  const NEEDS = { tape: 'tape', ladder: 'tape', block: '', time: 'tape', rulers: 'tape,zones', flow: 'tape,flow', turns: 'tape,flow', birth: 'members', gate: 'calls', fences: 'access', record: 'records', filter: 'records', dispatch: 'sends', override: 'overrides', told: 'told', tree: 'types', cast: 'tests,types', funnel: 'funnels', planes: 'generics', through: 'generics', unwind: 'tries', risks: 'risks,tries', ways: 'tries,told,unwind', closing: 'risks,tries,unwind', levels: 'loggers,logs', shape: 'functions,lambdas', pieces: 'functions,lambdas,told', pipe: 'functions,joins,lambdas,told' };
   // Those a recording has once, for the whole program, even when it does not compile.
-  const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics'];
-  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
+  const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs'];
+  const needs = (show) => [...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
   root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, needs, NEEDS };
 })();
