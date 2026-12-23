@@ -3705,6 +3705,1006 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
    }
   ]
  },
+ "bank/29/q1": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      /* here */ {\n    throw new IOException();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 12,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q1a": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      throws RuntimeException {\n    throw new IOException();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 12,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q1b": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      throws Exception {\n    throw new IOException();\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/29/q1c": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      throws FileNotFoundException {\n    throw new IOException();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 12,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q1d": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      throws IOException {\n    throw new IOException();\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/29/q1e": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Exception e) {\n      System.out.println(\"ok\");\n    }\n  }\n  static void open()\n      throws Throwable {\n    throw new IOException();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 5,
+    "message": "unreported exception java.lang.Throwable; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q2": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    try { n++; } catch (IOException e) { }\n    try { n++; } catch (Exception e) { }\n    try { n++; } catch (Error e) { }\n    try { n++; } catch (Torn e) { }\n    try { n++; } catch (Throwable e) { }\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "line": 5,
+    "message": "exception java.io.IOException is never thrown in body of corresponding try statement"
+   },
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "line": 8,
+    "message": "exception Torn is never thrown in body of corresponding try statement"
+   }
+  ]
+ },
+ "bank/29/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      check(0);\n    } catch (RuntimeException e) {\n      System.out.print(\"a \");\n    } catch (Exception e) {\n      System.out.print(\"b \");\n    } finally {\n      System.out.println(\"c\");\n    }\n  }\n  static void check(int n) {\n    if (n == 0) throw new Error();\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.Error",
+  "line": 14,
+  "out": "c\n"
+ },
+ "bank/29/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = Integer.parseInt(/* here */);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbols",
+    "line": 3,
+    "message": "no suitable method found for parseInt(no arguments)\n    method java.lang.Integer.parseInt(java.lang.String,int) is not applicable\n      (actual and formal argument lists differ in length)\n    method java.lang.Integer.parseInt(java.lang.CharSequence,int,int,int) is not applicable\n      (actual and formal argument lists differ in length)\n    method java.lang.Integer.parseInt(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)"
+   }
+  ]
+ },
+ "bank/29/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = Integer.parseInt(\"+7\");\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/29/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = Integer.parseInt(\"7 \");\n    System.out.println(n);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NumberFormatException",
+  "message": "For input string: \"7 \"",
+  "line": 3,
+  "out": ""
+ },
+ "bank/29/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = Integer.parseInt(null);\n    System.out.println(n);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NumberFormatException",
+  "message": "Cannot parse null string",
+  "line": 3,
+  "out": ""
+ },
+ "bank/29/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = Integer.parseInt(\"007\");\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/29/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object[] all = new Integer[2];\n    try {\n      all[0] = \"Dune\";\n    } catch (ArrayStoreException e) {\n      System.out.println(\"a\");\n    } catch (ClassCastException e) {\n      System.out.println(\"b\");\n    } catch (RuntimeException e) {\n      System.out.println(\"c\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "a\n"
+ },
+ "bank/29/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = null;\n    int n = 0;\n    int[] days = {21, 7};\n    System.out.print(s + \" \");\n    System.out.print(5.0 / n + \" \");\n    System.out.print(5 % n + \" \");\n    System.out.println(days[2]);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "message": "/ by zero",
+  "line": 8,
+  "out": "null Infinity "
+ },
+ "bank/29/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends Exception { }\nclass Item {\n  void a() { throw new Error(); }\n  void b() { throw new Torn(); }\n  void c() throws Torn { }\n  void d() throws Error { }\n  void e() { c(); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 9,
+    "message": "unreported exception Torn; must be caught or declared to be thrown"
+   },
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 12,
+    "message": "unreported exception Torn; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      // here\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/29/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      throw new Error();\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.Error",
+  "line": 4,
+  "out": ""
+ },
+ "bank/29/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      Object any = new Exception();\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/29/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      throw new Throwable();\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 4,
+    "message": "unreported exception java.lang.Throwable; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/29/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      throw null;\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "taken\n"
+ },
+ "bank/30/q1": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (FileNotFoundException e) {\n      System.out.println(\"a\");\n    }\n    // here\n  }\n  static void open() throws IOException {\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 5,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/30/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      System.out.print(\"a \");\n      throw new IllegalStateException();\n    } catch (IllegalStateException e) {\n      System.out.print(\"b \");\n      throw new Error();\n    } finally {\n      System.out.print(\"c \");\n      throw new ArithmeticException();\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ArithmeticException",
+  "line": 11,
+  "out": "a b c "
+ },
+ "bank/30/q1a": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (FileNotFoundException e) {\n      System.out.println(\"a\");\n    }\n    catch (IOException e) { }\n  }\n  static void open() throws IOException {\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/30/q1b": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (FileNotFoundException e) {\n      System.out.println(\"a\");\n    }\n    catch (FileNotFoundException e) { }\n  }\n  static void open() throws IOException {\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.already.caught",
+    "line": 9,
+    "message": "exception java.io.FileNotFoundException has already been caught"
+   },
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 5,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/30/q1c": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (FileNotFoundException e) {\n      System.out.println(\"a\");\n    }\n    catch (RuntimeException e) { }\n  }\n  static void open() throws IOException {\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 5,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/30/q1d": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (FileNotFoundException e) {\n      System.out.println(\"a\");\n    }\n    catch (Exception e) { }\n  }\n  static void open() throws IOException {\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/30/q2": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try { open(); }\n    catch (RuntimeException e) { }\n    catch (ArithmeticException e) { }\n    catch (Exception e) { }\n    catch (Error e) { }\n    catch (IOException e) { }\n  }\n  static void open()\n      throws IOException { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.already.caught",
+    "line": 6,
+    "message": "exception java.lang.ArithmeticException has already been caught"
+   },
+   {
+    "code": "compiler.err.except.already.caught",
+    "line": 9,
+    "message": "exception java.io.IOException has already been caught"
+   }
+  ]
+ },
+ "bank/30/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (\n        /* here */ e) {\n      System.out.println(\"taken\");\n    }\n  }\n  static void open() throws Torn {\n    throw new Torn();\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 6,
+    "message": "<identifier> expected"
+   }
+  ]
+ },
+ "bank/30/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (\n        Torn | Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n  static void open() throws Torn {\n    throw new Torn();\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.multicatch.types.must.be.disjoint",
+    "line": 6,
+    "message": "Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative Torn is a subclass of alternative java.lang.Exception"
+   }
+  ]
+ },
+ "bank/30/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (\n        Torn | RuntimeException e) {\n      System.out.println(\"taken\");\n    }\n  }\n  static void open() throws Torn {\n    throw new Torn();\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "prints",
+  "out": "taken\n"
+ },
+ "bank/30/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (\n        RuntimeException | Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n  static void open() throws Torn {\n    throw new Torn();\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.multicatch.types.must.be.disjoint",
+    "line": 6,
+    "message": "Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.RuntimeException is a subclass of alternative java.lang.Exception"
+   }
+  ]
+ },
+ "bank/30/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (\n        Error | Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n  static void open() throws Torn {\n    throw new Torn();\n  }\n}\nclass Torn extends Exception { }",
+  "kind": "prints",
+  "out": "taken\n"
+ },
+ "bank/30/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (Lost e) {\n      e = new Lost();\n    } catch (Torn | RuntimeException e) {\n      Exception any = e;\n      e = null;\n      any = null;\n    }\n  }\n  static void open() throws Lost, Torn { }\n}\nclass Lost extends Exception { }\nclass Torn extends Exception { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.multicatch.parameter.may.not.be.assigned",
+    "line": 9,
+    "message": "multi-catch parameter e may not be assigned"
+   }
+  ]
+ },
+ "bank/30/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(days());\n  }\n  static int days() {\n    try {\n      throw new IllegalStateException();\n    } catch (RuntimeException e) {\n      return 7;\n    } finally {\n      return 21;\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "bank/30/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\n        open(\"x\") ? \"open\" : \"closed\");\n  }\n  static boolean open(String s) {\n    try {\n      return Integer.parseInt(s) > 0;\n    } finally {\n      return false;\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "closed\n"
+ },
+ "bank/30/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(days());\n  }\n  static int days() {\n    int n = 5;\n    try {\n      return n++;\n    } finally {\n      n = n * 10;\n      System.out.print(n + \" \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "60 5\n"
+ },
+ "bank/30/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(days()[0]);\n  }\n  static int[] days() {\n    int[] n = {7};\n    try {\n      return n;\n    } finally {\n      n[0] = 14;\n      n = new int[] {21};\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/30/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try { open(0); }\n    catch (ArithmeticException e) {\n      int n = e.getSuppressed().length;\n      System.out.println(\"a\" + n);\n    } catch (IllegalStateException e) {\n      System.out.println(\"b\");\n    }\n  }\n  static void open(int n) {\n    try {\n      throw new IllegalStateException();\n    } finally { n = 5 / n; }\n  }\n}",
+  "kind": "prints",
+  "out": "a0\n"
+ },
+ "bank/31/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var a = new Door(\"a \");\n         var b = new Door(\"b \")) {\n      System.out.print(\"body \");\n      throw new RuntimeException();\n    } catch (RuntimeException e) {\n      System.out.println(\"catch\");\n    }\n  }\n}\nrecord Door(String s)\n    implements AutoCloseable {\n  public void close() {\n    System.out.print(s);\n  }\n}",
+  "kind": "prints",
+  "out": "body b a catch\n"
+ },
+ "bank/31/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Door a = new Door(\"a \");\n    Door no = null;\n    try (a; no; var b = new Door(\"b \")) {\n      System.out.print(\"body \");\n    }\n    System.out.println(\"end\");\n  }\n}\nrecord Door(String s)\n    implements AutoCloseable {\n  public void close() {\n    System.out.print(s);\n  }\n}",
+  "kind": "prints",
+  "out": "body b a end\n"
+ },
+ "bank/31/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var out = new Door();\n    try (out; var in = new Door()) {\n    } catch (RuntimeException e) {\n      in.look();\n      out.look();\n    } finally {\n      in.look();\n      out.look();\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  void look() { }\n  public void close() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable in\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 9,
+    "message": "cannot find symbol\n  symbol:   variable in\n  location: class Main"
+   }
+  ]
+ },
+ "bank/31/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var a = new Box(new Error(\"a\"));\n        var b = new Box(new Error(\"b\"))) {\n      throw new Error(\"c\");\n    } catch (Error e) {\n      System.out.print(e.getMessage());\n      for (var s : e.getSuppressed())\n        System.out.print(s.getMessage());\n    }\n    System.out.println();\n  }\n}\nrecord Box(Error e)\n    implements AutoCloseable {\n  public void close() { throw e; }\n}",
+  "kind": "prints",
+  "out": "cba\n"
+ },
+ "bank/31/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var a = new Box(new Error(\"a\"));\n        var b = new Box(new Error(\"b\"))) {\n      System.out.print(\"body \");\n    } catch (Error e) {\n      System.out.print(e.getMessage());\n      int n = e.getSuppressed().length;\n      System.out.println(n);\n    }\n  }\n}\nrecord Box(Error e)\n    implements AutoCloseable {\n  public void close() { throw e; }\n}",
+  "kind": "prints",
+  "out": "body b1\n"
+ },
+ "bank/31/q6": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var x = /* here */) {\n      System.out.println(\"ok\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 5,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/31/q6a": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var x = new StringBuilder(\"a\")) {\n      System.out.println(\"ok\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: try-with-resources not applicable to variable type\n    (java.lang.StringBuilder cannot be converted to java.lang.AutoCloseable)"
+   }
+  ]
+ },
+ "bank/31/q6b": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var x = new Scanner(\"7\")) {\n      System.out.println(\"ok\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/31/q6c": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var x = new ArrayList<>()) {\n      System.out.println(\"ok\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: try-with-resources not applicable to variable type\n    (java.util.ArrayList<java.lang.Object> cannot be converted to java.lang.AutoCloseable)"
+   }
+  ]
+ },
+ "bank/31/q6d": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var x = new StringReader(\"a\")) {\n      System.out.println(\"ok\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/31/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 3,
+    "message": "cannot find symbol\n  symbol:   method close()\n  location: class Door"
+   },
+   {
+    "code": "compiler.err.does.not.override.abstract",
+    "line": 8,
+    "message": "Door is not abstract and does not override abstract method close() in java.lang.AutoCloseable"
+   }
+  ]
+ },
+ "bank/31/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/31/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Exception { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.implicit.close",
+    "line": 3,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"
+   }
+  ]
+ },
+ "bank/31/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Error { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/31/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  void close() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 9,
+    "message": "close() in Door cannot implement close() in java.lang.AutoCloseable\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/31/q7e": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"ok\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Throwable { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.implicit.close",
+    "line": 3,
+    "message": "unreported exception java.lang.Throwable; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"
+   },
+   {
+    "code": "compiler.err.override.meth.doesnt.throw",
+    "line": 9,
+    "message": "close() in Door cannot implement close() in java.lang.AutoCloseable\n  overridden method does not throw java.lang.Throwable"
+   }
+  ]
+ },
+ "bank/31/q8": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.print(\"body \");\n    } catch (IOException e) {\n      System.out.print(\"catch \");\n    }\n    System.out.println(\"end\");\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Exception {\n    System.out.print(\"close \");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.implicit.close",
+    "line": 4,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"
+   }
+  ]
+ },
+ "bank/32/q1": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setUseParentHandlers(false);\n    log.setLevel(Level.INFO);\n    log.fine(text(\"a\"));\n    log.fine(() -> text(\"b\"));\n    log.info(() -> text(\"c\"));\n    System.out.println();\n  }\n  static String text(String s) {\n    System.out.print(s);\n    return s;\n  }\n}",
+  "kind": "prints",
+  "out": "ac\n"
+ },
+ "bank/32/q2": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    boolean yes =\n        log.isLoggable(/* here */);\n    System.out.println(yes);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 7,
+    "message": "method isLoggable in class java.util.logging.Logger cannot be applied to given types;\n  required: java.util.logging.Level\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/32/q2a": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    boolean yes =\n        log.isLoggable(Level.FINE);\n    System.out.println(yes);\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/32/q2b": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    boolean yes =\n        log.isLoggable(Level.INFO);\n    System.out.println(yes);\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/32/q2c": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    boolean yes =\n        log.isLoggable(Level.CONFIG);\n    System.out.println(yes);\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/32/q2d": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    boolean yes =\n        log.isLoggable(Level.FINEST);\n    System.out.println(yes);\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/32/q3": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Logger.getLogger(\"shop\");\n    var b = Logger.getLogger(\"shop.web\");\n    var c =\n        Logger.getLogger(\"shop.web.cart\");\n    a.setLevel(Level.FINE);\n    b.setLevel(Level.SEVERE);\n    System.out.print(\n        c.isLoggable(Level.INFO) + \" \");\n    b.setLevel(null);\n    System.out.println(\n        c.isLoggable(Level.INFO));\n  }\n}",
+  "kind": "prints",
+  "out": "false true\n"
+ },
+ "bank/32/q4": {
+  "code": "import java.util.logging.*;\npublic class Main {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setUseParentHandlers(false);\n    log.addHandler(new Out());\n    log.setLevel(Level.FINE);\n    log.fine(\"a\");\n    log.info(\"b\");\n  }\n}\nclass Out extends ConsoleHandler {\n  public void publish(LogRecord r) {\n    if (isLoggable(r))\n      System.out.println(r.getMessage());\n  }\n}",
+  "kind": "prints",
+  "out": "b\n"
+ },
+ "bank/33/q1": {
+  "code": "import java.util.function.*;\npublic class Main {\n  static int n = 5;\n  public static void main(String[] args) {\n    int a = 1, b = 2, c = 3;\n    int[] d = {4};\n    b++;\n    IntSupplier v = () -> a;\n    IntSupplier w = () -> b;\n    IntSupplier x = () -> d[0]++;\n    IntSupplier y = () -> n++;\n    IntSupplier z = () -> c++;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 9,
+    "message": "local variables referenced from a lambda expression must be final or effectively final"
+   },
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 12,
+    "message": "local variables referenced from a lambda expression must be final or effectively final"
+   }
+  ]
+ },
+ "bank/33/q2": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    int days = 7;\n    IntSupplier s = () -> days;\n    // here\n    System.out.println(s.getAsInt());\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/33/q2a": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    int days = 7;\n    IntSupplier s = () -> days;\n    days = 7;\n    System.out.println(s.getAsInt());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 5,
+    "message": "local variables referenced from a lambda expression must be final or effectively final"
+   }
+  ]
+ },
+ "bank/33/q2b": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    int days = 7;\n    IntSupplier s = () -> days;\n    int next = days + 1;\n    System.out.println(s.getAsInt());\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/33/q2c": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    int days = 7;\n    IntSupplier s = () -> days;\n    if (days > 9) days++;\n    System.out.println(s.getAsInt());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 5,
+    "message": "local variables referenced from a lambda expression must be final or effectively final"
+   }
+  ]
+ },
+ "bank/33/q2d": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    int days = 7;\n    IntSupplier s = () -> days;\n    s = () -> 9;\n    System.out.println(s.getAsInt());\n  }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
+ "bank/33/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = /* here */;\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 3,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/33/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = (int a, b) -> a + b;\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.lambda.parameter.declaration",
+    "line": 3,
+    "message": "invalid lambda parameter declaration\n  (cannot mix implicitly-typed and explicitly-typed parameters)"
+   }
+  ]
+ },
+ "bank/33/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = a, b -> a + b;\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 3,
+    "message": "';' expected"
+   },
+   {
+    "code": "compiler.err.not.stmt",
+    "line": 3,
+    "message": "not a statement"
+   }
+  ]
+ },
+ "bank/33/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = (int a, int b) -> a + b;\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/33/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = (a, b) -> { return a + b };\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 3,
+    "message": "';' expected"
+   }
+  ]
+ },
+ "bank/33/q3e": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Sum s = (a, b) -> a + b;\n    System.out.println(s.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/33/q4": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Runnable a = () -> 7;\n    Runnable b = () -> \"Dune\".length();\n    Supplier<Integer> c = () -> { };\n    Supplier<Integer> d =\n        () -> { return 7; };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: lambda body is not compatible with a void functional interface\n    (consider using a block lambda body, or use a statement expression instead)"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: bad return type in lambda expression\n    missing return value"
+   }
+  ]
+ },
+ "bank/33/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int of(int n);\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/33/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Rule f = n -> n + 1;\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int of(int n);\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/33/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object f = (int n) -> n + 1;\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int of(int n);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: java.lang.Object is not a functional interface"
+   }
+  ]
+ },
+ "bank/33/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var f = (int n) -> n + 1;\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int of(int n);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.infer.local.var.type",
+    "line": 3,
+    "message": "cannot infer type for local variable f\n  (lambda expression needs an explicit target-type)"
+   }
+  ]
+ },
+ "bank/33/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var f = (Rule) n -> n + 1;\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int of(int n);\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/33/q6": {
+  "code": "public class Main {\n  static String s = \"Dune\";\n  public static void main(String[] args) {\n    Rule rule = s -> s.length() == 4;\n    System.out.print(rule.ok(\"Ulysses\"));\n    System.out.println(\" \" + s);\n  }\n}\ninterface Rule {\n  boolean ok(String s);\n}",
+  "kind": "prints",
+  "out": "false Dune\n"
+ },
+ "bank/33/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void show(int n) {\n    Rule a = n -> { };\n    Rule b = k -> show(n);\n    Rule c = k -> { int n = k; };\n    Rule d = m -> { };\n    int m = 2;\n  }\n}\ninterface Rule {\n  void of(int n);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 6,
+    "message": "variable n is already defined in method show(int)"
+   },
+   {
+    "code": "compiler.err.already.defined",
+    "line": 8,
+    "message": "variable n is already defined in method show(int)"
+   }
+  ]
+ },
+ "bank/33/q8": {
+  "code": "import java.io.*;\nimport java.util.concurrent.Callable;\nimport java.util.function.Supplier;\npublic class Main {\n  public static void main(String[] args) {\n    /* here */ s = () -> read();\n    System.out.println(\"ok\");\n  }\n  static int read() throws IOException {\n    return 7;\n  }\n}\ninterface Opener {\n  int open() throws IOException;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable s\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.unexpected.lambda",
+    "line": 6,
+    "message": "lambda expression not expected here"
+   }
+  ]
+ },
+ "bank/33/q8a": {
+  "code": "import java.io.*;\nimport java.util.concurrent.Callable;\nimport java.util.function.Supplier;\npublic class Main {\n  public static void main(String[] args) {\n    Supplier<Integer> s = () -> read();\n    System.out.println(\"ok\");\n  }\n  static int read() throws IOException {\n    return 7;\n  }\n}\ninterface Opener {\n  int open() throws IOException;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 6,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/33/q8b": {
+  "code": "import java.io.*;\nimport java.util.concurrent.Callable;\nimport java.util.function.Supplier;\npublic class Main {\n  public static void main(String[] args) {\n    Callable<Integer> s = () -> read();\n    System.out.println(\"ok\");\n  }\n  static int read() throws IOException {\n    return 7;\n  }\n}\ninterface Opener {\n  int open() throws IOException;\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/33/q8c": {
+  "code": "import java.io.*;\nimport java.util.concurrent.Callable;\nimport java.util.function.Supplier;\npublic class Main {\n  public static void main(String[] args) {\n    Runnable s = () -> read();\n    System.out.println(\"ok\");\n  }\n  static int read() throws IOException {\n    return 7;\n  }\n}\ninterface Opener {\n  int open() throws IOException;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 6,
+    "message": "unreported exception java.io.IOException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/33/q8d": {
+  "code": "import java.io.*;\nimport java.util.concurrent.Callable;\nimport java.util.function.Supplier;\npublic class Main {\n  public static void main(String[] args) {\n    Opener s = () -> read();\n    System.out.println(\"ok\");\n  }\n  static int read() throws IOException {\n    return 7;\n  }\n}\ninterface Opener {\n  int open() throws IOException;\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/34/q1": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    /* here */ f =\n        s -> s.length();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable f\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.unexpected.lambda",
+    "line": 5,
+    "message": "lambda expression not expected here"
+   }
+  ]
+ },
+ "bank/34/q1a": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    ToIntFunction<String> f =\n        s -> s.length();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/34/q1b": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    IntFunction<String> f =\n        s -> s.length();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.deref",
+    "line": 5,
+    "message": "int cannot be dereferenced"
+   }
+  ]
+ },
+ "bank/34/q1c": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<String> f =\n        s -> s.length();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/34/q1d": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, String> f =\n        s -> s.length();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: bad return type in lambda expression\n    int cannot be converted to java.lang.String"
+   }
+  ]
+ },
+ "bank/34/q2": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void go(Supplier<String> a,\n      ToIntFunction<String> b,\n      IntFunction<String> c,\n      Predicate<String> d) {\n    a.get();\n    b.apply(\"Dune\");\n    c.apply(7);\n    d.accept(\"Dune\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 11,
+    "message": "cannot find symbol\n  symbol:   method apply(java.lang.String)\n  location: variable b of type java.util.function.ToIntFunction<java.lang.String>"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 13,
+    "message": "cannot find symbol\n  symbol:   method accept(java.lang.String)\n  location: variable d of type java.util.function.Predicate<java.lang.String>"
+   }
+  ]
+ },
+ "bank/34/q3": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    IntUnaryOperator add = n -> n + 1;\n    IntUnaryOperator twice = n -> n * 2;\n    IntUnaryOperator less = n -> n - 3;\n    var f =\n        twice.compose(add).andThen(less);\n    System.out.println(f.applyAsInt(5));\n  }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
+ "bank/34/q4": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, Integer> size =\n        s -> s.length();\n    Function<Integer, String> stars =\n        n -> \"*\".repeat(n);\n    var f = /* here */;\n    System.out.println(f.apply(\"Dune\"));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 8,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/34/q4a": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, Integer> size =\n        s -> s.length();\n    Function<Integer, String> stars =\n        n -> \"*\".repeat(n);\n    var f = size.andThen(stars);\n    System.out.println(f.apply(\"Dune\"));\n  }\n}",
+  "kind": "prints",
+  "out": "****\n"
+ },
+ "bank/34/q4b": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, Integer> size =\n        s -> s.length();\n    Function<Integer, String> stars =\n        n -> \"*\".repeat(n);\n    var f = stars.compose(size);\n    System.out.println(f.apply(\"Dune\"));\n  }\n}",
+  "kind": "prints",
+  "out": "****\n"
+ },
+ "bank/34/q4c": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, Integer> size =\n        s -> s.length();\n    Function<Integer, String> stars =\n        n -> \"*\".repeat(n);\n    var f = size.compose(stars);\n    System.out.println(f.apply(\"Dune\"));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 9,
+    "message": "incompatible types: java.lang.String cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
+ "bank/34/q4d": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<String, Integer> size =\n        s -> s.length();\n    Function<Integer, String> stars =\n        n -> \"*\".repeat(n);\n    var f = stars.andThen(size);\n    System.out.println(f.apply(\"Dune\"));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 9,
+    "message": "incompatible types: java.lang.String cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
+ "bank/34/q5": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  Function<int, String> a;\n  IntFunction<String> b;\n  Supplier<int[]> c;\n  Predicate<boolean> d;\n  UnaryOperator<Integer> e;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.type.found.req",
+    "line": 6,
+    "message": "unexpected type\n  required: reference\n  found:    int"
+   },
+   {
+    "code": "compiler.err.type.found.req",
+    "line": 9,
+    "message": "unexpected type\n  required: reference\n  found:    boolean"
+   }
+  ]
+ },
+ "bank/34/q6": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    /* here */ f =\n        (a, b) -> a + b;\n    System.out.println(f.apply(3L, 4L));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable f\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.unexpected.lambda",
+    "line": 5,
+    "message": "lambda expression not expected here"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable f\n  location: class Main"
+   }
+  ]
+ },
+ "bank/34/q6a": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    BiFunction<Long, Long> f =\n        (a, b) -> a + b;\n    System.out.println(f.apply(3L, 4L));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.wrong.number.type.args",
+    "line": 4,
+    "message": "wrong number of type arguments; required 3"
+   }
+  ]
+ },
+ "bank/34/q6b": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    BinaryOperator<Long> f =\n        (a, b) -> a + b;\n    System.out.println(f.apply(3L, 4L));\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/34/q6c": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    BinaryOperator<Long, Long, Long> f =\n        (a, b) -> a + b;\n    System.out.println(f.apply(3L, 4L));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.wrong.number.type.args",
+    "line": 4,
+    "message": "wrong number of type arguments; required 1"
+   }
+  ]
+ },
+ "bank/34/q6d": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    BiFunction<Long, Long, Long> f =\n        (a, b) -> a + b;\n    System.out.println(f.apply(3L, 4L));\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/34/q7": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        /* here */;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 5,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/34/q7a": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        Book::name;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: invalid method reference\n    reference to name is ambiguous\n      both method name(Book) in Book and method name() in Book match"
+   }
+  ]
+ },
+ "bank/34/q7b": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        Book::new;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: invalid constructor reference\n    constructor Book in class Book cannot be applied to given types\n      required: no arguments\n      found:    Book\n      reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/34/q7c": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        Book::title;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/34/q7d": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        Book::isSame;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: invalid method reference\n    incompatible types: Book cannot be converted to int"
+   }
+  ]
+ },
+ "bank/34/q7e": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Function<Book, Object> f =\n        Book::pages;\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n  String title() { return \"Dune\"; }\n  boolean isSame(int n) { return true; }\n  static int pages(Book b) { return 310; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/34/q8": {
+  "code": "import java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    String s = \"Dune\";\n    Supplier<Integer> f = s::length;\n    s = \"Ulysses\";\n    System.out.println(f.get());\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -4746,6 +5746,244 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
     "code": "compiler.err.type.found.req",
     "line": 8,
     "message": "unexpected type\n  required: class\n  found:    type parameter T"
+   }
+  ]
+ },
+ "traps/29/NobodyThrowsIt": {
+  "code": "import java.io.*;\npublic class NobodyThrowsIt {\n  public static void main(String[] args) {\n    int days = 7;\n    try {\n      days = days * 3;\n    } catch (IOException e) {\n      days = 0;\n    }\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.never.thrown.in.try",
+    "line": 7,
+    "message": "exception java.io.IOException is never thrown in body of corresponding try statement"
+   }
+  ]
+ },
+ "traps/29/NotAnException": {
+  "code": "public class NotAnException {\n  public static void main(String[] args) {\n    try {\n      throw new StackOverflowError();\n    } catch (Exception e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.StackOverflowError",
+  "line": 4,
+  "out": ""
+ },
+ "traps/29/Undeclared": {
+  "code": "public class Undeclared {\n  public static void main(String[] args) {\n    open();\n  }\n  static void open() {\n    throw new Exception();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 6,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "traps/29/WhichOne": {
+  "code": "public class WhichOne {\n  public static void main(String[] args) {\n    String text = \"7 days\";\n    try {\n      int days = Integer.parseInt(text);\n    } catch (NumberFormatException e) {\n      System.out.println(\"not a number\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "not a number\n"
+ },
+ "traps/30/AlreadyWorkedOut": {
+  "code": "public class AlreadyWorkedOut {\n  public static void main(String[] args) {\n    System.out.println(days());\n  }\n  static int days() {\n    int n = 7;\n    try {\n      return n;\n    } finally {\n      n = 21;\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/30/LastWord": {
+  "code": "public class LastWord {\n  public static void main(String[] args) {\n    System.out.println(days());\n  }\n  static int days() {\n    try {\n      return 7;\n    } finally {\n      return 21;\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "traps/30/OnlyTheLast": {
+  "code": "public class OnlyTheLast {\n  public static void main(String[] args) {\n    try {\n      open();\n    } catch (RuntimeException e) {\n      System.out.println(e.getMessage());\n    }\n  }\n  static void open() {\n    try {\n      throw new RuntimeException(\"first\");\n    } finally {\n      throw new RuntimeException(\"last\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "last\n"
+ },
+ "traps/30/SameFamily": {
+  "code": "public class SameFamily {\n  public static void main(String[] args) {\n    try {\n      Integer.parseInt(\"x\");\n    } catch (NumberFormatException\n        | RuntimeException e) {\n      System.out.println(\"taken\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.multicatch.types.must.be.disjoint",
+    "line": 6,
+    "message": "Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.NumberFormatException is a subclass of alternative java.lang.RuntimeException"
+   }
+  ]
+ },
+ "traps/30/TooLate": {
+  "code": "public class TooLate {\n  public static void main(String[] args) {\n    try {\n      Integer.parseInt(\"x\");\n    } catch (Exception e) {\n      System.out.println(\"general\");\n    } catch (NumberFormatException e) {\n      System.out.println(\"exact\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.except.already.caught",
+    "line": 7,
+    "message": "exception java.lang.NumberFormatException has already been caught"
+   }
+  ]
+ },
+ "traps/31/HasItsClose": {
+  "code": "public class HasItsClose {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"open\");\n    }\n  }\n}\nclass Door {\n  public void close() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: try-with-resources not applicable to variable type\n    (Door cannot be converted to java.lang.AutoCloseable)"
+   }
+  ]
+ },
+ "traps/31/LastOneFirst": {
+  "code": "public class LastOneFirst {\n  public static void main(String[] args) {\n    try (var a = new Door(\"a\");\n         var b = new Door(\"b\")) {\n      System.out.println(\"body\");\n    }\n  }\n}\nrecord Door(String s)\n    implements AutoCloseable {\n  public void close() {\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "body\nb\na\n"
+ },
+ "traps/31/NoLongerThere": {
+  "code": "import java.util.*;\npublic class NoLongerThere {\n  public static void main(String[] args) {\n    try (var text = new Scanner(\"7\")) {\n      text.nextInt();\n    } finally {\n      text.close();\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable text\n  location: class NoLongerThere"
+   }
+  ]
+ },
+ "traps/31/SomeoneMustAnswer": {
+  "code": "public class SomeoneMustAnswer {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      System.out.println(\"open\");\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() throws Exception { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.implicit.close",
+    "line": 3,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"
+   }
+  ]
+ },
+ "traps/31/WhichOneGetsOut": {
+  "code": "public class WhichOneGetsOut {\n  public static void main(String[] args) {\n    try (var door = new Door()) {\n      throw new RuntimeException(\"body\");\n    } catch (RuntimeException e) {\n      System.out.println(e.getMessage());\n      var other = e.getSuppressed()[0];\n      System.out.println(\n          other.getMessage());\n    }\n  }\n}\nclass Door implements AutoCloseable {\n  public void close() {\n    throw new RuntimeException(\"close\");\n  }\n}",
+  "kind": "prints",
+  "out": "body\nclose\n"
+ },
+ "traps/32/ConfigIsLower": {
+  "code": "import java.util.logging.*;\npublic class ConfigIsLower {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setLevel(Level.CONFIG);\n    System.out.println(\n        log.isLoggable(Level.INFO));\n    System.out.println(\n        log.isLoggable(Level.FINE));\n  }\n}",
+  "kind": "prints",
+  "out": "true\nfalse\n"
+ },
+ "traps/32/FromAbove": {
+  "code": "import java.util.logging.*;\npublic class FromAbove {\n  public static void main(String[] args) {\n    var a = Logger.getLogger(\"shop\");\n    var b = Logger.getLogger(\"shop.web\");\n    a.setLevel(Level.SEVERE);\n    System.out.println(b.getLevel());\n    System.out.println(\n        b.isLoggable(Level.WARNING));\n  }\n}",
+  "kind": "prints",
+  "out": "null\nfalse\n"
+ },
+ "traps/32/NotLoudEnough": {
+  "code": "import java.util.logging.*;\npublic class NotLoudEnough {\n  public static void main(String[] args) {\n    var log = Logger.getLogger(\"shop\");\n    log.setUseParentHandlers(false);\n    log.addHandler(new Out());\n    log.setLevel(Level.WARNING);\n    log.info(\"open\");\n    log.severe(\"on fire\");\n  }\n}\nclass Out extends ConsoleHandler {\n  public void publish(LogRecord r) {\n    System.out.println(r.getMessage());\n  }\n}",
+  "kind": "prints",
+  "out": "on fire\n"
+ },
+ "traps/33/ChangesLater": {
+  "code": "public class ChangesLater {\n  public static void main(String[] args) {\n    String title = \"Dune\";\n    Runnable r =\n        () -> System.out.println(title);\n    title = \"Emma\";\n    r.run();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 5,
+    "message": "local variables referenced from a lambda expression must be final or effectively final"
+   }
+  ]
+ },
+ "traps/33/HalfTheTypes": {
+  "code": "public class HalfTheTypes {\n  public static void main(String[] args) {\n    Sum sum = (int a, b) -> a + b;\n    System.out.println(sum.of(3, 4));\n  }\n}\ninterface Sum {\n  int of(int a, int b);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.lambda.parameter.declaration",
+    "line": 3,
+    "message": "invalid lambda parameter declaration\n  (cannot mix implicitly-typed and explicitly-typed parameters)"
+   }
+  ]
+ },
+ "traps/33/NotInTheContract": {
+  "code": "public class NotInTheContract {\n  public static void main(String[] args) {\n    Runnable r = () -> open();\n    r.run();\n  }\n  static void open() throws Exception { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 3,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "traps/33/NothingToBe": {
+  "code": "public class NothingToBe {\n  public static void main(String[] args) {\n    var next = n -> n + 1;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.infer.local.var.type",
+    "line": 3,
+    "message": "cannot infer type for local variable next\n  (lambda expression needs an explicit target-type)"
+   }
+  ]
+ },
+ "traps/33/TwiceTheName": {
+  "code": "public class TwiceTheName {\n  public static void main(String[] args) {\n    int days = 7;\n    Rule rule = days -> days > 9;\n  }\n}\ninterface Rule {\n  boolean ok(int n);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 4,
+    "message": "variable days is already defined in method main(java.lang.String[])"
+   }
+  ]
+ },
+ "traps/34/FixedFromTheStart": {
+  "code": "import java.util.function.*;\npublic class FixedFromTheStart {\n  public static void main(String[] args) {\n    String title = \"Dune\";\n    Supplier<String> f = title::trim;\n    title = \"Emma\";\n    System.out.println(f.get());\n  }\n}",
+  "kind": "prints",
+  "out": "Dune\n"
+ },
+ "traps/34/InsideOut": {
+  "code": "import java.util.function.*;\npublic class InsideOut {\n  public static void main(String[] args) {\n    IntUnaryOperator add = n -> n + 1;\n    IntUnaryOperator ten = n -> n * 10;\n    System.out.println(\n        add.andThen(ten).applyAsInt(2));\n    System.out.println(\n        add.compose(ten).applyAsInt(2));\n  }\n}",
+  "kind": "prints",
+  "out": "30\n21\n"
+ },
+ "traps/34/JustOneType": {
+  "code": "import java.util.function.*;\npublic class JustOneType {\n  public static void main(String[] args) {\n    BinaryOperator<Long, Long, Long> sum =\n        (a, b) -> a + b;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.wrong.number.type.args",
+    "line": 4,
+    "message": "wrong number of type arguments; required 1"
+   }
+  ]
+ },
+ "traps/34/NotAnInt": {
+  "code": "import java.util.function.*;\npublic class NotAnInt {\n  public static void main(String[] args) {\n    Function<int, String> f =\n        n -> \"*\".repeat(n);\n    System.out.println(f.apply(3));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.type.found.req",
+    "line": 4,
+    "message": "unexpected type\n  required: reference\n  found:    int"
+   }
+  ]
+ },
+ "traps/34/TwoThatFit": {
+  "code": "import java.util.function.*;\npublic class TwoThatFit {\n  public static void main(String[] args) {\n    Function<Book, String> f = Book::name;\n  }\n}\nclass Book {\n  String name() { return \"a\"; }\n  static String name(Book b) {\n    return \"b\";\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: invalid method reference\n    reference to name is ambiguous\n      both method name(Book) in Book and method name() in Book match"
+   }
+  ]
+ },
+ "traps/34/WrongShape": {
+  "code": "import java.util.function.*;\npublic class WrongShape {\n  public static void main(String[] args) {\n    Predicate<String> p = s -> s.length();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: bad return type in lambda expression\n    int cannot be converted to boolean"
    }
   ]
  }

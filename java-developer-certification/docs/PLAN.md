@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 28, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 29 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 34, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 35 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 28, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 29 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 34, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 35 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -56,13 +56,13 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 28, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 34, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 28, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 34, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 238 are written, those of lessons 01 to 28.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 284 are written, those of lessons 01 to 34.
 
-**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 238, las de las lecciones 01 a 28.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 284, las de las lecciones 01 a 34.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
@@ -181,39 +181,9 @@ Las lecciones 22 a 28 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 5. Exceptions and lambdas / Unidad 5. Excepciones y lambdas
 
-Lessons 29 to 34 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey I, an exception goes up the stack, through 29, 30 and 31; the magnifier of try-with-resources inside, for 31; and the pieces of the lambda object and of the logging handler, which wait for a journey that stops at them, in 33 and 32.
+Lessons 29 to 34 are written, with their exam layer and their part of the big picture. One journey is left, T, a lambda is an object, for 33 and 34, and with it the link of the piece of the lambda object. Without being asked for the lambdas, the recorder names the object of one with a number that changes from one run to the next, so the recordings of the big picture would never be the same twice: `scripts/verify.mjs` has to ask for them in the program of that journey.
 
-Las lecciones 29 a 34 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido I, una excepción sube por la pila, por la 29, la 30 y la 31; la lupa de try-with-resources por dentro, para la 31; y las piezas del objeto lambda y del manejador de logging, que esperan un recorrido que pare en ellas, en la 33 y la 32.
-
-**29 · An exception unwinds the stack / Una excepción desarma la pila**
-
-- Traps: the checked one not declared; the `catch` of a checked one the `try` cannot throw; `Error` versus `Exception`; which exception each common operation throws.
-- Trampas: la verificada sin declarar; el `catch` de una verificada que el `try` no puede tirar; `Error` frente a `Exception`; qué excepción tira cada operación común.
-
-**30 · try, catch and finally / try, catch y finally**
-
-- Traps: the unreachable `catch`; multi-catch with parent and child; the `return` of `finally` overrides the one of the `try`; the value is evaluated before `finally`; the exception of `finally` hides the original one.
-- Trampas: el `catch` inalcanzable; multi-catch con padre e hijo; el `return` de `finally` pisa al del `try`; el valor se evalúa antes de `finally`; la excepción de `finally` tapa a la original.
-
-**31 · Resources that close themselves / Recursos que se cierran solos**
-
-- Traps: the order of closing; using the resource in the `catch`; which one is the main exception; a resource that is not `AutoCloseable`; `close()` that forces a catch.
-- Trampas: el orden de cierre; usar el recurso en el `catch`; cuál es la excepción principal; un recurso que no es `AutoCloseable`; `close()` que obliga a capturar.
-
-**32 · Leaving a record / Dejar registro**
-
-- Traps: the message below the level does not come out; the order of the levels; what a logger inherits from its parent.
-- Trampas: el mensaje por debajo del nivel no sale; el orden de los niveles; qué hereda un logger de su padre.
-
-**33 · A lambda is an object / Una lambda es un objeto**
-
-- Traps: the captured variable that changes later; invalid syntax; a lambda assigned to `var`; a parameter that repeats a local name; a checked exception the interface does not declare.
-- Trampas: la variable capturada que después cambia; sintaxis inválida; una lambda asignada a `var`; un parámetro que repite un nombre local; una verificada que la interfaz no declara.
-
-**34 · The shapes of a function / Las formas de una función**
-
-- Traps: which interface matches a signature; `andThen` versus `compose`; primitive types as a type parameter; `BiFunction` versus `BinaryOperator`; an ambiguous method reference.
-- Trampas: qué interfaz corresponde a una firma; `andThen` frente a `compose`; tipos primitivos como parámetro de tipo; `BiFunction` frente a `BinaryOperator`; una referencia a método ambigua.
+Las lecciones 29 a 34 están escritas, con su capa de examen y su parte del panorama. Queda un recorrido, el T, una lambda es un objeto, para la 33 y la 34, y con él el enlace de la pieza del objeto lambda. Si no se le piden las lambdas, la grabadora nombra el objeto de una con un número que cambia de una corrida a otra, así que las grabaciones del panorama no serían nunca dos veces iguales: `scripts/verify.mjs` se las tiene que pedir en el programa de ese recorrido.
 
 ### Unit 6. Collections and streams / Unidad 6. Colecciones y streams
 

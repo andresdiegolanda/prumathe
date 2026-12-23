@@ -1,0 +1,27 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"e35803d70b855a904f36b73c76abecb0b1e9141dd21057a0cb8f1168dde5a7fa","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":12,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q1a.java","sha256":"cb34c63008ceb6d7ad4ffabf6e86a38f185f2a68043f6e152c2ce99ba76590b3","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":12,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q1b.java","sha256":"b666e7404e6e7e4ce09b92721f09ddc6b6940c43d84a0ad0328ba2df57b3f517","kind":"prints","out":"ok\n"},
+    {"file":"q1c.java","sha256":"6146b79bd5a9047f82f7f59bec0fe389901dc10479df21dd362aabb28e59abf7","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":12,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q1d.java","sha256":"e14dc0418279497171540ee5a7999f2a443f19318f196423fef5b5010efa3e1f","kind":"prints","out":"ok\n"},
+    {"file":"q1e.java","sha256":"a0e402e2168746279d9b1e48f91130cf35cbc0ccbdd2df66ecfa6f52166e7ea8","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":5,"message":"unreported exception java.lang.Throwable; must be caught or declared to be thrown"}]},
+    {"file":"q2.java","sha256":"6b06de79d9288192c2f8ca5d67145d645b053a025901acb3957b22e1481bce59","kind":"compile-error","errors":[{"code":"compiler.err.except.never.thrown.in.try","line":5,"message":"exception java.io.IOException is never thrown in body of corresponding try statement"},{"code":"compiler.err.except.never.thrown.in.try","line":8,"message":"exception Torn is never thrown in body of corresponding try statement"}]},
+    {"file":"q3.java","sha256":"1bcd9fea76bc8a72c59551033820498020d311bf15d24c7dcaa19a681dc1f9e4","kind":"throws","exception":"java.lang.Error","line":14,"out":"c\n"},
+    {"file":"q4.java","sha256":"e4c7c90c50fd72be0fe5f9d11eaab01aa9d0ab15f927eb39460d2118ed01a71f","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbols","line":3,"message":"no suitable method found for parseInt(no arguments)\n    method java.lang.Integer.parseInt(java.lang.String,int) is not applicable\n      (actual and formal argument lists differ in length)\n    method java.lang.Integer.parseInt(java.lang.CharSequence,int,int,int) is not applicable\n      (actual and formal argument lists differ in length)\n    method java.lang.Integer.parseInt(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)"}]},
+    {"file":"q4a.java","sha256":"9716796297360174c6032d0c73b2e4c18af57fe2bf6ee15580e1a3f4f91c5dcb","kind":"prints","out":"7\n"},
+    {"file":"q4b.java","sha256":"6e80b66edd2ecc525701daff21ba1120a500e3ae255215b003e98535f0d30d8e","kind":"throws","exception":"java.lang.NumberFormatException","message":"For input string: \"7 \"","line":3,"out":""},
+    {"file":"q4c.java","sha256":"a58b69287c4426e2d0d731f6b80ad91a694c3fa86bd03be0cd0ccf5c88c2d4c2","kind":"throws","exception":"java.lang.NumberFormatException","message":"Cannot parse null string","line":3,"out":""},
+    {"file":"q4d.java","sha256":"0938822f73ef001900a30cf4bc6c3ad75034daa8831d443167c904badba6704b","kind":"prints","out":"7\n"},
+    {"file":"q5.java","sha256":"b80f64d893e68f610036ef573951f5b9996104d30b874acf8deb0fcc0a8d25e6","kind":"prints","out":"a\n"},
+    {"file":"q6.java","sha256":"5ced75653e1355db285029d66b2615572bb9c589f480bb79e30ccd717614efe2","kind":"throws","exception":"java.lang.ArithmeticException","message":"/ by zero","line":8,"out":"null Infinity "},
+    {"file":"q7.java","sha256":"db29a012ce49c43b1d5ad601d5c9d9763c6428663c19b148b25cb2d1be1a8ba9","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":9,"message":"unreported exception Torn; must be caught or declared to be thrown"},{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":12,"message":"unreported exception Torn; must be caught or declared to be thrown"}]},
+    {"file":"q8.java","sha256":"1dc2b78596eb507feac9b8fdb2a8b5e954d06b90bcd13b600b267dbbc7ef65ad","kind":"prints","out":""},
+    {"file":"q8a.java","sha256":"21df3aace06ad57346a0d5dc8f3aca9cce721bb40c84f89efa7f6653c6e8ff7a","kind":"throws","exception":"java.lang.Error","line":4,"out":""},
+    {"file":"q8b.java","sha256":"a21b8abf6dd7e98b712f9390cc0d0a013fcc7defdbb052d9c53cdcfe630d5d48","kind":"prints","out":""},
+    {"file":"q8c.java","sha256":"599c4b6508e748f603af09e28fab06d5dc99b3e4a1336a7fb9c95288f96511e5","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.Throwable; must be caught or declared to be thrown"}]},
+    {"file":"q8d.java","sha256":"017d2dbcc618516ab664d3a86bed6ac86dab1e5cc385af3facaa5aee9e3cefa7","kind":"prints","out":"taken\n"}
+  ]
+}

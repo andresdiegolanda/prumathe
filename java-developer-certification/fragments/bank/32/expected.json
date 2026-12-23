@@ -1,0 +1,14 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"74a3dd17159807c9e90a5f81ec6b8b97834201c8d734d855f8259678efe0729a","kind":"prints","out":"ac\n"},
+    {"file":"q2.java","sha256":"a4dffa58d3a43822642a4c747a302737c48412effa8994537e86ccc4eab89ea4","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":7,"message":"method isLoggable in class java.util.logging.Logger cannot be applied to given types;\n  required: java.util.logging.Level\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q2a.java","sha256":"a26e52a10d2138af531b80c96914e0d7a26c91f7a5e8a2b8d14601514d225c74","kind":"prints","out":"false\n"},
+    {"file":"q2b.java","sha256":"adcc5040a8a761147628eae2916ebb8bd0f13dff85b92c80fa673fd282273ff7","kind":"prints","out":"true\n"},
+    {"file":"q2c.java","sha256":"5ebbd7875b81214079daac9d2e4feae0a6ff88b95235751ab513768840b674b0","kind":"prints","out":"true\n"},
+    {"file":"q2d.java","sha256":"0519f5bff3e00636729c26b5eefe11791fee73a9010bfcfa1ef445891f4bae53","kind":"prints","out":"false\n"},
+    {"file":"q3.java","sha256":"ba406bafcae0db3a0d9bcb3aa464ee03a3657670d94159c68caa4de9b0f35201","kind":"prints","out":"false true\n"},
+    {"file":"q4.java","sha256":"56a4e507be72eec8be1e1e3d2a8973b62a74aad921cbfe5e330468d3b40e7494","kind":"prints","out":"b\n"}
+  ]
+}

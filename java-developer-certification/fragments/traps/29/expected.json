@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"NobodyThrowsIt.java","sha256":"bb5229b56b206f94c75ef58b621e1eaed2fdca391561a77f4b022f774a214a06","kind":"compile-error","errors":[{"code":"compiler.err.except.never.thrown.in.try","line":7,"message":"exception java.io.IOException is never thrown in body of corresponding try statement"}]},
+    {"file":"NotAnException.java","sha256":"b7d863a2b04926093d3e1a0b7c87270266bacd26fe9ba1ebb401e41ea57a5c05","kind":"throws","exception":"java.lang.StackOverflowError","line":4,"out":""},
+    {"file":"Undeclared.java","sha256":"67851820704da124e1831fe5e82bbc69e9b8d3f4e4e80af0421338d5f16997b2","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":6,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
+    {"file":"WhichOne.java","sha256":"02beca14b04c716b22b740ef8d6c7559ad1f840d593a03f38e3d0c58c46ee8b2","kind":"prints","out":"not a number\n"}
+  ]
+}

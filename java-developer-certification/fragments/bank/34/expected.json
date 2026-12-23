@@ -1,0 +1,31 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"0e443294c0ab8e76decd8445e82bd64a22171a321c435d73e6798d493b41c5e2","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable f\n  location: class Main"},{"code":"compiler.err.unexpected.lambda","line":5,"message":"lambda expression not expected here"}]},
+    {"file":"q1a.java","sha256":"4a2ad04c8ee78d24c39597a35a1b1cd03317ffdb71c0593b30098c9827d8148b","kind":"prints","out":"ok\n"},
+    {"file":"q1b.java","sha256":"671a289511af79f2266ea68c179647856cf73bca552eb607bccda4aac7f72ad8","kind":"compile-error","errors":[{"code":"compiler.err.cant.deref","line":5,"message":"int cannot be dereferenced"}]},
+    {"file":"q1c.java","sha256":"38e0736f390de7ddc82a79d79728560358e8f9cb612e421ca96ce7334d116d40","kind":"prints","out":"ok\n"},
+    {"file":"q1d.java","sha256":"e031083c39bc2f1129a08b3e63a49e2c0a688289b67bf590825d42ffcab63934","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: bad return type in lambda expression\n    int cannot be converted to java.lang.String"}]},
+    {"file":"q2.java","sha256":"3a376ff864558c46c18a1356da5e5342a59ac96c0a73e45943ef7b60e0a42cd0","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":11,"message":"cannot find symbol\n  symbol:   method apply(java.lang.String)\n  location: variable b of type java.util.function.ToIntFunction<java.lang.String>"},{"code":"compiler.err.cant.resolve.location.args","line":13,"message":"cannot find symbol\n  symbol:   method accept(java.lang.String)\n  location: variable d of type java.util.function.Predicate<java.lang.String>"}]},
+    {"file":"q3.java","sha256":"44752266660625aab7e0a786c964e112a78f65f11735d0b81630aa200359151a","kind":"prints","out":"9\n"},
+    {"file":"q4.java","sha256":"68a51ac9ab37623bb6c522bd67a7eb9106f666aeaf8ae6927c47f747a41da053","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":8,"message":"illegal start of expression"}]},
+    {"file":"q4a.java","sha256":"7c8b4e15bedd8da4720bdaa80a9b9518e4e0459954ca4038409b153b169ec28d","kind":"prints","out":"****\n"},
+    {"file":"q4b.java","sha256":"e35b2f0510476ae4561c46b3c5712772b4d2da3fc45374eb5ecf2243e0ccf67a","kind":"prints","out":"****\n"},
+    {"file":"q4c.java","sha256":"0e31ea5ab25625474021d6a863c9c37aa7bfb8dbec7fbd8bfcaf5bb7c2d8e387","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":9,"message":"incompatible types: java.lang.String cannot be converted to java.lang.Integer"}]},
+    {"file":"q4d.java","sha256":"4be9ca6eb33ed1589c19edb3e891a04ebf6b412c13e8c118b4ae298d859ed35f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":9,"message":"incompatible types: java.lang.String cannot be converted to java.lang.Integer"}]},
+    {"file":"q5.java","sha256":"2dfe64c206c7cb8baf00fd0ab733471a7aa57dfc698434c9403094b019d36dd1","kind":"compile-error","errors":[{"code":"compiler.err.type.found.req","line":6,"message":"unexpected type\n  required: reference\n  found:    int"},{"code":"compiler.err.type.found.req","line":9,"message":"unexpected type\n  required: reference\n  found:    boolean"}]},
+    {"file":"q6.java","sha256":"5d2f240a0306036455bd6d1c1bbc7b5dd10dce62f85999430d3ec20ae785ef32","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable f\n  location: class Main"},{"code":"compiler.err.unexpected.lambda","line":5,"message":"lambda expression not expected here"},{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable f\n  location: class Main"}]},
+    {"file":"q6a.java","sha256":"b7b163f7adfbd22bde3a0808c2921a3625d8dae4ac1d6d4a4a9ae2195bf643ad","kind":"compile-error","errors":[{"code":"compiler.err.wrong.number.type.args","line":4,"message":"wrong number of type arguments; required 3"}]},
+    {"file":"q6b.java","sha256":"ff4d3b5e3b88d7771377c9b0787d354e4d1c0449744306ea1c14a014cf9de220","kind":"prints","out":"7\n"},
+    {"file":"q6c.java","sha256":"5bcec7ab7a26dd8bcaf31709d2997871ab9208475af57cbc5bd5db5c5b11abf1","kind":"compile-error","errors":[{"code":"compiler.err.wrong.number.type.args","line":4,"message":"wrong number of type arguments; required 1"}]},
+    {"file":"q6d.java","sha256":"69b25475bf9e51ade88352eaed94470b42b8357fc8e3c0530c9d0a588ad2921a","kind":"prints","out":"7\n"},
+    {"file":"q7.java","sha256":"a4cf62f7526f16a3387f02b68395a20d7e791cb132a7475f8957e4621907436b","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":5,"message":"illegal start of expression"}]},
+    {"file":"q7a.java","sha256":"4ed12b94984ba40102e02eb2a5f3bb62b9534bfa40cd69cdbfb27faae8d630af","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: invalid method reference\n    reference to name is ambiguous\n      both method name(Book) in Book and method name() in Book match"}]},
+    {"file":"q7b.java","sha256":"253e7bc2977a8514d3d2a899a15fc4ebed3bb55be169601170f43bd95bc14835","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: invalid constructor reference\n    constructor Book in class Book cannot be applied to given types\n      required: no arguments\n      found:    Book\n      reason: actual and formal argument lists differ in length"}]},
+    {"file":"q7c.java","sha256":"544a6a995d8d7ea8c2ac33173dffc136ad98357d3f70beec628846b2fa5dc30f","kind":"prints","out":"ok\n"},
+    {"file":"q7d.java","sha256":"3337382c878f1e000fceef8a534d3524a9e9cff8ad3cb357d44fb637c4d16834","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: invalid method reference\n    incompatible types: Book cannot be converted to int"}]},
+    {"file":"q7e.java","sha256":"2af44cb608107a0ee8a6b9fe1b1cb4ca8560b897c1ed054728e229ca2592fff6","kind":"prints","out":"ok\n"},
+    {"file":"q8.java","sha256":"730e13b133e05cf38174ff43491de3b656aa35ade710eaa4575679f05716f653","kind":"prints","out":"4\n"}
+  ]
+}

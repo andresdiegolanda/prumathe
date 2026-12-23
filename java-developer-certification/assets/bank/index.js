@@ -1394,6 +1394,296 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "29": {
+   "slug": "exceptions",
+   "questions": [
+    "exceptions/q1",
+    "exceptions/q2",
+    "exceptions/q3",
+    "exceptions/q4",
+    "exceptions/q5",
+    "exceptions/q6",
+    "exceptions/q7",
+    "exceptions/q8"
+   ],
+   "traps": [
+    {
+     "id": "checked-one-not-declared",
+     "name": {
+      "en": "A checked exception nobody answers for",
+      "es": "Una verificada por la que nadie responde"
+     }
+    },
+    {
+     "id": "catch-of-what-nobody-throws",
+     "name": {
+      "en": "A catch for what the try cannot throw",
+      "es": "Un catch para lo que el try no puede tirar"
+     }
+    },
+    {
+     "id": "error-is-not-an-exception",
+     "name": {
+      "en": "Error is not an Exception",
+      "es": "Error no es una Exception"
+     }
+    },
+    {
+     "id": "which-exception-each-one-throws",
+     "name": {
+      "en": "Which exception each operation throws",
+      "es": "Qué excepción tira cada operación"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "30": {
+   "slug": "try-catch-finally",
+   "questions": [
+    "try-catch-finally/q1",
+    "try-catch-finally/q2",
+    "try-catch-finally/q3",
+    "try-catch-finally/q4",
+    "try-catch-finally/q5",
+    "try-catch-finally/q6",
+    "try-catch-finally/q7",
+    "try-catch-finally/q8",
+    "try-catch-finally/q9",
+    "try-catch-finally/q10"
+   ],
+   "traps": [
+    {
+     "id": "catch-that-comes-too-late",
+     "name": {
+      "en": "The catch that comes too late",
+      "es": "El catch que llega tarde"
+     }
+    },
+    {
+     "id": "parent-and-child-in-one-catch",
+     "name": {
+      "en": "Parent and child in one catch",
+      "es": "Madre e hija en un mismo catch"
+     }
+    },
+    {
+     "id": "return-in-the-finally",
+     "name": {
+      "en": "A return in the finally",
+      "es": "Un return en el finally"
+     }
+    },
+    {
+     "id": "value-worked-out-before",
+     "name": {
+      "en": "The value was worked out before",
+      "es": "El valor ya estaba calculado"
+     }
+    },
+    {
+     "id": "finally-hides-the-first-one",
+     "name": {
+      "en": "The exception of the finally hides the first one",
+      "es": "La excepción del finally tapa a la primera"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "31": {
+   "slug": "try-with-resources",
+   "questions": [
+    "try-with-resources/q1",
+    "try-with-resources/q2",
+    "try-with-resources/q3",
+    "try-with-resources/q4",
+    "try-with-resources/q5",
+    "try-with-resources/q6",
+    "try-with-resources/q7",
+    "try-with-resources/q8"
+   ],
+   "traps": [
+    {
+     "id": "closed-in-reverse",
+     "name": {
+      "en": "The order of closing",
+      "es": "El orden de cierre"
+     }
+    },
+    {
+     "id": "resource-used-after-the-block",
+     "name": {
+      "en": "The resource outside its block",
+      "es": "El recurso fuera de su bloque"
+     }
+    },
+    {
+     "id": "which-one-is-the-main-one",
+     "name": {
+      "en": "Which exception is the main one",
+      "es": "Cuál es la excepción principal"
+     }
+    },
+    {
+     "id": "not-an-auto-closeable",
+     "name": {
+      "en": "Something that is not AutoCloseable",
+      "es": "Algo que no es AutoCloseable"
+     }
+    },
+    {
+     "id": "close-asks-for-an-answer",
+     "name": {
+      "en": "A close() that asks for a catch",
+      "es": "Un close() que pide un catch"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "32": {
+   "slug": "logging",
+   "questions": [
+    "logging/q1",
+    "logging/q2",
+    "logging/q3",
+    "logging/q4"
+   ],
+   "traps": [
+    {
+     "id": "message-below-the-level",
+     "name": {
+      "en": "The message below the level",
+      "es": "El mensaje por debajo del nivel"
+     }
+    },
+    {
+     "id": "order-of-the-levels",
+     "name": {
+      "en": "The order of the levels",
+      "es": "El orden de los niveles"
+     }
+    },
+    {
+     "id": "level-that-comes-from-the-parent",
+     "name": {
+      "en": "What a logger takes from its parent",
+      "es": "Lo que un logger toma de su padre"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "33": {
+   "slug": "lambdas",
+   "questions": [
+    "lambdas/q1",
+    "lambdas/q2",
+    "lambdas/q3",
+    "lambdas/q4",
+    "lambdas/q5",
+    "lambdas/q6",
+    "lambdas/q7",
+    "lambdas/q8"
+   ],
+   "traps": [
+    {
+     "id": "lambda-variable-that-changes",
+     "name": {
+      "en": "The captured variable that changes",
+      "es": "La variable capturada que cambia"
+     }
+    },
+    {
+     "id": "how-a-lambda-is-written",
+     "name": {
+      "en": "How a lambda is written",
+      "es": "Cómo se escribe una lambda"
+     }
+    },
+    {
+     "id": "lambda-with-no-interface",
+     "name": {
+      "en": "A lambda assigned to var",
+      "es": "Una lambda asignada a var"
+     }
+    },
+    {
+     "id": "parameter-that-repeats-a-name",
+     "name": {
+      "en": "A parameter with the name of a local variable",
+      "es": "Un parámetro con el nombre de una variable local"
+     }
+    },
+    {
+     "id": "checked-one-inside-a-lambda",
+     "name": {
+      "en": "A checked exception inside a lambda",
+      "es": "Una excepción verificada adentro de una lambda"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "34": {
+   "slug": "functional-interfaces",
+   "questions": [
+    "functional-interfaces/q1",
+    "functional-interfaces/q2",
+    "functional-interfaces/q3",
+    "functional-interfaces/q4",
+    "functional-interfaces/q5",
+    "functional-interfaces/q6",
+    "functional-interfaces/q7",
+    "functional-interfaces/q8"
+   ],
+   "traps": [
+    {
+     "id": "interface-that-does-not-fit",
+     "name": {
+      "en": "The interface that does not fit",
+      "es": "La interfaz que no va"
+     }
+    },
+    {
+     "id": "and-then-or-compose",
+     "name": {
+      "en": "andThen or compose",
+      "es": "andThen o compose"
+     }
+    },
+    {
+     "id": "primitive-as-a-type-argument",
+     "name": {
+      "en": "A primitive between < and >",
+      "es": "Una primitiva entre < y >"
+     }
+    },
+    {
+     "id": "three-types-or-one",
+     "name": {
+      "en": "BiFunction or BinaryOperator",
+      "es": "BiFunction o BinaryOperator"
+     }
+    },
+    {
+     "id": "method-reference-with-two-readings",
+     "name": {
+      "en": "The ambiguous method reference",
+      "es": "La referencia a método ambigua"
+     }
+    },
+    {
+     "id": "object-of-the-reference",
+     "name": {
+      "en": "The object of a method reference",
+      "es": "El objeto de una referencia a método"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

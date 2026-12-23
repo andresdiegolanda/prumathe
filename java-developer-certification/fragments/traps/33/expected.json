@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"ChangesLater.java","sha256":"0b3f9f68b9a69daf161e91a5050baff136dd10b3f2e1e126d4d0bf710f7f8c97","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":5,"message":"local variables referenced from a lambda expression must be final or effectively final"}]},
+    {"file":"HalfTheTypes.java","sha256":"fdb996992a1ec6bd1fd400aded497f6b33b1df6c3116a2460421c1e8901a7358","kind":"compile-error","errors":[{"code":"compiler.err.invalid.lambda.parameter.declaration","line":3,"message":"invalid lambda parameter declaration\n  (cannot mix implicitly-typed and explicitly-typed parameters)"}]},
+    {"file":"NotInTheContract.java","sha256":"891ff2b073fd8eac5277c52c4d7c98aa284bdb383eb2dfd3de067aa7c57211eb","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
+    {"file":"NothingToBe.java","sha256":"2e22f66aaf936c936150d45a243396e74aa5071581daf1059d07025a1d77432a","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable next\n  (lambda expression needs an explicit target-type)"}]},
+    {"file":"TwiceTheName.java","sha256":"fdb63dd3c9141bd4013aea4c8278daf364d1da8197d7c85cbafbb6dca62e25d0","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":4,"message":"variable days is already defined in method main(java.lang.String[])"}]}
+  ]
+}

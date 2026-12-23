@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"AlreadyWorkedOut.java","sha256":"b807609ff2025878632fbb4add5977299da6df0ea76f93aee895e5154bbbbbd6","kind":"prints","out":"7\n"},
+    {"file":"LastWord.java","sha256":"631b05ab8c25b7c4df9659fc5eaf2daea73d6d3ffcabf9f24545f30564706483","kind":"prints","out":"21\n"},
+    {"file":"OnlyTheLast.java","sha256":"ffd2c78826f4ba23bf138784ffbfc43cabde144d320cfd1ec2f94882f3840745","kind":"prints","out":"last\n"},
+    {"file":"SameFamily.java","sha256":"dc086a6004372dbb5114789f505920bb66442fb854eaf914a5fb6904d6fb87d6","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.types.must.be.disjoint","line":6,"message":"Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.NumberFormatException is a subclass of alternative java.lang.RuntimeException"}]},
+    {"file":"TooLate.java","sha256":"a5f1c6d645139bfed5f575cbfdc089eb425157db2b1ae2e1d6ce26697fe84607","kind":"compile-error","errors":[{"code":"compiler.err.except.already.caught","line":7,"message":"exception java.lang.NumberFormatException has already been caught"}]}
+  ]
+}

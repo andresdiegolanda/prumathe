@@ -67,6 +67,10 @@ for (const model of Object.values(ctx.window.JAVA_MODELS)) {
 }
 const extra = (folder) => [...(more.get(path.posix.basename(folder)) ?? [])].sort().join(',');
 for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab traces ${folder} ${out} ${folder.replace(/^(models|fragments)\//, String())} ${extra(folder)}`);
+// In these programs of the big picture an object has fields of two classes, and its drawing says
+// which class each one is from: they are recorded once more, with the classes of each object.
+const LAYERED = ['Fixed', 'Layered'], again = path.join(root, 'assets', 'traces', '.chain.js');
+commands.push(`echo && echo models/picture, by classes && rm -rf /tmp/chain && mkdir -p /tmp/chain && cp ${LAYERED.map((n) => `models/picture/${n}.java`).join(' ')} /tmp/chain && lab traces /tmp/chain traces/.chain.js picture chain`);
 // The bytecode of the big picture: each program is compiled alone with javac, as the course
 // compiles it, and javap -c -l prints the code of its methods with the line each instruction
 // comes from. The JDK that did it is the one java -version names.
@@ -78,6 +82,12 @@ for (const [file] of BYTECODE) {
 }
 commands.push('java -version 2> traces/.javap-jdk.txt');
 docker(['run', '--rm', '--network', 'none', ...volumes, image, 'sh', '-c', commands.join(' && ')]);
+// A recording is one line of its file, which begins with its name.
+const drawn = path.join(root, 'assets', 'traces', 'picture.js'), named = (l) => /^"picture\/\w+": /.exec(l)?.[0];
+const byClass = new Map(fs.readFileSync(again, 'utf8').split('\n').filter(named).map((l) => [named(l), l]));
+if (byClass.size !== LAYERED.length) throw new Error('some program of the big picture was not recorded by classes');
+fs.writeFileSync(drawn, fs.readFileSync(drawn, 'utf8').split('\n').map((l) => byClass.get(named(l)) ?? l).join('\n'));
+fs.rmSync(again);
 const jdk = /\(build ([^)]+)\)/.exec(fs.readFileSync(temp('jdk'), 'utf8'))?.[1];
 if (!jdk) throw new Error('java -version did not name the JDK');
 const bytecode = {};

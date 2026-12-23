@@ -1,0 +1,23 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"6da18726fb41267051ef2aef1edb278fe4ad97c49b857a49fea5746730b56fe3","kind":"prints","out":"body b a catch\n"},
+    {"file":"q2.java","sha256":"cd3bfd4589a8ca2e4db3c31ccc59505fb0165bc29b858f86c4d4b6f36cd889bf","kind":"prints","out":"body b a end\n"},
+    {"file":"q3.java","sha256":"2007cd467f88b2505a27139d5ccc3e7aec9b32954228a9a7a81f5db43f72be91","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable in\n  location: class Main"},{"code":"compiler.err.cant.resolve.location","line":9,"message":"cannot find symbol\n  symbol:   variable in\n  location: class Main"}]},
+    {"file":"q4.java","sha256":"8e1f0eb88fe8827a63fc53423e001772c3fe5ed4ee2ba973a42407a10ec5bd0f","kind":"prints","out":"cba\n"},
+    {"file":"q5.java","sha256":"718c5ed33323e686743fdee15c6de30f6165a925eb2640cbc44a3fe04bc56ef1","kind":"prints","out":"body b1\n"},
+    {"file":"q6.java","sha256":"ce76c0507e0e3b3fe0edeed89ac1d6239bd96cd8b5e986bed4275297af713e6d","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":5,"message":"illegal start of expression"}]},
+    {"file":"q6a.java","sha256":"119e0aa1e802120497a3ffeb87d730f14b26c7dc73ce0b165098fa0c288cb174","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: try-with-resources not applicable to variable type\n    (java.lang.StringBuilder cannot be converted to java.lang.AutoCloseable)"}]},
+    {"file":"q6b.java","sha256":"881ee425d182d1c8dc4524e7ba69253c7d2c694d849f424ba7dded24acf52087","kind":"prints","out":"ok\n"},
+    {"file":"q6c.java","sha256":"214b739f8c0b24bf0b5eabf8f4859d1e0fd911e13226e4d3d32321f24ce91a40","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: try-with-resources not applicable to variable type\n    (java.util.ArrayList<java.lang.Object> cannot be converted to java.lang.AutoCloseable)"}]},
+    {"file":"q6d.java","sha256":"3032b205e6a5be919e9901a650796c853d6cacf9b34a54ee907f63eb5aad1595","kind":"prints","out":"ok\n"},
+    {"file":"q7.java","sha256":"280552674cb6b1654186047234740c8d9891a331cf777b012dd2b9f619322313","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":3,"message":"cannot find symbol\n  symbol:   method close()\n  location: class Door"},{"code":"compiler.err.does.not.override.abstract","line":8,"message":"Door is not abstract and does not override abstract method close() in java.lang.AutoCloseable"}]},
+    {"file":"q7a.java","sha256":"72ccac909cae384bf7fe66ff2022245e870b99d56e079fbe6976fd12fd28bdaf","kind":"prints","out":"ok\n"},
+    {"file":"q7b.java","sha256":"a27172154c9b88f72d25419526a71c46cc6a1a8c53e00fc208b3b079872985c5","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"}]},
+    {"file":"q7c.java","sha256":"8f294d762fd46643a36ee0df639d04db73e60341c4c91a2205f9c0882062ea12","kind":"prints","out":"ok\n"},
+    {"file":"q7d.java","sha256":"8ad4934e33d5f29c84b1bb4fff01faba784a7733c92ae0529311afd2c012fcc2","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":9,"message":"close() in Door cannot implement close() in java.lang.AutoCloseable\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q7e.java","sha256":"f4ed3942c7382bf278c73ff495bed3881b4a01e3faac53c006e37df573a2d5f2","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":3,"message":"unreported exception java.lang.Throwable; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"},{"code":"compiler.err.override.meth.doesnt.throw","line":9,"message":"close() in Door cannot implement close() in java.lang.AutoCloseable\n  overridden method does not throw java.lang.Throwable"}]},
+    {"file":"q8.java","sha256":"f3806e22fea8dde6e044d88101118b45aa7da5dd62f1fe4fa24ca72ca0240a37","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":4,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"}]}
+  ]
+}

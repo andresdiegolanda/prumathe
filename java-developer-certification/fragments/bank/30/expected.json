@@ -1,0 +1,24 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"5d5d6eb99e5e2d4782ec307dc9318f0ab6f56f584cf9788c6b1ddbd62d5c8839","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":5,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q10.java","sha256":"790c08d203bc83c27f719753e875117675dc3e60e8c11e005d6fdf224ccede83","kind":"throws","exception":"java.lang.ArithmeticException","line":11,"out":"a b c "},
+    {"file":"q1a.java","sha256":"c29cbc695f7c7dd7391480a71e76f8f5e2bf8208a0ef7c042cda254e77873b63","kind":"prints","out":"ok\n"},
+    {"file":"q1b.java","sha256":"42fa0599e742ea57e50867bf51429764cf08baccb2473b3aabe9dc52dea59928","kind":"compile-error","errors":[{"code":"compiler.err.except.already.caught","line":9,"message":"exception java.io.FileNotFoundException has already been caught"},{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":5,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q1c.java","sha256":"5882780d4c91d077cf88fb3669ac00fb313537cff4f72198d9ef54f4af866522","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":5,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q1d.java","sha256":"73de7e4da07a9c180ce3065af275c8b2971cf234f5f339c61cdc507aa0cf7a31","kind":"prints","out":"ok\n"},
+    {"file":"q2.java","sha256":"94ae94c671df1b7b0e20a5e32e042b6250a89aaa07cc4c27a1b4f0327a74417b","kind":"compile-error","errors":[{"code":"compiler.err.except.already.caught","line":6,"message":"exception java.lang.ArithmeticException has already been caught"},{"code":"compiler.err.except.already.caught","line":9,"message":"exception java.io.IOException has already been caught"}]},
+    {"file":"q3.java","sha256":"06ba54164e31884e0b82579b11743703bf9b42809af5e88e139f4dd722b349cf","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":6,"message":"<identifier> expected"}]},
+    {"file":"q3a.java","sha256":"7cfb71410333527f1d56e064c05a6d42a03d97cb757af5e294bd2d15c81e85d9","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.types.must.be.disjoint","line":6,"message":"Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative Torn is a subclass of alternative java.lang.Exception"}]},
+    {"file":"q3b.java","sha256":"66369a6cfcd29580006550136003d12ac26a2d58b2f0634e0b8751352a724f3f","kind":"prints","out":"taken\n"},
+    {"file":"q3c.java","sha256":"694ca2d748c6d4d88c306523e51986a000d01231174ad39a0d887f08549d2e5b","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.types.must.be.disjoint","line":6,"message":"Alternatives in a multi-catch statement cannot be related by subclassing\n  Alternative java.lang.RuntimeException is a subclass of alternative java.lang.Exception"}]},
+    {"file":"q3d.java","sha256":"90e43f653661330bc46956fc8b7d786e91bd4189ce36ace19f4ad40b4535e088","kind":"prints","out":"taken\n"},
+    {"file":"q4.java","sha256":"e83f4aeba4b0b8d67b2f8e971ffb660e9e9f2a542aacc444f54cc717e0d5c509","kind":"compile-error","errors":[{"code":"compiler.err.multicatch.parameter.may.not.be.assigned","line":9,"message":"multi-catch parameter e may not be assigned"}]},
+    {"file":"q5.java","sha256":"eb84c34b10e53e8f55e2adcf57b8a612138ab8c535e1515be2fcf772fdbf13b6","kind":"prints","out":"21\n"},
+    {"file":"q6.java","sha256":"41e8ef499a6d56be934934f54c38b8e850f482ed80c38005fd00d24d9986b57e","kind":"prints","out":"closed\n"},
+    {"file":"q7.java","sha256":"467ece72c9b935278a733de7ee0db7e5e761b87511cd3316065b7cb74c852fde","kind":"prints","out":"60 5\n"},
+    {"file":"q8.java","sha256":"0f3e6a1437e5a362e87480766ba60d2f10e22109ca122bff86b07c8a5819ffa6","kind":"prints","out":"14\n"},
+    {"file":"q9.java","sha256":"cf9f68985636343812313249f7d9afd6003627ae1db000a7252932bee9ee06a6","kind":"prints","out":"a0\n"}
+  ]
+}

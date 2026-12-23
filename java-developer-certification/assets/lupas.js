@@ -14,7 +14,7 @@ window.JAVA_LUPAS = (() => {
   const r1 = (v) => Math.round(v * 10) / 10;
   const isRef = (v) => typeof v === 'string' && v[0] === '@';
   const W = 440, CODE = { x: 2, w: 206 }, STACK = { x: 214, w: 104 }, HEAP = { x: 328, w: 100 }, TOP = 14;
-  const LINE = 10.6, ROW = 16, HEAD = 13, WIDE = 0.6;
+  const LINE = 10.6, ROW = 16, HEAD = 13, PART = 11, WIDE = 0.6;
   const txt = (x, y, s, size, cls, more = '') => `<text x="${r1(x)}" y="${r1(y)}" font-size="${r1(size)}" class="${cls}"${more}>${X(s)}</text>`;
   const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -56,7 +56,9 @@ window.JAVA_LUPAS = (() => {
     return s.exception ? [...out, ...fold(`${s.exception.type}: ${s.exception.message}`, 'lm-bad')] : out;
   }
   const shown = (s) => s.heap.filter((o) => !(s.exception && s.exception.ref === o.id));
-  const tall = (o) => HEAD + (o.items ? 26 : o.fields ? 3 + ROW * o.fields.length : 16);
+  // The classes the fields of the object come from, from the top down, when they are more than one.
+  const partsOf = (o) => (o.fields?.some((f) => f[3]) ? o.chain.filter((c) => o.fields.some((f) => (f[3] ?? o.type) === c)) : []);
+  const tall = (o) => HEAD + (o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
 
   /* What the steps of one program share, so that nothing moves from one to the next: the rows of
      the code, the place of every object and the height of the drawing. */
@@ -115,16 +117,17 @@ window.JAVA_LUPAS = (() => {
     for (const o of shown(s)) {
       const p = lay.place.get(o.id), old = prev?.heap.find((q) => q.id === o.id), shared = o.pool ? 'pool' : o.cache ? t('cache', 'caché') : '';
       const cls = o.gone ? 'lm-lost' : prev && !old ? 'lm-born' : shared ? 'lm-shared' : 'lm-obj';
+      const parts = partsOf(o), bands = parts.map((c, k) => [c, p.y + HEAD + k * PART + ROW * o.fields.findIndex((f) => (f[3] ?? o.type) === c)]);
       const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
-      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
       if (o.items) {
         const cw = Math.min(30, (p.w - 8) / o.items.length);
         o.items.forEach((v, k) => {
           out += txt(p.x + 4 + k * cw + cw / 2, p.y + HEAD + 7, k, 7, 'lm-num', ' text-anchor="middle"') + value(p.x + 5 + k * cw, p.y + HEAD + 9, cw - 2, 14, v, !!old && old.items[k] !== v, p);
         });
       } else if (o.fields) {
-        o.fields.forEach(([field, , v], k) => {
-          const ry = p.y + HEAD + 1 + k * ROW;
+        o.fields.forEach(([field, , v, from], k) => {
+          const ry = p.y + HEAD + 1 + k * ROW + PART * (parts.indexOf(from ?? o.type) + 1);
           out += txt(p.x + 6, ry + 10, field, 8.8, 'lm-code') + value(p.x + p.w - 47, ry + 1, 42, 13, v, !!old && old.fields[k][2] !== v, p);
         });
       }
@@ -279,6 +282,30 @@ window.JAVA_LUPAS = (() => {
       run('picture/Cells', { after: 7 }, { out: '3\n' }, 'Line 7 reads the length of days, 3. It was fixed when the array was created.', 'La línea 7 lee el largo de days, 3. Quedó fijo cuando se creó el arreglo.'),
       run('picture/Cells', { after: 8 }, { out: '3\nnull\n', 'main.shelf[1]': 'null' }, 'Line 8 reads box 1 of shelf and prints what it holds: null.', 'La línea 8 lee la caja 1 de shelf e imprime lo que guarda: null.'),
       run('picture/Cells', { after: 9 }, { exception: 'ArrayIndexOutOfBoundsException', out: '3\nnull\n' }, 'Line 9 asks for box 3, and the last one is 2. The index is checked while running: an exception, and line 10 never prints.', 'La línea 9 pide la caja 3, y la última es la 2. El índice se comprueba al correr: una excepción, y la línea 10 nunca imprime.'),
+    ]),
+    unwind: lupa('stack', B('An exception goes up', 'Una excepción sube'), [
+      run('picture/Thrown', { calling: 12 }, { frames: 'main > lend > check', 'heap.Late': '0' }, 'main called lend, and lend called check. There are three calls in progress, and two of them wait.', 'main llamó a lend, y lend llamó a check. Hay tres llamadas en curso, y dos esperan.'),
+      run('picture/Thrown', { after: 16 }, { 'check.late': 'Late', 'heap.Late': '1' }, 'Line 16 creates the exception. It is an object on the heap, like any other: nothing has been thrown yet.', 'La línea 16 crea la excepción. Es un objeto del montón, como cualquier otro: todavía no se tiró nada.'),
+      run('picture/Thrown', { after: 17 }, { frames: 'main', 'heap.Late': '1', 'main.e': undefined, out: '' }, 'Line 17 throws it. check has no catch, and lend has none either: their two frames go away. Line 13 never runs.', 'La línea 17 la tira. check no tiene un catch, y lend tampoco: sus dos marcos se van. La línea 13 no corre nunca.'),
+      run('picture/Thrown', { after: 7 }, { frames: 'main', 'main.e': 'Late' }, 'The catch of line 5 does not take a Late. The next one does, because Late extends RuntimeException. e receives the arrow.', 'El catch de la línea 5 no acepta un Late. El siguiente sí, porque Late extiende RuntimeException. e recibe la flecha.'),
+      run('picture/Thrown', { after: 8 }, { out: 'caught\n', lost: '1' }, 'Line 8, the body of that catch, prints. With the catch over, e no longer exists, and nothing reaches the object.', 'La línea 8, el cuerpo de ese catch, imprime. Terminado el catch, e ya no existe, y nada llega al objeto.'),
+    ]),
+    resources: lupa('object', B('A try with resources, inside', 'Un try con recursos por dentro'), [
+      run('picture/Doors', { after: 3 }, { 'main.a.number': '1', 'heap.Door': '1' }, 'Line 3, in the parentheses of the try, opens the first resource. a holds the arrow to it.', 'La línea 3, en los paréntesis del try, abre el primer recurso. a guarda la flecha hacia él.'),
+      run('picture/Doors', { after: 4 }, { 'main.b.number': '2', 'heap.Door': '2' }, 'Line 4 opens the second one. They are opened in the order in which they are written.', 'La línea 4 abre el segundo. Se abren en el orden en que están escritos.'),
+      run('picture/Doors', { after: 5 }, { frames: 'main', 'main.a.number': '1', 'main.b.number': '2', out: '' }, 'The block throws, on line 5. The catch has to wait: first the two resources have to be closed.', 'El bloque tira, en la línea 5. El catch tiene que esperar: antes hay que cerrar los dos recursos.'),
+      run('picture/Doors', { after: 18 }, { frames: 'main > close', 'close.this.number': '2', out: 'close 2\n' }, 'Nobody wrote this call: the try calls close(). It starts with b, the last one opened.', 'Esta llamada no la escribió nadie: a close() la llama el try. Empieza por b, el último que se abrió.'),
+      run('picture/Doors', { after: [18, 2] }, { frames: 'main > close', 'close.this.number': '1', out: 'close 2\nclose 1\n' }, 'That close() ended by throwing another exception. a is closed all the same.', 'Ese close() terminó tirando otra excepción. a se cierra igual.'),
+      run('picture/Doors', { after: 6 }, { 'main.e': '"body"', 'main.a': undefined, 'main.b': undefined, lost: '2' }, 'Only now does the catch begin. e is the exception from the block, the first one. The names a and b do not exist here.', 'Recién ahora empieza el catch. e es la excepción del bloque, la primera. Los nombres a y b acá no existen.'),
+      run('picture/Doors', { after: 7 }, { 'main.e': '"body"', 'main.first': '"door 2"' }, 'The ones from close() were not lost: they are suppressed, inside e. Line 7 asks for the first: it comes from the resource that was closed first.', 'Las de close() no se perdieron: quedaron suprimidas, adentro de e. La línea 7 pide la primera: es la del recurso que se cerró primero.'),
+      run('picture/Doors', { after: 10 }, { out: 'close 2\nclose 1\ndoor 2\nfinally\n' }, 'The finally comes last. Block, close(), catch, finally: always in that order.', 'El finally va al final. Bloque, close(), catch, finally: siempre en ese orden.'),
+    ]),
+    log: lupa('logging', B('A message goes to the log', 'Un mensaje va al log'), [
+      run('picture/Noted', { after: 8 }, { 'main.log': 'Logger', 'main.out': 'Screen' }, 'Line 7 gives the logger a handler, Screen, and line 8 sets its level at INFO.', 'La línea 7 le da al logger un handler, Screen, y la línea 8 le pone el nivel INFO.'),
+      run('picture/Noted', { after: 10 }, { 'main.e': '"late"' }, 'The catch of line 10 has the exception, and it wants to leave a record of it.', 'El catch de la línea 10 tiene la excepción, y quiere dejar registro de ella.'),
+      run('picture/Noted', { after: 11 }, { frames: 'main', 'heap.LogRecord': '0' }, 'Line 11 sends a message at level FINE, below INFO. The logger drops it: the handler does not hear about it.', 'La línea 11 manda un mensaje con nivel FINE, por debajo de INFO. El logger lo descarta: el handler no se entera.'),
+      run('picture/Noted', { calling: 12 }, { frames: 'main > publish', 'publish.this == main.out': 'true', 'publish.r': 'LogRecord' }, 'Line 12 sends one at WARNING, and it passes. The logger puts it in a LogRecord and calls publish() on the handler.', 'La línea 12 manda uno con WARNING, y pasa. El logger lo pone en un LogRecord y llama a publish() sobre el handler.'),
+      run('picture/Noted', { after: 18 }, { frames: 'main > publish', out: '' }, 'Line 18 calls the publish() in ConsoleHandler, which looks at its own level and writes in System.err. System.out gets nothing.', 'La línea 18 llama al publish() de ConsoleHandler, que mira su propio nivel y escribe en System.err. A System.out no llega nada.'),
     ]),
     pool: lupa('pool', B('The String pool, inside', 'El pool de Strings por dentro'), [
       run('picture/Texts', { after: 3 }, { 'main.a': '"Dune" in the pool' }, 'Line 3: the literal "Dune" is a String object in the pool, and a holds an arrow to it.', 'Línea 3: el literal "Dune" es un objeto String del pool, y a guarda una flecha hacia él.'),

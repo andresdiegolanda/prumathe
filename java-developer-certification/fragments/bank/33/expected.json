@@ -1,0 +1,31 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"db846cd1b994153ee674fd15f2e919a80a8748f98c3734376f2aaae575225f09","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":9,"message":"local variables referenced from a lambda expression must be final or effectively final"},{"code":"compiler.err.cant.ref.non.effectively.final.var","line":12,"message":"local variables referenced from a lambda expression must be final or effectively final"}]},
+    {"file":"q2.java","sha256":"7c1bca73dd49c241c2cdf6a41ba2607eda9f36d543dbb5d307aaf6b33f1b6d49","kind":"prints","out":"7\n"},
+    {"file":"q2a.java","sha256":"4eef89da89317ab5b8c384df950b77c5ea8d7a7d718a09ba16ae041b486f440d","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":5,"message":"local variables referenced from a lambda expression must be final or effectively final"}]},
+    {"file":"q2b.java","sha256":"8e854253743cd31d010a67e38635068240a27e345c3c9cd246492a41994efb45","kind":"prints","out":"7\n"},
+    {"file":"q2c.java","sha256":"51dbfbd3027fc115968a5beaf33ccd563f0271a8d3ef3e997eaa74cc4ee77827","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":5,"message":"local variables referenced from a lambda expression must be final or effectively final"}]},
+    {"file":"q2d.java","sha256":"3ae439f40902af07e335665d406ea42409a244aad53a45721b63d05c6d14e736","kind":"prints","out":"9\n"},
+    {"file":"q3.java","sha256":"ca7f16d9ede6627d8d2b53011e1a73c5b62b4f35b20c479bb60cb481065a3e3b","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":3,"message":"illegal start of expression"}]},
+    {"file":"q3a.java","sha256":"b3da6c14c0803da8a0f78d76fe73bfbe0a3e42c7d32df84585dd717f78e4cff8","kind":"compile-error","errors":[{"code":"compiler.err.invalid.lambda.parameter.declaration","line":3,"message":"invalid lambda parameter declaration\n  (cannot mix implicitly-typed and explicitly-typed parameters)"}]},
+    {"file":"q3b.java","sha256":"a71b5b67a7cd33801829bbdc3cb53c0a46f576c0000e6686cc09b7de95aea5f2","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":3,"message":"';' expected"},{"code":"compiler.err.not.stmt","line":3,"message":"not a statement"}]},
+    {"file":"q3c.java","sha256":"8a37a58648b1dbdf65d965799d3cca2a46d307c5d86ee54c8067ba984c6072e3","kind":"prints","out":"7\n"},
+    {"file":"q3d.java","sha256":"c027ac2bfb2d7893a3ec7621f90e6047a7aaf314a1fbf899807e159220d60eb6","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":3,"message":"';' expected"}]},
+    {"file":"q3e.java","sha256":"a3823b3e86c9e4b069ecb477a119f6acd45aa19340229f2d469d0ae50501acad","kind":"prints","out":"7\n"},
+    {"file":"q4.java","sha256":"8bc654858abd7400991415e5e53fb171f12b2efc94b9ad11dc7757dc192f263a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: lambda body is not compatible with a void functional interface\n    (consider using a block lambda body, or use a statement expression instead)"},{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: bad return type in lambda expression\n    missing return value"}]},
+    {"file":"q5.java","sha256":"191eec9fb95c43180a0ab06abade9448ff8a28984343cc3ba7d35db52c86ab1b","kind":"prints","out":"ok\n"},
+    {"file":"q5a.java","sha256":"66cdcc76f3f34ae7e25b4a558f046695c8e5ffe9dee2251f3cf8be5b393b7e6f","kind":"prints","out":"ok\n"},
+    {"file":"q5b.java","sha256":"1d656f016275af825ced85226bf8ce58b5417fb3a3827a3f73907c89495e9a8c","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: java.lang.Object is not a functional interface"}]},
+    {"file":"q5c.java","sha256":"19fcdcc0c45e31a7580b59f915537af9aaa6da1c305234a86ea9d1c5f8e2fc63","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable f\n  (lambda expression needs an explicit target-type)"}]},
+    {"file":"q5d.java","sha256":"48d6d2147b2590bdc62f4ef4fc515700ee27daaaedc6611b5e91eddfe2b23ead","kind":"prints","out":"ok\n"},
+    {"file":"q6.java","sha256":"24fdd35e4d8b2709f4fef57e2137563ed607b607b36a51d166b0e43f792bc7a8","kind":"prints","out":"false Dune\n"},
+    {"file":"q7.java","sha256":"f5516a98b0d5a8c43fdc2c55989c081d4f8994aeb675dc7d69fa61b9ef7bdd02","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":6,"message":"variable n is already defined in method show(int)"},{"code":"compiler.err.already.defined","line":8,"message":"variable n is already defined in method show(int)"}]},
+    {"file":"q8.java","sha256":"35d8a546baf5513bab789cc83d1ecd0d7fd424ebf367db87ccf65d372d7ba135","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable s\n  location: class Main"},{"code":"compiler.err.unexpected.lambda","line":6,"message":"lambda expression not expected here"}]},
+    {"file":"q8a.java","sha256":"1b1156d8ab748d1634d7405572acaababead8c4a3adc86871f99803c2379abb8","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":6,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q8b.java","sha256":"f886b924de8897973425dcc5916da04ec42726802c07aa0d49dd0a5f6c9b9358","kind":"prints","out":"ok\n"},
+    {"file":"q8c.java","sha256":"a45fe4650489508b0ff216b83cd0517179226d9820c76732f833907558530cea","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":6,"message":"unreported exception java.io.IOException; must be caught or declared to be thrown"}]},
+    {"file":"q8d.java","sha256":"4c882668c3cfe6992c41acab6a869bd7d67db87d6b3583cab420bf8bbda34d29","kind":"prints","out":"ok\n"}
+  ]
+}

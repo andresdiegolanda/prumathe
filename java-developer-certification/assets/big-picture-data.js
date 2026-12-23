@@ -2,7 +2,7 @@
    middle, and the journeys that follow a real program line by line.
    The memory drawn on the scene is one instant of a recording: models/picture/Library.java right
    after its line 19, in assets/traces/picture.js; scripts/check.mjs compares every cell with it.
-   The letters I to O are kept for the journeys of docs/PLAN.md. A stop about memory opens a step of
+   The letters J to O are kept for the journeys of docs/PLAN.md. A stop about memory opens a step of
    a magnifier (assets/lupas.js), which is a step of a recording, and names its line.
    Lessons are named by slug, never by number. A piece whose lessons are not written yet is quiet:
    it has its card and no link. Drawn by assets/big-picture.js; coordinates on a 1300 by 720 scene. */
@@ -260,7 +260,7 @@ window.BIG_PICTURE = (() => {
       B('You write a source file, the compiler checks it, the JVM runs it. In the middle is memory while the program runs: the stack with its frames, the heap with its objects, and the class area.', 'Escribís un archivo fuente, el compilador lo comprueba, la JVM lo corre. En el medio está la memoria mientras el programa corre: la pila con sus marcos, el montón con sus objetos, y la zona de clases.'),
       B('Pick a journey. Each one follows a real program, line by line: the stop says what its line does, and the magnifier shows the code and the memory right after it. They are recordings of the program on the JDK of the course.', 'Elegí un recorrido. Cada uno sigue un programa real, línea por línea: la parada dice qué hace su línea, y la lupa muestra el código y la memoria justo después. Son grabaciones del programa en el JDK del curso.'),
       B('The memory of the scene is one instant of one program, Library.java: its line 19 has just run. Journey S gets there line by line. Click any box, piece or area for its card.', 'La memoria de la escena es un instante de un programa, Library.java: acaba de correr su línea 19. El recorrido S llega hasta ahí línea por línea. Hacé clic en cualquier caja, pieza o zona para ver su ficha.'),
-      B('The pieces with no link to a lesson are waiting for their journey. Letters I to O are kept for those journeys.', 'Las piezas sin enlace a una lección esperan su recorrido. Las letras I a O quedan reservadas para esos recorridos.'),
+      B('The pieces with no link to a lesson are waiting for their journey. Letters J to O are kept for those journeys.', 'Las piezas sin enlace a una lección esperan su recorrido. Las letras J a O quedan reservadas para esos recorridos.'),
     ],
     tags: {
       rec: { label: B('Recorded', 'Grabado'), text: B('What the stop says comes from a recording of the program on the JDK of the course.', 'Lo que dice la parada sale de una grabación del programa en el JDK del curso.') },
@@ -530,9 +530,9 @@ window.BIG_PICTURE = (() => {
         not: B('If there is none for the language asked for, the search goes on with others; if none is found, it is a MissingResourceException.', 'Si no hay uno para el idioma pedido, la búsqueda sigue con otros; si no encuentra ninguno, es una MissingResourceException.'),
       },
       logging: {
-        zone: 'out', x: 1222, y: 514, w: 252, h: 101, icon: 'list', table: SHOWS.logging, quiet: true, label: B('Logging handler', 'Handler de logging'), sub: B('takes it out', 'lo lleva afuera'), short: B('Handler', 'Handler'),
+        zone: 'out', x: 1222, y: 514, w: 252, h: 101, icon: 'list', table: SHOWS.logging, label: B('Logging handler', 'Handler de logging'), sub: B('takes it out', 'lo lleva afuera'), short: B('Handler', 'Handler'),
         what: B('The object that takes the messages of a Logger and sends them somewhere: the console, a file, another system.', 'El objeto que toma los mensajes de un Logger y los manda a algún lado: la consola, un archivo, otro sistema.'),
-        not: B('It does not write the message: the program gives it to the Logger.', 'No escribe el mensaje: el programa se lo da al Logger.'),
+        not: B('It does not write the message: the program gives it to the Logger.', 'No escribe el mensaje: el programa se lo da al Logger.'), lessons: ['logging'],
       },
     },
     edges: [
@@ -556,6 +556,7 @@ window.BIG_PICTURE = (() => {
       { from: 'collector', to: 'object', kind: 'call', points: [[869, 752], [869, 330]] },
       { from: 'collector', to: 'classes', kind: 'call' },
       { from: 'stack', to: 'console', kind: 'call', points: [[832, 50], [1201, 50], [1201, 112]] },
+      { from: 'stack', to: 'logging', kind: 'call', points: [[832, 50], [1201, 50], [1201, 564]] },
     ],
     items: {
       C: { letter: 'C', color: 'c4', name: B('Compiled class', 'Clase compilada'), what: B('The class in binary form, as javac wrote it.', 'La clase en forma binaria, como la escribió javac.'), from: B('javac, from a source that passed every check.', 'javac, desde un fuente que pasó todas las comprobaciones.'), to: B('The JVM, which loads it once.', 'La JVM, que la carga una vez.'), lessons: ['before-you-start'] },
@@ -695,6 +696,23 @@ window.BIG_PICTURE = (() => {
           { node: 'object', lupa: ['dispatch', 5], via: ['stack'], lane: 0, cell: false, tag: 'lab', lesson: 'reference-and-object-type', lab: 'java lessons/23/NotByObject.java', stamp: { text: B('a field: 21', 'un campo: 21'), tone: 'info' }, text: B('Not everything asks the object. In Fixed.java, the days of Book hides the one in Item. Line 4 goes by the declared type, Item, and prints 21.', 'No todo le pregunta al objeto. En Fixed.java, el days de Book oculta al de Item. La línea 4 va por el tipo declarado, Item, e imprime 21.') },
           { node: 'classes', lupa: ['dispatch', 6], via: ['stack'], tag: 'rec', lesson: 'reference-and-object-type', stamp: { text: B('static: 3', 'static: 3'), tone: 'info' }, text: B('A static method goes by the declared type too. Line 5 runs max() in Item and prints 3.', 'Un método static también va por el tipo declarado. La línea 5 corre max() de Item e imprime 3.') },
           { node: 'classes', lupa: ['dispatch', 7], tag: 'rec', lesson: 'reference-and-object-type', stamp: { text: B('private: 1', 'private: 1'), tone: 'info' }, text: B('A private method is not overridden. Line 14, inside Item, calls code(): it runs the one in Item and prints 1, although Book writes another.', 'Un método private no se sobrescribe. La línea 14, adentro de Item, llama a code(): corre el de Item e imprime 1, aunque Book escribe otro.') },
+        ],
+      },
+      {
+        id: 'I', title: B('An exception goes up the stack', 'Una excepción sube por la pila'), summary: B('throw, catch, finally, close() and the log', 'throw, catch, finally, close() y el log'),
+        outcome: B('An exception takes frames away until a catch accepts it: the first one that fits. The resources are closed before that catch, and the finally runs after it. What the catch sends to a logger comes out if it passes two levels, one in the logger and one in the handler.', 'Una excepción se lleva marcos hasta que un catch la acepta: el primero que sirve. Los recursos se cierran antes de ese catch, y el finally corre después. Lo que el catch le manda a un logger sale si pasa dos niveles, el del logger y el del handler.'),
+        stops: [
+          { node: 'stack', lupa: ['unwind', 0], lane: 0, cell: false, tag: 'rec', lesson: 'exceptions', stamp: { text: B('3 frames', '3 marcos'), tone: 'info' }, text: B('In Thrown.java, main calls lend and lend calls check. Line 12, the last call, opens the third frame.', 'En Thrown.java, main llama a lend y lend llama a check. La línea 12, la última llamada, abre el tercer marco.') },
+          { node: 'object', lupa: ['unwind', 1], lane: 0, cell: false, tag: 'rec', lesson: 'exceptions', carries: ['X'], stamp: { text: B('an object', 'un objeto'), tone: 'info' }, text: B('Line 16 creates the exception with new: an object on the heap, and an arrow in check. It has not been thrown yet.', 'La línea 16 crea la excepción con new: un objeto en el montón, y una flecha en check. Todavía no se tiró.') },
+          { node: 'stack', lupa: ['unwind', 2], lane: 0, cell: false, tag: 'lab', lesson: 'exceptions', lab: 'java lessons/29/Trace.java', carries: ['X'], stamp: { text: B('2 frames less', '2 marcos menos'), tone: 'deny' }, text: B('Line 17 throws it. check and lend have no catch, so their frames go away with what was left to run.', 'La línea 17 la tira. check y lend no tienen un catch, así que sus marcos se van, con lo que faltaba correr.') },
+          { node: 'stack', lupa: ['unwind', 3], lane: 0, cell: false, tag: 'lab', lesson: 'try-catch-finally', lab: 'java lessons/30/FirstFits.java', carries: ['X'], stamp: { text: B('the first that fits', 'el primero que sirve'), tone: 'ok' }, text: B('main has two catch blocks, and they are tried from top to bottom. The one on line 5 is not for a Late. The one on line 7 takes it.', 'main tiene dos catch, y se prueban de arriba hacia abajo. El de la línea 5 no es para un Late. El de la línea 7 lo toma.') },
+          { node: 'object', lupa: ['resources', 1], via: ['stack'], lane: 0, cell: false, tag: 'rec', lesson: 'try-with-resources', carries: ['R'], stamp: { text: B('2 open', '2 abiertos'), tone: 'info' }, text: B('Doors.java has a try with resources. Lines 3 and 4 open two, a and b, in that order.', 'Doors.java tiene un try con recursos. Las líneas 3 y 4 abren dos, a y b, en ese orden.') },
+          { node: 'stack', lupa: ['resources', 3], lane: 0, cell: false, tag: 'lab', lesson: 'try-with-resources', lab: 'java lessons/31/Reverse.java', carries: ['X'], stamp: { text: B('b, then a', 'b, después a'), tone: 'info' }, text: B('Line 5 throws, and the catch waits: first the try calls close(). Line 18 runs for b, the last one opened, and then for a.', 'La línea 5 tira, y el catch espera: antes, el try llama a close(). La línea 18 corre para b, el último que se abrió, y después para a.') },
+          { node: 'object', lupa: ['resources', 6], lane: 0, cell: false, tag: 'lab', lesson: 'try-with-resources', lab: 'java lessons/31/Carried.java', carries: ['X'], stamp: { text: B('suppressed', 'suprimida'), tone: 'info' }, text: B('Both close() threw as well. The catch received the exception from the block. The other two go inside it, suppressed, and line 7 takes out the first.', 'Los dos close() también tiraron. El catch recibió la excepción del bloque. Las otras dos van adentro, suprimidas, y la línea 7 saca la primera.') },
+          { node: 'console', lupa: ['resources', 7], via: ['stack'], tag: 'lab', lesson: 'try-catch-finally', lab: 'java lessons/30/Always.java', stamp: { text: B('finally', 'finally'), tone: 'info' }, text: B('Once the catch is over, line 10, in the finally, prints. The finally runs with an exception and without one.', 'Terminado el catch, imprime la línea 10, en el finally. El finally corre con una excepción y sin ella.') },
+          { node: 'logging', lupa: ['log', 2], via: ['stack'], tag: 'rec', lesson: 'logging', stamp: { text: B('FINE: dropped', 'FINE: descartado'), tone: 'deny' }, text: B('In Noted.java, the catch sends two messages to a logger at INFO. The one on line 11 is FINE, lower, and it goes no further.', 'En Noted.java, el catch le manda dos mensajes a un logger que está en INFO. El de la línea 11 es FINE, más bajo, y no sigue.') },
+          { node: 'logging', lupa: ['log', 3], tag: 'rec', lesson: 'logging', stamp: { text: B('WARNING: passes', 'WARNING: pasa'), tone: 'ok' }, text: B('The one on line 12 is WARNING, higher than INFO. The logger calls publish() on its handler, with the message in a LogRecord.', 'El de la línea 12 es WARNING, más alto que INFO. El logger llama a publish() sobre su handler, con el mensaje en un LogRecord.') },
+          { node: 'logging', lupa: ['log', 4], tag: 'lab', lesson: 'logging', lab: 'java lessons/32/Default.java', stamp: { text: B('System.err', 'System.err'), tone: 'ok' }, text: B('Line 18 leaves the rest to ConsoleHandler: the message comes out through System.err, not through System.out.', 'La línea 18 le deja el resto a ConsoleHandler: el mensaje sale por System.err, no por System.out.') },
         ],
       },
       {

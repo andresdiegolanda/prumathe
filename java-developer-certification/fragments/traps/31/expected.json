@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"HasItsClose.java","sha256":"3488be2f04290eaf0f441a1491ca61c0e0dee49923d83900f1f8a8552c11db61","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: try-with-resources not applicable to variable type\n    (Door cannot be converted to java.lang.AutoCloseable)"}]},
+    {"file":"LastOneFirst.java","sha256":"e6aee075ba058fd88735d6233addeeb36ff9b5ba137ddc69a5401ef35fd619f1","kind":"prints","out":"body\nb\na\n"},
+    {"file":"NoLongerThere.java","sha256":"6777b72bb3aaa71d546596874bf317c9c102e7e6911d4d5b6cda715f932db82a","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable text\n  location: class NoLongerThere"}]},
+    {"file":"SomeoneMustAnswer.java","sha256":"5ed5b631c3ab149fd065f858b2626d8c9d925746ff61df664dbaf0297a7c16b0","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.implicit.close","line":3,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown\n  exception thrown from implicit call to close() on resource variable 'door'"}]},
+    {"file":"WhichOneGetsOut.java","sha256":"9504fafb8708d32e637e1561b1b62c03cb236c46a0a1d295972b432214f0b991","kind":"prints","out":"body\nclose\n"}
+  ]
+}

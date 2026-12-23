@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"FixedFromTheStart.java","sha256":"aa2b835ddd2f78eca475e64bf74309a5a6ed73f65074bf454af444a20a797972","kind":"prints","out":"Dune\n"},
+    {"file":"InsideOut.java","sha256":"c3623e15209d02d6febe0ea7e6df3fc3a7f3629224463406cb4ce0d16116564f","kind":"prints","out":"30\n21\n"},
+    {"file":"JustOneType.java","sha256":"d11f6e8c0b37e46a0428b39d5fceb126f81cbd3dcbe19f4bc4997b8c417ddc4f","kind":"compile-error","errors":[{"code":"compiler.err.wrong.number.type.args","line":4,"message":"wrong number of type arguments; required 1"}]},
+    {"file":"NotAnInt.java","sha256":"86b8d36286454ab663b625e1f761ab3445996b89415dc6f53a7a77be3ebe7348","kind":"compile-error","errors":[{"code":"compiler.err.type.found.req","line":4,"message":"unexpected type\n  required: reference\n  found:    int"}]},
+    {"file":"TwoThatFit.java","sha256":"174504942b66137e7fe3a6f82de334838b181cc79f0837d0f683393631d11b0b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: invalid method reference\n    reference to name is ambiguous\n      both method name(Book) in Book and method name() in Book match"}]},
+    {"file":"WrongShape.java","sha256":"ffbc75dc71011cbeabdccc7c9b84ebea0bde50dd5422df2adb6352611e5c905c","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: bad return type in lambda expression\n    int cannot be converted to boolean"}]}
+  ]
+}
