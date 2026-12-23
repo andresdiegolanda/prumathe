@@ -1,0 +1,26 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"d7d0477274dacb68271cfa17b284202f842e5b880cc76f23e9b843bdd3b7856d","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":10,"message":"missing return statement"}]},
+    {"file":"q1a.java","sha256":"2edfd2ff240a71aab822549707fbe1d26a0c6d0ec075770e17a82e52fe7c4f42","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":9,"message":"modCount has protected access in java.util.AbstractList"}]},
+    {"file":"q1b.java","sha256":"939a101060574cc7ff5f972e8d64f32bf6e4fced55bc850646d5591faca3b279","kind":"prints","out":"ok\n"},
+    {"file":"q1c.java","sha256":"eb3b2ec62df5d681c0859e5a370e8ff72b951c6cdd43dcccbd4344ebe81e77a0","kind":"prints","out":"ok\n"},
+    {"file":"q1d.java","sha256":"b0ae09ac993f64addf12989e3351d81d46910dfcc2bc4743157bef64ad6035a6","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":9,"message":"modCount has protected access in java.util.AbstractList"}]},
+    {"file":"q2.java","sha256":"81a6f376b41ece12760927b55eca7a94997bba21a18d41e06d61b40831bf2ce7","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":6,"message":"clone() has protected access in java.lang.Object"}]},
+    {"file":"q3.java","sha256":"d2bae32cf8e020007f9c23bd1cf655ae777809e5b0b86283fa558160ac0da237","kind":"prints","out":"7 21\n"},
+    {"file":"q4.java","sha256":"227d6552dbe3261a11265790bb31ac47ab657abf3e1f8ad8d22903d8ca805818","kind":"prints","out":"0\n"},
+    {"file":"q4a.java","sha256":"5dc8c3c6d7608272081128e0944a0bafc858e87c21cb236834e1862420213fde","kind":"prints","out":"0\n"},
+    {"file":"q4b.java","sha256":"d7d4efa86997c8f7d0076487e0622cbad6fabd2bf8076e14a393158d6645711c","kind":"prints","out":"14\n"},
+    {"file":"q4c.java","sha256":"c16f8854964911743319432291b4c693b4b78790d21ef3fbfe5eb037214d6a6d","kind":"prints","out":"0\n"},
+    {"file":"q4d.java","sha256":"5a661eb01ab99562268f24b5ac64ddb84e33644654a5ba9225b6e1106f14b5c3","kind":"prints","out":"0\n"},
+    {"file":"q5.java","sha256":"bb5b2f5f7a91738c1696a0a78a4bf961617412cf086310d3977ef409f47c46f6","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":5,"message":"cannot assign a value to final variable a"},{"code":"compiler.err.cant.assign.val.to.var","line":8,"message":"cannot assign a value to final variable b"}]},
+    {"file":"q6.java","sha256":"bd5dfce54660b1be5b8fbdffa50d2c61a116b5a1338f879b98b2c7e0dff02e4d","kind":"prints","out":"2\n"},
+    {"file":"q7.java","sha256":"f3fa135363ed3ea59baa2e67d06679f1f0b42a9ff3c416fce8bbb68a623b1518","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":15,"message":"missing return statement"}]},
+    {"file":"q7a.java","sha256":"00c276681a03f4adce201bf71af88458fa6440b5b55af20ff976c24abf4eb104","kind":"prints","out":"0\n"},
+    {"file":"q7b.java","sha256":"5e2568540a05d0332ca1604fe96f8ccbf6d7b6a1ffd2040c4d815fdb5968bfcb","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":5,"out":""},
+    {"file":"q7c.java","sha256":"862d1622f1094eff678a8ca0b5a60435fc01aaadf19bd078dbba7fd705418b1e","kind":"prints","out":"1\n"},
+    {"file":"q7d.java","sha256":"46222c80f0e5acc3e4b4c086fd2e9507fcefd9258b8e88bf9b5a66b3ee902077","kind":"prints","out":"0\n"},
+    {"file":"q8.java","sha256":"3519a74f67d7b5314be9ad2f761a68c31b9c6f27373b779014e18669f456a5c8","kind":"prints","out":"1\n"}
+  ]
+}

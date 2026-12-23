@@ -1,0 +1,18 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"e56c7744ea8a09c2fb3219d0a88aa7e7f56f13a182b22945597ffa0404ed0d30","kind":"prints","out":"3\n"},
+    {"file":"q2.java","sha256":"2bff63eb67990cd4deae61083be3f1410b1b386a45c79f792aa6f9d527727b23","kind":"prints","out":"Item Book Item "},
+    {"file":"q3.java","sha256":"9431436d9ed903fc7c7dcf23a14a2650ee038817b0258bd271022ed3c4be87ff","kind":"prints","out":"1 2 1\n"},
+    {"file":"q4.java","sha256":"4c64e4f5fd4116566d59229598f3879734152d88497408e16778dd7fadb60405","kind":"prints","out":"12\n"},
+    {"file":"q5.java","sha256":"a49466e4885679c57a72bbe82fcad9f57152833650f9e7c308e4a87210f3c010","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":8,"message":"non-static variable days cannot be referenced from a static context"},{"code":"compiler.err.non-static.cant.be.ref","line":10,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q6.java","sha256":"8cdedf9dc440dc77b59fcd54ca496afab8cec38e95e81bca594360516cbb4554","kind":"prints","out":""},
+    {"file":"q6a.java","sha256":"e07a3cfcfc4284e02be775c87d6556e1386cd51e500692de7b3b3fb1dd55101d","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":4,"message":"non-static method show() cannot be referenced from a static context"}]},
+    {"file":"q6b.java","sha256":"e9209548a9961dbd0b7fbc80b604b4c21adbf3c559df337d44659f2c7a72d6fa","kind":"prints","out":"7\n"},
+    {"file":"q6c.java","sha256":"b512e6e65d0b0aaeb7849226219d86879b69cbd4b90001d29a85b42fcc8677f3","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":4,"message":"non-static method show() cannot be referenced from a static context"}]},
+    {"file":"q6d.java","sha256":"63c832e8fa0fd9a2449f680dcb235b2ff2fa0a42b574201dfade2aa57c30451a","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":4,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q7.java","sha256":"7dd8afc26fe802702316bb4d06bb0cb20455fa55979943db76be4248902f68b5","kind":"prints","out":"m i c s i c "},
+    {"file":"q8.java","sha256":"32506f345350d542432548f49a84dc5d6efbba8ebf5d68573f0db4fe507fafee","kind":"prints","out":"5\n"}
+  ]
+}

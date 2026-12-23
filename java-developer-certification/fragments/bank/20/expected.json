@@ -1,0 +1,30 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"96a252bbf20b71a2b596289733e6a271859beb887f0b35f71fdc4917bb502170","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":7,"message":"constructor Kind in enum Kind cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"},{"code":"compiler.err.cant.apply.symbol","line":7,"message":"constructor Kind in enum Kind cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q1a.java","sha256":"ebee2db864ca8daf92ecd7881e3671b1a8b3bf56951b42624d3d0b9e2941c093","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":8,"message":"modifier public not allowed here"}]},
+    {"file":"q1b.java","sha256":"59fa31217ab2253a9df29748d00c5910025c4cbc4cafa82e286b9152dda9fe32","kind":"prints","out":"BOOK\n"},
+    {"file":"q1c.java","sha256":"1479bc4cec32fbffeaf764b06db742c542841244a69c478c1d719f722d71fc7a","kind":"prints","out":"BOOK\n"},
+    {"file":"q1d.java","sha256":"f64a2b4b1c1a44f4ce540e3842fd804c7e5cefc7ae60f409d27377772ecf4a61","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":8,"message":"modifier protected not allowed here"}]},
+    {"file":"q2.java","sha256":"0d9d092df6999b9c184bd3418104b100548aa0ab9a724cce9fdfa1e0e538323c","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind.map","line":9,"out":"1\n"},
+    {"file":"q3.java","sha256":"bb9f61ddd1e42e5c731178a944050ea944d73b51597af59360f64dfc870ec4a3","kind":"prints","out":"book BOOK\n"},
+    {"file":"q4.java","sha256":"87c73a8d66670164750c6e71d07990930a05ddb37698e0dbb2ae86a2a36b8f3e","kind":"prints","out":"ok\n"},
+    {"file":"q4a.java","sha256":"0c476e7e1a0c8c1d209ee24301a716a5ee4756289b0da990b74ce86b181eb38a","kind":"prints","out":"ok\n"},
+    {"file":"q4b.java","sha256":"1f25c1a46ccd60e1aa25d7e1e63e301f46d83ce8f2caafff07ae4e622e863da6","kind":"compile-error","errors":[{"code":"compiler.err.expected3","line":6,"message":"',', '}', or ';' expected"}]},
+    {"file":"q4c.java","sha256":"68eda0cac553658f65363875677a16b0279fae0102afb152a2d39db63cf54c53","kind":"compile-error","errors":[{"code":"compiler.err.enum.constant.expected","line":6,"message":"enum constant expected here"}]},
+    {"file":"q4d.java","sha256":"78a3d951100dd09483b92e56944633b652812f0ff08de7c1c87f923c66c8b04f","kind":"prints","out":"ok\n"},
+    {"file":"q5.java","sha256":"2b44154305e224174099072186124aea251a7b102aa6d45d5320e3973980efd3","kind":"compile-error","errors":[{"code":"compiler.err.illegal.enum.static.ref","line":12,"message":"illegal reference to static field from initializer"}]},
+    {"file":"q6.java","sha256":"fe35402d0d417361d2370d497fabfad222ff5a3682aac7a9dcd784883894d0ca","kind":"prints","out":"m i c i c s \n"},
+    {"file":"q7.java","sha256":"0780caf54c9f7fd8176ac52606b5d0b71d406db1dc5129fa9129496e170b08cd","kind":"prints","out":"null\n"},
+    {"file":"q7a.java","sha256":"b354380a13ee007edc12e5babcc8b128d69859188f01650a776add29b850af76","kind":"prints","out":"MAP\n"},
+    {"file":"q7b.java","sha256":"25e8d203a23eb6977f3b720842500bce6590b14f251d8fd18d122d01fd3b9029","kind":"compile-error","errors":[{"code":"compiler.err.enum.cant.be.instantiated","line":4,"message":"enum classes may not be instantiated"}]},
+    {"file":"q7c.java","sha256":"de0595e9b5a61e5f4fce47966775bcb2012e29cc90d93f238d07587c28bd108f","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":4,"message":"clone() has protected access in java.lang.Enum"}]},
+    {"file":"q7d.java","sha256":"5408f4896cdcf72740a59250098e4def626b1014908fd89d9bb8fcad25dd700e","kind":"prints","out":"MAP\n"},
+    {"file":"q8.java","sha256":"18e775b500c614389dbeeb81b39f14d006ec8582aba6d1633aa1955fe3f0ef60","kind":"prints","out":"0\n"},
+    {"file":"q8a.java","sha256":"ffe563805f0f68333aa707d569aa77575cf8c3f16cdc88ce3d2bcafa9951a876","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind.Kind.MAP","line":8,"out":""},
+    {"file":"q8b.java","sha256":"2438a1b4d8c76c659046f8537c595bb00f2ea98ec6be7cd5a6f95fa1c68d47bc","kind":"prints","out":"1\n"},
+    {"file":"q8c.java","sha256":"8ff22d35cf308a81598161c449e6eda6c48b9d424049493424a0f690a6a8aaa5","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind. MAP","line":8,"out":""},
+    {"file":"q8d.java","sha256":"cdcbb3f88b66b1794cf94ba5637d584f8a0b9d670d2b6a0b9417524c9feabf7f","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind.map","line":8,"out":""}
+  ]
+}

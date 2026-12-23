@@ -2,6 +2,13 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-23]
+
+### Agregado
+
+- [`java-developer-certification/`](java-developer-certification/) 0.15.0, kit 0.9.0 sin cambios: la capa de examen de la unidad 3, lecciones 15 a 21, con 60 preguntas, 34 trampas con nombre, 17 fichas de repaso, su ronda y su jefe; el banco llega a 176 preguntas. En el control de la lección 21, una respuesta en inglés dice "shadows" donde decía "hides", como la especificación. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la capa de examen de la unidad 3 de Java pasa a "Hecho"; su card sigue en curso por la parte del panorama.
+
 ## [2026-12-22]
 
 ### Agregado

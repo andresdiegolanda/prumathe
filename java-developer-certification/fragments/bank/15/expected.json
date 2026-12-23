@@ -1,0 +1,28 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"53f5f7cff95017fef170c1e9784efb497320e5c581ea02fa9b7414db375bf7ce","kind":"prints","out":"abc-abc"},
+    {"file":"q10.java","sha256":"84920fe212d290f610995e6f498759bdd339cf8a9d41040c9408d4ebaf1ba853","kind":"prints","out":"0 5\n"},
+    {"file":"q2.java","sha256":"ab030a4988507550653e2461023a53c88326da08f36c7980bc9cf3401bf9c357","kind":"prints","out":"12\n"},
+    {"file":"q3.java","sha256":"aa309230f41e495c36e259823e7bca7ef399dde32f08cef86043f2c305c833eb","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":4,"message":"constructor Book in class Book cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q4.java","sha256":"353e75fce4a3e44996a13d56f8604d438ccc92a16abe6323b298907f083f6040","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":3,"message":"cannot find symbol\n  symbol:   class Book\n  location: class Main"}]},
+    {"file":"q4a.java","sha256":"bab761cd386d88062bc1a536ada03687095c82a60994d41cb3e6012e8ee9c8bf","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":3,"message":"constructor Book in class Book cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q4b.java","sha256":"70c2ee8ed00a62551ca925351514d4793f06d4c59d8ee7453683111b6a1be514","kind":"prints","out":"ok\n"},
+    {"file":"q4c.java","sha256":"6105ea770472c9904cbe8f1ffb955f5e5acc59b1d96fb0200e7bd785af4b090f","kind":"prints","out":"ok\n"},
+    {"file":"q4d.java","sha256":"df5b3c95ba64c1952f5a13d2ca9fac7c55bd1171ae5ceb0e09cc76cb87939d49","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":3,"message":"Book() has private access in Book"}]},
+    {"file":"q5.java","sha256":"4b45db46b61e2e6831b1271c0b630b0e6e880c07c9083c8e54358050d5a23730","kind":"compile-error","errors":[{"code":"compiler.err.call.must.be.first.stmt.in.ctor","line":8,"message":"call to this must be first statement in constructor"},{"code":"compiler.err.call.must.be.first.stmt.in.ctor","line":11,"message":"call to this must be first statement in constructor"}]},
+    {"file":"q6.java","sha256":"1b5eb4e0a6306946817a6baba2047f3cae602c1ecc6e630a5904546c1c2d9aec","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":3,"message":"constructor Book in class Book cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q6a.java","sha256":"1fa1fe8fe315f7426a69c6e235cfcec5e9d0e63eaff8c8da7b326ac990a1879f","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.before.ctor.called","line":9,"message":"cannot reference pages before supertype constructor has been called"}]},
+    {"file":"q6b.java","sha256":"848bbcdc1149206ae870cca05f418587732958903d426c50d3f96f31f9d5d4ad","kind":"prints","out":"9\n"},
+    {"file":"q6c.java","sha256":"f0e7898a82cc07478493472456db933eecb4e0b65e944cd325c8bbf1f4c486ba","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.before.ctor.called","line":9,"message":"cannot reference this before supertype constructor has been called"}]},
+    {"file":"q6d.java","sha256":"83b4f26004f4daf26267507f3dc5b4fedb944d720ef5bdf52903b1165ca5cf87","kind":"prints","out":"10\n"},
+    {"file":"q7.java","sha256":"ab4d788e74272cee3c7944bf915fb652975637a029d619b54d7410ad6b063fd8","kind":"compile-error","errors":[{"code":"compiler.err.var.not.initialized.in.default.constructor","line":7,"message":"variable days not initialized in the default constructor"}]},
+    {"file":"q7a.java","sha256":"75809a5e4d24ae4e23c89d6e2f683c41f33cd78d7b2747bf229a37556981399d","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":8,"message":"variable days might not have been initialized"}]},
+    {"file":"q7b.java","sha256":"4e4c27ab1bb6954faf51fe127a4c793fb6250ef2c38d52591d01f6b9cb114dab","kind":"prints","out":"ok\n"},
+    {"file":"q7c.java","sha256":"3cee2ed8ad1d6228ff2aa292997b5958e3d1c2102afd199f2796626b54265dfa","kind":"prints","out":"ok\n"},
+    {"file":"q7d.java","sha256":"95fffee6e4069abd838119242cb9734931158aec6da3b8c3414a15ca37000def","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":8,"message":"cannot assign a value to final variable days"}]},
+    {"file":"q8.java","sha256":"297740682b152ccc1f7d96646895e2c82c5d444fb050f2930bfe2fe63f106267","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":8,"message":"variable days might not have been initialized"},{"code":"compiler.err.var.might.already.be.assigned","line":10,"message":"variable days might already have been assigned"}]},
+    {"file":"q9.java","sha256":"54bd83f4bb2488f7ac317885790ac75bcddbeffb4e8e865d6f95cc0a85b0918c","kind":"prints","out":"6\n"}
+  ]
+}

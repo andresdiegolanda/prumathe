@@ -670,6 +670,360 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "15": {
+   "slug": "object-creation",
+   "questions": [
+    "object-creation/q1",
+    "object-creation/q2",
+    "object-creation/q3",
+    "object-creation/q4",
+    "object-creation/q5",
+    "object-creation/q6",
+    "object-creation/q7",
+    "object-creation/q8",
+    "object-creation/q9",
+    "object-creation/q10"
+   ],
+   "traps": [
+    {
+     "id": "order-of-the-initializers",
+     "name": {
+      "en": "The order of the initializers",
+      "es": "El orden de los inicializadores"
+     }
+    },
+    {
+     "id": "default-constructor-that-is-gone",
+     "name": {
+      "en": "The default constructor that disappears",
+      "es": "El constructor por defecto que desaparece"
+     }
+    },
+    {
+     "id": "this-call-out-of-place",
+     "name": {
+      "en": "this() anywhere but first",
+      "es": "this() fuera de la primera línea"
+     }
+    },
+    {
+     "id": "final-field-with-no-value",
+     "name": {
+      "en": "A final field that nobody assigns",
+      "es": "Un campo final sin asignar"
+     }
+    },
+    {
+     "id": "method-named-like-its-class",
+     "name": {
+      "en": "A method with the name of the class",
+      "es": "Un método con el nombre de la clase"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "16": {
+   "slug": "static",
+   "questions": [
+    "static/q1",
+    "static/q2",
+    "static/q3",
+    "static/q4",
+    "static/q5",
+    "static/q6",
+    "static/q7",
+    "static/q8"
+   ],
+   "traps": [
+    {
+     "id": "static-method-on-null",
+     "name": {
+      "en": "A static method called on null",
+      "es": "Un método static llamado sobre null"
+     }
+    },
+    {
+     "id": "counter-that-everyone-shares",
+     "name": {
+      "en": "The counter that every object shares",
+      "es": "El contador que comparten todos los objetos"
+     }
+    },
+    {
+     "id": "static-that-uses-the-object",
+     "name": {
+      "en": "A static method that uses an instance field",
+      "es": "Un método static que usa un campo de instancia"
+     }
+    },
+    {
+     "id": "static-before-instance",
+     "name": {
+      "en": "Static first, and only once",
+      "es": "Primero lo static, y una sola vez"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "17": {
+   "slug": "overloading",
+   "questions": [
+    "overloading/q1",
+    "overloading/q2",
+    "overloading/q3",
+    "overloading/q4",
+    "overloading/q5",
+    "overloading/q6",
+    "overloading/q7",
+    "overloading/q8",
+    "overloading/q9",
+    "overloading/q10"
+   ],
+   "traps": [
+    {
+     "id": "widening-before-boxing",
+     "name": {
+      "en": "long beats Integer",
+      "es": "long le gana a Integer"
+     }
+    },
+    {
+     "id": "varargs-is-the-last-resort",
+     "name": {
+      "en": "Object beats varargs",
+      "es": "Object le gana a varargs"
+     }
+    },
+    {
+     "id": "widening-and-then-boxing",
+     "name": {
+      "en": "Widening and then boxing",
+      "es": "Ensanchar y después envolver"
+     }
+    },
+    {
+     "id": "call-with-null",
+     "name": {
+      "en": "The call with null",
+      "es": "La llamada con null"
+     }
+    },
+    {
+     "id": "varargs-that-is-not-last",
+     "name": {
+      "en": "A varargs that is not last",
+      "es": "Un varargs que no va al final"
+     }
+    },
+    {
+     "id": "overloading-by-return-type",
+     "name": {
+      "en": "Overloading by the return type",
+      "es": "Sobrecargar por el tipo de retorno"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "18": {
+   "slug": "scope-access-immutability",
+   "questions": [
+    "scope-access-immutability/q1",
+    "scope-access-immutability/q2",
+    "scope-access-immutability/q3",
+    "scope-access-immutability/q4",
+    "scope-access-immutability/q5",
+    "scope-access-immutability/q6",
+    "scope-access-immutability/q7",
+    "scope-access-immutability/q8"
+   ],
+   "traps": [
+    {
+     "id": "assigned-to-itself",
+     "name": {
+      "en": "days = days",
+      "es": "days = days"
+     }
+    },
+    {
+     "id": "protected-through-the-superclass",
+     "name": {
+      "en": "protected through a reference of the superclass",
+      "es": "protected por una referencia de la superclase"
+     }
+    },
+    {
+     "id": "final-does-not-freeze",
+     "name": {
+      "en": "final does not freeze the object",
+      "es": "final no congela el objeto"
+     }
+    },
+    {
+     "id": "inner-list-handed-out",
+     "name": {
+      "en": "The inner list that is handed out",
+      "es": "La lista interna que se entrega"
+     }
+    },
+    {
+     "id": "same-name-in-a-block",
+     "name": {
+      "en": "The variable of an inner block",
+      "es": "La variable de un bloque interno"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "19": {
+   "slug": "records",
+   "questions": [
+    "records/q1",
+    "records/q2",
+    "records/q3",
+    "records/q4",
+    "records/q5",
+    "records/q6",
+    "records/q7",
+    "records/q8"
+   ],
+   "traps": [
+    {
+     "id": "field-in-the-compact-one",
+     "name": {
+      "en": "this.x inside the compact constructor",
+      "es": "this.x en el constructor compacto"
+     }
+    },
+    {
+     "id": "one-instance-field-more",
+     "name": {
+      "en": "One instance field too many",
+      "es": "Un campo de instancia de más"
+     }
+    },
+    {
+     "id": "getter-that-does-not-exist",
+     "name": {
+      "en": "getPages() does not exist",
+      "es": "getPages() no existe"
+     }
+    },
+    {
+     "id": "record-that-extends",
+     "name": {
+      "en": "A record that extends a class",
+      "es": "Un record que extiende una clase"
+     }
+    },
+    {
+     "id": "record-that-is-still-open",
+     "name": {
+      "en": "A record that changes inside",
+      "es": "Un record que cambia por dentro"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "20": {
+   "slug": "enums",
+   "questions": [
+    "enums/q1",
+    "enums/q2",
+    "enums/q3",
+    "enums/q4",
+    "enums/q5",
+    "enums/q6",
+    "enums/q7",
+    "enums/q8"
+   ],
+   "traps": [
+    {
+     "id": "public-constructor-in-an-enum",
+     "name": {
+      "en": "A public constructor in an enum",
+      "es": "Un constructor public en un enum"
+     }
+    },
+    {
+     "id": "name-that-value-of-does-not-find",
+     "name": {
+      "en": "valueOf with a name that does not exist",
+      "es": "valueOf con un nombre que no existe"
+     }
+    },
+    {
+     "id": "semicolon-after-the-constants",
+     "name": {
+      "en": "The semicolon after the constants",
+      "es": "El punto y coma después de las constantes"
+     }
+    },
+    {
+     "id": "constants-before-the-static-block",
+     "name": {
+      "en": "The constructor runs before the static block",
+      "es": "El constructor corre antes que el bloque static"
+     }
+    },
+    {
+     "id": "new-of-an-enum",
+     "name": {
+      "en": "new of an enum",
+      "es": "new de un enum"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "21": {
+   "slug": "nested-classes",
+   "questions": [
+    "nested-classes/q1",
+    "nested-classes/q2",
+    "nested-classes/q3",
+    "nested-classes/q4",
+    "nested-classes/q5",
+    "nested-classes/q6",
+    "nested-classes/q7",
+    "nested-classes/q8"
+   ],
+   "traps": [
+    {
+     "id": "inner-from-a-static-context",
+     "name": {
+      "en": "An inner class from a static context",
+      "es": "Una clase interna desde un contexto static"
+     }
+    },
+    {
+     "id": "captured-variable-that-changes",
+     "name": {
+      "en": "A captured variable that changes",
+      "es": "Una variable capturada que cambia"
+     }
+    },
+    {
+     "id": "which-this",
+     "name": {
+      "en": "this.x and Shelf.this.x",
+      "es": "this.x y Shelf.this.x"
+     }
+    },
+    {
+     "id": "anonymous-with-a-constructor",
+     "name": {
+      "en": "An anonymous class with a constructor",
+      "es": "Una clase anónima con constructor"
+     }
+    }
+   ],
+   "cards": 2
   }
  }
 };

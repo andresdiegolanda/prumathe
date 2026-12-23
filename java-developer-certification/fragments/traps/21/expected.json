@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"ItMoves.java","sha256":"3a020b2ca301a9e6494f32e50a55012606ed1b388a72e676956c60327cf8b2e0","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":6,"message":"local variables referenced from an inner class must be final or effectively final"}]},
+    {"file":"NoName.java","sha256":"4a28485dcf90b05455782f83a7487b883ce943adfe52323829d1690c55270322","kind":"compile-error","errors":[{"code":"compiler.err.invalid.meth.decl.ret.type.req","line":4,"message":"invalid method declaration; return type required"}]},
+    {"file":"NoOuter.java","sha256":"bd555025b32b9e0315aea57390fe5f6b6d73fa570add120a1646008948ec4f59","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":3,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"WhoseX.java","sha256":"d8bf2dc09e38f526b7a42f90d0cd618ec2dd009a9056cf20e45f04673336183b","kind":"prints","out":"2\n1\n"}
+  ]
+}

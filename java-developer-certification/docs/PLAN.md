@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 14, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 15 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 21, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 22 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 14, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 15 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 21, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 22 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -57,21 +57,21 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 14, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 21, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 14, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 21, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 116 are written, those of lessons 01 to 14.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 176 are written, those of lessons 01 to 21.
 
-**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 116, las de las lecciones 01 a 14.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 176, las de las lecciones 01 a 21.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
 **Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
 
-**The review cards still to write.** The order of overloading, the three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
+**The review cards still to write.** The three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
 
-**Las fichas de repaso que faltan.** El orden de la sobrecarga, las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
+**Las fichas de repaso que faltan.** Las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
 
 **The pages of the exam.** The exam sheet, the topics and the coverage matrix are pages of the course. The matrix shows, for every objective, its lessons, its models, its labs and its questions.
 
@@ -170,44 +170,9 @@ Las lecciones 08 a 14 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos
 
-Lessons 15 to 21 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the constructor and the numbered steps, journey H, which goes through 17, and the magnifier of the initialization of a class and of an object.
+Lessons 15 to 21 are written, with their exam layer. What is left is what the big picture adds: the stops of journey D about the constructor and the numbered steps, journey H, which goes through 17, and the magnifier of the initialization of a class and of an object.
 
-Las lecciones 15 a 21 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre el constructor y los pasos numerados, el recorrido H, que pasa por la 17, y la lupa de la inicialización de una clase y de un objeto.
-
-**15 · How an object is born / Cómo nace un objeto**
-
-- Traps: the order of the initializers; the default constructor that disappears; `this()` outside the first line; a `final` field never assigned; a method with the name of the class.
-- Trampas: el orden de los inicializadores; el constructor por defecto que desaparece; `this()` fuera de la primera línea; un campo `final` sin asignar; un método con el nombre de la clase.
-
-**16 · What belongs to the class / Lo que es de la clase**
-
-- Traps: calling a static through a `null` reference; the counter every object shares; a static method that uses an instance field; the order between what is static and what is of the instance.
-- Trampas: llamar a un estático con una referencia `null`; el contador que comparten todos los objetos; un método estático que usa un campo de instancia; el orden entre lo estático y lo de instancia.
-
-**17 · Overloading: the compiler chooses / Sobrecarga: elige el compilador**
-
-- Traps: `long` beats `Integer`; `Object` beats varargs; there is no widening and then boxing; the call with `null`; varargs that is not last; overloading by return type.
-- Trampas: `long` le gana a `Integer`; `Object` le gana a varargs; no se ensancha y después se envuelve; la llamada con `null`; varargs que no va al final; sobrecargar por tipo de retorno.
-
-**18 · Scope, access and immutability / Alcance, acceso e inmutabilidad**
-
-- Traps: `x = x` in a constructor; `protected` through a reference of the superclass; `final` on the reference does not freeze the object; the inner list that is handed out; block variables.
-- Trampas: `x = x` en un constructor; `protected` por una referencia de la superclase; `final` en la referencia no congela el objeto; la lista interna que se entrega; variables de bloque.
-
-**19 · Records / Records**
-
-- Traps: assigning `this.x` in the compact one; an extra instance field; `getX()`; a record that extends; shallow immutability.
-- Trampas: asignar `this.x` en el compacto; un campo de instancia de más; `getX()`; un record que extiende; la inmutabilidad superficial.
-
-**20 · Enums / Enums**
-
-- Traps: a public constructor; `valueOf` with a name that does not exist; the semicolon after the constants; the constructor runs before the static block; `new` of an enum.
-- Trampas: constructor público; `valueOf` con un nombre que no existe; el punto y coma después de las constantes; el constructor corre antes que el bloque estático; `new` de un enum.
-
-**21 · Classes inside classes / Clases adentro de clases**
-
-- Traps: creating an inner one from a static context; capturing a variable that changes; `this.x` versus `Outer.this.x`; an anonymous class with a constructor.
-- Trampas: crear una interna desde un contexto estático; capturar una variable que cambia; `this.x` frente a `Outer.this.x`; una anónima con constructor.
+Las lecciones 15 a 21 están escritas, con su capa de examen. Queda lo que suma el panorama: las paradas del recorrido D sobre el constructor y los pasos numerados, el recorrido H, que pasa por la 17, y la lupa de la inicialización de una clase y de un objeto.
 
 ### Unit 4. Inheritance and types / Unidad 4. Herencia y tipos
 

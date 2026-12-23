@@ -1,0 +1,28 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"08a2fc1fe4288bd27b747a1a0f9e2b4465d34db8c2706fc21f9bd243c0e7c04e","kind":"prints","out":"Object "},
+    {"file":"q10.java","sha256":"e195e80b82e5efdcac2f1d35001e7dd5de3e39d26fadea90f74f2e35ede93b48","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":7,"message":"method days(int) is already defined in class Main"}]},
+    {"file":"q2.java","sha256":"b9684bb80910c75cb74f49b4da43f476091f1c0cb3eedad03713200bc0940712","kind":"prints","out":"int Character "},
+    {"file":"q3.java","sha256":"b07582d9fc797d496555e4feaa7ee8f62cdde594a7559e97321912ea7ef9cc66","kind":"prints","out":"Integer, Integer"},
+    {"file":"q4.java","sha256":"fa237da1cda4eabb9abd9cd9888159b454c1fc6b848e4a2a17d09f125ba287e2","kind":"prints","out":"int... long "},
+    {"file":"q5.java","sha256":"5236fb19e6b50589db1960010f45406a3b8ca5b6eb13c37eb0c345f54bbe3a9d","kind":"prints","out":""},
+    {"file":"q5a.java","sha256":"cf9ddd76e35d9e3e9151528f5ff17bc651e141c5fec5057a81db3c01677da72b","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: int cannot be converted to java.lang.Long"}]},
+    {"file":"q5b.java","sha256":"fef0b424ae407d0dc35c9339f04b12b8c1e8a5aab2d10046fb530f86c4be8f7d","kind":"prints","out":"5"},
+    {"file":"q5c.java","sha256":"d8a258b7fa5bf99a5428fb442b1d74b16f65ba0982f2b943d56fb3f8bc934d0d","kind":"prints","out":"5"},
+    {"file":"q5d.java","sha256":"dad325afdb73c14ac3b0b6586f1aad9d7d2f762bbcfba2bd3cbe8a79ef932ca4","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":3,"message":"incompatible types: short cannot be converted to java.lang.Long"}]},
+    {"file":"q6.java","sha256":"50c14bf0f220f7aeff91302c8be119ab419ff20dea5d411928b6c92bd4545239","kind":"prints","out":"Number "},
+    {"file":"q7.java","sha256":"e574b7721f2fa1c55fd216ab5ab019eba9abc7bcc1608a4b4de3a8a776e4dd7a","kind":"prints","out":""},
+    {"file":"q7a.java","sha256":"1d41f04b255e4fcea8c5cd00dbac8ec65b23ac7240e2e6e911cddbf8afca4550","kind":"prints","out":"String "},
+    {"file":"q7b.java","sha256":"dd3678b39cee691c5aafdeeb94bb48fd6ac6d2c3566fa1b109c0d5bc315ea1a8","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to show is ambiguous\n  both method show(java.lang.String) in Main and method show(java.lang.Integer) in Main match"}]},
+    {"file":"q7c.java","sha256":"7e427a56149c2271340801b36caae41ae761146ee70dd5c309cc57a792bced6f","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":3,"message":"cannot infer type for local variable x\n  (variable initializer is 'null')"}]},
+    {"file":"q7d.java","sha256":"28a16feb1c64886a216ea6366e231c2ab6865cc83e7e191f1ab05c604e5c17c0","kind":"prints","out":"Object "},
+    {"file":"q8.java","sha256":"4723824e10b24c8c3bd92510ee1548341ff700eea13e7acd91e6e1bf873f800f","kind":"prints","out":"Integer "},
+    {"file":"q9.java","sha256":"10ad4af99795917193b13a1edc6f4463345681c270f209045da5084963b16ad3","kind":"prints","out":"ok\n"},
+    {"file":"q9a.java","sha256":"71b7861dd4b374b070989897d68ddcdb1e9da0222ee2377ea389e50872712f71","kind":"compile-error","errors":[{"code":"compiler.err.varargs.must.be.last","line":5,"message":"varargs parameter must be the last parameter"}]},
+    {"file":"q9b.java","sha256":"85088cac679b52810d031dfff504ffd58ae4eaef2af0279141c3e56c56488784","kind":"prints","out":"ok\n"},
+    {"file":"q9c.java","sha256":"e5b32013effd7c2140bbfac62ed266e701f1faaa8dc95a3fdbfbf580a7fa01c4","kind":"compile-error","errors":[{"code":"compiler.err.varargs.must.be.last","line":5,"message":"varargs parameter must be the last parameter"}]},
+    {"file":"q9d.java","sha256":"232a3d670eb3f490729a8a60711ce2e274c936004f2158747237308d35882a79","kind":"prints","out":"ok\n"}
+  ]
+}

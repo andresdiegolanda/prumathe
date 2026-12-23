@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"ExactName.java","sha256":"f7309ff3f890f2d6ffc22a483c24a5f5b2046f546cb878aec65c1c196ab50066","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"No enum constant Kind.Map","line":7,"out":""},
+    {"file":"NoNew.java","sha256":"2b6e2110e21ff01a16d759274b611f9365d274ee74e9a30fe9256f0620dbbf59","kind":"compile-error","errors":[{"code":"compiler.err.enum.cant.be.instantiated","line":3,"message":"enum classes may not be instantiated"}]},
+    {"file":"NoSemicolon.java","sha256":"50ea703ffd37d3c6a5e6352c8cfc453c5169c2eda3fc3395afd36fa2a8b2f0dc","kind":"compile-error","errors":[{"code":"compiler.err.expected3","line":7,"message":"',', '}', or ';' expected"}]},
+    {"file":"NotPublic.java","sha256":"f61651d34217c970215e2f4ffc45c1fdd2a94ac7938c071aa1c8a9f29a4663a8","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":8,"message":"modifier public not allowed here"}]},
+    {"file":"StaticLast.java","sha256":"50593aa020c97fbd16e3a413c2a9a186a4919f9280f4cbdd6897275ea9e25ea9","kind":"prints","out":"cs\n"}
+  ]
+}

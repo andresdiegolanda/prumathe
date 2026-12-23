@@ -1226,6 +1226,1131 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "kind": "prints",
   "out": "9\n"
  },
+ "bank/15/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.print(\"-\");\n    new Book();\n  }\n}\nclass Book {\n  Book() { add(\"c\"); }\n  int n = add(\"a\");\n  { add(\"b\"); }\n  static int add(String s) {\n    System.out.print(s);\n    return 1;\n  }\n}",
+  "kind": "prints",
+  "out": "abc-abc"
+ },
+ "bank/15/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n    System.out.print(loan.days + \" \");\n    System.out.println(loan.fee);\n  }\n}\nclass Loan {\n  int days = read();\n  int fee = 5;\n  int read() { return fee; }\n}",
+  "kind": "prints",
+  "out": "0 5\n"
+ },
+ "bank/15/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days = 7;\n  Loan() { days = days + fee; }\n  { fee = 3; }\n  int fee = 5;\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/15/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\");\n    Book b = new Book();\n    Shelf s = new Shelf();\n  }\n}\nclass Book {\n  Book(String title) { }\n}\nclass Shelf {\n  void Shelf(int room) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 4,
+    "message": "constructor Book in class Book cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/15/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println(\"ok\");\n  }\n}\n// here",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 3,
+    "message": "cannot find symbol\n  symbol:   class Book\n  location: class Main"
+   }
+  ]
+ },
+ "bank/15/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println(\"ok\");\n  }\n}\nclass Book { Book(String title) { } }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 3,
+    "message": "constructor Book in class Book cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/15/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println(\"ok\");\n  }\n}\nclass Book { void Book(int n) { } }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/15/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println(\"ok\");\n  }\n}\nclass Book { { } }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/15/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println(\"ok\");\n  }\n}\nclass Book { private Book() { } }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 3,
+    "message": "Book() has private access in Book"
+   }
+  ]
+ },
+ "bank/15/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  int pages;\n  Book(String t) { pages = 1; this(5); }\n  Book() { this(5); pages++; }\n  Book(int n) { pages = n; }\n  void reset() { this(5); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.call.must.be.first.stmt.in.ctor",
+    "line": 8,
+    "message": "call to this must be first statement in constructor"
+   },
+   {
+    "code": "compiler.err.call.must.be.first.stmt.in.ctor",
+    "line": 11,
+    "message": "call to this must be first statement in constructor"
+   }
+  ]
+ },
+ "bank/15/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().pages);\n  }\n}\nclass Book {\n  static int SIZE = 9;\n  int pages = 1;\n  // here\n  Book(int n) { pages = n; }\n  int size() { return 3; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 3,
+    "message": "constructor Book in class Book cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/15/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().pages);\n  }\n}\nclass Book {\n  static int SIZE = 9;\n  int pages = 1;\n  Book() { this(pages); }\n  Book(int n) { pages = n; }\n  int size() { return 3; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.before.ctor.called",
+    "line": 9,
+    "message": "cannot reference pages before supertype constructor has been called"
+   }
+  ]
+ },
+ "bank/15/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().pages);\n  }\n}\nclass Book {\n  static int SIZE = 9;\n  int pages = 1;\n  Book() { this(SIZE); }\n  Book(int n) { pages = n; }\n  int size() { return 3; }\n}",
+  "kind": "prints",
+  "out": "9\n"
+ },
+ "bank/15/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().pages);\n  }\n}\nclass Book {\n  static int SIZE = 9;\n  int pages = 1;\n  Book() { this(size()); }\n  Book(int n) { pages = n; }\n  int size() { return 3; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.before.ctor.called",
+    "line": 9,
+    "message": "cannot reference this before supertype constructor has been called"
+   }
+  ]
+ },
+ "bank/15/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().pages);\n  }\n}\nclass Book {\n  static int SIZE = 9;\n  int pages = 1;\n  Book() { this(5 * 2); }\n  Book(int n) { pages = n; }\n  int size() { return 3; }\n}",
+  "kind": "prints",
+  "out": "10\n"
+ },
+ "bank/15/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.not.initialized.in.default.constructor",
+    "line": 7,
+    "message": "variable days not initialized in the default constructor"
+   }
+  ]
+ },
+ "bank/15/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  Loan() { int days = 14; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 8,
+    "message": "variable days might not have been initialized"
+   }
+  ]
+ },
+ "bank/15/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  { days = 7; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/15/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  Loan() { this.days = 7; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/15/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  void set() { days = 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 8,
+    "message": "cannot assign a value to final variable days"
+   }
+  ]
+ },
+ "bank/15/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Loan {\n  final int days;\n  Loan(String s) { }\n  Loan() { this(7); }\n  Loan(long n) { this(); days = 3; }\n  Loan(int d) { days = d; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 8,
+    "message": "variable days might not have been initialized"
+   },
+   {
+    "code": "compiler.err.var.might.already.be.assigned",
+    "line": 10,
+    "message": "variable days might already have been assigned"
+   }
+  ]
+ },
+ "bank/15/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    book.Book();\n    System.out.println(book.pages);\n  }\n}\nclass Book {\n  int pages = 1;\n  void Book() { pages = pages + 5; }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/16/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan[] all = new Loan[2];\n    System.out.println(all[0].max());\n  }\n}\nclass Loan {\n  static int max = 3;\n  int days = 14;\n  static int max() { return max; }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/16/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item a = new Book();\n    Book b = null;\n    System.out.print(a.rule());\n    System.out.print(b.rule());\n    System.out.print(((Item) b).rule());\n  }\n}\nclass Item {\n  static String rule() { return \"Item \"; }\n}\nclass Book extends Item {\n  static String rule() { return \"Book \"; }\n}",
+  "kind": "prints",
+  "out": "Item Book Item "
+ },
+ "bank/16/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan a = new Loan();\n    Loan b = new Loan();\n    System.out.print(a.id + \" \" + b.id);\n    System.out.println(\" \" + b.uses);\n  }\n}\nclass Loan {\n  static int count;\n  int id = ++count;\n  int uses;\n  Loan() { uses++; }\n}",
+  "kind": "prints",
+  "out": "1 2 1\n"
+ },
+ "bank/16/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan a = new Loan();\n    Loan b = new Loan();\n    Loan.add(a);\n    Loan.add(b);\n    System.out.println(a.total);\n  }\n}\nclass Loan {\n  static int total;\n  static void add(Loan x) {\n    x.total += 5;\n    total++;\n  }\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/16/q5": {
+  "code": "public class Main {\n  int days = 7;\n  static int max = 3;\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static int a() { return max; }\n  static int b() { return days; }\n  static int c(Main m) { return m.days; }\n  static int d() { return this.max; }\n  int e() { return days + max; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 8,
+    "message": "non-static variable days cannot be referenced from a static context"
+   },
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 10,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/16/q6": {
+  "code": "public class Main {\n  int fee = 7;\n  public static void main(String[] args) {\n    // here\n  }\n  void show() { System.out.println(fee); }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/16/q6a": {
+  "code": "public class Main {\n  int fee = 7;\n  public static void main(String[] args) {\n    show();\n  }\n  void show() { System.out.println(fee); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 4,
+    "message": "non-static method show() cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/16/q6b": {
+  "code": "public class Main {\n  int fee = 7;\n  public static void main(String[] args) {\n    new Main().show();\n  }\n  void show() { System.out.println(fee); }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/16/q6c": {
+  "code": "public class Main {\n  int fee = 7;\n  public static void main(String[] args) {\n    Main.show();\n  }\n  void show() { System.out.println(fee); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 4,
+    "message": "non-static method show() cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/16/q6d": {
+  "code": "public class Main {\n  int fee = 7;\n  public static void main(String[] args) {\n    ((Main) this).show();\n  }\n  void show() { System.out.println(fee); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 4,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/16/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.print(\"m \");\n    new Loan();\n  }\n}\nclass Loan {\n  static Loan first = new Loan();\n  static { System.out.print(\"s \"); }\n  { System.out.print(\"i \"); }\n  Loan() { System.out.print(\"c \"); }\n}",
+  "kind": "prints",
+  "out": "m i c s i c "
+ },
+ "bank/16/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Loan.count);\n  }\n}\nclass Loan {\n  static Loan first = new Loan();\n  static int count = 5;\n  Loan() { count++; }\n}",
+  "kind": "prints",
+  "out": "5\n"
+ },
+ "bank/17/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Integer n = 5;\n    show(n);\n  }\n  static void show(long x) {\n    System.out.print(\"long \");\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(int... x) {\n    System.out.print(\"int... \");\n  }\n}",
+  "kind": "prints",
+  "out": "Object "
+ },
+ "bank/17/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static int days(int n) { return n; }\n  static long days(long n) { return n; }\n  static long days(int x) { return x; }\n  static int days(Integer n) { return n; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 7,
+    "message": "method days(int) is already defined in class Main"
+   }
+  ]
+ },
+ "bank/17/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    char c = 'a';\n    Character w = c;\n    show(c);\n    show(w);\n  }\n  static void show(int x) {\n    System.out.print(\"int \");\n  }\n  static void show(Character x) {\n    System.out.print(\"Character \");\n  }\n}",
+  "kind": "prints",
+  "out": "int Character "
+ },
+ "bank/17/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(1, 2);\n  }\n  static void show(int a, int... b) {\n    System.out.print(\"int, int...\");\n  }\n  static void show(Integer a, Integer b) {\n    System.out.print(\"Integer, Integer\");\n  }\n}",
+  "kind": "prints",
+  "out": "Integer, Integer"
+ },
+ "bank/17/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] a = {1};\n    show(a);\n    show(1);\n  }\n  static void show(int... x) {\n    System.out.print(\"int... \");\n  }\n  static void show(long x) {\n    System.out.print(\"long \");\n  }\n}",
+  "kind": "prints",
+  "out": "int... long "
+ },
+ "bank/17/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n  }\n  static void show(Long x) {\n    System.out.print(x);\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/17/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(5);\n  }\n  static void show(Long x) {\n    System.out.print(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: int cannot be converted to java.lang.Long"
+   }
+  ]
+ },
+ "bank/17/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(5L);\n  }\n  static void show(Long x) {\n    System.out.print(x);\n  }\n}",
+  "kind": "prints",
+  "out": "5"
+ },
+ "bank/17/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show((long) 5);\n  }\n  static void show(Long x) {\n    System.out.print(x);\n  }\n}",
+  "kind": "prints",
+  "out": "5"
+ },
+ "bank/17/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show((short) 5);\n  }\n  static void show(Long x) {\n    System.out.print(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 3,
+    "message": "incompatible types: short cannot be converted to java.lang.Long"
+   }
+  ]
+ },
+ "bank/17/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(5);\n  }\n  static void show(Double x) {\n    System.out.print(\"Double \");\n  }\n  static void show(Number x) {\n    System.out.print(\"Number \");\n  }\n}",
+  "kind": "prints",
+  "out": "Number "
+ },
+ "bank/17/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/17/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show((String) null);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "prints",
+  "out": "String "
+ },
+ "bank/17/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(null);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.ref.ambiguous",
+    "line": 3,
+    "message": "reference to show is ambiguous\n  both method show(java.lang.String) in Main and method show(java.lang.Integer) in Main match"
+   }
+  ]
+ },
+ "bank/17/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var x = null; show(x);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.infer.local.var.type",
+    "line": 3,
+    "message": "cannot infer type for local variable x\n  (variable initializer is 'null')"
+   }
+  ]
+ },
+ "bank/17/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show((Object) null);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "prints",
+  "out": "Object "
+ },
+ "bank/17/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    show(null);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(Number x) {\n    System.out.print(\"Number \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "prints",
+  "out": "Integer "
+ },
+ "bank/17/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/17/q9a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(int... a, int b) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.varargs.must.be.last",
+    "line": 5,
+    "message": "varargs parameter must be the last parameter"
+   }
+  ]
+ },
+ "bank/17/q9b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(int a, int... b) { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/17/q9c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(int... a, int... b) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.varargs.must.be.last",
+    "line": 5,
+    "message": "varargs parameter must be the last parameter"
+   }
+  ]
+ },
+ "bank/17/q9d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(int[] a, int b) { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/18/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(Shelf s, ArrayList<String> a) {\n    // here\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.missing.ret.stmt",
+    "line": 10,
+    "message": "missing return statement"
+   }
+  ]
+ },
+ "bank/18/q1a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(Shelf s, ArrayList<String> a) {\n    return a.modCount;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 9,
+    "message": "modCount has protected access in java.util.AbstractList"
+   }
+  ]
+ },
+ "bank/18/q1b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(Shelf s, ArrayList<String> a) {\n    return modCount;\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/18/q1c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(Shelf s, ArrayList<String> a) {\n    return s.modCount;\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/18/q1d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(Shelf s, ArrayList<String> a) {\n    return new ArrayList<>().modCount;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 9,
+    "message": "modCount has protected access in java.util.AbstractList"
+   }
+  ]
+ },
+ "bank/18/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] a = {1, 2};\n    int[] b = a.clone();\n    Object o = a;\n    Object c = o.clone();\n    System.out.println(o.equals(c));\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 6,
+    "message": "clone() has protected access in java.lang.Object"
+   }
+  ]
+ },
+ "bank/18/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.print(loan.days + \" \");\n    loan.set(21);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days = 7;\n  Loan(int days) { days = days; }\n  void set(int d) { days = d; }\n}",
+  "kind": "prints",
+  "out": "7 21\n"
+ },
+ "bank/18/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days;\n  Loan(int days) {\n    // here\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days;\n  Loan(int days) {\n    days = this.days;\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days;\n  Loan(int days) {\n    this.days = days;\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/18/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days;\n  Loan(int days) {\n    days = days;\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days;\n  Loan(int days) {\n    this.days = this.days;\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    final int[] a = {1};\n    final var b = new StringBuilder(\"x\");\n    a = new int[2];\n    a[0] = 2;\n    b.append(\"y\");\n    b = null;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 5,
+    "message": "cannot assign a value to final variable a"
+   },
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 8,
+    "message": "cannot assign a value to final variable b"
+   }
+  ]
+ },
+ "bank/18/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().add(\"Emma\");\n    int n = shelf.books().size();\n    System.out.println(n);\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  List<String> books() { return books; }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/18/q7": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    System.out.println(shelf.size());\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  int size() { return books.size(); }\n  List<String> books() {\n    // here\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.missing.ret.stmt",
+    "line": 15,
+    "message": "missing return statement"
+   }
+  ]
+ },
+ "bank/18/q7a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    System.out.println(shelf.size());\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  int size() { return books.size(); }\n  List<String> books() {\n    return books;\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q7b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    System.out.println(shelf.size());\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  int size() { return books.size(); }\n  List<String> books() {\n    return List.copyOf(books);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/18/q7c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    System.out.println(shelf.size());\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  int size() { return books.size(); }\n  List<String> books() {\n    return new ArrayList<>(books);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/18/q7d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    System.out.println(shelf.size());\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  int size() { return books.size(); }\n  List<String> books() {\n    final var b = books; return b;\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/18/q8": {
+  "code": "public class Main {\n  static int n = 1;\n  public static void main(String[] args) {\n    {\n      int n = 2;\n      n++;\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/19/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n    System.out.println(book.pages());\n  }\n}\nrecord Book(int pages) {\n  Book {\n    // here\n  }\n}",
+  "kind": "prints",
+  "out": "-5\n"
+ },
+ "bank/19/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n    System.out.println(book.pages());\n  }\n}\nrecord Book(int pages) {\n  Book {\n    if (pages < 1) this.pages = 1;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 9,
+    "message": "cannot assign a value to final variable pages"
+   }
+  ]
+ },
+ "bank/19/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n    System.out.println(book.pages());\n  }\n}\nrecord Book(int pages) {\n  Book {\n    pages = 1;\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/19/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n    System.out.println(book.pages());\n  }\n}\nrecord Book(int pages) {\n  Book {\n    if (pages < 1) pages = 1;\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/19/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n    System.out.println(book.pages());\n  }\n}\nrecord Book(int pages) {\n  Book {\n    pages = 1; return;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.canonical.constructor.in.record",
+    "line": 8,
+    "message": "invalid compact constructor in record <init>\n  (compact constructor must not have return statements)"
+   }
+  ]
+ },
+ "bank/19/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n    System.out.println(loan.days());\n  }\n}\nrecord Loan(int days) {\n  Loan { days = days * 2; }\n  Loan() { this(7); }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/19/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  static int count = 0;\n  int copies;\n  int twice() { return pages * 2; }\n  { count++; }\n  Book { count++; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.record.cannot.declare.instance.fields",
+    "line": 8,
+    "message": "field declaration must be static\n  (consider replacing field with record component)"
+   },
+   {
+    "code": "compiler.err.instance.initializer.not.allowed.in.records",
+    "line": 10,
+    "message": "instance initializers not allowed in records"
+   }
+  ]
+ },
+ "bank/19/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var book = new Book(\"Dune\", 310);\n    var n = 0; // here;\n    System.out.println(n);\n  }\n}\nrecord Book(String title, int pages) { }",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/19/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var book = new Book(\"Dune\", 310);\n    var n = book.pages();\n    System.out.println(n);\n  }\n}\nrecord Book(String title, int pages) { }",
+  "kind": "prints",
+  "out": "310\n"
+ },
+ "bank/19/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var book = new Book(\"Dune\", 310);\n    var n = book.getTitle().length();\n    System.out.println(n);\n  }\n}\nrecord Book(String title, int pages) { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   method getTitle()\n  location: variable book of type Book"
+   }
+  ]
+ },
+ "bank/19/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var book = new Book(\"Dune\", 310);\n    var n = book.pages;\n    System.out.println(n);\n  }\n}\nrecord Book(String title, int pages) { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 4,
+    "message": "pages has private access in Book"
+   }
+  ]
+ },
+ "bank/19/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var book = new Book(\"Dune\", 310);\n    var n = book.title().length();\n    System.out.println(n);\n  }\n}\nrecord Book(String title, int pages) { }",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "bank/19/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/19/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  public int pages() { return 1; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/19/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  int pages() { return 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.accessor.method.in.record",
+    "line": 7,
+    "message": "invalid accessor method in record Book\n  (accessor method must be public)"
+   }
+  ]
+ },
+ "bank/19/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  public int getPages() { return 1; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/19/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  public long pages() { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.accessor.method.in.record",
+    "line": 7,
+    "message": "invalid accessor method in record Book\n  (return type of accessor method pages() must match the type of record component pages)"
+   }
+  ]
+ },
+ "bank/19/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\ninterface Lendable { }\nrecord Book(int pages) { }\n// here",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/19/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\ninterface Lendable { }\nrecord Book(int pages) { }\nrecord Map(int scale) extends Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 9,
+    "message": "'{' expected"
+   }
+  ]
+ },
+ "bank/19/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\ninterface Lendable { }\nrecord Book(int pages) { }\nclass Big extends Book { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.inherit.from.final",
+    "line": 9,
+    "message": "cannot inherit from final Book"
+   },
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 9,
+    "message": "constructor Book in record Book cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/19/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\ninterface Lendable { }\nrecord Book(int pages) { }\nrecord Map() implements Lendable { }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/19/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\ninterface Lendable { }\nrecord Book(int pages) { }\nabstract record Map() { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 9,
+    "message": "modifier abstract not allowed here"
+   }
+  ]
+ },
+ "bank/19/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var name = new StringBuilder(\"Emma\");\n    Card a = new Card(name);\n    Card b = new Card(name);\n    name.append(\"!\");\n    a.name().append(\"?\");\n    System.out.println(b.name());\n  }\n}\nrecord Card(StringBuilder name) { }",
+  "kind": "prints",
+  "out": "Emma!?\n"
+ },
+ "bank/19/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) {\n  // here\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/19/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) {\n  Loan { days = days.clone(); }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/19/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) {\n  Loan { days.clone(); }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/19/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) {\n  Loan(int[] days) { this.days = days; }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/19/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) {\n  Loan { final var copy = days; }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/20/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21), MAP(7);\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 7,
+    "message": "constructor Kind in enum Kind cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"
+   },
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 7,
+    "message": "constructor Kind in enum Kind cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/20/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21), MAP(7);\n  public Kind(int d) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 8,
+    "message": "modifier public not allowed here"
+   }
+  ]
+ },
+ "bank/20/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21), MAP(7);\n  private Kind(int d) { }\n}",
+  "kind": "prints",
+  "out": "BOOK\n"
+ },
+ "bank/20/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21), MAP(7);\n  Kind(int d) { }\n}",
+  "kind": "prints",
+  "out": "BOOK\n"
+ },
+ "bank/20/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21), MAP(7);\n  protected Kind(int d) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 8,
+    "message": "modifier protected not allowed here"
+   }
+  ]
+ },
+ "bank/20/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind a = Kind.valueOf(\"MAP\");\n    System.out.println(a.ordinal());\n    Kind b = Kind.valueOf(\"map\");\n    System.out.println(b.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "No enum constant Kind.map",
+  "line": 9,
+  "out": "1\n"
+ },
+ "bank/20/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.valueOf(\"BOOK\");\n    System.out.print(k + \" \");\n    System.out.println(k.name());\n  }\n}\nenum Kind {\n  BOOK;\n  public String toString() {\n    return \"book\";\n  }\n}",
+  "kind": "prints",
+  "out": "book BOOK\n"
+ },
+ "bank/20/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n// here",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/20/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nenum Kind { BOOK, MAP, }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/20/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nenum Kind { BOOK, MAP int n; }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected3",
+    "line": 6,
+    "message": "',', '}', or ';' expected"
+   }
+  ]
+ },
+ "bank/20/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nenum Kind { int n; BOOK, MAP; }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.enum.constant.expected",
+    "line": 6,
+    "message": "enum constant expected here"
+   }
+  ]
+ },
+ "bank/20/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nenum Kind { BOOK, MAP; int n; }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/20/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK, MAP;\n  static int count = 5;\n  static final int MAX = 3;\n  Kind() {\n    int a = MAX;\n    count++;\n  }\n  static void more() { count++; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.enum.static.ref",
+    "line": 12,
+    "message": "illegal reference to static field from initializer"
+   }
+  ]
+ },
+ "bank/20/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.print(\"m \");\n    Kind k = Kind.MAP;\n    System.out.println();\n  }\n}\nenum Kind {\n  BOOK, MAP;\n  static { System.out.print(\"s \"); }\n  { System.out.print(\"i \"); }\n  Kind() { System.out.print(\"c \"); }\n}",
+  "kind": "prints",
+  "out": "m i c i c s \n"
+ },
+ "bank/20/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = null;\n    // here\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "prints",
+  "out": "null\n"
+ },
+ "bank/20/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = null;\n    k = Kind.values()[1];\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "prints",
+  "out": "MAP\n"
+ },
+ "bank/20/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = null;\n    k = new Kind();\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.enum.cant.be.instantiated",
+    "line": 4,
+    "message": "enum classes may not be instantiated"
+   }
+  ]
+ },
+ "bank/20/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = null;\n    k = (Kind) Kind.BOOK.clone();\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 4,
+    "message": "clone() has protected access in java.lang.Enum"
+   }
+  ]
+ },
+ "bank/20/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = null;\n    k = Kind.valueOf(\"MAP\");\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "prints",
+  "out": "MAP\n"
+ },
+ "bank/20/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    // here\n    System.out.println(k.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/20/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    k = Kind.valueOf(\"Kind.MAP\");\n    System.out.println(k.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "No enum constant Kind.Kind.MAP",
+  "line": 8,
+  "out": ""
+ },
+ "bank/20/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    k = Kind.valueOf(\"MA\" + \"P\");\n    System.out.println(k.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/20/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    k = Kind.valueOf(\" MAP\");\n    System.out.println(k.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "No enum constant Kind. MAP",
+  "line": 8,
+  "out": ""
+ },
+ "bank/20/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    k = Kind.valueOf(\"map\");\n    System.out.println(k.ordinal());\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "No enum constant Kind.map",
+  "line": 8,
+  "out": ""
+ },
+ "bank/21/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    // here\n    System.out.println(slot.n);\n  }\n  class Slot { int n = 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable slot\n  location: class Main"
+   }
+  ]
+ },
+ "bank/21/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var slot = new Slot();\n    System.out.println(slot.n);\n  }\n  class Slot { int n = 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 3,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/21/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var slot = new Main().new Slot();\n    System.out.println(slot.n);\n  }\n  class Slot { int n = 1; }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/21/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Main.Slot slot = new Main.Slot();\n    System.out.println(slot.n);\n  }\n  class Slot { int n = 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 3,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/21/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var slot = this.new Slot();\n    System.out.println(slot.n);\n  }\n  class Slot { int n = 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 3,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/21/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf {\n  class Slot { }\n  static class Tag { }\n  Slot a = new Slot();\n  static Slot b = new Slot();\n  static Tag c = new Tag();\n  void more() { a = new Slot(); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 10,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/21/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    // here\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(n);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/21/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    n = 2;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(n);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 7,
+    "message": "local variables referenced from an inner class must be final or effectively final"
+   }
+  ]
+ },
+ "bank/21/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    int m = n + 1;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(n);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/21/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    if (n > 5) n = 10;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(n);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 7,
+    "message": "local variables referenced from an inner class must be final or effectively final"
+   }
+  ]
+ },
+ "bank/21/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 1;\n    if (n > 5) return;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(n);\n      }\n    };\n    r.run();\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/21/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int[] n = {1};\n    Runnable r = new Runnable() {\n      public void run() {\n        n[0]++;\n      }\n    };\n    r.run();\n    r.run();\n    System.out.println(n[0]);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/21/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    Shelf.Slot a = shelf.new Slot();\n    a.add();\n    shelf.new Slot().add();\n    System.out.print(shelf.books + \" \");\n    System.out.println(a.n);\n  }\n}\nclass Shelf {\n  int books = 3;\n  class Slot {\n    int n = 1;\n    void add() { n++; books++; }\n  }\n}",
+  "kind": "prints",
+  "out": "5 2\n"
+ },
+ "bank/21/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show(3);\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show(int x) {\n      // here\n      System.out.println(y);\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 12,
+    "message": "cannot find symbol\n  symbol:   variable y\n  location: class Shelf.Slot"
+   }
+  ]
+ },
+ "bank/21/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show(3);\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show(int x) {\n      int y = x;\n      System.out.println(y);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/21/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show(3);\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show(int x) {\n      int y = this.x;\n      System.out.println(y);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/21/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show(3);\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show(int x) {\n      int y = Shelf.this.x;\n      System.out.println(y);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/21/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show(3);\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show(int x) {\n      int y = ((Slot) this).x;\n      System.out.println(y);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/21/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Rule rule = new Rule() {\n      int days = 7;\n      { days = 9; }\n      Rule() { days = 14; }\n      public int days() { return days; }\n    };\n    System.out.println(rule.days());\n  }\n}\ninterface Rule {\n  int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.meth.decl.ret.type.req",
+    "line": 6,
+    "message": "invalid method declaration; return type required"
+   }
+  ]
+ },
+ "bank/21/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book(5) {\n      { pages = pages * 2; }\n    };\n    System.out.println(book.pages);\n  }\n}\nclass Book {\n  int pages;\n  Book(int n) { pages = n; }\n}",
+  "kind": "prints",
+  "out": "10\n"
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -1659,5 +2784,292 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
     "message": "cannot find symbol\n  symbol:   variable i\n  location: class Outside"
    }
   ]
+ },
+ "traps/15/NoValue": {
+  "code": "public class NoValue {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n  }\n}\nclass Loan {\n  final int days;\n  Loan() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.var.might.not.have.been.initialized",
+    "line": 8,
+    "message": "variable days might not have been initialized"
+   }
+  ]
+ },
+ "traps/15/NoneLeft": {
+  "code": "public class NoneLeft {\n  public static void main(String[] args) {\n    Book book = new Book();\n  }\n}\nclass Book {\n  int pages;\n  Book(int n) { pages = n; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 3,
+    "message": "constructor Book in class Book cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "traps/15/OnlyAMethod": {
+  "code": "public class OnlyAMethod {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.pages);\n  }\n}\nclass Book {\n  int pages;\n  void Book() { pages = 310; }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "traps/15/ThisLate": {
+  "code": "public class ThisLate {\n  public static void main(String[] args) {\n    Book book = new Book();\n  }\n}\nclass Book {\n  int pages;\n  Book() {\n    pages = 1;\n    this(310);\n  }\n  Book(int n) { pages = n; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.call.must.be.first.stmt.in.ctor",
+    "line": 10,
+    "message": "call to this must be first statement in constructor"
+   }
+  ]
+ },
+ "traps/15/Upwards": {
+  "code": "public class Upwards {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.pages);\n  }\n}\nclass Book {\n  Book() { pages = 3; }\n  int pages = 1;\n  { pages = 2; }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "traps/16/ClassFirst": {
+  "code": "public class ClassFirst {\n  public static void main(String[] args) {\n    new Loan();\n    new Loan();\n    System.out.println();\n  }\n}\nclass Loan {\n  Loan() { System.out.print(\"c\"); }\n  { System.out.print(\"i\"); }\n  static { System.out.print(\"s\"); }\n}",
+  "kind": "prints",
+  "out": "sicic\n"
+ },
+ "traps/16/NoObjectNeeded": {
+  "code": "public class NoObjectNeeded {\n  public static void main(String[] args) {\n    Book book = null;\n    System.out.println(book.max());\n  }\n}\nclass Item {\n  static int max() { return 3; }\n}\nclass Book extends Item { }",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "traps/16/OneForAll": {
+  "code": "public class OneForAll {\n  public static void main(String[] args) {\n    Loan a = new Loan();\n    Loan b = new Loan();\n    System.out.println(a.count);\n  }\n}\nclass Loan {\n  static int count;\n  Loan() { count++; }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "traps/16/WhoseDays": {
+  "code": "public class WhoseDays {\n  int days = 7;\n  public static void main(String[] args) {\n    System.out.println(days);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 4,
+    "message": "non-static variable days cannot be referenced from a static context"
+   }
+  ]
+ },
+ "traps/17/LongWins": {
+  "code": "public class LongWins {\n  public static void main(String[] args) {\n    int n = 5;\n    show(n);\n  }\n  static void show(long x) {\n    System.out.print(\"long \");\n  }\n  static void show(Integer x) {\n    System.out.print(\"Integer \");\n  }\n}",
+  "kind": "prints",
+  "out": "long "
+ },
+ "traps/17/NotLast": {
+  "code": "public class NotLast {\n  public static void main(String[] args) {\n    show(1, 2, 3);\n  }\n  static void show(int... a, int b) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.varargs.must.be.last",
+    "line": 5,
+    "message": "varargs parameter must be the last parameter"
+   }
+  ]
+ },
+ "traps/17/NullCall": {
+  "code": "public class NullCall {\n  public static void main(String[] args) {\n    show(null);\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n  static void show(String x) {\n    System.out.print(\"String \");\n  }\n}",
+  "kind": "prints",
+  "out": "String "
+ },
+ "traps/17/SameCall": {
+  "code": "public class SameCall {\n  public static void main(String[] args) {\n    System.out.println(days(7));\n  }\n  static int days(int n) { return n; }\n  static long days(int n) { return n; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 6,
+    "message": "method days(int) is already defined in class SameCall"
+   }
+  ]
+ },
+ "traps/17/TwoSteps": {
+  "code": "public class TwoSteps {\n  public static void main(String[] args) {\n    int n = 5;\n    show(n);\n  }\n  static void show(Long x) {\n    System.out.print(\"Long \");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: int cannot be converted to java.lang.Long"
+   }
+  ]
+ },
+ "traps/17/VarargsLast": {
+  "code": "public class VarargsLast {\n  public static void main(String[] args) {\n    show(5);\n  }\n  static void show(int... x) {\n    System.out.print(\"int... \");\n  }\n  static void show(Object x) {\n    System.out.print(\"Object \");\n  }\n}",
+  "kind": "prints",
+  "out": "Object "
+ },
+ "traps/18/FinalArrow": {
+  "code": "public class FinalArrow {\n  public static void main(String[] args) {\n    final int[] days = {14, 21};\n    days[0] = 7;\n    System.out.println(days[0]);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/18/HandedOut": {
+  "code": "import java.util.*;\npublic class HandedOut {\n  public static void main(String[] args) {\n    Shelf shelf = new Shelf();\n    shelf.books().clear();\n    int n = shelf.books().size();\n    System.out.println(n);\n  }\n}\nclass Shelf {\n  private final List<String> books\n      = new ArrayList<>(List.of(\"Dune\"));\n  List<String> books() { return books; }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "traps/18/InnerBlock": {
+  "code": "public class InnerBlock {\n  public static void main(String[] args) {\n    int n = 1;\n    {\n      int n = 2;\n    }\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.already.defined",
+    "line": 5,
+    "message": "variable n is already defined in method main(java.lang.String[])"
+   }
+  ]
+ },
+ "traps/18/ItselfAgain": {
+  "code": "public class ItselfAgain {\n  public static void main(String[] args) {\n    Loan loan = new Loan(14);\n    System.out.println(loan.days);\n  }\n}\nclass Loan {\n  int days = 7;\n  Loan(int days) { days = days; }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/18/WrongDoor": {
+  "code": "import java.util.*;\npublic class WrongDoor {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf extends ArrayList<String> {\n  int of(ArrayList<String> a) {\n    return a.modCount;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.report.access",
+    "line": 9,
+    "message": "modCount has protected access in java.util.AbstractList"
+   }
+  ]
+ },
+ "traps/19/NoGet": {
+  "code": "public class NoGet {\n  public static void main(String[] args) {\n    Book book = new Book(310);\n    System.out.println(book.getPages());\n  }\n}\nrecord Book(int pages) { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   method getPages()\n  location: variable book of type Book"
+   }
+  ]
+ },
+ "traps/19/NoParent": {
+  "code": "public class NoParent {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nrecord Book(int pages) extends Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 7,
+    "message": "'{' expected"
+   }
+  ]
+ },
+ "traps/19/OneMore": {
+  "code": "public class OneMore {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nrecord Book(int pages) {\n  int copies = 1;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.record.cannot.declare.instance.fields",
+    "line": 7,
+    "message": "field declaration must be static\n  (consider replacing field with record component)"
+   }
+  ]
+ },
+ "traps/19/StillOpen": {
+  "code": "public class StillOpen {\n  public static void main(String[] args) {\n    int[] days = {14};\n    Loan loan = new Loan(days);\n    days[0] = 7;\n    System.out.println(loan.days()[0]);\n  }\n}\nrecord Loan(int[] days) { }",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/19/ThisInside": {
+  "code": "public class ThisInside {\n  public static void main(String[] args) {\n    Book book = new Book(-5);\n  }\n}\nrecord Book(int pages) {\n  Book {\n    if (pages < 1) this.pages = 1;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 8,
+    "message": "cannot assign a value to final variable pages"
+   }
+  ]
+ },
+ "traps/20/ExactName": {
+  "code": "public class ExactName {\n  public static void main(String[] args) {\n    Kind k = Kind.valueOf(\"Map\");\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "No enum constant Kind.Map",
+  "line": 7,
+  "out": ""
+ },
+ "traps/20/NoNew": {
+  "code": "public class NoNew {\n  public static void main(String[] args) {\n    Kind k = new Kind();\n    System.out.println(k);\n  }\n}\nenum Kind { BOOK, MAP }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.enum.cant.be.instantiated",
+    "line": 3,
+    "message": "enum classes may not be instantiated"
+   }
+  ]
+ },
+ "traps/20/NoSemicolon": {
+  "code": "public class NoSemicolon {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK, MAP\n  int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected3",
+    "line": 7,
+    "message": "',', '}', or ';' expected"
+   }
+  ]
+ },
+ "traps/20/NotPublic": {
+  "code": "public class NotPublic {\n  public static void main(String[] args) {\n    System.out.println(Kind.BOOK);\n  }\n}\nenum Kind {\n  BOOK(21);\n  public Kind(int days) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 8,
+    "message": "modifier public not allowed here"
+   }
+  ]
+ },
+ "traps/20/StaticLast": {
+  "code": "public class StaticLast {\n  public static void main(String[] args) {\n    Kind k = Kind.BOOK;\n    System.out.println();\n  }\n}\nenum Kind {\n  BOOK;\n  static { System.out.print(\"s\"); }\n  Kind() { System.out.print(\"c\"); }\n}",
+  "kind": "prints",
+  "out": "cs\n"
+ },
+ "traps/21/ItMoves": {
+  "code": "public class ItMoves {\n  public static void main(String[] args) {\n    int days = 14;\n    Runnable r = new Runnable() {\n      public void run() {\n        System.out.println(days);\n      }\n    };\n    days++;\n    r.run();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.ref.non.effectively.final.var",
+    "line": 6,
+    "message": "local variables referenced from an inner class must be final or effectively final"
+   }
+  ]
+ },
+ "traps/21/NoName": {
+  "code": "public class NoName {\n  public static void main(String[] args) {\n    Rule rule = new Rule() {\n      Rule() { }\n      public int days() { return 7; }\n    };\n  }\n}\ninterface Rule {\n  int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.meth.decl.ret.type.req",
+    "line": 4,
+    "message": "invalid method declaration; return type required"
+   }
+  ]
+ },
+ "traps/21/NoOuter": {
+  "code": "public class NoOuter {\n  public static void main(String[] args) {\n    Slot slot = new Slot();\n  }\n  class Slot { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 3,
+    "message": "non-static variable this cannot be referenced from a static context"
+   }
+  ]
+ },
+ "traps/21/WhoseX": {
+  "code": "public class WhoseX {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show();\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show() {\n      System.out.println(this.x);\n      System.out.println(Shelf.this.x);\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "2\n1\n"
  }
 } };

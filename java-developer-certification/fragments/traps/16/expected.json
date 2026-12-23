@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"ClassFirst.java","sha256":"e387da2be50dd41dc61b1e7a66faf2658b042b80121e5e0eec458cb0a5413297","kind":"prints","out":"sicic\n"},
+    {"file":"NoObjectNeeded.java","sha256":"b50d137354ece5db595441e74c8323ed86428570c659146dcb0fe6f0eab485ef","kind":"prints","out":"3\n"},
+    {"file":"OneForAll.java","sha256":"dc5335a121e92f1233578608e4e87ba53edf8c04ce3ec17439243498e54728f5","kind":"prints","out":"2\n"},
+    {"file":"WhoseDays.java","sha256":"b90760167667a6be98a263e3a67b7c75c4a1e21f23b840b87e9deb860f917d48","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":4,"message":"non-static variable days cannot be referenced from a static context"}]}
+  ]
+}

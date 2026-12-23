@@ -1,0 +1,26 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"q1.java","sha256":"961747a5b472159272ec3e4949566b9eb321223c7ba739e6a5ee88078ce0aa47","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable slot\n  location: class Main"}]},
+    {"file":"q1a.java","sha256":"00b8c2b611be1a6119b0ce90a5b143825030413ecff1de551049c819164a0c75","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":3,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q1b.java","sha256":"c7317b25d898ba04f48e5f4f00b9e46090f31097c5041d9f82c6d46c347a9416","kind":"prints","out":"1\n"},
+    {"file":"q1c.java","sha256":"4f1be2b0ba45d9bedcda5f1a248c64987475c8afc4602fc012d1a7c67964836b","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":3,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q1d.java","sha256":"637e792c621c95fa1298ed36d859d6d02d910261315baf329bc6dd4028d908b7","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":3,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q2.java","sha256":"266ce0e96dd052d102289704e79ef2ee9d407ddcbf1b27bfdf5f9559d2483b8a","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":10,"message":"non-static variable this cannot be referenced from a static context"}]},
+    {"file":"q3.java","sha256":"e60e23a63b9be74f805d86363c13e44a0d6e279ad46778c7c7c6c3290e421120","kind":"prints","out":"1\n"},
+    {"file":"q3a.java","sha256":"52ce1fb27e96ebcff1af597c8e2211580e5856ade05fc5f85ba9bd7f04c85ed3","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":7,"message":"local variables referenced from an inner class must be final or effectively final"}]},
+    {"file":"q3b.java","sha256":"4aadf8af52b33d7a286ebfe63d8261d29737e1c68975fa7d771a42aae0c48fdb","kind":"prints","out":"1\n"},
+    {"file":"q3c.java","sha256":"be61710372c6d5dbd5a687b7ac0f8d4cdcb3c534ce55d93b3c63f6e39b55d3c4","kind":"compile-error","errors":[{"code":"compiler.err.cant.ref.non.effectively.final.var","line":7,"message":"local variables referenced from an inner class must be final or effectively final"}]},
+    {"file":"q3d.java","sha256":"f7585ad8b0d6e80ad91780f65abd2ab0f3f13ea4b9fd26bd57af2c5f27d44269","kind":"prints","out":"1\n"},
+    {"file":"q4.java","sha256":"e67f367dfeaf77dbef498d59ecb19b139c7b79c2dfa3fdfc6e3e2b701ae76bc8","kind":"prints","out":"3\n"},
+    {"file":"q5.java","sha256":"977dfcc5d46074b7a1369407e55a32594fb1f2305f67d482cf8fabf041a9302a","kind":"prints","out":"5 2\n"},
+    {"file":"q6.java","sha256":"5ea6042d5b6c3c7215ed86233228f5fed4129a33ed48448f377a5286017e90db","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":12,"message":"cannot find symbol\n  symbol:   variable y\n  location: class Shelf.Slot"}]},
+    {"file":"q6a.java","sha256":"5301fb86d4508eb4e3cf2bc32aa8eb0d98c82ab6bc9d4396189ea90d61ae0cda","kind":"prints","out":"3\n"},
+    {"file":"q6b.java","sha256":"6331fefeda99a2d752fe6f928e743b1f817260a1a0bae9d19e5222d8b73a41f0","kind":"prints","out":"2\n"},
+    {"file":"q6c.java","sha256":"079ceb667f03da15519ca7ad77544d3510e45b4e92c5b39282501ed0bc3827ca","kind":"prints","out":"1\n"},
+    {"file":"q6d.java","sha256":"98834f64ea5df8560a17ffb2e7a82b839ebbfdc08a3da4e4f757112a58ee6f87","kind":"prints","out":"2\n"},
+    {"file":"q7.java","sha256":"e379fd9c792b179b6b4b741b6934bf65a922bf45c93accd76dcb184185116882","kind":"compile-error","errors":[{"code":"compiler.err.invalid.meth.decl.ret.type.req","line":6,"message":"invalid method declaration; return type required"}]},
+    {"file":"q8.java","sha256":"9a832933419be353e6e15b22e884e4e95b0afa8fded511844a59373ba33b86e0","kind":"prints","out":"10\n"}
+  ]
+}

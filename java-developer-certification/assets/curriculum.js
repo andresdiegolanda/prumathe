@@ -2261,7 +2261,7 @@ window.JAVA_COURSE = (() => {
         [prints('14 1'), prints('13 2'), prints('3 12'), noCompile],
         1,
         B('books alone is the field of the Slot: from 1 to 2. Shelf.this.books is the field of the outer object: from 3 to 13.', 'books solo es el campo del Slot: de 1 a 2. Shelf.this.books es el del objeto exterior: de 3 a 13.'),
-        [B('books++ does not reach the Shelf: the field of the inner class hides the one in the outer class.', 'books++ no llega al Shelf: el campo de la clase interna tapa al de la exterior.'), null, B('Shelf.this is the outer object, not the inner one.', 'Shelf.this es el objeto exterior, no el interno.'), B('An inner class can have a field with the same name, and can change the fields of the outer object.', 'Una clase interna puede tener un campo con el mismo nombre, y puede cambiar los campos del objeto exterior.')],
+        [B('books++ does not reach the Shelf: the field of the inner class shadows the one in the outer class.', 'books++ no llega al Shelf: el campo de la clase interna tapa al de la exterior.'), null, B('Shelf.this is the outer object, not the inner one.', 'Shelf.this es el objeto exterior, no el interno.'), B('An inner class can have a field with the same name, and can change the fields of the outer object.', 'Una clase interna puede tener un campo con el mismo nombre, y puede cambiar los campos del objeto exterior.')],
         'control/21/c1',
       ),
       Q(
@@ -5591,7 +5591,7 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.14.0',
+    version: '0.15.0',
     kit: '0.9.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',

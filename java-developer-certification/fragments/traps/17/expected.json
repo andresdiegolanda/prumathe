@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"LongWins.java","sha256":"86ec43f9ffd2f52fcbb9bc7dacf8fdfb4010f01a8c635304cf63783a9d177d37","kind":"prints","out":"long "},
+    {"file":"NotLast.java","sha256":"33926291e8d81ef3a08ace39c3aa1c7f91c2ea32b965394ebb0279b2c443c9b6","kind":"compile-error","errors":[{"code":"compiler.err.varargs.must.be.last","line":5,"message":"varargs parameter must be the last parameter"}]},
+    {"file":"NullCall.java","sha256":"e92ce53b999ae62073b55dc30ec36cb41482ac9a2013a96091006b0a3f20e6fb","kind":"prints","out":"String "},
+    {"file":"SameCall.java","sha256":"4d62215245313e99330924f4371101189fc210e3855f071f6b6d14f8d046eb57","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":6,"message":"method days(int) is already defined in class SameCall"}]},
+    {"file":"TwoSteps.java","sha256":"b8d6e277250f4cc01979bda769f27d2e0dd664c368d7e2958678dd41625498ee","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: int cannot be converted to java.lang.Long"}]},
+    {"file":"VarargsLast.java","sha256":"a12aab55c43d0cf88be419919c85972e7e2cbb9cfc2671a829eeea49ff4323ef","kind":"prints","out":"Object "}
+  ]
+}

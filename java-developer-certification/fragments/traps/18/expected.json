@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"FinalArrow.java","sha256":"ac768124a897d05990a7283a9c86e33f9350786c2f7c60036f273ec2ce357521","kind":"prints","out":"7\n"},
+    {"file":"HandedOut.java","sha256":"e2a311bdf377cd916422dc1cec98135b1ff257d61ebad6076f1d339adb91de9d","kind":"prints","out":"0\n"},
+    {"file":"InnerBlock.java","sha256":"bc730c1543da8585097f195bf1967d60cdf73e01ce5d2a5c36550e3f27f45fd2","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":5,"message":"variable n is already defined in method main(java.lang.String[])"}]},
+    {"file":"ItselfAgain.java","sha256":"dfc16e267054d2e5fc00325cfcf0c6fe7d86255c3c8e54ea913b328dde34e306","kind":"prints","out":"7\n"},
+    {"file":"WrongDoor.java","sha256":"a73adc39855cc166a37d7cf90c631b7bd83153861a04e9643a3bc390d18eb386","kind":"compile-error","errors":[{"code":"compiler.err.report.access","line":9,"message":"modCount has protected access in java.util.AbstractList"}]}
+  ]
+}

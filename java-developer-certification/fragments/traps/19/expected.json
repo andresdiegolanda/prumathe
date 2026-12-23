@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-22",
+  "fragments": [
+    {"file":"NoGet.java","sha256":"aa3fb81eeff6a1e3e8a97cc69935ef3b3e01032a09d30a33864b0528a201126c","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method getPages()\n  location: variable book of type Book"}]},
+    {"file":"NoParent.java","sha256":"775e9cfc37d8c52864d5b586ae3db90600d459c53a740fe6341029f8780e03d4","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":7,"message":"'{' expected"}]},
+    {"file":"OneMore.java","sha256":"7b48a0af83fd3168c7572ec03b23140656e26fd87b2a7c5ae8e1c0d441a2f582","kind":"compile-error","errors":[{"code":"compiler.err.record.cannot.declare.instance.fields","line":7,"message":"field declaration must be static\n  (consider replacing field with record component)"}]},
+    {"file":"StillOpen.java","sha256":"1d8e321ee147f0e1f9d4f1c57505b7d4d2257c3ca2f8511530a7a79734b3b683","kind":"prints","out":"7\n"},
+    {"file":"ThisInside.java","sha256":"b8338ad953d11ce62ce0da36bdcb5ee3aa03b65bf5bf1c929e170038021d9e90","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":8,"message":"cannot assign a value to final variable pages"}]}
+  ]
+}
