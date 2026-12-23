@@ -2351,6 +2351,1360 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "kind": "prints",
   "out": "10\n"
  },
+ "bank/22/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.days);\n  }\n}\nclass Item {\n  int days;\n  Item(int d) { days = d; }\n}\nclass Book extends Item {\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 11,
+    "message": "constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/22/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().size);\n  }\n}\nclass Item {\n  int size = name().length();\n  String name() { return \"item\"; }\n}\nclass Book extends Item {\n  String title = \"Emma!\";\n  String name() { return title; }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "message": "Cannot invoke \"String.length()\" because the return value of \"Item.name()\" is null",
+  "line": 7,
+  "out": ""
+ },
+ "bank/22/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.days);\n  }\n}\nclass Item {\n  int days;\n  Item(int d) { days = d; }\n}\nclass Book extends Item {\n  Book() { days = 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 12,
+    "message": "constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/22/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.days);\n  }\n}\nclass Item {\n  int days;\n  Item(int d) { days = d; }\n}\nclass Book extends Item {\n  Book() { super(7); }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/22/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.days);\n  }\n}\nclass Item {\n  int days;\n  Item(int d) { days = d; }\n}\nclass Book extends Item {\n  Book() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 12,
+    "message": "constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/22/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.days);\n  }\n}\nclass Item {\n  int days;\n  Item(int d) { days = d; }\n}\nclass Book extends Item {\n  Book() { super(); days = 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 12,
+    "message": "constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/22/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  Item(String t) { }\n  Item(int n) { this(\"n\" + n); }\n}\nclass Book extends Item {\n  Book() { super(3); }\n  Book(int n) { }\n}\nclass Disc extends Item { }\nclass Comic extends Book { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbols",
+    "line": 12,
+    "message": "no suitable constructor found for Item(no arguments)\n    constructor Item.Item(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)\n    constructor Item.Item(int) is not applicable\n      (actual and formal argument lists differ in length)"
+   },
+   {
+    "code": "compiler.err.cant.apply.symbols",
+    "line": 14,
+    "message": "no suitable constructor found for Item(no arguments)\n    constructor Item.Item(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)\n    constructor Item.Item(int) is not applicable\n      (actual and formal argument lists differ in length)"
+   }
+  ]
+ },
+ "bank/22/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(Book.count);\n  }\n}\nclass Item {\n  static int count = 5;\n  static { System.out.print(\"I \"); }\n}\nclass Book extends Item {\n  static { System.out.print(\"B \"); }\n}",
+  "kind": "prints",
+  "out": "I 5\n"
+ },
+ "bank/22/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println();\n  }\n}\nclass Item {\n  Item() { System.out.print(\"a \"); }\n}\nclass Book extends Item {\n  { System.out.print(\"b \"); }\n  Book() {\n    this(1);\n    System.out.print(\"c \");\n  }\n  Book(int n) { System.out.print(\"d \"); }\n}",
+  "kind": "prints",
+  "out": "a b d c \n"
+ },
+ "bank/22/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n  }\n  static int say(int n) {\n    System.out.print(n);\n    return n;\n  }\n}\nclass Item {\n  int a = Main.say(1);\n  Item(int n) { Main.say(2); }\n}\nclass Book extends Item {\n  int b = Main.say(3);\n  Book() { super(Main.say(4)); }\n}",
+  "kind": "prints",
+  "out": "4123"
+ },
+ "bank/22/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.print(book.days + \" \");\n    System.out.println(book.read());\n  }\n}\nclass Item {\n  int days = 21;\n  int read() { return days; }\n}\nclass Book extends Item {\n  int days = 7;\n}",
+  "kind": "prints",
+  "out": "7 21\n"
+ },
+ "bank/22/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().read());\n  }\n}\nclass Item {\n  int days = 21;\n}\nclass Book extends Item {\n  int days = 7;\n  int read() {\n    // here\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.missing.ret.stmt",
+    "line": 13,
+    "message": "missing return statement"
+   }
+  ]
+ },
+ "bank/22/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().read());\n  }\n}\nclass Item {\n  int days = 21;\n}\nclass Book extends Item {\n  int days = 7;\n  int read() {\n    return days;\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/22/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().read());\n  }\n}\nclass Item {\n  int days = 21;\n}\nclass Book extends Item {\n  int days = 7;\n  int read() {\n    return super.days;\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "bank/22/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().read());\n  }\n}\nclass Item {\n  int days = 21;\n}\nclass Book extends Item {\n  int days = 7;\n  int read() {\n    return ((Item) this).days;\n  }\n}",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "bank/22/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book().read());\n  }\n}\nclass Item {\n  int days = 21;\n}\nclass Book extends Item {\n  int days = 7;\n  int read() {\n    return ((Book) this).days;\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/22/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item[] all = {new Item(), new Book()};\n    int sum = all[0].n + all[1].n;\n    sum += ((Book) all[1]).n;\n    System.out.println(sum);\n  }\n}\nclass Item {\n  int n = 1;\n}\nclass Book extends Item {\n  int n = 10;\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/22/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.print(book.a + \" \");\n    System.out.println(book.b);\n  }\n}\nclass Item {\n  Item() { fill(); }\n  void fill() { }\n}\nclass Book extends Item {\n  int a = 1;\n  int b;\n  void fill() { a = 5; b = 5; }\n}",
+  "kind": "prints",
+  "out": "1 5\n"
+ },
+ "bank/23/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    // here\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  int days() { return 21; }\n}\nclass Book extends Item {\n  int pages() { return 310; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.print(item.n + \" \");\n    System.out.println(item.get());\n  }\n}\nclass Item {\n  int n = 1;\n  int get() { return n; }\n}\nclass Book extends Item {\n  int n = 5;\n  int get() { return n + super.get(); }\n}",
+  "kind": "prints",
+  "out": "1 6\n"
+ },
+ "bank/23/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    Book book = (Item) item;\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  int days() { return 21; }\n}\nclass Book extends Item {\n  int pages() { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: Item cannot be converted to Book"
+   }
+  ]
+ },
+ "bank/23/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    item.pages();\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  int days() { return 21; }\n}\nclass Book extends Item {\n  int pages() { return 310; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   method pages()\n  location: variable item of type Item"
+   }
+  ]
+ },
+ "bank/23/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    ((Book) item).pages();\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  int days() { return 21; }\n}\nclass Book extends Item {\n  int pages() { return 310; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    item.days();\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  int days() { return 21; }\n}\nclass Book extends Item {\n  int pages() { return 310; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.days(5));\n  }\n}\nclass Item {\n  String days(long n) { return \"Item\"; }\n}\nclass Book extends Item {\n  String days(int n) { return \"int\"; }\n  String days(long n) { return \"long\"; }\n}",
+  "kind": "prints",
+  "out": "long\n"
+ },
+ "bank/23/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item {\n  static int a() { return 1; }\n  int b() { return 2; }\n  static int c() { return 3; }\n}\nclass Book extends Item {\n  int a() { return 4; }\n  int b(int n) { return 5; }\n  static int b() { return 6; }\n  static int c() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.meth",
+    "line": 12,
+    "message": "a() in Book cannot override a() in Item\n  overridden method is static"
+   },
+   {
+    "code": "compiler.err.override.static",
+    "line": 14,
+    "message": "b() in Book cannot override b() in Item\n  overriding method is static"
+   }
+  ]
+ },
+ "bank/23/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.print(book.say() + \" \");\n    System.out.println(book.kind());\n  }\n}\nclass Item {\n  static String kind() { return \"Item\"; }\n  String say() { return kind(); }\n}\nclass Book extends Item {\n  static String kind() { return \"Book\"; }\n}",
+  "kind": "prints",
+  "out": "Item Book\n"
+ },
+ "bank/23/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nclass Book extends Item { }\nclass Shelf {\n  protected Item take() { return null; }\n}\nclass Locked extends Shelf {\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nclass Book extends Item { }\nclass Shelf {\n  protected Item take() { return null; }\n}\nclass Locked extends Shelf {\n  public Item take() { return null; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nclass Book extends Item { }\nclass Shelf {\n  protected Item take() { return null; }\n}\nclass Locked extends Shelf {\n  Item take() { return null; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 12,
+    "message": "take() in Locked cannot override take() in Shelf\n  attempting to assign weaker access privileges; was protected"
+   }
+  ]
+ },
+ "bank/23/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nclass Book extends Item { }\nclass Shelf {\n  protected Item take() { return null; }\n}\nclass Locked extends Shelf {\n  protected Book take() { return null; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Item { }\nclass Book extends Item { }\nclass Shelf {\n  protected Item take() { return null; }\n}\nclass Locked extends Shelf {\n  protected Object take() { return null; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.incompatible.ret",
+    "line": 12,
+    "message": "take() in Locked cannot override take() in Shelf\n  return type java.lang.Object is not compatible with Item"
+   }
+  ]
+ },
+ "bank/23/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Book());\n  }\n}\nclass Book {\n  String toString() { return \"book\"; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 7,
+    "message": "toString() in Book cannot override toString() in java.lang.Object\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/23/q7": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q7a": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  void open() throws Exception { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.meth.doesnt.throw",
+    "line": 12,
+    "message": "open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Exception"
+   }
+  ]
+ },
+ "bank/23/q7b": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  void open() { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q7c": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  void open() throws Torn { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q7d": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  void open() throws Error { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/23/q7e": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Torn extends IOException { }\nclass Item {\n  void open() throws IOException { }\n}\nclass Book extends Item {\n  void open() throws Throwable { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.meth.doesnt.throw",
+    "line": 12,
+    "message": "open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Throwable"
+   }
+  ]
+ },
+ "bank/23/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    book.open();\n    Item item = book;\n    item.open();\n    ((Book) item).open();\n  }\n}\nclass Item {\n  void open() throws Exception { }\n}\nclass Book extends Item {\n  void open() { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 6,
+    "message": "unreported exception java.lang.Exception; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/23/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book book = new Book();\n    book.show();\n    System.out.println(book.code());\n  }\n}\nclass Item {\n  private String code() { return \"a \"; }\n  void show() {\n    System.out.print(code());\n  }\n}\nclass Book extends Item {\n  int code() { return 7; }\n}",
+  "kind": "prints",
+  "out": "a 7\n"
+ },
+ "bank/24/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Book a = new Book();\n    Book b = new Book();\n    System.out.print(a.equals(b) + \" \");\n    var list = List.of(a);\n    System.out.println(list.contains(b));\n  }\n}\nclass Book {\n  int pages = 310;\n  public boolean equals(Book o) {\n    return pages == o.pages;\n  }\n}",
+  "kind": "prints",
+  "out": "true false\n"
+ },
+ "bank/24/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  @Override\n  public boolean same(Object o) {\n    return true;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.method.does.not.override.superclass",
+    "line": 7,
+    "message": "method does not override or implement a method from a supertype"
+   }
+  ]
+ },
+ "bank/24/q2a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  @Override\n  boolean equals(Object o) {\n    return true;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 8,
+    "message": "equals(java.lang.Object) in Book cannot override equals(java.lang.Object) in java.lang.Object\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/24/q2b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  @Override\n  public final boolean equals(Object x) {\n    return true;\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/24/q2c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  @Override\n  public final boolean equals(Book book) {\n    return true;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.method.does.not.override.superclass",
+    "line": 7,
+    "message": "method does not override or implement a method from a supertype"
+   }
+  ]
+ },
+ "bank/24/q2d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Book {\n  @Override\n  public boolean equals(Object o) {\n    return true;\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/24/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\", 310);\n    Book b = new Book(\"Ulysses\", 310);\n    System.out.println(a.equals(b)\n        && a.hashCode() == b.hashCode());\n  }\n}\nrecord Book(String title, int pages) {\n  public boolean equals(Object o) {\n    return o instanceof Book b\n        && b.pages == pages;\n  }\n  public int hashCode() {\n    // here\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.missing.ret.stmt",
+    "line": 16,
+    "message": "missing return statement"
+   }
+  ]
+ },
+ "bank/24/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\", 310);\n    Book b = new Book(\"Ulysses\", 310);\n    System.out.println(a.equals(b)\n        && a.hashCode() == b.hashCode());\n  }\n}\nrecord Book(String title, int pages) {\n  public boolean equals(Object o) {\n    return o instanceof Book b\n        && b.pages == pages;\n  }\n  public int hashCode() {\n    return pages % 10;\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/24/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\", 310);\n    Book b = new Book(\"Ulysses\", 310);\n    System.out.println(a.equals(b)\n        && a.hashCode() == b.hashCode());\n  }\n}\nrecord Book(String title, int pages) {\n  public boolean equals(Object o) {\n    return o instanceof Book b\n        && b.pages == pages;\n  }\n  public int hashCode() {\n    return title.length();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/24/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\", 310);\n    Book b = new Book(\"Ulysses\", 310);\n    System.out.println(a.equals(b)\n        && a.hashCode() == b.hashCode());\n  }\n}\nrecord Book(String title, int pages) {\n  public boolean equals(Object o) {\n    return o instanceof Book b\n        && b.pages == pages;\n  }\n  public int hashCode() {\n    return 1;\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/24/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book(\"Dune\", 310);\n    Book b = new Book(\"Ulysses\", 310);\n    System.out.println(a.equals(b)\n        && a.hashCode() == b.hashCode());\n  }\n}\nrecord Book(String title, int pages) {\n  public boolean equals(Object o) {\n    return o instanceof Book b\n        && b.pages == pages;\n  }\n  public int hashCode() {\n    return title.length() + pages;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/24/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Book>();\n    Book a = new Book();\n    Book b = new Book();\n    set.add(a);\n    set.add(b);\n    set.add(a);\n    System.out.println(set.size());\n  }\n}\nclass Book {\n  public int hashCode() { return 7; }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/24/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = \"\" + new Book();\n    System.out.println(s);\n  }\n}\nclass Book {\n  int pages = 310;\n  public int hashCode() { return 16; }\n}",
+  "kind": "prints",
+  "out": "Book@10\n"
+ },
+ "bank/24/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = \"lent: \" + new Book();\n    System.out.println(s);\n  }\n}\nclass Item {\n  int days() { return 21; }\n  public String toString() {\n    return \"for \" + days();\n  }\n}\nclass Book extends Item {\n  int days() { return 7; }\n}",
+  "kind": "prints",
+  "out": "lent: for 7\n"
+ },
+ "bank/25/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    A a = () -> 7;\n    B b = () -> 7;\n    C c = () -> 7;\n    D d = () -> 7;\n  }\n}\ninterface A { int days(); }\ninterface B extends A { int max(); }\ninterface C extends A {\n  String toString();\n}\ninterface D extends A {\n  default int max() { return 30; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: B is not a functional interface\n    multiple non-overriding abstract methods found in interface B"
+   }
+  ]
+ },
+ "bank/25/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int DAYS;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 7,
+    "message": "= expected"
+   }
+  ]
+ },
+ "bank/25/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  static int max() { return 3; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  protected int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 7,
+    "message": "modifier protected not allowed here"
+   },
+   {
+    "code": "compiler.err.intf.meth.cant.have.body",
+    "line": 7,
+    "message": "interface abstract methods cannot have body"
+   }
+  ]
+ },
+ "bank/25/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  private int days() { return 7; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q1e": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  final int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.mod.not.allowed.here",
+    "line": 7,
+    "message": "modifier final not allowed here"
+   }
+  ]
+ },
+ "bank/25/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Paper loan = new Loan();\n    System.out.println(loan.MAX);\n    System.out.println(Online.MAX);\n    System.out.println(Loan.MAX);\n  }\n}\ninterface Paper { int MAX = 3; }\ninterface Online { int MAX = 5; }\nclass Loan implements Paper, Online {\n  int both() { return Paper.MAX; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.ref.ambiguous",
+    "line": 6,
+    "message": "reference to MAX is ambiguous\n  both variable MAX in Paper and variable MAX in Online match"
+   }
+  ]
+ },
+ "bank/25/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.does.not.override.abstract",
+    "line": 9,
+    "message": "Loan is not abstract and does not override abstract method days() in Rule"
+   }
+  ]
+ },
+ "bank/25/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 10,
+    "message": "days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/25/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  public int days() { return 7; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  public final int days() { return 7; }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  protected final int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 10,
+    "message": "days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/25/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Rule rule = new Loan();\n    System.out.println(rule.days());\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Base {\n  int days() { return 21; }\n}\nclass Loan extends Base\n    implements Rule {\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 13,
+    "message": "days() in Base cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "bank/25/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Loan loan = new Loan();\n    System.out.println(loan.both());\n  }\n}\ninterface Rule {\n  default int days() { return 7; }\n}\nclass Base {\n  public int days() { return 21; }\n}\nclass Loan extends Base implements Rule {\n  int both() {\n    return days() + Rule.super.days();\n  }\n}",
+  "kind": "prints",
+  "out": "28\n"
+ },
+ "bank/25/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(new Loan().days());\n  }\n}\ninterface Rule {\n  default int days() { return 7; }\n}\nabstract class Base {\n  public abstract int days();\n}\nclass Loan extends Base implements Rule {\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.does.not.override.abstract",
+    "line": 12,
+    "message": "Loan is not abstract and does not override abstract method days() in Base"
+   }
+  ]
+ },
+ "bank/25/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\ninterface Rule {\n  static int max() { return 3; }\n  default int two() { return max() * 2; }\n}\nclass Loan implements Rule {\n  int a() { return max(); }\n  int b() { return Rule.max(); }\n  int c() { return two(); }\n  int d() { return Loan.max(); }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 11,
+    "message": "cannot find symbol\n  symbol:   method max()\n  location: class Loan"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 14,
+    "message": "cannot find symbol\n  symbol:   method max()\n  location: class Loan"
+   }
+  ]
+ },
+ "bank/25/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  protected abstract int days();\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  private abstract int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.combination.of.modifiers",
+    "line": 7,
+    "message": "illegal combination of modifiers: abstract and private"
+   }
+  ]
+ },
+ "bank/25/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  protected abstract final int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.combination.of.modifiers",
+    "line": 7,
+    "message": "illegal combination of modifiers: abstract and final"
+   }
+  ]
+ },
+ "bank/25/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  abstract int days();\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  // here\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.bad.functional.intf.anno.1",
+    "line": 6,
+    "message": "Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    no abstract method found in interface Rule"
+   }
+  ]
+ },
+ "bank/25/q9a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  int days(); int hashCode(int n);\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.bad.functional.intf.anno.1",
+    "line": 6,
+    "message": "Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    multiple non-overriding abstract methods found in interface Rule"
+   }
+  ]
+ },
+ "bank/25/q9b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  int days(); String toString();\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/25/q9c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  default int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.bad.functional.intf.anno.1",
+    "line": 6,
+    "message": "Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    no abstract method found in interface Rule"
+   }
+  ]
+ },
+ "bank/25/q9d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  int days(); static void go() { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/26/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\n// here",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol: class Book"
+   }
+  ]
+ },
+ "bank/26/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\nfinal class Book implements Item { }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/26/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\nclass Book implements Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non.sealed.sealed.or.final.expected",
+    "line": 7,
+    "message": "sealed, non-sealed or final modifiers expected"
+   }
+  ]
+ },
+ "bank/26/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\nsealed class Book implements Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.sealed.class.must.have.subclasses",
+    "line": 7,
+    "message": "sealed class must have subclasses"
+   }
+  ]
+ },
+ "bank/26/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\nenum Book implements Item { DUNE }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/26/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item { }\nclass Book implements Item { }\nnon-sealed class Disc implements Item { }\nclass Audio extends Disc { }\nnon-sealed class Vinyl extends Disc { }\nenum Kind implements Item { POSTER }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non.sealed.sealed.or.final.expected",
+    "line": 7,
+    "message": "sealed, non-sealed or final modifiers expected"
+   },
+   {
+    "code": "compiler.err.non.sealed.with.no.sealed.supertype",
+    "line": 10,
+    "message": "non-sealed modifier not allowed here\n  (class Vinyl does not have any sealed supertypes)"
+   }
+  ]
+ },
+ "bank/26/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Map { }\n// here",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol: class Map"
+   }
+  ]
+ },
+ "bank/26/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Map { }\nnon-sealed record Map() implements Item {}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected4",
+    "line": 7,
+    "message": "class, interface, enum, or record expected"
+   }
+  ]
+ },
+ "bank/26/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Map { }\nrecord Map() implements Item {}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/26/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Map { }\nsealed record Map() implements Item {}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected4",
+    "line": 7,
+    "message": "class, interface, enum, or record expected"
+   }
+  ]
+ },
+ "bank/26/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Map { }\nfinal record Map() implements Item {}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/26/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed class Item\n    permits Book, Comic { }\nnon-sealed class Book extends Item { }\nfinal class Comic extends Book { }\nclass Novel extends Book { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.permits.clause",
+    "line": 7,
+    "message": "invalid permits clause\n  (subclass Comic must extend sealed class)"
+   }
+  ]
+ },
+ "bank/26/q5": {
+  "code": "// library/Item.java\npackage library;\npublic sealed class Item permits\n    Novel,\n    shop.Disc { }\n// library/Novel.java\npackage library;\nfinal class Novel extends Item { }\n// shop/Disc.java\npackage shop;\nimport library.Item;\npublic final class Disc extends Item { }\n$ javac -d out library/*.java shop/*.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "library/Item.java",
+    "line": 4,
+    "message": "class Item in unnamed module cannot extend a sealed class in a different package"
+   }
+  ]
+ },
+ "bank/26/q6": {
+  "code": "// module-info.java\nmodule app { }\n// library/Item.java\npackage library;\npublic sealed class Item\n    permits shop.Disc { }\n// shop/Disc.java\npackage shop;\npublic final class Disc\n    extends library.Item {\n  public static void main(String[] args) {\n    var disc = new Disc();\n    System.out.println(disc != null);\n  }\n}\n$ javac -d out *.java */*.java\n$ java -p out -m app/shop.Disc",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/27/q1": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/27/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      // here\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 6,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/27/q10a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      default -> 3; case null -> 2;\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.pattern.dominated",
+    "line": 8,
+    "message": "this case label is dominated by a preceding case label"
+   }
+  ]
+ },
+ "bank/27/q10b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      case null, default -> 2;\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/27/q10c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      case default, null -> 2;\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.default.label.not.allowed",
+    "line": 8,
+    "message": "default label not allowed here"
+   }
+  ]
+ },
+ "bank/27/q10d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      case null -> 2; default -> 3;\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/27/q10e": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(null));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case String s -> 1;\n      default -> 2;\n    };\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "line": 6,
+  "out": ""
+ },
+ "bank/27/q1a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    String s = (String) any;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/27/q1b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    Integer n = (Integer) any;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')",
+  "line": 4,
+  "out": ""
+ },
+ "bank/27/q1c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    CharSequence c = (CharSequence) any;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/27/q1d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    var b = (StringBuilder) any;\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.String cannot be cast to class java.lang.StringBuilder (java.lang.String and java.lang.StringBuilder are in module java.base of loader 'bootstrap')",
+  "line": 4,
+  "out": ""
+ },
+ "bank/27/q2": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Object[] all = {\"Dune\", \"Emma\"};\n    String[] titles = (String[]) all;\n    System.out.println(titles[0]);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class [Ljava.lang.Object; cannot be cast to class [Ljava.lang.String; ([Ljava.lang.Object; and [Ljava.lang.String; are in module java.base of loader 'bootstrap')",
+  "line": 4,
+  "out": ""
+ },
+ "bank/27/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Item();\n    Atlas atlas = new Atlas();\n    Lent loan = new Book();\n    boolean yes = false /* here */;\n    System.out.println(yes);\n  }\n}\ninterface Lent { }\nclass Item { }\nclass Book implements Lent { }\nfinal class Atlas { }",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Item();\n    Atlas atlas = new Atlas();\n    Lent loan = new Book();\n    boolean yes = atlas instanceof Lent;\n    System.out.println(yes);\n  }\n}\ninterface Lent { }\nclass Item { }\nclass Book implements Lent { }\nfinal class Atlas { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: Atlas cannot be converted to Lent"
+   }
+  ]
+ },
+ "bank/27/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Item();\n    Atlas atlas = new Atlas();\n    Lent loan = new Book();\n    boolean yes = item instanceof Lent;\n    System.out.println(yes);\n  }\n}\ninterface Lent { }\nclass Item { }\nclass Book implements Lent { }\nfinal class Atlas { }",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Item();\n    Atlas atlas = new Atlas();\n    Lent loan = new Book();\n    boolean yes = loan instanceof Item;\n    System.out.println(yes);\n  }\n}\ninterface Lent { }\nclass Item { }\nclass Book implements Lent { }\nfinal class Atlas { }",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Item item = new Item();\n    Atlas atlas = new Atlas();\n    Lent loan = new Book();\n    boolean yes = item instanceof Atlas;\n    System.out.println(yes);\n  }\n}\ninterface Lent { }\nclass Item { }\nclass Book implements Lent { }\nfinal class Atlas { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: Item cannot be converted to Atlas"
+   }
+  ]
+ },
+ "bank/27/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(no(\"Dune\"));\n  }\n  static boolean no(Object any) {\n    return !(any instanceof String s)\n      // here\n      ;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(no(\"Dune\"));\n  }\n  static boolean no(Object any) {\n    return !(any instanceof String s)\n      || s.isEmpty()\n      ;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(no(\"Dune\"));\n  }\n  static boolean no(Object any) {\n    return !(any instanceof String s)\n      && s.isEmpty()\n      ;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable s\n  location: class Main"
+   }
+  ]
+ },
+ "bank/27/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(no(\"Dune\"));\n  }\n  static boolean no(Object any) {\n    return !(any instanceof String s)\n      && s.length() == 4\n      ;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable s\n  location: class Main"
+   }
+  ]
+ },
+ "bank/27/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(no(\"Dune\"));\n  }\n  static boolean no(Object any) {\n    return !(any instanceof String s)\n      || s.length() > 9\n      ;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/27/q5": {
+  "code": "public class Main {\n  static String s = \"field \";\n  public static void main(String[] args) {\n    show(\"Dune \");\n    show(7);\n  }\n  static void show(Object any) {\n    if (any instanceof String s)\n      System.out.print(s);\n    else\n      System.out.print(s);\n  }\n}",
+  "kind": "prints",
+  "out": "Dune field "
+ },
+ "bank/27/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static String of(Object any) {\n    return switch (any) {\n      case Integer n when n > 9 -> \"a\";\n      case Number n -> \"b\";\n      case Integer n -> \"c\";\n      case String s -> \"d\";\n      default -> \"e\";\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.pattern.dominated",
+    "line": 9,
+    "message": "this case label is dominated by a preceding case label"
+   }
+  ]
+ },
+ "bank/27/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case CharSequence c -> 1;\n      // here\n      default -> 3;\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/27/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case CharSequence c -> 1;\n      case String s -> 2;\n      default -> 3;\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.pattern.dominated",
+    "line": 8,
+    "message": "this case label is dominated by a preceding case label"
+   }
+  ]
+ },
+ "bank/27/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case CharSequence c -> 1;\n      case Integer n -> 2;\n      default -> 3;\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/27/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case CharSequence c -> 1;\n      case String s when s.isEmpty() -> 2;\n      default -> 3;\n    };\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.pattern.dominated",
+    "line": 8,
+    "message": "this case label is dominated by a preceding case label"
+   }
+  ]
+ },
+ "bank/27/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(7));\n  }\n  static int of(Object any) {\n    return switch (any) {\n      case CharSequence c -> 1;\n      case StringBuilder[] s -> 2;\n      default -> 3;\n    };\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/27/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(new Disc()));\n  }\n  static int of(Item item) {\n    return switch (item) {\n      case Disc d -> 1;\n      case Book b when b.n() < 9 -> 2;\n      // here\n    };\n  }\n}\nsealed interface Item { }\nrecord Book(int n) implements Item { }\nrecord Disc() implements Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 6,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/27/q8a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(new Disc()));\n  }\n  static int of(Item item) {\n    return switch (item) {\n      case Disc d -> 1;\n      case Book b when b.n() < 9 -> 2;\n      case Book(int n) when n < 9 -> 3;\n    };\n  }\n}\nsealed interface Item { }\nrecord Book(int n) implements Item { }\nrecord Disc() implements Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 6,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/27/q8b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(new Disc()));\n  }\n  static int of(Item item) {\n    return switch (item) {\n      case Disc d -> 1;\n      case Book b when b.n() < 9 -> 2;\n      default -> 3;\n    };\n  }\n}\nsealed interface Item { }\nrecord Book(int n) implements Item { }\nrecord Disc() implements Item { }",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/27/q8c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(new Disc()));\n  }\n  static int of(Item item) {\n    return switch (item) {\n      case Disc d -> 1;\n      case Book b when b.n() < 9 -> 2;\n      case Book(int n) when n >= 9 -> 3;\n    };\n  }\n}\nsealed interface Item { }\nrecord Book(int n) implements Item { }\nrecord Disc() implements Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive",
+    "line": 6,
+    "message": "the switch expression does not cover all possible input values"
+   }
+  ]
+ },
+ "bank/27/q8d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(of(new Disc()));\n  }\n  static int of(Item item) {\n    return switch (item) {\n      case Disc d -> 1;\n      case Book b when b.n() < 9 -> 2;\n      case Book(var n) -> 3;\n    };\n  }\n}\nsealed interface Item { }\nrecord Book(int n) implements Item { }\nrecord Disc() implements Item { }",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/27/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Kind kind = null;\n    int days = switch (kind) {\n      case Book b -> 21;\n      case Disc d -> 7;\n    };\n    System.out.println(days);\n  }\n}\nsealed interface Kind { }\nrecord Book() implements Kind { }\nrecord Disc() implements Kind { }",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "line": 4,
+  "out": ""
+ },
+ "bank/28/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = List.of(\"Dune\");\n    System.out.println(size(t));\n  }\n  static int size(\n      /* here */ all) {\n    return all.size();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 8,
+    "message": "<identifier> expected"
+   }
+  ]
+ },
+ "bank/28/q10": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf<T> {\n  @SafeVarargs\n  void a(T... x) { }\n  @SafeVarargs\n  Shelf(T... x) { }\n  @SafeVarargs\n  final void b(T[] x) { }\n  @SafeVarargs\n  final void c(T... x) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.varargs.invalid.trustme.anno",
+    "line": 8,
+    "message": "Invalid java.lang.SafeVarargs annotation. Instance method a(T...) is neither final nor private."
+   },
+   {
+    "code": "compiler.err.varargs.invalid.trustme.anno",
+    "line": 12,
+    "message": "Invalid java.lang.SafeVarargs annotation. Method b(T[]) is not a varargs method."
+   }
+  ]
+ },
+ "bank/28/q1a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = List.of(\"Dune\");\n    System.out.println(size(t));\n  }\n  static int size(\n      List<Object> all) {\n    return all.size();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.List<java.lang.String> cannot be converted to java.util.List<java.lang.Object>"
+   }
+  ]
+ },
+ "bank/28/q1b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = List.of(\"Dune\");\n    System.out.println(size(t));\n  }\n  static int size(\n      List<?> all) {\n    return all.size();\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/28/q1c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = List.of(\"Dune\");\n    System.out.println(size(t));\n  }\n  static int size(\n      List<? extends StringBuilder> all) {\n    return all.size();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.List<java.lang.String> cannot be converted to java.util.List<? extends java.lang.StringBuilder>"
+   }
+  ]
+ },
+ "bank/28/q1d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = List.of(\"Dune\");\n    System.out.println(size(t));\n  }\n  static int size(\n      List<? extends CharSequence> all) {\n    return all.size();\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/28/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    List<Integer> a = days;\n    List<Number> b = days;\n    List<? extends Number> c = days;\n    ArrayList<Object> d = days;\n    Collection<?> e = days;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: java.util.ArrayList<java.lang.Integer> cannot be converted to java.util.List<java.lang.Number>"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 8,
+    "message": "incompatible types: java.util.ArrayList<java.lang.Integer> cannot be converted to java.util.ArrayList<java.lang.Object>"
+   }
+  ]
+ },
+ "bank/28/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    List<? extends Number> from = days;\n    from.add(null);\n    from.add(7);\n    Number n = from.get(0);\n    from.add(n);\n    from.clear();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: int cannot be converted to capture#1 of ? extends java.lang.Number"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 9,
+    "message": "incompatible types: java.lang.Number cannot be converted to capture#2 of ? extends java.lang.Number"
+   }
+  ]
+ },
+ "bank/28/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Number> all = new ArrayList<>();\n    all.add(14);\n    List<? super Integer> to = all;\n    // here\n    System.out.println(to.size());\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/28/q4a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Number> all = new ArrayList<>();\n    all.add(14);\n    List<? super Integer> to = all;\n    Object x = to.get(0);\n    System.out.println(to.size());\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/28/q4b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Number> all = new ArrayList<>();\n    all.add(14);\n    List<? super Integer> to = all;\n    Integer x = to.get(0);\n    System.out.println(to.size());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: capture#1 of ? super java.lang.Integer cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
+ "bank/28/q4c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Number> all = new ArrayList<>();\n    all.add(14);\n    List<? super Integer> to = all;\n    Number x = to.get(0);\n    System.out.println(to.size());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: capture#1 of ? super java.lang.Integer cannot be converted to java.lang.Number"
+   }
+  ]
+ },
+ "bank/28/q4d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Number> all = new ArrayList<>();\n    all.add(14);\n    List<? super Integer> to = all;\n    to.add(21);\n    System.out.println(to.size());\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/28/q5": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(List<String> x) { }\n  // here\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/28/q5a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(List<String> x) { }\n  static void f(List<Integer> x) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.name.clash.same.erasure",
+    "line": 7,
+    "message": "name clash: f(java.util.List<java.lang.Integer>) and f(java.util.List<java.lang.String>) have the same erasure"
+   }
+  ]
+ },
+ "bank/28/q5b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(List<String> x) { }\n  static void f(Set<String> x) { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/28/q5c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(List<String> x) { }\n  static int f(List<Long> x) { return 1; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.name.clash.same.erasure",
+    "line": 7,
+    "message": "name clash: f(java.util.List<java.lang.Long>) and f(java.util.List<java.lang.String>) have the same erasure"
+   }
+  ]
+ },
+ "bank/28/q5d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(List<String> x) { }\n  static void f(ArrayList<Integer> x) { }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/28/q6": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one;\n  // here\n}",
+  "kind": "prints",
+  "out": "null\n"
+ },
+ "bank/28/q6a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one;\n  T[] many;\n}",
+  "kind": "prints",
+  "out": "null\n"
+ },
+ "bank/28/q6b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one;\n  T other = new T();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.type.found.req",
+    "line": 9,
+    "message": "unexpected type\n  required: class\n  found:    type parameter T"
+   }
+  ]
+ },
+ "bank/28/q6c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one;\n  T same = one;\n}",
+  "kind": "prints",
+  "out": "null\n"
+ },
+ "bank/28/q6d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one;\n  static T shared;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non-static.cant.be.ref",
+    "line": 9,
+    "message": "non-static type variable T cannot be referenced from a static context"
+   }
+  ]
+ },
+ "bank/28/q7": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> days = List.of(14);\n    Object any = days;\n    @SuppressWarnings(\"unchecked\")\n    var titles = (List<String>) any;\n    System.out.println(titles.size());\n    String first = titles.get(0);\n    System.out.println(first);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')",
+  "line": 9,
+  "out": "1\n"
+ },
+ "bank/28/q8": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    int n = first(List.of(14));\n    System.out.println(n);\n  }\n  // here\n    return all.get(0);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "line": 8,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.expected",
+    "line": 8,
+    "message": "<identifier> expected"
+   },
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "line": 8,
+    "message": "illegal start of type"
+   },
+   {
+    "code": "compiler.err.expected4",
+    "line": 10,
+    "message": "class, interface, enum, or record expected"
+   }
+  ]
+ },
+ "bank/28/q8a": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    int n = first(List.of(14));\n    System.out.println(n);\n  }\n  <T> static T first(List<T> all) {\n    return all.get(0);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.type",
+    "line": 7,
+    "message": "illegal start of type"
+   }
+  ]
+ },
+ "bank/28/q8b": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    int n = first(List.of(14));\n    System.out.println(n);\n  }\n  static <E> E first(List<E> all) {\n    return all.get(0);\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/28/q8c": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    int n = first(List.of(14));\n    System.out.println(n);\n  }\n  static T first(List<T> all) {\n    return all.get(0);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   class T\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   class T\n  location: class Main"
+   }
+  ]
+ },
+ "bank/28/q8d": {
+  "code": "import java.util.List;\npublic class Main {\n  public static void main(String[] args) {\n    int n = first(List.of(14));\n    System.out.println(n);\n  }\n  static <T> T first(List<T> all) {\n    return all.get(0);\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "bank/28/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = \"here\";\n    System.out.println(s);\n  }\n  static <T> T same(T x) {\n    return x;\n  }\n}",
+  "kind": "prints",
+  "out": "here\n"
+ },
+ "bank/28/q9a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = same(\"Dune\");\n    System.out.println(s);\n  }\n  static <T> T same(T x) {\n    return x;\n  }\n}",
+  "kind": "prints",
+  "out": "Dune\n"
+ },
+ "bank/28/q9b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = <String>same(\"Dune\");\n    System.out.println(s);\n  }\n  static <T> T same(T x) {\n    return x;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 3,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/28/q9c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = Main.<String>same(\"Dune\");\n    System.out.println(s);\n  }\n  static <T> T same(T x) {\n    return x;\n  }\n}",
+  "kind": "prints",
+  "out": "Dune\n"
+ },
+ "bank/28/q9d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    String s = Main.same<String>(\"Dune\");\n    System.out.println(s);\n  }\n  static <T> T same(T x) {\n    return x;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 3,
+    "message": "cannot find symbol\n  symbol:   variable same\n  location: class Main"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 3,
+    "message": "cannot find symbol\n  symbol:   variable String\n  location: class Main"
+   }
+  ]
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -3071,5 +4425,328 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "code": "public class WhoseX {\n  public static void main(String[] args) {\n    new Shelf().new Slot().show();\n  }\n}\nclass Shelf {\n  int x = 1;\n  class Slot {\n    int x = 2;\n    void show() {\n      System.out.println(this.x);\n      System.out.println(Shelf.this.x);\n    }\n  }\n}",
   "kind": "prints",
   "out": "2\n1\n"
+ },
+ "traps/22/NotYet": {
+  "code": "public class NotYet {\n  public static void main(String[] args) {\n    Book book = new Book();\n    System.out.println(book.open);\n  }\n}\nclass Item {\n  Item() { show(); }\n  void show() { }\n}\nclass Book extends Item {\n  boolean open = true;\n  void show() {\n    System.out.println(open);\n  }\n}",
+  "kind": "prints",
+  "out": "false\ntrue\n"
+ },
+ "traps/22/NothingToCall": {
+  "code": "public class NothingToCall {\n  public static void main(String[] args) {\n    Book book = new Book();\n  }\n}\nclass Item {\n  Item(int days) { }\n}\nclass Book extends Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 9,
+    "message": "constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "traps/22/ParentFirst": {
+  "code": "public class ParentFirst {\n  public static void main(String[] args) {\n    new Book();\n    System.out.println();\n  }\n}\nclass Item {\n  static { System.out.print(\"A\"); }\n  Item() { System.out.print(\"a\"); }\n}\nclass Book extends Item {\n  Book() { System.out.print(\"b\"); }\n  static { System.out.print(\"B\"); }\n}",
+  "kind": "prints",
+  "out": "ABab\n"
+ },
+ "traps/22/TwoDays": {
+  "code": "public class TwoDays {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.days);\n  }\n}\nclass Item { int days = 21; }\nclass Book extends Item { int days = 7; }",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "traps/23/ByTheLabel": {
+  "code": "public class ByTheLabel {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.max());\n  }\n}\nclass Item {\n  static int max() { return 3; }\n}\nclass Book extends Item {\n  static int max() { return 5; }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "traps/23/FieldAndMethod": {
+  "code": "public class FieldAndMethod {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(item.n);\n    System.out.println(item.n());\n  }\n}\nclass Item {\n  int n = 1;\n  int n() { return n; }\n}\nclass Book extends Item {\n  int n = 2;\n  int n() { return n; }\n}",
+  "kind": "prints",
+  "out": "1\n2\n"
+ },
+ "traps/23/LessAccess": {
+  "code": "public class LessAccess {\n  public static void main(String[] args) {\n    Item item = new Book();\n  }\n}\nclass Item {\n  public int days() { return 21; }\n}\nclass Book extends Item {\n  int days() { return 7; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 10,
+    "message": "days() in Book cannot override days() in Item\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "traps/23/OneMoreThrow": {
+  "code": "public class OneMoreThrow {\n  public static void main(String[] args) {\n    Item item = new Book();\n  }\n}\nclass Item {\n  void open() { }\n}\nclass Book extends Item {\n  void open() throws Exception { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.meth.doesnt.throw",
+    "line": 10,
+    "message": "open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Exception"
+   }
+  ]
+ },
+ "traps/23/OnlyAnObject": {
+  "code": "public class OnlyAnObject {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    System.out.println(any.length());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   method length()\n  location: variable any of type java.lang.Object"
+   }
+  ]
+ },
+ "traps/23/OwnCode": {
+  "code": "public class OwnCode {\n  public static void main(String[] args) {\n    Item item = new Book();\n    item.show();\n  }\n}\nclass Item {\n  private int code() { return 1; }\n  void show() {\n    System.out.println(code());\n  }\n}\nclass Book extends Item {\n  int code() { return 2; }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "traps/24/AnotherEquals": {
+  "code": "public class AnotherEquals {\n  public static void main(String[] args) {\n    Object a = new Book();\n    Object b = new Book();\n    System.out.println(a.equals(b));\n  }\n}\nclass Book {\n  public boolean equals(Book o) {\n    return true;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/24/NameAndNumber": {
+  "code": "public class NameAndNumber {\n  public static void main(String[] args) {\n    Book book = new Book();\n    String text = book.toString();\n    System.out.println(text);\n  }\n}\nclass Book {\n  public int hashCode() { return 11; }\n}",
+  "kind": "prints",
+  "out": "Book@b\n"
+ },
+ "traps/24/TwoNumbers": {
+  "code": "public class TwoNumbers {\n  public static void main(String[] args) {\n    Book a = new Book(1);\n    Book b = new Book(2);\n    System.out.println(a.equals(b));\n    System.out.println(\n        a.hashCode() == b.hashCode());\n  }\n}\nclass Book {\n  int id;\n  Book(int n) { id = n; }\n  public boolean equals(Object o) {\n    return o instanceof Book;\n  }\n  public int hashCode() { return id; }\n}",
+  "kind": "prints",
+  "out": "true\nfalse\n"
+ },
+ "traps/25/ClassWins": {
+  "code": "public class ClassWins {\n  public static void main(String[] args) {\n    Rule rule = new Loan();\n    System.out.println(rule.days());\n  }\n}\ninterface Rule {\n  default int days() { return 7; }\n}\nclass Base {\n  public int days() { return 21; }\n}\nclass Loan extends Base\n    implements Rule { }",
+  "kind": "prints",
+  "out": "21\n"
+ },
+ "traps/25/JustOne": {
+  "code": "public class JustOne {\n  public static void main(String[] args) {\n    Rule rule = new Loan();\n    System.out.println(rule.days());\n  }\n}\n@FunctionalInterface\ninterface Rule {\n  int days();\n  boolean equals(Object o);\n  default int max() { return 30; }\n}\nclass Loan implements Rule {\n  public int days() { return 7; }\n}",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/25/NobodyCan": {
+  "code": "public class NobodyCan {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nabstract class Item {\n  abstract final int days();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.combination.of.modifiers",
+    "line": 7,
+    "message": "illegal combination of modifiers: abstract and final"
+   }
+  ]
+ },
+ "traps/25/NotPublic": {
+  "code": "public class NotPublic {\n  public static void main(String[] args) {\n    Rule rule = new Loan();\n  }\n}\ninterface Rule {\n  int days();\n}\nclass Loan implements Rule {\n  int days() { return 14; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.override.weaker.access",
+    "line": 10,
+    "message": "days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"
+   }
+  ]
+ },
+ "traps/25/StaysThere": {
+  "code": "public class StaysThere {\n  public static void main(String[] args) {\n    System.out.println(Loan.max());\n  }\n}\ninterface Rule {\n  static int max() { return 3; }\n}\nclass Loan implements Rule { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 3,
+    "message": "cannot find symbol\n  symbol:   method max()\n  location: class Loan"
+   }
+  ]
+ },
+ "traps/25/WordsNobodyWrote": {
+  "code": "public class WordsNobodyWrote {\n  public static void main(String[] args) {\n    Rule.DAYS = 21;\n    System.out.println(Rule.DAYS);\n  }\n}\ninterface Rule {\n  int DAYS = 14;\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.assign.val.to.var",
+    "line": 3,
+    "message": "cannot assign a value to static final variable DAYS"
+   }
+  ]
+ },
+ "traps/26/AlreadyFinal": {
+  "code": "public class AlreadyFinal {\n  public static void main(String[] args) {\n    Item item = new Book();\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Book { }\nrecord Book() implements Item { }",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "traps/26/NoWord": {
+  "code": "public class NoWord {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed class Item permits Book { }\nclass Book extends Item { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.non.sealed.sealed.or.final.expected",
+    "line": 7,
+    "message": "sealed, non-sealed or final modifiers expected"
+   }
+  ]
+ },
+ "traps/26/NotAChild": {
+  "code": "public class NotAChild {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nsealed interface Item permits Disc { }\nfinal class Disc { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.invalid.permits.clause",
+    "line": 6,
+    "message": "invalid permits clause\n  (subclass Disc must extend sealed class)"
+   }
+  ]
+ },
+ "traps/26/TwoPackages": {
+  "code": "// library/Item.java\npackage library;\npublic sealed class Item\n    permits shop.Disc { }\n// shop/Disc.java\npackage shop;\npublic final class Disc\n    extends library.Item { }\n$ javac -d out library/*.java shop/*.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "library/Item.java",
+    "line": 3,
+    "message": "class Item in unnamed module cannot extend a sealed class in a different package"
+   }
+  ]
+ },
+ "traps/27/BelievedIt": {
+  "code": "public class BelievedIt {\n  public static void main(String[] args) {\n    Object any = 310;\n    String title = (String) any;\n    System.out.println(title);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')",
+  "line": 4,
+  "out": ""
+ },
+ "traps/27/NeverABook": {
+  "code": "public class NeverABook {\n  public static void main(String[] args) {\n    String title = \"Dune\";\n    boolean yes = title instanceof Book;\n  }\n}\nclass Book { }",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: java.lang.String cannot be converted to Book"
+   }
+  ]
+ },
+ "traps/27/NobodyLeft": {
+  "code": "public class NobodyLeft {\n  public static void main(String[] args) {\n    Object any = 7;\n    System.out.println(switch (any) {\n      case Number n -> \"number\";\n      case Integer n -> \"integer\";\n      default -> \"other\";\n    });\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.pattern.dominated",
+    "line": 6,
+    "message": "this case label is dominated by a preceding case label"
+   }
+  ]
+ },
+ "traps/27/NotSure": {
+  "code": "public class NotSure {\n  public static void main(String[] args) {\n    Object any = 7;\n    if (any instanceof Integer n || n > 5)\n      System.out.println(\"many\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 4,
+    "message": "cannot find symbol\n  symbol:   variable n\n  location: class NotSure"
+   }
+  ]
+ },
+ "traps/27/NullToo": {
+  "code": "public class NullToo {\n  public static void main(String[] args) {\n    Object any = null;\n    System.out.println(switch (any) {\n      case String s -> \"text\";\n      default -> \"other\";\n    });\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "line": 4,
+  "out": ""
+ },
+ "traps/27/OneIsMissing": {
+  "code": "public class OneIsMissing {\n  public static void main(String[] args) {\n    Object any = \"Dune\";\n    int days = 0;\n    switch (any) {\n      case String s -> days = 7;\n      case Integer n -> days = n;\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.not.exhaustive.statement",
+    "line": 5,
+    "message": "the switch statement does not cover all possible input values"
+   }
+  ]
+ },
+ "traps/28/NobodySaidT": {
+  "code": "public class NobodySaidT {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static T same(T x) { return x; }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   class T\n  location: class NobodySaidT"
+   },
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   class T\n  location: class NobodySaidT"
+   }
+  ]
+ },
+ "traps/28/NotAParent": {
+  "code": "import java.util.List;\npublic class NotAParent {\n  public static void main(String[] args) {\n    List<String> titles = List.of(\"Dune\");\n    List<Object> all = titles;\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.List<java.lang.String> cannot be converted to java.util.List<java.lang.Object>"
+   }
+  ]
+ },
+ "traps/28/OnlyAnObject": {
+  "code": "import java.util.*;\npublic class OnlyAnObject {\n  public static void main(String[] args) {\n    List<? super Integer> to =\n        new ArrayList<Number>();\n    to.add(7);\n    Integer n = to.get(0);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: capture#1 of ? super java.lang.Integer cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
+ "traps/28/OnlyToTakeOut": {
+  "code": "import java.util.*;\npublic class OnlyToTakeOut {\n  public static void main(String[] args) {\n    List<? extends Number> from =\n        new ArrayList<Integer>();\n    from.add(7);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: int cannot be converted to capture#1 of ? extends java.lang.Number"
+   }
+  ]
+ },
+ "traps/28/SameAfterwards": {
+  "code": "import java.util.*;\npublic class SameAfterwards {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n  static void f(Set<String> x) { }\n  static void f(Set<Integer> x) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.name.clash.same.erasure",
+    "line": 7,
+    "message": "name clash: f(java.util.Set<java.lang.Integer>) and f(java.util.Set<java.lang.String>) have the same erasure"
+   }
+  ]
+ },
+ "traps/28/SomeoneCouldOverride": {
+  "code": "public class SomeoneCouldOverride {\n  public static void main(String[] args) {\n    System.out.println(\"ok\");\n  }\n}\nclass Shelf<T> {\n  @SafeVarargs\n  void all(T... x) { }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.varargs.invalid.trustme.anno",
+    "line": 8,
+    "message": "Invalid java.lang.SafeVarargs annotation. Instance method all(T...) is neither final nor private."
+   }
+  ]
+ },
+ "traps/28/WhichT": {
+  "code": "public class WhichT {\n  public static void main(String[] args) {\n    var box = new Box<String>();\n    System.out.println(box.one);\n  }\n}\nclass Box<T> {\n  T one = new T();\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.type.found.req",
+    "line": 8,
+    "message": "unexpected type\n  required: class\n  found:    type parameter T"
+   }
+  ]
  }
 } };

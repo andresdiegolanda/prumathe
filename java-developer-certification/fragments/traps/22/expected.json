@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"NotYet.java","sha256":"aa7508c9ff0c21f90d9911afc7ce82a8df79e04c2fe444cf61e098dbfc97f30c","kind":"prints","out":"false\ntrue\n"},
+    {"file":"NothingToCall.java","sha256":"eee68aead5f8c93832e7af289ed43a2c9b54633d8b489cdbcf5014269e1fce19","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":9,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"ParentFirst.java","sha256":"a06b46b938534a7fabdb139545602a53bbd164af5af4f37438fff99a4da8efe2","kind":"prints","out":"ABab\n"},
+    {"file":"TwoDays.java","sha256":"968cdc34e05a20472f28d2968a7ebce4ef9b976a1a96db50979e48f763ac6136","kind":"prints","out":"21\n"}
+  ]
+}

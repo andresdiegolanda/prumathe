@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"BelievedIt.java","sha256":"18b30c0108d63a5b360d8f9006115d0f7896abaa15574d14d59f05ed4a7676f0","kind":"throws","exception":"java.lang.ClassCastException","message":"class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')","line":4,"out":""},
+    {"file":"NeverABook.java","sha256":"0050e982cac287004f2ee84aac5735d8ca876af2d859e8505c0b276ea98b381c","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: java.lang.String cannot be converted to Book"}]},
+    {"file":"NobodyLeft.java","sha256":"9b6c03eeadd866a671aea4674c423da5814ac15a1fcc689bde8b6bb15687548d","kind":"compile-error","errors":[{"code":"compiler.err.pattern.dominated","line":6,"message":"this case label is dominated by a preceding case label"}]},
+    {"file":"NotSure.java","sha256":"dff42e6ebfe0d35c3fc042bd4fdb51b3d08b1ade185f6752f93e48d9248393b9","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":4,"message":"cannot find symbol\n  symbol:   variable n\n  location: class NotSure"}]},
+    {"file":"NullToo.java","sha256":"dcf8910d2c802da52d877016ad85660d01f3152bd4dd81b318db31ce43c2fcd7","kind":"throws","exception":"java.lang.NullPointerException","line":4,"out":""},
+    {"file":"OneIsMissing.java","sha256":"11c68d53769a92a7954da2855062411cb395c57306dc65d14869701bcaee7603","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive.statement","line":5,"message":"the switch statement does not cover all possible input values"}]}
+  ]
+}

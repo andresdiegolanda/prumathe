@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"AnotherEquals.java","sha256":"84443f0e49d34616febe75af7f627ba68ff94d0349f27708f5994ca1823f424d","kind":"prints","out":"false\n"},
+    {"file":"NameAndNumber.java","sha256":"9fa505e14c5facc542ba8c597ddfc22843afd3ea4809fff47372578133a28048","kind":"prints","out":"Book@b\n"},
+    {"file":"TwoNumbers.java","sha256":"dcfaf931af7b569357340efc22f1992ab6f8c18fa80591ff6ec04d3da7e63882","kind":"prints","out":"true\nfalse\n"}
+  ]
+}

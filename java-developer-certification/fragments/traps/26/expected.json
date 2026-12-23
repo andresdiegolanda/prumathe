@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"AlreadyFinal.java","sha256":"d373f55002728dc246f99e6f65001831d705bac7db631397979fe3ada6b2e23f","kind":"prints","out":"ok\n"},
+    {"file":"NoWord.java","sha256":"5709f38dc7f92ba0842c28713dc377293d7e4fba9f50faeb61a4c6b44c1d8124","kind":"compile-error","errors":[{"code":"compiler.err.non.sealed.sealed.or.final.expected","line":7,"message":"sealed, non-sealed or final modifiers expected"}]},
+    {"file":"NotAChild.java","sha256":"af1ab5018bae098e7715f4d3b4f580a6e8cd12d53cf7a0cb0a12ef025001b4f8","kind":"compile-error","errors":[{"code":"compiler.err.invalid.permits.clause","line":6,"message":"invalid permits clause\n  (subclass Disc must extend sealed class)"}]},
+    {"file":"TwoPackages","sha256":"035db688a42cfd0a0156e6f6069eed81c259b91e70b95d8e0f1faf6bcc22a140","kind":"compile-error","errors":[{"code":"javac","file":"library/Item.java","line":3,"message":"class Item in unnamed module cannot extend a sealed class in a different package"}],"runs":[{"run":"javac -d out library/*.java shop/*.java","exit":1,"out":"library/Item.java:3: error: class Item in unnamed module cannot extend a sealed class in a different package\n    permits shop.Disc { }\n                ^\n1 error\n"}]}
+  ]
+}

@@ -1024,6 +1024,376 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 2
+  },
+  "22": {
+   "slug": "inheritance",
+   "questions": [
+    "inheritance/q1",
+    "inheritance/q2",
+    "inheritance/q3",
+    "inheritance/q4",
+    "inheritance/q5",
+    "inheritance/q6",
+    "inheritance/q7",
+    "inheritance/q8",
+    "inheritance/q9",
+    "inheritance/q10"
+   ],
+   "traps": [
+    {
+     "id": "superclass-with-no-empty-constructor",
+     "name": {
+      "en": "A superclass with no constructor without arguments",
+      "es": "Una superclase sin constructor sin argumentos"
+     }
+    },
+    {
+     "id": "order-with-a-superclass",
+     "name": {
+      "en": "The superclass goes first, twice",
+      "es": "La superclase va primero, dos veces"
+     }
+    },
+    {
+     "id": "hidden-field",
+     "name": {
+      "en": "The field that hides another one",
+      "es": "El campo que oculta a otro"
+     }
+    },
+    {
+     "id": "overridden-method-too-early",
+     "name": {
+      "en": "The overridden method that runs too early",
+      "es": "El método sobrescrito que corre antes de tiempo"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "23": {
+   "slug": "reference-and-object-type",
+   "questions": [
+    "reference-and-object-type/q1",
+    "reference-and-object-type/q2",
+    "reference-and-object-type/q3",
+    "reference-and-object-type/q4",
+    "reference-and-object-type/q5",
+    "reference-and-object-type/q6",
+    "reference-and-object-type/q7",
+    "reference-and-object-type/q8",
+    "reference-and-object-type/q9",
+    "reference-and-object-type/q10"
+   ],
+   "traps": [
+    {
+     "id": "method-the-type-does-not-have",
+     "name": {
+      "en": "A method that the type of the reference does not have",
+      "es": "Un método que el tipo de la referencia no tiene"
+     }
+    },
+    {
+     "id": "static-that-looks-polymorphic",
+     "name": {
+      "en": "The static method that looks polymorphic",
+      "es": "El método static que parece polimórfico"
+     }
+    },
+    {
+     "id": "narrower-access",
+     "name": {
+      "en": "Overriding with narrower access",
+      "es": "Sobrescribir con un acceso más estrecho"
+     }
+    },
+    {
+     "id": "new-checked-exception",
+     "name": {
+      "en": "A new checked exception",
+      "es": "Una excepción verificada nueva"
+     }
+    },
+    {
+     "id": "private-is-not-overridden",
+     "name": {
+      "en": "A private method is not overridden",
+      "es": "Un método private no se sobrescribe"
+     }
+    },
+    {
+     "id": "field-versus-method",
+     "name": {
+      "en": "A field goes by the type, a method by the object",
+      "es": "El campo va por el tipo, el método por el objeto"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "24": {
+   "slug": "object-methods",
+   "questions": [
+    "object-methods/q1",
+    "object-methods/q2",
+    "object-methods/q3",
+    "object-methods/q4",
+    "object-methods/q5",
+    "object-methods/q6"
+   ],
+   "traps": [
+    {
+     "id": "equals-that-overloads",
+     "name": {
+      "en": "equals(Book) is another method",
+      "es": "equals(Book) es otro método"
+     }
+    },
+    {
+     "id": "equals-without-its-hashcode",
+     "name": {
+      "en": "equals without a hashCode that goes with it",
+      "es": "equals sin un hashCode que lo acompañe"
+     }
+    },
+    {
+     "id": "default-text-of-tostring",
+     "name": {
+      "en": "The text of a toString that nobody wrote",
+      "es": "El texto de un toString que nadie escribió"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "25": {
+   "slug": "abstract-and-interfaces",
+   "questions": [
+    "abstract-and-interfaces/q1",
+    "abstract-and-interfaces/q2",
+    "abstract-and-interfaces/q3",
+    "abstract-and-interfaces/q4",
+    "abstract-and-interfaces/q5",
+    "abstract-and-interfaces/q6",
+    "abstract-and-interfaces/q7",
+    "abstract-and-interfaces/q8",
+    "abstract-and-interfaces/q9",
+    "abstract-and-interfaces/q10"
+   ],
+   "traps": [
+    {
+     "id": "words-an-interface-adds",
+     "name": {
+      "en": "The words that an interface adds",
+      "es": "Las palabras que agrega una interfaz"
+     }
+    },
+    {
+     "id": "implementing-without-public",
+     "name": {
+      "en": "Implementing without public",
+      "es": "Implementar sin public"
+     }
+    },
+    {
+     "id": "class-beats-interface",
+     "name": {
+      "en": "The class beats the interface",
+      "es": "La clase le gana a la interfaz"
+     }
+    },
+    {
+     "id": "static-stays-in-the-interface",
+     "name": {
+      "en": "The static method stays in the interface",
+      "es": "El método static se queda en la interfaz"
+     }
+    },
+    {
+     "id": "abstract-that-nobody-can-write",
+     "name": {
+      "en": "An abstract method that nobody could write",
+      "es": "Un método abstract que nadie podría escribir"
+     }
+    },
+    {
+     "id": "methods-that-count",
+     "name": {
+      "en": "Which methods count for a functional interface",
+      "es": "Cuáles métodos cuentan para una interfaz funcional"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "26": {
+   "slug": "sealed",
+   "questions": [
+    "sealed/q1",
+    "sealed/q2",
+    "sealed/q3",
+    "sealed/q4",
+    "sealed/q5",
+    "sealed/q6"
+   ],
+   "traps": [
+    {
+     "id": "subtype-with-no-word",
+     "name": {
+      "en": "The permitted subclass that says nothing",
+      "es": "La subclase permitida que no dice nada"
+     }
+    },
+    {
+     "id": "record-is-already-final",
+     "name": {
+      "en": "A record is already final",
+      "es": "Un record ya es final"
+     }
+    },
+    {
+     "id": "permits-someone-who-is-not-a-child",
+     "name": {
+      "en": "permits with a class that is not a direct child",
+      "es": "permits con una clase que no es hija directa"
+     }
+    },
+    {
+     "id": "permitted-in-another-package",
+     "name": {
+      "en": "A permitted subclass in another package",
+      "es": "Una subclase permitida en otro paquete"
+     }
+    }
+   ],
+   "cards": 2
+  },
+  "27": {
+   "slug": "casts-and-patterns",
+   "questions": [
+    "casts-and-patterns/q1",
+    "casts-and-patterns/q2",
+    "casts-and-patterns/q3",
+    "casts-and-patterns/q4",
+    "casts-and-patterns/q5",
+    "casts-and-patterns/q6",
+    "casts-and-patterns/q7",
+    "casts-and-patterns/q8",
+    "casts-and-patterns/q9",
+    "casts-and-patterns/q10"
+   ],
+   "traps": [
+    {
+     "id": "cast-that-compiles-and-fails",
+     "name": {
+      "en": "The cast that compiles and then fails",
+      "es": "El cast que compila y después falla"
+     }
+    },
+    {
+     "id": "impossible-instanceof",
+     "name": {
+      "en": "The instanceof that cannot be true",
+      "es": "El instanceof que no puede ser cierto"
+     }
+    },
+    {
+     "id": "where-the-pattern-variable-lives",
+     "name": {
+      "en": "Where the pattern variable exists",
+      "es": "Dónde existe la variable de patrón"
+     }
+    },
+    {
+     "id": "dominated-case",
+     "name": {
+      "en": "The case that nothing can reach",
+      "es": "El caso al que nada puede llegar"
+     }
+    },
+    {
+     "id": "switch-that-leaves-something-out",
+     "name": {
+      "en": "The pattern switch that leaves something out",
+      "es": "El switch de patrones que deja algo afuera"
+     }
+    },
+    {
+     "id": "null-needs-its-case",
+     "name": {
+      "en": "null needs a case of its own",
+      "es": "null necesita su propio caso"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "28": {
+   "slug": "generics",
+   "questions": [
+    "generics/q1",
+    "generics/q2",
+    "generics/q3",
+    "generics/q4",
+    "generics/q5",
+    "generics/q6",
+    "generics/q7",
+    "generics/q8",
+    "generics/q9",
+    "generics/q10"
+   ],
+   "traps": [
+    {
+     "id": "list-of-object-is-not-a-parent",
+     "name": {
+      "en": "List<Object> is not a parent of List<String>",
+      "es": "List<Object> no es padre de List<String>"
+     }
+    },
+    {
+     "id": "add-on-extends",
+     "name": {
+      "en": "add on ? extends",
+      "es": "add sobre ? extends"
+     }
+    },
+    {
+     "id": "reading-from-super",
+     "name": {
+      "en": "Reading from ? super",
+      "es": "Leer de ? super"
+     }
+    },
+    {
+     "id": "overloads-with-the-same-erasure",
+     "name": {
+      "en": "Overloads that are the same once erased",
+      "es": "Sobrecargas que quedan iguales con el borrado"
+     }
+    },
+    {
+     "id": "new-of-a-t",
+     "name": {
+      "en": "new T()",
+      "es": "new T()"
+     }
+    },
+    {
+     "id": "where-the-t-is-declared",
+     "name": {
+      "en": "Where <T> goes in a method",
+      "es": "Dónde va <T> en un método"
+     }
+    },
+    {
+     "id": "annotations-that-silence",
+     "name": {
+      "en": "The annotations that silence a warning",
+      "es": "Las anotaciones que callan una advertencia"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

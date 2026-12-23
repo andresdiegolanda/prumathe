@@ -1,0 +1,2 @@
+javac -d out *.java */*.java
+java -p out -m app/shop.Disc

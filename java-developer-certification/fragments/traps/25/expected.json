@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"ClassWins.java","sha256":"f68d5a57e43933af3189526191271255523ef69175d9cfa0cef9bc4f236f652a","kind":"prints","out":"21\n"},
+    {"file":"JustOne.java","sha256":"b36a06cb18b9a44c81e1ec79e58fd176c8613afda77a72db6e54a198b202f5db","kind":"prints","out":"7\n"},
+    {"file":"NobodyCan.java","sha256":"5398ddda79c7d620668a0e82dc32bad77d01dd7d15b4816eb477add30f55f9e7","kind":"compile-error","errors":[{"code":"compiler.err.illegal.combination.of.modifiers","line":7,"message":"illegal combination of modifiers: abstract and final"}]},
+    {"file":"NotPublic.java","sha256":"cd8dbdbec907ad5e6a7b505a93c6d4af24a191088bfc95bd415078cb44373406","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":10,"message":"days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"StaysThere.java","sha256":"50ce86b2dddeaf0a8385e03e43967ed5841a298aefb10bfd3fe66aecf68dc42b","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":3,"message":"cannot find symbol\n  symbol:   method max()\n  location: class Loan"}]},
+    {"file":"WordsNobodyWrote.java","sha256":"43da0fc6444c20ce83e9c3b45fde5e7bae80a11b74ebf93e960386bd82608c93","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":3,"message":"cannot assign a value to static final variable DAYS"}]}
+  ]
+}

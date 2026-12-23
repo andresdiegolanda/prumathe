@@ -1,0 +1,128 @@
+/* The exam layer of lesson 24: its traps, its cards and its part of the bank. How each one is
+   written is in docs/TEACHING.md. */
+window.JavaBank.add(24, 'object-methods', ({ B, T, C, Q, O, yes, is, say, RESULT, PRINTS }) => ({
+  objective: '3.5',
+  exams: ['1Z0-830'],
+  traps: [
+    T(
+      'equals-that-overloads',
+      'AnotherEquals',
+      B('equals(Book) is another method', 'equals(Book) es otro método'),
+      B('To override the equals of Object, the parameter has to be an Object. With any other type it is an overload: it answers only when the compiler sees that type in the call, and collections call the one in Object.', 'Para sobrescribir el equals de Object, el parámetro tiene que ser un Object. Con cualquier otro tipo es una sobrecarga: contesta solo cuando el compilador ve ese tipo en la llamada, y las colecciones llaman al de Object.'),
+      'jls-8.4.8.1',
+      { ...B('a and b are declared Object, so line 5 calls equals(Object). Book did not write that one: the one in Object compares the arrows.', 'a y b están declaradas Object, así que la línea 5 llama a equals(Object). Book no escribió ese: el de Object compara las flechas.'), after: 5, mark: ['a', 'b', 'out'] },
+    ),
+    T(
+      'equals-without-its-hashcode',
+      'TwoNumbers',
+      B('equals without a hashCode that goes with it', 'equals sin un hashCode que lo acompañe'),
+      B('Two objects that are equal must give the same hashCode. If they do not, a HashSet may keep both, or fail to find one. The other way round nothing is asked: two different objects can share a number.', 'Dos objetos iguales tienen que dar el mismo hashCode. Si no, un HashSet puede guardar los dos, o no encontrar uno. Al revés no se pide nada: dos objetos distintos pueden compartir un número.'),
+      'api-object',
+      { ...B('The two books are equal, and their numbers are 1 and 2. That breaks the contract, and neither the compiler nor the program complains.', 'Los dos libros son iguales, y sus números son 1 y 2. Eso rompe el contrato, y ni el compilador ni el programa se quejan.'), after: [6, 2], mark: ['a.id', 'b.id', 'out'] },
+    ),
+    T(
+      'default-text-of-tostring',
+      'NameAndNumber',
+      B('The text of a toString that nobody wrote', 'El texto de un toString que nadie escribió'),
+      B('The toString of Object gives the name of the class, an @ and the hashCode in hexadecimal. It is used until some class of the chain writes its own.', 'El toString de Object da el nombre de la clase, una @ y el hashCode en hexadecimal. Se usa hasta que alguna clase de la cadena escribe el suyo.'),
+      'api-object',
+      { ...B('hashCode() returns 11, and 11 in hexadecimal is b.', 'hashCode() devuelve 11, y 11 en hexadecimal es b.'), after: 5, mark: ['text', 'out'] },
+    ),
+  ],
+  cards: [
+    C(
+      'three-signatures',
+      B('How are the three methods of Object overridden?', '¿Cómo se sobrescriben los tres métodos de Object?'),
+      B('All three are public in Object, so they stay public.', 'Los tres son public en Object, así que siguen siendo public.'),
+      'api-object',
+      [['equals', 'public boolean equals(Object o)'], ['hashCode', 'public int hashCode()'], ['toString', 'public String toString()']],
+    ),
+    C(
+      'contract',
+      B('What does the contract of equals and hashCode ask for?', '¿Qué pide el contrato de equals y hashCode?'),
+      B('It goes in one direction only: from equals to the number.', 'Va en una sola dirección: de equals al número.'),
+      'api-object',
+      [[B('equal objects', 'objetos iguales'), B('the same number', 'el mismo número')], [B('different objects', 'objetos distintos'), B('any number, even the same', 'cualquier número, incluso el mismo')], [B('different numbers', 'números distintos'), B('the objects are not equal', 'los objetos no son iguales')], ['x.equals(null)', 'false']],
+    ),
+  ],
+  bank: [
+    Q(
+      'q1',
+      'equals-that-overloads',
+      PRINTS,
+      [
+        O('true true', is.prints('true true'), B('contains calls equals(Object), and Book did not override it.', 'contains llama a equals(Object), y Book no lo sobrescribió.')),
+        O('false false', is.prints('false false'), B('On line 6 the argument is a Book, so the compiler chooses equals(Book), and that one compares the pages.', 'En la línea 6 el argumento es un Book, así que el compilador elige equals(Book), y ese compara las páginas.')),
+        yes('true false', is.prints('true false'), B('Line 6 calls equals(Book): the same pages. The list only knows equals(Object), the one in Object: they are two objects.', 'La línea 6 llama a equals(Book): las mismas páginas. La lista solo conoce equals(Object), el de Object: son dos objetos.')),
+        O('false true', is.prints('false true'), B('It is the opposite: the method of Book is seen from main, not from the list.', 'Es al revés: el método de Book se ve desde main, no desde la lista.')),
+      ],
+      ['jls-8.4.8.1', 'api-object'],
+      { after: 8, mark: ['a', 'b', 'out'], show: {} },
+    ),
+    Q(
+      'q2',
+      'equals-that-overloads',
+      B('Which headers compile, written in place of line 8?', '¿Qué encabezados compilan, escritos en el lugar de la línea 8?'),
+      [
+        O('boolean equals(Object o) {', is.ran('a', { kind: 'prints', show: {} }), B('It has less access than the one in Object, which is public.', 'Tiene menos acceso que el de Object, que es public.')),
+        yes('public final boolean equals(Object x) {', is.ran('b', { kind: 'prints', show: {} }), B('final only closes it for the subclasses, and the name of the parameter does not count.', 'final solo lo cierra para las subclases, y el nombre del parámetro no cuenta.')),
+        O('public final boolean equals(Book book) {', is.ran('c', { kind: 'prints', show: {} }), B('It is an overload. @Override asks for a method above with this signature, and there is none.', 'Es una sobrecarga. @Override pide que arriba haya un método con esta firma, y no lo hay.')),
+        yes('public boolean equals(Object o) {', is.ran('d', { kind: 'prints', show: {} }), B('The same name, the same parameter type, the same return type and the same access.', 'El mismo nombre, el mismo tipo de parámetro, el mismo tipo de retorno y el mismo acceso.')),
+      ],
+      ['jls-8.4.8.1', 'jls-8.4.8.3'],
+      { show: {} },
+    ),
+    Q(
+      'q3',
+      'equals-without-its-hashcode',
+      B('Two Book are equal when they have the same pages. Which lines, written in place of line 15, make the program print true?', 'Dos Book son iguales cuando tienen las mismas páginas. ¿Qué líneas, escritas en el lugar de la línea 15, hacen que el programa imprima true?'),
+      [
+        yes('return pages % 10;', is.ran('a', { ...is.prints('true'), show: {} }), B('It uses only what equals compares, so two equal books give the same number.', 'Usa solo lo que compara equals, así que dos libros iguales dan el mismo número.')),
+        O('return title.length();', is.ran('b', { ...is.prints('true'), show: {} }), B('equals does not look at the title. These two books are equal, and their titles have 4 and 7 letters.', 'equals no mira el título. Estos dos libros son iguales, y sus títulos tienen 4 y 7 letras.')),
+        yes('return 1;', is.ran('c', { ...is.prints('true'), show: {} }), B('All of them give the same number, and so do the equal ones. A HashSet would be slow, but the contract holds.', 'Todos dan el mismo número, y los iguales también. Un HashSet sería lento, pero el contrato se cumple.')),
+        O('return title.length() + pages;', is.ran('d', { ...is.prints('true'), show: {} }), B('Using the pages is not enough: the title makes the numbers of two equal books different.', 'Usar las páginas no alcanza: el título hace distintos los números de dos libros iguales.')),
+      ],
+      'api-object',
+      { show: {} },
+    ),
+    Q(
+      'q4',
+      'equals-without-its-hashcode',
+      PRINTS,
+      [
+        yes('2', is.prints('2'), B('The number says where to look, and equals decides. Book did not write equals, so only a is equal to a: the set keeps two objects.', 'El número dice dónde buscar, y equals decide. Book no escribió equals, así que solo a es igual a a: el conjunto guarda dos objetos.')),
+        O('1', is.prints('1'), B('The same number does not make two objects equal.', 'El mismo número no hace iguales a dos objetos.')),
+        O('3', is.prints('3'), B('The third add brings the same object again, and an object is equal to itself.', 'El tercer add trae otra vez el mismo objeto, y un objeto es igual a sí mismo.')),
+        O('7', is.prints('7'), B('7 is the number of each object, not how many there are.', '7 es el número de cada objeto, no cuántos hay.')),
+      ],
+      ['api-object', 'api-set'],
+      { after: 10, mark: ['set', 'out'], show: { panel: 'told' } },
+    ),
+    Q(
+      'q5',
+      'default-text-of-tostring',
+      PRINTS,
+      [
+        O('Book@16', is.prints('Book@16'), B('The number is the right one, but it is written in hexadecimal.', 'El número es ese, pero se escribe en hexadecimal.')),
+        yes('Book@10', is.prints('Book@10'), B('Nobody wrote toString, so the one in Object gives the class, an @ and the hashCode in hexadecimal: 16 is 10.', 'Nadie escribió toString, así que el de Object da la clase, una @ y el hashCode en hexadecimal: 16 es 10.')),
+        O('Book@310', is.prints('Book@310'), B('pages is not in the text. toString only asks for the hashCode.', 'pages no está en el texto. toString solo pregunta el hashCode.')),
+        O('16', is.prints('16'), B('The + asks for the text of the object, and the number is only a part of it.', 'El + pide el texto del objeto, y el número es solo una parte.')),
+      ],
+      'api-object',
+      { after: 4, mark: ['s', 'out'], show: {} },
+    ),
+    Q(
+      'q6',
+      'default-text-of-tostring',
+      RESULT,
+      [
+        O(say.prints('lent: for 21'), is.prints('lent: for 21'), B('toString() was written in Item, but its call to days() asks the object, and the object is a Book.', 'toString() se escribió en Item, pero su llamada a days() le pregunta al objeto, y el objeto es un Book.')),
+        O(say.noCompile, is.noCompile, B('A + with a String accepts any object: it asks for its text.', 'Un + con un String acepta cualquier objeto: le pide su texto.')),
+        O(say.throws('ClassCastException'), is.throws('ClassCastException'), B('The object is not turned into a String. Its toString() is called, and that one returns a String.', 'El objeto no se convierte en un String. Se llama a su toString(), y ese devuelve un String.')),
+        yes(say.prints('lent: for 7'), is.prints('lent: for 7'), B('Book inherits Item\'s toString(), so the one in Object is no longer used. And days() is the one in Book.', 'Book hereda el toString() de Item, así que el de Object ya no se usa. Y days() es el de Book.')),
+      ],
+      ['api-object', 'jls-15.12.4.4'],
+      { after: 4, mark: ['s', 'out'] },
+    ),
+  ],
+}));

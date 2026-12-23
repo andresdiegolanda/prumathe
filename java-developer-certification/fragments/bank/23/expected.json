@@ -1,0 +1,29 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"76bd36c229284f3040a1a4e2daf9759fa0947e790d779f85f0e1a7ba7b4dd0fd","kind":"prints","out":"ok\n"},
+    {"file":"q10.java","sha256":"674a4c469ead97890b2740a48791033bc3722f4fd3d609e179e5a1a455126564","kind":"prints","out":"1 6\n"},
+    {"file":"q1a.java","sha256":"9beaff8d108155bdc980f321fd16310885a854fa931b56d5c5e6c384094283a8","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: Item cannot be converted to Book"}]},
+    {"file":"q1b.java","sha256":"53c549a439cad3affad012c0866cf3c5a1aabaf6f8f6ec2172cb0e48b19f2ac2","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method pages()\n  location: variable item of type Item"}]},
+    {"file":"q1c.java","sha256":"3917fc1f470ece580bdbea675f4dc51258a0dfff30d43c45a789812819e919b3","kind":"prints","out":"ok\n"},
+    {"file":"q1d.java","sha256":"e0592c596a00a6b56784b8a8b675f500af6d7fe18c0ce74894c6ac4d01e6bc19","kind":"prints","out":"ok\n"},
+    {"file":"q2.java","sha256":"7db5675ae0e2ea3a375e6cd7c8a1df8c7c0e7a2809a7e52befc31dcf892e4a82","kind":"prints","out":"long\n"},
+    {"file":"q3.java","sha256":"9623f2836617bbb890d6c27bc5141d1149b39d91c40e5979baabd1a0e816e0e1","kind":"compile-error","errors":[{"code":"compiler.err.override.meth","line":12,"message":"a() in Book cannot override a() in Item\n  overridden method is static"},{"code":"compiler.err.override.static","line":14,"message":"b() in Book cannot override b() in Item\n  overriding method is static"}]},
+    {"file":"q4.java","sha256":"03598006bfcff62862d9512fd5adc712e0bc6adbe99bcde58e928f5a42ad97df","kind":"prints","out":"Item Book\n"},
+    {"file":"q5.java","sha256":"e75eec19d087c80f336381f83a338797785eecb294e9fe791ddedf637352ec08","kind":"prints","out":"ok\n"},
+    {"file":"q5a.java","sha256":"48182586fc1f7ea73f6c947de0292234da38c5d7dec00b0ec7a9a344e73b15a2","kind":"prints","out":"ok\n"},
+    {"file":"q5b.java","sha256":"3a3481cf0aff71d98825137e339c532e68675b2ed03577764b6cbf94f0b3181a","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":12,"message":"take() in Locked cannot override take() in Shelf\n  attempting to assign weaker access privileges; was protected"}]},
+    {"file":"q5c.java","sha256":"0d5c5003298c6e0e888ad1ce5d8c8d7dc943df32a996273c31b77e11b8ef18e5","kind":"prints","out":"ok\n"},
+    {"file":"q5d.java","sha256":"6cfb536947699e61e0b83013451787fefa5d6e4a6f1659eef4394ee4df9a4840","kind":"compile-error","errors":[{"code":"compiler.err.override.incompatible.ret","line":12,"message":"take() in Locked cannot override take() in Shelf\n  return type java.lang.Object is not compatible with Item"}]},
+    {"file":"q6.java","sha256":"dc5b05243e3888fac158f448027042662629f4893060410cee07240426b6317f","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":7,"message":"toString() in Book cannot override toString() in java.lang.Object\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q7.java","sha256":"6ce0194ece1793969d4d7319d0188df04d043e0756876b07395fa339aa353fe5","kind":"prints","out":"ok\n"},
+    {"file":"q7a.java","sha256":"48a52607b33a14e372eae2f600baedbbb16af341f791af7986693c6068cd43e6","kind":"compile-error","errors":[{"code":"compiler.err.override.meth.doesnt.throw","line":12,"message":"open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Exception"}]},
+    {"file":"q7b.java","sha256":"16a91d4b53570eb1bde92f98121487cc0153e7a1ee52705d16cda82534d9191c","kind":"prints","out":"ok\n"},
+    {"file":"q7c.java","sha256":"7f8a92dd56eee1f6dc83e3489ce396e52d2e088a9b0a94ac4ca294e97fde70ac","kind":"prints","out":"ok\n"},
+    {"file":"q7d.java","sha256":"515c280cf7bbf8cdf82d0ae9da73e1315c49ed9e7e46015ead2d346192b6d9d0","kind":"prints","out":"ok\n"},
+    {"file":"q7e.java","sha256":"96b91bb0180d405240af7fe64600e5ad688157c8694428c018a6b5ae1dcca2b5","kind":"compile-error","errors":[{"code":"compiler.err.override.meth.doesnt.throw","line":12,"message":"open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Throwable"}]},
+    {"file":"q8.java","sha256":"37a80ff3a1514a28b4041e966886eb1d2a99d15361414d5fb7bfdcef355e1802","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":6,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]},
+    {"file":"q9.java","sha256":"b481e8e91b0e0c9e425172853545f06b8dfbad16def1908acf120c9a8aed54e1","kind":"prints","out":"a 7\n"}
+  ]
+}

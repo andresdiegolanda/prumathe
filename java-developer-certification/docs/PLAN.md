@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 21, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 22 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 28, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 29 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 21, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 22 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 28, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 29 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -56,13 +56,13 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 21, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 28, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 21, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 28, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 176 are written, those of lessons 01 to 21.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 238 are written, those of lessons 01 to 28.
 
-**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 176, las de las lecciones 01 a 21.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 238, las de las lecciones 01 a 28.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
@@ -175,44 +175,9 @@ Las lecciones 15 a 21 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 4. Inheritance and types / Unidad 4. Herencia y tipos
 
-Lessons 22 to 28 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the layers of an object, those of journey H about what is chosen while running, in 23, and the magnifier of the dispatch of a method.
+Lessons 22 to 28 are written, with their exam layer. What is left is what the big picture adds: the stops of journey D about the layers of an object, those of journey H about what is chosen while running, in 23, and the magnifier of the dispatch of a method.
 
-Las lecciones 22 a 28 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre las capas de un objeto, las del recorrido H sobre lo que se elige al correr, en la 23, y la lupa del despacho de un método.
-
-**22 · An object in layers / Un objeto por capas**
-
-- Traps: a superclass with no constructor without arguments; the order of printing between static, instance and constructor; the hidden field read by the type of the reference; the overridden method called from the constructor of the parent.
-- Trampas: superclase sin constructor sin argumentos; el orden de impresión entre estático, instancia y constructor; el campo oculto leído por el tipo de la referencia; el método sobrescrito llamado desde el constructor del padre.
-
-**23 · Reference type, object type / Tipo de la referencia, tipo del objeto**
-
-- Traps: a method the type of the reference does not have; statics that look polymorphic; narrower access; a new checked exception; a private method is not overridden; field versus method.
-- Trampas: un método que el tipo de la referencia no tiene; estáticos que parecen polimórficos; acceso más estrecho; una excepción verificada nueva; un privado no se sobrescribe; campo frente a método.
-
-**24 · The methods of Object / Los métodos de Object**
-
-- Traps: `equals(Book)` overloads instead of overriding; `equals` without `hashCode` in a `HashSet`; the default text of `toString`.
-- Trampas: `equals(Book)` sobrecarga en lugar de sobrescribir; `equals` sin `hashCode` en un `HashSet`; el texto por defecto de `toString`.
-
-**25 · Abstract classes and interfaces / Abstractas e interfaces**
-
-- Traps: the implicit modifiers of an interface; implementing with narrower access; the class beats the interface; the static of an interface is not inherited; `abstract` with `final` or `private`; which methods count for being functional.
-- Trampas: los modificadores implícitos de una interfaz; implementar con acceso más estrecho; la clase le gana a la interfaz; el estático de interfaz no se hereda; `abstract` con `final` o `private`; cuáles métodos cuentan para ser funcional.
-
-**26 · Closed hierarchies / Jerarquías cerradas**
-
-- Traps: the subtype with no modifier; a record is already `final`; `permits` to a class that does not extend; subtypes in another package.
-- Trampas: el subtipo sin modificador; un record ya es `final`; `permits` hacia una clase que no extiende; subtipos en otro paquete.
-
-**27 · Casts, instanceof and patterns / Cast, instanceof y patrones**
-
-- Traps: the cast that compiles and fails; the impossible `instanceof` that does not compile; the pattern variable with `&&` and with `||`; the dominated case; the `switch` of patterns that does not cover everything; `case null`.
-- Trampas: el cast que compila y falla; el `instanceof` imposible que no compila; la variable de patrón con `&&` y con `||`; el caso dominado; el `switch` de patrones sin cubrir todo; `case null`.
-
-**28 · Generics: what the compiler sees / Genéricos: lo que ve el compilador**
-
-- Traps: `List<Object>` is not a parent of `List<String>`; `add` on `? extends`; reading from `? super`; overloads that collide because of erasure; `new T()`; where `<T>` goes in a method; `@SafeVarargs`, `@SuppressWarnings` and `@Deprecated`.
-- Trampas: `List<Object>` no es padre de `List<String>`; `add` sobre `? extends`; leer de `? super`; sobrecargas que chocan por el borrado; `new T()`; dónde va `<T>` en un método; `@SafeVarargs`, `@SuppressWarnings` y `@Deprecated`.
+Las lecciones 22 a 28 están escritas, con su capa de examen. Queda lo que suma el panorama: las paradas del recorrido D sobre las capas de un objeto, las del recorrido H sobre lo que se elige al correr, en la 23, y la lupa del despacho de un método.
 
 ### Unit 5. Exceptions and lambdas / Unidad 5. Excepciones y lambdas
 

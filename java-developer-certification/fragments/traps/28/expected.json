@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"NobodySaidT.java","sha256":"ab931fc37b1428fd14692485e0437d58ec7fc383eac2c8d8c45cedd8a0111f56","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   class T\n  location: class NobodySaidT"},{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   class T\n  location: class NobodySaidT"}]},
+    {"file":"NotAParent.java","sha256":"91ba0b1410195d55801a5200ea3dae1949e283e3412e8628ae0e9fcf65155ea0","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: java.util.List<java.lang.String> cannot be converted to java.util.List<java.lang.Object>"}]},
+    {"file":"OnlyAnObject.java","sha256":"7005ec92dd1a04abe583d3c7816dc470961ace9f7cfe7757430d674f405d2448","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: capture#1 of ? super java.lang.Integer cannot be converted to java.lang.Integer"}]},
+    {"file":"OnlyToTakeOut.java","sha256":"cb95d2e4defadd272f9ddeb4880de1250be9f0053f638aa703d77ecfbf05ca94","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: int cannot be converted to capture#1 of ? extends java.lang.Number"}]},
+    {"file":"SameAfterwards.java","sha256":"91a61bdb01e871b658ae26ef92dfb0dd80f70b005c65b074abece617c991ec3f","kind":"compile-error","errors":[{"code":"compiler.err.name.clash.same.erasure","line":7,"message":"name clash: f(java.util.Set<java.lang.Integer>) and f(java.util.Set<java.lang.String>) have the same erasure"}]},
+    {"file":"SomeoneCouldOverride.java","sha256":"cbee49d5cf6a48f5d748b4a4a07df7f10ebac438853163b189ee32badda287e7","kind":"compile-error","errors":[{"code":"compiler.err.varargs.invalid.trustme.anno","line":8,"message":"Invalid java.lang.SafeVarargs annotation. Instance method all(T...) is neither final nor private."}]},
+    {"file":"WhichT.java","sha256":"d81744ef57a0d1da62999fe0158ddd789f4e16e4f2c9ffe0eaa5176d5151ea1e","kind":"compile-error","errors":[{"code":"compiler.err.type.found.req","line":8,"message":"unexpected type\n  required: class\n  found:    type parameter T"}]}
+  ]
+}

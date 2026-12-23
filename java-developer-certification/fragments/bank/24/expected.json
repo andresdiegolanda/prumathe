@@ -1,0 +1,20 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"369135598e7268a82e269111ee3b9fb61983ff3804ea2faedb4eb25ff1ce2bbe","kind":"prints","out":"true false\n"},
+    {"file":"q2.java","sha256":"e9948e18dba5fbce813164766767cddb7606db5e72ff1f1ece377471b7970108","kind":"compile-error","errors":[{"code":"compiler.err.method.does.not.override.superclass","line":7,"message":"method does not override or implement a method from a supertype"}]},
+    {"file":"q2a.java","sha256":"f4de591c8582e910169be24221c666cf9b195216536848c39811d0b96bf9c084","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":8,"message":"equals(java.lang.Object) in Book cannot override equals(java.lang.Object) in java.lang.Object\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q2b.java","sha256":"8953ec6f93d2c73a4820ec07b37e579e5ae1590d485eba3342efe5e14f93b53c","kind":"prints","out":"ok\n"},
+    {"file":"q2c.java","sha256":"0d826c023485b9c72046c10305cbe13f57660077159de144bd2d29e6061bc640","kind":"compile-error","errors":[{"code":"compiler.err.method.does.not.override.superclass","line":7,"message":"method does not override or implement a method from a supertype"}]},
+    {"file":"q2d.java","sha256":"4a2bb27e12636155ccad4d8d2f109e86179e44351f012af9383e65de76ae55f4","kind":"prints","out":"ok\n"},
+    {"file":"q3.java","sha256":"a72138304d6ed923beac58b6e67b950d8cfc5c57684f9859a806a368e14525f2","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":16,"message":"missing return statement"}]},
+    {"file":"q3a.java","sha256":"c5f04d7f6fcd78686387297403dfa841c53fffa5cac184814bb71361286a60a9","kind":"prints","out":"true\n"},
+    {"file":"q3b.java","sha256":"0ea676a844e6cc1cd3be5ef8860b9f9bb151339d65c2d8041f15afb2e5ddb82a","kind":"prints","out":"false\n"},
+    {"file":"q3c.java","sha256":"f93a42db6dec726f5dfa63c845582565f754ec3e8d4b6539abd15db6a1fceca6","kind":"prints","out":"true\n"},
+    {"file":"q3d.java","sha256":"57fcbecb9aa7991d63e9c170cf0af86871a6c8f5b37d7ce96b7fe57696d8097d","kind":"prints","out":"false\n"},
+    {"file":"q4.java","sha256":"6e43bed15eeb2230a9626f8e1f9f76db85fd4a3bcd40be16b42d81cacf0048f7","kind":"prints","out":"2\n"},
+    {"file":"q5.java","sha256":"91d76209b9df5547258bb89e7e151df4b9356d354c4bbb2fe2e0a12fc7c852b8","kind":"prints","out":"Book@10\n"},
+    {"file":"q6.java","sha256":"4a9b9e7835a9af560124a659314b34c2f7c1227e9c1b1f044188ff747cf72c4a","kind":"prints","out":"lent: for 7\n"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"94ddb9490a4f44892a50f71b9423638d16bf416a38956357d906e3881c2afcf7","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve","line":6,"message":"cannot find symbol\n  symbol: class Book"}]},
+    {"file":"q1a.java","sha256":"9f97dbffcfb19a30dab09a42222bc84a0eb490cdbcddfb60b7b894f7f292be1a","kind":"prints","out":"ok\n"},
+    {"file":"q1b.java","sha256":"68981ec0c4dcda1e18f11a7709e5de370f6f40dcfaae44205d5e630382e5565e","kind":"compile-error","errors":[{"code":"compiler.err.non.sealed.sealed.or.final.expected","line":7,"message":"sealed, non-sealed or final modifiers expected"}]},
+    {"file":"q1c.java","sha256":"f8e2b38fc4eb211e58ff5703fd55393c88c0f39a8741e8ed338a74526f0b47f5","kind":"compile-error","errors":[{"code":"compiler.err.sealed.class.must.have.subclasses","line":7,"message":"sealed class must have subclasses"}]},
+    {"file":"q1d.java","sha256":"92409e299c5c8680903109aeea4ce186907c9f6346d22744115d952d895fccb9","kind":"prints","out":"ok\n"},
+    {"file":"q2.java","sha256":"ccb5556678e62689a87631b3e6e7ebe82eeaf04dc2f3b4260d7c591634c87af0","kind":"compile-error","errors":[{"code":"compiler.err.non.sealed.sealed.or.final.expected","line":7,"message":"sealed, non-sealed or final modifiers expected"},{"code":"compiler.err.non.sealed.with.no.sealed.supertype","line":10,"message":"non-sealed modifier not allowed here\n  (class Vinyl does not have any sealed supertypes)"}]},
+    {"file":"q3.java","sha256":"ce0f52d395b123284a223ce3f6e76d2b5c0244602869375b6ae5339ad9071fc0","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve","line":6,"message":"cannot find symbol\n  symbol: class Map"}]},
+    {"file":"q3a.java","sha256":"23774f38aa2ab29843a888514af529c06b52fdc5eb83bcd1dbda4f778dd3a0ff","kind":"compile-error","errors":[{"code":"compiler.err.expected4","line":7,"message":"class, interface, enum, or record expected"}]},
+    {"file":"q3b.java","sha256":"4c217f6d9e69ed720b7ee6a381a308ee31ea7051bd7761388e9c2c11611637d8","kind":"prints","out":"ok\n"},
+    {"file":"q3c.java","sha256":"91e348b6d2193e79ebfd7c40d6f926a392dcab3a466bc462c87d05985cdafb8e","kind":"compile-error","errors":[{"code":"compiler.err.expected4","line":7,"message":"class, interface, enum, or record expected"}]},
+    {"file":"q3d.java","sha256":"6e83bb3115d06f6d179dbf32e39622c7b3fa4e7c3b5b888f560b0e342dd414a9","kind":"prints","out":"ok\n"},
+    {"file":"q4.java","sha256":"56d57e8718f98716d8fc2f3e5087269066e936f84fa24681037064b8432c6dfd","kind":"compile-error","errors":[{"code":"compiler.err.invalid.permits.clause","line":7,"message":"invalid permits clause\n  (subclass Comic must extend sealed class)"}]},
+    {"file":"q5","sha256":"42e921fd48fa79a36f9ddc05be6cc138e408cb5cbe44c82cd8e127011b3e124e","kind":"compile-error","errors":[{"code":"javac","file":"library/Item.java","line":4,"message":"class Item in unnamed module cannot extend a sealed class in a different package"}],"runs":[{"run":"javac -d out library/*.java shop/*.java","exit":1,"out":"library/Item.java:4: error: class Item in unnamed module cannot extend a sealed class in a different package\n    shop.Disc { }\n        ^\n1 error\n"}]},
+    {"file":"q6","sha256":"cd4f175c7358910954f94996b26147b8209ffb6f62948ea937c81c88f9bebebe","kind":"prints","out":"true\n","runs":[{"run":"javac -d out *.java */*.java","exit":0,"out":""},{"run":"java -p out -m app/shop.Disc","exit":0,"out":"true\n"}]}
+  ]
+}

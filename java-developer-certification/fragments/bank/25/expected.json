@@ -1,0 +1,33 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"68c314d6c14eca1e19e640e422f7d89988acf5ec5cff3188eb4ddfccda9fe8f0","kind":"prints","out":"ok\n"},
+    {"file":"q10.java","sha256":"baa2e4b3008f9b847671daf9b48e4b5977e110cb472f78002c27f012bdf9c3c1","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: B is not a functional interface\n    multiple non-overriding abstract methods found in interface B"}]},
+    {"file":"q1a.java","sha256":"932665d9a4ba6bdf896408006a9ca5744392d81e98816579a314c375f4dc6221","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":7,"message":"= expected"}]},
+    {"file":"q1b.java","sha256":"6a31192072775da92ffcf442e51911cd97d9e119dfedc3fe3feedec5b95a7193","kind":"prints","out":"ok\n"},
+    {"file":"q1c.java","sha256":"f312ad2a59116fd7d58275e7ac327a2cd32910cf4bdb071df1b538abe6438982","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":7,"message":"modifier protected not allowed here"},{"code":"compiler.err.intf.meth.cant.have.body","line":7,"message":"interface abstract methods cannot have body"}]},
+    {"file":"q1d.java","sha256":"e00e1f9efa04f552d737cf173c7797ed7979fdbf167f6b1c18c19db241f5f8c9","kind":"prints","out":"ok\n"},
+    {"file":"q1e.java","sha256":"26089f00f917e12ef38bf9dede7ae21a76122c262254909cd5374a0383df40aa","kind":"compile-error","errors":[{"code":"compiler.err.mod.not.allowed.here","line":7,"message":"modifier final not allowed here"}]},
+    {"file":"q2.java","sha256":"2c4896d7ec6f4254be3b879b1337d5b214dbde3c9581ec4a4cf68d276c9535ad","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":6,"message":"reference to MAX is ambiguous\n  both variable MAX in Paper and variable MAX in Online match"}]},
+    {"file":"q3.java","sha256":"54c1e3fc35af24850bcdf02380b86b1102ff6bfc06048ae187481f9fc0f09c96","kind":"compile-error","errors":[{"code":"compiler.err.does.not.override.abstract","line":9,"message":"Loan is not abstract and does not override abstract method days() in Rule"}]},
+    {"file":"q3a.java","sha256":"acd236843105b0adcd0286a0508b35c8082a0c7b581fd38604c744c71b1a6a29","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":10,"message":"days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q3b.java","sha256":"1975029ba36b9a862dc6a3cf9570e47f6360b61c339ba5b3ce7db6975e614606","kind":"prints","out":"ok\n"},
+    {"file":"q3c.java","sha256":"16dd099de0487de4cb0c5f1d063ae3b52895e098663f423d6e1446bd912a5afc","kind":"prints","out":"ok\n"},
+    {"file":"q3d.java","sha256":"6620dbe4d5a404180f2eaa8660bba4c19bd4e60e670be2c6ff02993c29697ba1","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":10,"message":"days() in Loan cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q4.java","sha256":"47df829bfa5c7623403d576c45e9ee2350b331e087df130448f0ce86056266a9","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":13,"message":"days() in Base cannot implement days() in Rule\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"q5.java","sha256":"4ce8c2e31a410e51862fa57af4a341798d975de904bd6817836fe9da91d731d5","kind":"prints","out":"28\n"},
+    {"file":"q6.java","sha256":"706c2d59c500abb5e592181e376edf3bf8d79c30657d259e789f2548c7600135","kind":"compile-error","errors":[{"code":"compiler.err.does.not.override.abstract","line":12,"message":"Loan is not abstract and does not override abstract method days() in Base"}]},
+    {"file":"q7.java","sha256":"089ae807d45a2a9eddfd6b3ce3adcea96512be5cf883a7476d92b4b9c1bcc6fa","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":11,"message":"cannot find symbol\n  symbol:   method max()\n  location: class Loan"},{"code":"compiler.err.cant.resolve.location.args","line":14,"message":"cannot find symbol\n  symbol:   method max()\n  location: class Loan"}]},
+    {"file":"q8.java","sha256":"435f4150f426e4737184d890e961dd9cb633df8555370cc182d37adf808b0cdb","kind":"prints","out":"ok\n"},
+    {"file":"q8a.java","sha256":"d550d5989ccc79b326ff40bde2dba5f8b1973e8e036749159b354314930f7a6a","kind":"prints","out":"ok\n"},
+    {"file":"q8b.java","sha256":"a586612618d29f9dc73c03dc96fd666c746967f02fc787301bc22967cf81cb08","kind":"compile-error","errors":[{"code":"compiler.err.illegal.combination.of.modifiers","line":7,"message":"illegal combination of modifiers: abstract and private"}]},
+    {"file":"q8c.java","sha256":"c4311a390388df463f5d6adb7e8df59f0b63b738f95c8c4837844ff9547b858d","kind":"compile-error","errors":[{"code":"compiler.err.illegal.combination.of.modifiers","line":7,"message":"illegal combination of modifiers: abstract and final"}]},
+    {"file":"q8d.java","sha256":"51ccef7e2a29d13e71a1badfcde6f6459884d00493346a740fa88c5a8bf25192","kind":"prints","out":"ok\n"},
+    {"file":"q9.java","sha256":"5397d989c0694fc37aef9353dcfc8eb7a6dcb3472f995b67447b815b84fb5d62","kind":"compile-error","errors":[{"code":"compiler.err.bad.functional.intf.anno.1","line":6,"message":"Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    no abstract method found in interface Rule"}]},
+    {"file":"q9a.java","sha256":"30558833bb9cd7eae026e307b80b4acc44b340c66c8f99a4d5312a61dfaacac9","kind":"compile-error","errors":[{"code":"compiler.err.bad.functional.intf.anno.1","line":6,"message":"Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    multiple non-overriding abstract methods found in interface Rule"}]},
+    {"file":"q9b.java","sha256":"695f7dae2b20e9b1e554c6c1d557ec5a5feb6b689672b001ccd8f8255c476e9b","kind":"prints","out":"ok\n"},
+    {"file":"q9c.java","sha256":"96e731f0bea3e38a0c4cc54deebead4e6f263a30b356354dc2f1155c1ae1cfbf","kind":"compile-error","errors":[{"code":"compiler.err.bad.functional.intf.anno.1","line":6,"message":"Unexpected @FunctionalInterface annotation\n  Rule is not a functional interface\n    no abstract method found in interface Rule"}]},
+    {"file":"q9d.java","sha256":"1038565224ff3278ed2a77f48d9499571a37f631160a0c6157b7d07a4bc6db45","kind":"prints","out":"ok\n"}
+  ]
+}

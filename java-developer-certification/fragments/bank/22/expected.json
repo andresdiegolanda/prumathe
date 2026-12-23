@@ -1,0 +1,24 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"7b295226f86174256d85964dee4a1362bfac6af89674bcd6ec153dd0bc323f9a","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":11,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q10.java","sha256":"552279cde06aeafa117c20d5be317c6d5877093524ebe7533e8efe2e543b1990","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"String.length()\" because the return value of \"Item.name()\" is null","line":7,"out":""},
+    {"file":"q1a.java","sha256":"2c8128ca338cf3da670de0635fdabc36c5b94f1560cc692892e60fb77ac1ee85","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":12,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q1b.java","sha256":"624d19e7b5bb68e1b5cbef4b0157ff2d91d511cf884800964e665ed5a08edaf6","kind":"prints","out":"7\n"},
+    {"file":"q1c.java","sha256":"50b3a2f1e69a6ee7f9ef83e57f65b798ee983fd04bae41587f30cdc8c8d80f03","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":12,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q1d.java","sha256":"cf1875553deb4dd64ffa265de2d9a905eda9af10137c04a80ffafde66411d6f8","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":12,"message":"constructor Item in class Item cannot be applied to given types;\n  required: int\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q2.java","sha256":"9313ee912beed5d4192be3dce1ba99edbe684561f60898b70d326e29ca976634","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbols","line":12,"message":"no suitable constructor found for Item(no arguments)\n    constructor Item.Item(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)\n    constructor Item.Item(int) is not applicable\n      (actual and formal argument lists differ in length)"},{"code":"compiler.err.cant.apply.symbols","line":14,"message":"no suitable constructor found for Item(no arguments)\n    constructor Item.Item(java.lang.String) is not applicable\n      (actual and formal argument lists differ in length)\n    constructor Item.Item(int) is not applicable\n      (actual and formal argument lists differ in length)"}]},
+    {"file":"q3.java","sha256":"0e0e3072720438ab5aa3f1c4f0cc5ca6027be139b275406833f0d8fdde6aec15","kind":"prints","out":"I 5\n"},
+    {"file":"q4.java","sha256":"dc5a575c86ff6cc6526b6c31e2ea6ae9dc1ae044631e18fd871a51ca4a2c5a80","kind":"prints","out":"a b d c \n"},
+    {"file":"q5.java","sha256":"e004c3aa3425dc4a45e508b71e97c829ce9146af22ae0b68aca52b550c650377","kind":"prints","out":"4123"},
+    {"file":"q6.java","sha256":"56f2cfe501c7f79c4dfb9da0e7455bc982f94f147f09a8453313f34a7155f6cb","kind":"prints","out":"7 21\n"},
+    {"file":"q7.java","sha256":"ba28c8d6f7e80925af6b736649f07f2caa5b92e1d93a79a5718052eedfb28bcb","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":13,"message":"missing return statement"}]},
+    {"file":"q7a.java","sha256":"e6474b27e6282d2baa4430a41dfd009a2fc64eeee2fce36cb382bb0331d7414f","kind":"prints","out":"7\n"},
+    {"file":"q7b.java","sha256":"94b45ac024e6688f39bc9921d2253f00c6eb7916eb73dd9aca1b4c2658ed8942","kind":"prints","out":"21\n"},
+    {"file":"q7c.java","sha256":"96b6862ae124cfca4baccf8e7b2fec14d97ca5d03e22cc3a4719791c5677b6d4","kind":"prints","out":"21\n"},
+    {"file":"q7d.java","sha256":"fb9411502f6b1356fd3d6cfcdc9c99c02ffdf7e1dce9cb873c5d79f60226b0f0","kind":"prints","out":"7\n"},
+    {"file":"q8.java","sha256":"1c5ca62d8bdf4174bc54d32e02a13a924f5cac1f44597503afe2fcb0d7d68153","kind":"prints","out":"12\n"},
+    {"file":"q9.java","sha256":"e6013c203577799a72a93e59db4f3667119c2864928b0e40bfaf3cc62f1be937","kind":"prints","out":"1 5\n"}
+  ]
+}

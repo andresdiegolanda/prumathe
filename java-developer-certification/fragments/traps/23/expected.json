@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"ByTheLabel.java","sha256":"32e793f604a42bf9afad2bcecb71c737a93eb552322dcddf7c9a7a778e5a4fa4","kind":"prints","out":"3\n"},
+    {"file":"FieldAndMethod.java","sha256":"69c5115cfbdb0c19a707eb40937c37b4c01fdf1b24042c8a5ea43102ac07c9e7","kind":"prints","out":"1\n2\n"},
+    {"file":"LessAccess.java","sha256":"f681f29708d3e8793f414db55a758bceb4dc11df263836627800801d6e55d351","kind":"compile-error","errors":[{"code":"compiler.err.override.weaker.access","line":10,"message":"days() in Book cannot override days() in Item\n  attempting to assign weaker access privileges; was public"}]},
+    {"file":"OneMoreThrow.java","sha256":"a24fc466286ce150879f36c7d45947a6b8605bf14cb6b6863cb90c3e897f724a","kind":"compile-error","errors":[{"code":"compiler.err.override.meth.doesnt.throw","line":10,"message":"open() in Book cannot override open() in Item\n  overridden method does not throw java.lang.Exception"}]},
+    {"file":"OnlyAnObject.java","sha256":"26f0bab3c3306acf09d80401541cb40d5b384bc93ed93e7fa8d22ab26c8e86a3","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":4,"message":"cannot find symbol\n  symbol:   method length()\n  location: variable any of type java.lang.Object"}]},
+    {"file":"OwnCode.java","sha256":"f5ecabebcd2fd62bfca6f9f250c514f7d890308b02bc535c1762d2eb5478aa0b","kind":"prints","out":"1\n"}
+  ]
+}
