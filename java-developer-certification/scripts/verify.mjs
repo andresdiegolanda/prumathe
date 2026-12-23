@@ -70,7 +70,7 @@ for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab
 // The bytecode of the big picture: each program is compiled alone with javac, as the course
 // compiles it, and javap -c -l prints the code of its methods with the line each instruction
 // comes from. The JDK that did it is the one java -version names.
-const BYTECODE = [['models/00/Hello.java', '00/Hello']];
+const BYTECODE = [['models/00/Hello.java', '00/Hello'], ['models/picture/Call.java', 'picture/Call']];
 const temp = (name) => path.join(root, 'assets', 'traces', `.javap-${name}.txt`);
 for (const [file] of BYTECODE) {
   const base = path.posix.basename(file, '.java');

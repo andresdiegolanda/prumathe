@@ -21,8 +21,8 @@ window.JAVA_LUPAS = (() => {
   /* The lines worth their room, because the box has to fit beside its piece on a small screen:
      everything but blank lines, lone braces, the import, the header of the main class, the
      signature of main and the classes after it, whose fields the objects show; a brace stays when a
-     step of the magnifier is on it. The body of main loses its four spaces, and a method or a field
-     of the class its two. */
+     step of the magnifier is on it, and so does a line that a step names in shows: [10]. The body
+     of main loses its four spaces, and a method or a field of the class its two. */
   function rowsOf(trace, used) {
     const rows = [];
     let inMain = false, inClass = true;
@@ -60,8 +60,8 @@ window.JAVA_LUPAS = (() => {
 
   /* What the steps of one program share, so that nothing moves from one to the next: the rows of
      the code, the place of every object and the height of the drawing. */
-  function layout(trace, steps) {
-    const used = new Set(steps.map((s) => s.line));
+  function layout(trace, steps, named = []) {
+    const used = new Set([...steps.map((s) => s.line), ...named]);
     const rows = rowsOf(trace, used), chars = Math.max(...rows.map((r) => r[1].length));
     const size = Math.min(9.2, (CODE.w - 22) / (chars * WIDE));
     const place = new Map();
@@ -167,7 +167,7 @@ window.JAVA_LUPAS = (() => {
           run: { key: st.key, sees: st.sees },
         };
       }
-      const lay = layout(trace, steps.filter((x) => x.key === st.key).map(at)), index = stepOf(trace, st.which), s = trace.steps[index];
+      const lay = layout(trace, steps.filter((x) => x.key === st.key).map(at), steps.filter((x) => x.key === st.key).flatMap((x) => x.which.shows ?? [])), index = stepOf(trace, st.which), s = trace.steps[index];
       const before = steps[i - 1]?.key === st.key ? at(steps[i - 1]) : index > 0 ? trace.steps[index - 1] : null;
       return { ...fig((t) => svg(W, r1(lay.h), heads(t) + memory(trace, s, before, lay, t)), st.caption), run: { key: st.key, step: index, line: s.line, sees: st.sees } };
     });
@@ -309,6 +309,18 @@ window.JAVA_LUPAS = (() => {
       run('picture/Library', { after: 19 }, { 'Library.loans': '1', frames: 'main > lend' }, 'Line 19, in lend, stores a 1 in the box of the class.', 'La línea 19, en lend, guarda un 1 en la caja de la clase.'),
       run('picture/Library', { after: 20 }, { 'Library.loans': '1', frames: 'main' }, 'Line 20 ends lend. Its frame goes away with b and n; loans is not in it, and still holds 1.', 'La línea 20 termina lend. Su marco se va con b y n; loans no está ahí, y sigue guardando 1.'),
       run('picture/Library', { after: 14 }, { 'Library.loans': '1', out: '310\n1\n' }, 'Line 14, in main, reads the same box and prints 1.', 'La línea 14, en main, lee la misma caja e imprime 1.'),
+    ]),
+    init: lupa('loading', B('A class is initialized, an object is built', 'Se inicializa una clase, se arma un objeto'), [
+      run('picture/First', { after: 3 }, { 'main.loan': 'null', 'Loan.count': undefined }, 'Line 3 declares a variable of type Loan and stores null. That does not use the class yet: nothing of Loan has run.', 'La línea 3 declara una variable de tipo Loan y guarda null. Eso todavía no usa la clase: no corrió nada de Loan.'),
+      run('picture/First', { calling: 4 }, { frames: 'main > static Loan', 'heap.Loan': '0' }, 'Line 4 uses Loan for the first time: the class is initialized.', 'La línea 4 usa Loan por primera vez: se inicializa la clase.'),
+      run('picture/First', { calling: 9 }, { frames: 'main > static Loan > new Loan', 'new Loan.d': '7', 'new Loan.this.days': '0' }, 'What is static runs in the order of the text. Line 9 is first, and it needs a Loan: this thread is already initializing the class, and it goes on.', 'Lo que es static corre en el orden del texto. La línea 9 es la primera, y necesita un Loan: este hilo ya está inicializando la clase, y sigue.'),
+      run('picture/First', { calling: [4, 2], shows: [10] }, { frames: 'main > new Loan', 'Loan.first': 'Loan', 'Loan.count': '5', 'new Loan.this.days': '0' }, 'The class is ready: line 10 left count at 5. Now line 4 has its object, with days at its default value, 0, and the constructor begins.', 'La clase está lista: la línea 10 dejó count en 5. Ahora la línea 4 tiene su objeto, con days en su valor por defecto, 0, y empieza el constructor.'),
+      run('picture/First', { calling: 14 }, { frames: 'main > new Loan > new Loan', 'new Loan.this.days': '0' }, 'First the arguments, then this(...). Line 14 passes 21 to the other constructor, which starts over with the same object.', 'Primero los argumentos, después this(...). La línea 14 le pasa 21 al otro constructor, que empieza de nuevo con el mismo objeto.'),
+      run('picture/First', { after: [11, 2] }, { 'new Loan.this.days': '14' }, 'First the constructor of the superclass, Object. Then the initializers, in the order of the text: line 11 stores 14 in days.', 'Primero, el constructor de la superclase, Object. Después, los inicializadores, en el orden del texto: la línea 11 guarda 14 en days.'),
+      run('picture/First', { after: [12, 2] }, { 'new Loan.this.days': '10' }, 'The block of line 12 comes next in the text, and it stores 10 over the 14.', 'El bloque de la línea 12 es lo que viene después en el texto, y guarda 10 encima del 14.'),
+      run('picture/First', { after: [18, 2], shows: [17] }, { 'new Loan.this.days': '21', 'Loan.count': '6' }, 'Last, the rest of the body. Line 17 stored 21 in days, and line 18 adds 1 to count: 6.', 'Al final, el resto del cuerpo. La línea 17 guardó 21 en days, y la línea 18 le suma 1 a count: 6.'),
+      run('picture/First', { after: 4 }, { frames: 'main', 'main.loan': 'Loan', 'main.loan.days': '21' }, 'The two constructors have ended. Only now does line 4 store the arrow in loan.', 'Los dos constructores terminaron. Recién ahora la línea 4 guarda la flecha en loan.'),
+      run('picture/First', { after: 5 }, { out: '6\n', 'Loan.count': '6' }, 'Line 5 uses Loan again and prints 6. A class is initialized once: line 10 does not store its 5 again.', 'La línea 5 usa Loan otra vez e imprime 6. Una clase se inicializa una sola vez: la línea 10 no vuelve a guardar su 5.'),
     ]),
     program: lupa('source', B('Library.java, line by line', 'Library.java, línea por línea'), [
       run('picture/Library', { start: true }, { 'Library.loans': '0', frames: 'main' }, 'Before the first line of main, the static field loans already has its box, at its default value, 0.', 'Antes de la primera línea de main, el campo estático loans ya tiene su caja, en su valor por defecto, 0.'),

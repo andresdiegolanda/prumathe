@@ -7,10 +7,11 @@
    and its drawing, and the summary of a term, under the mouse, inside the window and clear of
    its word. A big picture with magnifiers opens each one and walks its steps: every text of
    every drawing inside its box and its drawing, and the box inside the scene and clear of the
-   piece it magnifies. In one lesson of each course, with an empty storage, it also walks the two
-   marks of a lesson: moving on marks nothing, the button of the lab marks the lab, a passed
-   checkpoint marks the checkpoint, and a new attempt is shown apart from its mark. Run from
-   anywhere, for every course and the home page or only for the folders named:
+   piece it magnifies, once the camera is still. In one lesson of each course, with an empty
+   storage, it also walks the two marks of a lesson: moving on marks nothing, the button of the
+   lab marks the lab, a passed checkpoint marks the checkpoint, and a new attempt is shown apart
+   from its mark. Run from anywhere, for every course and the home page or only for the folders
+   named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
    Chrome or an Edge (CHROME, or the usual places). It opens the pages from the files, as a
@@ -190,6 +191,17 @@ const measureLupas = async () => {
   const apart = (a, b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
   const cut = (s) => (s.length > 40 ? s.slice(0, 40) + '...' : s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // When a box has no room the camera moves its piece, and it takes a moment: a step is measured
+  // once the scene has stopped moving.
+  const still = async () => {
+    const scene = document.querySelector('.bp-svg');
+    for (let n = 0, same = 0, last = null; n < 60 && same < 2; n++) {
+      const now = scene.getAttribute('viewBox');
+      same = now === last ? same + 1 : 0;
+      last = now;
+      await wait(25);
+    }
+  };
   const problems = [];
   const badges = [...document.querySelectorAll('.bp-lupa-badge')];
   let steps = 0;
@@ -197,6 +209,7 @@ const measureLupas = async () => {
     const id = badge.dataset.lupa;
     badge.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await wait(150);
+    await still();
     const box = document.querySelector('.bp-lupa');
     if (!box || box.hidden) {
       problems.push(`magnifier ${id} does not open`);
@@ -219,6 +232,7 @@ const measureLupas = async () => {
       if (!next || next.disabled) break;
       next.click();
       await wait(120);
+      await still();
     }
     box.querySelector('[data-act="lupa-close"]').click();
     await wait(100);

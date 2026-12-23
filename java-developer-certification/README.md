@@ -74,9 +74,9 @@ El orden sigue lo que cada concepto necesita, no el orden del temario. Completar
 
 ## Versions / Versiones
 
-Course 0.15.0, lab kit 0.9.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on 23 December 2026; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
+Course 0.16.0, lab kit 0.9.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on 23 December 2026; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
 
-Curso 0.15.0, kit de laboratorio 0.9.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle el 23 de diciembre de 2026; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
+Curso 0.16.0, kit de laboratorio 0.9.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle el 23 de diciembre de 2026; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
 
 ## Develop / Editá
 

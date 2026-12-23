@@ -2,7 +2,7 @@
    middle, and the journeys that follow a real program line by line.
    The memory drawn on the scene is one instant of a recording: models/picture/Library.java right
    after its line 19, in assets/traces/picture.js; scripts/check.mjs compares every cell with it.
-   The letters H to O are kept for the journeys of docs/PLAN.md. A stop about memory opens a step of
+   The letters I to O are kept for the journeys of docs/PLAN.md. A stop about memory opens a step of
    a magnifier (assets/lupas.js), which is a step of a recording, and names its line.
    Lessons are named by slug, never by number. A piece whose lessons are not written yet is quiet:
    it has its card and no link. Drawn by assets/big-picture.js; coordinates on a 1300 by 720 scene. */
@@ -98,6 +98,21 @@ window.BIG_PICTURE = (() => {
     let line = '';
     return code.map(([offset, name, arg]) => [(line = at.get(offset) || line), String(offset), `${name} ${operand(arg)}`.trim()]);
   };
+  /* The text of a stop that opens no magnifier and says what a program did, only if it did it: what
+     javac wrote in the class file for the call of a line, or what the console gained with a line.
+     Otherwise the stop has no text, and scripts/check.mjs fails. */
+  const NOTHING = B('', '');
+  const chosen = (key, line, method, en, es) => {
+    const lines = BYTECODE[key]?.javap || [], at = new RegExp(`^\\s+line ${line}: (\\d+)$`), from = lines.map((l) => at.exec(l)).find(Boolean)?.[1];
+    const call = from && lines.slice(lines.findIndex((l) => l.startsWith('  public static void main') && l.endsWith(';'))).filter((l) => Number(/^\s+(\d+): /.exec(l)?.[1]) >= Number(from)).find((l) => l.includes('invokevirtual'));
+    return call?.endsWith(`// Method ${method}`) ? B(en, es) : NOTHING;
+  };
+  // What the console gained from the moment a line of main starts until main goes on.
+  const printedBy = (key, line) => {
+    const steps = TRACES[key]?.steps || [], from = steps.findIndex((x) => x.line === line), to = steps.findIndex((x, n) => n >= from && !x.call && x.stack.length === 1);
+    return from < 1 || to < 0 ? null : steps[to].out.slice(steps[from - 1].out.length).replace(/\n$/, '');
+  };
+  const gave = (key, line, text, en, es) => (printedBy(key, line) === text ? B(en, es) : NOTHING);
   // Every piece that shows an example: its rows, with a card that says what they are.
   const SHOWS = {
     source: {
@@ -245,7 +260,7 @@ window.BIG_PICTURE = (() => {
       B('You write a source file, the compiler checks it, the JVM runs it. In the middle is memory while the program runs: the stack with its frames, the heap with its objects, and the class area.', 'Escribís un archivo fuente, el compilador lo comprueba, la JVM lo corre. En el medio está la memoria mientras el programa corre: la pila con sus marcos, el montón con sus objetos, y la zona de clases.'),
       B('Pick a journey. Each one follows a real program, line by line: the stop says what its line does, and the magnifier shows the code and the memory right after it. They are recordings of the program on the JDK of the course.', 'Elegí un recorrido. Cada uno sigue un programa real, línea por línea: la parada dice qué hace su línea, y la lupa muestra el código y la memoria justo después. Son grabaciones del programa en el JDK del curso.'),
       B('The memory of the scene is one instant of one program, Library.java: its line 19 has just run. Journey S gets there line by line. Click any box, piece or area for its card.', 'La memoria de la escena es un instante de un programa, Library.java: acaba de correr su línea 19. El recorrido S llega hasta ahí línea por línea. Hacé clic en cualquier caja, pieza o zona para ver su ficha.'),
-      B('The pieces with no link to a lesson are waiting for their journey. Letters H to O are kept for those journeys.', 'Las piezas sin enlace a una lección esperan su recorrido. Las letras H a O quedan reservadas para esos recorridos.'),
+      B('The pieces with no link to a lesson are waiting for their journey. Letters I to O are kept for those journeys.', 'Las piezas sin enlace a una lección esperan su recorrido. Las letras I a O quedan reservadas para esos recorridos.'),
     ],
     tags: {
       rec: { label: B('Recorded', 'Grabado'), text: B('What the stop says comes from a recording of the program on the JDK of the course.', 'Lo que dice la parada sale de una grabación del programa en el JDK del curso.') },
@@ -332,7 +347,7 @@ window.BIG_PICTURE = (() => {
       classfile: {
         zone: 'compile', x: 26, y: 629, w: 352, h: 237, icon: 'doc', table: SHOWS.classfile, label: B('Class file', 'Archivo de clase'), sub: B('Hello.class', 'Hello.class'), short: B('.class', '.class'), holds: ['C'],
         what: B('What javac writes for a class, in the binary format that the JVM loads.', 'Lo que javac escribe para una clase, en el formato binario que carga la JVM.'),
-        not: B('It is not a program for one operating system: a JVM runs it, on any system that has one.', 'No es un programa para un sistema operativo: lo corre una JVM, en cualquier sistema que tenga una.'), lessons: ['before-you-start'],
+        not: B('It is not a program for one operating system: a JVM runs it, on any system that has one.', 'No es un programa para un sistema operativo: lo corre una JVM, en cualquier sistema que tenga una.'), lessons: ['before-you-start', 'overloading'],
       },
       jar: {
         zone: 'compile', x: 26, y: 878, w: 176, h: 101, icon: 'boxes', quiet: true, table: SHOWS.jar, label: B('JAR', 'JAR'), sub: B('hello.jar', 'hello.jar'), short: B('JAR', 'JAR'),
@@ -357,7 +372,7 @@ window.BIG_PICTURE = (() => {
       loading: {
         zone: 'launch', x: 918, y: 860, w: 262, h: 113, icon: 'layers', table: SHOWS.loading, label: B('Loading a class', 'Carga de una clase'), short: B('Loading', 'Carga'),
         what: B('The JVM reads the binary form of the class, links it, which gives every static field its default value, and initializes it: it runs the initial values of its static fields. Then it calls main.', 'La JVM lee la forma binaria de la clase, la enlaza, lo que le da a cada campo estático su valor por defecto, y la inicializa: corre los valores iniciales de sus campos estáticos. Después llama a main.'),
-        not: B('It does not load everything at the start: a class is initialized right before it is first used.', 'No carga todo al principio: una clase se inicializa justo antes de usarse por primera vez.'), lessons: ['before-you-start'],
+        not: B('It does not load everything at the start: a class is initialized right before it is first used.', 'No carga todo al principio: una clase se inicializa justo antes de usarse por primera vez.'), lessons: ['before-you-start', 'object-creation', 'static'],
       },
       stack: {
         zone: 'memory', x: 432, y: 66, w: 410, h: 208, icon: 'stack', label: B('Stack of the main thread', 'Pila del hilo principal'), sub: B('one frame per call in progress', 'un marco por llamada en curso'), short: B('Stack', 'Pila'), holds: ['V', 'R'],
@@ -441,7 +456,7 @@ window.BIG_PICTURE = (() => {
           not: B('It is not a variable of lend: when the frame of lend goes away, the 1 stays.', 'No es una variable de lend: cuando el marco de lend se va, el 1 queda.'),
         },
         what: B('What belongs to a class and not to an object: its code and its static fields. A static field exists once, from the time its class is prepared, before any of its code runs.', 'Lo que es de una clase y no de un objeto: su código y sus campos estáticos. Un campo estático existe una sola vez, desde que se prepara su clase, antes de que corra nada de su código.'),
-        not: B('A static field is not copied into each object. And it can hold an arrow: then it keeps that object alive.', 'Un campo estático no se copia en cada objeto. Y puede guardar una flecha: en ese caso mantiene vivo a ese objeto.'),
+        not: B('A static field is not copied into each object. And it can hold an arrow: then it keeps that object alive.', 'Un campo estático no se copia en cada objeto. Y puede guardar una flecha: en ese caso mantiene vivo a ese objeto.'), lessons: ['static'],
       },
       collector: {
         zone: 'memory', x: 432, y: 695, w: 410, h: 115, icon: 'filter', table: SHOWS.collector, label: B('Garbage collector', 'Recolector de basura'), sub: B('looks for what nothing reaches', 'busca lo que ya nada alcanza'), short: B('Collector', 'Recolector'),
@@ -467,7 +482,7 @@ window.BIG_PICTURE = (() => {
           what: B('What new Book() created on line 8: its own box for each field that the class declares.', 'Lo que creó new Book() en la línea 8: una caja propia para cada campo que declara la clase.'),
           not: B('It has no name: book and b are names of variables, and both hold an arrow to it.', 'No tiene nombre: book y b son nombres de variables, y las dos guardan una flecha hacia él.'), lessons: ['primitive-and-object', 'two-arrows'] }],
         what: B('An instance of a class. It is born with every field at its default value, and it stays while something reaches it.', 'Una instancia de una clase. Nace con cada campo en su valor por defecto, y sigue ahí mientras algo llegue a ella.'),
-        not: B('It does not go away with the method that created it. And == between two references does not compare its fields: it asks whether it is the same object.', 'No se va con el método que lo creó. Y == entre dos referencias no compara sus campos: pregunta si es el mismo objeto.'), lessons: ['primitive-and-object', 'two-arrows', 'no-arrows'],
+        not: B('It does not go away with the method that created it. And == between two references does not compare its fields: it asks whether it is the same object.', 'No se va con el método que lo creó. Y == entre dos referencias no compara sus campos: pregunta si es el mismo objeto.'), lessons: ['primitive-and-object', 'two-arrows', 'no-arrows', 'object-creation'],
       },
       pool: {
         zone: 'heap', x: 892, y: 364, w: 280, h: 122, icon: 'pool', label: B('String pool', 'Pool de Strings'), sub: B('one object per literal', 'un objeto por literal'), short: B('Pool', 'Pool'),
@@ -597,8 +612,8 @@ window.BIG_PICTURE = (() => {
         ],
       },
       {
-        id: 'D', title: B('An object is born', 'Nace un objeto'), summary: B('new, the default values, the arrow', 'new, los valores por defecto, la flecha'),
-        outcome: B('new makes the object with its fields at their default values, and the variable receives the arrow. A field is never empty, and an object never holds another one inside.', 'new crea el objeto con sus campos en sus valores por defecto, y la variable recibe la flecha. Un campo nunca está vacío, y un objeto nunca tiene a otro adentro.'),
+        id: 'D', title: B('An object is born', 'Nace un objeto'), summary: B('new, the default values, the constructor, the arrow', 'new, los valores por defecto, el constructor, la flecha'),
+        outcome: B('new makes the object with its fields at their default values, and the variable receives the arrow. In between, its initializers and its constructor run, always in the same order. A field is never empty, and an object never holds another one inside.', 'new crea el objeto con sus campos en sus valores por defecto, y la variable recibe la flecha. En el medio corren sus inicializadores y su constructor, siempre en el mismo orden. Un campo nunca está vacío, y un objeto nunca tiene a otro adentro.'),
         stops: [
           { node: 'stack', lupa: ['object', 0], lane: 0, cell: 0, tag: 'rec', lesson: 'object-creation', carries: ['V'], text: B('Line 3 of Arrow.java: pages holds 310 in the frame of main. There is no object yet.', 'Línea 3 de Arrow.java: pages guarda 310 en el marco de main. Todavía no hay ningún objeto.') },
           { node: 'object', lupa: ['object', 1], lane: 0, cell: false, tag: 'rec', lesson: 'object-creation', stamp: { text: B('null, 0', 'null, 0'), tone: 'info' }, text: B('Line 4 begins with new Book(): the object is on the heap, with null in title and 0 in pages.', 'La línea 4 empieza por new Book(): el objeto está en el montón, con null en title y 0 en pages.') },
@@ -606,6 +621,13 @@ window.BIG_PICTURE = (() => {
           { node: 'object', lupa: ['object', 3], lane: 0, cell: 1, tag: 'rec', lesson: 'object-creation', carries: ['V'], text: B('Line 5 follows the arrow and copies the 310 of pages into the field pages of the object.', 'La línea 5 sigue la flecha y copia el 310 de pages en el campo pages del objeto.') },
           { node: 'pool', lupa: ['object', 4], lane: 0, cell: 0, tag: 'rec', lesson: 'object-creation', carries: ['R'], text: B('Line 6 stores in the field title an arrow to "Dune", a String object of the pool.', 'La línea 6 guarda en el campo title una flecha hacia "Dune", un objeto String del pool.') },
           { node: 'console', lupa: ['object', 5], via: ['stack'], tag: 'lab', lesson: 'primitive-and-object', lab: 'java lessons/01/Defaults.java', stamp: { text: B('Dune', 'Dune'), tone: 'ok' }, text: B('Line 7 follows the arrow of book, then the one of title, and prints Dune.', 'La línea 7 sigue la flecha de book, después la de title, e imprime Dune.') },
+          { node: 'loading', lupa: ['init', 1], via: ['stack', 'classes'], tag: 'lab', lesson: 'static', lab: 'java lessons/16/Blocks.java', stamp: { text: B('the class first', 'primero la clase'), tone: 'info' }, text: B('First.java has a class with initializers and two constructors. Line 4 creates a Loan, the first use of the class: before the object, the class is initialized.', 'First.java tiene una clase con inicializadores y dos constructores. La línea 4 crea un Loan, el primer uso de la clase: antes que el objeto, se inicializa la clase.') },
+          { node: 'object', lupa: ['init', 3], via: ['classes', 'stack'], lane: 0, cell: false, tag: 'rec', lesson: 'object-creation', stamp: { text: B('days: 0', 'days: 0'), tone: 'info' }, text: B('Line 4 goes on: the Loan is on the heap, with days at 0. Its constructor is about to begin.', 'La línea 4 sigue: el Loan está en el montón, con days en 0. Su constructor está por empezar.') },
+          { node: 'stack', lupa: ['init', 4], lane: 0, cell: false, tag: 'lab', lesson: 'object-creation', lab: 'java lessons/15/Chained.java', stamp: { text: B('this(21)', 'this(21)'), tone: 'info' }, text: B('Line 14 calls another constructor of the class with this(21). There are two frames of constructors, and one object.', 'La línea 14 llama a otro constructor de la clase con this(21). Hay dos marcos de constructores, y un solo objeto.') },
+          { node: 'object', lupa: ['init', 5], lane: 0, cell: false, tag: 'lab', lesson: 'object-creation', lab: 'java lessons/15/Steps.java', carries: ['V'], stamp: { text: B('days: 14', 'days: 14'), tone: 'info' }, text: B('Before the body of the constructor, the initializers run, in the order of the text. Line 11 stores 14.', 'Antes del cuerpo del constructor corren los inicializadores, en el orden del texto. La línea 11 guarda 14.') },
+          { node: 'object', lupa: ['init', 6], lane: 0, cell: false, tag: 'rec', lesson: 'object-creation', carries: ['V'], stamp: { text: B('days: 10', 'days: 10'), tone: 'info' }, text: B('Line 12 is a block, and it is part of the same list: it stores 10 over the 14.', 'La línea 12 es un bloque, y es parte de la misma lista: guarda 10 encima del 14.') },
+          { node: 'object', lupa: ['init', 7], lane: 0, cell: false, tag: 'rec', lesson: 'object-creation', carries: ['V'], stamp: { text: B('days: 21', 'days: 21'), tone: 'info' }, text: B('The body comes last. Lines 17 and 18 store 21 in days and add 1 to count, the static field.', 'El cuerpo viene al final. Las líneas 17 y 18 guardan 21 en days y le suman 1 a count, el campo estático.') },
+          { node: 'stack', lupa: ['init', 8], lane: 0, cell: false, tag: 'rec', lesson: 'object-creation', carries: ['R'], stamp: { text: B('built', 'armado'), tone: 'ok' }, text: B('The constructors have ended. Line 4 stores the arrow in loan, and its object has days at 21.', 'Los constructores terminaron. La línea 4 guarda la flecha en loan, y su objeto tiene days en 21.') },
         ],
       },
       {
@@ -646,6 +668,21 @@ window.BIG_PICTURE = (() => {
           { node: 'cache', lupa: ['boxing', 4], via: ['stack'], lane: 0, cell: 2, tag: 'rec', carries: ['R'], stamp: { text: B('same object', 'el mismo objeto'), tone: 'ok' }, text: B('Line 9, list.get(0), answers with the arrow it kept: it leads to the same Integer as boxed.', 'La línea 9, list.get(0), contesta con la flecha que guardaba: lleva al mismo Integer que boxed.') },
           { node: 'stack', lupa: ['boxing', 5], lane: 0, cell: false, tag: 'rec', lesson: 'wrappers', carries: ['V'], stamp: { text: B('unboxing', 'unboxing'), tone: 'info' }, text: B('Line 10 stores an Integer in an int. That is unboxing: the 127 is taken out of the object and copied into back.', 'La línea 10 guarda un Integer en un int. Eso es unboxing: el 127 se saca del objeto y se copia en back.') },
           { node: 'console', lupa: ['boxing', 6], tag: 'lab', lesson: 'wrappers', lab: 'java lessons/05/Parse.java', stamp: { text: B('true, 127', 'true, 127'), tone: 'ok' }, text: B('Lines 11 and 12 print true, because first and boxed are one object, and 127.', 'Las líneas 11 y 12 imprimen true, porque first y boxed son un solo objeto, y 127.') },
+        ],
+      },
+      {
+        id: 'H', title: B('A polymorphic call', 'Una llamada polimórfica'), summary: B('from the candidates to the signature in the class file', 'de los candidatos a la firma en el archivo de clase'),
+        outcome: B('The compiler chooses a signature, with the declared types and in three phases, and writes it in the class file. It does not choose the body: that depends on the object, and the program has to be running.', 'El compilador elige una firma, con los tipos declarados y en tres fases, y la escribe en el archivo de clase. No elige el cuerpo: eso depende del objeto, y para eso el programa tiene que estar corriendo.'),
+        stops: [
+          { node: 'source', tag: 'rec', lesson: 'overloading', text: B('In Call.java, item is declared Item, and line 3 stores a Book in it. Lines 4 to 7 call lend four times, with different arguments.', 'En Call.java, item está declarada Item, y la línea 3 le guarda un Book. Las líneas 4 a 7 llaman a lend cuatro veces, con argumentos distintos.') },
+          { node: 'compiler', tag: 'model', lesson: 'overloading', stamp: { text: B('candidates', 'candidatos'), tone: 'info' }, text: B('javac looks for lend in Item, the declared type of item. Item has four of them, with different parameters: those are the candidates.', 'javac busca lend en Item, el tipo declarado de item. Item tiene cuatro, con parámetros distintos: esos son los candidatos.') },
+          { node: 'compiler', tag: 'lab', lesson: 'overloading', lab: 'java lessons/17/Widening.java', stamp: { text: B('phase 1', 'fase 1'), tone: 'info' }, text: chosen('picture/Call', 4, 'Item.lend:(J)V', 'Phase 1: no boxing and no varargs. Line 4 passes an int, and an int can be widened to long: lend(long).', 'Fase 1: sin envolver y sin varargs. La línea 4 pasa un int, y un int se puede ensanchar a long: lend(long).') },
+          { node: 'compiler', tag: 'rec', lesson: 'overloading', stamp: { text: B('phase 2', 'fase 2'), tone: 'info' }, text: chosen('picture/Call', 5, 'Item.lend:(Ljava/lang/Object;)V', 'Phase 2 allows boxing. Line 5 passes a double, and phase 1 found nothing. Boxed it is a Double, and a Double is an Object: lend(Object).', 'La fase 2 permite envolver. La línea 5 pasa un double, y la fase 1 no encontró nada. Envuelto es un Double, y un Double es un Object: lend(Object).') },
+          { node: 'compiler', tag: 'lab', lesson: 'overloading', lab: 'java lessons/17/Varargs.java', stamp: { text: B('phase 3', 'fase 3'), tone: 'info' }, text: chosen('picture/Call', 6, 'Item.lend:([I)V', 'Phase 3 allows varargs. Line 6 passes two int, and no other lend takes two arguments: lend(int...), which receives them in an array.', 'La fase 3 permite varargs. La línea 6 pasa dos int, y ningún otro lend recibe dos argumentos: lend(int...), que los recibe en un arreglo.') },
+          { node: 'compiler', tag: 'rec', lesson: 'overloading', stamp: { text: B('more specific', 'más específico'), tone: 'ok' }, text: chosen('picture/Call', 7, 'Item.lend:(Ljava/lang/String;)V', 'Two can apply in one phase. For the String of line 7, lend(Object) and lend(String) do. Every String is an Object, so lend(String) is more specific, and it wins.', 'En una fase pueden servir dos. Para el String de la línea 7 sirven lend(Object) y lend(String). Todo String es un Object, así que lend(String) es más específico, y gana.') },
+          { node: 'compiler', lupa: ['checks', 4], tag: 'lab', lesson: 'overloading', lab: 'javac -d /tmp/out lessons/17/Ambiguous.java', stamp: { text: B('ambiguous', 'ambigua'), tone: 'deny' }, text: B('If none is more specific than the others, there is no choice. In another program, Both.java, line 3 is ambiguous and does not compile.', 'Si ninguno es más específico que los demás, no hay elección. En otro programa, Both.java, la línea 3 es ambigua y no compila.') },
+          { node: 'classfile', tag: 'rec', lesson: 'overloading', carries: ['C'], stamp: { text: B('lend(long)', 'lend(long)'), tone: 'info' }, text: chosen('picture/Call', 4, 'Item.lend:(J)V', 'For line 4, the class file of Call has the class Item, the name lend and one long parameter. That is the chosen signature, and Book is not in it.', 'Para la línea 4, el archivo de clase de Call tiene la clase Item, el nombre lend y un parámetro long. Esa es la firma elegida, y Book no está en ella.') },
+          { node: 'object', via: ['launcher', 'path', 'loading', 'classes', 'stack'], lane: 0, cell: false, tag: 'lab', lesson: 'reference-and-object-type', lab: 'java lessons/23/Calls.java', stamp: { text: B('while running', 'al correr'), tone: 'info' }, text: gave('picture/Call', 4, 'long, in Book', 'Line 4 prints: long, in Book. Which body runs for that signature is decided while running, by the class of the object. Lesson 23 goes on from here.', 'La línea 4 imprime: long, in Book. Qué cuerpo corre para esa firma se decide al correr, por la clase del objeto. La lección 23 sigue desde acá.') },
         ],
       },
       {

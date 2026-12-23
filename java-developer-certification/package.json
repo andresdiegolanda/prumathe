@@ -1,6 +1,6 @@
 {
   "name": "java-developer-certification",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "description": "A visual, bilingual course to prepare the Java SE 21 Developer exam, where every code fragment is compiled and run",
   "scripts": {

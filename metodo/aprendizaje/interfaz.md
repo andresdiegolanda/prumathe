@@ -187,7 +187,7 @@ Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide el resu
 Una caja que se abre al lado de una pieza necesita lugar: se prueba a 1024x768 en la apariencia Lectura, donde la letra es más grande y la escena más chica, y sobre la pieza más grande del dibujo. Cuando no hay lugar, la cámara mueve la pieza; cuando el borde de la escena frena la cámara, la caja se angosta; y una pieza grande se amplía por la parte que importa, como una partición en lugar de todo el tópico.
 
 Origen: Kafka 2.5.0. A 1440x900 las lupas entraban al lado de su pieza; a 1024x768, la del coordinador de transacciones y las del tópico de pedidos tapaban su pieza ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
-Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, a 1440x900, cada paso de cada lupa dentro de la escena y sin tapar su pieza; los otros tamaños siguen en la pasada de navegador que registra VALIDATION.
+Control: [`scripts/test-visual.mjs`](../../scripts/test-visual.mjs) mide, a 1440x900, cada paso de cada lupa dentro de la escena y sin tapar su pieza, cuando la cámara ya está quieta; los otros tamaños siguen en la pasada de navegador que registra VALIDATION.
 
 ### Una escena se anima en pocos pasos, y la burbuja no tapa el dibujo
 

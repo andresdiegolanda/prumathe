@@ -1,13 +1,15 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-22",
+  "recorded": "2026-12-23",
   "fragments": [
     {"file":"After.java","sha256":"d651839566f0274164946b77de053ebe9d6357b322d6d4faee38be55014f0f9a","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable i\n  location: class After"}]},
     {"file":"Both.java","sha256":"9162bdb497a30e38997720afabf5a3046d0d16f637cb1dbf242e7572748e8895","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to show is ambiguous\n  both method show(java.lang.String) in Both and method show(java.lang.Integer) in Both match"}]},
     {"file":"Boxes.java","sha256":"3cd5a9ac0271679fb02dc4fe8057534e2f97882e11734fc765689ada8928109d","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"none\" is null","line":11,"out":"true\nfalse\ntrue\n"},
+    {"file":"Call.java","sha256":"5d482c92c856a7b00bafe035dbc40ea9d29db69a14adba437bd26c0f0fbb024c","kind":"prints","out":"long, in Book\nObject\nint...\nString\n"},
     {"file":"Cells.java","sha256":"ccd5d3b0b3cd4b2839fff5670e1325084b621ff8469d02aa01cee033dde62995","kind":"throws","exception":"java.lang.ArrayIndexOutOfBoundsException","message":"Index 3 out of bounds for length 3","line":9,"out":"3\nnull\n"},
     {"file":"Days.java","sha256":"7a156d98975d98139e9addc9992f214dc0289f36f91e0473247edd5aa7ce5114","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":4,"message":"the switch expression does not cover all possible input values"}]},
     {"file":"Endless.java","sha256":"6493b98d70dd2bd659f82d7725101949744d9cb91c4acde91461697f4e2b6f5e","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":7,"message":"unreachable statement"}]},
+    {"file":"First.java","sha256":"0c26e58ed8916d792f5455ab9403c2c8ec59810ffc2477d873c3304b3503455c","kind":"prints","out":"6\n"},
     {"file":"Frames.java","sha256":"0123d80d9d2e1e6a43418a3d47ef752505b13f2ef1f948b03081c021ac27bb3f","kind":"prints","out":"310\n310\n"},
     {"file":"Half.java","sha256":"7f3024beba9f6774c6875aa85baba91e18dbe865e76f3f3c6d665a216818b03c","kind":"compile-error","errors":[{"code":"compiler.err.var.might.not.have.been.initialized","line":6,"message":"variable days might not have been initialized"}]},
     {"file":"IntoList.java","sha256":"444ecddd75410127756d0e59b6314a1043b118a2eb14ef6735829bd00b0b4510","kind":"prints","out":"true\n127\n"},

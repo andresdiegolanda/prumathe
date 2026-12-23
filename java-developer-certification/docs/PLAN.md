@@ -26,15 +26,14 @@ Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo c
 
 ## The big picture / El panorama
 
-The scene is built, with its five areas and all its pieces, and so are the journeys and the magnifiers of units 0 and 1, and journey P with the magnifier of the compiler: [TEACHING.md](TEACHING.md) says how they work. Each unit that is written adds what is left here. The pieces of the units to come are on the scene with their card and with no link; their lessons, their journeys and their magnifiers give them one.
+The scene is built, with its five areas and all its pieces, and so are the journeys and the magnifiers of units 0 and 1, journey P with the magnifier of the compiler, and what unit 3 adds: the constructor in journey D, the half of journey H about the compiler, and the magnifier of the initialization of a class and of an object: [TEACHING.md](TEACHING.md) says how they work. Each unit that is written adds what is left here. The pieces of the units to come are on the scene with their card and with no link; their lessons, their journeys and their magnifiers give them one.
 
-La escena está construida, con sus cinco zonas y todas sus piezas, y también los recorridos y las lupas de las unidades 0 y 1, y el recorrido P con la lupa del compilador: [TEACHING.md](TEACHING.md) dice cómo funcionan. Cada unidad que se escribe suma lo que queda acá. Las piezas de las unidades que vienen están en la escena con su ficha y sin enlace; se lo dan sus lecciones, sus recorridos y sus lupas.
+La escena está construida, con sus cinco zonas y todas sus piezas, y también los recorridos y las lupas de las unidades 0 y 1, el recorrido P con la lupa del compilador, y lo que suma la unidad 3: el constructor en el recorrido D, la mitad del recorrido H sobre el compilador, y la lupa de la inicialización de una clase y de un objeto: [TEACHING.md](TEACHING.md) dice cómo funcionan. Cada unidad que se escribe suma lo que queda acá. Las piezas de las unidades que vienen están en la escena con su ficha y sin enlace; se lo dan sus lecciones, sus recorridos y sus lupas.
 
 Journeys still to build, with the letters kept for them / Recorridos por construir, con las letras que tienen reservadas:
 
 | | Journey | Recorrido | Lessons / Lecciones |
 |---|---|---|---|
-| H | A polymorphic call: what the compiler chooses and what is chosen while running | Una llamada polimórfica: qué elige el compilador y qué se elige al correr | 17, 23 |
 | I | An exception goes up the stack | Una excepción sube por la pila | 29, 30, 31 |
 | J | An element travels a stream | Un elemento recorre un stream | 38, 39, 40 |
 | K | Two threads touch one object | Dos hilos tocan un objeto | 41, 43 |
@@ -43,13 +42,13 @@ Journeys still to build, with the letters kept for them / Recorridos por constru
 | N | A module asks for a service | Un módulo pide un servicio | 49, 50 |
 | O | A message in another language | Un mensaje en otro idioma | 52 |
 
-Three of the built journeys gain stops when their other lessons are written: A, the class path and the packages, with lesson 51; D, the constructor and the numbered steps in which an object is built, with lessons 15 and 22; G, what the list keeps inside, with lesson 35.
+Four of the built journeys still gain stops, from lessons that are written: A, the class path and the packages, with lesson 51; D, the layers of an object, with lesson 22; H, what is chosen while running, with lesson 23; G, what the list keeps inside, with lesson 35.
 
-Tres de los recorridos construidos suman paradas cuando se escriban sus otras lecciones: A, el classpath y los paquetes, con la lección 51; D, el constructor y los pasos numerados en los que se arma un objeto, con las lecciones 15 y 22; G, lo que la lista guarda adentro, con la lección 35.
+Cuatro de los recorridos construidos todavía suman paradas, de lecciones que ya están escritas: A, el classpath y los paquetes, con la lección 51; D, las capas de un objeto, con la lección 22; H, lo que se elige al correr, con la lección 23; G, lo que la lista guarda adentro, con la lección 35.
 
-Eleven magnifiers still to build: an `ArrayList` that grows; a `HashMap` with its buckets; a `Deque` as a stack and as a queue; a stream pipeline; the initialization of a class and of an object; the dispatch of a method; try-with-resources inside; the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
+Ten magnifiers still to build: an `ArrayList` that grows; a `HashMap` with its buckets; a `Deque` as a stack and as a queue; a stream pipeline; the dispatch of a method; try-with-resources inside; the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
 
-Once lupas por construir: un `ArrayList` que crece; un `HashMap` con sus cubetas; un `Deque` como pila y como cola; una cadena de streams; la inicialización de una clase y de un objeto; el despacho de un método; try-with-resources por dentro; el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
+Diez lupas por construir: un `ArrayList` que crece; un `HashMap` con sus cubetas; un `Deque` como pila y como cola; una cadena de streams; el despacho de un método; try-with-resources por dentro; el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
 
 A fact that is not in the language specification, in the API documentation or in a JEP does not go into a step of a magnifier. The documentation of `ArrayList` does not say by how much its array grows: the magnifier shows that it grows and that it copies, with no factor. The glossary is one for the lessons and the big picture, with a figure where a drawing explains, and it is written before the lessons of its unit.
 
@@ -170,15 +169,15 @@ Las lecciones 08 a 14 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos
 
-Lessons 15 to 21 are written, with their exam layer. What is left is what the big picture adds: the stops of journey D about the constructor and the numbered steps, journey H, which goes through 17, and the magnifier of the initialization of a class and of an object.
+Lessons 15 to 21 are written, with their exam layer and their part of the big picture. Nothing is left here.
 
-Las lecciones 15 a 21 están escritas, con su capa de examen. Queda lo que suma el panorama: las paradas del recorrido D sobre el constructor y los pasos numerados, el recorrido H, que pasa por la 17, y la lupa de la inicialización de una clase y de un objeto.
+Las lecciones 15 a 21 están escritas, con su capa de examen y su parte del panorama. Acá no queda nada.
 
 ### Unit 4. Inheritance and types / Unidad 4. Herencia y tipos
 
-Lessons 22 to 28 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the layers of an object, journey H, which goes through 23, and the magnifier of the dispatch of a method.
+Lessons 22 to 28 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture adds: the stops of journey D about the layers of an object, those of journey H about what is chosen while running, in 23, and the magnifier of the dispatch of a method.
 
-Las lecciones 22 a 28 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre las capas de un objeto, el recorrido H, que pasa por la 23, y la lupa del despacho de un método.
+Las lecciones 22 a 28 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que suma el panorama: las paradas del recorrido D sobre las capas de un objeto, las del recorrido H sobre lo que se elige al correr, en la 23, y la lupa del despacho de un método.
 
 **22 · An object in layers / Un objeto por capas**
 
