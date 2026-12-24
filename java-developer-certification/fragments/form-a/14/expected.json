@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q21-2.java","sha256":"ec5d4c5500636f9c7475d8d5b33e2e6343fc0d524402fd6a03e360411168cb28","kind":"prints","out":"12\n"},
+    {"file":"q21-3.java","sha256":"cf26e8e19e2b18763eb8ae85292b31a0114955218f562916f502121e7b6a23b5","kind":"prints","out":"0 4\n"},
+    {"file":"q21-3a.java","sha256":"0d00f90ef281234f828735bfec34c00a1e2f0f6252301e1e1d4bebd47be3d152","kind":"compile-error","errors":[{"code":"compiler.err.expected2","line":4,"message":"> or ',' expected"},{"code":"compiler.err.not.stmt","line":4,"message":"not a statement"},{"code":"compiler.err.expected","line":4,"message":"';' expected"}]},
+    {"file":"q21-3b.java","sha256":"2f88648e81e444e42815f1d72ac36a003ecfacb733f367ba1df38597f91f5a0d","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":4,"message":"')' expected"},{"code":"compiler.err.expected","line":4,"message":"';' expected"}]},
+    {"file":"q21-3c.java","sha256":"0b8ea88f952430190f740f22a827af4bc4965cc6ba3ac04d14b2e9639bf7a68a","kind":"prints","out":"0 4\n1 3\n"},
+    {"file":"q21-3d.java","sha256":"eb09493ceb311de063bdab03ce13d56e6165fbcf79e85e60375c437b13260596","kind":"compile-error","errors":[{"code":"compiler.err.already.defined","line":4,"message":"variable i is already defined in method main(java.lang.String[])"}]}
+  ]
+}

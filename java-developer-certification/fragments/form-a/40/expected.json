@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q62-1.java","sha256":"d4a786cd31d7ae0d7d9cdafd9a522bbf0968ed638cf018515fa107e25879904b","kind":"prints","out":"{2=I, 4=E-D}\n"},
+    {"file":"q62-2.java","sha256":"f7e8ff90d7ee69491c25b9c686fcfa02becf7a9d210ae5da614c6bfde30bed26","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbols","line":6,"message":"no suitable method found for reduce(int,(x,s)->x +[...]gth())\n    method java.util.stream.Stream.reduce(java.lang.String,java.util.function.BinaryOperator<java.lang.String>) is not applicable\n      (argument mismatch; int cannot be converted to java.lang.String)\n    method java.util.stream.Stream.<U>reduce(U,java.util.function.BiFunction<U,? super java.lang.String,U>,java.util.function.BinaryOperator<U>) is not applicable\n      (cannot infer type-variable(s) U\n        (actual and formal argument lists differ in length))"}]},
+    {"file":"q62-2a.java","sha256":"b1857f1050ae9b96fe189f32cb4e1cedb665aad4ebcf841304833bfccb36b05a","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: java.lang.String cannot be converted to int"}]},
+    {"file":"q62-2b.java","sha256":"42505ba5a27fa49953e0922bea94e6b5a38aaa2722f530f1f8501d373dfda515","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"}]},
+    {"file":"q62-2c.java","sha256":"8f1515d75d345932af4bad3f7b07b563cc376ef190001a6f8d81d1606b12e145","kind":"prints","out":"9\n"},
+    {"file":"q62-2d.java","sha256":"e11a97a60ac8e142fb2080fb3cb2f99c6cef51780cb9f1b9fc2c7eec60734cb9","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: java.util.OptionalInt cannot be converted to int"}]}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q35-1.java","sha256":"e6be17b3050b50c66850213aa5e3588ea59516075104574d0f9c9613e2d1588f","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":16,"message":"missing return statement"}]},
+    {"file":"q35-1a.java","sha256":"947c12622e5944866f870f381294d6933512380fb84ad2be0bcd3b0208f9c4a9","kind":"prints","out":"comic comic \n"},
+    {"file":"q35-1b.java","sha256":"a9d232a9e0c31b67e8142ecdc92e067395015e86e5c184d4a4259eb5015b1844","kind":"prints","out":"comic book\n"},
+    {"file":"q35-1c.java","sha256":"a677bb86c6821380a724af8f09e6bff2821d4aec62be7187698a05d7a2427e8f","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":15,"message":"<identifier> expected"}]},
+    {"file":"q35-1d.java","sha256":"8e974beef4139d365d0db0194ab78d24ae2c05d69fc812ab0a153d25f8ffd1d0","kind":"compile-error","errors":[{"code":"compiler.err.not.encl.class","line":15,"message":"not an enclosing class: Book"}]}
+  ]
+}

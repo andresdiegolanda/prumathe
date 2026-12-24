@@ -1,0 +1,4 @@
+# show module-info.java
+javac -d out module-info.java app/Main.java
+jar -c -f app.jar -C out .
+jar --validate --file app.jar | grep "requires java.sql"

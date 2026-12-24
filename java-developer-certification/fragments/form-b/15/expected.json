@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q32-1.java","sha256":"ef39140ef074c0221aeb11b26afd28f304315b53532928fc0dbfba8f7cd0a197","kind":"compile-error","errors":[{"code":"compiler.err.recursive.ctor.invocation","line":11,"message":"recursive constructor invocation"}]}
+  ]
+}

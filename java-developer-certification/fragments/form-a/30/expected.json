@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q41-1.java","sha256":"aa6d9730a39fa5a6f705830b771765f0dcf2b4f5bfb7ccfc98a38a6f8d3748aa","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":9,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"},{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":13,"message":"unreported exception java.lang.Exception; must be caught or declared to be thrown"}]}
+  ]
+}

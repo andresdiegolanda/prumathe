@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q51-2.java","sha256":"bc7262949e99859173de153ce2f829c6f17c9d1bd5292f63db448297201df17f","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.util.List.add(Object)\" because the return value of \"java.util.Map.putIfAbsent(Object, Object)\" is null","line":12,"out":"{4=[Dune, Emma]}\n"}
+  ]
+}

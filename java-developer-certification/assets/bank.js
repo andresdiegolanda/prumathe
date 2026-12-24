@@ -37,20 +37,24 @@ window.JavaBank = (() => {
   const PRINTS = B('What does it print?', '¿Qué imprime?');
   const WORDS = { 2: B('Choose two.', 'Elegí dos.'), 3: B('Choose three.', 'Elegí tres.') };
 
+  /* The stem, the options and the kind of a question, of the bank or of an exam form (assets/forms.js):
+     the right option is written with yes(...), the others with O(...). */
+  function asks(ask, options) {
+    const right = options.flatMap((o, i) => (o.right ? [i] : []));
+    const kind = right.length > 1 ? 'several' : ask === RESULT ? 'result' : 'one';
+    const stem = kind === 'several' ? B(`${ask.en} ${WORDS[right.length].en}`, `${ask.es} ${WORDS[right.length].es}`) : ask;
+    return { kind, stem, options, right };
+  }
+  const yes = (...a) => ({ ...O(...a), right: true });
+  const pieces = { B, O, yes, is, say, RESULT, PRINTS };
+
   /** A lesson of the bank: add(number, slug, (kit) => ({ objective, exams, traps, cards, bank })). */
   function add(number, slug, build) {
     const nn = String(number).padStart(2, '0');
     const T = (id, program, name, rule, source, see) => ({ id, fragment: `traps/${nn}/${program}`, name, rule, source, see });
     const C = (id, front, back, source, rows) => ({ id: `${slug}/${id}`, front, back, source, rows });
-    const Q = (id, trap, ask, options, source, see) => {
-      const right = options.flatMap((o, i) => (o.right ? [i] : []));
-      const kind = right.length > 1 ? 'several' : ask === RESULT ? 'result' : 'one';
-      const stem = kind === 'several' ? B(`${ask.en} ${WORDS[right.length].en}`, `${ask.es} ${WORDS[right.length].es}`) : ask;
-      return { id: `${slug}/${id}`, fragment: `bank/${nn}/${id}`, trap, kind, stem, options, right, source: [].concat(source), see };
-    };
-    // The right option is written with yes(...), the others with O(...).
-    const yes = (...a) => ({ ...O(...a), right: true });
-    const made = build({ B, T, C, Q, O, yes, is, say, RESULT, PRINTS });
+    const Q = (id, trap, ask, options, source, see) => ({ id: `${slug}/${id}`, fragment: `bank/${nn}/${id}`, trap, ...asks(ask, options), source: [].concat(source), see });
+    const made = build({ ...pieces, T, C, Q });
     const bank = made.bank.map((q) => ({ ...q, lesson: number, objective: made.objective, exams: made.exams }));
     lessons[number] = { ...made, number, slug, bank, cards: made.cards.map((c) => ({ ...c, lesson: number })), traps: made.traps.map((t) => ({ ...t, lesson: number })) };
   }
@@ -76,20 +80,41 @@ window.JavaBank = (() => {
 
   /* What the browser keeps, under one key of its own. q: for each question, n, how many right
      answers in a row it has on different days (2 is mastered), day, the day of the last one, and
-     bad, whether the last answer was wrong. A mastered question comes back when it is failed. */
+     bad, whether the last answer was wrong. A mastered question comes back when it is failed.
+     nightly: the round of the day, how many days in a row, the most there were and the last one.
+     uncaught: the run, its record and how many there were. exams: for each form, sitting, the exam
+     whose clock is running, last, the last one handed in, and passed, the day it was first passed.
+     What an earlier version kept has none of the three, and stays as it is. */
   const KEY = 'java-course-practice';
-  const empty = () => ({ v: 1, xp: 0, q: {}, cards: {}, boss: {}, round: null, english: false });
+  const empty = () => ({ v: 1, xp: 0, q: {}, cards: {}, boss: {}, round: null, english: false, nightly: { run: null, streak: 0, best: 0, last: null }, uncaught: { run: null, record: 0, tries: 0 }, exams: {} });
+  /** What was kept, with the parts it lacks. A part that is damaged is read as an empty one, and the
+      others stay: a page never stops at it. */
+  function sound(s) {
+    const none = empty(), plain = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+    const run = (r) => (Array.isArray(r?.ids) && Array.isArray(r.answers) ? r : null);
+    const game = (name) => ({ ...none[name], ...plain(s[name]), run: run(s[name]?.run) });
+    const exam = (x) => ({ ...x, sitting: x.sitting?.end > 0 && x.sitting.picked && Array.isArray(x.sitting.marked) ? x.sitting : null, last: x.last?.picked && x.last.total ? x.last : null });
+    return { ...none, ...s, xp: Number(s.xp) || 0, q: plain(s.q), cards: plain(s.cards), boss: plain(s.boss), round: run(s.round), nightly: game('nightly'), uncaught: game('uncaught'), exams: Object.fromEntries(Object.entries(plain(s.exams)).map(([form, x]) => [form, exam(plain(x))])) };
+  }
+  // When the browser keeps nothing, it lasts while the page is open.
+  let held = null;
   function load() {
+    if (held) return held;
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s && s.v === 1 && typeof s.q === 'object') return { ...empty(), ...s };
+      if (s?.v === 1) return sound(s);
     } catch {}
     return empty();
   }
+  /** Says whether the browser kept it. */
   function save(state) {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {}
+      held = null;
+    } catch {
+      held = state;
+    }
+    return !held;
   }
   // The day where the reader is, not in UTC.
   function today(now = new Date()) {
@@ -135,5 +160,68 @@ window.JavaBank = (() => {
     const second = [...more.slice(start, rows.length), ...more.slice(0, start), ...more.slice(rows.length)];
     return [...first, ...second].slice(0, size);
   }
-  return { lessons, add, fragmentOf, agrees, load, save, today, mastered, pending, answered, pick, pickBoss, POINTS, ROUND: 8, BOSS: { size: 10, lives: 3, win: 8 } };
+
+  // A number from 0 to 1 that depends only on the text: the same in every browser and on every day.
+  function draw(text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32;
+  }
+  /** Several lists of questions made into one, [[name, questions], ...]: each list is shuffled by the
+      identifier of its questions and spread evenly from the first place to the last, and one that
+      would follow another of its list lets the next one go first. Another seed gives another order. */
+  function spread(lists, seed = '') {
+    const placed = lists.flatMap(([name, list]) => {
+      const mixed = list.map((q) => [draw(seed + q.id), q]).sort((a, b) => a[0] - b[0]);
+      return mixed.map(([, q], i) => [(i + draw(seed + name)) / mixed.length, q, name]);
+    });
+    const left = placed.sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1)), out = [];
+    while (left.length) out.push(...left.splice(Math.max(0, left.findIndex((x) => x[2] !== out[out.length - 1]?.[2])), 1));
+    return out.map((x) => x[1]);
+  }
+
+  /** The nightly build: five questions, each of another lesson. They depend on the date and on the
+      bank, and on nothing the browser keeps, so they are the same for everybody. */
+  const NIGHT = 5;
+  function nightly(questions, day) {
+    const mixed = questions.map((q) => [draw(`${day}/${q.id}`), q]).sort((a, b) => a[0] - b[0] || (a[1].id < b[1].id ? -1 : 1)), seen = new Set();
+    return mixed.flatMap(([, q]) => (seen.has(q.lesson) ? [] : (seen.add(q.lesson), [q]))).slice(0, NIGHT);
+  }
+  const days = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const dayBefore = (day) => days(day, -1), dayAfter = (day) => days(day, 1);
+  /** Writes down that the nightly build of a day was finished: the streak goes on, or starts again. One
+      of a later day may be done already, after midnight or by whoever travels west, and nothing
+      changes; later than tomorrow, it was the clock of the machine, and the streak starts again. */
+  function built(state, day, now = today()) {
+    const n = state.nightly;
+    if (n.last === day || (n.last > day && n.last <= dayAfter(now))) return;
+    n.streak = n.last === dayBefore(day) ? n.streak + 1 : 1;
+    n.best = Math.max(n.best, n.streak);
+    n.last = day;
+  }
+  /** The streak as it is today: it holds until the end of the day after the last one. */
+  const nights = (state, day = today()) => ([dayBefore(day), day, dayAfter(day)].includes(state.nightly.last) ? state.nightly.streak : 0);
+
+  /** The order of an uncaught exception: the whole bank, with its lessons mixed. */
+  const mixed = (questions, seed) => spread([...new Set(questions.map((q) => q.lesson))].map((n) => [`lesson ${n}`, questions.filter((q) => q.lesson === n)]), `${seed}/`);
+
+  /* The ranks, the way of the big picture: what part of the bank has to be mastered for each one, and
+     how many exam forms passed. The first asks for nothing, and the last one for everything. */
+  const RANKS = [
+    { name: B('Source', 'Fuente'), part: 0, forms: 0 },
+    { name: B('Bytecode', 'Bytecode'), part: 1 / 16, forms: 0 },
+    { name: B('Loaded class', 'Clase cargada'), part: 1 / 4, forms: 0 },
+    { name: B('Main thread', 'Hilo main'), part: 1 / 2, forms: 0 },
+    { name: B('Hot code', 'Código caliente'), part: 3 / 4, forms: 1 },
+    { name: B('Runtime image', 'Imagen de ejecución'), part: 1, forms: 2 },
+  ];
+  /** The six ranks for a bank of so many questions. */
+  const ranks = (total) => RANKS.map(({ name, part, forms }) => ({ name, mastered: Math.ceil(part * total), forms }));
+  /** The place of the rank of whoever has so many questions mastered and so many forms passed. */
+  const rankAt = (list, mastered, forms) => list.findLastIndex((r) => mastered >= r.mastered && forms >= r.forms);
+  const passed = (state) => Object.values(state.exams).filter((x) => x.passed).length;
+
+  return { lessons, add, pieces, asks, fragmentOf, agrees, KEY, load, save, today, mastered, pending, answered, pick, pickBoss, draw, spread, nightly, built, nights, mixed, ranks, rankAt, passed, POINTS, ROUND: 8, NIGHT, BOSS: { size: 10, lives: 3, win: 8 } };
 })();

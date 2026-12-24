@@ -6,6 +6,9 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`java-developer-certification/`](java-developer-certification/) 0.25.0, kit 0.9.0 sin cambios: las dos formas de examen, de 50 preguntas cada una, con la sala donde se rinden contra el reloj y su resultado por objetivo; el build nocturno, la excepción sin capturar y los rangos. `scripts/verify.mjs` puede correr solo algunas carpetas, y ninguna flecha se sale ya de su dibujo. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la fase 3 y las pantallas de Java pasan a "Hecho", y también la validación en Linux, que ya pasa en GitHub. Entran dos cards con lo que sigue: el progreso del examen en el servidor, que lleva propuesta propia, y la revisión final contra el temario.
+- [`site/`](site/): la tarjeta de Java SE 21 Developer dice lo que ya trae la capa de examen.
 - [`java-developer-certification/`](java-developer-certification/) 0.24.0, kit 0.9.0 sin cambios: retoques de pantalla en ventanas chicas y en un teléfono, el código de "Miralo paso a paso" siempre entero, las fichas de repaso sin desplazarse por dentro a 1366 por 768, y la lección 07 con un uso posterior de los objetos que siguen sostenidos. A 1024 por 768, la lupa del panorama tapa su pieza en muchas menos paradas. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): dos cards nuevas de Java, un flujo sin cerrar en la lección 47 y un objeto que el dibujo da por perdido; la de la validación en Linux espera la corrida de GitHub.
 - [`tablero.md`](tablero.md): cinco cards de Java pasan a "Hecho", la de la lupa queda abierta con las cuentas nuevas, y entran dos: dos medidas de pantalla que faltan en un control versionado, y la portada y el dibujo del banco en ventanas chicas.

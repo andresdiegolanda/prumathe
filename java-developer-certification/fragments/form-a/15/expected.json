@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q32-1.java","sha256":"1cd6c5e5d26c4022c165edd7618e82f4be0ada94cd7ceabc90af86d565d6d508","kind":"compile-error","errors":[{"code":"compiler.err.illegal.forward.ref","line":9,"message":"illegal forward reference"}]}
+  ]
+}

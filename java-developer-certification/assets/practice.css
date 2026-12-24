@@ -266,6 +266,8 @@ a.pr-row:hover {
   max-width: 62rem;
   font-size: 1.625rem;
   letter-spacing: -0.4px;
+  /* The name of an exception can be wider than a phone. */
+  overflow-wrap: anywhere;
   outline: none;
 }
 .pr-grid {
@@ -355,6 +357,10 @@ a.pr-row:hover {
   padding: 0.7rem 0;
   border-top: 1px solid var(--line);
   background: var(--paper);
+}
+/* The bar is over what scrolls: an option that takes the focus stops above it. */
+.pr-play :is(.pr-options, .pr-model) :is(a, button) {
+  scroll-margin-bottom: 5.5rem;
 }
 .pr-act .btn {
   padding: 10px 18px;
@@ -578,6 +584,210 @@ a.pr-row:hover {
   }
 }
 
+/* The ranks: the way of a program, in six steps. */
+.pr-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-ranks li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+}
+.pr-ranks b {
+  font: 0.75rem/1.6 var(--mono);
+  color: var(--muted);
+}
+.pr-ranks strong {
+  display: block;
+  font-size: 0.875rem;
+}
+.pr-ranks small {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pr-ranks .past b {
+  color: var(--green);
+}
+.pr-ranks .here {
+  border-color: var(--green);
+  background: var(--mint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.pr-ranks .here :is(b, small) {
+  color: var(--ink);
+}
+.pr .about-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.pr-way p {
+  max-width: none;
+}
+.pr-run b {
+  font-size: 1.25rem;
+  color: var(--green);
+}
+
+/* The exam room (assets/exam-room.js): its rules, its clock and the list of its questions. */
+.ex-rules {
+  margin: 1.25rem 0 1.75rem;
+  padding-left: 1.2rem;
+  max-width: 44rem;
+  line-height: 1.65;
+}
+.ex-rules li {
+  margin-bottom: 0.6rem;
+}
+.ex-time {
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+.ex-time b {
+  margin-left: 0.4rem;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ex-time .short {
+  padding: 1px 8px;
+  border: 1px solid var(--orange);
+  border-radius: 4px;
+  color: var(--orange);
+}
+.ex-list {
+  margin-top: 0.5rem;
+}
+.ex-list summary {
+  width: fit-content;
+  font: 0.75rem/1.8 var(--mono);
+  color: var(--muted);
+  cursor: pointer;
+}
+.ex-list summary span {
+  margin-right: 1.1rem;
+  white-space: nowrap;
+}
+.ex-list summary i {
+  position: relative;
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0 0.35rem 0 0.1rem;
+  border: 1px solid var(--muted);
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.ex-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(1.75rem, 1fr));
+  gap: 4px;
+  margin-top: 0.4rem;
+}
+@media (min-width: 1001px) {
+  .ex-cells {
+    grid-template-columns: repeat(25, minmax(0, 1fr));
+  }
+}
+.ex-cell {
+  position: relative;
+  min-width: 0;
+  height: 1.625rem;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: none;
+  font: 0.6875rem var(--mono);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ex-cell:hover {
+  background: var(--hover);
+}
+.ex-list .is-answered {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--on-green);
+}
+/* The mark is a corner that is folded: it is seen with no color too. */
+.ex-list .is-marked::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 0 3px 0 0;
+  background: linear-gradient(45deg, var(--paper) 42%, var(--orange) 43%);
+}
+.ex-cell[aria-current] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.ex-cell[aria-current]:focus-visible {
+  outline-width: 4px;
+}
+.quiz-question > .eyebrow {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+.ex-play .pr-act .pr-hint {
+  flex: 1;
+}
+.ex-ask {
+  flex: 1 1 20rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.ex-topics,
+.ex-topics ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-topics > li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ex-topic {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+.ex-topic span {
+  font: 0.8125rem/1.7 var(--mono);
+  white-space: nowrap;
+}
+.ex-topics ul li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.ex-topics ul :is(b, .ok, .no) {
+  font: 0.75rem/1.65 var(--mono);
+  white-space: nowrap;
+}
+.ex-topics .ok {
+  color: var(--green);
+}
+.ex-topics .no {
+  color: var(--ink);
+}
+
 /* What a lesson shows of its part. */
 .pr-assume {
   padding-left: 1.2rem;
@@ -615,6 +825,22 @@ a.pr-row:hover {
   }
   .pr-act {
     justify-content: space-between;
+  }
+  .pr-play :is(.pr-options, .pr-model) :is(a, button) {
+    scroll-margin-bottom: 10rem;
+  }
+  /* The bar of an exam has two lines, also with a larger type: in the result, the answer has its own. */
+  .pr-act:is(.ex-play > *, :has(> .pr-verdict ~ a)) {
+    column-gap: 0.6rem;
+  }
+  .pr-act:is(.ex-play > *, :has(> .pr-verdict ~ a)) .btn {
+    padding: 10px 11px;
+  }
+  .pr-verdict:has(~ a) {
+    flex: 1 0 100%;
+  }
+  .ex-keys {
+    display: none;
   }
   .pr kbd {
     display: none;

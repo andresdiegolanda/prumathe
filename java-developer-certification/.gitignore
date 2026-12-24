@@ -3,6 +3,7 @@ downloads/
 node_modules/
 release/
 labs/out/
+assets/traces/.*
 .wrangler/
 .env
 *.log

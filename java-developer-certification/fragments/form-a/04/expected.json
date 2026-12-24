@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q12-2.java","sha256":"a2b573270a54e04c59b8e5e59a7a0c5319f817e8b59c4794be438d4f2dd16fac","kind":"prints","out":"[Dunes Dune ]\n"}
+  ]
+}

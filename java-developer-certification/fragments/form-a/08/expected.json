@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q11-3.java","sha256":"487e96e8afe6bc8b41d6650e4be55f48b4ffb2717eb5bc7dba7bb950d52f0add","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   variable n\n  location: class Main"}]},
+    {"file":"q11-3a.java","sha256":"b104273577cbf2e9557e9e648cba6a49566b54115ba0326bc838a2e691caf72d","kind":"prints","out":"2\n"},
+    {"file":"q11-3b.java","sha256":"49e30f84809bd3daf93600698640d98d6803232a23981aafdac286d7393ad2ab","kind":"prints","out":"3\n"},
+    {"file":"q11-3c.java","sha256":"829d31b639ab57289ac454a5ca02fa7c488ec55d5343e7be9751f5eedb484e7f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: possible lossy conversion from double to int"}]},
+    {"file":"q11-3d.java","sha256":"35381ebaf7965a400eba0568e074fb424f2d541d4a30e23df36d1c7005a78783","kind":"prints","out":"3\n"},
+    {"file":"q11-3e.java","sha256":"0f8e38069630a70e6462c240b7e8df672822b41cf19f0150e7b29fd1a8dbdec8","kind":"prints","out":"2\n"},
+    {"file":"q34-1.java","sha256":"fdf3b70b4120c0ce1591f9a936023ffa5bfebd956b73d885166e9eed79a800c9","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: Item cannot be converted to Book"},{"code":"compiler.err.cant.resolve.location","line":8,"message":"cannot find symbol\n  symbol:   variable pages\n  location: variable item of type Item"}]}
+  ]
+}

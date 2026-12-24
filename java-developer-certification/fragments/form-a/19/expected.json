@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q32-3a.java","sha256":"b5d00f79925d6c626fec61560b7963c3a90783bcc377d5bd03249703e2bb3842","kind":"prints","out":"ok\n"},
+    {"file":"q32-3b.java","sha256":"a3963bc689e73a91f7d09eed3f99e3262712e515e50aecfe2e52b784d58ad69b","kind":"compile-error","errors":[{"code":"compiler.err.first.statement.must.be.call.to.another.constructor","line":7,"message":"constructor is not canonical, so its first statement must invoke another constructor of class Book"}]},
+    {"file":"q32-3c.java","sha256":"f88ebb5d308705b6f4143f505e2bd3e1324fa196b9af2fe10eb8f2e282b25b2a","kind":"prints","out":"ok\n"},
+    {"file":"q32-3d.java","sha256":"218cf2b3e4c16391a4a17ca1e121f9bf91d8e29c507a3bf205f945fea1509685","kind":"compile-error","errors":[{"code":"compiler.err.invalid.canonical.constructor.in.record","line":7,"message":"invalid canonical constructor in record Book\n  (invalid parameter names in canonical constructor)"}]}
+  ]
+}

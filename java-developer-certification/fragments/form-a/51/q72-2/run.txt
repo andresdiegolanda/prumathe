@@ -1,0 +1,6 @@
+# show app/module-info.java app/app/Main.java tool/tool/Tool.java
+javac -d j json/json/Json.java
+javac -cp j -d t tool/tool/Tool.java
+jar -c -f tool.jar -C t .
+javac -p tool.jar -d out app/module-info.java app/app/Main.java
+java -p tool.jar:out -cp j -m app/app.Main

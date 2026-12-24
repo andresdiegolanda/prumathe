@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q81-2.java","sha256":"867901e6d1ac0da17548cc2de0869d82674f3ddc74f7feb7553ac8fd6c15be82","kind":"prints","out":"ok\n"},
+    {"file":"q81-2a.java","sha256":"6ea134989e4adb3e22fa1413b4db5797d92f52159766cde118c4ce6a447bcd6f","kind":"prints","out":"ok\n"},
+    {"file":"q81-2b.java","sha256":"d8c13ba540874eae6a3bb0bf77681df8a688365031f011236938e48dc4ebc0b9","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":6,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"q81-2c.java","sha256":"998508511095667241e83a01197f20bc8d8d84ffeccdb9b7fc7bdde98a9a80dc","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: bad return type in lambda expression\n    unexpected return value"}]},
+    {"file":"q81-2d.java","sha256":"8878856df0c34a7182817c5242d4f92218680203801e652baedfd250eb50325a","kind":"prints","out":"ok\n"}
+  ]
+}

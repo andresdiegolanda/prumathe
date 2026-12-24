@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q101-1.java","sha256":"22886f5c0d712e062e37fd67ee4113d4ec2e442112401a0f1f68faa8ae2cacef","kind":"prints","out":"Ana owes {0} 1,250\n"},
+    {"file":"q101-2.java","sha256":"e9f83e2ce7a8838cad7cfdc6db05592654206a3a2758c10f4bbe697c2231a340","kind":"throws","exception":"java.time.format.DateTimeParseException","message":"Text '9:05' could not be parsed at index 0","line":11,"out":"9:05 "}
+  ]
+}

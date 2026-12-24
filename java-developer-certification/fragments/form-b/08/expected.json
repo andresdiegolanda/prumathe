@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q11-2.java","sha256":"fb8c62b41e8544ce0cb0430916cbd9301db660476a4e6f811c9317fda296f661","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   variable x\n  location: class Main"}]},
+    {"file":"q11-2a.java","sha256":"9fe86c59e724f8388e8d8896ac2e41bc449058094c83d1817a4acf2bc8022b17","kind":"prints","out":"5\n"},
+    {"file":"q11-2b.java","sha256":"b40f94b05b2a8be8420d1ee13f9ba3f6cab3e8a626eaecd883c3a4b11cb1cf40","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: int cannot be converted to java.lang.Long"}]},
+    {"file":"q11-2c.java","sha256":"3f06e7277777cdcdaa9589d78f8dbfe6c4075211fda3ece9226756ec04405b82","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":4,"message":"incompatible types: java.lang.Integer cannot be converted to short"}]},
+    {"file":"q11-2d.java","sha256":"b1bad3cc372d0769b640e30eb1e5c90dfb16fef463d0a308a2f1e8d991cc83ed","kind":"prints","out":"5\n"}
+  ]
+}

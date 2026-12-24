@@ -1,0 +1,8 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q35-2.java","sha256":"a097b45e78268c2478c79737a5ef59a0fc420a66d7a0c11b8e0378aa280dd188","kind":"prints","out":"cb"},
+    {"file":"qe2-1.java","sha256":"205a53df98bd9f87f0a7d2aa2945626f7d8c23c49c743243e62a2986e6d67ff1","kind":"compile-error","errors":[{"code":"compiler.err.static.methods.cannot.be.annotated.with.override","line":8,"message":"static methods cannot be annotated with @Override"},{"code":"compiler.err.method.does.not.override.superclass","line":13,"message":"method does not override or implement a method from a supertype"}]}
+  ]
+}

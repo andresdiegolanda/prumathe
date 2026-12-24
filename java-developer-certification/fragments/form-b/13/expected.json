@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q21-1.java","sha256":"2d7abfdc01c81577d224ca5564436167e970a5d82035a7afdc21b6f9cf0c24e6","kind":"prints","out":"5\n2\n2\n"},
+    {"file":"q21-1a.java","sha256":"ddcbacc072ceefc2eaf2c40dec6e3d751f719580cb8060735c0578bbd471460d","kind":"compile-error","errors":[{"code":"compiler.err.continue.outside.switch.expression","line":6,"message":"attempt to continue out of a switch expression"}]},
+    {"file":"q21-1b.java","sha256":"779fa8ec042b1de934be2e40c8ad0231117df22409eb204a4f0fa4c0e4bded8b","kind":"throws","exception":"java.lang.Error","line":6,"out":"5\n"},
+    {"file":"q21-1c.java","sha256":"1bbba78181bd07af0485ead1a219477fc887a2445b31c5a4e95b6779f19381e0","kind":"compile-error","errors":[{"code":"compiler.err.return.outside.switch.expression","line":6,"message":"attempt to return out of a switch expression"}]},
+    {"file":"q21-1d.java","sha256":"e61d9002704fdda952c0a02137603ad3e3385fd4ebb188087b3b388ce0a2bad5","kind":"prints","out":"5\n4\n2\n"},
+    {"file":"q21-1e.java","sha256":"a91c6e2a83d79c8591d7adcc70ce5fe8c58eebd8577258af3d3d9e502f0a4caf","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":6,"message":"';' expected"},{"code":"compiler.err.expected3","line":6,"message":"case, default, or '}' expected"},{"code":"compiler.err.expected3","line":6,"message":"case, default, or '}' expected"}]},
+    {"file":"q21-3.java","sha256":"b06823dfbae5244ca103a33a8995f2ce3c722f750669e9ac08df2bb0f32b4829","kind":"prints","out":"c\n"}
+  ]
+}

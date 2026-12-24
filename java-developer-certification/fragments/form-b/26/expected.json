@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q35-2.java","sha256":"844b8f10c2f03672dc75b897901297601cf2bb488c41c445761f2bcd7c7afd0a","kind":"compile-error","errors":[{"code":"compiler.err.local.classes.cant.extend.sealed","line":6,"message":"anonymous classes must not extend sealed classes"}]}
+  ]
+}

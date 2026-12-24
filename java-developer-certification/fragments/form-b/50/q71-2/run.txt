@@ -1,0 +1,2 @@
+# show plug/module-info.java plug/plug/Saw.java
+javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main

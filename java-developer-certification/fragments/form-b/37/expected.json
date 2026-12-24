@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q51-3.java","sha256":"4443af431eb7aa87dc4f68a4938719f303f514f16a7597ffaa683fb73be2f317","kind":"prints","out":"[a, b, c]\n"},
+    {"file":"q51-3a.java","sha256":"2626b3d09a0536ab33ed4216a7c0ffcd2afcf09341a7f2d7500ff647953e5585","kind":"prints","out":"[c, a, b]\n"},
+    {"file":"q51-3b.java","sha256":"eb3d31aa72dbcbc3afb22cced77b60306f77458a5380ebeb28a23985929ed825","kind":"prints","out":"[a, b, c]\n"},
+    {"file":"q51-3c.java","sha256":"81956b6ed08101b3845cf3b6b587019abdae1e8b9aa8630f125b6e184ef3f1c3","kind":"prints","out":"[c, a, b]\n"},
+    {"file":"q51-3d.java","sha256":"5d7f51c17b25676fcf81e63b5ecc01b36c5fb3751aaf1fce4c206d2edf9cf298","kind":"prints","out":"[a, b, c]\n"}
+  ]
+}

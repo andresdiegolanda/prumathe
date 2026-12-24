@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q71-1","sha256":"b3bc453d90fba1a50ffd482b4b282b084d7c96570bc0c0f0cba61dd34b5dc171","kind":"prints","out":"missing\n","runs":[{"run":"javac -d out --module-source-path . -m app,lib","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":0,"out":"missing\n"}]},
+    {"file":"q71-1a","sha256":"c1ead97c9d62269303a744dff4690679d96f0d90ceeb0e721b9848504fbe3f08","kind":"prints","out":"missing\n","runs":[{"run":"javac -d out --module-source-path . -m app,lib","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":0,"out":"missing\n"}]},
+    {"file":"q71-1b","sha256":"38e4d20f28df3c2b602bc4e0736b1e97468de4921107a432fdb1a37ef0a7bdc5","kind":"prints","out":"found\n","runs":[{"run":"javac -d out --module-source-path . -m app,lib","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":0,"out":"found\n"}]},
+    {"file":"q71-1c","sha256":"8cf8174c77156c3adee012aa6f5900e0182f9f3dd64c981eefc8d9dcd5c4d174","kind":"prints","out":"missing\n","runs":[{"run":"javac -d out --module-source-path . -m app,lib","exit":0,"out":""},{"run":"java --module-path out/app:out/lib -m app/app.Main","exit":0,"out":"missing\n"}]},
+    {"file":"q71-1d","sha256":"a7de3f1d4a68f7fa95dce41ab4301bdfcf87742ce435b37fda4ef3385e9aad65","kind":"prints","out":"found\n","runs":[{"run":"javac -d out --module-source-path . -m app,lib","exit":0,"out":""},{"run":"java -p out --add-modules lib -m app/app.Main","exit":0,"out":"found\n"}]}
+  ]
+}

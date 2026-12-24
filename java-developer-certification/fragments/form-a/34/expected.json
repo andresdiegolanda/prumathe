@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q61-2a.java","sha256":"d53fe6ef59192704c6725bd9d0d541b4079a8c8df640fada0ce6f0ebba3d49e8","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: bad return type in lambda expression\n    missing return value"}]},
+    {"file":"q61-2b.java","sha256":"df380c8b60211539671958496abb9e0d51993c0c97835722b2ec5ed44927f035","kind":"prints","out":"ok\n"},
+    {"file":"q61-2c.java","sha256":"c4601ec0c038790885fc01da3a3655fadae1f5010e7a6ad16fdf65dd9e8fbdf9","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: bad return type in lambda expression\n    void cannot be converted to java.lang.Runnable"}]},
+    {"file":"q61-2d.java","sha256":"451c177eed093d5a26f7fad0012d04f4707da5d62934ada7b40bc0d5ca2e8d8f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: bad return type in method reference\n    void cannot be converted to java.lang.Runnable"}]},
+    {"file":"q61-2e.java","sha256":"7234a20fff8a59977dbdf1ad336b89366d5942b59f165c8cb2ac44fa9fcf871d","kind":"prints","out":"ok\n"},
+    {"file":"q61-4.java","sha256":"b8ae3d11bcb745c64f86001bd768adf8acb370bc7321fed6382de6e8beb8ce29","kind":"prints","out":"28\n"}
+  ]
+}

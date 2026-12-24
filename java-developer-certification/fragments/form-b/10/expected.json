@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q12-1.java","sha256":"73de342ed232d5a6ff5793543112bd26fa41045c420830e2e9253cadcd75cf34","kind":"throws","exception":"java.lang.StringIndexOutOfBoundsException","message":"Index 3 out of bounds for length 3","line":6,"out":""}
+  ]
+}

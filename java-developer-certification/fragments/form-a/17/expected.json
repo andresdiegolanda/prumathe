@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q33-1.java","sha256":"c0e9ba63a2c905fb81374d8d3d713f81de52e0b2ce69d032822336c45a0106a6","kind":"prints","out":""},
+    {"file":"q33-1a.java","sha256":"e3631f3690087e6602094f637d1a5d13ddc91a5687c164f5522adaf6be6e6e30","kind":"prints","out":"double, int"},
+    {"file":"q33-1b.java","sha256":"eb772b7ac113925289968aa63b2f7596f118681b59f7b6609d42ba587af728d3","kind":"compile-error","errors":[{"code":"compiler.err.ref.ambiguous","line":3,"message":"reference to show is ambiguous\n  both method show(int,double) in Main and method show(double,int) in Main match"}]},
+    {"file":"q33-1c.java","sha256":"a3b1b68f9314f7e9f29a10e840a54141a1e3d4c9c2f5d479de7d70754bae3940","kind":"prints","out":"int, double"},
+    {"file":"q33-1d.java","sha256":"8745b8a3d886b871877059377d326e11078854ad56852964adc3d69f4085e0d4","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbols","line":3,"message":"no suitable method found for show(double,long)\n    method Main.show(int,double) is not applicable\n      (argument mismatch; possible lossy conversion from double to int)\n    method Main.show(double,int) is not applicable\n      (argument mismatch; possible lossy conversion from long to int)"}]}
+  ]
+}

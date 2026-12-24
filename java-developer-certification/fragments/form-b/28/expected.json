@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"qe3-1.java","sha256":"066bcd60dc064185c516dab93e07a7e50717c368c4855b89ba6662064bc45ba8","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":9,"message":"incompatible types: java.util.Comparator<java.lang.Number> cannot be converted to java.util.Comparator<? super java.lang.Object>"},{"code":"compiler.err.prob.found.req","line":11,"message":"incompatible types: java.util.Comparator<java.lang.Number> cannot be converted to java.util.Comparator<java.lang.Integer>"}]}
+  ]
+}

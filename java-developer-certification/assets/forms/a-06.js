@@ -1,0 +1,80 @@
+/* Form A, topic 6: Working with Streams and Lambda expressions. How a question is written is in docs/TEACHING.md. */
+window.JavaForms.add('a', 6, ({ B, Q, O, yes, is, say, RESULT, PRINTS }) => ({
+  rules: {
+    'api-int-predicate': ['Java SE 21 API: IntPredicate', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/IntPredicate.html', '2026-12-24'],
+  },
+  questions: [
+    Q(
+      '6.1-2',
+      34,
+      'interface-that-does-not-fit',
+      B('Which expressions can be assigned to a variable of type Supplier<Runnable>?', '¿Qué expresiones se pueden asignar a una variable de tipo Supplier<Runnable>?'),
+      [
+        O('() -> { }', is.ran('a', { ...is.prints('ok'), show: { lambdas: true } }), B('That is a Runnable. The get of the Supplier has to return one, and this block returns nothing.', 'Eso es un Runnable. El get del Supplier tiene que devolver uno, y este bloque no devuelve nada.')),
+        yes('() -> () -> { }', is.ran('b', { ...is.prints('ok'), show: { lambdas: true } }), B('get returns what is after the first arrow: another lambda, which takes nothing and returns nothing.', 'get devuelve lo que está después de la primera flecha: otra lambda, que no recibe ni devuelve nada.')),
+        O('() -> System.out.println()', is.ran('c', { ...is.prints('ok'), show: { lambdas: true } }), B('get would return the result of println, which is void, and not something that prints when it is run.', 'get devolvería el resultado de println, que es void, y no algo que imprima cuando lo corran.')),
+        O('System.out::println', is.ran('d', { ...is.prints('ok'), show: { lambdas: true } }), B('The reference would be the get itself, and println returns no Runnable.', 'La referencia sería el get mismo, y println no devuelve ningún Runnable.')),
+        yes('() -> System.out::println', is.ran('e', { ...is.prints('ok'), show: { lambdas: true } }), B('get returns the reference, and it fits a Runnable: there is a println with no arguments.', 'get devuelve la referencia, y ella entra en un Runnable: hay un println sin argumentos.')),
+      ],
+      ['jls-15.27.3', 'jls-15.13.2'],
+      {},
+    ),
+    Q(
+      '6.1-3',
+      39,
+      null,
+      PRINTS,
+      [
+        O('false false true', is.prints('false false true'), B('allMatch does not ask for some element that passes. It is false only if one fails, and there is none.', 'allMatch no pide que alguno pase. Es false solo si alguno falla, y no hay ninguno.')),
+        O('false false false', is.prints('false false false'), B('With no elements, only anyMatch is false: it is the one that needs somebody.', 'Sin elementos, solo anyMatch es false: es la que necesita a alguien.')),
+        yes('false true true', is.prints('false true true'), B('big is empty. Nobody passes, so anyMatch is false; nobody fails, so allMatch is true; and nobody passes, so noneMatch is true.', 'big está vacía. No pasa nadie, y anyMatch es false; no falla nadie, y allMatch es true; y como no pasa nadie, noneMatch es true.')),
+        O('true false false', is.prints('true false false'), B('96 and 88 are over 50, but neither one got into big: the filter of line 5 stopped them.', '96 y 88 pasan de 50, pero ninguno llegó a big: los frenó el filter de la línea 5.')),
+      ],
+      'api-stream',
+      { after: 12, mark: ['a', 'b', 'c', 'out'], show: { inside: true } },
+    ),
+    Q(
+      '6.1-4',
+      34,
+      null,
+      PRINTS,
+      [
+        O('278', is.prints('278'), B('That is how high || low && even reads, because there && goes first. Here each method is called on what is to its left, and the 7 still has to be even.', 'Así se lee high || low && even, porque ahí && va primero. Acá cada método se llama sobre lo que tiene a la izquierda, y al 7 todavía le falta ser par.')),
+        yes('28', is.prints('28'), B('or returns a new predicate, and the and is called on that one, whole: a number has to be high or low, and besides that, even.', 'or devuelve un predicado nuevo, y el and se llama sobre ese, entero: un número tiene que ser high o low, y además even.')),
+        O('1278', is.prints('1278'), B('When high says yes, or does not ask low. But that skips only low: the answer of the or still has to go through the and.', 'Cuando high dice que sí, or no le pregunta a low. Pero eso saltea solo a low: la respuesta del or todavía tiene que pasar por el and.')),
+        O('2468', is.prints('2468'), B('The last one does not replace the others. 4 and 6 are even, but they are neither high nor low, and with a no from the or, the and does not ask even.', 'El último no reemplaza a los otros. 4 y 6 son pares, pero no son high ni low, y con un no del or, el and no le pregunta a even.')),
+      ],
+      'api-int-predicate',
+      { after: 11, mark: ['out'], show: { lambdas: true } },
+    ),
+    Q(
+      '6.2-1',
+      40,
+      'what-grouping-returns',
+      RESULT,
+      [
+        O(say.prints('{2=[I], 4=[E, D]}'), is.prints('{2=[I], 4=[E, D]}'), B('groupingBy keeps lists when nobody says anything else. Here the last collector is joining, and it gives a String.', 'groupingBy guarda listas cuando nadie dice otra cosa. Acá el último collector es joining, y da un String.')),
+        O(say.prints('{2=It, 4=Emma-Dune}'), is.prints('{2=It, 4=Emma-Dune}'), B('mapping changes each element before it goes on to joining: only its first letter arrives.', 'mapping cambia cada elemento antes de que siga a joining: llega solo su primera letra.')),
+        O(say.throws('IllegalStateException'), is.throws('IllegalStateException'), B('That is toMap with a repeated key. groupingBy is for that: it puts them together.', 'Eso es toMap con una clave repetida. groupingBy es para eso: las junta.')),
+        yes(say.prints('{2=I, 4=E-D}'), is.prints('{2=I, 4=E-D}'), B('The key is the length of the whole text. The value, the first letters of its group, joined.', 'La clave es el largo del texto entero. El valor, las primeras letras de su grupo, unidas.')),
+        O(say.noCompile, is.noCompile, B('joining asks for text, and substring gives a String.', 'joining pide texto, y substring da un String.')),
+      ],
+      'api-collectors',
+      { after: 14, mark: ['out'] },
+    ),
+    Q(
+      '6.2-2',
+      40,
+      'reduce-with-no-start',
+      B('This program does not compile. Which text makes it compile, written in place of lines 6 and 7?', 'Este programa no compila. ¿Qué texto hace que compile, escrito en el lugar de las líneas 6 y 7?'),
+      [
+        O('.reduce("", (x, s) -> x + s.length());', is.ran('a', { ...is.prints('9'), show: { inside: true } }), B('That compiles as a reduce of texts, and gives a String, not an int.', 'Eso compila como un reduce de textos, y da un String, no un int.')),
+        O('.map(s -> s.length()).reduce((x, y) -> x + y);', is.ran('b', { ...is.prints('9'), show: { inside: true } }), B('The elements are already numbers, but with no starting value what comes out is an Optional<Integer>.', 'Los elementos ya son números, pero sin un valor inicial lo que sale es un Optional<Integer>.')),
+        yes('.reduce(0, (x, s) -> x + s.length(), Integer::sum);', is.ran('c', is.prints('9')), B('When the result is not of the type of the elements, reduce asks for three arguments: the last one joins two partial results.', 'Cuando el resultado no es del tipo de los elementos, reduce pide tres argumentos: el último junta dos resultados parciales.')),
+        O('.mapToInt(s -> s.length()).reduce((x, y) -> x + y);', is.ran('d', { ...is.prints('9'), show: { inside: true } }), B('In an IntStream too, a reduce with no starting value gives an optional: OptionalInt.', 'También en un IntStream, un reduce sin valor inicial da un opcional: OptionalInt.')),
+      ],
+      ['api-stream', 'api-int-stream'],
+      { show: { inside: true } },
+    ),
+  ],
+}));

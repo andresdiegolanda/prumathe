@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q32-3a.java","sha256":"6e214c84984256bafac08929aa24cc34ecd777c3c043b8996e67dd461faa0a63","kind":"prints","out":"ok\n"},
+    {"file":"q32-3b.java","sha256":"46a896c202bf55a95d85885c6c0a90f6ad093418806a580c17de2e94ea771284","kind":"compile-error","errors":[{"code":"compiler.err.cant.assign.val.to.var","line":8,"message":"cannot assign a value to final variable pages"}]},
+    {"file":"q32-3c.java","sha256":"dbbe550017ae303427f86751699b39ec819ca1a8c525490040c5cc18a6063214","kind":"prints","out":"ok\n"},
+    {"file":"q32-3d.java","sha256":"19f7dee1b64752ef58344c172348d326e8225a85a427ef432dd09746ea1072d0","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":8,"message":"non-static record component pages cannot be referenced from a static context"}]}
+  ]
+}

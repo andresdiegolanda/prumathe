@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q51-3.java","sha256":"811d0ab9cbcbdd794fcb19b2ac7b320062665d0147889d2bbb55d280aa043899","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":7,"message":"method sort in class java.util.ArrayList<E> cannot be applied to given types;\n  required: java.util.Comparator<? super java.lang.String>\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q51-3a.java","sha256":"4f96c3507e4946539fa0c70388c7135de3aba911cda0c26a326e6effe0cb4058","kind":"prints","out":"[cc, bb, a]\n"},
+    {"file":"q51-3b.java","sha256":"ba85fa69b278dfeb735cdda6d3fae9dbc7d95c624bcedb2f6e27b21bf6fdbcdf","kind":"prints","out":"[bb, cc, a]\n"},
+    {"file":"q51-3c.java","sha256":"44621d1124bb68c1307f11ab01c610d71dc8049e10fde12d173bd0beb827c745","kind":"prints","out":"[cc, bb, a]\n"},
+    {"file":"q51-3d.java","sha256":"e713b4cf36ea56d09083e8427e930b6aa63ba638d7e99a8b61390065e435c58c","kind":"prints","out":"[bb, cc, a]\n"},
+    {"file":"q51-3e.java","sha256":"0ee50b413d242b9a5ab7761043a54806cadb4bea836dc91fb6021844eef05ffc","kind":"prints","out":"[cc, bb, a]\n"}
+  ]
+}

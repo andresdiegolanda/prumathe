@@ -11,9 +11,23 @@
    a recording does not end as the record of its program says.
    Of the exam layer (assets/bank) it fails when a question has no record, when its right options
    are not the ones the record gives, when it lacks a feedback, a trap of the catalog, its source or
-   one of the two languages, when the right option can be guessed by its length or its place, when a
+   one of the two languages, when the text of an option is not what it states, or its code is not in
+   its program, when the right option can be guessed by its length or its place, when a
    lesson does not have the questions of the plan, and when a fragment is there twice, or is the one
    of a checkpoint question.
+   Of the exam forms (assets/forms) it fails for the same reasons, and besides when an identifier
+   is there twice, when an objective has more questions than the plan of assets/forms.js, when a
+   program is one of the bank, of the traps, of the checkpoints, of the models or of the labs, when a
+   question without code has the stem of one of the bank or of a checkpoint, when two files give the
+   same rule key another title or another address, and when a published form is not whole. A form that
+   is being written passes, and it says how many questions are left. A program that is another one with
+   other names and other values is said and does not fail.
+   Of the game and of the exam room it fails when the nightly build of a date is not the same twice,
+   depends on the order of the files or does not change with the date; when the streak goes on after a
+   day without it; when an uncaught exception leaves a question out; when the ranks have a gap or the
+   last one does not ask for everything; when the score of a known sheet is another one; when what an
+   earlier version kept in the browser is lost, or a damaged part of it takes the others with it; and
+   when the entrance or a page offers an exam form that is not published, or does not offer one that is.
    Of the coverage matrix it fails when an objective has no lesson, no lab program or no bank
    question, when a lesson is counted twice or not at all, and when its totals are not those of the
    course.
@@ -29,6 +43,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { bare, shape } from './alike.mjs';
 import { chosenOf, codeOf, commandsOf as runOf, dataOf, filesOf, isProject, textOf } from './project.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -209,7 +224,7 @@ for (const f of ['assets/figures.js', 'assets/glossary.js', 'assets/reference.js
 const { JAVA_MODELS: models, JAVA_REFERENCE: refs, JAVA_GLOSSARY: glossary, JavaMemory: memory } = world.window;
 const traces = world.window.JAVA_TRACES || {};
 // The recordings of the questions and of the traps come from fragments; the others, from models.
-const treeOf = (key) => (/^(control|bank|traps)\//.test(key) ? 'fragments' : 'models');
+const treeOf = (key) => (/^(control|bank|traps|form-[ab])\//.test(key) ? 'fragments' : 'models');
 // A recording is another run of a program that has a record: same text, same JDK, same end.
 for (const [key, t] of Object.entries(traces)) {
   const where = `assets/traces (${key})`;
@@ -351,9 +366,9 @@ for (const f of course.faq) {
   for (const s of f.see ?? []) if (!written.has(s)) fail('assets/curriculum.js', `a frequent question sends to ${s}, which is not a written lesson`);
 }
 // What the build generates from the fragments is the code that was recorded.
-const shown = { ...load('assets/fragments.js', 'JAVA_FRAGMENTS'), ...load('assets/fragments-bank.js', 'JAVA_FRAGMENTS') };
+const shown = { ...load('assets/fragments.js', 'JAVA_FRAGMENTS'), ...load('assets/fragments-bank.js', 'JAVA_FRAGMENTS'), ...load('assets/fragments-forms.js', 'JAVA_FRAGMENTS') };
 for (const [key, r] of results) {
-  if (!/^(control|bank|traps|exam|picture)\//.test(key)) continue;
+  if (!/^(control|bank|traps|form-[ab]|picture)\//.test(key)) continue;
   if (!shown[key] || shown[key].kind !== r.kind || sha(shown[key].code + '\n') !== r.sha256) fail('assets/fragments.js', `is behind ${key}; run node scripts/build.mjs`);
 }
 
@@ -361,9 +376,10 @@ for (const [key, r] of results) {
 const banks = files.filter((f) => /^assets\/bank\/\d\d\.js$/.test(f)).sort();
 for (const f of ['assets/bank.js', ...banks]) vm.runInNewContext(read(f), world);
 const Bank = world.window.JavaBank, layer = Object.values(Bank.lessons);
-const ruled = (at, key) => {
-  const [title, url, day] = refs.rules[key] ?? [];
-  if (!title || !/^https:\/\/(docs\.oracle\.com\/|dev\.java\/|openjdk\.org\/jeps\/)/.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(at, `names the source ${key}, which assets/reference.js does not have with its title, its official address and the day it was read`);
+const official = ([title, url, day] = []) => !!title && /^https:\/\/(docs\.oracle\.com\/|dev\.java\/|openjdk\.org\/jeps\/)/.test(url) && /^\d{4}-\d{2}-\d{2}$/.test(day);
+// own has the rules that the file of a form adds to the ones of assets/reference.js.
+const ruled = (at, key, own = null) => {
+  if (!official(own?.[key] ?? refs.rules[key])) fail(at, `names the source ${key}, which ${own ? 'neither its file nor assets/reference.js has' : 'assets/reference.js does not have'} with its title, its official address and the day it was read`);
 };
 // The drawing a question or a trap opens, checked as the scene of a lesson.
 const drawing = (at, lesson, key, see) => {
@@ -373,11 +389,59 @@ const drawing = (at, lesson, key, see) => {
 };
 const used = new Set(), trapIds = new Set(), bankIds = new Set();
 let bankQuestions = 0, bankTraps = 0, bankCards = 0;
-const places = (at, list) => {
-  const n = [];
-  for (const q of list) for (const i of q.right) n[i] = (n[i] ?? 0) + 1;
-  const total = n.reduce((a, b) => a + (b ?? 0), 0), most = Math.max(...n.map((x) => x ?? 0));
-  if (most > total / 3) fail(at, `has ${most} of its ${total} right options in place ${String.fromCharCode(65 + n.indexOf(most))}: no place can have more than a third`);
+const places = (at, list, round = (x) => x) => {
+  const n = [0, 0, 0, 0, 0, 0];
+  for (const q of list) for (const i of q.right) n[i]++;
+  const total = n.reduce((a, b) => a + b, 0), most = Math.max(...n);
+  if (most > round(total / 3)) fail(at, `has ${most} of its ${total} right options in place ${String.fromCharCode(65 + n.indexOf(most))}: no place can have more than a third`);
+};
+// What an option can state, and whether its text says it: its output and its exception, word by word
+// and in order, or, when the option is code, that code in its program.
+const STATES = ['kind', 'line', 'thrownAt', 'errorAt', 'lost', 'count', 'cites'];
+const wordsOf = (s) => s.match(/[\p{L}\p{N}]+/gu) ?? [], tight = (s) => s.replace(/\s+/g, '');
+const saysIt = (text, state) => {
+  const need = [...wordsOf(state.out ?? ''), ...(state.exception ? [state.exception.split('.').pop()] : [])];
+  let found = 0;
+  for (const word of wordsOf(text)) if (word === need[found]) found++;
+  return found === need.length;
+};
+// What a question of the bank and one of a form have to be, whatever else each one is.
+const question = (at, q, lesson, own = null) => {
+  if (!both(q.stem)) fail(at, 'needs its stem in both languages');
+  else if (q.stem.en === q.stem.es) fail(at, 'has the same stem in both languages');
+  if (!q.source.length) fail(at, 'has no source');
+  q.source.forEach((s) => ruled(at, s, own));
+  if (q.options.length < 4 || q.options.length > 6) fail(at, `has ${q.options.length} options; a question has from four to six`);
+  if (!q.right.length || q.right.length === q.options.length) fail(at, 'needs at least a right option and a wrong one');
+  if (results.has(q.fragment)) {
+    used.add(q.fragment);
+    drawing(at, lesson, q.fragment, q.see);
+  } else if (!q.options.every((o) => o.is?.ran)) fail(at, `has no record of ${q.fragment}; run node scripts/verify.mjs`);
+  q.options.forEach((o, i) => {
+    const L = String.fromCharCode(65 + i);
+    if (!both(o.text)) fail(at, `option ${L} needs its text in both languages`);
+    else if (q.options.slice(0, i).some((x) => x.text?.en === o.text.en || x.text?.es === o.text.es)) fail(at, `option ${L} has the text of another option`);
+    if (!both(o.feedback)) fail(at, `option ${L} has no feedback in both languages`);
+    else if (o.feedback.en === o.feedback.es) fail(at, `option ${L} has the same feedback in both languages`);
+    if (typeof o.is !== 'object' || !STATES.some((k) => o.is?.[k] !== undefined)) return fail(at, `option ${L} states nothing that can be compared, and names no source`);
+    if (o.is.cites) return ruled(at, o.is.cites, own);
+    const key = Bank.fragmentOf(q, o), r = results.get(key);
+    if (o.is.ran) {
+      used.add(key);
+      if (!r) return fail(at, `option ${L} has no record of ${key}; run node scripts/verify.mjs`);
+      drawing(at, lesson, key, o.is);
+      // Code is the same text in both languages.
+      if (both(o.text) && o.text.en === o.text.es && shown[key] && !tight(shown[key].code).includes(tight(o.text.en))) fail(at, `option ${L} is ${JSON.stringify(o.text.en)}, and ${key} does not have that code`);
+    } else if (both(o.text)) for (const lang of ['en', 'es']) if (!saysIt(o.text[lang], o.is)) fail(at, `option ${L} says in ${lang} ${JSON.stringify(o.text[lang])}, and it states ${JSON.stringify(o.is)}`);
+    if (r && Bank.agrees(o.is, r, traces[key], memory) !== q.right.includes(i)) fail(at, `${q.right.includes(i) ? 'marks as right option ' + L + ', and' : 'does not mark as right option ' + L + ', and'} ${key} did ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
+  });
+  if (q.kind === 'result' && !(q.options.some((o) => o.is?.kind === 'compile-error') && q.options.some((o) => o.is?.kind === 'throws'))) fail(at, 'asks for the result, so its options have to include that it does not compile and that it throws an exception');
+  for (const lang of ['en', 'es']) {
+    const long = (i) => q.options[i].text?.[lang]?.length ?? 0, most = Math.max(...q.right.map(long));
+    if (!q.options.some((_, i) => !q.right.includes(i) && long(i) >= most)) fail(at, `its right option is the longest one in ${lang}`);
+    const said = { 2: { en: 'two', es: 'dos' }, 3: { en: 'three', es: 'tres' } }[q.right.length]?.[lang];
+    if (q.right.length > 1 && !q.stem?.[lang]?.includes(said)) fail(at, `does not say in ${lang} how many options are right`);
+  }
 };
 if (banks.length !== layer.length) fail('assets/bank', `has ${banks.length} files and ${layer.length} lessons`);
 for (const l of layer) {
@@ -415,49 +479,109 @@ for (const l of layer) {
     bankQuestions++;
     if (!/^[a-z0-9-]+\/q\d+$/.test(q.id) || bankIds.has(q.id)) fail(at, 'needs an id of its own: q and a number');
     bankIds.add(q.id);
-    if (!both(q.stem)) fail(at, 'needs its stem in both languages');
     if (!l.traps.some((x) => x.id === q.trap)) fail(at, `sets the trap ${q.trap}, which its lesson does not have in the catalog`);
-    if (!q.source.length) fail(at, 'has no source');
-    q.source.forEach((s) => ruled(at, s));
-    if (q.options.length < 4 || q.options.length > 6) fail(at, `has ${q.options.length} options; a question of the bank has from four to six`);
-    if (!q.right.length || q.right.length === q.options.length) fail(at, 'needs at least a right option and a wrong one');
-    const own = results.get(q.fragment);
-    if (own) {
-      used.add(q.fragment);
-      drawing(at, lesson, q.fragment, q.see);
-    } else if (!q.options.every((o) => o.is?.ran)) fail(at, `has no record of ${q.fragment}; run node scripts/verify.mjs`);
-    q.options.forEach((o, i) => {
-      const L = String.fromCharCode(65 + i);
-      if (!both(o.text)) fail(at, `option ${L} needs its text in both languages`);
-      if (!both(o.feedback)) fail(at, `option ${L} has no feedback in both languages`);
-      if (!o.is) return fail(at, `option ${L} states nothing that can be compared, and names no source`);
-      if (o.is.cites) return ruled(at, o.is.cites);
-      const key = Bank.fragmentOf(q, o), r = results.get(key);
-      if (o.is.ran) {
-        used.add(key);
-        if (!r) return fail(at, `option ${L} has no record of ${key}; run node scripts/verify.mjs`);
-        drawing(at, lesson, key, o.is);
-      }
-      if (r && Bank.agrees(o.is, r, traces[key], memory) !== q.right.includes(i)) fail(at, `${q.right.includes(i) ? 'marks as right option ' + L + ', and' : 'does not mark as right option ' + L + ', and'} ${key} did ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
-    });
-    if (q.kind === 'result' && !(q.options.some((o) => o.is?.kind === 'compile-error') && q.options.some((o) => o.is?.kind === 'throws'))) fail(at, 'asks for the result, so its options have to include that it does not compile and that it throws an exception');
-    for (const lang of ['en', 'es']) {
-      const long = (i) => q.options[i].text?.[lang]?.length ?? 0, most = Math.max(...q.right.map(long));
-      if (!q.options.some((_, i) => !q.right.includes(i) && long(i) >= most)) fail(at, `its right option is the longest one in ${lang}`);
-      const said = { 2: { en: 'two', es: 'dos' }, 3: { en: 'three', es: 'tres' } }[q.right.length]?.[lang];
-      if (q.right.length > 1 && !q.stem?.[lang]?.includes(said)) fail(at, `does not say in ${lang} how many options are right`);
-    }
+    question(at, q, lesson);
   }
   places(where, l.bank);
 }
 if (layer.length) places('assets/bank', layer.flatMap((l) => l.bank));
-for (const key of results.keys()) if (/^(bank|traps)\//.test(key) && !used.has(key)) fail(`fragments/${key}.java`, 'is used by no question and no trap');
+
+// The exam forms (assets/forms.js and assets/forms/a-01.js to b-10.js), apart from the bank.
+vm.runInNewContext(read('assets/forms.js'), world, { filename: 'assets/forms.js' });
+const Forms = world.window.JavaForms, FORMS = 'assets/forms.js', due = Object.values(Forms.plan).reduce((a, b) => a + b, 0);
+const topicOf = (id) => exam.topics.find((x) => x.objectives.some((o) => o.id === id))?.id;
+if (due !== exam.questions) fail(FORMS, `plans ${due} questions, and the exam has ${exam.questions}`);
+for (const id of exam.topics.flatMap((x) => x.objectives.map((o) => o.id))) if (!(Forms.plan[id] >= 1)) fail(FORMS, `plans no question of objective ${id}`);
+for (const id of Object.keys(Forms.plan)) if (!topicOf(id)) fail(FORMS, `plans objective ${id}, which is in no topic of the exam`);
+for (const { id } of exam.expected) if (!Forms.plan[Forms.inside[id]]) fail(FORMS, `does not say in which objective ${id} counts`);
+// Each file is one form and one topic, the ones of its name.
+const formOf = new Map();
+for (const f of files.filter((x) => x.startsWith('assets/forms/') && x !== 'assets/forms/index.js').sort()) {
+  const [, form, topic] = /^assets\/forms\/([ab])-(0[1-9]|10)\.js$/.exec(f) ?? [], before = Forms.files.length;
+  if (!form) {
+    fail(f, 'is not the file of a form and a topic: a-01.js to a-10.js and b-01.js to b-10.js');
+    continue;
+  }
+  try {
+    vm.runInNewContext(read(f), world, { filename: f });
+  } catch (e) {
+    fail(f, `does not load: ${e.message} (${/assets\/forms\/[\w-]+\.js:\d+/.exec(e.stack)?.[0] ?? f})`);
+    continue;
+  }
+  const made = Forms.files.slice(before);
+  if (made.length !== 1 || made[0].form !== form || made[0].topic !== Number(topic)) fail(f, `has to add the questions of form ${form} and topic ${Number(topic)}, once: JavaForms.add('${form}', ${Number(topic)}, ...)`);
+  else formOf.set(made[0], f);
+}
+const formIds = new Map(), formRules = new Map(Object.entries(refs.rules).map(([key, rule]) => [key, [rule, 'assets/reference.js']]));
+// What a stem asks, without how many to choose and without its signs.
+const plain = (s) => s.toLowerCase().replace(/(choose|elegí) (two|three|dos|tres)\.?\s*$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const stems = new Map([
+  ...layer.flatMap((l) => l.bank.map((q) => [q.stem, `assets/bank/${String(l.number).padStart(2, '0')}.js question ${q.id}`])),
+  ...course.lessons.flatMap((l) => l.quiz.map((q, i) => [q.question, `question ${i + 1} of the checkpoint of lesson ${l.id}`])),
+].flatMap(([s, from]) => (both(s) ? [[plain(s.en), from], [plain(s.es), from]] : [])));
+for (const [own, where] of formOf) {
+  for (const [key, rule] of Object.entries(own.rules)) {
+    if (!official(rule)) fail(where, `its rule ${key} needs its title, its official address and the day it was read`);
+    const [other, from] = formRules.get(key) ?? [];
+    // The day can be another one: each file says when it read the page.
+    if (other && (other[0] !== rule[0] || other[1] !== rule[1])) fail(where, `its rule ${key} is not the one that ${from} has under that key: ${JSON.stringify(other)}`);
+    if (!other) formRules.set(key, [rule, where]);
+  }
+  for (const q of own.questions) {
+    const at = `${where} question ${q.id}`, lesson = course.lessons[q.lesson];
+    if (formIds.has(q.id)) fail(at, `has the id of another question, in ${formIds.get(q.id)}`);
+    formIds.set(q.id, where);
+    if (!/^form-[ab]\/(\d+\.\d+|E\d)-[1-9]\d*$/.test(q.id) || !ids.has(q.objective)) fail(at, 'needs an id with its objective and a number inside it, as 3.5-2');
+    else if (topicOf(q.counts) !== own.topic) fail(at, `counts in objective ${q.counts}, which is of topic ${topicOf(q.counts)}: its place is the file of that topic`);
+    if (!lesson) {
+      fail(at, `sends to lesson ${q.lesson}, which does not exist`);
+      continue;
+    }
+    if (!lesson.objectives.includes(q.objective)) fail(at, `is of objective ${q.objective}, which lesson ${q.lesson} does not teach`);
+    if (!q.exams?.includes(exam.code)) fail(at, `does not say that it holds for exam ${exam.code}`);
+    if (q.trap !== null && !Bank.lessons[q.lesson]?.traps.some((x) => x.id === q.trap)) fail(at, `sets the trap ${q.trap}, which lesson ${q.lesson} does not have in the catalog`);
+    question(at, q, lesson, own.rules);
+    if (!results.has(q.fragment) && q.options.every((o) => o.is?.ran) && both(q.stem)) for (const lang of ['en', 'es']) if (stems.has(plain(q.stem[lang]))) fail(at, `has no code, and in ${lang} its stem is the one of ${stems.get(plain(q.stem[lang]))}`);
+  }
+  // The place of the right options, from the first questions: rounded up here, and exact in a whole form.
+  places(where, own.questions, Math.ceil);
+}
+const formNotes = [];
+for (const [form, { published, exams }] of Object.entries(Forms.forms)) {
+  const name = `form ${form.toUpperCase()}`, left = Forms.missing(form), own = Forms.questions(form);
+  const fileOf = (id) => `assets/forms/${form}-${String(topicOf(id)).padStart(2, '0')}.js`;
+  if (!exams.includes(exam.code)) fail(FORMS, `${name} does not say that it holds for exam ${exam.code}`);
+  for (const [id, n] of Object.entries(left)) if (n < 0) fail(fileOf(id), `has ${Forms.plan[id] - n} questions that count in objective ${id}, and the plan of assets/forms.js gives ${Forms.plan[id]}: ${own.filter((q) => q.counts === id).map((q) => q.id).sort().join(', ')}`);
+  for (const id of Forms.needed) if (left[Forms.inside[id]] <= 0 && !own.some((q) => q.objective === id)) fail(fileOf(Forms.inside[id]), `has its questions of objective ${Forms.inside[id]} and none is of ${id}: each form needs at least one`);
+  const lacks = Object.entries(left).filter(([, n]) => n > 0), total = lacks.reduce((a, [, n]) => a + n, 0);
+  if (Forms.whole(form)) places(`assets/forms (${name})`, own);
+  else if (published) fail(FORMS, `says that ${name} is published, and it does not have the questions of the plan${total ? `: ${total} are missing, of ${lacks.map(([id, n]) => `${id} (${n})`).join(', ')}` : ''}`);
+  formNotes.push(`${name[0].toUpperCase()}${name.slice(1)}: ${own.length} of ${due} questions${total ? `; missing, by objective: ${lacks.map(([id, n]) => `${id} (${n})`).join(', ')}` : published ? ', published' : ', whole and not published'}.`);
+}
+const formIndex = load('assets/forms/index.js', 'JAVA_FORMS_INDEX');
+if (JSON.stringify(formIndex) !== JSON.stringify(Object.fromEntries(Object.keys(Forms.forms).filter(Forms.offered).map((form) => [form, { questions: Forms.questions(form).length }])))) fail('assets/forms/index.js', 'does not say which forms can be offered; run node scripts/build.mjs');
+for (const key of results.keys()) if (/^(bank|traps|form-[ab])\//.test(key) && !used.has(key)) fail(`fragments/${key}.java`, 'is used by no question and no trap');
 // The same code twice, or code of a checkpoint in the bank: what changes is only the spaces.
-const codes = new Map(), kinds = ['control', 'bank', 'exam', 'traps'];
+const codes = new Map(), kinds = ['control', 'bank', 'traps'];
 for (const key of kinds.flatMap((kind) => [...results.keys()].filter((k) => k.startsWith(kind + '/')))) {
-  const same = shown[key]?.code.replace(/\bclass \w+(?= \{\n  (?:public )?static)/, 'class').replace(/\s+/g, '');
+  const same = shown[key] && bare(shown[key].code);
   if (same && codes.has(same)) fail(`fragments/${key}`, `is the same code as ${codes.get(same)}`);
   else codes.set(same, key);
+}
+// And a form has no program of another part of the course, labs and models included, nor one twice.
+const isForm = (f) => /^fragments\/form-[ab]\//.test(f), alikes = [];
+const programs = [...folders].flatMap(([dir, names]) => names.map((name) => `${dir}/${name}`)).sort((a, b) => isForm(a) - isForm(b) || (a < b ? -1 : 1));
+if (programs.some(isForm)) {
+  const exact = new Map(), shapes = new Map(), questionOf = (f) => f.replace(/(-\d+)[a-f]?(\.java)?$/, '$1');
+  for (const f of programs) {
+    const code = codeOfProgram(f).trimEnd(), same = bare(code), like = shape(code);
+    if (isForm(f)) {
+      if (exact.has(same)) fail(f, `is the same code as ${exact.get(same)}`);
+      else if (shapes.has(like) && questionOf(shapes.get(like)) !== questionOf(f)) alikes.push(`${f} is ${shapes.get(like)} with other names or other values: see that it asks something else`);
+    }
+    if (!exact.has(same)) exact.set(same, f);
+    if (!shapes.has(like)) shapes.set(like, f);
+  }
 }
 const index = load('assets/bank/index.js', 'JAVA_BANK_INDEX');
 for (const l of layer) {
@@ -465,6 +589,126 @@ for (const l of layer) {
   if (JSON.stringify([x?.slug, x?.questions, x?.traps.map((y) => [y.id, y.name.en, y.name.es]), x?.cards]) !== JSON.stringify([l.slug, l.bank.map((q) => q.id), l.traps.map((y) => [y.id, y.name.en, y.name.es]), l.cards.length])) fail('assets/bank/index.js', `is behind lesson ${l.number}; run node scripts/build.mjs`);
   if (!fs.existsSync(rel(`practice-unit-${course.lessons[l.number]?.unit}.html`))) fail('assets/bank', `lesson ${l.number} has no page of its unit; run node scripts/build.mjs`);
 }
+// The game, with the whole bank. What decides it is in assets/bank.js, and it is called here as the page
+// calls it.
+const game = layer.flatMap((l) => l.bank), GAME = 'assets/bank.js';
+const namesOf = (list) => list.map((q) => q.id).join();
+const nextDay = (day, n = 1) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+const FIRST_DAY = '2027-01-01', nightsSeen = new Map();
+for (let i = 0, day = FIRST_DAY; i < 366; i++, day = nextDay(day)) {
+  const list = Bank.nightly(game, day), said = namesOf(list), at = `the nightly build of ${day}`;
+  if (said !== namesOf(Bank.nightly([...game].reverse(), day))) fail(GAME, `${at} is not the same with the bank in another order`);
+  if (list.length !== Bank.NIGHT || new Set(list.map((q) => q.lesson)).size !== Bank.NIGHT) fail(GAME, `${at} has ${list.length} questions of ${new Set(list.map((q) => q.lesson)).size} lessons, and it has to have ${Bank.NIGHT}, each of another lesson`);
+  if (nightsSeen.has(said)) fail(GAME, `${at} is the one of ${nightsSeen.get(said)}: it has to change with the date`);
+  nightsSeen.set(said, day);
+}
+// Three days, one without it and one more: the streak was three, and it is one.
+const kept = Bank.load();
+for (const [n, wants, best] of [[0, 1, 1], [1, 2, 2], [1, 2, 2], [2, 3, 3], [4, 1, 3]]) {
+  const day = nextDay(FIRST_DAY, n);
+  Bank.built(kept, day);
+  if (kept.nightly.streak !== wants || kept.nightly.best !== best || Bank.nights(kept, day) !== wants) fail(GAME, `the streak on ${day} is ${kept.nightly.streak}, and the longest ${kept.nightly.best}; they have to be ${wants} and ${best}`);
+}
+if (Bank.nights(kept, nextDay(FIRST_DAY, 5)) !== 1 || Bank.nights(kept, nextDay(FIRST_DAY, 6)) !== 0) fail(GAME, 'the streak has to hold the day after the last nightly build, and not the next one');
+// The date can go back: by a day it is a trip to the west, and by more, a clock that was wrong.
+Bank.built(kept, nextDay(FIRST_DAY, 3), nextDay(FIRST_DAY, 3));
+if (kept.nightly.last !== nextDay(FIRST_DAY, 4) || Bank.nights(kept, nextDay(FIRST_DAY, 3)) !== 1) fail(GAME, 'the streak has to hold when the date goes back by a day');
+kept.nightly.last = nextDay(FIRST_DAY, 900);
+Bank.built(kept, nextDay(FIRST_DAY, 5), nextDay(FIRST_DAY, 5));
+if (kept.nightly.last !== nextDay(FIRST_DAY, 5) || kept.nightly.streak !== 1) fail(GAME, 'the streak has to start again after a nightly build of a date that has not come');
+const runs = ['a', 'b'].map((seed) => Bank.mixed(game, seed));
+if (runs.some((x) => namesOf(x).split(',').sort().join() !== namesOf(game).split(',').sort().join())) fail(GAME, 'an uncaught exception does not have every question of the bank, once');
+if (namesOf(runs[0]) === namesOf(runs[1]) || namesOf(runs[0]) !== namesOf(Bank.mixed(game, 'a'))) fail(GAME, 'the order of an uncaught exception has to depend on its seed, and only on it');
+for (const [i, list] of runs.entries()) {
+  const units = new Set(list.slice(0, 40).map((q) => course.lessons[q.lesson].unit)).size, all = new Set(game.map((q) => course.lessons[q.lesson].unit)).size;
+  if (units !== all) fail(GAME, `the first 40 questions of an uncaught exception (${i}) are of ${units} units, and the bank has ${all}`);
+}
+// The ranks: from nothing to everything, each one asks for more than the one before, and whatever is
+// mastered and passed there is one.
+const ranks = Bank.ranks(game.length), FORMS_DUE = Object.keys(Forms.forms).length;
+if (ranks.length !== 6 || !ranks.every((x) => both(x.name))) fail(GAME, 'needs its six ranks, each with its name in both languages');
+if (ranks[0].mastered !== 0 || ranks[0].forms !== 0) fail(GAME, 'the first rank has to ask for nothing');
+if (ranks.at(-1).mastered !== game.length || ranks.at(-1).forms !== FORMS_DUE) fail(GAME, `the last rank asks for ${ranks.at(-1).mastered} questions and ${ranks.at(-1).forms} forms, and there are ${game.length} and ${FORMS_DUE}`);
+ranks.forEach((x, i) => {
+  if (i && (x.mastered <= ranks[i - 1].mastered || x.forms < ranks[i - 1].forms)) fail(GAME, `rank ${i + 1}, ${x.name.en}, does not ask for more than the one before`);
+  if (Bank.rankAt(ranks, x.mastered, x.forms) !== i) fail(GAME, `whoever has exactly what rank ${i + 1}, ${x.name.en}, asks for does not have that rank`);
+  if (x.mastered && Bank.rankAt(ranks, x.mastered - 1, FORMS_DUE) !== i - 1) fail(GAME, `whoever lacks one question for rank ${i + 1}, ${x.name.en}, does not have the one before`);
+});
+for (let n = 0; n <= game.length; n++) for (let k = 0; k <= FORMS_DUE; k++) if (!ranks[Bank.rankAt(ranks, n, k)]) fail(GAME, `with ${n} questions mastered and ${k} forms passed there is no rank`);
+
+// The exam room. A sheet with a known result, on questions that are only what the score reads: the
+// first ones right until the exam is passed by one, one with half its answer, one with an option too
+// many, one wrong and the rest blank.
+vm.runInNewContext(read('assets/exam-room.js'), world, { filename: 'assets/exam-room.js' });
+const Room = world.window.JavaExamRoom, ROOM = 'assets/exam-room.js';
+const sheet = Object.entries(Forms.plan).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ id: `${id}-${i + 1}`, counts: id, topic: topicOf(id), right: i % 2 ? [1, 3] : [2] })));
+const pass = Room.needed(exam), answers = {};
+sheet.slice(0, pass).forEach((q) => (answers[q.id] = [...q.right].reverse()));
+const pairs = sheet.slice(pass).filter((q) => q.right.length === 2), single = sheet.slice(pass).find((q) => q.right.length === 1);
+answers[pairs[0].id] = [1];
+answers[pairs[1].id] = [1, 2, 3];
+answers[single.id] = [0];
+const known = Room.score(sheet, answers, exam), less = Room.score(sheet, { ...answers, [sheet[0].id]: [0] }, exam);
+const wants = (what, is, was) => is !== was && fail(ROOM, `the score of the known sheet: ${what} is ${is}, and it has to be ${was}`);
+wants('how many are needed', pass, Math.ceil((exam.pass / 100) * exam.questions));
+wants('right', known.right, pass);
+wants('the total', known.total, exam.questions);
+wants('the percentage', known.percent, Math.floor((pass / exam.questions) * 100));
+wants('whether it passes', known.pass, true);
+wants('whether it passes with one less', less.pass, false);
+wants('right with one less', less.right, pass - 1);
+wants('without a whole answer', known.blank, exam.questions - pass - 1);
+wants('wrong or blank', known.missed.length, exam.questions - pass);
+wants('the sum of the topics', known.topics.map((x) => `${x.right}/${x.total}`).join(), exam.topics.map((x) => sheet.filter((q) => q.topic === x.id)).map((list) => `${list.filter((q) => sheet.indexOf(q) < pass).length}/${list.length}`).join());
+wants('the sum of the objectives', known.topics.flatMap((x) => x.objectives).reduce((n, o) => n + o.right, 0), pass);
+wants('right with everything blank', Room.score(sheet, {}, exam).right, 0);
+
+// What the entrance offers, drawn as the browser draws it, with the forms that are offered today and with
+// all of them; and what an earlier version kept, read by this one.
+const before = { v: 1, xp: 70, q: { 'one/q1': { n: 2, day: '2026-12-01' } }, cards: { 'one/c1': '2026-12-01' }, boss: { 1: { tries: 1, won: true } }, round: null, english: true };
+const entrance = (formsIndex, lang) => {
+  const own = { window: { addEventListener: () => {}, JAVA_BANK_INDEX: load('assets/bank/index.js', 'JAVA_BANK_INDEX'), JAVA_FORMS_INDEX: formsIndex, JAVA_EXAM: exam }, document: { body: { dataset: {} } }, location: { search: '' }, URLSearchParams, localStorage: { getItem: () => JSON.stringify(before), setItem: () => {} } };
+  for (const f of ['bank', 'practice']) vm.runInNewContext(read(`assets/${f}.js`), own, { filename: `assets/${f}.js` });
+  const none = () => '', said = (x) => x[lang];
+  return own.window.JavaPractice({ t: (en, es) => (lang === 'es' ? es : en), L: said, e: (x) => String(x), gloss: (x) => x, course, refs, prefix: '', lang: () => lang, theme: () => 'light', link: none, coverageLink: none, render: none, modelOf: none, address: none }).screen();
+};
+for (const lang of ['en', 'es']) {
+  for (const [offers, set] of [[formIndex, 'today'], [Object.fromEntries(Object.keys(Forms.forms).map((x) => [x, { questions: due }])), 'with every form offered']]) {
+    let screen;
+    try {
+      screen = entrance(offers, lang);
+    } catch (e) {
+      fail('assets/practice.js', `the entrance in ${lang} cannot be drawn: ${e.message}`);
+      continue;
+    }
+    for (const form of Object.keys(Forms.forms)) {
+      const shows = screen.includes(`exam-form-${form}.html`) || new RegExp(`(form|de examen) ${form.toUpperCase()}\\b`).test(screen);
+      if (shows !== !!offers[form]) fail('assets/practice.js', `${set}, the entrance in ${lang} ${shows ? 'names' : 'does not name'} form ${form.toUpperCase()}, which ${offers[form] ? 'can' : 'cannot'} be offered`);
+    }
+    if (!screen.includes('practice-course.html') || !ranks.every((x) => screen.includes(x.name[lang]) && (!x.mastered || screen.includes(String(x.mastered))))) fail('assets/practice.js', `the entrance in ${lang} does not lead to the page of the whole course, or does not say what each rank asks for`);
+  }
+}
+const old = { window: {}, localStorage: { getItem: () => JSON.stringify(before) } };
+vm.runInNewContext(read(GAME), old);
+const asRead = old.window.JavaBank.load();
+for (const [k, v] of Object.entries(before)) if (JSON.stringify(asRead[k]) !== JSON.stringify(v)) fail(GAME, `what an earlier version kept in ${k} is read as ${JSON.stringify(asRead[k])}`);
+// A part that is damaged is read as an empty one, and the others stay.
+const fresh = { window: {}, localStorage: { getItem: () => null } };
+vm.runInNewContext(read(GAME), fresh);
+const emptied = fresh.window.JavaBank.load();
+for (const [k, v] of Object.entries({ q: null, xp: null, cards: 7, boss: null, round: { mode: 'round' }, nightly: null, uncaught: { run: {} }, exams: null })) {
+  const hurt = { window: {}, localStorage: { getItem: () => JSON.stringify({ ...before, [k]: v }) } };
+  vm.runInNewContext(read(GAME), hurt);
+  const now = hurt.window.JavaBank.load();
+  if (JSON.stringify(now[k]) !== JSON.stringify(emptied[k])) fail(GAME, `a damaged ${k} is read as ${JSON.stringify(now[k])}, and it has to be read as an empty one`);
+  for (const x of Object.keys(before)) if (x !== k && JSON.stringify(now[x]) !== JSON.stringify(before[x])) fail(GAME, `with a damaged ${k}, what was kept in ${x} is lost`);
+}
+// The pages: one for each form that is offered, none for the others, and the one of the whole course.
+for (const form of Object.keys(Forms.forms)) {
+  const page = `exam-form-${form}.html`, there = fs.existsSync(rel(page));
+  if (there !== !!formIndex[form]) fail(page, there ? 'is the page of an exam form that is not published; run node scripts/build.mjs' : 'is missing, and its form is published; run node scripts/build.mjs');
+}
+if (!fs.existsSync(rel('practice-course.html')) || !banks.every((f) => read('practice-course.html').includes(f))) fail('practice-course.html', 'is missing, or does not have every file of the bank; run node scripts/build.mjs');
 // The coverage matrix, as its page counts it (assets/coverage.js), against the course counted here.
 const matter = { window: {} };
 for (const f of ['coverage-data', 'coverage']) vm.runInNewContext(read(`assets/${f}.js`), matter);
@@ -585,9 +829,11 @@ if (!fs.existsSync(rel('big-picture.html')) || !read('big-picture.html').include
 if (!read('assets/app.js').includes('${pictureLink()}')) fail('assets/app.js', 'the home page does not link the big picture');
 const stops = picture.journeys.reduce((n, j) => n + j.stops.length, 0);
 
+for (const a of alikes) console.log(`NOTE  ${a}`);
 if (failures.length > 0) {
   for (const f of failures) console.error('FAIL  ' + f);
   console.error(`\n${failures.length} problem${failures.length === 1 ? '' : 's'} found.`);
   process.exit(1);
 }
+for (const n of formNotes) console.log(n);
 console.log(`PASS: ${text.size} text files, ${course.lessons.length} of ${all.length} lessons written in ${course.units.length} units, ${ids.size} objectives of the exam covered, ${questions} checkpoint questions, ${fragments} programs in ${folders.size} folders with a record of JDK ${course.jdk}. Exam layer: ${bankQuestions} questions of the bank, ${bankTraps} traps and ${bankCards} review cards in ${layer.length} lessons. Big picture: ${Object.keys(picture.nodes).length} pieces, ${picture.journeys.length} journeys, ${stops} stops (${recorded} on a recording), ${Object.keys(picture.lupas).length} magnifiers with ${Object.values(picture.lupas).reduce((n, m) => n + m.steps.length, 0)} steps, ${facts} statements compared with the recordings.`);

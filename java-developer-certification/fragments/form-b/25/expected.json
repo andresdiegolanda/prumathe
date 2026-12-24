@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q36-1.java","sha256":"eb66677c22a7ff9f0ecd143d31ae10c3c2d74a65f883e39a7c19db10ad3e0796","kind":"prints","out":"ok\n"},
+    {"file":"q36-1a.java","sha256":"fd5202a7a26cad9499f5bc13309ce30fa834ac2263bcb67d618daeec84981720","kind":"prints","out":"ok\n"},
+    {"file":"q36-1b.java","sha256":"7d4d7ae22703b38e4eb5e772dd2077d5a499784b736adec6fdc993ba4092a859","kind":"compile-error","errors":[{"code":"compiler.err.bad.functional.intf.anno.1","line":6,"message":"Unexpected @FunctionalInterface annotation\n  Quick is not a functional interface\n    multiple non-overriding abstract methods found in interface Quick"}]},
+    {"file":"q36-1c.java","sha256":"5d12d2c5b6a688df8ac0e7035706facde3dc7c6dc0f1dee589e10d1807e5d53a","kind":"compile-error","errors":[{"code":"compiler.err.bad.functional.intf.anno.1","line":6,"message":"Unexpected @FunctionalInterface annotation\n  Quick is not a functional interface\n    no abstract method found in interface Quick"}]},
+    {"file":"q36-1d.java","sha256":"b2f9076b68811c381cde75555cd3e7ed0fa481f1af47d5080ee16f49828ef538","kind":"prints","out":"ok\n"},
+    {"file":"q36-2.java","sha256":"5c1e47fa3541ce705cccfff22881b7005c0b9c2736b567a031492a1f5410cc3b","kind":"compile-error","errors":[{"code":"compiler.err.missing.ret.stmt","line":16,"message":"missing return statement"}]},
+    {"file":"q36-2a.java","sha256":"30464f430363829019ae6b7919879a9032dccb0bd940f2dce6587168dfd7565e","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.args","line":15,"message":"cannot find symbol\n  symbol: method days()"}]},
+    {"file":"q36-2b.java","sha256":"b2df49d047d3d34fc7a89f7c86b3c846ba15c171e305cdc72feb2aaaf6daa823","kind":"prints","out":"7\n"},
+    {"file":"q36-2c.java","sha256":"a2026bf9417a1533748854b78ae53e7724bd6e6eaa7f8b38d8a740a9f1f3ea44","kind":"compile-error","errors":[{"code":"compiler.err.abstract.cant.be.accessed.directly","line":15,"message":"abstract method days() in Paper cannot be accessed directly"}]},
+    {"file":"q36-2d.java","sha256":"ebba10e8e8ed9e5f47af1455bc0806aab5ef52cd4be9bf61559c466d470005d7","kind":"compile-error","errors":[{"code":"compiler.err.not.encl.class","line":15,"message":"not an enclosing class: Lendable"}]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q37-1.java","sha256":"f3085f35c1b13c89d8de39eba6de347a9d38eeee61129bfa872e769ee43fe4c7","kind":"prints","out":"14 3 "}
+  ]
+}

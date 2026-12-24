@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q81-2.java","sha256":"0a409056d38c4c7f0e9a51db788956c46295698c224119bccad8a802e13ecfd7","kind":"prints","out":""},
+    {"file":"q81-2a.java","sha256":"cc680f4464abe3a364519b7d0c5653e1072e59c11fa77f201887e3c7f54d79b1","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":12,"message":"incompatible types: inference variable T has incompatible bounds\n    equality constraints: java.lang.String\n    upper bounds: java.util.concurrent.Future<java.lang.String>,java.lang.Object"}]},
+    {"file":"q81-2b.java","sha256":"005948c6d2fa7d0290aef911f6502685c24f42429d4679d355da0475a40c4db2","kind":"prints","out":""},
+    {"file":"q81-2c.java","sha256":"13f7e5d9bc0cdbfb101bc81050cdf6411fcc34f38ace2bb7865e336016719633","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":12,"message":"incompatible types: no instance(s) of type variable(s) T exist so that java.util.List<java.util.concurrent.Future<T>> conforms to java.util.concurrent.Future<java.util.List<java.lang.String>>"}]},
+    {"file":"q81-2d.java","sha256":"4d61d2444a5100c81af81a19fe0259611fd54203c0052ef5bd90aff654a966d1","kind":"prints","out":""}
+  ]
+}

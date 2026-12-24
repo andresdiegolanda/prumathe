@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q11-2.java","sha256":"dc9c131a0377f2ffbfb096191fa44ad8f8ab4b553d6ed38e58733f39ca388f95","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.lang.Integer.intValue()\" because \"fee\" is null","line":6,"out":""}
+  ]
+}

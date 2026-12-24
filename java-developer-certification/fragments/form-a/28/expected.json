@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"qe3-1.java","sha256":"7a4031c3ceaf0cdb7cb57a351b77f70881e975f3d1387560b852e238632e94f4","kind":"prints","out":"ok\n"},
+    {"file":"qe3-1a.java","sha256":"73e09098d0f163a45821ae3a5b872c9b3eb230cb12776cdab996498ab9d588a0","kind":"prints","out":"ok\n"},
+    {"file":"qe3-1b.java","sha256":"59482a30e762efeca37be7d4c7fb185f5c52cab127cfed69fee79487dbaf13fd","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":8,"message":"method copy in class Main cannot be applied to given types;\n  required: java.util.List<? super T>,java.util.List<? extends T>\n  found:    java.util.ArrayList<java.lang.Integer>,java.util.ArrayList<java.lang.Number>\n  reason: inference variable T has incompatible bounds\n    upper bounds: java.lang.Integer,java.lang.Object\n    lower bounds: java.lang.Number"}]},
+    {"file":"qe3-1c.java","sha256":"8b0f0aba1a0e710f50b8f02500e0998ed05da6ec9b745864774ff0c175e0bec5","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":8,"message":"method copy in class Main cannot be applied to given types;\n  required: java.util.List<? super T>,java.util.List<? extends T>\n  found:    java.util.ArrayList<java.lang.Number>,java.util.ArrayList<java.lang.Object>\n  reason: inference variable T has incompatible bounds\n    upper bounds: java.lang.Number,java.lang.Object\n    lower bounds: java.lang.Object"}]},
+    {"file":"qe3-1d.java","sha256":"612fa5f2de2a048259cea53f8b868a71e0173b53da647b6821ee0d198467748d","kind":"prints","out":"ok\n"},
+    {"file":"qe3-1e.java","sha256":"ab9ed9671af184b45ea9eabc7899880c2bc2544cbe02789a9896749e2816279c","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":8,"message":"incompatible types: java.util.ArrayList<java.lang.Number> cannot be converted to java.util.List<? super java.lang.Object>"}]}
+  ]
+}

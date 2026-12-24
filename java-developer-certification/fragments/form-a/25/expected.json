@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q36-1.java","sha256":"c85bdcc3db25bd4bb3557232387cd481b48df1dfa5b6b278a93ac2283bdcfee2","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":12,"message":"non-static method base() cannot be referenced from a static context"},{"code":"compiler.err.cant.resolve.location.args","line":16,"message":"cannot find symbol\n  symbol:   method base()\n  location: class Loan"}]}
+  ]
+}

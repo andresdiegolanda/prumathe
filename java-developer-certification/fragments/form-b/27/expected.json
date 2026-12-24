@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q35-4.java","sha256":"08cac7a4b04e1659956f41cf4fc8425b6f233f6d8b953f7cfcbfd51fea9fd299","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable s\n  location: class Main"}]},
+    {"file":"q35-4a.java","sha256":"2fe745b836ae9974d4b7326afe5b9b187062c481cb40abe884e613a1ea9f3ec3","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":7,"message":"cannot find symbol\n  symbol:   variable s\n  location: class Main"}]},
+    {"file":"q35-4b.java","sha256":"74f11c7fac30bec808d882ae11f3a6b45158695a8c0464a77e292cf32e31f7bf","kind":"prints","out":"4\n"},
+    {"file":"q35-4c.java","sha256":"1bfea613664e3eee3512ad6b935bc3fff3678bcb02d8e2a3628e7d5b5b5064f2","kind":"prints","out":"4\n"},
+    {"file":"q35-4d.java","sha256":"2c33263c1196d7650773c5e18370c49816f83d8217ada25882bc127d5549cbf2","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":8,"message":"cannot find symbol\n  symbol:   variable s\n  location: class Main"}]}
+  ]
+}

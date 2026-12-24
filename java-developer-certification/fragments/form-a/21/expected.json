@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q31-2.java","sha256":"3d3ebb9dc9a74600689895813a0d0c17a5747bec6715ff0930c1dfac1e653fe1","kind":"compile-error","errors":[{"code":"compiler.err.non-static.cant.be.ref","line":9,"message":"non-static variable days cannot be referenced from a static context"}]}
+  ]
+}

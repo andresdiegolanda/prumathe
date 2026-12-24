@@ -1,0 +1,9 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "data": "da3ecb1bf70672b930b94afd8ea89078263072eeeb8905d0658de4672d6be67a",
+  "fragments": [
+    {"file":"q101-1.java","sha256":"a0b1cf9c594e031907ecc54de3e00fe10c5d29d419941ae2bae6f189b1c1a045","kind":"prints","out":"$0.12 38%\n"},
+    {"file":"q101-2.java","sha256":"f0def5ad11f5396c6532c3b035fc4fb768cca340fb4e5154b3e57e5652eccd34","kind":"prints","out":"es true false\n"}
+  ]
+}

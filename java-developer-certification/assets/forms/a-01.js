@@ -1,0 +1,93 @@
+/* Form A, topic 1: Handling Date, Time, Text, Numeric and Boolean Values. How a question is written is in docs/TEACHING.md. */
+window.JavaForms.add('a', 1, ({ B, Q, O, yes, is, say, RESULT, PRINTS }) => ({
+  rules: {
+    'api-localdatetime': ['Java SE 21 API: LocalDateTime', 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html', '2026-12-24'],
+  },
+  questions: [
+    Q(
+      '1.1-1',
+      9,
+      'variable-that-changes-half-way',
+      RESULT,
+      [
+        yes(say.prints('-15'), is.prints('-15'), B('+= keeps the 60 of b before it looks at its right side. There, b++ gives 60 and leaves 61 in b: 120 + 61 is 181. 60 + 181 is 241, and the cast to byte that += has inside leaves -15.', '+= guarda el 60 de b antes de mirar su lado derecho. Ahí, b++ da 60 y deja 61 en b: 120 + 61 es 181. 60 + 181 es 241, y el cast a byte que += tiene adentro deja -15.')),
+        O(say.prints('-14'), is.prints('-14'), B('That adds the 61 that b++ leaves. The value on the left was read first, when b still held 60.', 'Eso suma el 61 que deja b++. El valor de la izquierda se leyó primero, cuando b todavía guardaba 60.')),
+        O(say.prints('241'), is.prints('241'), B('The sum is made in int and does give 241, but it is stored in b, and a byte ends at 127. What does not fit is cut.', 'La suma se hace en int y da 241, pero se guarda en b, y un byte termina en 127. Lo que no entra se recorta.')),
+        O(say.noCompile, is.noCompile, B('That is what b = b + ... would do, because the sum is an int. += carries the cast to byte.', 'Eso haría b = b + ..., porque la suma es un int. += lleva el cast a byte.')),
+        O(say.throws('ArithmeticException'), is.throws('ArithmeticException'), B('A result that does not fit throws nothing: the lowest bits are kept. To be told, there are methods such as Math.addExact.', 'Un resultado que no entra no tira nada: se guardan los bits más bajos. Para enterarse están métodos como Math.addExact.')),
+      ],
+      ['jls-15.26.2', 'jls-15.7'],
+      { after: 4, mark: ['b'] },
+    ),
+    Q(
+      '1.1-2',
+      5,
+      'null-unboxed',
+      B('This program ends with a NullPointerException. Which line throws it?', 'Este programa termina con una NullPointerException. ¿Qué línea la tira?'),
+      [
+        O(say.line(4), is.thrownAt(4), B('fee != null is false, and with that && already has its answer. fee > 5 is not evaluated.', 'fee != null es false, y con eso && ya tiene su respuesta. fee > 5 no se evalúa.')),
+        O(say.line(5), is.thrownAt(5), B('fee == null is true, and with that || already has its answer. fee > 5 is not evaluated here either.', 'fee == null es true, y con eso || ya tiene su respuesta. Acá tampoco se evalúa fee > 5.')),
+        yes(say.line(6), is.thrownAt(6), B('It reads like line 4, but & evaluates its two sides, even with a false on the left. fee > 5 asks fee for its number, and there is no object to give it.', 'Se lee como la línea 4, pero & evalúa sus dos lados, aunque a la izquierda haya un false. fee > 5 le pide a fee su número, y no hay objeto que lo dé.')),
+        O(say.line(7), is.thrownAt(7), B('| does evaluate its two sides, but neither one needs the number: comparing fee with null unboxes nothing. And the program ended one line before.', '| sí evalúa sus dos lados, pero ninguno necesita el número: comparar fee con null no desenvuelve nada. Y el programa terminó una línea antes.')),
+      ],
+      ['jls-15.22.2', 'jls-15.23', 'jls-15.24', 'jls-5.1.8'],
+      { after: 5, mark: ['fee', 'a', 'b'] },
+    ),
+    Q(
+      '1.1-3',
+      8,
+      null,
+      B('In each box there is room for 4 books, and the last box can be left half empty. Which lines, written in place of line 4, make the program print the boxes that are needed, 3?', 'En cada caja entran 4 libros, y la última puede quedar a medio llenar. ¿Qué líneas, escritas en el lugar de la línea 4, hacen que el programa imprima las cajas que hacen falta, 3?'),
+      [
+        O('int n = (int) Math.ceil(books / 4);', is.ran('a', { kind: 'prints', out: '3\n', after: 4 }), B('books / 4 is a division between two int, and gives 2 before ceil receives it. There is nothing left to round.', 'books / 4 es una división entre dos int, y da 2 antes de que ceil lo reciba. Ya no queda nada para redondear.')),
+        yes('int n = (int) Math.ceil(books / 4.0);', is.ran('b', { kind: 'prints', out: '3\n', after: 4 }), B('With 4.0 the division is made in double: 2.5. ceil takes it up to 3.0, and the cast leaves the 3.', 'Con 4.0 la división se hace en double: 2.5. ceil lo sube a 3.0, y el cast deja el 3.')),
+        O('int n = Math.ceil(books / 4.0);', is.ran('c', { kind: 'prints', out: '3\n' }), B('ceil gives a double, 3.0, although it has no decimals. Without a cast it does not go into an int.', 'ceil da un double, 3.0, aunque no tenga decimales. Sin un cast no entra en un int.')),
+        yes('int n = (books + 3) / 4;', is.ran('d', { kind: 'prints', out: '3\n', after: 4 }), B('13 / 4 is a division between two int: what is after the point is dropped, and 3 is left. The 3 that was added makes it go up when there are books left over.', '13 / 4 es una división entre dos int: lo que va después del punto se descarta, y queda 3. El 3 que se sumó hace que suba cuando sobran libros.')),
+        O('int n = (int) (Math.ceil(books) / 4);', is.ran('e', { kind: 'prints', out: '3\n', after: 4 }), B('ceil receives a 10, which has nothing to round. The 2.5 appears afterwards, and the cast cuts it to 2.', 'ceil recibe un 10, que no tiene nada para redondear. El 2.5 aparece después, y el cast lo recorta a 2.')),
+      ],
+      ['jls-15.17.2', 'api-math'],
+    ),
+    Q(
+      '1.2-1',
+      10,
+      null,
+      B('Which lines print true?', '¿Qué líneas imprimen true?'),
+      [
+        O(say.line(10), is.line(1, 'true'), B('In b the closing quotes are on a line of their own, so the text ends with a line break. In c they follow the word, and there is none.', 'En b las comillas de cierre están en su propia línea, así que el texto termina con un cambio de línea. En c van pegadas a la palabra, y no hay ninguno.')),
+        yes(say.line(11), is.line(2, 'true'), B('A text block is a constant for the compiler, like any literal. The two have the same characters, so they are the same shared object.', 'Un bloque de texto es una constante para el compilador, como cualquier literal. Los dos tienen los mismos caracteres, así que son el mismo objeto compartido.')),
+        yes(say.line(12), is.line(3, 'true'), B('equals compares characters, and once the line break is joined to it, d reads the same as a.', 'equals compara caracteres, y con el cambio de línea unido, d dice lo mismo que a.')),
+        O(say.line(13), is.line(4, 'true'), B('c is a variable that is not final, so line 9 is joined while the program runs. That gives a new object, with the same text as a.', 'c es una variable que no es final, así que la línea 9 se une mientras el programa corre. Eso da un objeto nuevo, con el mismo texto que a.')),
+      ],
+      ['jls-3.10.6', 'jls-15.18.1', 'jls-15.29'],
+      { after: 13, mark: ['a', 'b', 'd', 'out'] },
+    ),
+    Q(
+      '1.2-2',
+      4,
+      'result-nobody-stored',
+      PRINTS,
+      [
+        yes('[Dunes Dune ]', is.prints('[Dunes Dune ]'), B('The first concat works on what strip answered, Dune. The second one receives s, which still points at the first text, with its two spaces: the assignment comes last.', 'El primer concat trabaja sobre lo que contestó strip, Dune. El segundo recibe s, que todavía apunta al primer texto, con sus dos espacios: la asignación viene al final.')),
+        O('[DunesDune]', is.prints('[DunesDune]'), B('strip took the spaces away in its answer, not in the text that s points at.', 'strip sacó los espacios en su respuesta, no en el texto al que apunta s.')),
+        O('[DunesDunes]', is.prints('[DunesDunes]'), B('s does not hold what the chain has made so far. It receives a new arrow only when the whole right side is done.', 's no guarda lo que la cadena lleva hecho. Recibe una flecha nueva recién cuando todo el lado derecho terminó.')),
+        O('[ Dune s Dune ]', is.prints('[ Dune s Dune ]'), B('That would leave out the answer of strip. In a chain, each method is called on what the one before it answered, though no variable stores it.', 'Eso dejaría afuera la respuesta de strip. En una cadena, cada método se llama sobre lo que contestó el anterior, aunque ninguna variable lo guarde.')),
+      ],
+      ['api-string', 'jls-15.26'],
+      { after: 4, mark: ['s'] },
+    ),
+    Q(
+      '1.3-1',
+      12,
+      'day-that-is-not-24-hours',
+      B('In New York the clock goes back one hour on 1 November 2026, at 2:00. What does the program print?', 'En Nueva York el reloj se atrasa una hora el 1 de noviembre de 2026, a las 2:00. ¿Qué imprime el programa?'),
+      [
+        O(B('02:30, and then 02:30', '02:30, y después 02:30'), is.prints('02:30\n02:30'), B('b already has a zone when it adds: plusHours counts hours that go by, and that night the one from 1:00 to 2:00 goes by twice.', 'b ya tiene una zona cuando suma: plusHours cuenta horas que pasan, y esa noche la de 1:00 a 2:00 pasa dos veces.')),
+        O(B('01:30, and then 01:30', '01:30, y después 01:30'), is.prints('01:30\n01:30'), B('c adds before it has a zone, and a LocalDateTime knows nothing of changes of hour. 02:30 exists that night, so atZone leaves it as it is.', 'c suma antes de tener una zona, y un LocalDateTime no sabe nada de cambios de hora. Las 02:30 existen esa noche, así que atZone las deja como están.')),
+        O(B('02:30, and then 01:30', '02:30, y después 01:30'), is.prints('02:30\n01:30'), B('It is the other way round: the one that notices the change is the sum made with a zone, b.', 'Es al revés: la que nota el cambio es la suma hecha con una zona, b.')),
+        yes(B('01:30, and then 02:30', '01:30, y después 02:30'), is.prints('01:30\n02:30'), B('One hour after 00:30 it is 01:30, and one hour after that the clock has gone back and it is 01:30 again: that is b. c moves the hands with no zone, from 00:30 to 02:30, and only then looks for that hour in New York.', 'Una hora después de las 00:30 es la 01:30, y una hora más tarde el reloj se atrasó y es otra vez la 01:30: eso es b. c mueve las agujas sin zona, de las 00:30 a las 02:30, y recién después busca esa hora en Nueva York.')),
+      ],
+      ['api-zoneddatetime', 'api-localdatetime'],
+      { show: {}, after: 9, mark: ['b->', 'c->'] },
+    ),
+  ],
+}));

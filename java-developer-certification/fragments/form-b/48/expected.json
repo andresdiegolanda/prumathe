@@ -1,0 +1,13 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q93-1.java","sha256":"e9ee67de37ee5bd5b989bea85feba046d47b780f0272a61d5001094767a01e97","kind":"prints","out":"3 1\n"},
+    {"file":"q93-2.java","sha256":"a78f21cb1fe8d82f8f09b614324caef19246e11c0d6375b56b780a4b187b8b2c","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":6,"message":"illegal start of expression"}]},
+    {"file":"q93-2a.java","sha256":"ff1a3ccaed1811b7cce40929668bcde4397204124b3d7810f8db9e54aa90471d","kind":"prints","out":"docs/java/img\n"},
+    {"file":"q93-2b.java","sha256":"72c6ffc7adb9d0e7e95268cf4103aed03c4f32d78e03032553026cc5fc6daf3b","kind":"prints","out":"docs/img\n"},
+    {"file":"q93-2c.java","sha256":"1a4287587e59d92c19c17c570e82dfa2f1c4452a4fa07e7c626a7cdfb9c2df60","kind":"prints","out":"docs/java/../img\n"},
+    {"file":"q93-2d.java","sha256":"5a29be87db219c5ef7908ca8f5d0be9a251c0dc6215860a9d628c9880693c8b4","kind":"prints","out":"docs/img\n"},
+    {"file":"q93-2e.java","sha256":"5cd23662a0e1d501efd2c684d555d7fdede0bf45a631f1b296094e14ba466297","kind":"prints","out":"../../img\n"}
+  ]
+}

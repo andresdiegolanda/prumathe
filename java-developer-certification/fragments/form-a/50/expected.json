@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q71-2","sha256":"c23f4ca90ac16f30f4389b3fc4077553960df0b3a5642bc7328e0f790fcef565","kind":"prints","out":"axe end\n","runs":[{"run":"javac -d out --module-source-path . -m app,plug","exit":0,"out":""},{"run":"java -p out -m app/app.Main","exit":0,"out":"axe end\n"}]}
+  ]
+}

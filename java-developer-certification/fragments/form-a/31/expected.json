@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q41-2.java","sha256":"72acd0261412f5aa7506c72ecbe6f0ccf624656247348522a4cb2172f88c2be5","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":7,"message":"illegal start of expression"}]},
+    {"file":"q41-2a.java","sha256":"31ac86adac9b9bee06bd5524850a45243cd19272380da8e1ae2f537ac743f8a1","kind":"compile-error","errors":[{"code":"compiler.err.try.with.resources.expr.effectively.final.var","line":7,"message":"variable old used as a try-with-resources resource neither final nor effectively final"}]},
+    {"file":"q41-2b.java","sha256":"b975ffddfef076d6a3ba105afa6e13603894a0bdf6417dfe0f399ee9d83a5c4a","kind":"prints","out":"ok\n"},
+    {"file":"q41-2c.java","sha256":"4b9b5c9535788de7dc692992fb6b5f5aaa72a6369a451ae4548f4264872abf3b","kind":"compile-error","errors":[{"code":"compiler.err.try.with.resources.expr.needs.var","line":7,"message":"the try-with-resources resource must either be a variable declaration or an expression denoting a reference to a final or effectively final variable"}]},
+    {"file":"q41-2d.java","sha256":"17cc3034b7ab4271674334faac4f32ce75fb4796a77cc30c9cf631e71165b26d","kind":"compile-error","errors":[{"code":"compiler.err.try.with.resources.expr.effectively.final.var","line":7,"message":"variable moving used as a try-with-resources resource neither final nor effectively final"}]},
+    {"file":"q41-2e.java","sha256":"d0736d612d10376da13fac0e4edebd85691592316496e1897c86669e5ec5ec5c","kind":"prints","out":"ok\n"}
+  ]
+}

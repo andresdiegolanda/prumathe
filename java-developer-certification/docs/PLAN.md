@@ -36,17 +36,17 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 52, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 52, and lesson 00 presents them; the nightly build, the uncaught exception, the ranks, the two exam forms and the room where they are taken are built too: [TEACHING.md](TEACHING.md) says how each one is written and how it works.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 52, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 52, y la lección 00 los presenta; también están construidos el build nocturno, la excepción sin capturar, los rangos, las dos formas de examen y la sala donde se rinden: [TEACHING.md](TEACHING.md) dice cómo se escribe y cómo funciona cada uno.
 
-**The bank.** It is whole: 428 training questions, apart from the 159 checkpoint questions and the 100 of the two exam forms, which are not written.
+**The bank.** It is whole: 428 training questions, apart from the 159 checkpoint questions and the 100 of the two exam forms.
 
-**El banco.** Está entero: 428 preguntas de entrenamiento, aparte de las 159 de control y de las 100 de las dos formas de examen, que no están escritas.
+**El banco.** Está entero: 428 preguntas de entrenamiento, aparte de las 159 de control y de las 100 de las dos formas de examen.
 
-**The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
+**The two exam forms.** They are whole, with 50 questions each. The owner of the numbers of the column "Each form", below, is `plan`, in [`assets/forms.js`](../assets/forms.js), which the check reads.
 
-**Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
+**Las dos formas de examen.** Están enteras, con 50 preguntas cada una. El dueño de los números de la columna "Cada forma", más abajo, es `plan`, en [`assets/forms.js`](../assets/forms.js), que lee el control.
 
 **The split by objective and by lesson.** The bank of a lesson goes to one objective, its main one. Beside each lesson, how many questions it has: the number is the one of its line in [`assets/curriculum.js`](../assets/curriculum.js), and `node scripts/check.mjs` fails when a written lesson has another. The split of each form follows the number of objectives of each topic, because the exam page does not say how much each topic weighs.
 
@@ -85,19 +85,9 @@ El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe est�
 
 ## The game / El juego
 
-The words of the game, its round, its boss, its points and its `exit code` are built ([TEACHING.md](TEACHING.md)). Still to build:
+The game is built ([TEACHING.md](TEACHING.md)), and all of it stays in the browser. With the optional sign-in the server of the published site keeps labs and checkpoints by lesson: the bank, the points, the streak and the results of the exam forms need a change there.
 
-Las palabras del juego, su ronda, su jefe, sus puntos y su `exit code` están construidos ([TEACHING.md](TEACHING.md)). Falta construir:
-
-| Mechanic / Mecánica | Name | Nombre | Rule | Regla |
-|---|---|---|---|---|
-| Daily round / Ronda diaria | Nightly build | Build nocturno | 5 questions fixed by date, the same for everybody; it keeps the streak | 5 preguntas fijas por fecha, iguales para todos; sostiene la racha |
-| Sudden death / Muerte súbita | Uncaught exception | Excepción sin capturar | Every module mixed; it ends at the first mistake; it keeps the record | Todos los módulos mezclados; termina en el primer error; guarda el récord |
-| Ranks / Rangos | The way of the big picture: Source, Bytecode, Loaded class, Main thread, Hot code, Runtime image | El camino del panorama: Fuente, Bytecode, Clase cargada, Hilo main, Código caliente, Imagen de ejecución | | |
-
-The daily round, sudden death and the ranks arrive with the exam forms. The progress of the bank stays in the browser. With the optional sign-in the server of the published site keeps labs and checkpoints by lesson: the bank, the points and the forms need a change there.
-
-La ronda diaria, la muerte súbita y los rangos llegan con las formas de examen. El avance del banco queda en el navegador. Con el ingreso opcional, el servidor del sitio publicado guarda laboratorios y controles por lección: el banco, los puntos y las formas piden un cambio ahí.
+El juego está construido ([TEACHING.md](TEACHING.md)), y todo queda en el navegador. Con el ingreso opcional, el servidor del sitio publicado guarda laboratorios y controles por lección: el banco, los puntos, la racha y los resultados de las formas de examen piden un cambio ahí.
 
 ## To settle while building / Para resolver al construir
 

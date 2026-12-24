@@ -1,0 +1,7 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q51-2.java","sha256":"c5a4a2b367e83a47e9688dfb87b5950c13cbef67a3007bc578af84022f7bdab9","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":10,"out":"{a=10, c=3}\n"}
+  ]
+}

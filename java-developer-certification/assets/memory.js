@@ -2179,7 +2179,8 @@
         const under = Math.max(owner.y + owner.h, p.y + p.h) + 18, tx = p.x + p.w / 2;
         d = `M${x} ${y}C${x} ${under},${tx} ${under},${tx} ${p.y + p.h + 1}`;
       } else {
-        const left = x < p.x, tx = left ? p.x - 1 : p.x + p.w + 1, ty = p.y + 9, bend = left ? Math.max(18, (tx - x) / 2) : 34;
+        // Around by the right it stays inside the drawing: a curve gets to three quarters of its bend.
+        const left = x < p.x, tx = left ? p.x - 1 : p.x + p.w + 1, ty = p.y + 9, bend = left ? Math.max(18, (tx - x) / 2) : Math.min(34, ((HEAP.x + HEAP.w + 6 - Math.max(x, tx)) * 4) / 3);
         d = `M${x} ${y}C${x + bend} ${y},${left ? tx - bend : tx + bend} ${ty},${tx} ${ty}`;
       }
       g += `<path d="${d}" fill="none" stroke="${C.purple}" stroke-width="1.6"${light ? ' stroke-opacity="0.35"' : ''} marker-end="url(#arrow-${C.purple.slice(1)})"/>`;

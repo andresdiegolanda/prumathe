@@ -1,0 +1,7 @@
+public class Main {
+  public static void main(String[] args) {
+    Integer n = 5;
+    long x = n;
+    System.out.println(x);
+  }
+}

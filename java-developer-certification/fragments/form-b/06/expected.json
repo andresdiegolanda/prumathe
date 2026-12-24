@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q51-1.java","sha256":"7a38388a842eca0a48ea4c786f511bbc5bb5665d4d1b2b9e281286055f487b17","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot store to int array because \"days[0]\" is null","line":6,"out":""},
+    {"file":"q51-1a.java","sha256":"ae18c71fd06e3258f4cbbd02d51c97bf3054b034968faa7cdd762840ad8570fc","kind":"prints","out":"5\n"},
+    {"file":"q51-1b.java","sha256":"6e72d0629272b3889b9368aef2118bd3d42fb978fd21f4e84cb6f8b0ca6d5ec1","kind":"prints","out":"0\n"},
+    {"file":"q51-1c.java","sha256":"7ad82130f994e0eb972fc23055eccdf1d639ec9fac76abf45f9b325166b32e94","kind":"prints","out":"5\n"},
+    {"file":"q51-1d.java","sha256":"a875924c6ba80fc1500d1c00c6440917000b5b25cdc5bf627d1607d155e71792","kind":"prints","out":"0\n"}
+  ]
+}

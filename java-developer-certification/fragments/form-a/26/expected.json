@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q35-1.java","sha256":"430cd54f213f62bfd052177e0c936ff1bc2f1f3017e23fb02f298c99aa433d57","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":6,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q35-1a.java","sha256":"0ba94bedd872ac49493792fcf1b0bf41324b1b3b94f1ff2c4f4e1a3c692691ee","kind":"prints","out":"7\n"},
+    {"file":"q35-1b.java","sha256":"79e20a3ec1cc558c934943297cc7688fd0eaf13914bb1c111419d7c2249181a7","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":6,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q35-1c.java","sha256":"cea67cd5dd046bc822de753927b8bf9c22d622bf705bb7fbdc6cebbaa8d10992","kind":"compile-error","errors":[{"code":"compiler.err.not.exhaustive","line":6,"message":"the switch expression does not cover all possible input values"}]},
+    {"file":"q35-1d.java","sha256":"0d097273ae92d2c27854630ec0aa8f980b4ec785366015db15f88863c5dc9f37","kind":"compile-error","errors":[{"code":"compiler.err.pattern.dominated","line":8,"message":"this case label is dominated by a preceding case label"},{"code":"compiler.err.pattern.dominated","line":9,"message":"this case label is dominated by a preceding case label"}]}
+  ]
+}
