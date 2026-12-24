@@ -4,6 +4,12 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.15.1 and kit 3.3.0, 24 December 2026 / 2.15.1 y kit 3.3.0, 24 de diciembre de 2026
+
+The published discussion had a grey frame around it, because the content policy keeps out the style sheet of giscus; the course now has those rules in its `assets/course.css`, and the policy does not change. `npm run build`, `npm run check` and `node scripts/test-visual.mjs` pass. The labs did not run: the change does not touch the kit.
+
+El foro publicado tenía un marco gris alrededor, porque la política de contenido no deja entrar la hoja de estilos de giscus; el curso lleva ahora esas reglas en su `assets/course.css`, y la política no cambia. `npm run build`, `npm run check` y `node scripts/test-visual.mjs` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.15.0 and kit 3.3.0, 24 December 2026 / 2.15.0 y kit 3.3.0, 24 de diciembre de 2026
 
 The discussion of each lesson is no longer the last card of Go deeper: it has its own tab, the last of the row. The thread loads when the tab opens, with no other button; in Reading, which shows everything in one page, it is a section at the end and waits for its button. Two lines of text lead to it: below the last step of the lab, and below the checkpoint once every question has an answer. On a phone the five tabs did not fit with their numbers: there the numbers go, the ✓ of a passed checkpoint stays, and the row scrolls if it has to. With the forum off in `assets/forum.js` there is no tab and no line.

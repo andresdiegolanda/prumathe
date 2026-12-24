@@ -10,7 +10,7 @@
    piece it magnifies, once the camera is still. In one lesson of each course, with an empty
    storage, it also walks the two marks of a lesson: moving on marks nothing, the button of the
    lab marks the lab, a passed checkpoint marks the checkpoint, and a new attempt is shown apart
-   from its mark. In a course with its discussion set up (enabled in assets/forum.js), it walks
+   from its mark; an answer does not move the panel. In a course with its discussion set up (enabled in assets/forum.js), it walks
    the tab of the discussion and the lines that lead to it. Run from anywhere, for every course and the home page or only for the folders
    named:
      node scripts/test-visual.mjs [folder ...]
@@ -334,6 +334,17 @@ async function walkMarks(browser, folder, file) {
     if (!(await has('.quiz-mark'))) throw at(5, 'after a reload there is no .quiz-mark');
     const empty = await score(5);
     if (empty.right !== 0) throw at(5, `after a reload .quiz-score shows ${empty.right} / ${empty.total}, not zero`);
+    // 6. An answer to the last question, at the bottom of the panel: the panel stays where it was.
+    const [from, to] = await tab.evaluate(() => {
+      const panel = () => document.querySelector('#lesson-panel');
+      const last = [...document.querySelectorAll('[data-answer]')].pop();
+      last.scrollIntoView({ block: 'end' });
+      const at = panel().scrollTop;
+      last.click();
+      return [at, panel().scrollTop];
+    });
+    if (from === 0) throw at(6, 'the panel of the checkpoint does not scroll, so this step checks nothing');
+    if (Math.abs(from - to) > 1) throw at(6, `answering moved the panel from ${from} to ${to}`);
     return null;
   } catch (err) {
     await tab.screenshot({ path: shot('FALLA', folder, 'marcas') }).catch(() => {});

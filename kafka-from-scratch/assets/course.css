@@ -2671,9 +2671,15 @@ html[data-theme='reading'] .about {
   color: var(--muted);
   margin: 0 0 8px;
 }
+/* What the style sheet of giscus sets on the page, which the content security policy keeps out. */
 .forum .giscus,
 .forum .giscus-frame {
   width: 100%;
+  min-height: 150px;
+}
+.forum .giscus-frame {
+  border: 0;
+  color-scheme: light dark;
 }
 
 /* A word of the glossary in a text: a dotted underline, its summary on pointing or focus, its card

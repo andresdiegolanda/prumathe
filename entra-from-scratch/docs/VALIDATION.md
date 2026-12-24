@@ -2,6 +2,12 @@
 
 Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and release 1.2.0 were validated on 14 November 2026, releases 1.2.1, 1.3.0 and 1.4.0 on 15 November 2026, release 1.5.0 on 18 November 2026; the engine of the big picture, with no visible change, on 7 December 2026; release 1.5.2 on 21 December 2026.
 
+## Release 1.5.3
+
+Answering a question of the checkpoint no longer sends the panel to the top: it stays where it was, and the chosen option keeps the focus. 24 December 2026.
+
+`node scripts/test-visual.mjs` answers the last question of a lesson with the panel scrolled and checks that it does not move; it passes, and so do `npm run build` and `npm run check`. The change does not touch the labs, which did not run.
+
 ## Release 1.5.2
 
 The progress marks say what they know. On the last step of the activity, moving on and marking are two buttons: the one that moves on goes to the checkpoint without marking, and another one marks the activity, with a line that says that the learner marks it: the site cannot see their terminal or their tenant. A checkpoint already passed shows the mark and the attempt under way apart, and the line below the checkpoint says who set each mark. The keys stored in the browser do not change, nor does the moment when the checkpoint is marked; the marks that already existed keep their value.

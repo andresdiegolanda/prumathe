@@ -382,7 +382,12 @@
             progress[lesson.slug] = { ...progress[lesson.slug], quiz: true };
             save();
           }
+          // The page is drawn again: the panel keeps its scroll and the chosen option keeps the focus.
+          const top = $('#lesson-panel')?.scrollTop || 0;
           render();
+          const panel = $('#lesson-panel');
+          if (panel) panel.scrollTop = top;
+          $(`[data-answer="${qi}:${choice}"]`)?.focus({ preventScroll: true });
         }),
     );
     document

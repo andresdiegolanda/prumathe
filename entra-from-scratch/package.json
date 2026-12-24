@@ -1,6 +1,6 @@
 {
   "name": "entra-from-scratch",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",

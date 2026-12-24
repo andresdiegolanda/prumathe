@@ -1,6 +1,6 @@
 {
   "name": "llm-rag-mcp-from-scratch",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "description": "How LLMs work, then RAG and MCP on a local model, through visual models and real labs, EN / ES",
   "scripts": {

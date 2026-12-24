@@ -10,6 +10,12 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 - [`scripts/test-visual.mjs`](scripts/test-visual.mjs): recorre la discusión en una lección de cada curso, y comprueba que no haya pestaña donde el foro está apagado.
 - [`tablero.md`](tablero.md): card en "Hecho" de la pestaña Discusión. Entran dos: la misma pestaña en los cursos con el foro apagado, y el control que vuelve arriba al contestar en cinco cursos.
 
+### Corregido
+
+- [`cloudflare-from-scratch/`](cloudflare-from-scratch/) 1.3.3, [`docker-kubernetes-from-scratch/`](docker-kubernetes-from-scratch/) 1.8.1, [`entra-from-scratch/`](entra-from-scratch/) 1.5.3, [`github-from-scratch/`](github-from-scratch/) 1.8.1 y [`llm-rag-mcp-from-scratch/`](llm-rag-mcp-from-scratch/) 1.3.3: contestar una pregunta del control ya no manda el panel arriba. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) lo comprueba en cada curso.
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.15.1, y las mismas versiones de Docker y Kubernetes y de GitHub: el foro publicado ya no tiene un marco gris alrededor. Detalle en el `docs/VALIDATION.md` de cada curso.
+- [`tablero.md`](tablero.md): la card del control que volvía arriba pasa a "Hecho".
+
 ## [2026-12-23]
 
 ### Agregado

@@ -2,6 +2,12 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Versión 1.3.3, 24 de diciembre de 2026
+
+Contestar una pregunta del control ya no manda el panel arriba: queda donde estaba, y la opción elegida conserva el foco.
+
+`node scripts/test-visual.mjs` contesta la última pregunta de una lección con el panel desplazado y comprueba que no se mueva; pasa, igual que `npm run build` y `npm run check`. El cambio no toca los laboratorios, que no se corrieron.
+
 ## Versión 1.3.2, 21 de diciembre de 2026
 
 Las marcas de avance dicen lo que saben. En el último paso del laboratorio, seguir y marcar son dos botones: el que sigue, y la flecha derecha del teclado, llevan al control sin marcar, y otro botón marca el laboratorio, con una línea que dice que lo marca quien cursa: el sitio no ve su terminal. Un control ya aprobado muestra la marca y el intento en curso por separado, y el renglón al pie del control dice quién puso cada marca. No cambian las claves guardadas en el navegador ni cuándo se pone la marca del control; las marcas que ya existían valen igual.

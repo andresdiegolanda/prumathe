@@ -1,5 +1,11 @@
 # Evidencia de validación
 
+## Versión 1.8.1, 24/12/2026
+
+Contestar una pregunta del control ya no manda el panel arriba: queda donde estaba, y la opción elegida conserva el foco. El foro publicado tenía un marco gris alrededor, porque la política de contenido no deja entrar la hoja de estilos de giscus; el curso lleva ahora esas reglas en su `assets/course.css`, y la política no cambia.
+
+`node scripts/test-visual.mjs` contesta la última pregunta de una lección con el panel desplazado y comprueba que no se mueva; pasa, igual que `npm run build` y `npm run check`. El cambio no toca las actividades, que no se corrieron.
+
 ## Versión 1.8.0, 24/12/2026
 
 La discusión de cada lección deja de ser la última tarjeta de Profundizá y pasa a su propia pestaña, la última de la fila. El hilo se carga al abrirla, sin otro botón; en Lectura, que muestra todo en una página, es una sección al final y espera su botón. Dos líneas de texto llevan a ella: abajo del último paso de la actividad y abajo del control, recién cuando cada pregunta tiene una respuesta. En un teléfono las cinco pestañas no entraban con sus números: ahí se van los números, queda el ✓ de un control aprobado, y la fila se desplaza si hace falta. Con el foro apagado en `assets/forum.js` no hay pestaña ni líneas.
