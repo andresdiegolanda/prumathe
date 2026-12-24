@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -47,10 +47,6 @@ El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe est�
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
 **Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
-
-**The pages of the exam.** The exam sheet, the topics and the coverage matrix are pages of the course. The matrix shows, for every objective, its lessons, its models, its labs and its questions.
-
-**Las páginas del examen.** La ficha del examen, el temario y la matriz de cobertura son páginas del curso. La matriz muestra, para cada objetivo, sus lecciones, sus modelos, sus laboratorios y sus preguntas.
 
 **The split by objective and by lesson.** The bank of a lesson goes to one objective, its main one. Beside each lesson, how many questions it has: the number is the one of its line in [`assets/curriculum.js`](../assets/curriculum.js), and `node scripts/check.mjs` fails when a written lesson has another. The split of each form follows the number of objectives of each topic, because the exam page does not say how much each topic weighs.
 

@@ -326,3 +326,194 @@ html[data-theme='projector'] {
   margin: 10px 0 0;
   font-size: 0.8125rem;
 }
+
+/* The state of a lesson: its mark and its word. Completed is full; known, an outline. */
+.lesson-state {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  font: 600 0.6875rem/1.5 var(--mono);
+  white-space: nowrap;
+  color: var(--green);
+}
+.lesson-state.is-done {
+  background: var(--green);
+  color: var(--on-green);
+}
+.lesson-state.is-known {
+  border-style: dashed;
+}
+#doc-check {
+  scroll-margin-top: 5rem;
+}
+.lesson-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.lesson-hint {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.lesson-hint button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--green);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.lesson-link.known span:first-child,
+.known-count {
+  color: var(--green);
+}
+.lesson-link .known-word {
+  padding: 0;
+  font: 600 0.625rem var(--mono);
+  white-space: nowrap;
+  color: var(--green);
+}
+.unit-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.unit-state {
+  display: grid;
+  gap: 2px;
+  font: 0.625rem/1.4 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+  color: var(--green);
+}
+
+/* A question of the checkpoint and the button that shows it in English. */
+.quiz-ask {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.quiz-ask .btn {
+  flex: none;
+  margin-top: 0.5rem;
+}
+@media (max-width: 760px) {
+  .quiz-ask {
+    flex-direction: column;
+    gap: 0;
+  }
+  .quiz-ask .btn {
+    margin: 0 0 0.9rem;
+  }
+}
+
+/* The coverage matrix: a block for each objective, so that a phone shows its text whole. Its panel
+   is positioned, so that a text for screen readers scrolls with it and adds no height to the page. */
+.about.cov {
+  position: relative;
+}
+html[data-theme='reading'] .about.cov {
+  width: 100%;
+  margin: 0 auto;
+}
+.about-inner .cov-note {
+  max-width: 40rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.cov .about-inner > .home-actions {
+  margin-bottom: 2.5rem;
+}
+.cov-objective,
+.cov-sum {
+  margin: 0 0 1rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+}
+.cov-sum {
+  background: var(--soft);
+}
+.cov-sum strong {
+  font-size: 0.8125rem;
+}
+.cov-objective h3 {
+  margin: 0 0 0.6rem;
+  font: 600 0.9375rem/1.55 var(--sans);
+}
+.cov-id {
+  margin-right: 0.35rem;
+  font: 600 0.875rem var(--mono);
+  color: var(--green);
+}
+.about-section .cov-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.85rem;
+  max-width: none;
+  margin: 0;
+  font: 0.6875rem/1.7 var(--mono);
+  color: var(--muted);
+}
+.cov-all .cov-total {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.cov-total .cov-mastered {
+  font-weight: 600;
+  color: var(--green);
+}
+.cov-lessons {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cov-lessons li {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+.cov-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.cov-name a {
+  color: var(--ink);
+}
+.cov-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.cov-parts a,
+.cov-also a {
+  color: var(--green);
+}
+.about-section .cov-programs {
+  max-width: none;
+  margin: 0.25rem 0 0;
+  font: 0.6875rem/1.6 var(--mono);
+  color: var(--muted);
+}
+.about-section .cov-also {
+  max-width: none;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--muted);
+}

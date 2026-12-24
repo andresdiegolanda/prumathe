@@ -14,6 +14,9 @@
    one of the two languages, when the right option can be guessed by its length or its place, when a
    lesson does not have the questions of the plan, and when a fragment is there twice, or is the one
    of a checkpoint question.
+   Of the coverage matrix it fails when an objective has no lesson, no lab program or no bank
+   question, when a lesson is counted twice or not at all, and when its totals are not those of the
+   course.
    It also validates the big picture with its own engine, and compares it with the recordings: every
    cell of the scene with the instant it says it draws, what every step of a magnifier states with
    its step of the recording, and the line every stop names with the line that ran.
@@ -462,6 +465,26 @@ for (const l of layer) {
   if (JSON.stringify([x?.slug, x?.questions, x?.traps.map((y) => [y.id, y.name.en, y.name.es]), x?.cards]) !== JSON.stringify([l.slug, l.bank.map((q) => q.id), l.traps.map((y) => [y.id, y.name.en, y.name.es]), l.cards.length])) fail('assets/bank/index.js', `is behind lesson ${l.number}; run node scripts/build.mjs`);
   if (!fs.existsSync(rel(`practice-unit-${course.lessons[l.number]?.unit}.html`))) fail('assets/bank', `lesson ${l.number} has no page of its unit; run node scripts/build.mjs`);
 }
+// The coverage matrix, as its page counts it (assets/coverage.js), against the course counted here.
+const matter = { window: {} };
+for (const f of ['coverage-data', 'coverage']) vm.runInNewContext(read(`assets/${f}.js`), matter);
+const matrix = matter.window.JavaCoverage.count(course, exam, index, matter.window.JAVA_COVERAGE_DATA);
+for (const o of matrix.topics.flatMap((t) => t.objectives)) {
+  // An objective with no bank of its own is trained in the lessons that teach it with others.
+  const teach = [...o.own, ...o.also], where = `coverage matrix, objective ${o.id}`;
+  if (!teach.length) fail(where, 'has no lesson');
+  if (!teach.some((r) => r.programs.length)) fail(where, 'has no lab program');
+  if (!teach.some((r) => r.bank.length)) fail(where, 'has no question of the bank');
+}
+for (const l of course.lessons) {
+  const at = matrix.topics.flatMap((t) => t.objectives.filter((o) => o.own.some((r) => r.lesson.id === l.id))).length + matrix.before.filter((r) => r.lesson.id === l.id).length;
+  if (at !== 1) fail('coverage matrix', `counts lesson ${l.id} ${at} times`);
+  const kept = matter.window.JAVA_COVERAGE_DATA.lessons[l.id], main = Bank.lessons[l.id]?.objective ?? null;
+  if (kept?.objective !== main) fail('assets/coverage-data.js', `has objective ${kept?.objective} for lesson ${l.id}, and its bank goes to ${main}; run node scripts/build.mjs`);
+}
+const whole = { lessons: course.lessons.length, programs: course.lessons.reduce((n, l) => n + (folders.get(`labs/lessons/${String(l.id).padStart(2, '0')}`) ?? []).length, 0), questions, bank: bankQuestions, traps: bankTraps, cards: bankCards };
+for (const [k, n] of Object.entries(whole)) if (matrix.total[k] !== n) fail('coverage matrix', `adds up to ${matrix.total[k]} ${k}, and the course has ${n}`);
+if (!fs.existsSync(rel('coverage.html')) || !read('assets/app.js').includes('href="${coverageLink()}"') || !read('assets/practice.js').includes('${kit.coverageLink()}')) fail('coverage.html', 'is missing, or the page of the exam or the entrance of the exam layer does not link it');
 if (!fs.existsSync(rel('practice.html')) || !read('assets/app.js').includes('${practiceLink()}')) fail('practice.html', 'is missing, or the home page does not link it');
 
 // 6. The big picture. The shared engine validates its data; what it says of memory is compared

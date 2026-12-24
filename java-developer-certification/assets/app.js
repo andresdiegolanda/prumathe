@@ -6,7 +6,8 @@
   const id = document.body.dataset.lesson,
     about = document.body.dataset.page === 'about',
     practising = document.body.dataset.page === 'practice',
-    home = id === undefined && !about && !practising,
+    covering = document.body.dataset.page === 'coverage',
+    home = id === undefined && !about && !practising && !covering,
     prefix = id === undefined ? '' : '../';
   let lang = 'en',
     progress = {},
@@ -30,6 +31,38 @@
     progress = JSON.parse(localStorage.getItem('java-course-progress') || '{}');
     if (!progress || typeof progress !== 'object' || Array.isArray(progress)) progress = {};
   } catch {}
+  /* What the first answer to the first question of each checkpoint was, by lesson slug: true or
+     false. It is written once and does not change. It has a key of its own, apart from the marks
+     of a lesson: it stays in this browser and is not part of what the site keeps on its server. */
+  const FIRST = 'java-course-first';
+  const readFirst = () => {
+    try {
+      const kept = JSON.parse(localStorage.getItem(FIRST) || '{}');
+      return Object.fromEntries(Object.entries(kept || {}).filter(([, v]) => typeof v === 'boolean'));
+    } catch {
+      return {};
+    }
+  };
+  let first = readFirst();
+  // Whoever passed the checkpoint before this was kept has answered already: it is not the first time.
+  const canTry = (l) => first[l.slug] === undefined && !progress[l.slug]?.quiz;
+  function noteFirst(right) {
+    first = { ...first, ...readFirst() };
+    if (!canTry(lesson)) return false;
+    first[lesson.slug] = right;
+    try {
+      localStorage.setItem(FIRST, JSON.stringify(first));
+    } catch {}
+    return true;
+  }
+  /* The state of a lesson: done, with its two marks; known, when the first answer to its first
+     question was right and it is not done yet; or none. Each one has its mark and its word. */
+  const stateOf = (l) => (progress[l.slug]?.quiz && progress[l.slug]?.lab ? 'done' : first[l.slug] === true ? 'known' : '');
+  const STATE = { done: { mark: '✓', en: 'completed', es: 'completada' }, known: { mark: '»', en: 'known', es: 'sabida' } };
+  const stateBadge = (l) => {
+    const s = stateOf(l);
+    return s ? `<span class="lesson-state is-${s}">${STATE[s].mark} ${STATE[s][lang]}</span>` : '';
+  };
   if (!['en', 'es'].includes(lang)) lang = 'en';
   // The skin. assets/theme.js already put the chosen one on <html data-theme> before the
   // stylesheet was applied; here it only has to be read, shown in the picker and saved.
@@ -87,15 +120,21 @@
   function aboutLink() {
     return `${prefix}the-exam.html?lang=${lang}&theme=${theme}`;
   }
+  function coverageLink() {
+    return `${prefix}coverage.html?lang=${lang}&theme=${theme}`;
+  }
   /* The exam layer (assets/practice.js), in its own pages and in the lessons that have a part of it. */
   const practice = window.JavaPractice
-    ? window.JavaPractice({ t, L, e, gloss, course, refs, prefix, link, lang: () => lang, theme: () => theme, render: () => render(), modelOf, address: (q) => { try { history.replaceState({}, '', '?' + q); } catch {} } })
+    ? window.JavaPractice({ t, L, e, gloss, course, refs, prefix, link, coverageLink, lang: () => lang, theme: () => theme, render: () => render(), modelOf, address: (q) => { try { history.replaceState({}, '', '?' + q); } catch {} } })
     : null;
   const examTab = lesson && practice?.forLesson(lesson);
   if (currentTab === 'exam' && !examTab) currentTab = 'learn';
   const TABS = ['learn', 'lab', 'check', ...(examTab ? ['exam'] : []), 'sources'];
   function practiceLink() {
     return `${prefix}practice.html?lang=${lang}&theme=${theme}`;
+  }
+  function coverageView() {
+    return window.JavaCoverage.view({ t, L, e, course, link, aboutLink, practiceLink, badge: stateBadge, lang: () => lang, practiceUnit: (u, o) => e(`${prefix}practice-unit-${u}.html?${new URLSearchParams({ ...o, lang, theme })}`) });
   }
   function save() {
     try {
@@ -112,7 +151,12 @@
     updateURL();
   }
   function score() {
-    return course.lessons.filter((l) => progress[l.slug]?.quiz && progress[l.slug]?.lab).length;
+    return course.lessons.filter((l) => stateOf(l) === 'done').length;
+  }
+  // The known lessons are counted apart from the completed ones, and only when there is one.
+  function knownCount() {
+    const n = course.lessons.filter((l) => stateOf(l) === 'known').length;
+    return n ? ` · <span class="known-count">» ${n} ${n === 1 ? t('known', 'sabida') : t('known', 'sabidas')}</span>` : '';
   }
   function header() {
     return `<header><span class="brand"><a class="brand-site" href="https://prumathe.com/" aria-label="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}" title="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}">${icon}</a><a class="brand-course" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}"><span><strong>Java SE 21 Developer</strong><small>${t('Exam 1Z0-830 · a visual guide', 'Examen 1Z0-830 · una guía visual')}</small></span></a></span><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / JAVA SE 21 · 1Z0-830</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><a class="btn extra" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn extra" href="${practiceLink()}">${t('Practice', 'Entrenar')}</a><button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/java-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
@@ -130,14 +174,14 @@
   }
   function sidebar() {
     const unit = lesson.unit;
-    return `<aside class="sidebar"><span class="eyebrow">${t('Your learning path', 'Tu recorrido')}</span><label class="sr-only" for="unit-select">${t('Select unit', 'Elegí una unidad')}</label><select id="unit-select" class="unit-select">${course.units.map((u, i) => !course.lessons.some((l) => l.unit === i) ? '' : `<option value="${i}" ${i === unit ? 'selected' : ''}>${String(i).padStart(2, '0')} / ${e(L(u))}</option>`).join('')}</select><h2>${e(L(course.units[unit]))}</h2><nav aria-label="${t('Lessons in this unit', 'Lecciones de esta unidad')}">${lessonLinks(unit)}</nav><div class="sidebar-bottom"><span>${score()} / ${course.lessons.length} ${t('completed', 'completadas')}</span><div class="progress-track"><span style="width:${(score() / course.lessons.length) * 100}%"></span></div>${t('A lesson is complete after its checkpoint and hands-on lab. Progress stays on this browser.', 'Una lección se completa con su control y laboratorio. El avance queda en este navegador.')}<button class="btn" data-action="map">${t('Explore all ' + course.units.length + ' units', 'Explorá las ' + course.units.length + ' unidades')} ↗</button></div></aside>`;
+    return `<aside class="sidebar"><span class="eyebrow">${t('Your learning path', 'Tu recorrido')}</span><label class="sr-only" for="unit-select">${t('Select unit', 'Elegí una unidad')}</label><select id="unit-select" class="unit-select">${course.units.map((u, i) => !course.lessons.some((l) => l.unit === i) ? '' : `<option value="${i}" ${i === unit ? 'selected' : ''}>${String(i).padStart(2, '0')} / ${e(L(u))}</option>`).join('')}</select><h2>${e(L(course.units[unit]))}</h2><nav aria-label="${t('Lessons in this unit', 'Lecciones de esta unidad')}">${lessonLinks(unit)}</nav><div class="sidebar-bottom"><span>${score()} / ${course.lessons.length} ${t('completed', 'completadas')}${knownCount()}</span><div class="progress-track"><span style="width:${(score() / course.lessons.length) * 100}%"></span></div>${t('A lesson is complete after its checkpoint and hands-on lab. Progress stays on this browser.', 'Una lección se completa con su control y laboratorio. El avance queda en este navegador.')}<button class="btn" data-action="map">${t('Explore all ' + course.units.length + ' units', 'Explorá las ' + course.units.length + ' unidades')} ↗</button></div></aside>`;
   }
   function lessonLinks(unit) {
     return course.lessons
       .filter((l) => l.unit === unit)
       .map(
         (l) =>
-          `<a class="lesson-link ${lesson?.id === l.id ? 'current' : ''} ${progress[l.slug]?.quiz && progress[l.slug]?.lab ? 'completed' : ''}" ${lesson?.id === l.id ? 'aria-current="page"' : ''} href="${link(l)}"><span>${progress[l.slug]?.quiz && progress[l.slug]?.lab ? '✓' : String(l.id).padStart(2, '0')}</span><span>${e(L(l.title))}</span></a>`,
+          `<a class="lesson-link ${lesson?.id === l.id ? 'current' : ''} ${{ done: 'completed', known: 'known' }[stateOf(l)] ?? ''}" ${lesson?.id === l.id ? 'aria-current="page"' : ''} href="${link(l)}"><span>${stateOf(l) ? STATE[stateOf(l)].mark : String(l.id).padStart(2, '0')}</span><span>${e(L(l.title))}${stateOf(l) === 'known' ? ` <span class="known-word">${STATE.known[lang]}</span>` : stateOf(l) ? `<span class="sr-only"> ${STATE.done[lang]}</span>` : ''}</span></a>`,
       )
       .join('');
   }
@@ -170,7 +214,13 @@
   }
   window.addEventListener('resize', fitLessons);
   function homeView() {
-    const next = course.lessons.find((l) => !progress[l.slug]?.quiz || !progress[l.slug]?.lab) || course.lessons[0];
+    // The next one to do: a known lesson can be skipped.
+    const next = course.lessons.find((l) => !stateOf(l)) || course.lessons.find((l) => stateOf(l) !== 'done') || course.lessons[0];
+    const states = (group) => {
+      const n = (s) => group.filter((l) => stateOf(l) === s).length, line = (s, one, many) => (n(s) ? `<span class="is-${s}">${STATE[s].mark} ${n(s)} ${n(s) === 1 ? one : many}</span>` : '');
+      const said = line('done', t('completed', 'completada'), t('completed', 'completadas')) + line('known', t('known', 'sabida'), t('known', 'sabidas'));
+      return said ? `<span class="unit-state">${said}</span>` : '';
+    };
     const planned = course.planned || [], total = course.lessons.length + planned.length;
     // A unit with lessons links to its first one; a unit that is not written yet says so.
     const row = (u, i) => {
@@ -178,10 +228,10 @@
       const range = all.length === 1 ? e(L(all[0].intro)) : e(L(all[0].title)) + ' → ' + e(L(all.at(-1).title));
       const body = `<span class="num">${String(i).padStart(2, '0')}</span><span><strong>${e(L(u))}</strong><small>${range}</small></span>`;
       return group.length
-        ? `<a class="unit-row ${i === homeUnit ? 'mobile-active' : ''}" href="${link(group[0])}">${body}<span class="unit-arrow" aria-hidden="true">↗</span></a>`
+        ? `<a class="unit-row ${i === homeUnit ? 'mobile-active' : ''}" href="${link(group[0])}">${body}<span class="unit-end">${states(group)}<span class="unit-arrow" aria-hidden="true">↗</span></span></a>`
         : `<span class="unit-row unit-later ${i === homeUnit ? 'mobile-active' : ''}">${body}<span class="unit-soon">${t('soon', 'pronto')}</span></span>`;
     };
-    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM WHAT A VARIABLE HOLDS TO EXAM 1Z0-830', 'DE QUÉ GUARDA UNA VARIABLE AL EXAMEN 1Z0-830')}</span><h1>${t('Learn Java.<br>See every<br><em>box and arrow.</em>', 'Aprendé Java.<br>Mirá cada<br><em>caja y flecha.</em>')}</h1><p class="home-lead">${t('Follow a value. Copy an arrow. Watch the compiler stop a line. Then answer what the exam asks: what does this code do?', 'Seguí un valor. Copiá una flecha. Mirá cómo el compilador frena una línea. Y después respondé lo que pregunta el examen: ¿qué hace este código?')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${score() ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${practiceLink()}">▶ ${t('Train for the exam', 'Entrená para el examen')}</a><a class="btn" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn" href="${prefix}downloads/java-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('OF', 'DE')} ${total} ${t('LESSONS', 'LECCIONES')}</span><span>JDK ${e(course.jdk.split('+')[0])}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(total - 1).padStart(2, '0')}</span></div>${course.units.map(row).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the models. An independent course: the exam is Oracle’s.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos. Un curso independiente: el examen es de Oracle.')}</p></section></main>`;
+    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM WHAT A VARIABLE HOLDS TO EXAM 1Z0-830', 'DE QUÉ GUARDA UNA VARIABLE AL EXAMEN 1Z0-830')}</span><h1>${t('Learn Java.<br>See every<br><em>box and arrow.</em>', 'Aprendé Java.<br>Mirá cada<br><em>caja y flecha.</em>')}</h1><p class="home-lead">${t('Follow a value. Copy an arrow. Watch the compiler stop a line. Then answer what the exam asks: what does this code do?', 'Seguí un valor. Copiá una flecha. Mirá cómo el compilador frena una línea. Y después respondé lo que pregunta el examen: ¿qué hace este código?')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${course.lessons.some(stateOf) ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${practiceLink()}">▶ ${t('Train for the exam', 'Entrená para el examen')}</a><a class="btn" href="${aboutLink()}">${t('The exam', 'El examen')}</a><a class="btn" href="${prefix}downloads/java-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('OF', 'DE')} ${total} ${t('LESSONS', 'LECCIONES')}</span><span>JDK ${e(course.jdk.split('+')[0])}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(total - 1).padStart(2, '0')}</span></div>${course.units.map(row).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the models. An independent course: the exam is Oracle’s.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos. Un curso independiente: el examen es de Oracle.')}</p></section></main>`;
   }
   /* The page of the exam: its sheet and its topics as Oracle publishes them (assets/exam.js), and
      next to every objective the lessons that teach it. */
@@ -201,7 +251,7 @@
     const table = (rows) => `<div class="exam-table" role="table"><div class="head" role="columnheader">${t('Objective, in Oracle’s words', 'Objetivo, con las palabras de Oracle')}</div><div class="head" role="columnheader">${t('Lessons', 'Lecciones')}</div>${rows.map((o) => `<div class="case" role="cell"><strong>${e(o.id)}</strong> <span lang="en">${e(o.text)}</span></div><div class="why" role="cell">${lessonsOf(o.id)}</div>`).join('')}</div>`;
     const topics = section(
       t('The topics, and where each objective is taught', 'El temario, y dónde se enseña cada objetivo'),
-      `<p>${t('Ten topics, in Oracle’s words. Next to each objective, the lessons that teach it; a grey number is a lesson that is not published yet.', 'Diez temas, con las palabras de Oracle. Al lado de cada objetivo, las lecciones que lo enseñan; un número gris es una lección que todavía no está publicada.')}</p>${X.topics.map((tp) => `<h3 class="exam-topic" lang="en">${tp.id}. ${e(tp.title)}</h3>${table(tp.objectives)}`).join('')}<h3 class="exam-topic">${t('Candidates are also expected to', 'También se espera que quien rinde sepa')}</h3>${table(X.expected)}`,
+      `<p>${t('Ten topics, in Oracle’s words. Next to each objective, the lessons that teach it; a grey number is a lesson that is not published yet.', 'Diez temas, con las palabras de Oracle. Al lado de cada objetivo, las lecciones que lo enseñan; un número gris es una lección que todavía no está publicada.')}</p><p><a class="btn" href="${coverageLink()}">${t('The coverage matrix: what each lesson has', 'La matriz de cobertura: qué tiene cada lección')} →</a></p>${X.topics.map((tp) => `<h3 class="exam-topic" lang="en">${tp.id}. ${e(tp.title)}</h3>${table(tp.objectives)}`).join('')}<h3 class="exam-topic">${t('Candidates are also expected to', 'También se espera que quien rinde sepa')}</h3>${table(X.expected)}`,
     );
     const assume = section(
       t('How the code of a question is read', 'Cómo se lee el código de una pregunta'),
@@ -218,9 +268,19 @@
     const mono = 'font-family="Consolas,monospace"';
     return `<svg viewBox="0 0 620 235" xmlns="http://www.w3.org/2000/svg"><text x="40" y="26" ${mono} font-size="10" letter-spacing="2" fill="${P.muted}">${t('STACK', 'PILA')}</text><text x="376" y="26" ${mono} font-size="10" letter-spacing="2" fill="${P.muted}">${t('HEAP', 'MONTÓN')}</text><rect x="40" y="38" width="210" height="150" rx="10" fill="${P.white}" stroke="${P.green}" stroke-width="1.5"/><text x="56" y="62" ${mono} font-size="12" fill="${P.green}">main</text><text x="56" y="94" ${mono} font-size="10" fill="${P.blue}">int</text><text x="56" y="110" ${mono} font-size="14" fill="${P.ink}">pages</text><rect x="150" y="90" width="80" height="28" rx="5" fill="${P.mint}" stroke="${P.line}"/><text x="190" y="109" text-anchor="middle" ${mono} font-size="14" fill="${P.ink}">310</text><text x="56" y="144" ${mono} font-size="10" fill="${P.blue}">Book</text><text x="56" y="160" ${mono} font-size="14" fill="${P.ink}">book</text><rect x="150" y="140" width="80" height="28" rx="5" fill="${P.mint}" stroke="${P.line}"/><circle cx="190" cy="154" r="5" fill="${P.purple}"/><path d="M190 154C290 154 300 67 368 67" fill="none" stroke="${P.purple}" stroke-width="2"/><path d="M376 67l-10 -5v10z" fill="${P.purple}"/><rect x="376" y="38" width="200" height="150" rx="10" fill="${P.white}" stroke="${P.green}" stroke-width="1.5"/><path d="M386 38h180a10 10 0 0 1 10 10v20h-200v-20a10 10 0 0 1 10-10z" fill="${P.green}"/><text x="392" y="59" ${mono} font-size="13" fill="${P.white}">Book</text><text x="392" y="98" ${mono} font-size="10" fill="${P.blue}">String</text><text x="392" y="114" ${mono} font-size="14" fill="${P.ink}">title</text><rect x="480" y="94" width="80" height="28" rx="5" fill="${P.panel}" stroke="${P.line}"/><text x="520" y="113" text-anchor="middle" ${mono} font-size="12" fill="${P.muted}">null</text><text x="392" y="146" ${mono} font-size="10" fill="${P.blue}">int</text><text x="392" y="162" ${mono} font-size="14" fill="${P.ink}">pages</text><rect x="480" y="142" width="80" height="28" rx="5" fill="${P.amber}" stroke="${P.orange}" stroke-width="2"/><text x="520" y="161" text-anchor="middle" ${mono} font-size="14" fill="${P.ink}">310</text><text x="310" y="218" text-anchor="middle" ${mono} font-size="13" fill="${P.orange}">book.pages = pages;</text></svg>`;
   }
+  /* Over the title: the state of the lesson, or how to find out whether it can be skipped. */
+  function headingTop() {
+    const s = stateOf(lesson);
+    const hint = s === 'known'
+      ? `${t('Your first answer to the first question was right: you can skip this lesson.', 'Tu primera respuesta a la primera pregunta fue correcta: podés saltear esta lección.')}`
+      : !s && canTry(lesson)
+        ? `${t('Do you know this already?', '¿Ya sabés esto?')} <button type="button" data-action="try-first">${t('Try the first question of the checkpoint', 'Probá la primera pregunta del control')}</button>${t('. If your first answer is right, you can skip the lesson.', '. Si tu primera respuesta es correcta, podés saltear la lección.')}`
+        : '';
+    return `<div class="lesson-top"><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span>${stateBadge(lesson)}${hint ? `<span class="lesson-hint">${hint}</span>` : ''}</div>`;
+  }
   function mainView() {
     if (reading()) return documentView();
-    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs${examTab ? ' five' : ''}" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
+    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div>${headingTop()}<h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs${examTab ? ' five' : ''}" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
       ['learn', t('Understand', 'Entendé'), '3'],
       ['lab', t('Lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
@@ -370,14 +430,23 @@
   function visorHint() {
     return '';
   }
+  /* The checkpoint in English while the course is read in Spanish, as in the exam layer and with the
+     same choice, which that layer keeps: whoever asked for it there finds it here too. */
+  let english = !!window.JavaBank?.load().english;
+  const inEnglish = () => lang === 'es' && english;
+  const W = (x) => (inEnglish() ? x.en : L(x));
+  // The glossary marks the words of the language of the page.
+  const rich = (x) => (inEnglish() ? e(x.en) : gloss(L(x)));
+  const say = (a, b) => (inEnglish() ? a : t(a, b));
   function quizQuestion(q, qi) {
     const chosen = answers[qi],
       done = chosen !== undefined,
       correct = chosen === q.correct;
     // A wrong option says why it is wrong and invites another try; the right one gets the explanation.
     const why = correct ? null : q.why?.[chosen];
-    const feedback = why ? `${gloss(L(why))} <span class="quiz-retry">${t('Try another option.', 'Probá otra opción.')}</span>` : gloss(L(q.explanation));
-    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${fragmentOf(q) ? `<pre class="quiz-code"><code>${fragmentOf(q).code.replace(/\n$/, '').split('\n').map((line) => (line.startsWith('$ ') ? `<span class="cmd">${e(line)}</span>` : `<span class="ln">${e(line)}</span>\n`)).join('').trimEnd()}</code></pre>` : ''}${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${feedback}</div>${q.fragment && (window.JAVA_TRACES || {})[q.fragment] ? `<button class="btn question-model-btn" data-question-model="${qi}">▶ ${t('See it step by step', 'Miralo paso a paso')}</button>` : ''}` : ''}</div>`;
+    const feedback = why ? `${rich(why)} <span class="quiz-retry">${say('Try another option.', 'Probá otra opción.')}</span>` : rich(q.explanation);
+    const own = inEnglish() ? ' lang="en"' : '';
+    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><div class="quiz-ask"><h2 class="quiz-question"${own}>${e(W(q.question))}</h2>${lang === 'es' ? `<button class="btn" data-quiz-english="${qi}" aria-pressed="${english}">${english ? 'Ver en español' : 'Ver en inglés'}</button>` : ''}</div>${fragmentOf(q) ? `<pre class="quiz-code"><code>${fragmentOf(q).code.replace(/\n$/, '').split('\n').map((line) => (line.startsWith('$ ') ? `<span class="cmd">${e(line)}</span>` : `<span class="ln">${e(line)}</span>\n`)).join('').trimEnd()}</code></pre>` : ''}${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"${own}><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(W(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"${own}><span class="sr-only">${correct ? say('Correct.', 'Correcto.') : say('Incorrect.', 'Incorrecto.')} </span>${feedback}</div>${q.fragment && (window.JAVA_TRACES || {})[q.fragment] ? `<button class="btn question-model-btn" data-question-model="${qi}">▶ ${t('See it step by step', 'Miralo paso a paso')}</button>` : ''}` : ''}</div>`;
   }
   // The code of a question, as assets/fragments.js has it from the fragment that was run.
   function fragmentOf(q) {
@@ -478,7 +547,6 @@
   }
   function documentView() {
     const data = JavaVisuals.render(lesson.visual, frame, sim, lang, theme);
-    const unit = lesson.unit;
     const sections = [
       ['model', t('Model', 'Modelo')],
       ['learn', t('Understand', 'Entendé')],
@@ -487,7 +555,7 @@
       ...(examTab ? [['exam', t('Exam', 'Examen')]] : []),
       ['sources', t('Go deeper', 'Profundizá')],
     ];
-    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
+    const heading = `<div class="lesson-heading"><div>${headingTop()}<h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button><button class="btn step-btn" data-anim-step="-1" aria-label="${t('Previous step', 'Paso anterior')}">◀ ${t('Step', 'Paso')}</button><button class="btn primary step-btn" data-anim-step="1" aria-label="${t('Next step', 'Paso siguiente')}">${t('Step', 'Paso')} ▶</button><span class="step-count"></span>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model plays in your browser, from a recording of its code on the pinned JDK. The lab is real code that runs on your machine.', 'Este modelo se reproduce en tu navegador, desde una grabación de su código en el JDK fijado. El laboratorio es código real que corre en tu máquina.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Lab', 'Laboratorio')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/java-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${gloss(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div></section>`;
@@ -505,6 +573,8 @@
     document.documentElement.dataset.theme = theme;
     document.title = about
       ? t('The exam', 'El examen') + ' · Java SE 21 Developer'
+      : covering
+        ? t('The coverage matrix', 'La matriz de cobertura') + ' · Java SE 21 Developer'
       : practising
         ? practice.title() + ' · Java SE 21 Developer'
       : home
@@ -513,7 +583,7 @@
     const scrolled = window.scrollY;
     stopAnimation();
     $('#app').innerHTML =
-      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : practising ? practice.screen() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
+      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : covering ? coverageView() : practising ? practice.screen() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
     fitLessons();
     // The reading skin scrolls the document; a re-render must not send the reader back to the top.
@@ -617,11 +687,25 @@
           updatePanel();
         };
     });
+    document.querySelectorAll('[data-quiz-english]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          english = !english;
+          if (window.JavaBank) window.JavaBank.save({ ...window.JavaBank.load(), english });
+          const top = $('#lesson-panel')?.scrollTop || 0;
+          render();
+          const panel = $('#lesson-panel');
+          if (panel) panel.scrollTop = top;
+          $(`[data-quiz-english="${el.dataset.quizEnglish}"]`)?.focus({ preventScroll: true });
+        }),
+    );
     document.querySelectorAll('[data-answer]').forEach(
       (el) =>
         (el.onclick = () => {
           const [qi, choice] = el.dataset.answer.split(':').map(Number);
           answers[qi] = choice;
+          // Before the mark of the checkpoint is written: it says whether this was the first time.
+          const told = qi === 0 && noteFirst(choice === lesson.quiz[0].correct) && stateOf(lesson) === 'known';
           if (lesson.quiz.every((q, i) => answers[i] === q.correct)) {
             progress[lesson.slug] = { ...progress[lesson.slug], quiz: true };
             save();
@@ -632,6 +716,7 @@
           const panel = $('#lesson-panel');
           if (panel) panel.scrollTop = top;
           $(`[data-answer="${qi}:${choice}"]`)?.focus({ preventScroll: true });
+          if (told && stateOf(lesson) === 'known') announce(t('This lesson is known: you can skip it.', 'Esta lección queda sabida: podés saltearla.'));
         }),
     );
     document
@@ -959,6 +1044,16 @@
   }
   async function action(a) {
     if (a === 'animate') return playScene(frame, 0);
+    if (a === 'try-first') {
+      // The reading skin has the checkpoint further down in the same page.
+      if (reading()) $('#doc-check')?.scrollIntoView({ block: 'start' });
+      else {
+        currentTab = 'check';
+        updatePanel();
+      }
+      $('[data-answer]')?.focus({ preventScroll: true });
+      return;
+    }
     if (reading() && (a === 'next' || a === 'prev')) {
       // In the reading skin the arrows only move the model between its three scenes.
       frame = Math.max(0, Math.min(2, frame + (a === 'next' ? 1 : -1)));
@@ -1196,7 +1291,7 @@
   function openMap() {
     dialog(
       t('Your learning path', 'Tu recorrido'),
-      `<div class="map-units" role="group" aria-label="${t('Units', 'Unidades')}">${course.units.map((u, i) => `<button class="btn ${i === mapUnit ? 'active' : ''}" data-unit="${i}" aria-label="${e(L(u))}">${i}</button>`).join('')}</div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${mapUnit}</span><h3 class="glossary-term">${e(L(course.units[mapUnit]))}</h3><nav>${lessonLinks(mapUnit)}</nav><p>${score()} / ${course.lessons.length} ${t('lessons complete. Progress is stored on this browser only.', 'lecciones completas. El avance queda solo en este navegador.')}</p>`,
+      `<div class="map-units" role="group" aria-label="${t('Units', 'Unidades')}">${course.units.map((u, i) => `<button class="btn ${i === mapUnit ? 'active' : ''}" data-unit="${i}" aria-label="${e(L(u))}">${i}</button>`).join('')}</div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${mapUnit}</span><h3 class="glossary-term">${e(L(course.units[mapUnit]))}</h3><nav>${lessonLinks(mapUnit)}</nav><p>${score()} / ${course.lessons.length} ${t('lessons complete. Progress is stored on this browser only.', 'lecciones completas. El avance queda solo en este navegador.')}${knownCount()}</p>`,
     );
     document.querySelectorAll('[data-unit]').forEach(
       (el) =>
@@ -1275,7 +1370,7 @@
         [t('Close a dialog', 'Cerrá una ventana'), 'Esc'],
       ]
         .map(([a, b]) => `<div class="help-row"><span>${a}</span><kbd>${b}</kbd></div>`)
-        .join('')}<p>${t('Progress is self-reported for labs: completing a checkpoint does not prove that a command ran. It stays in this browser; on the published site, signing in with GitHub, from the Prumathe home page, also keeps it on the server. There is no telemetry. The models work offline; the first download of the JDK image needs internet.', 'El avance de laboratorios lo declarás vos: resolver un control no prueba que se ejecutó un comando. Queda en este navegador; en el sitio publicado, entrar con GitHub, desde la portada de Prumathe, lo guarda también en el servidor. No hay telemetría. Los modelos funcionan sin internet; la primera descarga de la imagen del JDK necesita conexión.')}</p><p>${t('Each lesson has a discussion in the Go deeper tab: threads on GitHub Discussions, shown only when you open them on the published site; posting needs a GitHub account.', 'Cada lección tiene una discusión en la pestaña Profundizá: hilos en GitHub Discussions, que se muestran solo cuando los abrís en el sitio publicado; publicar pide una cuenta de GitHub.')}</p><a class="btn primary" href="${prefix}downloads/java-labs.zip" download>${t('Download the complete lab kit', 'Descargá el kit completo')} ↓</a>`,
+        .join('')}<p>${t('Progress is self-reported for labs: completing a checkpoint does not prove that a command ran. It stays in this browser; on the published site, signing in with GitHub, from the Prumathe home page, also keeps it on the server. There is no telemetry. The models work offline; the first download of the JDK image needs internet.', 'El avance de laboratorios lo declarás vos: resolver un control no prueba que se ejecutó un comando. Queda en este navegador; en el sitio publicado, entrar con GitHub, desde la portada de Prumathe, lo guarda también en el servidor. No hay telemetría. Los modelos funcionan sin internet; la primera descarga de la imagen del JDK necesita conexión.')}</p><p>${t('A lesson is completed (✓) with its lab and its checkpoint. It is known (») when your first answer to its first checkpoint question is right: you can skip it, or do it and complete it. Which lessons are known stays only in this browser.', 'Una lección queda completada (✓) con su laboratorio y su control. Queda sabida (») cuando tu primera respuesta a su primera pregunta de control es correcta: la podés saltear, o hacerla y completarla. Qué lecciones son sabidas queda solo en este navegador.')}</p><p>${t('Each lesson has a discussion in the Go deeper tab: threads on GitHub Discussions, shown only when you open them on the published site; posting needs a GitHub account.', 'Cada lección tiene una discusión en la pestaña Profundizá: hilos en GitHub Discussions, que se muestran solo cuando los abrís en el sitio publicado; publicar pide una cuenta de GitHub.')}</p><a class="btn primary" href="${prefix}downloads/java-labs.zip" download>${t('Download the complete lab kit', 'Descargá el kit completo')} ↓</a>`,
     );
   }
   document.addEventListener('keydown', (ev) => {
