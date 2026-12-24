@@ -1,0 +1,30 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"a10d2d3bc7c5786cf64e335f06c7cf58ed855fc794ae3539c1f1fabe4c488452","kind":"prints","out":"1\n"},
+    {"file":"q2.java","sha256":"256bb18c48244356fb272e05a52013587ad4cb003d09fd148f36ddb802427d1e","kind":"prints","out":"0\n"},
+    {"file":"q2a.java","sha256":"5a03af94aa7b53e49f7e69a4b892c0d7ab31487ab8310e6d6d242a27783a9ec6","kind":"prints","out":"2\n"},
+    {"file":"q2b.java","sha256":"8b684f886c64fa1bae2ff721b254de5e7de2da2213769946ba091946981d5b08","kind":"prints","out":"0\n"},
+    {"file":"q2c.java","sha256":"ad31d698402745a15dd4e3fa8b45dee5149d9bf968fe7acc210a2c4c64a306c3","kind":"prints","out":"2\n"},
+    {"file":"q2d.java","sha256":"8844e28c7abc75d11d50241e159dd1793d56530621bd15d7f44152fd74a617a6","kind":"prints","out":"0\n"},
+    {"file":"q3.java","sha256":"cea394ab9c4748e435bdb1e573aea9ee9dd2e9a4737b65a46f26e653c43f081b","kind":"prints","out":"t main\n"},
+    {"file":"q4.java","sha256":"06c9ae5fb5ac08ec54ae8312fc70eee3170b8480f331f7537ab2b2cbdd81b210","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":5,"message":"illegal start of expression"}]},
+    {"file":"q4a.java","sha256":"d7f71a175b32eff684a3d883079496d7037c5eb64b3d21a6361247a5b850f785","kind":"prints","out":"false\n"},
+    {"file":"q4b.java","sha256":"b69ed463ca721c0008c23a7359d7c400561af21fb44763ad5adb186fc5fd2346","kind":"prints","out":"true\n"},
+    {"file":"q4c.java","sha256":"ef4e6bd3c052cc429b3006967b815cf61479cafa0ed01127f6b827ac860c0b0e","kind":"prints","out":"false\n"},
+    {"file":"q4d.java","sha256":"469b0c9736ed43e4e5e9d767fffc977c09307d990241b270a6002f6f8c5a8629","kind":"prints","out":"true\n"},
+    {"file":"q5.java","sha256":"b9100a6314e5b987f3a30243c3465a689d9af7b0b0af0cee9d4adeb416a2827f","kind":"prints","out":"no end\n"},
+    {"file":"q6.java","sha256":"055bc18272ad1910c79b4f90c1d106fe596d53ce8c87efa35ed6d7a0a27bc8d8","kind":"prints","out":"ok\n"},
+    {"file":"q6a.java","sha256":"da8d5e73c5897d75236f910126638cb1025c2ef68f66c112e1b4a13805fe6c6e","kind":"throws","exception":"java.lang.IllegalMonitorStateException","line":5,"out":""},
+    {"file":"q6b.java","sha256":"73d21dbcc608d4c38480039c15436d4e75bc65a2a0c07246aed1943cbe390d1b","kind":"prints","out":"ok\n"},
+    {"file":"q6c.java","sha256":"0cf39ebf8debc5d7a84f130939741b8e2429a9614a45c99b15bf96c36809c7c8","kind":"prints","out":"ok\n"},
+    {"file":"q6d.java","sha256":"eaac8c6ef82cf30ed497def95532f725f803169221498b09442204841e99ff5b","kind":"throws","exception":"java.lang.IllegalMonitorStateException","line":5,"out":""},
+    {"file":"q7.java","sha256":"f06ce5b5cbd8d10e7e24ed4ea2ec29bb409dc78256da34e965d55032487d289f","kind":"prints","out":"true false\n"},
+    {"file":"q8.java","sha256":"21230963da1d83c2c6326148489040db08f195da765c19f7ded1b03ae13f18ad","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":8,"message":"illegal start of expression"}]},
+    {"file":"q8a.java","sha256":"12381f3322b8c20ace43761d7d7566e5797b4295e98d3d6ca16e2dcf43255236","kind":"prints","out":"false\n"},
+    {"file":"q8b.java","sha256":"f6f29bb6a2aba834d2a297c7c6c34489ddce39a4ddfd6490893ee00dca62b06f","kind":"prints","out":"true\n"},
+    {"file":"q8c.java","sha256":"172f9c1153a8690c6440ef5ed79f31e0e1d2d9f0a9d94432bd172a98aec625e4","kind":"prints","out":"true\n"},
+    {"file":"q8d.java","sha256":"fde7f065864e4ba1ef8b1d1fdcb7ded5681705525beed3f6016d1d9321e50e13","kind":"prints","out":"false\n"}
+  ]
+}

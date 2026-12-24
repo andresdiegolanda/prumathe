@@ -1,0 +1,24 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"af211f6190f3d16ef788c9c5d60ba04018df0e9871f94270ab67bab955f56a46","kind":"prints","out":"\n"},
+    {"file":"q1a.java","sha256":"d65819c79deec5e860703e4ff82c83419e6119c37adc548fcd31761f1e93c707","kind":"prints","out":"123\n"},
+    {"file":"q1b.java","sha256":"1f6087dbc312a9320548857cf4a0e6cce76ffdeb9a4d43da88fbb192626e3c2f","kind":"prints","out":"23\n"},
+    {"file":"q1c.java","sha256":"bf2be366fcd5028aef6b3cf9e6dfe19323e3e7368532415867b2a80495535af3","kind":"prints","out":"123\n"},
+    {"file":"q1d.java","sha256":"b1a3219b8b323540c421a0039906ecd07d5d47a8de4362551a7813c787c832f7","kind":"prints","out":"12\n"},
+    {"file":"q2.java","sha256":"b85e23d65c33c397195eb7d9231f6a97a7c81e0bd9b6bf031924b76f7b0c8a6e","kind":"prints","out":"4\n"},
+    {"file":"q3.java","sha256":"befe5e258c8804f3bd92f91dd8b91fb0b6487f74a8d94d98015c2a34f21a8245","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":6,"message":"method reduce in interface java.util.stream.Stream<T> cannot be applied to given types;\n  required: U,java.util.function.BiFunction<U,? super java.lang.Integer,U>,java.util.function.BinaryOperator<U>\n  found:    no arguments\n  reason: cannot infer type-variable(s) U\n    (actual and formal argument lists differ in length)"}]},
+    {"file":"q3a.java","sha256":"8a7cbe53fb1817700c4cadce6f5edb27344aa27f925b168dc20cfc2448efab62","kind":"prints","out":"3\n"},
+    {"file":"q3b.java","sha256":"4e08e88ed3634040c58c02b9114d4ac7781bdd3f1c91c28190080fcd483baf11","kind":"prints","out":"6\n"},
+    {"file":"q3c.java","sha256":"715a0678fc99932ba416aea252414a96502b320d3691fd62aa1925d8a2afccc7","kind":"prints","out":"0\n"},
+    {"file":"q3d.java","sha256":"6b0d21a068e5e46d7e9269f4e6dfa310ba9bedc3163089db46837348700dc7dd","kind":"prints","out":"6\n"},
+    {"file":"q4.java","sha256":"095bebd6d1a6c6a2abcf6a43f43e7f7b098be4c74ea8f7a401677157622bf1ef","kind":"prints","out":"0 1\n"},
+    {"file":"q5.java","sha256":"012405045d93f4698531cd9e5a027e761b32ccccc83a7a7ff5938b95acfcc2c7","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":7,"message":"illegal start of expression"}]},
+    {"file":"q5a.java","sha256":"9b92ecf1bd678ae25bfaf45a1aacaccf5e36da738ba11bb64784bbee73608ca2","kind":"prints","out":"6\n"},
+    {"file":"q5b.java","sha256":"dc9da1725e22c2e6606444443b556e578945f75a409bcc18fc8d3f91e28ef6d9","kind":"prints","out":"3\n"},
+    {"file":"q5c.java","sha256":"f45fc402871aaa76f87ebd917efb93ba4aa4599c9e0a216463a53f8af729962a","kind":"prints","out":"6\n"},
+    {"file":"q5d.java","sha256":"7fbc1815ce9f894d5fbede4b8db30df68c11df27c14d3207d628419460e3edc8","kind":"prints","out":"3\n"},
+    {"file":"q6.java","sha256":"30c1fd4045b44870f076f34021e637082739f292494918880dc75934f7d60423","kind":"prints","out":"[2, 4, 6]\n"}
+  ]
+}

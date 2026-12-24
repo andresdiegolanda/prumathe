@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"InAnotherOne.java","sha256":"6c9a510323ce3ed3b94daf6fdea3b79cca0abbfa1eec62031ade940264ebb57c","kind":"prints","out":"java.lang.ArithmeticException: / by zero\n"},
+    {"file":"NoFuture.java","sha256":"6d2e0bad8479b13ed314e262228670cb8bea79053ffe99d98960305f1601752f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: void cannot be converted to java.util.concurrent.Future<?>"}]},
+    {"file":"RateOrDelay.java","sha256":"f981185537abefd071ec159a83e7761196428ab543d19e3b9fb023f44a6f3965","kind":"prints","out":"4\n"},
+    {"file":"StillOpen.java","sha256":"d11d2166bde12319ca3858970eb919bc4d7d85f4fb2edcc9cbf76e1af2921f04","kind":"prints","out":"false\n"},
+    {"file":"TooLate.java","sha256":"3a2b9f866cb7b881ffe6441bd325f9c7b22d50151037aa59cf37d0ba27402ef0","kind":"prints","out":"rejected\n"}
+  ]
+}

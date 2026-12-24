@@ -1,0 +1,30 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"679690482dc8be608d7ed7fc1387b4f9fc52e407fce83a938cef78a725748942","kind":"prints","out":"main t end\n"},
+    {"file":"q2.java","sha256":"b51d82e9dc4a66f1787655a4ac534ec1851d6882e72a9d23d3fac941286ad173","kind":"prints","out":""},
+    {"file":"q2a.java","sha256":"4f869fdfb1823185e307dc9ed1eb3f3ad10a641fd3af516cbb41a1517578573c","kind":"prints","out":"true\n"},
+    {"file":"q2b.java","sha256":"1f21cb20cfe2fc60d265954ebe06f1a4d41cb77aae2ee175660b11d31bbcf7c9","kind":"prints","out":"false\n"},
+    {"file":"q2c.java","sha256":"afb617d5030658b282f5746aea0e0d524784d6340d64b24546e2dcd67bd5d090","kind":"prints","out":""},
+    {"file":"q2d.java","sha256":"4297eba19ec7bd56e359d6f01bdf91fab5c1f4de6600ae91558b5e9b725adbeb","kind":"prints","out":"false\n"},
+    {"file":"q3.java","sha256":"a632cfc2349bf3a85d7666f3ea3184452850c353f2a954cf2970ba12221560b2","kind":"prints","out":"again TERMINATED\n"},
+    {"file":"q4.java","sha256":"3592fb771e2cd9791034a24c1b82712e67918b147d8ff6f280ef7bbc2add569b","kind":"prints","out":"ok\n"},
+    {"file":"q4a.java","sha256":"a0e6be73f115c351125fca9ab607648d7cc0f0275e0bee3e722b89980684d6d3","kind":"prints","out":"ok\n"},
+    {"file":"q4b.java","sha256":"208733ba17fbee22cf17b51d66b9d9b282195c662ebbe3ef0f5119a927db08a8","kind":"throws","exception":"java.lang.IllegalThreadStateException","line":7,"out":""},
+    {"file":"q4c.java","sha256":"4f9cfdfd00c5ff218b521cd11803e14c52eb288185fc2544c2031b0770777be9","kind":"prints","out":"ok\n"},
+    {"file":"q4d.java","sha256":"9ad1d2f73dddb1002e088dab9619f9bfc2acebd160ee3571f03e4ed2b6e7fcfc","kind":"throws","exception":"java.lang.IllegalThreadStateException","line":7,"out":""},
+    {"file":"q5.java","sha256":"24f26b21431d5e86cfb478b08c804cfd33bebb4638b73275cfe749cb9d404977","kind":"prints","out":"b\n"},
+    {"file":"q5a.java","sha256":"16e86b17b3c543b89921269a29491f3b8d35260b727816655849a1922c9821e5","kind":"prints","out":"ab\n"},
+    {"file":"q5b.java","sha256":"7be4325ccabfa4add519c784a3a093ca5e5686eb752636c1c5493bdc58744b8b","kind":"prints","out":"b\n"},
+    {"file":"q5c.java","sha256":"ec611ac7ac147e907469cfe95d7dc371b61423c8d5b497b84e95ca5e90308433","kind":"prints","out":"b\n"},
+    {"file":"q5d.java","sha256":"3056a304d10082db6606637bd882b12eb7ebbf3b35a77c6c26ebaee9c97459f2","kind":"prints","out":"ab\n"},
+    {"file":"q6.java","sha256":"3a89c2ccb79633c8eaa0d17e9118db469fc88c1d7711070d3d077d742b72f220","kind":"prints","out":"[a, b]\n"},
+    {"file":"q7.java","sha256":"c7f910a0686fff4f7865f0e9e1aa8b895ac3fff314124fa8629885b8b3fac7cc","kind":"prints","out":""},
+    {"file":"q7a.java","sha256":"e49220bf482847e949e57f9a079c9b203a79b8f83e2cf800b2e6abadb529885b","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"q7b.java","sha256":"9627592267cbd5d970d0c9d90f4d8b554e7ed68701f78510bed812e98b94bdce","kind":"prints","out":""},
+    {"file":"q7c.java","sha256":"be3e008f23d197b05a36211fac2991e42f401808d3da45fac110267057bde09a","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"q7d.java","sha256":"f8f85a6b49804693f6e5910230e88c85eb6bced8542706040a7d6a6761055f9a","kind":"prints","out":""},
+    {"file":"q8.java","sha256":"3e7c20038831d1f2a67d2e3013f665a6c19326b06dbfcc331f02a99ad490cf12","kind":"prints","out":"false\n"}
+  ]
+}

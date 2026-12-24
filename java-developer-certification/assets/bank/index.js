@@ -2012,6 +2012,229 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "41": {
+   "slug": "threads",
+   "questions": [
+    "threads/q1",
+    "threads/q2",
+    "threads/q3",
+    "threads/q4",
+    "threads/q5",
+    "threads/q6",
+    "threads/q7",
+    "threads/q8"
+   ],
+   "traps": [
+    {
+     "id": "run-creates-no-thread",
+     "name": {
+      "en": "run() does not create a thread",
+      "es": "run() no crea un hilo"
+     }
+    },
+    {
+     "id": "start-only-once",
+     "name": {
+      "en": "start() a second time",
+      "es": "start() por segunda vez"
+     }
+    },
+    {
+     "id": "no-order-between-threads",
+     "name": {
+      "en": "Taking an order between threads for granted",
+      "es": "Dar por hecho un orden entre hilos"
+     }
+    },
+    {
+     "id": "interrupted-exception-is-checked",
+     "name": {
+      "en": "InterruptedException is checked",
+      "es": "InterruptedException es verificada"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "42": {
+   "slug": "virtual-threads",
+   "questions": [
+    "virtual-threads/q1",
+    "virtual-threads/q2",
+    "virtual-threads/q3",
+    "virtual-threads/q4",
+    "virtual-threads/q5",
+    "virtual-threads/q6"
+   ],
+   "traps": [
+    {
+     "id": "nobody-waits-for-a-virtual-thread",
+     "name": {
+      "en": "The program does not wait for a virtual thread",
+      "es": "El programa no espera a un hilo virtual"
+     }
+    },
+    {
+     "id": "virtual-is-always-daemon",
+     "name": {
+      "en": "setDaemon(false) on a virtual thread",
+      "es": "setDaemon(false) sobre un hilo virtual"
+     }
+    },
+    {
+     "id": "new-thread-is-a-platform-one",
+     "name": {
+      "en": "new Thread is always a platform thread",
+      "es": "new Thread es siempre de plataforma"
+     }
+    },
+    {
+     "id": "a-builder-that-does-not-start",
+     "name": {
+      "en": "The builder that does not start",
+      "es": "El constructor de hilos que no arranca"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "43": {
+   "slug": "thread-safety",
+   "questions": [
+    "thread-safety/q1",
+    "thread-safety/q2",
+    "thread-safety/q3",
+    "thread-safety/q4",
+    "thread-safety/q5",
+    "thread-safety/q6",
+    "thread-safety/q7",
+    "thread-safety/q8"
+   ],
+   "traps": [
+    {
+     "id": "an-increment-is-three-steps",
+     "name": {
+      "en": "count++ is not a single step",
+      "es": "count++ no es un solo paso"
+     }
+    },
+    {
+     "id": "each-one-its-lock",
+     "name": {
+      "en": "Synchronizing on different objects",
+      "es": "Sincronizar sobre objetos distintos"
+     }
+    },
+    {
+     "id": "unlock-without-the-lock",
+     "name": {
+      "en": "unlock() without holding the lock",
+      "es": "unlock() sin tener el lock"
+     }
+    },
+    {
+     "id": "two-monitors-in-a-class",
+     "name": {
+      "en": "The monitor of a static method",
+      "es": "El monitor de un método estático"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "44": {
+   "slug": "executors",
+   "questions": [
+    "executors/q1",
+    "executors/q2",
+    "executors/q3",
+    "executors/q4",
+    "executors/q5",
+    "executors/q6",
+    "executors/q7",
+    "executors/q8"
+   ],
+   "traps": [
+    {
+     "id": "an-executor-left-open",
+     "name": {
+      "en": "The program that does not end",
+      "es": "El programa que no termina"
+     }
+    },
+    {
+     "id": "get-wraps-the-exception",
+     "name": {
+      "en": "get() wraps the exception",
+      "es": "get() envuelve la excepción"
+     }
+    },
+    {
+     "id": "submitting-after-shutdown",
+     "name": {
+      "en": "Handing over a task after shutdown()",
+      "es": "Entregar una tarea después de shutdown()"
+     }
+    },
+    {
+     "id": "execute-returns-nothing",
+     "name": {
+      "en": "execute returns nothing",
+      "es": "execute no devuelve nada"
+     }
+    },
+    {
+     "id": "rate-or-delay",
+     "name": {
+      "en": "Fixed rate or fixed delay",
+      "es": "Tasa fija o demora fija"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "45": {
+   "slug": "concurrent-collections",
+   "questions": [
+    "concurrent-collections/q1",
+    "concurrent-collections/q2",
+    "concurrent-collections/q3",
+    "concurrent-collections/q4",
+    "concurrent-collections/q5",
+    "concurrent-collections/q6"
+   ],
+   "traps": [
+    {
+     "id": "a-parallel-for-each-has-no-order",
+     "name": {
+      "en": "The order of a parallel forEach",
+      "es": "El orden de un forEach paralelo"
+     }
+    },
+    {
+     "id": "the-start-of-a-parallel-reduce",
+     "name": {
+      "en": "The starting value of a parallel reduce",
+      "es": "El valor inicial de un reduce en paralelo"
+     }
+    },
+    {
+     "id": "adding-to-an-array-list",
+     "name": {
+      "en": "Several threads adding to an ArrayList",
+      "es": "Varios hilos agregando a un ArrayList"
+     }
+    },
+    {
+     "id": "find-first-keeps-the-order",
+     "name": {
+      "en": "findFirst in parallel",
+      "es": "findFirst en paralelo"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

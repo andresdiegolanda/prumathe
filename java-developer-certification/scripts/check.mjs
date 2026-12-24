@@ -360,7 +360,7 @@ for (const f of ['assets/bank.js', ...banks]) vm.runInNewContext(read(f), world)
 const Bank = world.window.JavaBank, layer = Object.values(Bank.lessons);
 const ruled = (at, key) => {
   const [title, url, day] = refs.rules[key] ?? [];
-  if (!title || !/^https:\/\/(docs\.oracle\.com|dev\.java)\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(at, `names the source ${key}, which assets/reference.js does not have with its title, its official address and the day it was read`);
+  if (!title || !/^https:\/\/(docs\.oracle\.com\/|dev\.java\/|openjdk\.org\/jeps\/)/.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) fail(at, `names the source ${key}, which assets/reference.js does not have with its title, its official address and the day it was read`);
 };
 // The drawing a question or a trap opens, checked as the scene of a lesson.
 const drawing = (at, lesson, key, see) => {

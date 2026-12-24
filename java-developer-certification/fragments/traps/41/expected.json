@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"ByHand.java","sha256":"995633686d97261ae422c3fdd8795ecfc7132ac347489a790e684ad319589ef4","kind":"prints","out":"main\n"},
+    {"file":"ItIsChecked.java","sha256":"94a407a86a5c66445aebeefaeacaae15c7d8ab7cfb795fc9c1b71c9fa1dc8f7d","kind":"compile-error","errors":[{"code":"compiler.err.unreported.exception.need.to.catch.or.throw","line":4,"message":"unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"}]},
+    {"file":"OnceOnly.java","sha256":"a8f1e056b20ca0b1b4509e7d9eeb09ef08309fe1999a9639f5ba2990a835153a","kind":"throws","exception":"java.lang.IllegalThreadStateException","line":8,"out":"task\n"},
+    {"file":"WhoIsFirst.java","sha256":"a76aefe639cec98446d90eb56ab043c829fb7d9dbb64ed00d649d15c92b0f647","kind":"prints","out":"t\nmain\n"}
+  ]
+}

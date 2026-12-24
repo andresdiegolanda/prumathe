@@ -5696,6 +5696,603 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
    }
   ]
  },
+ "bank/41/q1": {
+  "code": "public class Main {\n  static void who() {\n    var t = Thread.currentThread();\n    System.out.print(t.getName() + \" \");\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> who(), \"t\");\n    t.run();\n    t.start();\n    t.join();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "main t end\n"
+ },
+ "bank/41/q2": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var main = Thread.currentThread();\n    Runnable r = () -> System.out.println(\n        Thread.currentThread() == main);\n    // here\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/41/q2a": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var main = Thread.currentThread();\n    Runnable r = () -> System.out.println(\n        Thread.currentThread() == main);\n    r.run();\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/41/q2b": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var main = Thread.currentThread();\n    Runnable r = () -> System.out.println(\n        Thread.currentThread() == main);\n    new Thread(r).start();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/41/q2c": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var main = Thread.currentThread();\n    Runnable r = () -> System.out.println(\n        Thread.currentThread() == main);\n    Thread.ofVirtual().unstarted(r).run();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/41/q2d": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var main = Thread.currentThread();\n    Runnable r = () -> System.out.println(\n        Thread.currentThread() == main);\n    Thread.startVirtualThread(r).join();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/41/q3": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    try {\n      t.start();\n      t.start();\n    } catch (IllegalArgumentException e) {\n      System.out.print(\"again \");\n    }\n    t.join();\n    System.out.println(t.getState());\n  }\n}",
+  "kind": "prints",
+  "out": "again TERMINATED\n"
+ },
+ "bank/41/q4": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    t.start();\n    t.join();\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/41/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    t.start();\n    t.join();\n    t.run();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/41/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    t.start();\n    t.join();\n    t.start();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalThreadStateException",
+  "line": 7,
+  "out": ""
+ },
+ "bank/41/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    t.start();\n    t.join();\n    new Thread(t).start();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/41/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() -> { });\n    t.start();\n    t.join();\n    t.interrupt(); t.start();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalThreadStateException",
+  "line": 7,
+  "out": ""
+ },
+ "bank/41/q5": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = new StringBuffer();\n    var t = new Thread(() ->\n        s.append(\"a\"));\n    // here\n    s.append(\"b\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "b\n"
+ },
+ "bank/41/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = new StringBuffer();\n    var t = new Thread(() ->\n        s.append(\"a\"));\n    t.start(); t.join();\n    s.append(\"b\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "ab\n"
+ },
+ "bank/41/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = new StringBuffer();\n    var t = new Thread(() ->\n        s.append(\"a\"));\n    t.setPriority(10); t.join();\n    s.append(\"b\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "b\n"
+ },
+ "bank/41/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = new StringBuffer();\n    var t = new Thread(() ->\n        s.append(\"a\"));\n    t.interrupt(); t.join();\n    s.append(\"b\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "b\n"
+ },
+ "bank/41/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = new StringBuffer();\n    var t = new Thread(() ->\n        s.append(\"a\"));\n    t.run();\n    s.append(\"b\");\n    System.out.println(s);\n  }\n}",
+  "kind": "prints",
+  "out": "ab\n"
+ },
+ "bank/41/q6": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Set<String> set =\n        new ConcurrentSkipListSet<>();\n    var x = new Thread(() ->\n        set.add(\"b\"));\n    var y = new Thread(() ->\n        set.add(\"a\"));\n    x.start(); y.start();\n    x.join(); y.join();\n    System.out.println(set);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b]\n"
+ },
+ "bank/41/q7": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      // here\n    });\n    t.start();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/41/q7a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      Thread.sleep(1);\n    });\n    t.start();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 4,
+    "message": "unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/41/q7b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      Thread.yield();\n    });\n    t.start();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/41/q7c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      throw new InterruptedException();\n    });\n    t.start();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 4,
+    "message": "unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "bank/41/q7d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      Thread.interrupted();\n    });\n    t.start();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/41/q8": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      try {\n        Thread.sleep(60_000);\n        System.out.println(\"slept\");\n      } catch (InterruptedException e) {\n        var me = Thread.currentThread();\n        System.out.println(\n            me.isInterrupted());\n      }\n    });\n    t.start();\n    t.interrupt();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/42/q1": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var gate = new CountDownLatch(1);\n    Thread.startVirtualThread(() -> {\n      try {\n        gate.await();\n      } catch (InterruptedException e) {\n      } finally {\n        System.out.println(\"closed\");\n      }\n    });\n    System.out.println(\"main\");\n  }\n}",
+  "kind": "prints",
+  "out": "main\n"
+ },
+ "bank/42/q2": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    // here\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "end\n"
+ },
+ "bank/42/q2a": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    t.setName(\"t\"); t.join();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "end\n"
+ },
+ "bank/42/q2b": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    t.start(); t.join();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "hi end\n"
+ },
+ "bank/42/q2c": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    t.run(); t.join();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "end\n"
+ },
+ "bank/42/q2d": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    t.start(); t.join(0);\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "hi end\n"
+ },
+ "bank/42/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var p = new Thread(r);\n    var v = Thread.ofVirtual()\n        .unstarted(r);\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/42/q3a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var p = new Thread(r);\n    var v = Thread.ofVirtual()\n        .unstarted(r);\n    v.setDaemon(true);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/42/q3b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var p = new Thread(r);\n    var v = Thread.ofVirtual()\n        .unstarted(r);\n    v.setDaemon(false);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "'false' not legal for virtual threads",
+  "line": 7,
+  "out": ""
+ },
+ "bank/42/q3c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var p = new Thread(r);\n    var v = Thread.ofVirtual()\n        .unstarted(r);\n    p.setDaemon(false);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/42/q3d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var p = new Thread(r);\n    var v = Thread.ofVirtual()\n        .unstarted(r);\n    v.setPriority(10);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/42/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var v = Thread.ofVirtual()\n        .unstarted(() -> { });\n    v.setPriority(10);\n    System.out.println(v.getPriority()\n        + \" \" + v.isDaemon());\n  }\n}",
+  "kind": "prints",
+  "out": "5 true\n"
+ },
+ "bank/42/q5": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    Thread t =\n        /* here */;\n    System.out.println(t.isVirtual());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 5,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/42/q5a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    Thread t =\n        new Thread(r);\n    System.out.println(t.isVirtual());\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/42/q5b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    Thread t =\n        Thread.startVirtualThread(r);\n    System.out.println(t.isVirtual());\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/42/q5c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    Thread t =\n        Thread.ofVirtual().unstarted(r);\n    System.out.println(t.isVirtual());\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/42/q5d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    Thread t =\n        Thread.ofPlatform().unstarted(r);\n    System.out.println(t.isVirtual());\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/42/q6": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().unstarted(\n        () -> System.out.print(\"hi \"));\n    System.out.print(t.getState() + \" \");\n    t.start();\n    t.join();\n    System.out.println(t.getState());\n  }\n}",
+  "kind": "prints",
+  "out": "NEW hi TERMINATED\n"
+ },
+ "bank/43/q1": {
+  "code": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    var both = new Phaser(2);\n    Runnable r = () -> {\n      int v = n.get();\n      both.arriveAndAwaitAdvance();\n      n.set(v + 1);\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/43/q2": {
+  "code": "import java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      // here\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/43/q2a": {
+  "code": "import java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      n.incrementAndGet();\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/43/q2b": {
+  "code": "import java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      n.compareAndSet(5, 6);\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/43/q2c": {
+  "code": "import java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      n.addAndGet(1);\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/43/q2d": {
+  "code": "import java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger();\n    Runnable r = () -> {\n      n.get();\n    };\n    var t = new Thread(r);\n    t.start(); r.run(); t.join();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/43/q3": {
+  "code": "public class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var a = new Object();\n    var b = new Object();\n    var t = new Thread(() -> {\n      synchronized (b) {\n        System.out.print(\"t \");\n      }\n    });\n    synchronized (a) {\n      t.start(); t.join();\n      System.out.println(\"main\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "t main\n"
+ },
+ "bank/43/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Object();\n    var same = box;\n    synchronized (/* here */) {\n      System.out.println(\n          Thread.holdsLock(box));\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 5,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/43/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Object();\n    var same = box;\n    synchronized (new Object()) {\n      System.out.println(\n          Thread.holdsLock(box));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/43/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Object();\n    var same = box;\n    synchronized (same) {\n      System.out.println(\n          Thread.holdsLock(box));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/43/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Object();\n    var same = box;\n    synchronized (box.getClass()) {\n      System.out.println(\n          Thread.holdsLock(box));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/43/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var box = new Object();\n    var same = box;\n    synchronized (box) {\n      System.out.println(\n          Thread.holdsLock(box));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/43/q5": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var lock = new ReentrantLock();\n    var t = new Thread(() -> {\n      try { lock.unlock(); }\n      catch (RuntimeException e) {\n        System.out.print(\"no \");\n      }\n    });\n    lock.lock();\n    t.start(); t.join();\n    lock.unlock();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "no end\n"
+ },
+ "bank/43/q6": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args) {\n    var k = new ReentrantLock();\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/43/q6a": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args) {\n    var k = new ReentrantLock();\n    k.unlock(); k.lock();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalMonitorStateException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/43/q6b": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args) {\n    var k = new ReentrantLock();\n    k.lock(); k.unlock();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/43/q6c": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args) {\n    var k = new ReentrantLock();\n    k.lock(); k.lock(); k.unlock();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/43/q6d": {
+  "code": "import java.util.concurrent.locks.*;\npublic class Main {\n  public static void main(String[] args) {\n    var k = new ReentrantLock();\n    k.lock(); k.unlock(); k.unlock();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalMonitorStateException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/43/q7": {
+  "code": "public class Main {\n  synchronized void one() {\n    System.out.println(\n        Thread.holdsLock(this) + \" \"\n        + Thread.holdsLock(Main.class));\n  }\n  public static void main(String[] args) {\n    var m = new Main();\n    m.one();\n  }\n}",
+  "kind": "prints",
+  "out": "true false\n"
+ },
+ "bank/43/q8": {
+  "code": "public class Main {\n  static synchronized void all(Object x) {\n    System.out.println(\n        Thread.holdsLock(x));\n  }\n  public static void main(String[] args) {\n    Object x =\n        /* here */;\n    all(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 8,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/43/q8a": {
+  "code": "public class Main {\n  static synchronized void all(Object x) {\n    System.out.println(\n        Thread.holdsLock(x));\n  }\n  public static void main(String[] args) {\n    Object x =\n        new Main();\n    all(x);\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/43/q8b": {
+  "code": "public class Main {\n  static synchronized void all(Object x) {\n    System.out.println(\n        Thread.holdsLock(x));\n  }\n  public static void main(String[] args) {\n    Object x =\n        Main.class;\n    all(x);\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/43/q8c": {
+  "code": "public class Main {\n  static synchronized void all(Object x) {\n    System.out.println(\n        Thread.holdsLock(x));\n  }\n  public static void main(String[] args) {\n    Object x =\n        new Main().getClass();\n    all(x);\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/43/q8d": {
+  "code": "public class Main {\n  static synchronized void all(Object x) {\n    System.out.println(\n        Thread.holdsLock(x));\n  }\n  public static void main(String[] args) {\n    Object x =\n        Main.class.getSimpleName();\n    all(x);\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/44/q1": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.submit(() -> 1).get();\n    System.out.print(pool.isShutdown());\n    pool.shutdown();\n    System.out.println(\" \"\n        + pool.isShutdown());\n  }\n}",
+  "kind": "prints",
+  "out": "false true\n"
+ },
+ "bank/44/q2": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    // here\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/44/q2a": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.submit(() -> 1).get();\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/44/q2b": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.close();\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/44/q2c": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.invokeAll(List.of());\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/44/q2d": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.shutdownNow();\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/44/q3": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 1 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (/* here */ e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.expected",
+    "line": 11,
+    "message": "<identifier> expected"
+   }
+  ]
+ },
+ "bank/44/q3a": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 1 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (ArithmeticException e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.concurrent.ExecutionException",
+  "message": "java.lang.ArithmeticException: / by zero",
+  "line": 10,
+  "out": ""
+ },
+ "bank/44/q3b": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 1 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (ExecutionException e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "caught\n"
+ },
+ "bank/44/q3c": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 1 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (RuntimeException e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.concurrent.ExecutionException",
+  "message": "java.lang.ArithmeticException: / by zero",
+  "line": 10,
+  "out": ""
+ },
+ "bank/44/q3d": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 1 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (Exception e) {\n      System.out.println(\"caught\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "caught\n"
+ },
+ "bank/44/q4": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(\n        () -> Integer.parseInt(\"x\"));\n    pool.shutdown();\n    pool.awaitTermination(1,\n        TimeUnit.MINUTES);\n    System.out.println(f.isDone());\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/44/q5": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 7);\n    pool.shutdown();\n    System.out.print(f.get());\n    try {\n      pool.submit(() -> 8);\n    }\n    catch (RejectedExecutionException e) {\n      System.out.println(\" no\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "7 no\n"
+ },
+ "bank/44/q6": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    // here\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/44/q6a": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.execute(() -> 1);\n    pool.shutdown();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: lambda body is not compatible with a void functional interface\n    (consider using a block lambda body, or use a statement expression instead)"
+   }
+  ]
+ },
+ "bank/44/q6b": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.submit(() -> 1);\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/44/q6c": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.execute(() -> { });\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/44/q6d": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.execute(() -> { });\n    pool.shutdown();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.infer.local.var.type",
+    "line": 6,
+    "message": "cannot infer type for local variable f\n  (variable initializer is 'void')"
+   }
+  ]
+ },
+ "bank/44/q7": {
+  "code": "import java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() ->\n        System.out.print(\"hi \"));\n    System.out.println(f.get());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "hi null\n"
+ },
+ "bank/44/q8": {
+  "code": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger(3);\n    var pool = Executors\n        .newScheduledThreadPool(1);\n    Runnable r = () -> System.out.print(\n        6 / n.decrementAndGet());\n    var f = pool.scheduleAtFixedRate(r,\n        0, 1, TimeUnit.MILLISECONDS);\n    try { f.get(); }\n    catch (ExecutionException e) { }\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "36"
+ },
+ "bank/45/q1": {
+  "code": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<Integer> p =\n        System.out::print;\n    List.of(1, 2, 3).parallelStream()\n        ;// here\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/45/q1a": {
+  "code": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<Integer> p =\n        System.out::print;\n    List.of(1, 2, 3).parallelStream()\n        .forEachOrdered(p);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "123\n"
+ },
+ "bank/45/q1b": {
+  "code": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<Integer> p =\n        System.out::print;\n    List.of(1, 2, 3).parallelStream()\n        .skip(1).forEachOrdered(p);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "23\n"
+ },
+ "bank/45/q1c": {
+  "code": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<Integer> p =\n        System.out::print;\n    List.of(1, 2, 3).parallelStream()\n        .toList().forEach(p);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "123\n"
+ },
+ "bank/45/q1d": {
+  "code": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n  public static void main(String[] args) {\n    Consumer<Integer> p =\n        System.out::print;\n    List.of(1, 2, 3).parallelStream()\n        .limit(2).toList().forEach(p);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/45/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(9, 4, 7, 1)\n        .parallelStream()\n        .filter(x -> x < 9)\n        .findFirst().get();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "bank/45/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(1, 2, 3)\n        .parallelStream()\n        .reduce(/* here */);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 6,
+    "message": "method reduce in interface java.util.stream.Stream<T> cannot be applied to given types;\n  required: U,java.util.function.BiFunction<U,? super java.lang.Integer,U>,java.util.function.BinaryOperator<U>\n  found:    no arguments\n  reason: cannot infer type-variable(s) U\n    (actual and formal argument lists differ in length)"
+   }
+  ]
+ },
+ "bank/45/q3a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(1, 2, 3)\n        .parallelStream()\n        .reduce(0, (a, b) -> a | b);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/45/q3b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(1, 2, 3)\n        .parallelStream()\n        .reduce(0, Integer::sum);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/45/q3c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(1, 2, 3)\n        .parallelStream()\n        .reduce(0, (a, b) -> a ^ b);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/45/q3d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int n = List.of(1, 2, 3)\n        .parallelStream()\n        .reduce(1, (a, b) -> a * b);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/45/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> none = List.of();\n    int a = none.parallelStream()\n        .reduce(0, Integer::sum);\n    int b = none.parallelStream()\n        .reduce(1, (x, y) -> x * y);\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "0 1\n"
+ },
+ "bank/45/q5": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Collection<Integer> out =\n        /* here */;\n    IntStream.range(0, 6).parallel()\n        .forEach(n -> out.add(n / 2));\n    System.out.println(out.size());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 7,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/45/q5a": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Collection<Integer> out =\n        new ConcurrentLinkedQueue<>();\n    IntStream.range(0, 6).parallel()\n        .forEach(n -> out.add(n / 2));\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/45/q5b": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Collection<Integer> out =\n        new ConcurrentSkipListSet<>();\n    IntStream.range(0, 6).parallel()\n        .forEach(n -> out.add(n / 2));\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/45/q5c": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Collection<Integer> out =\n        new CopyOnWriteArrayList<>();\n    IntStream.range(0, 6).parallel()\n        .forEach(n -> out.add(n / 2));\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/45/q5d": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Collection<Integer> out =\n        ConcurrentHashMap.newKeySet();\n    IntStream.range(0, 6).parallel()\n        .forEach(n -> out.add(n / 2));\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/45/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = List.of(1, 2, 3)\n        .parallelStream()\n        .map(n -> n * 2)\n        .toList();\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "[2, 4, 6]\n"
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -7192,5 +7789,129 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "code": "import java.util.stream.*;\npublic class StillADouble {\n  public static void main(String[] args) {\n    var days = Stream.of(21, 14, 7)\n        .collect(\n            Collectors.averagingInt(\n                n -> n));\n    System.out.println(days);\n  }\n}",
   "kind": "prints",
   "out": "14.0\n"
+ },
+ "traps/41/ByHand": {
+  "code": "public class ByHand {\n  public static void main(String[] args) {\n    var t = new Thread(() ->\n        System.out.println(Thread\n            .currentThread().getName()));\n    t.run();\n  }\n}",
+  "kind": "prints",
+  "out": "main\n"
+ },
+ "traps/41/ItIsChecked": {
+  "code": "public class ItIsChecked {\n  public static void main(String[] args) {\n    var t = new Thread(() -> {\n      Thread.sleep(10);\n    });\n    t.start();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.unreported.exception.need.to.catch.or.throw",
+    "line": 4,
+    "message": "unreported exception java.lang.InterruptedException; must be caught or declared to be thrown"
+   }
+  ]
+ },
+ "traps/41/OnceOnly": {
+  "code": "public class OnceOnly {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() ->\n        System.out.println(\"task\"));\n    t.start();\n    t.join();\n    t.start();\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalThreadStateException",
+  "line": 8,
+  "out": "task\n"
+ },
+ "traps/41/WhoIsFirst": {
+  "code": "public class WhoIsFirst {\n  public static void main(String[] args)\n      throws Exception {\n    var t = new Thread(() ->\n        System.out.println(\"t\"));\n    t.start();\n    t.join();\n    System.out.println(\"main\");\n  }\n}",
+  "kind": "prints",
+  "out": "t\nmain\n"
+ },
+ "traps/42/AlwaysDaemon": {
+  "code": "public class AlwaysDaemon {\n  public static void main(String[] args) {\n    var v = Thread.ofVirtual()\n        .unstarted(() -> { });\n    System.out.println(v.isDaemon());\n    v.setDaemon(false);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "'false' not legal for virtual threads",
+  "line": 6,
+  "out": "true\n"
+ },
+ "traps/42/NobodyWaits": {
+  "code": "import java.util.concurrent.*;\npublic class NobodyWaits {\n  public static void main(String[] args) {\n    var gate = new CountDownLatch(1);\n    Thread.startVirtualThread(() -> {\n      try { gate.await(); }\n      catch (InterruptedException e) { }\n      System.out.println(\"task\");\n    });\n    System.out.println(\"main ends\");\n  }\n}",
+  "kind": "prints",
+  "out": "main ends\n"
+ },
+ "traps/42/NotStarted": {
+  "code": "public class NotStarted {\n  public static void main(String[] args)\n      throws Exception {\n    var t = Thread.ofVirtual().name(\"v\")\n        .unstarted(() ->\n            System.out.println(\"task\"));\n    t.join();\n    System.out.println(t.getState());\n  }\n}",
+  "kind": "prints",
+  "out": "NEW\n"
+ },
+ "traps/42/OldAndNew": {
+  "code": "public class OldAndNew {\n  public static void main(String[] args) {\n    Runnable r = () -> { };\n    var a = new Thread(r);\n    var b = Thread.ofVirtual()\n        .unstarted(r);\n    System.out.println(a.isVirtual());\n    System.out.println(b.isVirtual());\n  }\n}",
+  "kind": "prints",
+  "out": "false\ntrue\n"
+ },
+ "traps/43/AnotherLock": {
+  "code": "public class AnotherLock {\n  public static void main(String[] args) {\n    var a = new Object();\n    var b = new Object();\n    synchronized (a) {\n      System.out.println(\n          Thread.holdsLock(b));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/43/NotTheOwner": {
+  "code": "import java.util.concurrent.locks.*;\npublic class NotTheOwner {\n  public static void main(String[] args) {\n    var lock = new ReentrantLock();\n    lock.lock();\n    lock.unlock();\n    lock.unlock();\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalMonitorStateException",
+  "line": 7,
+  "out": ""
+ },
+ "traps/43/ReadAddWrite": {
+  "code": "import java.util.concurrent.*;\npublic class ReadAddWrite {\n  static int count;\n  static void add(Phaser both) {\n    int n = count;\n    both.arriveAndAwaitAdvance();\n    count = n + 1;\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var both = new Phaser(2);\n    var t = new Thread(() -> add(both));\n    t.start(); add(both);\n    t.join();\n    System.out.println(count);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "traps/43/TwoMonitors": {
+  "code": "public class TwoMonitors {\n  public static void main(String[] args) {\n    var m = new TwoMonitors();\n    synchronized (TwoMonitors.class) {\n      System.out.println(\n          Thread.holdsLock(m));\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/44/InAnotherOne": {
+  "code": "import java.util.concurrent.*;\npublic class InAnotherOne {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    var f = pool.submit(() -> 7 / 0);\n    pool.shutdown();\n    try {\n      f.get();\n    } catch (ExecutionException e) {\n      System.out.println(e.getCause());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "java.lang.ArithmeticException: / by zero\n"
+ },
+ "traps/44/NoFuture": {
+  "code": "import java.util.concurrent.*;\npublic class NoFuture {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    Future<?> f = pool.execute(\n        () -> System.out.println(\"task\"));\n    pool.shutdown();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: void cannot be converted to java.util.concurrent.Future<?>"
+   }
+  ]
+ },
+ "traps/44/RateOrDelay": {
+  "code": "import java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\npublic class RateOrDelay {\n  public static void main(String[] args)\n      throws Exception {\n    var n = new AtomicInteger(2);\n    var pool = Executors\n        .newScheduledThreadPool(1);\n    Runnable r = () -> System.out.println(\n        4 / n.decrementAndGet());\n    var f = pool.scheduleWithFixedDelay(r,\n        0, 5, TimeUnit.MILLISECONDS);\n    try { f.get(); }\n    catch (ExecutionException e) { }\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
+ },
+ "traps/44/StillOpen": {
+  "code": "import java.util.concurrent.*;\npublic class StillOpen {\n  public static void main(String[] args)\n      throws Exception {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.submit(() -> 1).get();\n    System.out.println(pool.isShutdown());\n    pool.shutdown();\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/44/TooLate": {
+  "code": "import java.util.concurrent.*;\npublic class TooLate {\n  public static void main(String[] args) {\n    var pool =\n        Executors.newFixedThreadPool(1);\n    pool.shutdown();\n    try {\n      pool.execute(() -> { });\n    }\n    catch (RejectedExecutionException e) {\n      System.out.println(\"rejected\");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "rejected\n"
+ },
+ "traps/45/OneByOne": {
+  "code": "import java.util.*;\npublic class OneByOne {\n  public static void main(String[] args) {\n    List.of(\"a\", \"b\", \"c\")\n        .parallelStream()\n        .forEachOrdered(s ->\n            System.out.println(s));\n  }\n}",
+  "kind": "prints",
+  "out": "a\nb\nc\n"
+ },
+ "traps/45/TheFirstOne": {
+  "code": "import java.util.*;\npublic class TheFirstOne {\n  public static void main(String[] args) {\n    var first = List.of(21, 14, 7)\n        .parallelStream()\n        .filter(d -> d < 20)\n        .findFirst();\n    System.out.println(first.get());\n  }\n}",
+  "kind": "prints",
+  "out": "14\n"
+ },
+ "traps/45/TheSharedList": {
+  "code": "import java.util.*;\npublic class TheSharedList {\n  public static void main(String[] args) {\n    var out = Collections\n        .synchronizedList(\n            new ArrayList<Integer>());\n    List.of(7, 14, 21).parallelStream()\n        .forEach(out::add);\n    System.out.println(out.size());\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "traps/45/TheStart": {
+  "code": "import java.util.*;\npublic class TheStart {\n  public static void main(String[] args) {\n    var list = List.of(3, 4);\n    int sum = list.parallelStream()\n        .reduce(0, Integer::sum);\n    System.out.println(sum);\n  }\n}",
+  "kind": "prints",
+  "out": "7\n"
  }
 } };

@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"AlwaysDaemon.java","sha256":"22ef83658ea03426e08429f0a9d8fee2472f4e85ffad68d197b6282946b1e847","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'false' not legal for virtual threads","line":6,"out":"true\n"},
+    {"file":"NobodyWaits.java","sha256":"2cccf0e4b0d146fa351140ec0c23cb6b2653e89c4cac6edf1f2cc21a495c5e63","kind":"prints","out":"main ends\n"},
+    {"file":"NotStarted.java","sha256":"e60b4184d7b098a19e52e49be94b993794659ce158324fa71344cc25a857bba8","kind":"prints","out":"NEW\n"},
+    {"file":"OldAndNew.java","sha256":"dcbf57715e632d5be7be22485b9d4c2da62744981c08b3e832582e93484fdb33","kind":"prints","out":"false\ntrue\n"}
+  ]
+}

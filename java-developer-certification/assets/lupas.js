@@ -14,7 +14,7 @@ window.JAVA_LUPAS = (() => {
   const r1 = (v) => Math.round(v * 10) / 10;
   const isRef = (v) => typeof v === 'string' && v[0] === '@';
   const W = 440, CODE = { x: 2, w: 206 }, STACK = { x: 214, w: 104 }, HEAP = { x: 328, w: 100 }, TOP = 14;
-  const LINE = 10.6, ROW = 16, HEAD = 13, PART = 11, PIPE = 15, WIDE = 0.6;
+  const LINE = 10.6, ROW = 16, HEAD = 13, PART = 11, PIPE = 15, BAND = 12, GUARD = 23, CARRIERS = 27, WIDE = 0.6;
   const txt = (x, y, s, size, cls, more = '') => `<text x="${r1(x)}" y="${r1(y)}" font-size="${r1(size)}" class="${cls}"${more}>${X(s)}</text>`;
   const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -29,7 +29,7 @@ window.JAVA_LUPAS = (() => {
     trace.source.forEach((s, k) => {
       const n = k + 1, main = /static void main\(/.test(s);
       if (/^class /.test(s)) inClass = false;
-      if (!used.has(n) && (main || !inClass || /^\s*\}?$/.test(s) || /^(import|public class) /.test(s))) {
+      if (!used.has(n) && (main || !inClass || /^\s*\}?$/.test(s) || /^(import|public class| {6}throws) /.test(s))) {
         if (main) inMain = true;
         else if (/^ {2}\}$/.test(s)) inMain = false;
         return;
@@ -66,6 +66,56 @@ window.JAVA_LUPAS = (() => {
   const partsOf = (o) => (o.fields?.some((f) => f[3]) ? o.chain.filter((c) => o.fields.some((f) => (f[3] ?? o.type) === c)) : []);
   const tall = (o) => HEAD + (o.inside ? insideTall(o.inside) : o.lambda ? (o.lambda.text ? 14 : 3) + ROW * o.fields.length : o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
 
+  /* With several threads: a stack for each one, one below the other, with its name, its state and the
+     line it is at; the carriers of the virtual ones under them; and on the heap, who has the monitor
+     of an object and who waits for it, and what a Future, a latch or an executor says of itself. */
+  const laneName = (name) => name.replace(/^pool-1-/, '');
+  const framesOf = (s, k) => s.stack.filter((f) => f.of === k);
+  // A stack with one frame says its method only when the name of the thread does not say it already.
+  const headed = (f) => f.method !== 'main' && f.method !== 'lambda';
+  const frameTall = (f) => (headed(f) ? HEAD : 2) + ROW * f.vars.length + 2;
+  const laneTall = (s, k) => BAND + framesOf(s, k).reduce((h, f) => h + frameTall(f), 0);
+  const TYPES = { ThreadPerTaskExecutor: 'ExecutorService', 'ThreadPerTaskExecutor.ThreadBoundFuture': 'Future' };
+  const waitersOf = (s, o) => s.threads.filter((th) => th.state === 'BLOCKED' && th.waits === '@' + o.id).map((th) => laneName(th.name));
+  const sharedOf = (s, o, t) => {
+    if (o.thread) return laneName(o.thread.name) + ' · ' + o.thread.state;
+    if (o.future) return o.future.state === 'empty' ? t('empty', 'vacío') : cut(o.future.holds.replace(/: .*/, ''), 19);
+    if (o.pool) return `${o.pool.state} · ${t('queue', 'cola')} ${o.pool.queue.length}`;
+    if (o.type === 'CountDownLatch') return t('count: ', 'cuenta: ') + o.text;
+    return o.text ? cut(o.text.replace(/: .*/, '').replace(/^.*\./, ''), 19) : '…';
+  };
+  function lanesOf(s, prev, lay, value, t) {
+    let out = '';
+    s.threads.forEach((th, k) => {
+      const y = lay.lanes[k], name = laneName(th.name), over = th.state === 'TERMINATED', cls = th.state === 'BLOCKED' ? 'lm-red' : 'lm-mute';
+      out += `<g data-box="" class="lm-frame${k === s.moved ? ' lm-top' : ''}"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${laneTall(s, k)}" rx="4"/>${txt(STACK.x + 5, y + 9, name, 8, 'lm-method')}${txt(STACK.x + 10 + name.length * 4.8, y + 9, over || !framesOf(s, k).length ? th.state : `${th.state} ${th.at}`, 6.8, cls)}</g>`;
+      let fy = y + BAND;
+      framesOf(s, k).forEach((f, i) => {
+        const old = prev?.stack.filter((q) => q.of === k)[i], same = old?.method === f.method ? old : null;
+        if (headed(f)) out += txt(STACK.x + 5, fy + 9, f.method, 8.2, 'lm-type');
+        fy += headed(f) ? HEAD : 2;
+        f.vars.forEach(([v, , x]) => {
+          out += txt(STACK.x + 6, fy + 10, v, 8.8, 'lm-code') + value(STACK.x + STACK.w - 49, fy + 1, 44, 13, x, !!prev && same?.vars.find((q) => q[0] === v)?.[2] !== x);
+          fy += ROW;
+        });
+        fy += 2;
+      });
+    });
+    if (!lay.carriers) return out;
+    const y = lay.under;
+    out += `<g data-box="" class="lm-statics"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${CARRIERS}" rx="4"/>${txt(STACK.x + 5, y + 9, t('carriers', 'portadores'), 7.8, 'lm-type')}</g>`;
+    for (let c = 1; c <= lay.carriers; c++) {
+      const on = s.threads.find((th) => th.carrier === c), was = prev?.threads?.find((th) => th.carrier === c), each = (STACK.w - 4) / lay.carriers, x = STACK.x + 3 + each * (c - 1);
+      out += txt(x + 1, y + 21, c, 7, 'lm-num') + `<g data-box="" class="${!on ? 'lm-null' : prev && on.name !== was?.name ? 'lm-new' : 'lm-val'}"><rect x="${r1(x + 7)}" y="${r1(y + 12)}" width="${r1(each - 9)}" height="12" rx="3"/>${txt(x + 7 + (each - 9) / 2, y + 21, on ? on.name : t('free', 'libre'), 7.2, on ? 'lm-code' : 'lm-mute', ' text-anchor="middle"')}</g>`;
+    }
+    return out;
+  }
+  // Under the object whose monitor some thread takes: who has it, and who is at the door.
+  const guardOf = (s, o, p, t) => {
+    const y = p.y + p.h - GUARD, who = o.owner === undefined ? t('free', 'libre') : laneName(s.threads[o.owner].name), at = waitersOf(s, o);
+    return txt(p.x + 6, y + 9, `monitor: ${who}`, 8.4, o.owner === undefined ? 'lm-mute' : 'lm-type') + (at.length ? txt(p.x + 6, y + 20, `${t('blocked', 'bloqueado')}: ${at.join(', ')}`, 8.4, 'lm-red') : '');
+  };
+
   /* What the steps of one program share, so that nothing moves from one to the next: the rows of
      the code, the place of every object and the height of the drawing. */
   function layout(trace, steps, named = []) {
@@ -73,21 +123,29 @@ window.JAVA_LUPAS = (() => {
     const rows = rowsOf(trace, used), chars = Math.max(...rows.map((r) => r[1].length));
     const size = Math.min(9.2, (CODE.w - 22) / (chars * WIDE));
     const place = new Map();
-    const objects = new Map(steps.flatMap(shown).map((o) => [o.id, o]));
+    const objects = new Map(steps.flatMap(shown).map((o) => [o.id, o])), guarded = new Set(steps.flatMap((s) => s.heap).filter((o) => o.owner !== undefined).map((o) => o.id));
     let y = TOP;
     for (const o of [...objects.values()].sort((a, b) => a.id - b.id)) {
       // A collection can grow from one step to another: its box has the height of the tallest one.
-      const h = o.inside ? Math.max(...steps.flatMap(shown).filter((q) => q.id === o.id).map(tall)) : tall(o);
+      const h = o.inside ? Math.max(...steps.flatMap(shown).filter((q) => q.id === o.id).map(tall)) : tall(o) + (guarded.has(o.id) ? GUARD : 0);
       place.set(o.id, { x: HEAP.x, y, w: HEAP.w, h });
       y += h + 9;
     }
     const statics = Math.max(0, ...steps.map((s) => s.statics.length)), classes = y;
     if (statics) y += 15 + ROW * statics + 9;
     const lines = Math.max(1, ...steps.map((s) => consoleOf(trace, s).length));
-    const code = TOP + rows.length * LINE + 8, stack = Math.max(...steps.map((s) => TOP + s.stack.reduce((h, f) => h + HEAD + 4 + ROW * f.vars.length + 6, 0)));
+    const code = TOP + rows.length * LINE + 8;
+    // Each thread has its place, the one of its tallest step, and the carriers go under the last one.
+    const lanes = [], carriers = Math.max(0, ...steps.flatMap((s) => (s.threads ?? []).map((th) => th.carrier ?? 0)));
+    let under = TOP;
+    for (let k = 0; steps.some((s) => s.threads?.[k]); k++) {
+      lanes.push(under);
+      under += Math.max(...steps.filter((s) => s.threads?.[k]).map((s) => laneTall(s, k))) + 5;
+    }
+    const stack = lanes.length ? under + (carriers ? CARRIERS : 0) : Math.max(...steps.map((s) => TOP + s.stack.reduce((h, f) => h + HEAD + 4 + ROW * f.vars.length + 6, 0)));
     const stations = Math.max(0, ...(trace.pipes || []).map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1)));
     const h = Math.max(code + 6 + lines * 10.5 + 8, stack + (stations ? 16 + PIPE * stations : 0), y - 9) + 3;
-    return { rows, size, place, classes, code, h, pipe: stack };
+    return { rows, size, place, classes, code, h, pipe: stack, lanes, under, carriers, guarded };
   }
 
   function codeOf(trace, lay, line, waiting, bad) {
@@ -156,7 +214,7 @@ window.JAVA_LUPAS = (() => {
     return out;
   }
   function memory(trace, s, prev, lay, t) {
-    let out = codeOf(trace, lay, s.line, new Set(s.stack.slice(0, -1).map((f) => f.line))) + consoleBox(trace, s, lay, t);
+    let out = codeOf(trace, lay, s.line, new Set(s.threads ? s.threads.filter((th, k) => k !== s.moved && th.at).map((th) => th.at) : s.stack.slice(0, -1).map((f) => f.line))) + consoleBox(trace, s, lay, t);
     const arrows = [];
     const value = (x, y, w, h, v, fresh, owner) => {
       const cls = fresh ? 'lm-new' : v === 'null' ? 'lm-null' : 'lm-val';
@@ -166,7 +224,8 @@ window.JAVA_LUPAS = (() => {
     };
     // The stack: the oldest frame on top, one box per variable.
     let y = TOP;
-    s.stack.forEach((f, i) => {
+    if (s.threads) out += lanesOf(s, prev, lay, value, t);
+    else s.stack.forEach((f, i) => {
       const old = prev?.stack[i]?.method === f.method ? prev.stack[i] : null, h = HEAD + 4 + ROW * f.vars.length;
       out += `<g data-box="" class="lm-frame${i === s.stack.length - 1 ? ' lm-top' : ''}"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${h}" rx="4"/>${txt(STACK.x + 6, y + 10, f.method, 8.8, 'lm-method')}</g>`;
       f.vars.forEach(([name, , v], k) => {
@@ -177,11 +236,12 @@ window.JAVA_LUPAS = (() => {
     });
     // The heap: one box per object, with its class in the header.
     for (const o of shown(s)) {
-      const p = lay.place.get(o.id), old = prev?.heap.find((q) => q.id === o.id), shared = o.pool ? 'pool' : o.cache ? t('cache', 'caché') : '';
+      const p = lay.place.get(o.id), old = prev?.heap.find((q) => q.id === o.id), shared = o.pool && !o.pool.state ? 'pool' : o.cache ? t('cache', 'caché') : '';
       const cls = o.gone ? 'lm-lost' : prev && !old ? 'lm-born' : shared ? 'lm-shared' : 'lm-obj';
       const parts = partsOf(o), bands = parts.map((c, k) => [c, p.y + HEAD + k * PART + ROW * o.fields.findIndex((f) => (f[3] ?? o.type) === c)]);
-      const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
-      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque && !o.inside ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : s.threads ? TYPES[o.type] ?? o.type : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
+      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${s.threads && o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, sharedOf(s, o, t), o.pool?.state ? 7.4 : 8.4, 'lm-code', ' text-anchor="middle"') : o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque && !o.inside ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      if (lay.guarded.has(o.id)) out += guardOf(s, o, p, t);
       if (o.inside) out += insideOf(o, p, old, value, t);
       else if (o.lambda) out += lambdaOf(o, p, value, t);
       else if (o.items) {
@@ -257,13 +317,25 @@ window.JAVA_LUPAS = (() => {
      whether two places hold the same arrow. An arrow reads as what is at its end. Of a collection:
      list.size, list.room and list[0]; of a map, titles.<3>, what a key leads to, and titles.bucket<3>;
      of a stream, big.used. And of a pipeline, event 2, the second thing that moved in it, sofar 2,
-     what the terminal operation had by then, and result. */
+     what the terminal operation had by then, and result.
+     With several threads, thread t, its state; thread t.line, the line it is at; thread t.frames,
+     its calls; t/n, a variable of its last frame; main.box.monitor, who has it, and main.box.blocked,
+     who waits for it; main.f.value, what a Future holds; main.pool.state and main.pool.queue; and
+     carrier 1, the thread mounted on it. */
   function look(s, path) {
     if (path === 'out') return s.out;
     if (path === 'frames') return s.stack.map((f) => f.method).join(' > ');
     if (path === 'lost') return String(s.heap.filter((o) => o.gone).length);
     if (path === 'exception') return s.exception?.type.replace(/^.*\./, '');
     if (path.startsWith('heap.')) return String(s.heap.filter((o) => o.type === path.slice(5)).length);
+    if (s.threads) {
+      const lane = (name) => s.threads.findIndex((th) => laneName(th.name) === name), whole = /^thread (.+?)(?:\.(line|frames))?$/.exec(path), on = /^carrier (\d)$/.exec(path);
+      if (on) return s.threads.find((th) => th.carrier === +on[1])?.name ?? 'free';
+      if (whole) {
+        const k = lane(whole[1]), th = s.threads[k];
+        return !th ? undefined : whole[2] === 'line' ? String(th.at) : whole[2] === 'frames' ? framesOf(s, k).map((f) => f.method).join(' > ') : th.state;
+      }
+    }
     const event = /^(event|sofar) (\d+)$/.exec(path), end = (v) => (v?.list ? `[${v.list.join(', ')}]` : v);
     if (path === 'result') return end(s.pipe?.result);
     if (event) {
@@ -277,10 +349,21 @@ window.JAVA_LUPAS = (() => {
       return part === 'size' && q.cells && q.size === undefined ? String(q.cells.length) : q[part] === undefined ? undefined : String(q[part]);
     };
     const raw = (p) => {
+      // With threads, t/n is the variable n of the last frame of the thread t.
+      const own = s.threads && /^(.+?)\/(.+)$/.exec(p);
+      if (own) {
+        const f = framesOf(s, s.threads.findIndex((th) => laneName(th.name) === own[1])).at(-1), [first, ...rest] = own[2].split('.'), v0 = f?.vars.find((x) => x[0] === first)?.[2];
+        return rest.length ? s.heap.find((x) => '@' + x.id === v0)?.fields?.find((x) => x[0] === rest[0])?.[2] : v0;
+      }
       const parts = p.match(/[^.[\]]+|\[\d+\]/g), frame = s.stack.find((f) => f.method === parts[0]);
       let v = frame ? frame.vars.find((x) => x[0] === parts[1])?.[2] : s.statics.find((x) => x[0] === parts[0] && x[1] === parts[1])?.[3];
       for (const part of parts.slice(2)) {
         const o = s.heap.find((x) => '@' + x.id === v);
+        if (s.threads && o && part === 'monitor') return o.owner === undefined ? 'free' : laneName(s.threads[o.owner].name);
+        if (s.threads && o && part === 'blocked') return waitersOf(s, o).join(', ') || 'nobody';
+        if (o?.future && part === 'value') return o.future.holds ?? 'empty';
+        if (o?.pool && part === 'state') return o.pool.state;
+        if (o?.pool && part === 'queue') return String(o.pool.queue.length);
         if (o?.inside) return kept(o.inside, parts.slice(parts.indexOf(part)));
         v = part[0] === '[' ? o?.items?.[+part.slice(1, -1)] : o?.fields?.find((f) => f[0] === part)?.[2];
       }
@@ -290,6 +373,7 @@ window.JAVA_LUPAS = (() => {
     const v = raw(path), o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
     if (!o) return v;
     if (o.text !== undefined && !o.fields) return `"${o.text}"${o.pool ? ' in the pool' : ''}`;
+    if (s.threads && TYPES[o.type]) return TYPES[o.type];
     return o.type === 'Integer' ? `Integer ${o.fields[0][2]}${o.cache ? ' in the cache' : ''}` : o.type;
   }
 
@@ -439,6 +523,38 @@ window.JAVA_LUPAS = (() => {
       run('picture/Kept', { after: 6 }, { frames: 'main', 'main.a': '21', 'main.add': 'IntUnaryOperator' }, 'The body has ended, and a holds 21. The object is still there.', 'El cuerpo terminó, y a guarda 21. El objeto sigue ahí.'),
       run('picture/Kept', { after: 8 }, { 'main.both': 'IntUnaryOperator', 'heap.IntUnaryOperator': '3', 'main.both == main.add': 'false' }, 'Line 8, andThen, makes a third object, with arrows to the other two.', 'La línea 8, andThen, arma un tercer objeto, con flechas a los otros dos.'),
       run('picture/Kept', { after: 10 }, { out: '21 42\n', 'main.b': '42' }, 'Line 9 called both: first add, 21, and then twice, 42. Line 10 prints the two results.', 'La línea 9 llamó a both: primero add, 21, y después twice, 42. La línea 10 imprime los dos resultados.'),
+    ]),
+    threads: lupa('threads', B('Each thread, its stack', 'Cada hilo, su pila'), [
+      run('picture/Own', { after: 10 }, { 'main.box': 'Own', 'main.t': 'Thread', 'thread t': undefined }, 'Line 10 makes an object, a Thread. It is NEW: it has a task, and no stack.', 'La línea 10 hace un objeto, un Thread. Está NEW: tiene una tarea, y ninguna pila.'),
+      run('picture/Own', { calling: 11 }, { 'thread main.frames': 'main > add', 'thread t': undefined }, 'Line 11, run(), is an ordinary call: add is on the stack of main.', 'La línea 11, run(), es una llamada común: add está en la pila de main.'),
+      run('picture/Own', { after: 12 }, { 'thread main.frames': 'main', 'thread t.frames': 'add', 'thread t': 'RUNNABLE', 'main.box.count': '1' }, 'Line 12, start(), gives t a stack of its own, with its own add.', 'La línea 12, start(), le da a t una pila propia, con su propio add.'),
+      run('picture/Own', { after: [4, 2] }, { 'thread main': 'WAITING', 'thread main.line': '13', 't/n': '1', 'main.box == t/this': 'true' }, 'main waits in join. Line 4 runs on the stack of t: its n is there, and the two arrows go to the same box.', 'main espera en join. La línea 4 corre en la pila de t: ahí está su n, y las dos flechas van al mismo box.'),
+      run('picture/Own', { after: 14 }, { 'thread t': 'TERMINATED', 'main.box.count': '2', out: '2\n' }, 't has ended, and its stack is gone. Line 14 prints 2: join returned when all of that had been done.', 't terminó, y su pila ya no está. La línea 14 imprime 2: join volvió cuando todo eso ya estaba hecho.'),
+    ]),
+    monitor: lupa('object', B('The monitor of an object', 'El monitor de un objeto'), [
+      run('picture/Lost', { after: [6, 2] }, { 'main/n': '0', 't/n': '0', 'main.box.count': '0' }, 'In Lost.java both holds the two until both have read. After line 6 there are two copies of the 0.', 'En Lost.java, both los frena hasta que los dos leyeron. Después de la línea 6 hay dos copias del 0.'),
+      run('picture/Lost', { after: [8, 2] }, { 'main.box.count': '1', 'main/n': '0', 'thread t': 'TERMINATED' }, 'Line 8 ran on the two stacks, and each one wrote its 0 + 1. One update was lost.', 'La línea 8 corrió en las dos pilas, y cada una escribió su 0 + 1. Una actualización se perdió.'),
+      run('picture/Guard', { after: 13 }, { 'main.box.monitor': 'main', 'thread t': 'RUNNABLE' }, 'In Guard.java, line 13 takes the monitor of box, which here was still free.', 'En Guard.java, la línea 13 toma el monitor de box, que acá todavía estaba libre.'),
+      run('picture/Guard', { after: 4 }, { 'main.box.monitor': 'main', 'main.box.blocked': 't', 'thread t': 'BLOCKED', 'main.box == t/this': 'true' }, 'On line 4, t is BLOCKED: main has it until it leaves its block.', 'En la línea 4, t queda BLOCKED: main lo tiene hasta salir.'),
+      run('picture/Guard', { after: [4, 2] }, { 'main.box.monitor': 't', 'main.box.blocked': 'nobody', 'main.box.count': '1', 'thread t': 'RUNNABLE' }, 'main left its block and gave it back. Line 4 goes on: now t has it.', 'main salió de su bloque y lo devolvió. La línea 4 sigue: ahora lo tiene t.'),
+      run('picture/Guard', { after: 17 }, { 'main.box.count': '2', 'main.box.monitor': 'free', out: '2\n' }, 'Line 17 prints 2, whichever of the two had taken it first.', 'La línea 17 imprime 2, lo haya tomado primero cual lo haya tomado.'),
+    ]),
+    task: lupa('object', B('A task and its Future', 'Una tarea y su Future'), [
+      run('picture/Task', { after: 7 }, { 'main.f.value': 'empty', 'thread thread-1': 'RUNNABLE', 'main.pool.queue': '0' }, 'Line 7 hands over a task. submit returns a Future right away, still empty, and a thread of the pool has the task.', 'La línea 7 entrega una tarea. submit devuelve enseguida un Future, todavía vacío, y la tarea la tiene un hilo del pool.'),
+      run('picture/Task', { after: 8 }, { 'thread main': 'WAITING', 'thread main.line': '8', 'main.f.value': 'empty' }, 'Line 8, f.get(), asks for the result. Here it is not there yet: main waits.', 'La línea 8, f.get(), pide el resultado. Acá todavía no está: main espera.'),
+      run('picture/Task', { after: [8, 2] }, { 'main.f.value': '42', 'main.n': '42', 'thread thread-1': 'WAITING' }, 'The task ended and left 42 in the Future. Line 8 can finish. The thread stays, waiting for another task.', 'La tarea terminó y dejó 42 en el Future. La línea 8 puede terminar. El hilo se queda, esperando otra tarea.'),
+      run('picture/Task', { after: 10 }, { 'main.pool.state': 'SHUTDOWN', 'main.pool.queue': '1', 'main.g.value': 'empty' }, 'Line 10, shutdown(): the pool takes no more tasks, and it will still do the one in its queue.', 'La línea 10, shutdown(): el pool no acepta más tareas, y la que está en su cola la va a hacer igual.'),
+      run('picture/Task', { after: [12, 2] }, { 'main.g.value': 'ArithmeticException: / by zero', 'main.pool.state': 'TERMINATED', 'thread thread-1': 'TERMINATED' }, 'That task threw, and its Future keeps the exception. Line 12, g.get(), throws another one. With no tasks left, the thread ended.', 'Esa tarea tiró, y su Future guarda la excepción. La línea 12, g.get(), tira otra. Sin más tareas, el hilo terminó.'),
+      run('picture/Task', { after: 14 }, { out: 'java.lang.ArithmeticException: / by zero\n' }, 'get threw an ExecutionException, and its cause is what the task threw: line 14 prints it.', 'get tiró una ExecutionException, y su causa es lo que tiró la tarea: lo imprime la línea 14.'),
+    ]),
+    carrier: lupa('virtual', B('A virtual thread and its carrier', 'Un hilo virtual y su portador'), [
+      run('picture/Ride', { after: 8 }, { 'thread virtual 1': 'RUNNABLE', 'carrier 1': 'virtual 1', 'main.f': 'Future' }, 'The task of line 8 runs on a virtual thread, mounted on a carrier.', 'La tarea de la línea 8 corre en un hilo virtual, sobre un portador.'),
+      run('picture/Ride', { after: 11 }, { 'carrier 2': 'virtual 2', 'thread main': 'WAITING' }, 'The task of line 11 has another one, here on the other carrier.', 'La tarea de la línea 11 tiene otro, acá en el otro portador.'),
+      run('picture/Ride', { after: 9 }, { 'thread virtual 1': 'WAITING', 'carrier 1': 'free', 'main.gate == virtual 1/gate': 'true' }, 'On line 9 it has to wait: it leaves its carrier, and keeps its stack.', 'En la línea 9 tiene que esperar: deja su portador, y conserva su pila.'),
+      run('picture/Ride', { after: 12 }, { 'thread virtual 1': 'RUNNABLE', 'carrier 1': 'free', 'carrier 2': 'free' }, 'Line 12 opens the gate. virtual 1 can go on: it needs a carrier.', 'La línea 12 abre la puerta. virtual 1 puede seguir: falta un portador.'),
+      run('picture/Ride', { after: [9, 2] }, { 'carrier 2': 'virtual 1', 'carrier 1': 'free', 'thread virtual 1.line': '10' }, 'Line 9 is done, here on the other carrier. The code does not notice.', 'La línea 9 terminó, acá en el otro portador. El código no se entera.'),
+      run('picture/Ride', { after: [13, 2] }, { out: '42\n', 'thread virtual 1': 'TERMINATED', 'carrier 2': 'free' }, 'The task has ended, and so has its thread. Line 13 prints its 42.', 'La tarea terminó, y su hilo también. La línea 13 imprime su 42.'),
+      run('picture/Ride', { after: 14 }, { 'thread virtual 1': 'TERMINATED', 'thread virtual 2': 'TERMINATED', 'thread main': 'RUNNABLE' }, 'close, on line 14, waits for the tasks that are left: here, none.', 'close, en la línea 14, espera las tareas que falten: acá, ninguna.'),
     ]),
     pool: lupa('pool', B('The String pool, inside', 'El pool de Strings por dentro'), [
       run('picture/Texts', { after: 3 }, { 'main.a': '"Dune" in the pool' }, 'Line 3: the literal "Dune" is a String object in the pool, and a holds an arrow to it.', 'Línea 3: el literal "Dune" es un objeto String del pool, y a guarda una flecha hacia él.'),

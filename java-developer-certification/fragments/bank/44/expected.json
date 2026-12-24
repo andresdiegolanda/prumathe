@@ -1,0 +1,26 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"e0b60ddc7d9460f900f995e1430109671ce888babb2aaf811e99b5e3644e5023","kind":"prints","out":"false true\n"},
+    {"file":"q2.java","sha256":"b81b8e8568e8263d559c6cf1e6d184291c645d1775ea3778a6cb22a36039c5ff","kind":"prints","out":"false\n"},
+    {"file":"q2a.java","sha256":"e19d6c5dc5f212aee5b45dbd9b2ee2131cb0bfd24d432b49e3af4ec46a92e86d","kind":"prints","out":"false\n"},
+    {"file":"q2b.java","sha256":"20a45fed3370edbc76dc4362e786b24d78ae67592dc22e5fe7601345a1ffb970","kind":"prints","out":"true\n"},
+    {"file":"q2c.java","sha256":"3e164f4d833e31137c22c2a0b60569f6c732d1669ec3b7846caf58b4dbb5b0a6","kind":"prints","out":"false\n"},
+    {"file":"q2d.java","sha256":"2f3e0102477e7c5c98365b18e09bd36358f63cb40333034497fb8ee9816c1b79","kind":"prints","out":"true\n"},
+    {"file":"q3.java","sha256":"4d7e44e1fcb8b29f0238b69052a892b2d0d20db6ecad489f08ca4e340dd20911","kind":"compile-error","errors":[{"code":"compiler.err.expected","line":11,"message":"<identifier> expected"}]},
+    {"file":"q3a.java","sha256":"4391442982990a38e89c071df045cc2e61dadf903c520e0222ae1c28c87573f2","kind":"throws","exception":"java.util.concurrent.ExecutionException","message":"java.lang.ArithmeticException: / by zero","line":10,"out":""},
+    {"file":"q3b.java","sha256":"96515940cbad0792a7dfad3d0785d0da5232acd6669e411b6dd1b0900ce9f7f7","kind":"prints","out":"caught\n"},
+    {"file":"q3c.java","sha256":"ae7493da6a5a6860d190e409568bf33e7ae0c96b343e1bbce1f07867b497a8dc","kind":"throws","exception":"java.util.concurrent.ExecutionException","message":"java.lang.ArithmeticException: / by zero","line":10,"out":""},
+    {"file":"q3d.java","sha256":"1c39c7589e1f6077e8ad4e152a0cd84588320aa6ac962ae97834f7ec277b24aa","kind":"prints","out":"caught\n"},
+    {"file":"q4.java","sha256":"924eac61ea945a26e01f7ec6b0926cfb2621007f16e1a7dc5787f63e119fd07e","kind":"prints","out":"true\n"},
+    {"file":"q5.java","sha256":"735b769c6dfcdb57e3c884a0e90fe387323002252b3f1e5eea5cc9cdbc5bdcab","kind":"prints","out":"7 no\n"},
+    {"file":"q6.java","sha256":"098aab4d1785deebfb0bbfe1de93097dd80315a71212e782a9d86aa592c816b0","kind":"prints","out":""},
+    {"file":"q6a.java","sha256":"54622a1587552c2f4d83e21e9749868c7ea1b89904466999f18ec3a46243b0fa","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":6,"message":"incompatible types: lambda body is not compatible with a void functional interface\n    (consider using a block lambda body, or use a statement expression instead)"}]},
+    {"file":"q6b.java","sha256":"0d5bd899054e68cf53a2b69434948420b5b547b21c28a3f89565284070d090d4","kind":"prints","out":""},
+    {"file":"q6c.java","sha256":"2aac26c11192a1e99100f212735a40ba2bfe21fa5c03925292f279fc67958bbf","kind":"prints","out":""},
+    {"file":"q6d.java","sha256":"4db6b6f6023f3572db1f4495aec31c909a5fce313c816a01ccb54b4065e6793c","kind":"compile-error","errors":[{"code":"compiler.err.cant.infer.local.var.type","line":6,"message":"cannot infer type for local variable f\n  (variable initializer is 'void')"}]},
+    {"file":"q7.java","sha256":"ff3d799cffe37fbcea0974ee7416855e4cf5afcc251c31fbb5b50f9c9571eb2b","kind":"prints","out":"hi null\n"},
+    {"file":"q8.java","sha256":"2534a11cc631c9fa985b46f80b878c0613c6777a99aa058be8a0c8f031a6acb1","kind":"prints","out":"36"}
+  ]
+}

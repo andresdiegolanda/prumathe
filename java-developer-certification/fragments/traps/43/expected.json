@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"AnotherLock.java","sha256":"36321cac6aaa23c154ed7a7369eda93d6c2f5c6dd053e6e593f05ccf5222ca19","kind":"prints","out":"false\n"},
+    {"file":"NotTheOwner.java","sha256":"f754f0544094bfaf2dd264ed99cd36cfbbd628fa6fb2a1d5ba67878060e3a695","kind":"throws","exception":"java.lang.IllegalMonitorStateException","line":7,"out":""},
+    {"file":"ReadAddWrite.java","sha256":"27194e9f62c0d54f3738b560941b578a6b6ac4622dcb51dfeb3ba83205c96bac","kind":"prints","out":"1\n"},
+    {"file":"TwoMonitors.java","sha256":"9c426702feebbf42887bc8b6832d6aaff0a5c0addb74e52d879b3cf11e79a006","kind":"prints","out":"false\n"}
+  ]
+}
