@@ -10,7 +10,8 @@
    piece it magnifies, once the camera is still. In one lesson of each course, with an empty
    storage, it also walks the two marks of a lesson: moving on marks nothing, the button of the
    lab marks the lab, a passed checkpoint marks the checkpoint, and a new attempt is shown apart
-   from its mark. Run from anywhere, for every course and the home page or only for the folders
+   from its mark. In a course with its discussion set up (enabled in assets/forum.js), it walks
+   the tab of the discussion and the lines that lead to it. Run from anywhere, for every course and the home page or only for the folders
    named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
@@ -342,6 +343,76 @@ async function walkMarks(browser, folder, file) {
   }
 }
 
+// The discussion of a lesson, in a course that has it enabled in assets/forum.js: its tab, the last
+// one, in view on a phone; nothing of it in "sources"; the thread asked for when the tab opens and not
+// before; and the line that leads to it below the last step of the lab and below a checkpoint once
+// every question has an answer. From a file the box shows the link to the threads, not the widget.
+// Without it, the tab is not there. In the reading skin, the section waits for its button.
+async function walkForum(browser, folder, file) {
+  const config = path.join(repo, folder, 'assets', 'forum.js');
+  const enabled = fs.existsSync(config) && /^\s*enabled:\s*true/m.test(fs.readFileSync(config, 'utf8'));
+  const context = await browser.createBrowserContext();
+  const tab = await context.newPage();
+  const fail = (what) => {
+    throw new Error(`${folder}/${file}, discussion: ${what}`);
+  };
+  const open = (query) => tab.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?${query}`, { waitUntil: 'load' });
+  const has = (sel) => tab.evaluate((s) => !!document.querySelector(s), sel);
+  const click = (sel) =>
+    tab.evaluate((s) => {
+      const el = document.querySelector(s);
+      if (!el) throw new Error('there is no ' + s);
+      el.click();
+    }, sel);
+  const loaded = () => tab.evaluate(() => !!document.querySelector('#forum')?.querySelector('a[href*="/discussions"]'));
+  try {
+    await tab.setViewport({ width: DESK.width, height: DESK.height });
+    await open('lang=es&theme=light&view=sources');
+    if (!enabled) {
+      if (await has('[data-tab="forum"]')) fail('there is a tab for a discussion that is not set up');
+      return null;
+    }
+    if (await has('#forum')) fail('"sources" still shows it');
+    await click('#tab-forum');
+    if (!(await loaded())) fail('its tab opens and does not ask for the thread');
+    if (!tab.url().includes('view=forum')) fail('the address does not keep its tab');
+    // The line below the lab, only in the last step.
+    await click('[data-tab="lab"]');
+    if (await has('.forum-ask')) fail('the first step of the lab already leads to it');
+    for (let i = 0; i < 80 && !(await has('.lab-mark')); i++) await click('[data-action="next"]');
+    await click('.forum-ask [data-tab="forum"]');
+    if (!(await loaded())) fail('the line below the lab does not open it');
+    // The line below the checkpoint, only when every question has an answer.
+    await click('[data-tab="check"]');
+    const total = await tab.evaluate(() => new Set([...document.querySelectorAll('[data-answer]')].map((b) => b.dataset.answer.split(':')[0])).size);
+    for (let q = 0; q < total; q++) {
+      if (await has('.forum-ask')) fail('the checkpoint leads to it before every question has an answer');
+      await click(`[data-answer="${q}:0"]`);
+    }
+    await click('.forum-ask [data-tab="forum"]');
+    if (!(await loaded())) fail('the line below the checkpoint does not open it');
+    // On a phone, the open tab is inside the screen.
+    for (const lang of ['es', 'en']) {
+      for (const theme of ['light', 'dark', 'projector']) {
+        await tab.setViewport({ width: PHONE.width, height: PHONE.height });
+        await open(`lang=${lang}&theme=${theme}&view=forum`);
+        const right = await tab.evaluate(() => document.querySelector('#tab-forum').getBoundingClientRect().right);
+        if (right > PHONE.width) fail(`its tab ends at ${Math.round(right)} px on a phone, ${lang} ${theme}`);
+      }
+    }
+    await open('lang=es&theme=reading');
+    if (!(await has('#doc-forum [data-action="forum"]')) || (await loaded())) fail('in the reading skin it does not wait for its button');
+    await click('#doc-forum [data-action="forum"]');
+    if (!(await loaded())) fail('in the reading skin its button does not open it');
+    return null;
+  } catch (err) {
+    await tab.screenshot({ path: shot('FALLA', folder, 'discusion') }).catch(() => {});
+    return err.message.includes('discussion:') ? err.message : `${folder}/${file}, discussion: ${err.message}`;
+  } finally {
+    await context.close();
+  }
+}
+
 fs.mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const page = await browser.newPage();
@@ -414,9 +485,11 @@ try {
     if (marked) {
       const problem = await walkMarks(browser, folder, marked);
       if (problem) failures.push(problem);
+      const talk = await walkForum(browser, folder, marked);
+      if (talk) failures.push(talk);
     }
     const bad = failures.length - before;
-    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${marked ? ', the two marks of a lesson walked' : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
+    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${marked ? ', the two marks of a lesson and its discussion walked' : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
   }
 } finally {
   await browser.close();

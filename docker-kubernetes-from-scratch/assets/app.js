@@ -33,10 +33,13 @@
   let theme = document.documentElement.dataset.theme;
   if (!THEMES.includes(theme)) theme = 'light';
   const reading = () => theme === 'reading' && id !== undefined;
+  // The discussion has its tab only in a course whose threads are set up (assets/forum.js).
+  const forumOn = !!window.DK_FORUM?.enabled;
+  const TABS = ['learn', 'lab', 'check', 'sources', ...(forumOn ? ['forum'] : [])];
   const query = new URLSearchParams(location.search);
   if (['en', 'es'].includes(query.get('lang'))) lang = query.get('lang');
   if (id !== undefined) {
-    if (['learn', 'lab', 'check', 'sources'].includes(query.get('view')))
+    if (TABS.includes(query.get('view')))
       currentTab = query.get('view');
     frame = Math.max(0, Math.min(2, Number(query.get('step')) || 0));
   }
@@ -190,10 +193,11 @@
       ['lab', t('Lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
       ['sources', t('Go deeper', 'Profundizá'), '↗'],
+      ...(forumOn ? [['forum', t('Discussion', 'Discusión'), '']] : []),
     ]
       .map(
         ([a, b, c]) =>
-          `<button role="tab" id="tab-${a}" aria-controls="lesson-panel" aria-selected="${currentTab === a}" tabindex="${currentTab === a ? 0 : -1}" data-tab="${a}">${b}<span class="tab-count">${c}</span></button>`,
+          `<button role="tab" id="tab-${a}" aria-controls="lesson-panel" aria-selected="${currentTab === a}" tabindex="${currentTab === a ? 0 : -1}" data-tab="${a}">${b}${c === '' ? '' : `<span class="tab-count${c === '✓' ? ' tab-done' : ''}">${c}</span>`}</button>`,
       )
       .join(
         '',
@@ -202,6 +206,7 @@
   function panelContent() {
     if (currentTab === 'check') return quizView();
     if (currentTab === 'sources') return sourcesView();
+    if (currentTab === 'forum') return forumView();
     const data = window.DKVisuals.render(lesson.visual, frame, sim, lang, theme);
     return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><p class="model-note">${t('This model runs in your browser. The hands-on lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</p>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/docker-kubernetes-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Hands-on activity', 'Actividad práctica') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
   }
@@ -241,7 +246,7 @@
   }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span><span>DOCKER + KUBECTL</span></div><h2>${e(L(s.title))}</h2><p>${e(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div><div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(s.expected))}</div>${visorNote()}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() : ''}`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span><span>DOCKER + KUBECTL</span></div><h2>${e(L(s.title))}</h2><p>${e(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div><div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(s.expected))}</div>${visorNote()}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
   }
   function quizQuestion(q, qi) {
     const chosen = answers[qi],
@@ -268,7 +273,7 @@
           : answered < total
             ? t('Keep going.', 'Seguí.')
             : t('Revisit the boundaries you missed.', 'Revisá los límites que fallaste.');
-    return `<div class="quiz-layout"><section><span class="eyebrow">${t('RETRIEVE IT. THEN EXPLAIN IT.', 'RECORDALO. DESPUÉS EXPLICALO.')}</span>${lesson.quiz.map(quizQuestion).join('')}${quizCompletion()}</section><aside class="feedback">${progress[lesson.slug]?.quiz ? quizMark() : ''}<p class="quiz-score" aria-live="polite">${right} / ${total}</p><h2>${headline}</h2><p>${t('Choose an answer before looking back at the model. The explanation matters more than the score; a wrong answer can be tried again.', 'Elegí una respuesta antes de volver al modelo. La explicación importa más que el puntaje; una respuesta incorrecta se puede volver a intentar.')}</p><p>${t('Afterward, explain your answers aloud as if you were teaching a teammate.', 'Después, explicá tus respuestas en voz alta como si se las enseñaras a alguien de tu equipo.')}</p>${reading() ? '' : `<button class="btn" data-tab="learn">${t('Revisit the model', 'Volvé al modelo')} ↗</button>`}</aside></div>`;
+    return `<div class="quiz-layout"><section><span class="eyebrow">${t('RETRIEVE IT. THEN EXPLAIN IT.', 'RECORDALO. DESPUÉS EXPLICALO.')}</span>${lesson.quiz.map(quizQuestion).join('')}${quizCompletion()}${answered === total ? askQuiz() : ''}</section><aside class="feedback">${progress[lesson.slug]?.quiz ? quizMark() : ''}<p class="quiz-score" aria-live="polite">${right} / ${total}</p><h2>${headline}</h2><p>${t('Choose an answer before looking back at the model. The explanation matters more than the score; a wrong answer can be tried again.', 'Elegí una respuesta antes de volver al modelo. La explicación importa más que el puntaje; una respuesta incorrecta se puede volver a intentar.')}</p><p>${t('Afterward, explain your answers aloud as if you were teaching a teammate.', 'Después, explicá tus respuestas en voz alta como si se las enseñaras a alguien de tu equipo.')}</p>${reading() ? '' : `<button class="btn" data-tab="learn">${t('Revisit the model', 'Volvé al modelo')} ↗</button>`}</aside></div>`;
   }
   function documentView() {
     const data = DKVisuals.render(lesson.visual, frame, sim, lang, theme);
@@ -279,19 +284,35 @@
       ['lab', t('Hands-on lab', 'Laboratorio')],
       ['check', t('Checkpoint', 'Control')],
       ['sources', t('Go deeper', 'Profundizá')],
+      ...(forumOn ? [['forum', t('Discussion', 'Discusión')]] : []),
     ];
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${e(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The hands-on lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3><p>${e(L(f.text))}</p><div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${e(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${e(L(lesson.experiment))}</div></section>`;
-    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Hands-on lab', 'Laboratorio')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/docker-kubernetes-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>${visorNote()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${e(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div><div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(st.expected))}</div></article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div></section>`;
+    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Hands-on lab', 'Laboratorio')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/docker-kubernetes-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>${visorNote()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${e(L(st.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div><div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${e(L(st.expected))}</div></article>`).join('')}<div class="lab-done">${progress[lesson.slug]?.lab ? `<span class="eyebrow">✓ ${t('Lab marked as done', 'Laboratorio marcado como hecho')}</span>` : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
-    return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}</main></div>`;
+    const forum = forumOn ? `<section class="doc-section" id="doc-forum"><h2 class="doc-title">${t('Discussion', 'Discusión')}</h2><div class="reference-wrap">${forumView()}</div></section>` : '';
+    return `<div class="workspace"><main class="lesson-main document" id="main" tabindex="-1">${heading}${model}${learn}${lab}${check}${sources}${forum}</main></div>`;
   }
   function sourcesView() {
     const source = refs.sources[lesson.source];
-    return `<section class="source-card"><span class="eyebrow">${t('PRIMARY REFERENCE','REFERENCIA PRIMARIA')}</span><h2>${t('Follow the idea to its source.','Seguí la idea hasta su fuente.')}</h2><p>${t('Baseline: Kubernetes '+course.kubernetes+', kind '+course.kind+'. References checked on '+dateText()+'. The models illustrate mechanisms; they do not execute Docker or Kubernetes.','Base: Kubernetes '+course.kubernetes+', kind '+course.kind+'. Referencias verificadas el '+dateText()+'. Los modelos ilustran mecanismos; no ejecutan Docker ni Kubernetes.')}</p><a href="${source[1]}" target="_blank" rel="noopener noreferrer">${e(source[0])} ↗</a><p><a href="${prefix}docs/VALIDATION.md" download>${t('Validation and limits','Validación y límites')} ↓</a></p></section><section class="source-card"><h2>${t('Read the experiment.','Leé el experimento.')}</h2><p>${t('The kit includes a small Python HTTP application, its Dockerfile, Compose configuration and Kubernetes manifests. No host Python is needed. Use only the course kubeconfig and named context.','El kit incluye una aplicación HTTP pequeña en Python, su Dockerfile, Compose y los manifiestos de Kubernetes. No necesitás Python en tu máquina. Usá el kubeconfig y el contexto propios del curso.')}</p><a href="${prefix}labs/app/Dockerfile" download>Dockerfile ↓</a> · <a href="${prefix}labs/k8s/base.yaml" download>base.yaml ↓</a> · <a href="${prefix}downloads/docker-kubernetes-labs.zip" download>${t('Complete kit','Kit completo')} ↓</a></section><section class="source-card"><h2>${t('Make a prediction.','Hacé una predicción.')}</h2><p>${t('Before each command, write the expected state. Compare it with the observation and explain one thing the experiment cannot prove. Lab completion is your declaration; the browser cannot see your terminal.','Antes de cada comando, anotá el estado esperado. Comparalo con la observación y explicá una cosa que el experimento no demuestra. Vos declarás el lab completo; el navegador no ve tu terminal.')}</p><a href="${prefix}downloads/course-notes-${lang}.txt" download>${t('Course notes','Apuntes del curso')} ↓</a></section>${lesson.id === 0 ? `<section class="source-card"><h2>${t('Not sure what Docker and Kubernetes are yet?', '¿Todavía no sabés qué son Docker y Kubernetes?')}</h2><p>${t('Five minutes on what they are, where they came from, where they fit and where they do not, before the first lesson.', 'Cinco minutos sobre qué son, de dónde salieron, dónde encajan y dónde no, antes de la primera lección.')}</p><a href="${aboutLink()}">${t('What Docker and Kubernetes are', 'Qué son Docker y Kubernetes')} →</a></section>` : ''}${lesson ? `<section class="source-card forum-card"><span class="eyebrow">${t('DISCUSSION', 'DISCUSIÓN')}</span><h2>${t('Talk about this lesson.', 'Hablá de esta lección.')}</h2><p>${t('Questions, what you observed, what did not match the model. The thread of this lesson lives in GitHub Discussions; reading is open, posting needs a GitHub account. Nothing is loaded from the forum until you open it.', 'Preguntas, lo que observaste, lo que no coincidió con el modelo. El hilo de esta lección vive en GitHub Discussions; leer es abierto, publicar pide una cuenta de GitHub. No se carga nada del foro hasta que lo abrís.')}</p><div class="forum" id="forum"><button class="btn primary" data-action="forum">${t('Open the discussion', 'Abrir la discusión')} →</button></div></section>` : ''}`;
+    return `<section class="source-card"><span class="eyebrow">${t('PRIMARY REFERENCE','REFERENCIA PRIMARIA')}</span><h2>${t('Follow the idea to its source.','Seguí la idea hasta su fuente.')}</h2><p>${t('Baseline: Kubernetes '+course.kubernetes+', kind '+course.kind+'. References checked on '+dateText()+'. The models illustrate mechanisms; they do not execute Docker or Kubernetes.','Base: Kubernetes '+course.kubernetes+', kind '+course.kind+'. Referencias verificadas el '+dateText()+'. Los modelos ilustran mecanismos; no ejecutan Docker ni Kubernetes.')}</p><a href="${source[1]}" target="_blank" rel="noopener noreferrer">${e(source[0])} ↗</a><p><a href="${prefix}docs/VALIDATION.md" download>${t('Validation and limits','Validación y límites')} ↓</a></p></section><section class="source-card"><h2>${t('Read the experiment.','Leé el experimento.')}</h2><p>${t('The kit includes a small Python HTTP application, its Dockerfile, Compose configuration and Kubernetes manifests. No host Python is needed. Use only the course kubeconfig and named context.','El kit incluye una aplicación HTTP pequeña en Python, su Dockerfile, Compose y los manifiestos de Kubernetes. No necesitás Python en tu máquina. Usá el kubeconfig y el contexto propios del curso.')}</p><a href="${prefix}labs/app/Dockerfile" download>Dockerfile ↓</a> · <a href="${prefix}labs/k8s/base.yaml" download>base.yaml ↓</a> · <a href="${prefix}downloads/docker-kubernetes-labs.zip" download>${t('Complete kit','Kit completo')} ↓</a></section><section class="source-card"><h2>${t('Make a prediction.','Hacé una predicción.')}</h2><p>${t('Before each command, write the expected state. Compare it with the observation and explain one thing the experiment cannot prove. Lab completion is your declaration; the browser cannot see your terminal.','Antes de cada comando, anotá el estado esperado. Comparalo con la observación y explicá una cosa que el experimento no demuestra. Vos declarás el lab completo; el navegador no ve tu terminal.')}</p><a href="${prefix}downloads/course-notes-${lang}.txt" download>${t('Course notes','Apuntes del curso')} ↓</a></section>${lesson.id === 0 ? `<section class="source-card"><h2>${t('Not sure what Docker and Kubernetes are yet?', '¿Todavía no sabés qué son Docker y Kubernetes?')}</h2><p>${t('Five minutes on what they are, where they came from, where they fit and where they do not, before the first lesson.', 'Cinco minutos sobre qué son, de dónde salieron, dónde encajan y dónde no, antes de la primera lección.')}</p><a href="${aboutLink()}">${t('What Docker and Kubernetes are', 'Qué son Docker y Kubernetes')} →</a></section>` : ''}`;
   }
+  // The thread of the lesson. Opening its tab loads it; the reading skin has every section in one
+  // page, so there it waits for its button.
+  function forumView() {
+    return `<section class="source-card forum-card"><h2>${t('Talk about this lesson.', 'Hablá de esta lección.')}</h2><p>${t('Questions, what you observed, what did not match the model. The thread of this lesson lives in GitHub Discussions; reading is open, posting needs a GitHub account.', 'Preguntas, lo que observaste, lo que no coincidió con el modelo. El hilo de esta lección vive en GitHub Discussions; leer es abierto, publicar pide una cuenta de GitHub.')}${reading() ? ' ' + t('Nothing is loaded from the forum until you open it.', 'No se carga nada del foro hasta que lo abrís.') : ''}</p><div class="forum" id="forum">${reading() ? `<button class="btn primary" data-action="forum">${t('Open the discussion', 'Abrir la discusión')} →</button>` : ''}</div></section>`;
+  }
+  // A quiet way to the thread where a doubt shows up: below the lab, and below a checkpoint once
+  // every question has an answer.
+  function askForum(doubt) {
+    if (!forumOn) return '';
+    const label = t('Ask in the discussion', 'Preguntá en la discusión');
+    return `<p class="forum-ask">${doubt} ${reading() ? `<a href="#doc-forum">${label}</a>` : `<button type="button" data-tab="forum">${label}</button>`}</p>`;
+  }
+  const askLab = () => askForum(t('Got something different?', '¿Te dio otra cosa?'));
+  const askQuiz = () => askForum(t('Still not clear?', '¿No te cerró?'));
   function render() {
     document.documentElement.lang = lang === 'es' ? 'es-AR' : 'en';
     document.documentElement.dataset.theme = theme;
@@ -304,6 +325,10 @@
     $('#app').innerHTML =
       `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
+    // On a narrow screen the row of tabs may scroll: the open one stays in view.
+    const tabs = $('.tabs');
+    if (tabs && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = $('#tab-' + currentTab).offsetLeft - tabs.offsetLeft - 24;
+    if (lesson && currentTab === 'forum' && !reading()) openForum();
     // The reading skin scrolls the document; a re-render must not send the reader back to the top.
     if (theme === 'reading' && scrolled) window.scrollTo(0, scrolled);
   }
@@ -353,6 +378,7 @@
     document.querySelectorAll('[data-tab]').forEach(
       (el) =>
         (el.onclick = () => {
+          if (currentTab === 'forum' && el.dataset.tab === 'forum') return;
           currentTab = el.dataset.tab;
           surface = currentTab === 'lab' ? 'notes' : 'visual';
           updatePanel();
@@ -673,8 +699,7 @@
       return;
     if (ev.target.getAttribute('role') === 'tab' && ['ArrowRight', 'ArrowLeft'].includes(ev.key)) {
       ev.preventDefault();
-      const tabs = ['learn', 'lab', 'check', 'sources'];
-      currentTab = tabs[(tabs.indexOf(currentTab) + (ev.key === 'ArrowRight' ? 1 : 3)) % 4];
+      currentTab = TABS[(TABS.indexOf(currentTab) + (ev.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
       surface = currentTab === 'lab' ? 'notes' : 'visual';
       updatePanel();
       $('#tab-' + currentTab)?.focus();

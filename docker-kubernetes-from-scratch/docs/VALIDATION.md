@@ -2,6 +2,14 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Versión 1.8.0, 24 de diciembre de 2026
+
+La discusión de cada lección deja de ser la última tarjeta de Profundizá y pasa a su propia pestaña, la última de la fila. El hilo se carga al abrirla, sin otro botón; en Lectura, que muestra todo en una página, es una sección al final y espera su botón. Dos líneas de texto llevan a ella: abajo del último paso del laboratorio y abajo del control, recién cuando cada pregunta tiene una respuesta. En un teléfono las cinco pestañas no entraban con sus números: ahí se van los números, queda el ✓ de un control aprobado, y la fila se desplaza si hace falta. Con el foro apagado en `assets/forum.js` no hay pestaña ni líneas.
+
+En Windows 11 con Chrome, sobre la lección `containers`: servida desde localhost, el widget de giscus carga al abrir la pestaña y no antes, sin errores de consola; el final de la fila de pestañas se midió a 390 y a 360 px, en los dos idiomas, en Clásica, Oscura y Proyector. `node scripts/test-visual.mjs` suma el recorrido de la discusión (la pestaña, las dos líneas, el teléfono y Lectura) y pasa, igual que `npm run build` y `npm run check`.
+
+No ejecutado: entrar con una cuenta de GitHub y publicar en el hilo, otros navegadores y un lector de pantalla. Tampoco el laboratorio: el cambio no toca el kit, que sigue en la 1.7.0.
+
 ## Versión 1.7.2, 21 de diciembre de 2026
 
 Las marcas de avance dicen lo que saben. En el último paso del laboratorio, seguir y marcar son dos botones: el que sigue, y la flecha derecha del teclado, llevan al control sin marcar, y otro botón marca el laboratorio, con una línea que dice que lo marca quien cursa: el sitio no ve su terminal. Un control ya aprobado muestra la marca y el intento en curso por separado, y el renglón al pie del control dice quién puso cada marca. No cambian las claves guardadas en el navegador ni cuándo se pone la marca del control; las marcas que ya existían valen igual.

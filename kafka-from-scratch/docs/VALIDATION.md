@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.15.0 and kit 3.3.0, 24 December 2026 / 2.15.0 y kit 3.3.0, 24 de diciembre de 2026
+
+The discussion of each lesson is no longer the last card of Go deeper: it has its own tab, the last of the row. The thread loads when the tab opens, with no other button; in Reading, which shows everything in one page, it is a section at the end and waits for its button. Two lines of text lead to it: below the last step of the lab, and below the checkpoint once every question has an answer. On a phone the five tabs did not fit with their numbers: there the numbers go, the ✓ of a passed checkpoint stays, and the row scrolls if it has to. With the forum off in `assets/forum.js` there is no tab and no line.
+
+On Windows 11 with Chrome, on the lesson `start`: served from localhost, the giscus widget loads when the tab opens and not before, with no console errors; the end of the row of tabs was measured at 390 and 360 px, in both languages, in Classic, Dark and Projector. `node scripts/test-visual.mjs` adds the walk of the discussion (the tab, the two lines, the phone and Reading) and passes, and so do `npm run build` and `npm run check`.
+
+Not executed: signing in with a GitHub account and posting in the thread, other browsers and a screen reader. The labs did not run either: the change does not touch the kit.
+
+La discusión de cada lección deja de ser la última tarjeta de Profundizá y pasa a su propia pestaña, la última de la fila. El hilo se carga al abrirla, sin otro botón; en Lectura, que muestra todo en una página, es una sección al final y espera su botón. Dos líneas de texto llevan a ella: abajo del último paso del laboratorio y abajo del control, recién cuando cada pregunta tiene una respuesta. En un teléfono las cinco pestañas no entraban con sus números: ahí se van los números, queda el ✓ de un control aprobado, y la fila se desplaza si hace falta. Con el foro apagado en `assets/forum.js` no hay pestaña ni líneas.
+
+En Windows 11 con Chrome, sobre la lección `start`: servida desde localhost, el widget de giscus carga al abrir la pestaña y no antes, sin errores de consola; el final de la fila de pestañas se midió a 390 y a 360 px, en los dos idiomas, en Clásica, Oscura y Proyector. `node scripts/test-visual.mjs` suma el recorrido de la discusión (la pestaña, las dos líneas, el teléfono y Lectura) y pasa, igual que `npm run build` y `npm run check`.
+
+No ejecutado: entrar con una cuenta de GitHub y publicar en el hilo, otros navegadores y un lector de pantalla. Tampoco los laboratorios: el cambio no toca el kit.
+
 ## 2.14.0 and kit 3.3.0, 21 December 2026 / 2.14.0 y kit 3.3.0, 21 de diciembre de 2026
 
 The two marks of a lesson say who states what. Moving on from the last step of the lab, with the button or the right arrow, no longer marks the lab: its own button does, with a line that says the learner marks it. A checkpoint already passed shows its mark apart from the attempt in progress. The stored keys, and when the checkpoint is marked, did not change. The lab of lesson 34 goes from 6 to 10 steps: a sale with two kitchen tickets, repeated with given commands, and a fix without a guide, which `tickets verify` checks from outside. Kit 3.3.0 adds the kitchen, `case/KitchenApi.java`, the service `kitchen`, the four `tickets` commands and the `case` suite; `prepare 34` also resets the group `tickets-34`. Lessons 17 and 19 ask for a prediction before the command that answers it, and the last step of 17 compares the input, the effects and the position of the group. The kitchen steps showed three words that the glossary marked with another meaning, and one more in English; they are no longer marked there.

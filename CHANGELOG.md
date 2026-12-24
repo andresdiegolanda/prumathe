@@ -2,6 +2,14 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-24]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.15.0, [`docker-kubernetes-from-scratch/`](docker-kubernetes-from-scratch/) 1.8.0 y [`github-from-scratch/`](github-from-scratch/) 1.8.0, kits sin cambios: la discusión de cada lección tiene su propia pestaña, y dos líneas llevan a ella desde el final del laboratorio y del control. Detalle en el `docs/VALIDATION.md` de cada curso.
+- [`scripts/test-visual.mjs`](scripts/test-visual.mjs): recorre la discusión en una lección de cada curso, y comprueba que no haya pestaña donde el foro está apagado.
+- [`tablero.md`](tablero.md): card en "Hecho" de la pestaña Discusión. Entran dos: la misma pestaña en los cursos con el foro apagado, y el control que vuelve arriba al contestar en cinco cursos.
+
 ## [2026-12-23]
 
 ### Agregado

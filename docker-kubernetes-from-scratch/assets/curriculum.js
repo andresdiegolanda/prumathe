@@ -1,6 +1,6 @@
 /* Canonical bilingual content. Generated HTML and notes are built from this file. */
 window.DK_COURSE = {
-  "version": "1.7.2",
+  "version": "1.8.0",
   "kit": "1.7.0",
   "date": "2026-10-20",
   "kubernetes": "1.37.0",

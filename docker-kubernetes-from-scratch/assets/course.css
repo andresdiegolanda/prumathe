@@ -2188,7 +2188,48 @@ html[data-theme='reading'] .about {
   }
 }
 
-/* The discussion of the lesson (giscus), inside the last card of "Go deeper". */
+/* Five tabs on a phone: the counts go and the mark of a passed checkpoint stays. */
+@media (max-width: 480px) {
+  .tabs,
+  html[data-theme='projector'] .tabs {
+    gap: 12px;
+    min-width: 0;
+    max-width: calc(100vw - 34px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs button,
+  html[data-theme='projector'] .tabs button {
+    flex: none;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+  .tabs .tab-count:not(.tab-done) {
+    display: none;
+  }
+}
+/* A line that leads to the discussion, below the lab and the checkpoint. */
+.forum-ask {
+  margin: 0.85rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+.forum-ask button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media print {
+  .forum-ask {
+    display: none;
+  }
+}
+/* The discussion of the lesson (giscus), in its own tab. */
 .forum {
   margin-top: 10px;
 }
