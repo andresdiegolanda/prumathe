@@ -384,6 +384,16 @@ a.pr-row:hover {
 .pr-model .diagram svg {
   height: auto;
 }
+/* On a phone it keeps a size that can be read, and scrolls sideways inside its frame. */
+@media (max-width: 760px) {
+  .pr-model .diagram {
+    overflow-x: auto;
+  }
+  .pr-model .diagram svg {
+    width: 980px;
+    max-width: none;
+  }
+}
 .pr-model .diagram-tools:empty {
   display: none;
 }
@@ -521,6 +531,47 @@ a.pr-row:hover {
 }
 .pr-card p {
   line-height: 1.65;
+}
+
+/* A short window shows a card whole: less room around it, and a long table in two columns. */
+@media (min-width: 1001px) and (max-height: 820px) {
+  html:not([data-theme='reading']) .about.pr-cards {
+    padding-top: 14px;
+  }
+  html:not([data-theme='reading']) .pr-cards .about-inner {
+    padding-bottom: 6px;
+  }
+  html:not([data-theme='reading']) .pr-cards .pr-total,
+  html:not([data-theme='reading']) .pr-cards .pr-total h1 {
+    margin: 2px 0;
+  }
+  html:not([data-theme='reading']) .pr-cards .pr-total h1 {
+    font-size: 1.75rem;
+    letter-spacing: -0.5px;
+  }
+  html:not([data-theme='reading']) .pr-cards .pr-note {
+    margin: 0 0 8px;
+  }
+  html:not([data-theme='reading']) .pr-card {
+    min-height: 0;
+    padding: 14px 24px;
+  }
+  html:not([data-theme='reading']) .pr-card h2 {
+    margin: 4px 0 8px;
+  }
+  html:not([data-theme='reading']) .pr-card dl {
+    margin-bottom: 8px;
+  }
+  html:not([data-theme='reading']) .pr-card dl.long {
+    column-count: 2;
+    column-gap: 2rem;
+  }
+  html:not([data-theme='reading']) .pr-card dl.long div {
+    break-inside: avoid;
+  }
+  html:not([data-theme='reading']) .pr-card p {
+    margin: 6px 0;
+  }
 }
 
 /* What a lesson shows of its part. */

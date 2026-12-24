@@ -5,6 +5,7 @@ public class Island {
     x.next = y;
     y.next = x;
     x = null;
+    System.out.println(y.next.next == y);
     y = null;
     System.out.println("done");
   }

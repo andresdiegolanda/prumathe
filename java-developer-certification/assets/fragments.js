@@ -82,9 +82,9 @@ window.JAVA_FRAGMENTS = {
   "out": "2\n"
  },
  "control/07/c1": {
-  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book();\n    Book b = new Book();\n    Book c = a;\n    a = null;\n    b = c;\n    System.out.println(\"here\");\n  }\n}\n\nclass Book {\n  int pages;\n}",
+  "code": "public class Main {\n  public static void main(String[] args) {\n    Book a = new Book();\n    Book b = new Book();\n    Book c = a;\n    a = null;\n    b = c;\n    System.out.println(b.pages);\n  }\n}\n\nclass Book {\n  int pages;\n}",
   "kind": "prints",
-  "out": "here\n"
+  "out": "0\n"
  },
  "control/07/c2": {
   "code": "public class Main {\n  static int count = 3;\n\n  public static void main(String[] args) {\n    Main m = null;\n    System.out.println(m.count);\n  }\n}",

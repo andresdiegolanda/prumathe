@@ -462,7 +462,8 @@ try {
           if (!term) found.problems.push('the glossary links no word of the panel');
           else {
             await term.hover();
-            await new Promise((r) => setTimeout(r, 600));
+            // It waits for the summary itself; when it never comes, the check below says so.
+            await page.waitForFunction(() => document.querySelector('.bp-term-pop')?.hidden === false, { timeout: 5000 }).catch(() => {});
             const pop = await page.evaluate(() => {
               const p = document.querySelector('.bp-term-pop'), w = document.querySelector('.bp-panel .bp-term');
               if (!p || p.hidden) return 'no summary under the mouse';

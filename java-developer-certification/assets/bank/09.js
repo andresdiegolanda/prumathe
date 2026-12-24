@@ -65,7 +65,7 @@ window.JavaBank.add(9, 'expressions', ({ B, T, C, Q, O, yes, is, say, RESULT, PR
     C(
       'precedence',
       B('In what order do the operators take their operands, from first to last?', '¿En qué orden toman sus operandos los operadores, del primero al último?'),
-      B('Each row goes before the ones below. The order says how operands are grouped. They are still evaluated from left to right.', 'Cada fila va antes que las de abajo. El orden dice cómo se agrupan los operandos. La evaluación sigue siendo de izquierda a derecha.'),
+      B('Each row goes before the ones that follow it. The order says how operands are grouped. They are still evaluated from left to right.', 'Cada fila va antes que las que siguen. El orden dice cómo se agrupan los operandos. La evaluación sigue siendo de izquierda a derecha.'),
       'dev-operators',
       [['x++  x--', B('postfix', 'postfijos')], ['++x  --x  -x  !x', B('unary', 'unarios')], ['*  /  %', B('multiplying', 'multiplicar')], ['+  -', B('adding', 'sumar')], ['<  >  <=  >=  instanceof', B('comparing', 'comparar')], ['==  !=', B('equality', 'igualdad')], ['&, ^, |, &&, ||', B('in that order', 'en ese orden')], ['?:', B('the ternary; = and += come last', 'el ternario; = y += van al final')]],
     ),

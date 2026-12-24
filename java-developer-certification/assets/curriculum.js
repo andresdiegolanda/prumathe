@@ -805,9 +805,9 @@ window.JAVA_COURSE = (() => {
         B('An island', 'Una isla'),
         [
           M('Each Loan holds an arrow to the other one, in its field next.', 'Cada Loan guarda una flecha hacia el otro, en su campo next.', { after: 6, mark: ['x.next', 'y.next'] }),
-          M('x = null. The first Loan is still reached: from y, through y.next.', 'x = null. Al primer Loan se sigue llegando: desde y, por y.next.', { after: 7, mark: ['x', 'y.next'] }),
-          M('y = null. The two objects still point at each other, but no variable leads to either of them. Arrows between objects are not enough: a path has to start in a variable.', 'y = null. Los dos objetos se siguen apuntando entre sí, pero ninguna variable lleva a ninguno. Las flechas entre objetos no alcanzan: un camino tiene que empezar en una variable.', { after: 8, mark: ['lost', 'y'] }),
-          M('Both are eligible for collection. The program cannot tell, and goes on.', 'Los dos son elegibles para el recolector. El programa no puede notarlo, y sigue.', { after: 9, mark: ['out'] }),
+          M('x = null. The first Loan is still reached: from y, through y.next. Line 8 is going to follow that path.', 'x = null. Al primer Loan se sigue llegando: desde y, por y.next. La línea 8 va a seguir ese camino.', { after: 7, mark: ['x', 'y.next'] }),
+          M('y = null. The two objects still point at each other, but no variable leads to either of them. Arrows between objects are not enough: a path has to start in a variable.', 'y = null. Los dos objetos se siguen apuntando entre sí, pero ninguna variable lleva a ninguno. Las flechas entre objetos no alcanzan: un camino tiene que empezar en una variable.', { after: 9, mark: ['lost', 'y'] }),
+          M('Both are eligible for collection. The program cannot tell, and goes on.', 'Los dos son elegibles para el recolector. El programa no puede notarlo, y sigue.', { after: 10, mark: ['out'] }),
         ],
         B('Reachable means reachable from a variable, directly or through other objects. A group of objects that only point at one another is lost as a whole.', 'Alcanzable quiere decir alcanzable desde una variable, directamente o a través de otros objetos. Un grupo de objetos que solo se apuntan entre sí se pierde entero.'),
       ),
@@ -5591,7 +5591,7 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.23.0',
+    version: '0.24.0',
     kit: '0.9.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',

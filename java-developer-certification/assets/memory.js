@@ -1854,27 +1854,28 @@
     const ran = new Set(trace.steps.slice(0, at + 1).map((x) => x.line));
     // With threads, the lines where a thread waits and the ones with a call open in any stack.
     const waiting = new Set(s.threads ? s.stack.filter((f, n) => (s.stack[n + 1] && s.stack[n + 1].of === f.of) || /WAITING|BLOCKED/.test(s.threads[f.of].state)).map((f) => f.line) : s.stack.slice(0, -1).map((f) => f.line));
-    const pitch = Math.min(15.4, (CODE.h - (trace.others && trace.others.length ? 26 : 12)) / trace.source.length);
+    const rows = rowsOfCode(trace.source), pitch = Math.min(15.4, (CODE.h - (trace.others && trace.others.length ? 26 : 12)) / rows.total);
     // The lines of a program of several files can be closer together.
     const rise = trace.project ? pitch * 0.76 : 11.5;
     let code = `<rect x="${CODE.x}" y="${CODE.y}" width="${CODE.w}" height="${CODE.h}" rx="8" fill="${C.white}" stroke="${C.line}"/>`;
-    trace.source.forEach((src, n) => {
-      const line = n + 1, y = CODE.y + 18 + n * pitch;
-      if (line === s.line) code += `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${pitch}" fill="${C.amber}"/><rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="3" height="${pitch}" fill="${C.orange}"/>`;
-      else if (waiting.has(line)) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="${C.mint}"/>`;
-      code += text(CODE.x + 20, y, line, 8.5, C.muted, `text-anchor="end" ${MONO}`) + text(CODE.x + 28, y, src, trace.project ? Math.min(11.8, pitch * 0.9).toFixed(1) : 11.8, trace.project ? (src.startsWith('// ') ? C.blue : C.ink) : ran.has(line) || waiting.has(line) ? C.ink : C.muted, `class="mem-pre" ${MONO}`);
+    trace.source.forEach((_, n) => {
+      const line = n + 1, { at, parts } = rows.lines[n], y = CODE.y + 18 + at * pitch, tall = pitch * parts.length;
+      if (line === s.line) code += `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${tall}" fill="${C.amber}"/><rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="3" height="${tall}" fill="${C.orange}"/>`;
+      else if (waiting.has(line)) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${tall}" fill="${C.mint}"/>`;
+      code += text(CODE.x + 20, y, line, 8.5, C.muted, `text-anchor="end" ${MONO}`);
+      parts.forEach((src, k) => (code += text(CODE.x + 28, y + k * pitch, src, trace.project ? Math.min(11.8, pitch * 0.9).toFixed(1) : 11.8, trace.project ? (src.startsWith('// ') ? C.blue : C.ink) : ran.has(line) || waiting.has(line) ? C.ink : C.muted, `class="mem-pre" ${MONO}`)));
     });
     g += node('code', t('Code', 'Código'), t('The code of the program. The orange line is the one that has just run; grey lines have not run yet.', 'El código del programa. La línea naranja es la que acaba de ejecutarse; las grises todavía no corrieron.'), code);
     if (s.line) {
-      const y = CODE.y + 18 + (s.line - 1) * pitch;
-      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), trace.project ? t(`javac stops at line ${s.line}.`, `javac se detiene en la línea ${s.line}.`) : s.threads ? turn(s, t) : s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${pitch}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
+      const { at, parts } = rows.lines[s.line - 1], y = CODE.y + 18 + at * pitch;
+      g += node('line', t(`Line ${s.line}`, `Línea ${s.line}`), trace.project ? t(`javac stops at line ${s.line}.`, `javac se detiene en la línea ${s.line}.`) : s.threads ? turn(s, t) : s.left ? t(`The exception gets here: line ${s.line} was waiting for a call to end, and it is not going to.`, `La excepción llega acá: la línea ${s.line} esperaba que terminara una llamada, y no va a terminar.`) : half && s.pipe ? t(`Line ${s.line} is running, as part of the pipeline.`, `La línea ${s.line} está corriendo, como parte de la cadena.`) : half ? t(`Line ${s.line} is running: the tape shows how far its expression has got.`, `La línea ${s.line} está corriendo: la cinta muestra hasta dónde llegó su expresión.`) : t(`Line ${s.line} has just run: the drawing shows memory right after it.`, `La línea ${s.line} acaba de ejecutarse: el dibujo muestra la memoria justo después.`), `<rect x="${CODE.x + 3}" y="${(y - rise).toFixed(1)}" width="${CODE.w - 6}" height="${pitch * parts.length}" fill="none" stroke="${C.orange}" stroke-width="0"/>`);
     }
     // In a lesson about flow, the pointer says where it goes when it is not to the line below.
     const next = s.stack.length ? s.stack[s.stack.length - 1].line : 0;
     if (['flow', 'turns'].includes(lay.show.panel) && s.line && next && next !== s.line && !s.call) {
       const between = trace.source.slice(s.line, next - 1).some((l) => /[^\s{}]/.test(l));
       if (next < s.line || between) {
-        const yOf = (n) => CODE.y + 14.5 + (n - 1) * pitch, x = CODE.x + CODE.w - 18;
+        const yOf = (n) => CODE.y + 14.5 + rows.lines[n - 1].at * pitch, x = CODE.x + CODE.w - 18;
         g += `<path d="M${x} ${yOf(s.line)}h8a4 4 0 0 1 4 4V${yOf(next)}h-10" fill="none" stroke="${C.orange}" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-${C.orange.slice(1)})"/>`;
       }
     }
@@ -2235,20 +2236,43 @@
     return head(CODE.x + 6, t('CODE', 'CÓDIGO')) + (compile ? head(STACK.x + 6, t('COMPILER', 'COMPILADOR')) + (lay && lay.decides ? head(HEAP.x + 6, t(PANELS[lay.decides].en, PANELS[lay.decides].es)) : '') : lay.project ? head(STACK.x + 6, t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) : head(STACK.x + 6, lay.lanes ? t('STACKS, ONE PER THREAD', 'PILAS, UNA POR HILO') : t('STACK', 'PILA')) + head(lay.x0 + 6, lay.heapH ? t('HEAP', 'MONTÓN') : t(PANELS[lay.show.panel].en, PANELS[lay.show.panel].es)) + (lay.area ? head(lay.area.x + 6, t('CLASSES', 'CLASES')) : ''));
   }
 
+  /* The rows of the code: one for each line, and one more for each part of a line that is wider
+     than the panel. What does not fit goes on under it, indented and with no number. */
+  const WIDEST = 42;
+  function rowsOfCode(source) {
+    let total = 0;
+    const lines = source.map((src) => {
+      const parts = [], margin = /^ */.exec(src)[0] + '    ';
+      let rest = src;
+      while (rest.length > WIDEST) {
+        const from = /^ */.exec(rest)[0].length + 1;
+        // After an operator or a comma; when there is none, where a word ends.
+        const last = (ends) => { for (let k = WIDEST; k > from; k--) if (ends(k)) return k; return 0; };
+        const cut = last((k) => /[+,] $/.test(rest.slice(0, k))) || last((k) => /[ (]/.test(rest[k - 1]) || rest[k] === '.') || WIDEST;
+        parts.push(rest.slice(0, cut).trimEnd());
+        rest = margin + rest.slice(cut).trimStart();
+      }
+      const at = total;
+      total += parts.push(rest);
+      return { at, parts };
+    });
+    return { lines, total };
+  }
   // A program the compiler stops: the code with the line of the error, and nothing in memory.
   function drawError(trace, env, decides) {
     const { C, t, details } = env;
-    const pitch = Math.min(15.4, (CODE.h - 12) / trace.source.length), bad = new Set(trace.errors.map((x) => x.line));
+    const rows = rowsOfCode(trace.source), pitch = Math.min(15.4, (CODE.h - 12) / rows.total), bad = new Set(trace.errors.map((x) => x.line));
     let code = `<rect x="${CODE.x}" y="${CODE.y}" width="${CODE.w}" height="${CODE.h}" rx="8" fill="${C.white}" stroke="${C.line}"/>`;
-    trace.source.forEach((src, n) => {
-      const y = CODE.y + 18 + n * pitch;
-      if (bad.has(n + 1)) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="${C.fail}"/><rect x="${CODE.x + 3}" y="${y - 11.5}" width="3" height="${pitch}" fill="${C.red}"/>`;
-      code += text(CODE.x + 20, y, n + 1, 8.5, C.muted, `text-anchor="end" ${MONO}`) + text(CODE.x + 28, y, src, 11.8, C.ink, `class="mem-pre" ${MONO}`);
+    rows.lines.forEach(({ at, parts }, n) => {
+      const y = CODE.y + 18 + at * pitch, tall = pitch * parts.length;
+      if (bad.has(n + 1)) code += `<rect x="${CODE.x + 3}" y="${y - 11.5}" width="${CODE.w - 6}" height="${tall}" fill="${C.fail}"/><rect x="${CODE.x + 3}" y="${y - 11.5}" width="3" height="${tall}" fill="${C.red}"/>`;
+      code += text(CODE.x + 20, y, n + 1, 8.5, C.muted, `text-anchor="end" ${MONO}`);
+      parts.forEach((src, k) => (code += text(CODE.x + 28, y + k * pitch, src, 11.8, C.ink, `class="mem-pre" ${MONO}`)));
     });
     details('s0:code', t('The code of the program. The red line is where the compiler found the error.', 'El código del programa. La línea roja es donde el compilador encontró el error.'));
     details('s0:line', t(`Line ${trace.errors[0].line}: the compiler stops here.`, `Línea ${trace.errors[0].line}: el compilador se frena acá.`));
     details('s0:stack', t('The compiler stopped the program before it could run: there is no frame, no object and no output.', 'El compilador frenó el programa antes de que pudiera correr: no hay marco, ni objeto, ni salida.'));
-    const x = STACK.x, w = (decides ? STACK.x + STACK.w : HEAP.x + HEAP.w) - STACK.x, y1 = CODE.y + 18 + (trace.errors[0].line - 1) * pitch;
+    const x = STACK.x, w = (decides ? STACK.x + STACK.w : HEAP.x + HEAP.w) - STACK.x, stop = rows.lines[trace.errors[0].line - 1], y1 = CODE.y + 18 + stop.at * pitch;
     // What the compiler was deciding when it stopped has its panel beside the message.
     let panel = '';
     if (decides) {
@@ -2260,7 +2284,7 @@
       panel = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + PANEL[decides]({ trace, i: 0, s: null, prev: null, env, r, node });
     }
     const says = decides ? [t('No class file:', 'Sin archivo de clase:'), t('nothing runs.', 'nada corre.')] : [t('javac writes no class file: nothing runs.', 'javac no escribe ningún archivo de clase: nada corre.'), t('No frame, no object, no output.', 'Ni marco, ni objeto, ni salida.')];
-    return `<g class="mem-step" data-step="0"><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Code', 'Código'))}" data-node="s0:code">${code}</g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('The line of the error', 'La línea del error'))}" data-node="s0:line"><rect x="${CODE.x + 3}" y="${y1 - 11.5}" width="${CODE.w - 6}" height="${pitch}" fill="none"/></g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Compiler', 'Compilador'))}" data-node="s0:stack"><rect x="${x}" y="${STACK.y}" width="${w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.red}" stroke-dasharray="6 5"/>${text(x + w / 2, STACK.y + 112, t('Does not compile', 'No compila'), decides ? 16 : 19, C.red, 'text-anchor="middle" font-weight="650"')}${text(x + w / 2, STACK.y + 138, says[0], 12, C.muted, 'text-anchor="middle"')}${text(x + w / 2, STACK.y + 158, says[1], 12, C.muted, 'text-anchor="middle"')}</g>${panel}${consoleBox(trace, null, env, 's0:')}</g>`;
+    return `<g class="mem-step" data-step="0"><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Code', 'Código'))}" data-node="s0:code">${code}</g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('The line of the error', 'La línea del error'))}" data-node="s0:line"><rect x="${CODE.x + 3}" y="${y1 - 11.5}" width="${CODE.w - 6}" height="${pitch * stop.parts.length}" fill="none"/></g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Compiler', 'Compilador'))}" data-node="s0:stack"><rect x="${x}" y="${STACK.y}" width="${w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.red}" stroke-dasharray="6 5"/>${text(x + w / 2, STACK.y + 112, t('Does not compile', 'No compila'), decides ? 16 : 19, C.red, 'text-anchor="middle" font-weight="650"')}${text(x + w / 2, STACK.y + 138, says[0], 12, C.muted, 'text-anchor="middle"')}${text(x + w / 2, STACK.y + 158, says[1], 12, C.muted, 'text-anchor="middle"')}</g>${panel}${consoleBox(trace, null, env, 's0:')}</g>`;
   }
 
   // The drawing of the scene on screen, with the control of the scene and, for a variant, its own story.

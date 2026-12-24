@@ -5,7 +5,7 @@ public class Main {
     Book c = a;
     a = null;
     b = c;
-    System.out.println("here");
+    System.out.println(b.pages);
   }
 }
 

@@ -225,9 +225,9 @@ window.JavaPractice = (kit) => {
     const cell = (x) => e(typeof x === 'string' ? x : L(x));
     const known = card.total - card.left.length;
     const body = c
-      ? `<div class="pr-card${card.open ? ' open' : ''}"><span class="eyebrow">${t('LESSON', 'LECCIÓN')} ${two(c.lesson)} · ${e(L(course.lessons[c.lesson].title))}</span><h2>${e(L(c.front))}</h2>${card.open ? `${c.rows ? `<dl>${c.rows.map(([a, b]) => `<div><dt>${cell(a)}</dt><dd>${cell(b)}</dd></div>`).join('')}</dl>` : ''}<p>${gloss(L(c.back))}</p><p class="pr-links">${source(c.source)}</p>` : `<p class="pr-hint">${t('Say it out loud before you turn it.', 'Decilo en voz alta antes de darla vuelta.')}</p>`}</div><div class="pr-act">${card.open ? `<button class="btn" data-card="again">${t('Not yet', 'Todavía no')} <kbd>1</kbd></button><button class="btn primary" data-card="known">${t('I knew it', 'La sabía')} <kbd>2</kbd></button>` : `<button class="btn primary" data-card="turn">${t('Turn it', 'Dala vuelta')} <kbd>Enter</kbd></button>`}</div>`
+      ? `<div class="pr-card${card.open ? ' open' : ''}"><span class="eyebrow">${t('LESSON', 'LECCIÓN')} ${two(c.lesson)} · ${e(L(course.lessons[c.lesson].title))}</span><h2>${e(L(c.front))}</h2>${card.open ? `${c.rows ? `<dl${c.rows.length > 5 ? ' class="long"' : ''}>${c.rows.map(([a, b]) => `<div><dt>${cell(a)}</dt><dd>${cell(b)}</dd></div>`).join('')}</dl>` : ''}<p>${gloss(L(c.back))}</p><p class="pr-links">${source(c.source)}</p>` : `<p class="pr-hint">${t('Say it out loud before you turn it.', 'Decilo en voz alta antes de darla vuelta.')}</p>`}</div><div class="pr-act">${card.open ? `<button class="btn" data-card="again">${t('Not yet', 'Todavía no')} <kbd>1</kbd></button><button class="btn primary" data-card="known">${t('I knew it', 'La sabía')} <kbd>2</kbd></button>` : `<button class="btn primary" data-card="turn">${t('Turn it', 'Dala vuelta')} <kbd>Enter</kbd></button>`}</div>`
       : `<p class="about-lead">${t(`All ${card.total} cards came out as known. Do them again tomorrow: what is remembered after a night stays.`, `Las ${card.total} fichas salieron como sabidas. Hacelas otra vez mañana: lo que se recuerda después de una noche queda.`)}</p><div class="home-actions"><button class="btn primary" data-card="restart">${t('Again', 'Otra vez')}</button><a class="btn" href="${page(unit)}">${t('Back to the unit', 'Volvé a la unidad')}</a></div>`;
-    return `<main class="about pr" id="main"><div class="about-inner">${crumbs(t('Review cards', 'Fichas de repaso'))}<div class="pr-total"><h1>${c ? t('By heart', 'De memoria') : t('All known.', 'Todas sabidas.')}</h1><span>${known} / ${card.total}</span></div><p class="pr-note">${t('You mark each card: it stays in this browser.', 'Cada ficha la marcás vos: queda en este navegador.')}</p>${body}</div></main>`;
+    return `<main class="about pr pr-cards" id="main"><div class="about-inner">${crumbs(t('Review cards', 'Fichas de repaso'))}<div class="pr-total"><h1>${c ? t('By heart', 'De memoria') : t('All known.', 'Todas sabidas.')}</h1><span>${known} / ${card.total}</span></div><p class="pr-note">${t('You mark each card: it stays in this browser.', 'Cada ficha la marcás vos: queda en este navegador.')}</p>${body}</div></main>`;
   }
   function turnCard(what) {
     if (what === 'turn') card.open = true;
@@ -320,6 +320,8 @@ window.JavaPractice = (kit) => {
     };
     tools.querySelectorAll('[data-pr-step]').forEach((el) => (el.onclick = () => ((k = Math.max(0, Math.min(m.total - 1, k + Number(el.dataset.prStep)))), show())));
     show();
+    // On a phone the drawing scrolls inside its frame: the keyboard reaches it too.
+    if (area.scrollWidth > area.clientWidth) area.tabIndex = 0;
     m.bind(area);
   }
   function bind() {

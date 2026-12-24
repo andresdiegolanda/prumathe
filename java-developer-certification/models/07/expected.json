@@ -1,8 +1,8 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-21",
+  "recorded": "2026-12-24",
   "fragments": [
-    {"file":"Island.java","sha256":"d4314d6f69c1782cf8aafc0469bb338c76c478aa6aa64e12511315ffacba5209","kind":"prints","out":"done\n"},
+    {"file":"Island.java","sha256":"bbb61deeaa4ccb05261f02b2ad16c889316062af6f4ad75f5d4bdf7c52ce0284","kind":"prints","out":"true\ndone\n"},
     {"file":"Lost.java","sha256":"bbd5d894c35bf10b901631a7f015ad27ebe6d99b2b97d4265cb53bd89eec7637","kind":"prints","out":"0\n"},
     {"file":"Scope.java","sha256":"3771fd48baffc104d6aca8c7c3795afaa788f9d694d1d393d3dc7f0d6e577171","kind":"prints","out":"310\n"}
   ]
