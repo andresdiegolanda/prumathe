@@ -14,7 +14,7 @@ window.JAVA_LUPAS = (() => {
   const r1 = (v) => Math.round(v * 10) / 10;
   const isRef = (v) => typeof v === 'string' && v[0] === '@';
   const W = 440, CODE = { x: 2, w: 206 }, STACK = { x: 214, w: 104 }, HEAP = { x: 328, w: 100 }, TOP = 14;
-  const LINE = 10.6, ROW = 16, HEAD = 13, PART = 11, WIDE = 0.6;
+  const LINE = 10.6, ROW = 16, HEAD = 13, PART = 11, PIPE = 15, WIDE = 0.6;
   const txt = (x, y, s, size, cls, more = '') => `<text x="${r1(x)}" y="${r1(y)}" font-size="${r1(size)}" class="${cls}"${more}>${X(s)}</text>`;
   const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
@@ -55,10 +55,16 @@ window.JAVA_LUPAS = (() => {
     const out = s.out ? s.out.replace(/\n$/, '').split('\n').map((l) => [l, 'lm-out']) : [];
     return s.exception ? [...out, ...fold(`${s.exception.type}: ${s.exception.message}`, 'lm-bad')] : out;
   }
-  const shown = (s) => s.heap.filter((o) => !(s.exception && s.exception.ref === o.id));
+  // The wrappers that only went through a collection or a stream are not drawn: no variable held them.
+  const shown = (s) => {
+    const own = s.pipe || s.heap.some((o) => o.inside);
+    return s.heap.filter((o) => !(s.exception && s.exception.ref === o.id) && !(own && o.gone && o.type === 'Integer'));
+  };
+  // What a collection keeps, drawn in its box: boxes in a row, the buckets of a map or, of a stream, whether it was used.
+  const insideTall = (q) => (q.kind === 'buckets' ? 11 + ROW * Math.max(1, q.rows.reduce((n, r) => n + r[1].length, 0)) : q.kind === 'stream' ? 16 : 26);
   // The classes the fields of the object come from, from the top down, when they are more than one.
   const partsOf = (o) => (o.fields?.some((f) => f[3]) ? o.chain.filter((c) => o.fields.some((f) => (f[3] ?? o.type) === c)) : []);
-  const tall = (o) => HEAD + (o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
+  const tall = (o) => HEAD + (o.inside ? insideTall(o.inside) : o.lambda ? (o.lambda.text ? 14 : 3) + ROW * o.fields.length : o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
 
   /* What the steps of one program share, so that nothing moves from one to the next: the rows of
      the code, the place of every object and the height of the drawing. */
@@ -70,15 +76,18 @@ window.JAVA_LUPAS = (() => {
     const objects = new Map(steps.flatMap(shown).map((o) => [o.id, o]));
     let y = TOP;
     for (const o of [...objects.values()].sort((a, b) => a.id - b.id)) {
-      place.set(o.id, { x: HEAP.x, y, w: HEAP.w, h: tall(o) });
-      y += tall(o) + 9;
+      // A collection can grow from one step to another: its box has the height of the tallest one.
+      const h = o.inside ? Math.max(...steps.flatMap(shown).filter((q) => q.id === o.id).map(tall)) : tall(o);
+      place.set(o.id, { x: HEAP.x, y, w: HEAP.w, h });
+      y += h + 9;
     }
     const statics = Math.max(0, ...steps.map((s) => s.statics.length)), classes = y;
     if (statics) y += 15 + ROW * statics + 9;
     const lines = Math.max(1, ...steps.map((s) => consoleOf(trace, s).length));
     const code = TOP + rows.length * LINE + 8, stack = Math.max(...steps.map((s) => TOP + s.stack.reduce((h, f) => h + HEAD + 4 + ROW * f.vars.length + 6, 0)));
-    const h = Math.max(code + 6 + lines * 10.5 + 8, stack, y - 9) + 3;
-    return { rows, size, place, classes, code, h };
+    const stations = Math.max(0, ...(trace.pipes || []).map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1)));
+    const h = Math.max(code + 6 + lines * 10.5 + 8, stack + (stations ? 16 + PIPE * stations : 0), y - 9) + 3;
+    return { rows, size, place, classes, code, h, pipe: stack };
   }
 
   function codeOf(trace, lay, line, waiting, bad) {
@@ -93,6 +102,59 @@ window.JAVA_LUPAS = (() => {
     return `<g data-box="" class="lm-console"><rect x="${CODE.x}" y="${r1(y)}" width="${CODE.w}" height="${r1(h)}" rx="4"/>${lines.length ? lines.map(([l, cls], k) => txt(CODE.x + 7, y + 11.5 + k * 10.5, l, 8.4, cls)).join('') : txt(CODE.x + 7, y + 11.5, t('nothing printed yet', 'todavía no imprimió nada'), 8.4, 'lm-mute')}</g>`;
   }
 
+  // The inside of a collection. The spare boxes of an array are drawn empty, and the ends of a deque have their name.
+  function insideOf(o, p, old, value, t) {
+    const q = o.inside, was = old?.inside, y = p.y + HEAD;
+    if (q.kind === 'stream') return txt(p.x + p.w / 2, y + 10.5, q.used ? t('already used', 'ya se usó') : t('not used yet', 'todavía sin usar'), 8.4, 'lm-code', ' text-anchor="middle"');
+    if (q.kind === 'buckets') {
+      const full = new Set(q.rows.map((r) => r[0])), w = (p.w - 10) / Math.max(1, q.room);
+      let out = q.room ? '' : txt(p.x + p.w / 2, y + 11, t('no bucket yet', 'ninguna cubeta'), 8.4, 'lm-mute', ' text-anchor="middle"'), k = 0;
+      for (let b = 0; b < q.room; b++) out += `<g class="${full.has(b) ? 'lm-new' : 'lm-null'}"><rect x="${r1(p.x + 5 + b * w)}" y="${r1(y + 3)}" width="${r1(w - 1)}" height="6" rx="1"/></g>`;
+      for (const [b, entries] of q.rows) for (const [key, v] of entries) {
+        const ry = y + 11 + k++ * ROW, before = was?.rows.flatMap((r) => r[1]).find((e) => e[0] === key);
+        out += txt(p.x + 5, ry + 10, b, 7, 'lm-num') + value(p.x + 17, ry + 1, 25, 13, key, !!was && !before) + value(p.x + 45, ry + 1, p.w - 50, 13, v, !!was && before?.[1] !== v);
+      }
+      return out;
+    }
+    const room = q.room ?? q.cells.length, cw = Math.min(30, (p.w - 8) / Math.max(1, room));
+    let out = '';
+    for (let k = 0; k < room; k++) {
+      const x = p.x + 4 + k * cw, v = q.cells[k];
+      const name = q.kind !== 'ends' ? k : k === 0 ? t('first', 'primero') : k === room - 1 ? t('last', 'último') : '';
+      out += txt(x + cw / 2, y + 7, name, 7, 'lm-num', ' text-anchor="middle"');
+      out += v === undefined ? `<g data-box="" class="lm-null"><rect x="${r1(x + 1)}" y="${r1(y + 9)}" width="${r1(cw - 2)}" height="14" rx="3"/></g>` : value(x + 1, y + 9, cw - 2, 14, v, !!was && was.cells[k] !== v);
+    }
+    return room ? out : txt(p.x + p.w / 2, y + 15, t('empty', 'vacío'), 8.4, 'lm-mute', ' text-anchor="middle"');
+  }
+  // The object of a lambda: its body, which has not run, and the copies it captured. The one the JDK makes for andThen keeps the other two.
+  function lambdaOf(o, p, value, t) {
+    const own = o.lambda.text, y = p.y + HEAD;
+    return (own ? txt(p.x + 6, y + 10, own, 8.2, 'lm-code') : '') + o.fields.map(([field, , v], k) => txt(p.x + 6, y + (own ? 24 : 11) + k * ROW, own ? field : t(['first', 'then'][k], ['primero', 'después'][k]), 8.8, 'lm-code') + value(p.x + p.w - 47, y + (own ? 15 : 2) + k * ROW, 42, 13, v, false, p)).join('');
+  }
+  /* The stations of a pipeline, under the stack, from the source to the terminal operation. Before
+     that one asks, they are only names; in a step with seen, the last element that left the source
+     is in the stations it has gone through, with a cross where it stayed; and when the operation has
+     ended, its result is in the last one. */
+  function pipeOf(trace, s, lay, t) {
+    const run = s.pipe, p = run ? trace.pipes[run.pipe] : (trace.pipes || []).find((x) => x.to === s.line);
+    if (!p) return '';
+    const at = new Map(), done = run && s.seen === undefined, events = run ? run.events.slice(0, s.seen) : [], end = p.stations.length - 1, list = (v) => (v?.list ? `[${v.list.join(', ')}]` : v?.replace?.(/^Optional\[(.*)\]$/, '$1') ?? v);
+    if (!done) for (const e of events) {
+      if (!e[0]) for (let k = 0; k < end; k++) at.delete(k);
+      at.set(e[0], e[1] ?? '✗');
+      if (e[3] !== undefined) at.set(end, list(e[3]));
+    }
+    if (done) at.set(end, list(run.result));
+    const y = lay.pipe + 2, rows = p.stations.map((x) => x.name), last = events.at(-1)?.[0];
+    if (p.stations[end].kind !== 'end') rows.push(null);
+    let out = `<g data-box="" class="lm-frame lm-top"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${12 + PIPE * rows.length}" rx="4"/>${txt(STACK.x + 6, y + 9, t('stations', 'estaciones'), 7.8, 'lm-type')}</g>`;
+    rows.forEach((name, k) => {
+      const ry = y + 11 + k * PIPE, v = at.get(k), x = STACK.x + 54, w = STACK.w - 58;
+      out += txt(STACK.x + 6, ry + 9.5, name ?? t('nobody asks', 'nadie pide'), 8.2, name ? 'lm-code' : 'lm-mute');
+      if (name) out += `<g data-box="" class="${v === undefined ? 'lm-null' : k === last || done ? 'lm-new' : 'lm-val'}"><rect x="${x}" y="${r1(ry + 1)}" width="${w}" height="12" rx="3"/>${v === undefined ? '' : txt(x + w / 2, ry + 10, v, 8, v === '✗' ? 'lm-red' : 'lm-code', ' text-anchor="middle"')}</g>`;
+    });
+    return out;
+  }
   function memory(trace, s, prev, lay, t) {
     let out = codeOf(trace, lay, s.line, new Set(s.stack.slice(0, -1).map((f) => f.line))) + consoleBox(trace, s, lay, t);
     const arrows = [];
@@ -119,8 +181,10 @@ window.JAVA_LUPAS = (() => {
       const cls = o.gone ? 'lm-lost' : prev && !old ? 'lm-born' : shared ? 'lm-shared' : 'lm-obj';
       const parts = partsOf(o), bands = parts.map((c, k) => [c, p.y + HEAD + k * PART + ROW * o.fields.findIndex((f) => (f[3] ?? o.type) === c)]);
       const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
-      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
-      if (o.items) {
+      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque && !o.inside ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      if (o.inside) out += insideOf(o, p, old, value, t);
+      else if (o.lambda) out += lambdaOf(o, p, value, t);
+      else if (o.items) {
         const cw = Math.min(30, (p.w - 8) / o.items.length);
         o.items.forEach((v, k) => {
           out += txt(p.x + 4 + k * cw + cw / 2, p.y + HEAD + 7, k, 7, 'lm-num', ' text-anchor="middle"') + value(p.x + 5 + k * cw, p.y + HEAD + 9, cw - 2, 14, v, !!old && old.items[k] !== v, p);
@@ -132,6 +196,7 @@ window.JAVA_LUPAS = (() => {
         });
       }
     }
+    out += pipeOf(trace, s, lay, t);
     // The classes: one box per static field, for the class and not for an object.
     if (s.statics.length) {
       out += `<g data-box="" class="lm-statics"><rect x="${HEAP.x}" y="${r1(lay.classes)}" width="${HEAP.w}" height="${15 + ROW * s.statics.length}" rx="4"/>${txt(HEAP.x + 6, lay.classes + 10, t('class ', 'clase ') + s.statics[0][0], 8.4, 'lm-type')}</g>`;
@@ -155,9 +220,18 @@ window.JAVA_LUPAS = (() => {
   const heads = (t, compile) => label(CODE.x + 4, 9, t('CODE', 'CÓDIGO'), 'gl-s gl-m') + (compile ? label(STACK.x + 4, 9, t('COMPILER', 'COMPILADOR'), 'gl-s gl-m') : label(STACK.x + 4, 9, t('STACK', 'PILA'), 'gl-s gl-m') + label(HEAP.x + 4, 9, t('HEAP', 'MONTÓN'), 'gl-s gl-m'));
 
   const run = (key, which, sees, en, es) => ({ key, which, sees, caption: B(en, es) });
+  /* A terminal operation runs inside one line. A step with seen: k shows it half run, with k things
+     already moved: memory is the one of the step before, and the line, the one of the station. */
+  function passed(trace, index, seen) {
+    const s = trace.steps[index];
+    if (seen === undefined) return s;
+    const e = s.pipe.events[seen - 1];
+    const before = trace.steps[index - 1], heap = before.heap.map((o) => (o.inside?.kind === 'stream' ? s.heap.find((x) => x.id === o.id) : o));
+    return { ...before, heap, line: trace.pipes[s.pipe.pipe].stations[e[0]].line, pipe: s.pipe, seen, out: s.out.slice(0, e[2]) };
+  }
   // The steps of a magnifier, drawn: the ones of the same program share their layout.
   function drawn(steps) {
-    const at = (s) => traces[s.key].steps[stepOf(traces[s.key], s.which)];
+    const at = (s) => passed(traces[s.key], stepOf(traces[s.key], s.which), s.which.seen);
     return steps.map((st, i) => {
       if (!st.key) return st;
       const trace = traces[st.key];
@@ -170,7 +244,7 @@ window.JAVA_LUPAS = (() => {
           run: { key: st.key, sees: st.sees },
         };
       }
-      const lay = layout(trace, steps.filter((x) => x.key === st.key).map(at), steps.filter((x) => x.key === st.key).flatMap((x) => x.which.shows ?? [])), index = stepOf(trace, st.which), s = trace.steps[index];
+      const lay = layout(trace, steps.filter((x) => x.key === st.key).map(at), steps.filter((x) => x.key === st.key).flatMap((x) => x.which.shows ?? [])), index = stepOf(trace, st.which), s = at(st);
       const before = steps[i - 1]?.key === st.key ? at(steps[i - 1]) : index > 0 ? trace.steps[index - 1] : null;
       return { ...fig((t) => svg(W, r1(lay.h), heads(t) + memory(trace, s, before, lay, t)), st.caption), run: { key: st.key, step: index, line: s.line, sees: st.sees } };
     });
@@ -180,18 +254,34 @@ window.JAVA_LUPAS = (() => {
      frame (main.pages), of a field (main.book.pages) or of a box of an array (main.days[0]), a
      static field (Library.loans); out, the console; frames, the calls in progress; lost, how many
      objects nothing reaches; heap.Book, how many objects of that class there are; and a == b, for
-     whether two places hold the same arrow. An arrow reads as what is at its end. */
+     whether two places hold the same arrow. An arrow reads as what is at its end. Of a collection:
+     list.size, list.room and list[0]; of a map, titles.<3>, what a key leads to, and titles.bucket<3>;
+     of a stream, big.used. And of a pipeline, event 2, the second thing that moved in it, sofar 2,
+     what the terminal operation had by then, and result. */
   function look(s, path) {
     if (path === 'out') return s.out;
     if (path === 'frames') return s.stack.map((f) => f.method).join(' > ');
     if (path === 'lost') return String(s.heap.filter((o) => o.gone).length);
     if (path === 'exception') return s.exception?.type.replace(/^.*\./, '');
     if (path.startsWith('heap.')) return String(s.heap.filter((o) => o.type === path.slice(5)).length);
+    const event = /^(event|sofar) (\d+)$/.exec(path), end = (v) => (v?.list ? `[${v.list.join(', ')}]` : v);
+    if (path === 'result') return end(s.pipe?.result);
+    if (event) {
+      const e = s.pipe?.events[event[2] - 1];
+      return event[1] === 'sofar' ? end(e?.[3]) : e && `${e[1] ?? 'nothing'} from ${e[0]}`;
+    }
+    const kept = (q, [part, ...rest]) => {
+      if (part[0] === '[') return q.cells?.[+part.slice(1, -1)];
+      const key = /^(bucket)?<(.*)>$/.exec(part), row = key && q.rows?.find((r) => r[1].some((x) => x[0] === key[2]));
+      if (key) return key[1] ? row && String(row[0]) : row?.[1].find((x) => x[0] === key[2])[1];
+      return part === 'size' && q.cells && q.size === undefined ? String(q.cells.length) : q[part] === undefined ? undefined : String(q[part]);
+    };
     const raw = (p) => {
       const parts = p.match(/[^.[\]]+|\[\d+\]/g), frame = s.stack.find((f) => f.method === parts[0]);
       let v = frame ? frame.vars.find((x) => x[0] === parts[1])?.[2] : s.statics.find((x) => x[0] === parts[0] && x[1] === parts[1])?.[3];
       for (const part of parts.slice(2)) {
         const o = s.heap.find((x) => '@' + x.id === v);
+        if (o?.inside) return kept(o.inside, parts.slice(parts.indexOf(part)));
         v = part[0] === '[' ? o?.items?.[+part.slice(1, -1)] : o?.fields?.find((f) => f[0] === part)?.[2];
       }
       return v;
@@ -306,6 +396,49 @@ window.JAVA_LUPAS = (() => {
       run('picture/Noted', { after: 11 }, { frames: 'main', 'heap.LogRecord': '0' }, 'Line 11 sends a message at level FINE, below INFO. The logger drops it: the handler does not hear about it.', 'La línea 11 manda un mensaje con nivel FINE, por debajo de INFO. El logger lo descarta: el handler no se entera.'),
       run('picture/Noted', { calling: 12 }, { frames: 'main > publish', 'publish.this == main.out': 'true', 'publish.r': 'LogRecord' }, 'Line 12 sends one at WARNING, and it passes. The logger puts it in a LogRecord and calls publish() on the handler.', 'La línea 12 manda uno con WARNING, y pasa. El logger lo pone en un LogRecord y llama a publish() sobre el handler.'),
       run('picture/Noted', { after: 18 }, { frames: 'main > publish', out: '' }, 'Line 18 calls the publish() in ConsoleHandler, which looks at its own level and writes in System.err. System.out gets nothing.', 'La línea 18 llama al publish() de ConsoleHandler, que mira su propio nivel y escribe en System.err. A System.out no llega nada.'),
+    ]),
+    grows: lupa('object', B('An ArrayList that grows', 'Un ArrayList que crece'), [
+      run('picture/Room', { after: 4 }, { 'main.list.size': '0', 'main.list.room': '2' }, 'Line 4 asks for a list with room for two. Inside it has an array: two boxes, and no element yet.', 'La línea 4 pide una lista con lugar para dos. Adentro tiene un arreglo: dos cajas, y ningún elemento todavía.'),
+      run('picture/Room', { after: 5 }, { 'main.list.size': '1', 'main.list[0]': '21' }, 'Line 5 stores 21 in the first free box. What it keeps is the arrow to an Integer: the drawing writes its number.', 'La línea 5 guarda 21 en la primera caja libre. Lo que guarda es la flecha hacia un Integer: el dibujo escribe su número.'),
+      run('picture/Room', { after: 6 }, { 'main.list.size': '2', 'main.list.room': '2' }, 'Line 6 fills the second one. The array has no room left.', 'La línea 6 llena la segunda. En el arreglo no queda lugar.'),
+      run('picture/Room', { after: 7 }, { 'main.list.size': '3', 'main.list[2]': '7' }, 'Line 7 adds one more. An array does not grow, so the list changes it for a longer one, with the elements copied. By how much is not promised.', 'La línea 7 agrega uno más. Un arreglo no crece, así que la lista lo cambia por uno más largo, con los elementos copiados. Cuánto más no está prometido.'),
+      run('picture/Room', { after: 8 }, { 'main.list.size': '2', 'main.list[0]': '14', 'main.list[1]': '7' }, 'Line 8 removes the one at index 0. The others move one place to the left.', 'La línea 8 saca el del índice 0. Los demás se corren un lugar a la izquierda.'),
+      run('picture/Room', { after: 9 }, { out: '[14, 7]\n' }, 'Line 9 prints the elements, not the boxes.', 'La línea 9 imprime los elementos, no las cajas.'),
+    ]),
+    buckets: lupa('object', B('A HashMap with its buckets', 'Un HashMap con sus cubetas'), [
+      run('picture/Titles', { after: 4 }, { 'main.titles.size': '0' }, 'Line 4 creates an empty map. Its keys are Integer and its values are String.', 'La línea 4 crea un mapa vacío. Sus claves son Integer y sus valores son String.'),
+      run('picture/Titles', { after: 5 }, { 'main.titles.<3>': '"Dune"', 'main.titles.size': '1' }, 'Line 5 puts the key 3. Its hashCode says in which bucket the entry goes, among the small boxes on top.', 'La línea 5 pone la clave 3. Su hashCode dice a qué cubeta va la entrada, entre las cajitas de arriba.'),
+      run('picture/Titles', { after: 6 }, { 'main.titles.<19>': '"Emma"', 'main.titles.size': '2' }, 'Line 6 puts the key 19. Here it fell in the same bucket as the 3: that can happen, and equals tells them apart.', 'La línea 6 pone la clave 19. Acá cayó en la misma cubeta que el 3: puede pasar, y equals las distingue.'),
+      run('picture/Titles', { after: 7 }, { 'main.titles.<3>': '"Odas"', 'main.titles.size': '2', 'main.old': '"Dune" in the pool' }, 'Line 7 puts the 3 again. The key was there, so only its value changes, and put answers with the old one.', 'La línea 7 vuelve a poner el 3. La clave ya estaba, así que solo cambia su valor, y put contesta con el de antes.'),
+      run('picture/Titles', { after: 8 }, { 'main.got': '"Emma" in the pool' }, 'Line 8 looks for the 19: first its bucket, by the hashCode, and then the key, with equals.', 'La línea 8 busca el 19: primero su cubeta, por el hashCode, y después la clave, con equals.'),
+      run('picture/Titles', { after: 9 }, { out: 'Dune Emma\n' }, 'Line 9 prints the two values. In what order a HashMap gives its keys is not promised.', 'La línea 9 imprime los dos valores. En qué orden da un HashMap sus claves no está prometido.'),
+    ]),
+    ends: lupa('object', B('A Deque, stack and queue', 'Un Deque, pila y cola'), [
+      run('picture/Ends', { after: 5 }, { 'main.row[0]': '21', 'main.row.size': '1' }, 'Line 5 puts 21 in an empty row, with push.', 'La línea 5 pone 21 en una fila vacía, con push.'),
+      run('picture/Ends', { after: 6 }, { 'main.row[0]': '14', 'main.row[1]': '21' }, 'Line 6, push again: the 14 goes in at the beginning, ahead of the 21.', 'La línea 6, push otra vez: el 14 entra al principio, delante del 21.'),
+      run('picture/Ends', { after: 7 }, { 'main.top': '14', 'main.row[0]': '21' }, 'Line 7, pop, takes out the first one: the last that went in. Like that it is a stack.', 'La línea 7, pop, saca el primero: el último que entró. Así es una pila.'),
+      run('picture/Ends', { after: 8 }, { 'main.row[0]': '21', 'main.row[1]': '7' }, 'Line 8, offer, goes in at the other end: the 7 is behind the 21.', 'La línea 8, offer, entra por el otro extremo: el 7 queda detrás del 21.'),
+      run('picture/Ends', { after: 9 }, { 'main.next': '21', 'main.row[0]': '7', 'main.row.size': '1' }, 'Line 9, poll, takes out the first one too: the one that had waited the longest. Like that it is a queue.', 'La línea 9, poll, también saca el primero: el que más esperó. Así es una cola.'),
+      run('picture/Ends', { after: 10 }, { out: '14 21\n' }, 'Line 10 prints 14 and 21. pop and poll both take out at the beginning: what changes is the end where push and offer put.', 'La línea 10 imprime 14 y 21. pop y poll sacan los dos por el principio: lo que cambia es el extremo por donde ponen push y offer.'),
+    ]),
+    pipeline: lupa('object', B('A stream pipeline', 'Una cadena de streams'), [
+      run('picture/Flow', { after: 4 }, { 'main.pages[0]': '310', 'main.pages[1]': '96', 'main.pages[2]': '474' }, 'Line 4 makes the source: a list with three elements.', 'La línea 4 arma la fuente: una lista con tres elementos.'),
+      run('picture/Flow', { after: 7 }, { 'main.big.used': 'false', out: '' }, 'Lines 5 to 7 only put the stations together. big is a stream, and no element has moved.', 'Las líneas 5 a 7 solo arman las estaciones. big es un stream, y no se movió ningún elemento.'),
+      run('picture/Flow', { after: 8, seen: 3 }, { 'event 1': '310 from 0', 'event 2': '310 from 1', 'event 3': '31 from 2', 'sofar 3': '[31]' }, 'toList, on line 8, asks. The 310 leaves the source, passes the filter, and map turns it into 31. The others have not left yet.', 'toList, en la línea 8, pide. El 310 sale de la fuente, pasa el filter, y map lo convierte en 31. Los otros todavía no salieron.'),
+      run('picture/Flow', { after: 8, seen: 5 }, { 'event 4': '96 from 0', 'event 5': 'nothing from 1' }, 'The next one is the 96. The filter of line 6 leaves it out, and map does not see it.', 'El que sigue es el 96. El filter de la línea 6 lo deja afuera, y map no lo ve.'),
+      run('picture/Flow', { after: 8 }, { result: '[31, 47]', 'main.list[1]': '47', 'main.big.used': 'true' }, 'After the 474 there are no more. toList hands over the list, and big cannot be used again.', 'Después del 474 no hay más. toList entrega la lista, y big no se puede volver a usar.'),
+      run('picture/Early', { after: 6, seen: 4 }, { 'event 1': '1 from 0', 'event 2': 'nothing from 1', 'event 3': '3 from 0', 'event 4': 'nothing from 1' }, 'In Early.java the source has no end: 1, 3, 9, 27 and so on. The filter has left out the first two.', 'En Early.java la fuente no tiene fin: 1, 3, 9, 27 y así. El filter dejó afuera a los dos primeros.'),
+      run('picture/Early', { after: 6 }, { 'event 6': '9 from 1', 'event 7': undefined, 'main.n': '9' }, 'The 9 passes, and findFirst needs no more. The 27 is never asked for, and the program goes on.', 'El 9 pasa, y findFirst no necesita más. El 27 no se pide nunca, y el programa sigue.'),
+      run('picture/Total', { after: 6, seen: 2 }, { 'event 2': '310 from 1', 'sofar 2': '310' }, 'In Total.java, reduce starts at 0 and adds each one that arrives. With the first, it has 310.', 'En Total.java, reduce empieza en 0 y suma cada uno que llega. Con el primero, tiene 310.'),
+      run('picture/Total', { after: 6 }, { result: '784', 'main.total': '784' }, 'The 96 stayed in the filter, and the 474 arrived. Many went in, and one value comes out: 784.', 'El 96 quedó en el filter, y el 474 llegó. Entraron varios, y sale un solo valor: 784.'),
+    ]),
+    lambda: lupa('lambda', B('A lambda is an object', 'Una lambda es un objeto'), [
+      run('picture/Kept', { after: 4 }, { 'main.days': '7' }, 'Line 4: days is a local variable, and nobody assigns it again.', 'Línea 4: days es una variable local, y nadie la vuelve a asignar.'),
+      run('picture/Kept', { after: 5 }, { 'main.add': 'IntUnaryOperator', 'main.add.days': '7', 'main.a': undefined }, 'Line 5 does not add anything: it leaves an object, with a copy of the 7.', 'La línea 5 no suma nada: deja un objeto, con una copia del 7.'),
+      run('picture/Kept', { calling: 6 }, { frames: 'main > lambda', 'lambda.n': '14', 'lambda.days': '7' }, 'Line 6 calls applyAsInt: the body runs, in its own frame.', 'La línea 6 llama a applyAsInt: corre el cuerpo, en su marco.'),
+      run('picture/Kept', { after: 6 }, { frames: 'main', 'main.a': '21', 'main.add': 'IntUnaryOperator' }, 'The body has ended, and a holds 21. The object is still there.', 'El cuerpo terminó, y a guarda 21. El objeto sigue ahí.'),
+      run('picture/Kept', { after: 8 }, { 'main.both': 'IntUnaryOperator', 'heap.IntUnaryOperator': '3', 'main.both == main.add': 'false' }, 'Line 8, andThen, makes a third object, with arrows to the other two.', 'La línea 8, andThen, arma un tercer objeto, con flechas a los otros dos.'),
+      run('picture/Kept', { after: 10 }, { out: '21 42\n', 'main.b': '42' }, 'Line 9 called both: first add, 21, and then twice, 42. Line 10 prints the two results.', 'La línea 9 llamó a both: primero add, 21, y después twice, 42. La línea 10 imprime los dos resultados.'),
     ]),
     pool: lupa('pool', B('The String pool, inside', 'El pool de Strings por dentro'), [
       run('picture/Texts', { after: 3 }, { 'main.a': '"Dune" in the pool' }, 'Line 3: the literal "Dune" is a String object in the pool, and a holds an arrow to it.', 'Línea 3: el literal "Dune" es un objeto String del pool, y a guarda una flecha hacia él.'),

@@ -1684,6 +1684,334 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "35": {
+   "slug": "lists",
+   "questions": [
+    "lists/q1",
+    "lists/q2",
+    "lists/q3",
+    "lists/q4",
+    "lists/q5",
+    "lists/q6",
+    "lists/q7",
+    "lists/q8",
+    "lists/q9",
+    "lists/q10"
+   ],
+   "traps": [
+    {
+     "id": "remove-by-index",
+     "name": {
+      "en": "remove(1) on a List<Integer>",
+      "es": "remove(1) sobre una List<Integer>"
+     }
+    },
+    {
+     "id": "list-of-takes-no-changes",
+     "name": {
+      "en": "List.of takes no changes and no null",
+      "es": "List.of no acepta cambios ni null"
+     }
+    },
+    {
+     "id": "as-list-has-a-fixed-size",
+     "name": {
+      "en": "Arrays.asList: set, but not add",
+      "es": "Arrays.asList: set sí, add no"
+     }
+    },
+    {
+     "id": "change-while-walking",
+     "name": {
+      "en": "Changing a list while walking it",
+      "es": "Cambiar una lista mientras se recorre"
+     }
+    },
+    {
+     "id": "what-to-array-returns",
+     "name": {
+      "en": "toArray() returns Object[]",
+      "es": "toArray() devuelve Object[]"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "36": {
+   "slug": "sets-and-maps",
+   "questions": [
+    "sets-and-maps/q1",
+    "sets-and-maps/q2",
+    "sets-and-maps/q3",
+    "sets-and-maps/q4",
+    "sets-and-maps/q5",
+    "sets-and-maps/q6",
+    "sets-and-maps/q7",
+    "sets-and-maps/q8",
+    "sets-and-maps/q9",
+    "sets-and-maps/q10"
+   ],
+   "traps": [
+    {
+     "id": "object-no-longer-found",
+     "name": {
+      "en": "The object that is no longer found",
+      "es": "El objeto que deja de encontrarse"
+     }
+    },
+    {
+     "id": "same-hash-is-not-same-key",
+     "name": {
+      "en": "The same hashCode is not the same object",
+      "es": "El mismo hashCode no es el mismo objeto"
+     }
+    },
+    {
+     "id": "set-of-with-a-repeated-one",
+     "name": {
+      "en": "Set.of with a repeated element",
+      "es": "Set.of con un repetido"
+     }
+    },
+    {
+     "id": "merge-that-gives-null",
+     "name": {
+      "en": "merge, when the function gives null",
+      "es": "merge, cuando la función da null"
+     }
+    },
+    {
+     "id": "order-of-a-hash-map",
+     "name": {
+      "en": "The order of a HashMap",
+      "es": "El orden de un HashMap"
+     }
+    },
+    {
+     "id": "what-put-answers",
+     "name": {
+      "en": "What put answers",
+      "es": "Lo que contesta put"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "37": {
+   "slug": "deques-and-order",
+   "questions": [
+    "deques-and-order/q1",
+    "deques-and-order/q2",
+    "deques-and-order/q3",
+    "deques-and-order/q4",
+    "deques-and-order/q5",
+    "deques-and-order/q6",
+    "deques-and-order/q7",
+    "deques-and-order/q8"
+   ],
+   "traps": [
+    {
+     "id": "through-which-end",
+     "name": {
+      "en": "Through which end each one goes in",
+      "es": "Por qué extremo entra cada uno"
+     }
+    },
+    {
+     "id": "when-the-row-is-empty",
+     "name": {
+      "en": "What each one does when the row is empty",
+      "es": "Qué hace cada uno cuando la fila está vacía"
+     }
+    },
+    {
+     "id": "nobody-knows-how-to-compare",
+     "name": {
+      "en": "A TreeSet of objects with no order",
+      "es": "Un TreeSet de objetos sin orden"
+     }
+    },
+    {
+     "id": "search-in-something-sorted",
+     "name": {
+      "en": "binarySearch and what it asks for",
+      "es": "binarySearch y lo que pide"
+     }
+    },
+    {
+     "id": "reversed-is-the-same-row",
+     "name": {
+      "en": "reversed() is a view",
+      "es": "reversed() es una vista"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "38": {
+   "slug": "lazy-pipeline",
+   "questions": [
+    "lazy-pipeline/q1",
+    "lazy-pipeline/q2",
+    "lazy-pipeline/q3",
+    "lazy-pipeline/q4",
+    "lazy-pipeline/q5",
+    "lazy-pipeline/q6",
+    "lazy-pipeline/q7",
+    "lazy-pipeline/q8"
+   ],
+   "traps": [
+    {
+     "id": "nobody-asks-for-anything",
+     "name": {
+      "en": "A pipeline with no terminal operation",
+      "es": "Una cadena sin operación terminal"
+     }
+    },
+    {
+     "id": "a-stream-twice",
+     "name": {
+      "en": "Using a stream twice",
+      "es": "Usar un stream dos veces"
+     }
+    },
+    {
+     "id": "what-peek-gets-to-see",
+     "name": {
+      "en": "What peek gets to see",
+      "es": "Lo que llega a ver peek"
+     }
+    },
+    {
+     "id": "iterate-does-not-stop-by-itself",
+     "name": {
+      "en": "iterate does not stop by itself",
+      "es": "iterate no termina solo"
+     }
+    },
+    {
+     "id": "sorted-needs-them-all",
+     "name": {
+      "en": "sorted before limit",
+      "es": "sorted antes de limit"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "39": {
+   "slug": "stream-operations",
+   "questions": [
+    "stream-operations/q1",
+    "stream-operations/q2",
+    "stream-operations/q3",
+    "stream-operations/q4",
+    "stream-operations/q5",
+    "stream-operations/q6",
+    "stream-operations/q7",
+    "stream-operations/q8",
+    "stream-operations/q9",
+    "stream-operations/q10"
+   ],
+   "traps": [
+    {
+     "id": "what-average-returns",
+     "name": {
+      "en": "average() returns OptionalDouble",
+      "es": "average() devuelve OptionalDouble"
+     }
+    },
+    {
+     "id": "sum-is-not-in-stream",
+     "name": {
+      "en": "sum() is not in Stream<Integer>",
+      "es": "sum() no está en Stream<Integer>"
+     }
+    },
+    {
+     "id": "get-on-an-empty-optional",
+     "name": {
+      "en": "get() on an empty Optional",
+      "es": "get() sobre un Optional vacío"
+     }
+    },
+    {
+     "id": "list-from-to-list",
+     "name": {
+      "en": "The list from toList() takes no changes",
+      "es": "La lista de toList() no acepta cambios"
+     }
+    },
+    {
+     "id": "take-while-is-not-filter",
+     "name": {
+      "en": "takeWhile is not filter",
+      "es": "takeWhile no es filter"
+     }
+    },
+    {
+     "id": "one-for-each-or-all-in-one",
+     "name": {
+      "en": "map or flatMap",
+      "es": "map o flatMap"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "40": {
+   "slug": "reduce-and-group",
+   "questions": [
+    "reduce-and-group/q1",
+    "reduce-and-group/q2",
+    "reduce-and-group/q3",
+    "reduce-and-group/q4",
+    "reduce-and-group/q5",
+    "reduce-and-group/q6",
+    "reduce-and-group/q7",
+    "reduce-and-group/q8",
+    "reduce-and-group/q9",
+    "reduce-and-group/q10"
+   ],
+   "traps": [
+    {
+     "id": "to-map-with-a-repeated-key",
+     "name": {
+      "en": "toMap with a repeated key",
+      "es": "toMap con una clave repetida"
+     }
+    },
+    {
+     "id": "what-grouping-returns",
+     "name": {
+      "en": "What groupingBy returns",
+      "es": "Lo que devuelve groupingBy"
+     }
+    },
+    {
+     "id": "partitioning-has-both-keys",
+     "name": {
+      "en": "partitioningBy always has both keys",
+      "es": "partitioningBy siempre trae las dos claves"
+     }
+    },
+    {
+     "id": "reduce-with-no-start",
+     "name": {
+      "en": "reduce with no starting value",
+      "es": "reduce sin valor inicial"
+     }
+    },
+    {
+     "id": "averaging-gives-a-double",
+     "name": {
+      "en": "averagingInt gives a Double",
+      "es": "averagingInt da un Double"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

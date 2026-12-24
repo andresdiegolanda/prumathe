@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"ClosedList.java","sha256":"a8644688740b87d9c988680c118ae17eaeab86f5817ad691601f34672bf4738e","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":6,"out":"[21, 14]\n"},
+    {"file":"ListOfLists.java","sha256":"d601ffba718ffad4f2112eee911ea975b79b5b145c6353621cf39fdeb6780fc5","kind":"prints","out":"[2, 1]\n[96, 310, 88]\n"},
+    {"file":"NoSuchSum.java","sha256":"3f913e400cfe88c0c784f972017597490bf5294576565ce73cf44c039bed5e5a","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location.args","line":5,"message":"cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"}]},
+    {"file":"NotADouble.java","sha256":"e3cf86016343cb60ce76c8fc4a8acf37b76bdaa8e81f3059711e4f75f57b810f","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: java.util.OptionalDouble cannot be converted to double"}]},
+    {"file":"NothingInside.java","sha256":"f81a26d8c6fad375fbe6254e36e16402768e32c914d511343dcc04d7138fa1d7","kind":"throws","exception":"java.util.NoSuchElementException","message":"No value present","line":8,"out":"0\n"},
+    {"file":"StopsThere.java","sha256":"35b30c4225e1c4663a9fb7f2ca2540c71bd1c8d738e5ef4ba1bd5e79a94925bd","kind":"prints","out":"[96, 88]\n[96]\n"}
+  ]
+}

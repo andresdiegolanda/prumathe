@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"AlwaysTwo.java","sha256":"817bed69afc4ff56d541018f74daabe0bbe435f62762df9290f5af2bcd9ded25","kind":"prints","out":"[]\n"},
+    {"file":"ListInEachKey.java","sha256":"cf4282f661d6fd86e440b8a1be9ba550f5797f626f716a3d3d3b5f44e49c4ec3","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":7,"message":"incompatible types: java.util.List<java.lang.String> cannot be converted to java.lang.String"}]},
+    {"file":"MaybeNothing.java","sha256":"cacc95bf50f90dbfc35e579fb1c0e2a31085c8207752d88eac9264c2610a9ae5","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"}]},
+    {"file":"SameKeyTwice.java","sha256":"0e54bbecddb108101f32aac972a5520b701071cceb054ac67e53697f0c7f7643","kind":"throws","exception":"java.lang.IllegalStateException","message":"Duplicate key 4 (attempted merging values Emma and Dune)","line":5,"out":""},
+    {"file":"StillADouble.java","sha256":"0cea0206e92539581b14f7caeda9bf0db8dcf69f1924b39d6a5525c0875f291d","kind":"prints","out":"14.0\n"}
+  ]
+}

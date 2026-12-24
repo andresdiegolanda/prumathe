@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`java-developer-certification/`](java-developer-certification/) 0.20.0, kit 0.9.0 sin cambios: la unidad 6 en una sola entrega, con la capa de examen de las lecciones 35 a 40 (56 preguntas, 32 trampas con nombre y 18 fichas; el banco llega a 340) y, en el panorama, los recorridos J y T, cinco paradas más en el G y cinco lupas. `scripts/verify.mjs` le pasa los comandos al contenedor por la entrada estándar y escribe las grabaciones del panorama de una sola vez. Detalle en [`docs/VALIDATION.md`](java-developer-certification/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la unidad 6 de Java pasa a "Hecho" y entra en curso la unidad 7. La card de los paneles del dibujo suma los de la unidad 6, la de la lupa lleva la medición nueva, y entra una por el test visual que falla a veces en el panorama.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.15.0, [`docker-kubernetes-from-scratch/`](docker-kubernetes-from-scratch/) 1.8.0 y [`github-from-scratch/`](github-from-scratch/) 1.8.0, kits sin cambios: la discusión de cada lección tiene su propia pestaña, y dos líneas llevan a ella desde el final del laboratorio y del control. Detalle en el `docs/VALIDATION.md` de cada curso.
 - [`scripts/test-visual.mjs`](scripts/test-visual.mjs): recorre la discusión en una lección de cada curso, y comprueba que no haya pestaña donde el foro está apagado.
 - [`tablero.md`](tablero.md): card en "Hecho" de la pestaña Discusión. Entran dos: la misma pestaña en los cursos con el foro apagado, y el control que vuelve arriba al contestar en cinco cursos.

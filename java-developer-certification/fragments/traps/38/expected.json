@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"AllOfThem.java","sha256":"3d010ffbfdee718c3eb3b724f7a2ee807e76c175de0626e770727d596f7f7faf","kind":"prints","out":"[96]\n"},
+    {"file":"NobodyAsked.java","sha256":"90e55ee8445f9e5bd1b0f43dcba2a5e37ddf458338d8734a8077178b88c2fbc5","kind":"prints","out":"end\n"},
+    {"file":"OnlyOnce.java","sha256":"741558e923aa027922c4f4390b5133f66cb4151a746c3eda9c5eb048fe1a6866","kind":"throws","exception":"java.lang.IllegalStateException","message":"stream has already been operated upon or closed","line":6,"out":"[Emma, Dune]\n"},
+    {"file":"WhereItStops.java","sha256":"5510f7451006d3e403527969a4cb72be22e1e8a70f3be23fcbb22f18587c58f0","kind":"prints","out":"[1, 2, 4, 8]\n"},
+    {"file":"WhoGoesBy.java","sha256":"7b1a498f2da3ccee738827b9120cad9938ca6c0a9e9efa65bc9655d6635dfe84","kind":"prints","out":"96\n310\n[310]\n"}
+  ]
+}

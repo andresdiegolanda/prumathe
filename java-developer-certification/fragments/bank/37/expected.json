@@ -1,0 +1,22 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"8c98044401c0041ddc43a0a21f8122138ea834792fd2cc1205d98159f2f973ba","kind":"prints","out":"3 [3]\n"},
+    {"file":"q2.java","sha256":"b0f1b50906d9c698c768b7858def187085eb99f20aa910c5d1464ed9bfffa02e","kind":"prints","out":"[a, b]\n"},
+    {"file":"q2a.java","sha256":"8a5852d2a88cbb43756a7bac0111394c955c133c30c599d711d6119176a103c9","kind":"prints","out":"[a, b, c]\n"},
+    {"file":"q2b.java","sha256":"78e1dc86309d4dc19cb99eab6edda05a1885bd7509013b42d6cdb580d4a8fa30","kind":"prints","out":"[c, a, b]\n"},
+    {"file":"q2c.java","sha256":"aa81b960e2118996d91855fc3c5611ca12c88bf5b9db1c0bc3d25ae4d57e6b38","kind":"prints","out":"[a, b, c]\n"},
+    {"file":"q2d.java","sha256":"6c6a831ddeac621213f3623083f618f3565f72dc950999ad75dcc061c294fd0c","kind":"prints","out":"[c, a, b]\n"},
+    {"file":"q3.java","sha256":"fdc4e51e3badcf87991f953d26b986e75e11f924f412fd8b154ac5dedda27c64","kind":"prints","out":"ok\n"},
+    {"file":"q3a.java","sha256":"72e3c8bf2c91803d2762423bb001fbad1084979fcc150d4e800bed128695cede","kind":"throws","exception":"java.util.NoSuchElementException","line":5,"out":""},
+    {"file":"q3b.java","sha256":"46d7eb899820cf3f2f0008ec65d9e9c545f3a0b375e11da08a7e5e9f1cd6ca37","kind":"prints","out":"ok\n"},
+    {"file":"q3c.java","sha256":"2bfb4c5ad4be09e0739084cea50320dfba0b5db40d7f761b32f1de5ded8c7200","kind":"prints","out":"ok\n"},
+    {"file":"q3d.java","sha256":"cb09c84b353d8e621c1d7854d5925a4ed6cd9bedacef7e88c84526e9b7c90445","kind":"throws","exception":"java.util.NoSuchElementException","line":5,"out":""},
+    {"file":"q4.java","sha256":"06af9ad550f394224b14147980b0c9a82fa2d3e1b543b03219dcd6f44481a7e8","kind":"throws","exception":"java.lang.NullPointerException","line":8,"out":"a null "},
+    {"file":"q5.java","sha256":"63212e98a4a10c2df956e0a0fcc43a5f252d549908be2a46e5e7df71f5e7bb8f","kind":"prints","out":"2 true\n"},
+    {"file":"q6.java","sha256":"0c6efd11ab2926e8969f30b814bbba1917431df7277caf01c7c30aae6e69d6d7","kind":"throws","exception":"java.lang.ClassCastException","message":"class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')","line":7,"out":"1 "},
+    {"file":"q7.java","sha256":"125a0129b15890ddec8d676f6c6d923d9ae00583ddc00d940e44ac9011d287b1","kind":"prints","out":"1 -2\n"},
+    {"file":"q8.java","sha256":"bd9f33be2edbb9f4bb603a9f39eb354c7311c5aac3ad8983f1268d61f55629dc","kind":"prints","out":"4 9\n"}
+  ]
+}

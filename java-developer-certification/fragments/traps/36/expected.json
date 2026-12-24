@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"MergedAway.java","sha256":"5f6ecde93ae8699834c8840c81bb3e53e00add9103a57f8be123c372541b6c94","kind":"prints","out":"{}\n"},
+    {"file":"MovedAway.java","sha256":"59534140aece7c1295161e12babe984fac773ebebf3624cc40605948cba99f7e","kind":"prints","out":"false\n"},
+    {"file":"SameBucket.java","sha256":"bf438cec892ffba69db52983942e42916703005fb56fa47a162f9bedc3674fdd","kind":"prints","out":"2\n"},
+    {"file":"TwiceInOne.java","sha256":"a9978eeffad1abb189657a07132f084b8daf6287ddfcac91d980b6cfcef0fae9","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"duplicate element: 7","line":6,"out":"2\n"},
+    {"file":"WhatWasThere.java","sha256":"e183a7c6e41a06d7239f3b2e801283af526de820595c8f8ee2cc2f7f776c63e0","kind":"prints","out":"null\n412\n"},
+    {"file":"WhoeverComesFirst.java","sha256":"7553ad4090148010be5c34a4e79e9529b76a3c506c8cc9e9a8d8bc4721518be0","kind":"prints","out":"{Dune=412, Emma=474}\n{Dune=412, Emma=474}\n"}
+  ]
+}

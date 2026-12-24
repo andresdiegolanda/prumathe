@@ -10,9 +10,9 @@ Todo hecho sobre Java que se nombra acá es un plan, no una afirmación verifica
 
 ## The shape of a lesson / La forma de una lección
 
-A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 34, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 35 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
+A lesson is built with its model of three scenes, its lab, its three checkpoint questions and, from 00 to 40, its part of the exam layer ([TEACHING.md](TEACHING.md)). Still to build: that part in lessons 41 to 52; the state "known" for a reader who gets the first checkpoint question right, apart from completed, so that the lesson can be skipped; the button that shows a question in English while the course is read in Spanish, in the checkpoint, as the bank has it; and the choice between the fragment of a question and the whole program that wraps it.
 
-Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 34, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 35 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
+Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y, de la 00 a la 40, su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: esa parte en las lecciones 41 a 52; el estado "sabida" para quien acierta la primera pregunta de control, aparte del de completada, para poder saltear la lección; el botón que muestra una pregunta en inglés aunque el curso se lea en español, en el control, como lo tiene el banco; y la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
 ## The live viewer / El visor en vivo
 
@@ -26,29 +26,27 @@ Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo c
 
 ## The big picture / El panorama
 
-The scene is built, with its five areas and all its pieces, and so are the journeys and the magnifiers of units 0 and 1, journey P with the magnifier of the compiler, and what units 3 and 4 add: the constructor and the layers of an object in journey D, journey H, and the magnifiers of the initialization of a class and of an object and of the dispatch of a method: [TEACHING.md](TEACHING.md) says how they work. Each unit that is written adds what is left here. The pieces of the units to come are on the scene with their card and with no link; their lessons, their journeys and their magnifiers give them one.
+The scene is built, with its five areas and all its pieces, and so are the journeys and the magnifiers of units 0 to 6: [TEACHING.md](TEACHING.md) says how they work. Each unit that is written adds what is left here. The pieces of the units to come are on the scene with their card and with no link; their lessons, their journeys and their magnifiers give them one.
 
-La escena está construida, con sus cinco zonas y todas sus piezas, y también los recorridos y las lupas de las unidades 0 y 1, el recorrido P con la lupa del compilador, y lo que suman las unidades 3 y 4: el constructor y las capas de un objeto en el recorrido D, el recorrido H, y las lupas de la inicialización de una clase y de un objeto y del despacho de un método: [TEACHING.md](TEACHING.md) dice cómo funcionan. Cada unidad que se escribe suma lo que queda acá. Las piezas de las unidades que vienen están en la escena con su ficha y sin enlace; se lo dan sus lecciones, sus recorridos y sus lupas.
+La escena está construida, con sus cinco zonas y todas sus piezas, y también los recorridos y las lupas de las unidades 0 a 6: [TEACHING.md](TEACHING.md) dice cómo funcionan. Cada unidad que se escribe suma lo que queda acá. Las piezas de las unidades que vienen están en la escena con su ficha y sin enlace; se lo dan sus lecciones, sus recorridos y sus lupas.
 
 Journeys still to build, with the letters kept for them / Recorridos por construir, con las letras que tienen reservadas:
 
 | | Journey | Recorrido | Lessons / Lecciones |
 |---|---|---|---|
-| I | An exception goes up the stack | Una excepción sube por la pila | 29, 30, 31 |
-| J | An element travels a stream | Un elemento recorre un stream | 38, 39, 40 |
 | K | Two threads touch one object | Dos hilos tocan un objeto | 41, 43 |
 | L | A task on a virtual thread | Una tarea en un hilo virtual | 42, 44 |
 | M | An object is saved to a file and comes back | Un objeto se guarda en un archivo y vuelve | 46, 47, 48 |
 | N | A module asks for a service | Un módulo pide un servicio | 49, 50 |
 | O | A message in another language | Un mensaje en otro idioma | 52 |
 
-Two of the built journeys still gain stops, from lessons that are written: A, the class path and the packages, with lesson 51; G, what the list keeps inside, with lesson 35.
+One of the built journeys still gains stops, from a lesson that is written: A, the class path and the packages, with lesson 51.
 
-Dos de los recorridos construidos todavía suman paradas, de lecciones que ya están escritas: A, el classpath y los paquetes, con la lección 51; G, lo que la lista guarda adentro, con la lección 35.
+Uno de los recorridos construidos todavía suma paradas, de una lección que ya está escrita: A, el classpath y los paquetes, con la lección 51.
 
-Nine magnifiers still to build: an `ArrayList` that grows; a `HashMap` with its buckets; a `Deque` as a stack and as a queue; a stream pipeline; try-with-resources inside; the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
+Four magnifiers still to build: the monitor of an object; a virtual thread and its carrier; a module: readability and accessibility; the search for a bundle.
 
-Nueve lupas por construir: un `ArrayList` que crece; un `HashMap` con sus cubetas; un `Deque` como pila y como cola; una cadena de streams; try-with-resources por dentro; el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
+Cuatro lupas por construir: el monitor de un objeto; un hilo virtual y su portador; un módulo: legibilidad y accesibilidad; la búsqueda de un bundle.
 
 A fact that is not in the language specification, in the API documentation or in a JEP does not go into a step of a magnifier. The documentation of `ArrayList` does not say by how much its array grows: the magnifier shows that it grows and that it copies, with no factor. The glossary is one for the lessons and the big picture, with a figure where a drawing explains, and it is written before the lessons of its unit.
 
@@ -56,21 +54,21 @@ Un dato que no esté en la especificación del lenguaje, en la documentación de
 
 ## The exam layer / La capa de examen
 
-The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 34, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
+The bank, the catalog of traps, the review cards, the round and the boss are built for lessons 01 to 40, and lesson 00 presents them: [TEACHING.md](TEACHING.md) says how each one is written, and the units that follow are written the same way.
 
-El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 34, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
+El banco, el catálogo de trampas, las fichas de repaso, la ronda y el jefe están construidos para las lecciones 01 a 40, y la lección 00 los presenta: [TEACHING.md](TEACHING.md) dice cómo se escribe cada uno, y las unidades que siguen se escriben igual.
 
-**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 284 are written, those of lessons 01 to 34.
+**The bank.** 428 training questions when it is whole, apart from the 159 checkpoint questions and the 100 of the two exam forms. 340 are written, those of lessons 01 to 40.
 
-**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 284, las de las lecciones 01 a 34.
+**El banco.** 428 preguntas de entrenamiento cuando esté entero, aparte de las 159 de control y de las 100 de las dos formas de examen. Están escritas 340, las de las lecciones 01 a 40.
 
 **The two exam forms.** A and B, with the numbers of the exam sheet in [`assets/exam.js`](../assets/exam.js). They are apart from the bank: another space of identifiers, and the check fails if a fragment of a form is in the bank. Like the exam: no feedback until the end, a mark to review, options in a fixed order. At the end: the score, the result by topic and by objective, and for every mistake, its model and its lesson.
 
 **Las dos formas de examen.** A y B, con los números de la ficha del examen en [`assets/exam.js`](../assets/exam.js). Están separadas del banco: otro espacio de identificadores, y el control falla si un fragmento de una forma está en el banco. Como el examen: sin devolución hasta el final, con marca para revisar y opciones en orden fijo. Al terminar: la nota, el resultado por tema y por objetivo, y para cada error, su modelo y su lección.
 
-**The review cards still to write.** The three families of methods of `Deque`, the signature of each functional interface, the options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
+**The review cards still to write.** The options of `javac`, `java`, `jar` and `jlink`, the directives of a module and the search order of a bundle.
 
-**Las fichas de repaso que faltan.** Las tres familias de métodos de `Deque`, la firma de cada interfaz funcional, las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
+**Las fichas de repaso que faltan.** Las opciones de `javac`, `java`, `jar` y `jlink`, las directivas de un módulo y el orden de búsqueda de un bundle.
 
 **The pages of the exam.** The exam sheet, the topics and the coverage matrix are pages of the course. The matrix shows, for every objective, its lessons, its models, its labs and its questions.
 
@@ -181,45 +179,15 @@ Las lecciones 22 a 28 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 5. Exceptions and lambdas / Unidad 5. Excepciones y lambdas
 
-Lessons 29 to 34 are written, with their exam layer and their part of the big picture. One journey is left, T, a lambda is an object, for 33 and 34, and with it the link of the piece of the lambda object. Without being asked for the lambdas, the recorder names the object of one with a number that changes from one run to the next, so the recordings of the big picture would never be the same twice: `scripts/verify.mjs` has to ask for them in the program of that journey.
+Lessons 29 to 34 are written, with their exam layer and their part of the big picture. Nothing is left here.
 
-Las lecciones 29 a 34 están escritas, con su capa de examen y su parte del panorama. Queda un recorrido, el T, una lambda es un objeto, para la 33 y la 34, y con él el enlace de la pieza del objeto lambda. Si no se le piden las lambdas, la grabadora nombra el objeto de una con un número que cambia de una corrida a otra, así que las grabaciones del panorama no serían nunca dos veces iguales: `scripts/verify.mjs` se las tiene que pedir en el programa de ese recorrido.
+Las lecciones 29 a 34 están escritas, con su capa de examen y su parte del panorama. Acá no queda nada.
 
 ### Unit 6. Collections and streams / Unidad 6. Colecciones y streams
 
-Lessons 35 to 40 are written. What is left of each one is its traps, for the catalog and the bank, and what the big picture will add: journey J, an element travels a stream, through 38, 39 and 40, and the stops of journey G about what the list keeps inside, for 35.
+Lessons 35 to 40 are written, with their exam layer and their part of the big picture. What is left needs a change in the recorder of the kit first: it follows one terminal operation per line, and it does not follow a stream that has two names or that comes out of a `Supplier`. The questions and the traps are written without those cases.
 
-Las lecciones 35 a 40 están escritas. De cada una quedan sus trampas, para el catálogo y el banco, y lo que va a sumar el panorama: el recorrido J, un elemento recorre un stream, por la 38, la 39 y la 40, y las paradas del recorrido G sobre lo que la lista guarda adentro, para la 35.
-
-**35 · Lists / Listas**
-
-- Traps: `remove(1)` on a `List<Integer>`; `List.of` with `null` or with `add`; `Arrays.asList` with `add` and with `set`; modifying while iterating; what `toArray()` returns.
-- Trampas: `remove(1)` sobre `List<Integer>`; `List.of` con `null` o con `add`; `Arrays.asList` con `add` y con `set`; modificar mientras se recorre; lo que devuelve `toArray()`.
-
-**36 · Sets and maps / Conjuntos y mapas**
-
-- Traps: the object that is no longer found; `Set.of` with a repeated element; `merge` when the function returns `null`; treating the order of a `HashMap` as promised; what `put` returns.
-- Trampas: el objeto que deja de encontrarse; `Set.of` con un repetido; `merge` cuando la función devuelve `null`; tratar el orden de un `HashMap` como prometido; lo que devuelve `put`.
-
-**37 · Queues, stacks and order / Colas, pilas y orden**
-
-- Traps: through which end each method goes in and out; `remove()` versus `poll()` with the queue empty; a `TreeSet` of objects with no order; `binarySearch` without sorting; `reversed()` is a view.
-- Trampas: por qué extremo entra y sale cada método; `remove()` frente a `poll()` con la cola vacía; un `TreeSet` de objetos sin orden; `binarySearch` sin ordenar; `reversed()` es una vista.
-
-**38 · A lazy pipeline / Una cadena perezosa**
-
-- Traps: the pipeline with no terminal operation prints nothing; reusing a stream; the order in which `peek` prints; `iterate` without `limit`; `sorted` before `limit` on an infinite stream.
-- Trampas: la cadena sin terminal no imprime; reusar un stream; el orden en que imprime `peek`; `iterate` sin `limit`; `sorted` antes de `limit` en un stream infinito.
-
-**39 · Filter, transform and sort / Filtrar, transformar y ordenar**
-
-- Traps: the type `average()` returns; `sum()` does not exist on `Stream<Integer>`; `get` on an empty `Optional`; `toList()` accepts no changes; `takeWhile` versus `filter`.
-- Trampas: el tipo que devuelve `average()`; `sum()` no existe en `Stream<Integer>`; `get` sobre un `Optional` vacío; `toList()` no admite cambios; `takeWhile` frente a `filter`.
-
-**40 · Reduce and group / Reducir y agrupar**
-
-- Traps: `toMap` with a repeated key; the type of the result of `groupingBy`; `partitioningBy` always brings both keys; `reduce` with no identity returns `Optional`; `averagingInt` gives `Double`.
-- Trampas: `toMap` con una clave repetida; el tipo del resultado de `groupingBy`; `partitioningBy` siempre trae las dos claves; `reduce` sin identidad devuelve `Optional`; `averagingInt` da `Double`.
+Las lecciones 35 a 40 están escritas, con su capa de examen y su parte del panorama. Lo que queda necesita antes un cambio en la grabadora del kit: sigue una operación terminal por línea, y no sigue un stream que tiene dos nombres o que sale de un `Supplier`. Las preguntas y las trampas están escritas sin esos casos.
 
 ### Unit 7. Threads / Unidad 7. Hilos
 

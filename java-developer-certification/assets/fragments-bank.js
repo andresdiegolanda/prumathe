@@ -4705,6 +4705,997 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "kind": "prints",
   "out": "4\n"
  },
+ "bank/35/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(5, 3, 1));\n    a.remove(1);\n    a.remove(Integer.valueOf(1));\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[5]\n"
+ },
+ "bank/35/q10": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(1, 2, 3));\n    Object[] x = a.toArray();\n    x[0] = 9;\n    a.add(4);\n    System.out.print(a.get(0) + \" \");\n    System.out.println(x.length);\n  }\n}",
+  "kind": "prints",
+  "out": "1 3\n"
+ },
+ "bank/35/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(9, 3, 7));\n    // here\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[9, 3, 7]\n"
+ },
+ "bank/35/q2a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(9, 3, 7));\n    a.remove(3);\n    System.out.println(a);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IndexOutOfBoundsException",
+  "message": "Index 3 out of bounds for length 3",
+  "line": 6,
+  "out": ""
+ },
+ "bank/35/q2b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(9, 3, 7));\n    a.remove((Object) 3);\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[9, 7]\n"
+ },
+ "bank/35/q2c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(9, 3, 7));\n    a.remove(Long.valueOf(3));\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[9, 3, 7]\n"
+ },
+ "bank/35/q2d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(9, 3, 7));\n    a.remove(a.indexOf(3));\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[9, 7]\n"
+ },
+ "bank/35/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a =\n        new ArrayList<>(Set.of(\"b\"));\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q3a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a =\n        new ArrayList<>(Set.of(\"b\"));\n    List.copyOf(a).add(\"c\");\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 6,
+  "out": ""
+ },
+ "bank/35/q3b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a =\n        new ArrayList<>(Set.of(\"b\"));\n    a.add(null);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q3c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a =\n        new ArrayList<>(Set.of(\"b\"));\n    List.of(\"b\", null);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "line": 6,
+  "out": ""
+ },
+ "bank/35/q3d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a =\n        new ArrayList<>(Set.of(\"b\"));\n    a.sort(null);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = new ArrayList<Integer>();\n    a.add(1);\n    a.add(2);\n    var b = List.copyOf(a);\n    var c =\n        Collections.unmodifiableList(a);\n    a.add(3);\n    System.out.print(b.size() + \" \");\n    System.out.println(c.size());\n  }\n}",
+  "kind": "prints",
+  "out": "2 3\n"
+ },
+ "bank/35/q5": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    String[] names = {\"b\", \"a\"};\n    var list = Arrays.asList(names);\n    list.set(1, \"c\");\n    names[0] = \"d\";\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "[d, c]\n"
+ },
+ "bank/35/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Arrays.asList(\"b\", \"a\");\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q6a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Arrays.asList(\"b\", \"a\");\n    list.set(0, null);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q6b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Arrays.asList(\"b\", \"a\");\n    list.add(\"c\");\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/35/q6c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Arrays.asList(\"b\", \"a\");\n    list.remove(list.get(0));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "message": "remove",
+  "line": 5,
+  "out": ""
+ },
+ "bank/35/q6d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Arrays.asList(\"b\", \"a\");\n    list.sort(null);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/35/q7": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>(\n        List.of(\"a\", \"b\", \"c\"));\n    // here\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b, c]\n"
+ },
+ "bank/35/q7a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>(\n        List.of(\"a\", \"b\", \"c\"));\n    for (var s : a) a.remove(\"a\");\n    System.out.println(a);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.ConcurrentModificationException",
+  "line": 6,
+  "out": ""
+ },
+ "bank/35/q7b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>(\n        List.of(\"a\", \"b\", \"c\"));\n    a.removeIf(\"a\"::equals);\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[b, c]\n"
+ },
+ "bank/35/q7c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>(\n        List.of(\"a\", \"b\", \"c\"));\n    a.removeAll(List.of(\"a\"));\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[b, c]\n"
+ },
+ "bank/35/q7d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = new ArrayList<>(\n        List.of(\"a\", \"b\", \"c\"));\n    a.stream().filter(s -> s != \"a\");\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b, c]\n"
+ },
+ "bank/35/q8": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(1, 2, 3));\n    var it = a.iterator();\n    it.next();\n    it.remove();\n    it.next();\n    it.next();\n    it.remove();\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[2]\n"
+ },
+ "bank/35/q9": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = List.of(\"b\", \"a\");\n    // here\n    System.out.println(x.length);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable x\n  location: class Main"
+   }
+  ]
+ },
+ "bank/35/q9a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = List.of(\"b\", \"a\");\n    Object[] x = a.toArray();\n    System.out.println(x.length);\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/35/q9b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = List.of(\"b\", \"a\");\n    String[] x = a.toArray();\n    System.out.println(x.length);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.lang.Object[] cannot be converted to java.lang.String[]"
+   }
+  ]
+ },
+ "bank/35/q9c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = List.of(\"b\", \"a\");\n    String[] x = a.toArray(new Object[0]);\n    System.out.println(x.length);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: inference variable T has incompatible bounds\n    upper bounds: java.lang.String,java.lang.Object\n    lower bounds: java.lang.Object"
+   }
+  ]
+ },
+ "bank/35/q9d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<String> a = List.of(\"b\", \"a\");\n    String[] x = a.toArray(String[]::new);\n    System.out.println(x.length);\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/36/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    // here\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/36/q10": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    m.put(\"a\", null);\n    Integer n = m.getOrDefault(\"a\", 7);\n    System.out.print(n + \" \");\n    System.out.print(m.get(\"b\") + \" \");\n    System.out.println(\n        m.containsKey(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "null null true\n"
+ },
+ "bank/36/q1a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    k = null;\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/36/q1b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    k.days = 9;\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/36/q1c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    k.n = k.n + 4;\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/36/q1d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    k = new Key();\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/36/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    set.add(new Key(1));\n    set.add(new Key(2));\n    set.add(new Key(1));\n    System.out.println(set.size());\n  }\n}\nrecord Key(int n) {\n  public int hashCode() { return 1; }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/36/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/36/q3a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Set.of(List.of(1), List.of(1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "duplicate element: [1]",
+  "line": 4,
+  "out": ""
+ },
+ "bank/36/q3b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Set.copyOf(List.of(1, 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/36/q3c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map.of(\"a\", 1, \"a\", 2);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "duplicate key: a",
+  "line": 4,
+  "out": ""
+ },
+ "bank/36/q3d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    new HashSet<>(List.of(1, 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/36/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Set<String> s = new TreeSet<>();\n    System.out.print(s.add(\"b\") + \" \");\n    System.out.print(s.add(\"b\") + \" \");\n    System.out.println(s.remove(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "true false false\n"
+ },
+ "bank/36/q5": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    m.merge(\"a\", 4, (x, y) -> null);\n    m.merge(\"a\", 5, Integer::sum);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=5}\n"
+ },
+ "bank/36/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    // here\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=1}\n"
+ },
+ "bank/36/q6a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    m.merge(\"b\", 2, (x, y) -> null);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=1, b=2}\n"
+ },
+ "bank/36/q6b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    m.putIfAbsent(\"a\", 2);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=1}\n"
+ },
+ "bank/36/q6c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    m.computeIfPresent(\"b\", (k, v) -> 2);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=1}\n"
+ },
+ "bank/36/q6d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"a\", 1);\n    m.putIfAbsent(\"b\", 2);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=1, b=2}\n"
+ },
+ "bank/36/q7": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    System.out.print(m.put(\"a\", 1) + \" \");\n    System.out.print(m.put(\"a\", 2) + \" \");\n    Integer n = m.putIfAbsent(\"a\", 3);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "null 1 2\n"
+ },
+ "bank/36/q8": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        /* here */;\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    System.out.println(m.keySet());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 6,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/36/q8a": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    System.out.println(m.keySet());\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b]\n"
+ },
+ "bank/36/q8b": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new LinkedHashMap<>();\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    System.out.println(m.keySet());\n  }\n}",
+  "kind": "prints",
+  "out": "[b, a]\n"
+ },
+ "bank/36/q8c": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new TreeMap<>();\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    System.out.println(m.keySet());\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b]\n"
+ },
+ "bank/36/q8d": {
+  "code": "import java.util.*;\nimport java.util.concurrent.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new ConcurrentSkipListMap<>();\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    System.out.println(m.keySet());\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b]\n"
+ },
+ "bank/36/q9": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new LinkedHashMap<>();\n    m.put(\"b\", 1);\n    m.put(\"a\", 2);\n    m.put(\"b\", 3);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{b=3, a=2}\n"
+ },
+ "bank/37/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<Integer> d = new ArrayDeque<>();\n    d.offer(1);\n    d.push(2);\n    d.addLast(3);\n    System.out.print(d.peekLast() + \" \");\n    d.pop();\n    d.poll();\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "3 [3]\n"
+ },
+ "bank/37/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.add(\"a\");\n    d.add(\"b\");\n    // here\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b]\n"
+ },
+ "bank/37/q2a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.add(\"a\");\n    d.add(\"b\");\n    d.addAll(List.of(\"c\"));\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b, c]\n"
+ },
+ "bank/37/q2b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.add(\"a\");\n    d.add(\"b\");\n    d.push(\"c\");\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "[c, a, b]\n"
+ },
+ "bank/37/q2c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.add(\"a\");\n    d.add(\"b\");\n    d.offer(\"c\");\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b, c]\n"
+ },
+ "bank/37/q2d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.add(\"a\");\n    d.add(\"b\");\n    d.offerFirst(\"c\");\n    System.out.println(d);\n  }\n}",
+  "kind": "prints",
+  "out": "[c, a, b]\n"
+ },
+ "bank/37/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/37/q3a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.element();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/37/q3b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.pollLast();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/37/q3c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.peekFirst();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/37/q3d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Deque<String> d = new ArrayDeque<>();\n    d.pop();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "line": 5,
+  "out": ""
+ },
+ "bank/37/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<String> q = new ArrayDeque<>();\n    q.offer(\"a\");\n    System.out.print(q.poll() + \" \");\n    System.out.print(q.peek() + \" \");\n    q.offer(null);\n    System.out.println(q.size());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "line": 8,
+  "out": "a null "
+ },
+ "bank/37/q5": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = new TreeSet<String>(\n        String.CASE_INSENSITIVE_ORDER);\n    s.add(\"b\");\n    s.add(\"B\");\n    s.add(\"a\");\n    System.out.print(s.size() + \" \");\n    System.out.println(s.contains(\"A\"));\n  }\n}",
+  "kind": "prints",
+  "out": "2 true\n"
+ },
+ "bank/37/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Set<Object> s = new TreeSet<>();\n    s.add(\"a\");\n    System.out.print(s.size() + \" \");\n    s.add(1);\n    System.out.println(s.size());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')",
+  "line": 7,
+  "out": "1 "
+ },
+ "bank/37/q7": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int[] n = {30, 10, 20};\n    Arrays.sort(n);\n    int a = Arrays.binarySearch(n, 20);\n    int b = Arrays.binarySearch(n, 15);\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "1 -2\n"
+ },
+ "bank/37/q8": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a =\n        new ArrayList<>(List.of(1, 2, 3));\n    var back = a.reversed();\n    back.add(9);\n    a.add(4);\n    System.out.println(back.getFirst()\n        + \" \" + a.getFirst());\n  }\n}",
+  "kind": "prints",
+  "out": "4 9\n"
+ },
+ "bank/38/q1": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3)\n        .peek(n -> System.out.print(n));\n    System.out.print(\"a\");\n    s.map(n -> n * 2);\n    System.out.println(\"b\");\n  }\n}",
+  "kind": "prints",
+  "out": "ab\n"
+ },
+ "bank/38/q2": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(1, 2)\n        .peek(n -> System.out.print(n))\n        ;// here\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/38/q2a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(1, 2)\n        .peek(n -> System.out.print(n))\n        .filter(n -> n > 0).distinct();\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/38/q2b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(1, 2)\n        .peek(n -> System.out.print(n))\n        .toList();\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/38/q2c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(1, 2)\n        .peek(n -> System.out.print(n))\n        .map(n -> n * 2);\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/38/q2d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(1, 2)\n        .peek(n -> System.out.print(n))\n        .forEachOrdered(n -> { });\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "12\n"
+ },
+ "bank/38/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = new ArrayList<String>();\n    list.add(\"a\");\n    list.add(\"b\");\n    var s = list.stream();\n    list.add(\"c\");\n    System.out.println(s.toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[a, b, c]\n"
+ },
+ "bank/38/q4": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2);\n    // here\n    System.out.println(t.toList());\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable t\n  location: class Main"
+   }
+  ]
+ },
+ "bank/38/q4a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2);\n    var t = s.sorted(); s.toList();\n    System.out.println(t.toList());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "stream has already been operated upon or closed",
+  "line": 5,
+  "out": ""
+ },
+ "bank/38/q4b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2);\n    var t = s.map(n -> n + 1);\n    System.out.println(t.toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[2, 3]\n"
+ },
+ "bank/38/q4c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2);\n    var t = Stream.of(3, 4);\n    System.out.println(t.toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[3, 4]\n"
+ },
+ "bank/38/q4d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2);\n    s.count(); var t = s.limit(1);\n    System.out.println(t.toList());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "stream has already been operated upon or closed",
+  "line": 5,
+  "out": ""
+ },
+ "bank/38/q5": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = List.of(1, 2);\n    int a = list.stream()\n        .map(n -> n * 2).toList().size();\n    int b = list.stream()\n        .findFirst().get();\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "2 1\n"
+ },
+ "bank/38/q6": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Stream.of(5, 1, 4)\n        .filter(n -> n > 2)\n        .peek(n -> System.out.print(n))\n        .map(n -> n * 10)\n        .toList();\n    System.out.println(\" \" + list);\n  }\n}",
+  "kind": "prints",
+  "out": "54 [50, 40]\n"
+ },
+ "bank/38/q7": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Stream.iterate(1,\n        n -> n < 20, n -> n * 3).toList();\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "[1, 3, 9]\n"
+ },
+ "bank/38/q8": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(4, 1, 3, 2)\n        .limit(2).sorted().toList();\n    var b = Stream.of(4, 1, 3, 2)\n        .sorted().limit(2).toList();\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "[1, 4] [1, 2]\n"
+ },
+ "bank/39/q1": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = IntStream.of(4, 8);\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/39/q10": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var all = List.of(List.of(\"a\", \"b\"));\n    List<String> list = all.stream()\n        // here\n        .toList();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: java.util.List<java.util.List<java.lang.String>> cannot be converted to java.util.List<java.lang.String>"
+   }
+  ]
+ },
+ "bank/39/q10a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var all = List.of(List.of(\"a\", \"b\"));\n    List<String> list = all.stream()\n        .map(x -> x.get(0))\n        .toList();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/39/q10b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var all = List.of(List.of(\"a\", \"b\"));\n    List<String> list = all.stream()\n        .flatMap(x -> x)\n        .toList();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: cannot infer type-variable(s) R\n    (argument mismatch; bad return type in lambda expression\n      java.util.List<java.lang.String> cannot be converted to java.util.stream.Stream<? extends R>)"
+   }
+  ]
+ },
+ "bank/39/q10c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var all = List.of(List.of(\"a\", \"b\"));\n    List<String> list = all.stream()\n        .flatMap(x -> x.stream())\n        .toList();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/39/q10d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var all = List.of(List.of(\"a\", \"b\"));\n    List<String> list = all.stream()\n        .map(x -> x.stream().toList())\n        .toList();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: java.util.List<java.util.List<java.lang.String>> cannot be converted to java.util.List<java.lang.String>"
+   }
+  ]
+ },
+ "bank/39/q1a": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = IntStream.of(4, 8);\n    Optional<Double> a = s.average();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: java.util.OptionalDouble cannot be converted to java.util.Optional<java.lang.Double>"
+   }
+  ]
+ },
+ "bank/39/q1b": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = IntStream.of(4, 8);\n    OptionalDouble a = s.average();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/39/q1c": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = IntStream.of(4, 8);\n    int a = s.max();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: java.util.OptionalInt cannot be converted to int"
+   }
+  ]
+ },
+ "bank/39/q1d": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = IntStream.of(4, 8);\n    int a = s.sum();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/39/q2": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var none = new int[0];\n    int a = IntStream.of(none).sum();\n    double b = IntStream.of(none)\n        .average().orElse(-1);\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "0 -1.0\n"
+ },
+ "bank/39/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        ; // here\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 4,
+    "message": "incompatible types: java.util.stream.Stream<java.lang.Integer> cannot be converted to int"
+   }
+  ]
+ },
+ "bank/39/q3a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        .sum();\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"
+   }
+  ]
+ },
+ "bank/39/q3b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        .limit(3).sum();\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"
+   }
+  ]
+ },
+ "bank/39/q3c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        .mapToInt(n -> n).sum();\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/39/q3d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        .reduce((a, b) -> a + b + 0);\n    System.out.println(total);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"
+   }
+  ]
+ },
+ "bank/39/q3e": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    int total = List.of(1, 2, 3).stream()\n        .reduce(0, (a, b) -> a + b);\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/39/q4": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = IntStream.of(1, 2)\n        ; // here\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.stream.IntStream cannot be converted to java.util.List<java.lang.Integer>"
+   }
+  ]
+ },
+ "bank/39/q4a": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = IntStream.of(1, 2)\n        .boxed().toList();\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[1, 2]\n"
+ },
+ "bank/39/q4b": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = IntStream.of(1, 2)\n        .toList();\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   method toList()\n  location: interface java.util.stream.IntStream"
+   }
+  ]
+ },
+ "bank/39/q4c": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = IntStream.of(1, 2)\n        .collect(Collectors.toList());\n    System.out.println(a);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 6,
+    "message": "method collect in interface java.util.stream.IntStream cannot be applied to given types;\n  required: java.util.function.Supplier<R>,java.util.function.ObjIntConsumer<R>,java.util.function.BiConsumer<R,R>\n  found:    java.util.stream.Collector<java.lang.Object,capture#1 of ?,java.util.List<java.lang.Object>>\n  reason: cannot infer type-variable(s) R\n    (actual and formal argument lists differ in length)"
+   },
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: cannot infer type-variable(s) R\n    (argument mismatch; no instance(s) of type variable(s) capture#2 of ?,T exist so that java.util.stream.Collector<T,?,java.util.List<T>> conforms to java.util.function.Supplier<R>)"
+   }
+  ]
+ },
+ "bank/39/q4d": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    List<Integer> a = IntStream.of(1, 2)\n        .mapToObj(n -> n).toList();\n    System.out.println(a);\n  }\n}",
+  "kind": "prints",
+  "out": "[1, 2]\n"
+ },
+ "bank/39/q5": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var o = Stream.of(3, 5)\n        .filter(n -> n % 2 == 0)\n        .findFirst();\n    System.out.print(o.isPresent() + \" \");\n    System.out.println(o.get());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 8,
+  "out": "false "
+ },
+ "bank/39/q6": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Optional<Integer> o =\n        Optional.empty();\n    System.out.println(\n        /* here */);\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/39/q6a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Optional<Integer> o =\n        Optional.empty();\n    System.out.println(\n        o.get());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 7,
+  "out": ""
+ },
+ "bank/39/q6b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Optional<Integer> o =\n        Optional.empty();\n    System.out.println(\n        o.orElse(0));\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/39/q6c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Optional<Integer> o =\n        Optional.empty();\n    System.out.println(\n        o.filter(n -> n == 0).get());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 7,
+  "out": ""
+ },
+ "bank/39/q6d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Optional<Integer> o =\n        Optional.empty();\n    System.out.println(\n        o.orElseGet(() -> 0));\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "bank/39/q7": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    var o = Optional.of(\"a\");\n    o.orElse(say(\"b\"));\n    o.orElseGet(() -> say(\"c\"));\n    System.out.println();\n  }\n  static String say(String s) {\n    System.out.print(s);\n    return s;\n  }\n}",
+  "kind": "prints",
+  "out": "b\n"
+ },
+ "bank/39/q8": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var list = Stream.of(2, 1).toList();\n    System.out.print(list.size() + \" \");\n    list.sort(null);\n    System.out.println(list);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 6,
+  "out": "2 "
+ },
+ "bank/39/q9": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 5, 2, 6)\n        .takeWhile(n -> n < 4).toList();\n    var b = Stream.of(1, 5, 2, 6)\n        .dropWhile(n -> n < 4).toList();\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "[1] [5, 2, 6]\n"
+ },
+ "bank/40/q1": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"b\", \"a\")\n        .collect(Collectors.toMap(\n            s -> s, s -> 1,\n            (x, y) -> x + y,\n            TreeMap::new));\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{a=2, b=1}\n"
+ },
+ "bank/40/q10": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(1, 2, 3).collect(\n        Collectors.toMap(\n            n -> n % 2, n -> n));\n    System.out.println(m);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "Duplicate key 1 (attempted merging values 1 and 3)",
+  "line": 4,
+  "out": ""
+ },
+ "bank/40/q2": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"bb\", \"cc\").collect(\n        Collectors.toMap(\n            /* here */,\n            s -> 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 6,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/40/q2a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"bb\", \"cc\").collect(\n        Collectors.toMap(\n            s -> s,\n            s -> 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/40/q2b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"bb\", \"cc\").collect(\n        Collectors.toMap(\n            s -> s.isEmpty(),\n            s -> 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "Duplicate key false (attempted merging values 1 and 1)",
+  "line": 4,
+  "out": ""
+ },
+ "bank/40/q2c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"bb\", \"cc\").collect(\n        Collectors.toMap(\n            s -> s + s.length(),\n            s -> 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/40/q2d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Stream.of(\"a\", \"bb\", \"cc\").collect(\n        Collectors.toMap(\n            s -> s.length() + s.length(),\n            s -> 1));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "Duplicate key 4 (attempted merging values 1 and 1)",
+  "line": 4,
+  "out": ""
+ },
+ "bank/40/q3": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    /* here */ m =\n        Stream.of(\"a\", \"bb\").collect(\n            Collectors.groupingBy(\n                s -> s.length()));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   variable m\n  location: class Main"
+   }
+  ]
+ },
+ "bank/40/q3a": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<Integer, String> m =\n        Stream.of(\"a\", \"bb\").collect(\n            Collectors.groupingBy(\n                s -> s.length()));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: inference variable R has incompatible bounds\n    equality constraints: java.util.Map<K,java.util.List<T>>\n    upper bounds: java.util.Map<java.lang.Integer,java.lang.String>,java.lang.Object"
+   }
+  ]
+ },
+ "bank/40/q3b": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<String, List<Integer>> m =\n        Stream.of(\"a\", \"bb\").collect(\n            Collectors.groupingBy(\n                s -> s.length()));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: inference variable T has incompatible bounds\n    equality constraints: java.lang.Integer\n    lower bounds: java.lang.String"
+   }
+  ]
+ },
+ "bank/40/q3c": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<Integer, Set<String>> m =\n        Stream.of(\"a\", \"bb\").collect(\n            Collectors.groupingBy(\n                s -> s.length()));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: inference variable R has incompatible bounds\n    equality constraints: java.util.Map<K,java.util.List<T>>\n    upper bounds: java.util.Map<java.lang.Integer,java.util.Set<java.lang.String>>,java.lang.Object"
+   }
+  ]
+ },
+ "bank/40/q3d": {
+  "code": "import java.util.*;\nimport java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    Map<Integer, List<String>> m =\n        Stream.of(\"a\", \"bb\").collect(\n            Collectors.groupingBy(\n                s -> s.length()));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/40/q4": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"bb\").collect(\n        Collectors.groupingBy(\n            s -> s.length(),\n            Collectors.counting()));\n    // here\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 9,
+    "message": "cannot find symbol\n  symbol:   variable n\n  location: class Main"
+   }
+  ]
+ },
+ "bank/40/q4a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"bb\").collect(\n        Collectors.groupingBy(\n            s -> s.length(),\n            Collectors.counting()));\n    Integer n = m.get(1);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 8,
+    "message": "incompatible types: java.lang.Long cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
+ "bank/40/q4b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"bb\").collect(\n        Collectors.groupingBy(\n            s -> s.length(),\n            Collectors.counting()));\n    Long n = m.get(1);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/40/q4c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"bb\").collect(\n        Collectors.groupingBy(\n            s -> s.length(),\n            Collectors.counting()));\n    int n = m.get(1);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 8,
+    "message": "incompatible types: java.lang.Long cannot be converted to int"
+   }
+  ]
+ },
+ "bank/40/q4d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(\"a\", \"bb\").collect(\n        Collectors.groupingBy(\n            s -> s.length(),\n            Collectors.counting()));\n    long n = m.get(1);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/40/q5": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 3).collect(\n        Collectors.partitioningBy(\n            n -> n > 5));\n    var b = Stream.of(1, 3).collect(\n        Collectors.groupingBy(\n            n -> n > 5));\n    System.out.print(a.size() + \" \");\n    System.out.println(b.size());\n  }\n}",
+  "kind": "prints",
+  "out": "2 1\n"
+ },
+ "bank/40/q6": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var m = Stream.of(1, 3).collect(\n        Collectors.partitioningBy(\n            n -> n > 5,\n            Collectors.averagingInt(\n                n -> n)));\n    System.out.println(m.get(true));\n  }\n}",
+  "kind": "prints",
+  "out": "0.0\n"
+ },
+ "bank/40/q7": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    // here\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 6,
+    "message": "cannot find symbol\n  symbol:   variable n\n  location: class Main"
+   }
+  ]
+ },
+ "bank/40/q7a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    int n = s.reduce(Integer::sum);\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"
+   }
+  ]
+ },
+ "bank/40/q7b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    int n = s.reduce(0, Integer::sum);\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/40/q7c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    int n = s.reduce(Integer::sum).sum();\n    System.out.println(n);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   method sum()\n  location: class java.util.Optional<java.lang.Integer>"
+   }
+  ]
+ },
+ "bank/40/q7d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var s = Stream.of(1, 2, 3);\n    int n = s.reduce(Integer::sum).get();\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "6\n"
+ },
+ "bank/40/q8": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    int a = Stream.<Integer>empty()\n        .reduce(1, (x, y) -> x * y);\n    int b = Stream.of(5)\n        .reduce((x, y) -> x * y).get();\n    System.out.println(a + \" \" + b);\n  }\n}",
+  "kind": "prints",
+  "out": "1 5\n"
+ },
+ "bank/40/q9": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 2).collect(\n        Collectors.averagingInt(n -> n));\n    // here\n    System.out.println(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location",
+    "line": 7,
+    "message": "cannot find symbol\n  symbol:   variable x\n  location: class Main"
+   }
+  ]
+ },
+ "bank/40/q9a": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 2).collect(\n        Collectors.averagingInt(n -> n));\n    Double x = a;\n    System.out.println(x);\n  }\n}",
+  "kind": "prints",
+  "out": "1.5\n"
+ },
+ "bank/40/q9b": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 2).collect(\n        Collectors.averagingInt(n -> n));\n    int x = a;\n    System.out.println(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: java.lang.Double cannot be converted to int"
+   }
+  ]
+ },
+ "bank/40/q9c": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 2).collect(\n        Collectors.averagingInt(n -> n));\n    double x = a;\n    System.out.println(x);\n  }\n}",
+  "kind": "prints",
+  "out": "1.5\n"
+ },
+ "bank/40/q9d": {
+  "code": "import java.util.stream.*;\npublic class Main {\n  public static void main(String[] args) {\n    var a = Stream.of(1, 2).collect(\n        Collectors.averagingInt(n -> n));\n    Integer x = a;\n    System.out.println(x);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 6,
+    "message": "incompatible types: java.lang.Double cannot be converted to java.lang.Integer"
+   }
+  ]
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -5986,5 +6977,220 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
     "message": "incompatible types: bad return type in lambda expression\n    int cannot be converted to boolean"
    }
   ]
+ },
+ "traps/35/ByIndex": {
+  "code": "import java.util.*;\npublic class ByIndex {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    days.add(3);\n    days.add(1);\n    days.remove(1);\n    System.out.println(days);\n  }\n}",
+  "kind": "prints",
+  "out": "[3]\n"
+ },
+ "traps/35/NothingGoesIn": {
+  "code": "import java.util.*;\npublic class NothingGoesIn {\n  public static void main(String[] args) {\n    var list = List.of(\"Emma\", \"Dune\");\n    System.out.println(list.size());\n    list.add(\"Odas\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 6,
+  "out": "2\n"
+ },
+ "traps/35/OnlyObjects": {
+  "code": "import java.util.*;\npublic class OnlyObjects {\n  public static void main(String[] args) {\n    var list = List.of(\"Emma\", \"Dune\");\n    String[] names = list.toArray();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.lang.Object[] cannot be converted to java.lang.String[]"
+   }
+  ]
+ },
+ "traps/35/SameSize": {
+  "code": "import java.util.*;\npublic class SameSize {\n  public static void main(String[] args) {\n    var list = Arrays.asList(21, 14);\n    list.set(0, 7);\n    System.out.println(list);\n    list.add(30);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 7,
+  "out": "[7, 14]\n"
+ },
+ "traps/35/WhileItWalks": {
+  "code": "import java.util.*;\npublic class WhileItWalks {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    days.add(21);\n    days.add(14);\n    days.add(7);\n    for (Integer d : days)\n      if (d > 20) days.remove(d);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.ConcurrentModificationException",
+  "line": 8,
+  "out": ""
+ },
+ "traps/36/MergedAway": {
+  "code": "import java.util.*;\npublic class MergedAway {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    m.put(\"Dune\", 310);\n    m.merge(\"Dune\", 1, (a, b) -> null);\n    System.out.println(m);\n  }\n}",
+  "kind": "prints",
+  "out": "{}\n"
+ },
+ "traps/36/MovedAway": {
+  "code": "import java.util.*;\npublic class MovedAway {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    var k = new Key();\n    set.add(k);\n    k.n = 9;\n    System.out.println(set.contains(k));\n  }\n}\nclass Key {\n  int n = 5, days;\n  public int hashCode() { return n; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/36/SameBucket": {
+  "code": "import java.util.*;\npublic class SameBucket {\n  public static void main(String[] args) {\n    var set = new HashSet<Key>();\n    set.add(new Key(5));\n    set.add(new Key(6));\n    System.out.println(set.size());\n  }\n}\nclass Key {\n  int n;\n  Key(int n) { this.n = n; }\n  public int hashCode() { return 1; }\n  public boolean equals(Object o) {\n    return o instanceof Key x && x.n == n;\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "traps/36/TwiceInOne": {
+  "code": "import java.util.*;\npublic class TwiceInOne {\n  public static void main(String[] args) {\n    var days = List.of(7, 7);\n    System.out.println(days.size());\n    var set = Set.of(7, 7);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "duplicate element: 7",
+  "line": 6,
+  "out": "2\n"
+ },
+ "traps/36/WhatWasThere": {
+  "code": "import java.util.*;\npublic class WhatWasThere {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    System.out.println(\n        m.put(\"Dune\", 412));\n    System.out.println(\n        m.put(\"Dune\", 310));\n  }\n}",
+  "kind": "prints",
+  "out": "null\n412\n"
+ },
+ "traps/36/WhoeverComesFirst": {
+  "code": "import java.util.*;\npublic class WhoeverComesFirst {\n  public static void main(String[] args) {\n    Map<String, Integer> m =\n        new HashMap<>();\n    m.put(\"Emma\", 474);\n    m.put(\"Dune\", 412);\n    System.out.println(m);\n    System.out.println(\n        new TreeMap<>(m));\n  }\n}",
+  "kind": "prints",
+  "out": "{Dune=412, Emma=474}\n{Dune=412, Emma=474}\n"
+ },
+ "traps/37/BothEnds": {
+  "code": "import java.util.*;\npublic class BothEnds {\n  public static void main(String[] args) {\n    Deque<String> row =\n        new ArrayDeque<>();\n    row.offer(\"Emma\");\n    row.push(\"Dune\");\n    System.out.println(row);\n    System.out.println(row.pop());\n  }\n}",
+  "kind": "prints",
+  "out": "[Dune, Emma]\nDune\n"
+ },
+ "traps/37/NobodyCompares": {
+  "code": "import java.util.*;\npublic class NobodyCompares {\n  public static void main(String[] args) {\n    var shelf = new TreeSet<Book>();\n    var dune = new Book(\"Dune\");\n    shelf.add(dune);\n  }\n}\nrecord Book(String title) { }",
+  "kind": "throws",
+  "exception": "java.lang.ClassCastException",
+  "message": "class Book cannot be cast to class java.lang.Comparable (Book is in unnamed module of loader 'app'; java.lang.Comparable is in module java.base of loader 'bootstrap')",
+  "line": 6,
+  "out": ""
+ },
+ "traps/37/NobodyThere": {
+  "code": "import java.util.*;\npublic class NobodyThere {\n  public static void main(String[] args) {\n    Queue<String> row =\n        new ArrayDeque<>();\n    System.out.println(row.poll());\n    System.out.println(row.remove());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "line": 7,
+  "out": "null\n"
+ },
+ "traps/37/NotFound": {
+  "code": "import java.util.*;\npublic class NotFound {\n  public static void main(String[] args) {\n    var days = List.of(7, 14, 21);\n    int at = Collections.binarySearch(\n        days, 10);\n    System.out.println(at);\n  }\n}",
+  "kind": "prints",
+  "out": "-2\n"
+ },
+ "traps/37/SameRow": {
+  "code": "import java.util.*;\npublic class SameRow {\n  public static void main(String[] args) {\n    var days = new ArrayList<Integer>();\n    days.add(21);\n    days.add(14);\n    var back = days.reversed();\n    days.add(7);\n    System.out.println(back);\n  }\n}",
+  "kind": "prints",
+  "out": "[7, 14, 21]\n"
+ },
+ "traps/38/AllOfThem": {
+  "code": "import java.util.stream.*;\npublic class AllOfThem {\n  public static void main(String[] args) {\n    var list = Stream.of(474, 96, 310)\n        .sorted()\n        .limit(1)\n        .toList();\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "[96]\n"
+ },
+ "traps/38/NobodyAsked": {
+  "code": "import java.util.stream.*;\npublic class NobodyAsked {\n  public static void main(String[] args) {\n    Stream.of(\"Emma\", \"Dune\")\n        .peek(s -> System.out.println(s));\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "end\n"
+ },
+ "traps/38/OnlyOnce": {
+  "code": "import java.util.stream.*;\npublic class OnlyOnce {\n  public static void main(String[] args) {\n    var s = Stream.of(\"Emma\", \"Dune\");\n    System.out.println(s.toList());\n    System.out.println(s.toList());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "stream has already been operated upon or closed",
+  "line": 6,
+  "out": "[Emma, Dune]\n"
+ },
+ "traps/38/WhereItStops": {
+  "code": "import java.util.stream.*;\npublic class WhereItStops {\n  public static void main(String[] args) {\n    var list = Stream\n        .iterate(1, n -> n * 2)\n        .limit(4)\n        .toList();\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "[1, 2, 4, 8]\n"
+ },
+ "traps/38/WhoGoesBy": {
+  "code": "import java.util.stream.*;\npublic class WhoGoesBy {\n  public static void main(String[] args) {\n    var list = Stream.of(96, 310)\n        .peek(n -> System.out.println(n))\n        .filter(n -> n > 100)\n        .toList();\n    System.out.println(list);\n  }\n}",
+  "kind": "prints",
+  "out": "96\n310\n[310]\n"
+ },
+ "traps/39/ClosedList": {
+  "code": "import java.util.stream.*;\npublic class ClosedList {\n  public static void main(String[] args) {\n    var list = Stream.of(21, 14).toList();\n    System.out.println(list);\n    list.add(7);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.UnsupportedOperationException",
+  "line": 6,
+  "out": "[21, 14]\n"
+ },
+ "traps/39/ListOfLists": {
+  "code": "import java.util.*;\npublic class ListOfLists {\n  public static void main(String[] args) {\n    var all = List.of(\n        List.of(96, 310), List.of(88));\n    System.out.println(all.stream()\n        .map(x -> x.size()).toList());\n    System.out.println(all.stream()\n        .flatMap(x -> x.stream())\n        .toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[2, 1]\n[96, 310, 88]\n"
+ },
+ "traps/39/NoSuchSum": {
+  "code": "import java.util.*;\npublic class NoSuchSum {\n  public static void main(String[] args) {\n    int total = List.of(21, 14).stream()\n        .sum();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.resolve.location.args",
+    "line": 5,
+    "message": "cannot find symbol\n  symbol:   method sum()\n  location: interface java.util.stream.Stream<java.lang.Integer>"
+   }
+  ]
+ },
+ "traps/39/NotADouble": {
+  "code": "import java.util.stream.*;\npublic class NotADouble {\n  public static void main(String[] args) {\n    double days = IntStream.of(21, 14)\n        .average();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.OptionalDouble cannot be converted to double"
+   }
+  ]
+ },
+ "traps/39/NothingInside": {
+  "code": "import java.util.stream.*;\npublic class NothingInside {\n  public static void main(String[] args) {\n    var big = Stream.of(96, 88)\n        .filter(n -> n > 100)\n        .findFirst();\n    System.out.println(big.orElse(0));\n    System.out.println(big.get());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 8,
+  "out": "0\n"
+ },
+ "traps/39/StopsThere": {
+  "code": "import java.util.*;\npublic class StopsThere {\n  public static void main(String[] args) {\n    var pages = List.of(96, 310, 88);\n    System.out.println(pages.stream()\n        .filter(n -> n < 100).toList());\n    System.out.println(pages.stream()\n        .takeWhile(n -> n < 100)\n        .toList());\n  }\n}",
+  "kind": "prints",
+  "out": "[96, 88]\n[96]\n"
+ },
+ "traps/40/AlwaysTwo": {
+  "code": "import java.util.stream.*;\npublic class AlwaysTwo {\n  public static void main(String[] args) {\n    var m = Stream.of(96, 88).collect(\n        Collectors.partitioningBy(\n            n -> n > 100));\n    System.out.println(m.get(true));\n  }\n}",
+  "kind": "prints",
+  "out": "[]\n"
+ },
+ "traps/40/ListInEachKey": {
+  "code": "import java.util.stream.*;\npublic class ListInEachKey {\n  public static void main(String[] args) {\n    var m = Stream.of(\"Emma\", \"Dune\")\n        .collect(Collectors.groupingBy(\n            t -> t.length()));\n    String title = m.get(4);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 7,
+    "message": "incompatible types: java.util.List<java.lang.String> cannot be converted to java.lang.String"
+   }
+  ]
+ },
+ "traps/40/MaybeNothing": {
+  "code": "import java.util.stream.*;\npublic class MaybeNothing {\n  public static void main(String[] args) {\n    int total = Stream.of(21, 14)\n        .reduce((a, b) -> a + b);\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.util.Optional<java.lang.Integer> cannot be converted to int"
+   }
+  ]
+ },
+ "traps/40/SameKeyTwice": {
+  "code": "import java.util.stream.*;\npublic class SameKeyTwice {\n  public static void main(String[] args) {\n    var m = Stream.of(\"Emma\", \"Dune\")\n        .collect(Collectors.toMap(\n            t -> t.length(), t -> t));\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalStateException",
+  "message": "Duplicate key 4 (attempted merging values Emma and Dune)",
+  "line": 5,
+  "out": ""
+ },
+ "traps/40/StillADouble": {
+  "code": "import java.util.stream.*;\npublic class StillADouble {\n  public static void main(String[] args) {\n    var days = Stream.of(21, 14, 7)\n        .collect(\n            Collectors.averagingInt(\n                n -> n));\n    System.out.println(days);\n  }\n}",
+  "kind": "prints",
+  "out": "14.0\n"
  }
 } };

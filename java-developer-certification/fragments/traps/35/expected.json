@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"ByIndex.java","sha256":"cbc8a21b3e95d90de0bb00db8f90ca690aa62e83a6f341a1f621664d8039f500","kind":"prints","out":"[3]\n"},
+    {"file":"NothingGoesIn.java","sha256":"4871411712dc7795345f948383bc3eceaea53defe3e2a2e3a1c8391a7ea09d02","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":6,"out":"2\n"},
+    {"file":"OnlyObjects.java","sha256":"eebeb85d43abda2e64a90d0027ba88c5adfcecac6ab3ea32c30d9a4681e6e5bf","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: java.lang.Object[] cannot be converted to java.lang.String[]"}]},
+    {"file":"SameSize.java","sha256":"2e89dd80fab738d133ffba55c507cbb15360af1c8809ab8344102419a10a3c96","kind":"throws","exception":"java.lang.UnsupportedOperationException","line":7,"out":"[7, 14]\n"},
+    {"file":"WhileItWalks.java","sha256":"59c26743bea0c705c195c76206ea16b8b61f49ecdfa23097070f813d3b44b615","kind":"throws","exception":"java.util.ConcurrentModificationException","line":8,"out":""}
+  ]
+}

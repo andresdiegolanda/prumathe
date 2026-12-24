@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"BothEnds.java","sha256":"a4b05d39150dfd06c9881cf76f2548857775972be081f844e932ca08b404031d","kind":"prints","out":"[Dune, Emma]\nDune\n"},
+    {"file":"NobodyCompares.java","sha256":"37a89380de9442e62ab7d5e9e8f0a8bcb2f8f4303e6cc75d7e6cdfe3e5466b53","kind":"throws","exception":"java.lang.ClassCastException","message":"class Book cannot be cast to class java.lang.Comparable (Book is in unnamed module of loader 'app'; java.lang.Comparable is in module java.base of loader 'bootstrap')","line":6,"out":""},
+    {"file":"NobodyThere.java","sha256":"4770565a0c729e140454752fe1c754c56b515999c6ed37c30c8aeba9977883b4","kind":"throws","exception":"java.util.NoSuchElementException","line":7,"out":"null\n"},
+    {"file":"NotFound.java","sha256":"9686733557b69fff17163115fb8c1a8e65fa5532e003b785df3f6aecb115928c","kind":"prints","out":"-2\n"},
+    {"file":"SameRow.java","sha256":"295cb9d7ae4cea04b3ea80bd6ff0028151788a60b06321ea981a448662649246","kind":"prints","out":"[7, 14, 21]\n"}
+  ]
+}

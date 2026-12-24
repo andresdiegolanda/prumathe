@@ -56,7 +56,10 @@ const volumes = mounts.flatMap(([host, inside]) => ['-v', `${path.join(root, hos
 const commands = [];
 const recorded = [...withJava('labs/lessons', 'lessons'), ...withJava('fragments', 'fragments'), ...withJava('models', 'models')];
 for (const folder of recorded) commands.push(`echo && echo ${folder} && lab record ${folder}`);
-const traced = [...withJava('models', 'models').map((f) => [f, `traces/${path.posix.basename(f)}.js`]), ...['control', 'bank', 'traps'].flatMap((kind) => withJava(`fragments/${kind}`, `fragments/${kind}`).map((f) => [f, `traces/${kind}-${path.posix.basename(f)}.js`]))];
+// The recordings of the big picture are written beside their file, which is written once, at the end:
+// while this runs, the page of the big picture is still built from a whole file.
+const first = path.join(root, 'assets', 'traces', '.picture.js'), file = (f) => (path.posix.basename(f) === 'picture' ? '.picture' : path.posix.basename(f));
+const traced = [...withJava('models', 'models').map((f) => [f, `traces/${file(f)}.js`]), ...['control', 'bank', 'traps'].flatMap((kind) => withJava(`fragments/${kind}`, `fragments/${kind}`).map((f) => [f, `traces/${kind}-${path.posix.basename(f)}.js`]))];
 // What each lesson adds to the recordings: what its model shows, by the number of its programs.
 const more = new Map();
 for (const model of Object.values(ctx.window.JAVA_MODELS)) {
@@ -67,10 +70,15 @@ for (const model of Object.values(ctx.window.JAVA_MODELS)) {
 }
 const extra = (folder) => [...(more.get(path.posix.basename(folder)) ?? [])].sort().join(',');
 for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab traces ${folder} ${out} ${folder.replace(/^(models|fragments)\//, String())} ${extra(folder)}`);
-// In these programs of the big picture an object has fields of two classes, and its drawing says
-// which class each one is from: they are recorded once more, with the classes of each object.
-const LAYERED = ['Fixed', 'Layered'], again = path.join(root, 'assets', 'traces', '.chain.js');
-commands.push(`echo && echo models/picture, by classes && rm -rf /tmp/chain && mkdir -p /tmp/chain && cp ${LAYERED.map((n) => `models/picture/${n}.java`).join(' ')} /tmp/chain && lab traces /tmp/chain traces/.chain.js picture chain`);
+// These programs of the big picture are recorded once more, with what their drawing needs: chain,
+// the classes of an object that has fields of two; inside, what a collection keeps; lambdas, the
+// object of a lambda and what it captured; pipes, what went through each station of a stream.
+const EXTRAS = { Fixed: 'chain', Layered: 'chain', Room: 'inside', Titles: 'inside', Ends: 'inside', Flow: 'inside,pipes', Early: 'inside,pipes', Total: 'inside,pipes', Kept: 'lambdas' };
+const again = (k) => path.join(root, 'assets', 'traces', `.again-${k}.js`), sets = [...new Set(Object.values(EXTRAS))];
+sets.forEach((extras, k) => {
+  const names = Object.keys(EXTRAS).filter((n) => EXTRAS[n] === extras);
+  commands.push(`echo && echo models/picture, with ${extras} && rm -rf /tmp/again && mkdir -p /tmp/again && cp ${names.map((n) => `models/picture/${n}.java`).join(' ')} /tmp/again && lab traces /tmp/again traces/.again-${k}.js picture ${extras}`);
+});
 // The bytecode of the big picture: each program is compiled alone with javac, as the course
 // compiles it, and javap -c -l prints the code of its methods with the line each instruction
 // comes from. The JDK that did it is the one java -version names.
@@ -81,13 +89,15 @@ for (const [file] of BYTECODE) {
   commands.push(`echo && echo javap ${file} && rm -rf /tmp/bytecode && mkdir -p /tmp/bytecode && javac -d /tmp/bytecode ${file} && javap -c -l /tmp/bytecode/${base}.class > traces/.javap-${base}.txt`);
 }
 commands.push('java -version 2> traces/.javap-jdk.txt');
-docker(['run', '--rm', '--network', 'none', ...volumes, image, 'sh', '-c', commands.join(' && ')]);
+// They go in through its standard input: the command line of Windows ends at 32767 characters.
+docker(['run', '--rm', '-i', '--network', 'none', ...volumes, image, 'sh', '-c', 'eval "$(cat)"'], { input: commands.join(' && '), stdio: ['pipe', 'inherit', 'inherit'] });
 // A recording is one line of its file, which begins with its name.
 const drawn = path.join(root, 'assets', 'traces', 'picture.js'), named = (l) => /^"picture\/\w+": /.exec(l)?.[0];
-const byClass = new Map(fs.readFileSync(again, 'utf8').split('\n').filter(named).map((l) => [named(l), l]));
-if (byClass.size !== LAYERED.length) throw new Error('some program of the big picture was not recorded by classes');
-fs.writeFileSync(drawn, fs.readFileSync(drawn, 'utf8').split('\n').map((l) => byClass.get(named(l)) ?? l).join('\n'));
-fs.rmSync(again);
+const fuller = new Map(sets.flatMap((_, k) => fs.readFileSync(again(k), 'utf8').split('\n').filter(named).map((l) => [named(l), l])));
+if (fuller.size !== Object.keys(EXTRAS).length) throw new Error('some program of the big picture was not recorded with what it needs');
+fs.writeFileSync(drawn, fs.readFileSync(first, 'utf8').split('\n').map((l) => fuller.get(named(l)) ?? l).join('\n'));
+fs.rmSync(first);
+sets.forEach((_, k) => fs.rmSync(again(k)));
 const jdk = /\(build ([^)]+)\)/.exec(fs.readFileSync(temp('jdk'), 'utf8'))?.[1];
 if (!jdk) throw new Error('java -version did not name the JDK');
 const bytecode = {};

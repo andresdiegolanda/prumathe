@@ -1,0 +1,22 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-23",
+  "fragments": [
+    {"file":"q1.java","sha256":"f670f580b84967f1366d334103cecf1efabef1081259d08547d4a962c79c2c57","kind":"prints","out":"ab\n"},
+    {"file":"q2.java","sha256":"941c395e2e23ac80f1a2d51e3da7bbff0198b98bec6f47c15b82a6f90208d18f","kind":"prints","out":"\n"},
+    {"file":"q2a.java","sha256":"500272754e1d6eb169b2dc33ba6d70b8f61d47cbfd4d5588771cd491891fabff","kind":"prints","out":"\n"},
+    {"file":"q2b.java","sha256":"7675f3bacf273c190a57beb70a714e139069f697081ec9c3aa3cd280b18ffec7","kind":"prints","out":"12\n"},
+    {"file":"q2c.java","sha256":"c9dc8eaa312d11b716cc4688c5011711c241c651c960f4cd0e0c5548ea08f920","kind":"prints","out":"\n"},
+    {"file":"q2d.java","sha256":"d5de65c97249460f6bee8188dce92384ba07825cc39db78cff39ec5c333c9563","kind":"prints","out":"12\n"},
+    {"file":"q3.java","sha256":"762118d39808583673be9f280d90a68e7e092de2c3f0130355d20ef9b7536232","kind":"prints","out":"[a, b, c]\n"},
+    {"file":"q4.java","sha256":"58ea6a98ed4da941a0d8fae1143f550cb0d80c2386d879ddb9821c619c46eed1","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":6,"message":"cannot find symbol\n  symbol:   variable t\n  location: class Main"}]},
+    {"file":"q4a.java","sha256":"29a9e91efbf42d413c8a56389960d256172378b15037b7560abde10ef92e52e5","kind":"throws","exception":"java.lang.IllegalStateException","message":"stream has already been operated upon or closed","line":5,"out":""},
+    {"file":"q4b.java","sha256":"829df99eb0a88cea83197c2eefd79ad69bcd55b79d10a2e4bbedd93728abfa00","kind":"prints","out":"[2, 3]\n"},
+    {"file":"q4c.java","sha256":"103d2cce31ecba3369d5b21dfbfaf53301d36046b9c5f70b0d5f8da415b251eb","kind":"prints","out":"[3, 4]\n"},
+    {"file":"q4d.java","sha256":"867a8c36404c53c9ab93d0a4c0dfeed9fc166fabfe04f9f88c14072201e80471","kind":"throws","exception":"java.lang.IllegalStateException","message":"stream has already been operated upon or closed","line":5,"out":""},
+    {"file":"q5.java","sha256":"a08138b596f7b1c53edeaef5e9bc94094f60a6bc7b8fdd58b21995df578fda28","kind":"prints","out":"2 1\n"},
+    {"file":"q6.java","sha256":"556c828adbb34c7e2366935268ac7000d842f9e333e52b3c5c67e66a8d9b97b1","kind":"prints","out":"54 [50, 40]\n"},
+    {"file":"q7.java","sha256":"d2db3eee2bcf4d4a0df9c4716c01719071890ca8d26276e156120eb254327ba8","kind":"prints","out":"[1, 3, 9]\n"},
+    {"file":"q8.java","sha256":"370841ffa2ddca21642fa0e3e17279d5d7921a8d18d5a18de25e136b827d48cf","kind":"prints","out":"[1, 4] [1, 2]\n"}
+  ]
+}
