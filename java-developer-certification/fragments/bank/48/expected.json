@@ -1,0 +1,30 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"19631b53291f9ba9f3fb9f75c6acddc46fef238d42bc764e58d45db8b384f618","kind":"prints","out":"1 true\n"},
+    {"file":"q2.java","sha256":"f0da3ebffe4b330c5b4235f21b5e8e6f2346f86c0082eb4e3371d68677c6f890","kind":"compile-error","errors":[{"code":"compiler.err.cant.apply.symbol","line":5,"message":"method relativize in interface java.nio.file.Path cannot be applied to given types;\n  required: java.nio.file.Path\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"}]},
+    {"file":"q2a.java","sha256":"82946ed538a40b12abb17d2e4a3506a3abd20c82072ce517da4334d38666a2e4","kind":"prints","out":"ok\n"},
+    {"file":"q2b.java","sha256":"b07c632de5fd685d42cab848a847d6b71eb86dd53932deae401f1b9cb8f20256","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'other' is different type of Path","line":5,"out":""},
+    {"file":"q2c.java","sha256":"e927ebc0a55387410daebc014d127ef4ed13b67210b0982876f972889c7321ac","kind":"prints","out":"ok\n"},
+    {"file":"q2d.java","sha256":"35da4b885806fdb5398c3841fc8538c50f21f1b3fe524a3a83b37a348942939d","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'other' is different type of Path","line":5,"out":""},
+    {"file":"q3.java","sha256":"f3de582a2da40f5e4bfd9d128a1fb497d150dad3d8bc867bb995ca6376ddbfe2","kind":"prints","out":"2\n"},
+    {"file":"q4.java","sha256":"f7a98334d12a846ca89dde11d588a1e1a971a949f6675c7c0246f82782b709c5","kind":"prints","out":"ok\n"},
+    {"file":"q4a.java","sha256":"823a5878b57523be0d225c8aca96d1597c656c54c3291803807a325db0a947ae","kind":"prints","out":"ok\n"},
+    {"file":"q4b.java","sha256":"2442e9196b630dfc82d0456b6d294e7a5bda7962a15f4d7eafe863e8ba82305c","kind":"throws","exception":"java.nio.file.NoSuchFileException","message":"nothing","line":6,"out":""},
+    {"file":"q4c.java","sha256":"3162f8df340faf11cf3ef2bbe67fb4b6edf445b2ff407724f6710cf45e3688cf","kind":"prints","out":"ok\n"},
+    {"file":"q4d.java","sha256":"e594781cf404d4040e9731c38c4e17cca55beede7fc511aee669d3710868c944","kind":"throws","exception":"java.nio.file.NoSuchFileException","message":"nothing","line":6,"out":""},
+    {"file":"q5.java","sha256":"17f0e99ab70e096f83084c0455f1388b3d25731ccb8c35b100460cf185e7c8f4","kind":"prints","out":"2 b\n"},
+    {"file":"q6.java","sha256":"443b04fdd847e87790bdc4471652bdd3122b6fd6fc221f7a9a61f62dea7dbe76","kind":"prints","out":"ok\n"},
+    {"file":"q6a.java","sha256":"aba158d762c7cb0840f00d75ce4afe3de5989d5beac6e2c8320f89934717a4df","kind":"throws","exception":"java.nio.file.DirectoryNotEmptyException","message":"box","line":9,"out":""},
+    {"file":"q6b.java","sha256":"15ed6dab47d59fb6d62e039aaef0d79c90d6e993f623d5008a9d597567117531","kind":"prints","out":"ok\n"},
+    {"file":"q6c.java","sha256":"dfeb7b9224af4cd002efe20d51f226c06b605cc787ce07cf60bc480d0938a738","kind":"throws","exception":"java.nio.file.DirectoryNotEmptyException","message":"box","line":9,"out":""},
+    {"file":"q6d.java","sha256":"350382f69f6dec302ad168731a2d366908e487b747ff17cb7df83aaf034f2e86","kind":"prints","out":"ok\n"},
+    {"file":"q7.java","sha256":"d23ffb70281e7ef869b9869a828b7206907d0257d31301690933832719c64554","kind":"prints","out":"4 2\n"},
+    {"file":"q8.java","sha256":"ae0d87098c8a5e2cc0e8633b878b7544dbccb666832ceb36c101b3418e53572d","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":10,"message":"illegal start of expression"}]},
+    {"file":"q8a.java","sha256":"a9143d6827840319305bbb66e86ff32310ac54c0d7c13c2a1c52d3ddb06d5876","kind":"prints","out":"2\n"},
+    {"file":"q8b.java","sha256":"8c3f459749fd6bee782e7b79d7ebb7a404bec74c5756a2d14e576830e9b77db5","kind":"prints","out":"3\n"},
+    {"file":"q8c.java","sha256":"6ca705084e81c7c20ade0f47dc26f2bbc449e2e65ad8e0eb1793686471378f89","kind":"prints","out":"2\n"},
+    {"file":"q8d.java","sha256":"2f5e128ca7a7849341ec10c9ec917aa7c7cde7945b9eb3277a4abe2df6046e77","kind":"prints","out":"1\n"}
+  ]
+}

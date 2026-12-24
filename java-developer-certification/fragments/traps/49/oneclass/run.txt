@@ -1,0 +1,1 @@
+javac -d out module-info.java lib/Box.java

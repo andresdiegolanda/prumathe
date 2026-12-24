@@ -24,33 +24,38 @@ window.JAVA_LUPAS = (() => {
      step of the magnifier is on it, and so does a line that a step names in shows: [10]. The body
      of main loses its four spaces, and a method or a field of the class its two. */
   function rowsOf(trace, used) {
-    const rows = [];
-    let inMain = false, inClass = true;
+    const rows = [], ondisk = !!trace.steps?.[0]?.files;
+    let inMain = false, inClass = true, helper = false;
     trace.source.forEach((s, k) => {
       const n = k + 1, main = /static void main\(/.test(s);
+      // A program that leaves files: its method that writes them is not drawn, the files are.
+      if (ondisk && (helper || /^ {2}static void (?!main\()/.test(s))) {
+        helper = !/^ {2}\}$/.test(s);
+        return;
+      }
       if (/^class /.test(s)) inClass = false;
       if (!used.has(n) && (main || !inClass || /^\s*\}?$/.test(s) || /^(import|public class| {6}throws) /.test(s))) {
         if (main) inMain = true;
         else if (/^ {2}\}$/.test(s)) inMain = false;
         return;
       }
-      rows.push([n, s.slice(inMain ? 4 : inClass ? 2 : 0)]);
+      rows.push([n, s.slice(Math.min(/^ */.exec(s)[0].length, inMain ? 4 : inClass ? 2 : 0))]);
       if (/^ {2}\}$/.test(s)) inMain = false;
     });
     return rows;
   }
+  const fold = (l, cls, room = 40) => {
+    const out = [];
+    let rest = l;
+    while (rest.length > room) {
+      const at = rest.lastIndexOf(' ', room), k = at > 14 ? at : room;
+      out.push([rest.slice(0, k), cls]);
+      rest = rest.slice(k).trimStart();
+    }
+    return [...out, [rest, cls]];
+  };
   // The console: what the program printed, and the error in red, cut in lines that fit.
   function consoleOf(trace, s) {
-    const fold = (l, cls) => {
-      const out = [];
-      let rest = l;
-      while (rest.length > 40) {
-        const at = rest.lastIndexOf(' ', 40), k = at > 14 ? at : 40;
-        out.push([rest.slice(0, k), cls]);
-        rest = rest.slice(k).trimStart();
-      }
-      return [...out, [rest, cls]];
-    };
     if (trace.kind === 'compile-error') return trace.errors.flatMap((x) => fold(`${trace.file}:${x.line}: error: ${x.message.split('\n')[0]}`, 'lm-bad'));
     const out = s.out ? s.out.replace(/\n$/, '').split('\n').map((l) => [l, 'lm-out']) : [];
     return s.exception ? [...out, ...fold(`${s.exception.type}: ${s.exception.message}`, 'lm-bad')] : out;
@@ -58,13 +63,31 @@ window.JAVA_LUPAS = (() => {
   // The wrappers that only went through a collection or a stream are not drawn: no variable held them.
   const shown = (s) => {
     const own = s.pipe || s.heap.some((o) => o.inside);
-    return s.heap.filter((o) => !(s.exception && s.exception.ref === o.id) && !(own && o.gone && o.type === 'Integer'));
+    const all = s.heap.filter((o) => !(s.exception && s.exception.ref === o.id) && !(own && o.gone && o.type === 'Integer'));
+    return s.files ? all.filter((o) => !o.gone && !within(s, o)).map((o) => ({ ...o, rows: keptIn(s, o), fields: o.fields?.map((f) => f.slice(0, 3)) })) : all;
   };
+  /* In a program that reads or writes files: a stream that only another stream reaches is drawn in
+     the box of that one; and the box of a stream, a path, a Locale or a bundle has rows, a text or
+     an arrow with its name. */
+  const held = (s, o) => s.stack.some((f) => f.vars.some((v) => v[2] === '@' + o.id));
+  const within = (s, o) => !!o.io && !held(s, o) && s.heap.some((x) => !x.gone && x.io?.over === '@' + o.id);
+  const sentIn = (o) => o.io.sent.map((x) => `${x.type} ${x.fields.map((f) => f.join('=')).join(' ')}`);
+  const bundleName = (b) => b.name + (b.locale && '_' + b.locale);
+  function keptIn(s, o) {
+    if (o.path !== undefined) return [[o.path]];
+    if (o.type === 'Locale') return [[o.text]];
+    if (o.bundle) return [...o.bundle.keys.map((k) => [k.join('=')]), ...(o.bundle.parent ? [['parent', o.bundle.parent]] : [])];
+    if (!o.io) return undefined;
+    const inner = o.io.over && s.heap.find((x) => '@' + x.id === o.io.over);
+    if (inner) return within(s, inner) ? [['→ ' + inner.type], [inner.io.file ?? '…']] : [['over', o.io.over]];
+    return o.io.sent?.length ? sentIn(o).map((x) => [x]) : [['…']];
+  }
   // What a collection keeps, drawn in its box: boxes in a row, the buckets of a map or, of a stream, whether it was used.
   const insideTall = (q) => (q.kind === 'buckets' ? 11 + ROW * Math.max(1, q.rows.reduce((n, r) => n + r[1].length, 0)) : q.kind === 'stream' ? 16 : 26);
   // The classes the fields of the object come from, from the top down, when they are more than one.
   const partsOf = (o) => (o.fields?.some((f) => f[3]) ? o.chain.filter((c) => o.fields.some((f) => (f[3] ?? o.type) === c)) : []);
-  const tall = (o) => HEAD + (o.inside ? insideTall(o.inside) : o.lambda ? (o.lambda.text ? 14 : 3) + ROW * o.fields.length : o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
+  const rowTall = (r) => (r.length > 1 ? ROW : PART);
+  const tall = (o) => HEAD + (o.rows ? 3 + o.rows.reduce((h, r) => h + rowTall(r), 0) : o.inside ? insideTall(o.inside) : o.lambda ? (o.lambda.text ? 14 : 3) + ROW * o.fields.length : o.items ? 26 : o.fields ? 3 + ROW * o.fields.length + PART * partsOf(o).length : 16);
 
   /* With several threads: a stack for each one, one below the other, with its name, its state and the
      line it is at; the carriers of the virtual ones under them; and on the heap, who has the monitor
@@ -116,6 +139,28 @@ window.JAVA_LUPAS = (() => {
     return txt(p.x + 6, y + 9, `monitor: ${who}`, 8.4, o.owner === undefined ? 'lm-mute' : 'lm-type') + (at.length ? txt(p.x + 6, y + 20, `${t('blocked', 'bloqueado')}: ${at.join(', ')}`, 8.4, 'lm-red') : '');
   };
 
+  /* Under the stack of a program with files: what there is on the disk or, once getBundle has
+     answered, the files it looks for, in order: the ones of the Locale asked for and, if none of
+     them is there, the ones of the default Locale, and the base one, the parent, at the end. */
+  const localesOf = (name, tag) => tag.split('_').map((_, k, all) => name + '_' + all.slice(0, all.length - k).join('_'));
+  function underOf(s) {
+    const files = s.files.map(([name, , text]) => [name.replace(/\.properties$/, ''), text ?? '']), last = s.locale ? [['default ' + s.locale]] : [];
+    const found = s.heap.find((o) => !o.gone && o.bundle && held(s, o))?.bundle;
+    if (!found) return [...files, ...last];
+    const asked = localesOf(found.name, s.heap.find((o) => !o.gone && o.type === 'Locale').text), at = bundleName(found);
+    const names = [...asked, ...(asked.includes(at) ? [] : localesOf(found.name, s.locale)), found.name];
+    return [...names.map((n) => [n, files.find((f) => f[0] === n)?.[1], n === at]), ...last];
+  }
+  function diskOf(s, lay, t) {
+    const rows = underOf(s), y = lay.pipe + 2, search = rows.some((r) => r.length > 2);
+    if (!rows.length) return '';
+    return `<g data-box="" class="lm-statics"><rect x="${STACK.x}" y="${r1(y)}" width="${STACK.w}" height="${13 + PART * rows.length}" rx="4"/>${txt(STACK.x + 6, y + 9, search ? t('the search', 'la búsqueda') : t('on the disk', 'en el disco'), 7.8, 'lm-type')}${rows.map(([name, text, on], k) => {
+      const ry = y + 19 + k * PART;
+      if (name.startsWith('default ')) return txt(STACK.x + 6, ry, t('default: ', 'por defecto: ') + name.slice(8), 7.4, 'lm-mute');
+      return (on ? `<g><rect class="lm-row-on" x="${STACK.x + 1}" y="${r1(ry - 8)}" width="${STACK.w - 2}" height="${PART}"/></g>` : '') + txt(STACK.x + 6, ry, name, 7.4, text === undefined ? 'lm-mute' : 'lm-code') + txt(STACK.x + STACK.w - 20, ry, text ?? t('no file', 'no está'), 7, text === undefined ? 'lm-mute' : 'lm-code', ' text-anchor="end"');
+    }).join('')}</g>`;
+  }
+
   /* What the steps of one program share, so that nothing moves from one to the next: the rows of
      the code, the place of every object and the height of the drawing. */
   function layout(trace, steps, named = []) {
@@ -127,7 +172,7 @@ window.JAVA_LUPAS = (() => {
     let y = TOP;
     for (const o of [...objects.values()].sort((a, b) => a.id - b.id)) {
       // A collection can grow from one step to another: its box has the height of the tallest one.
-      const h = o.inside ? Math.max(...steps.flatMap(shown).filter((q) => q.id === o.id).map(tall)) : tall(o) + (guarded.has(o.id) ? GUARD : 0);
+      const h = o.inside || o.rows ? Math.max(...steps.flatMap(shown).filter((q) => q.id === o.id).map(tall)) : tall(o) + (guarded.has(o.id) ? GUARD : 0);
       place.set(o.id, { x: HEAP.x, y, w: HEAP.w, h });
       y += h + 9;
     }
@@ -144,7 +189,8 @@ window.JAVA_LUPAS = (() => {
     }
     const stack = lanes.length ? under + (carriers ? CARRIERS : 0) : Math.max(...steps.map((s) => TOP + s.stack.reduce((h, f) => h + HEAD + 4 + ROW * f.vars.length + 6, 0)));
     const stations = Math.max(0, ...(trace.pipes || []).map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1)));
-    const h = Math.max(code + 6 + lines * 10.5 + 8, stack + (stations ? 16 + PIPE * stations : 0), y - 9) + 3;
+    const files = Math.max(0, ...steps.filter((s) => s.files).map((s) => underOf(s).length));
+    const h = Math.max(code + 6 + lines * 10.5 + 8, stack + (stations ? 16 + PIPE * stations : files ? 17 + PART * files : 0), y - 9) + 3;
     return { rows, size, place, classes, code, h, pipe: stack, lanes, under, carriers, guarded };
   }
 
@@ -239,10 +285,16 @@ window.JAVA_LUPAS = (() => {
       const p = lay.place.get(o.id), old = prev?.heap.find((q) => q.id === o.id), shared = o.pool && !o.pool.state ? 'pool' : o.cache ? t('cache', 'caché') : '';
       const cls = o.gone ? 'lm-lost' : prev && !old ? 'lm-born' : shared ? 'lm-shared' : 'lm-obj';
       const parts = partsOf(o), bands = parts.map((c, k) => [c, p.y + HEAD + k * PART + ROW * o.fields.findIndex((f) => (f[3] ?? o.type) === c)]);
-      const name = (o.items ? o.type.replace('[]', `[${o.items.length}]`) : s.threads ? TYPES[o.type] ?? o.type : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
-      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${s.threads && o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, sharedOf(s, o, t), o.pool?.state ? 7.4 : 8.4, 'lm-code', ' text-anchor="middle"') : o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque && !o.inside ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
+      const name = (o.bundle ? 'bundle ' + bundleName(o.bundle) : o.items ? o.type.replace('[]', `[${o.items.length}]`) : s.threads ? TYPES[o.type] ?? o.type : o.type) + (shared ? ' · ' + shared : o.gone ? t(' · lost', ' · perdido') : '');
+      out += `<g data-box="" class="${cls}"><rect x="${p.x}" y="${r1(p.y)}" width="${p.w}" height="${p.h}" rx="4"/><path class="lm-head" d="M${p.x} ${r1(p.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${p.w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(p.x + 6, p.y + 9.5, cut(name, 19), 8.4, 'lm-class')}${bands.map(([c, by]) => `<path class="lm-head" d="M${p.x} ${r1(by + 1)}h${p.w}v${PART - 1}h-${p.w}z"/>${txt(p.x + 6, by + 9, t('from ', 'de ') + c, 7.8, 'lm-class')}`).join('')}${s.threads && o.opaque ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, sharedOf(s, o, t), o.pool?.state ? 7.4 : 8.4, 'lm-code', ' text-anchor="middle"') : o.rows ? '' : o.text !== undefined && !o.fields ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, `"${o.text}"`, 8.8, 'lm-code', ' text-anchor="middle"') : o.opaque && !o.inside ? txt(p.x + p.w / 2, p.y + HEAD + 10.5, '…', 9, 'lm-mute', ' text-anchor="middle"') : ''}</g>`;
       if (lay.guarded.has(o.id)) out += guardOf(s, o, p, t);
-      if (o.inside) out += insideOf(o, p, old, value, t);
+      if (o.rows) {
+        let ry = p.y + HEAD + 1;
+        for (const [text, to] of o.rows) {
+          out += txt(p.x + 6, ry + (to ? 10 : 8.5), !to ? text : text === 'over' ? t('over', 'sobre') : t('parent', 'padre'), Math.min(8.2, (p.w - 10) / (text.length * WIDE)), 'lm-code') + (to ? value(p.x + p.w - 47, ry + 1, 42, 13, to, false, p) : '');
+          ry += to ? ROW : PART;
+        }
+      } else if (o.inside) out += insideOf(o, p, old, value, t);
       else if (o.lambda) out += lambdaOf(o, p, value, t);
       else if (o.items) {
         const cw = Math.min(30, (p.w - 8) / o.items.length);
@@ -257,6 +309,7 @@ window.JAVA_LUPAS = (() => {
       }
     }
     out += pipeOf(trace, s, lay, t);
+    if (s.files) out += diskOf(s, lay, t);
     // The classes: one box per static field, for the class and not for an object.
     if (s.statics.length) {
       out += `<g data-box="" class="lm-statics"><rect x="${HEAP.x}" y="${r1(lay.classes)}" width="${HEAP.w}" height="${15 + ROW * s.statics.length}" rx="4"/>${txt(HEAP.x + 6, lay.classes + 10, t('class ', 'clase ') + s.statics[0][0], 8.4, 'lm-type')}</g>`;
@@ -289,12 +342,90 @@ window.JAVA_LUPAS = (() => {
     const before = trace.steps[index - 1], heap = before.heap.map((o) => (o.inside?.kind === 'stream' ? s.heap.find((x) => x.id === o.id) : o));
     return { ...before, heap, line: trace.pipes[s.pipe.pipe].stations[e[0]].line, pipe: s.pipe, seen, out: s.out.slice(0, e[2]) };
   }
+  /* A program that is a folder of modules, after one of its commands: the lines that matter of the
+     files it shows, with the number they have in their file; the command and what it printed; each
+     module with what it exports, uses and provides, and an arrow to each module it reads; and what
+     the commands left, when it is more than class files. */
+  function linesIn(trace) {
+    const rows = [];
+    let n = 0, main = false;
+    trace.source.forEach((s, k) => {
+      const file = /^\/\/ (.*)$/.exec(s)?.[1];
+      if (file) {
+        main = !file.endsWith('module-info.java');
+        n = 0;
+        return rows.push([k + 1, '', file]);
+      }
+      n++;
+      if (!/^\s*\}?$|^package |^public class |static void main\(/.test(s)) rows.push([k + 1, n, s.slice(main ? 4 : 0)]);
+    });
+    return rows;
+  }
+  const saidBy = (s) => (!s.run ? [] : [...fold('$ ' + s.run, 'lm-mute', 38), ...(s.exit ? fold(s.out.split('\n')[0].replace(/^.*\//, ''), 'lm-bad', 38) : s.out ? s.out.trimEnd().split('\n').map((l) => [l, 'lm-out']) : [])]);
+  const leftBy = (trace, s) => [...new Set(s.files.filter((f) => ![...trace.others, ...trace.source.map((l) => l.slice(3))].includes(f)).map((f) => f.replace(/\/.*/, '/')))];
+  function modulesOf(trace, s, t) {
+    if (/^java -cp /.test(s.run)) return [{ name: t('unnamed module', 'módulo sin nombre'), rows: [[s.run.split(' ')[2], 'lm-code']] }];
+    const own = s.reads?.find((m) => m.automatic);
+    if (own) return [{ name: own.name, rows: [[t('automatic', 'automático'), 'lm-type']] }];
+    const first = trace.declared.find((m) => m.name === 'shop') ?? trace.declared[0], near = first.requires.map((r) => r[0]);
+    const used = new Set(trace.declared.flatMap((m) => m.uses)), rank = (m) => (m === first ? 0 : near.includes(m.name) ? 1 : 2);
+    return [...trace.declared].sort((a, b) => rank(a) - rank(b)).map((m) => ({
+      name: m.name,
+      found: /^java /.test(s.run) && m.provides.some((p) => used.has(p[0])),
+      reads: s.run ? s.reads?.find((r) => r.name === m.name)?.reads ?? m.requires.map((r) => r[0]) : [],
+      rows: [
+        ...(m.exports.length ? m.packages.map((p) => (m.exports.some((e) => e[0] === p) ? ['exports ' + p, 'lm-code'] : [p + t(' · closed', ' · cerrado'), 'lm-red'])) : [[t('exports nothing', 'no exporta nada'), 'lm-mute']]),
+        ...m.uses.map((u) => ['uses ' + u, 'lm-type']), ...m.provides.flatMap((p) => ['provides ' + p[0], '  with ' + p[1].join(', ')].map((x) => [x, 'lm-type'])),
+      ],
+    }));
+  }
+  function projectFig(trace, s, steps) {
+    const rows = linesIn(trace), code = TOP + rows.length * LINE + 8, size = Math.min(9.2, (CODE.w - 22) / (Math.max(...rows.map((r) => r[2].length)) * WIDE));
+    const lines = Math.max(1, ...steps.map((x) => saidBy(x).length)), extra = steps.some((x) => leftBy(trace, x).some((f) => f !== 'out/')), high = (m) => HEAD + 4 + PART * m.rows.length;
+    const same = (en) => en, under = Math.max(...steps.map((x) => modulesOf(trace, x, same).reduce((y, m, k) => (k === 1 ? Math.max(y, TOP + high(m)) : k > 1 ? y + 18 + high(m) : TOP + high(m)), 0)));
+    const h = Math.max(code + 6 + lines * 10.5 + 8, under + (extra ? 34 : 0)) + 3;
+    return (t) => {
+      const at = (k) => TOP + 11 + k * LINE, said = saidBy(s), y = code + 6, boxes = new Map(), left = leftBy(trace, s), was = steps[steps.indexOf(s) - 1];
+      let out = label(CODE.x + 4, 9, t('CODE', 'CÓDIGO'), 'gl-s gl-m') + label(STACK.x + 4, 9, t('MODULES', 'MÓDULOS'), 'gl-s gl-m');
+      out += `<g data-box="" class="lm-panel"><rect x="${CODE.x}" y="${TOP}" width="${CODE.w}" height="${r1(code - TOP)}" rx="4"/>${rows.map(([k, n, l], i) => (n === '' ? txt(CODE.x + 6, at(i), l, 7.8, 'lm-type') : (k === s.line ? `<rect class="lm-row-bad" x="${CODE.x + 1}" y="${r1(at(i) - 8.4)}" width="${CODE.w - 2}" height="${LINE}"/>` : '') + txt(CODE.x + 14, at(i), n, 7.5, 'lm-num', ' text-anchor="end"') + txt(CODE.x + 19, at(i), l, size, 'lm-code'))).join('')}</g>`;
+      out += `<g data-box="" class="lm-console"><rect x="${CODE.x}" y="${r1(y)}" width="${CODE.w}" height="${r1(h - y - 1)}" rx="4"/>${said.length ? said.map(([l, cls], k) => txt(CODE.x + 7, y + 11.5 + k * 10.5, l, 8.4, cls)).join('') : txt(CODE.x + 7, y + 11.5, t('no command has run', 'no corrió ningún comando'), 8.4, 'lm-mute')}</g>`;
+      let my = TOP;
+      modulesOf(trace, s, t).forEach((m, k) => {
+        const x = k ? HEAP.x : STACK.x, w = k ? HEAP.w : STACK.w, b = { x, y: k > 1 ? my + 18 : TOP, w, h: high(m), m };
+        if (k) my = b.y + b.h;
+        boxes.set(m.name, b);
+        out += `<g data-box="" class="${m.found ? 'lm-born' : 'lm-obj'}"><rect x="${x}" y="${r1(b.y)}" width="${w}" height="${b.h}" rx="4"/><path class="lm-head" d="M${x} ${r1(b.y + HEAD - 1)}v${-(HEAD - 5)}a4 4 0 0 1 4 -4h${w - 8}a4 4 0 0 1 4 4v${HEAD - 5}z"/>${txt(x + 6, b.y + 9.5, m.name, 8.4, 'lm-class')}${m.rows.map(([l, cls], i) => txt(x + 6, b.y + HEAD + 9 + i * PART, l, Math.min(8, (w - 9) / (l.length * WIDE)), cls)).join('')}</g>`;
+      });
+      for (const a of boxes.values()) for (const name of a.m.reads ?? []) {
+        const b = boxes.get(name);
+        if (!b) continue;
+        const x = a.x + a.w / 2, down = b.y > a.y;
+        if (a.x === b.x) out += `<path class="lm-arrow" d="M${x} ${r1(down ? a.y + a.h : a.y)}V${r1(down ? b.y - 6 : b.y + b.h + 6)}"/><path class="lm-tip" d="M${x} ${r1(down ? b.y - 1 : b.y + b.h + 1)}l-3 ${down ? -6.5 : 6.5}h6z"/>`;
+        else if (b.y === a.y) out += `<path class="lm-arrow" d="M${a.x + a.w} ${r1(a.y + 6.5)}H${b.x - 6}"/><path class="lm-tip" d="M${b.x - 1} ${r1(b.y + 6.5)}l-6.5 -3v6z"/>`;
+        else out += `<path class="lm-arrow" d="M${x} ${r1(a.y + a.h)}V${r1(b.y + 6.5)}H${b.x - 6}"/><path class="lm-tip" d="M${b.x - 1} ${r1(b.y + 6.5)}l-6.5 -3v6z"/>`;
+      }
+      if (extra) {
+        out += `<g data-box="" class="lm-statics"><rect x="${STACK.x}" y="${r1(under + 8)}" width="${HEAP.x + HEAP.w - STACK.x}" height="25" rx="4"/>${txt(STACK.x + 6, under + 17, t('on the disk', 'en el disco'), 7.8, 'lm-type')}`;
+        let x = STACK.x + 6;
+        for (const f of left) {
+          out += txt(x, under + 28, f, 8.2, was && !leftBy(trace, was).includes(f) ? 'lm-type' : 'lm-code');
+          x += f.length * 4.95 + 12;
+        }
+        out += '</g>';
+      }
+      return svg(W, r1(h), out);
+    };
+  }
   // The steps of a magnifier, drawn: the ones of the same program share their layout.
   function drawn(steps) {
     const at = (s) => passed(traces[s.key], stepOf(traces[s.key], s.which), s.which.seen);
     return steps.map((st, i) => {
       if (!st.key) return st;
       const trace = traces[st.key];
+      if (trace.project) {
+        const mine = steps.filter((x) => x.key === st.key).map((x) => trace.steps[stepOf(trace, x.which)]), index = stepOf(trace, st.which), s = trace.steps[index];
+        return { ...fig(projectFig(trace, s, mine), st.caption), run: { key: st.key, step: index, line: s.line && linesIn(trace).find((r) => r[0] === s.line)[1], sees: st.sees } };
+      }
       if (trace.kind === 'compile-error') {
         // The message goes beside the code, and not below: the box has to fit next to its piece.
         const line = trace.errors[0].line, empty = { line, out: '', stack: [], heap: [], statics: [] }, lay = layout(trace, [empty]);
@@ -321,9 +452,25 @@ window.JAVA_LUPAS = (() => {
      With several threads, thread t, its state; thread t.line, the line it is at; thread t.frames,
      its calls; t/n, a variable of its last frame; main.box.monitor, who has it, and main.box.blocked,
      who waits for it; main.f.value, what a Future holds; main.pool.state and main.pool.queue; and
-     carrier 1, the thread mounted on it. */
+     carrier 1, the thread mounted on it.
+     In a program with files: disk, their names; default, the default Locale; main.p.path;
+     main.out.wraps, the stream it writes to or reads from, and main.in.wraps.file; main.bytes.sent,
+     the objects that went in the bytes with the fields that did; main.b.name, main.b.parent and
+     main.b.<hi>, the text that the bundle itself has for a key. In one that is a folder: run, exit
+     and out, of the command; error, the first one that javac gave; shop reads, the modules it reads;
+     old automatic; and file hi.jar, whether it is there. */
   function look(s, path) {
     if (path === 'out') return s.out;
+    if (s.files) {
+      const module = /^(\S+) (reads|automatic)$/.exec(path), m = module && s.reads?.find((x) => x.name === module[1]);
+      if (module) return module[2] === 'reads' ? m?.reads.join(', ') : m && String(!!m.automatic);
+      if (path.startsWith('file ')) return String(s.files.some((f) => f === path.slice(5)));
+      if (path === 'disk') return s.files.map((f) => f[0]).join(', ');
+      if (path === 'default') return s.locale;
+      if (path === 'run') return s.run;
+      if (path === 'exit') return String(s.exit);
+      if (path === 'error') return /error: (.*)/.exec(s.out)?.[1];
+    }
     if (path === 'frames') return s.stack.map((f) => f.method).join(' > ');
     if (path === 'lost') return String(s.heap.filter((o) => o.gone).length);
     if (path === 'exception') return s.exception?.type.replace(/^.*\./, '');
@@ -364,6 +511,13 @@ window.JAVA_LUPAS = (() => {
         if (o?.future && part === 'value') return o.future.holds ?? 'empty';
         if (o?.pool && part === 'state') return o.pool.state;
         if (o?.pool && part === 'queue') return String(o.pool.queue.length);
+        if (o?.path !== undefined && part === 'path') return o.path;
+        if (o?.io && part === 'file') return o.io.file;
+        if (o?.io && part === 'sent') return sentIn(o).join(', ');
+        if (o?.bundle && part === 'name') return bundleName(o.bundle);
+        if (o?.bundle && part[0] === '<') return o.bundle.keys.find((k) => k[0] === part.slice(1, -1))?.[1];
+        if (o?.io && part === 'wraps') { v = o.io.over; continue; }
+        if (o?.bundle && part === 'parent') { v = o.bundle.parent; continue; }
         if (o?.inside) return kept(o.inside, parts.slice(parts.indexOf(part)));
         v = part[0] === '[' ? o?.items?.[+part.slice(1, -1)] : o?.fields?.find((f) => f[0] === part)?.[2];
       }
@@ -372,6 +526,7 @@ window.JAVA_LUPAS = (() => {
     if (path.includes(' == ')) return String(new Set(path.split(' == ').map(raw)).size === 1);
     const v = raw(path), o = isRef(v) && s.heap.find((x) => '@' + x.id === v);
     if (!o) return v;
+    if (o.bundle) return bundleName(o.bundle);
     if (o.text !== undefined && !o.fields) return `"${o.text}"${o.pool ? ' in the pool' : ''}`;
     if (s.threads && TYPES[o.type]) return TYPES[o.type];
     return o.type === 'Integer' ? `Integer ${o.fields[0][2]}${o.cache ? ' in the cache' : ''}` : o.type;
@@ -634,6 +789,46 @@ window.JAVA_LUPAS = (() => {
       run('picture/Roots', { after: 10 }, { 'main.a': 'null', 'main.b': 'null', 'Roots.best': 'Book', lost: '1' }, 'After lines 9 and 10 no variable of the stack leads to the second Book. The static field does: it stays.', 'Después de las líneas 9 y 10 ninguna variable de la pila lleva al segundo Book. El campo estático sí: se queda.'),
       run('picture/Roots', { after: 11 }, { 'Roots.best': 'null', lost: '2' }, 'Line 11 erases the last arrow: now both can be collected.', 'La línea 11 borra la última flecha: ahora los dos se pueden recolectar.'),
       run('picture/Roots', { after: 12 }, { out: 'done\n', lost: '2' }, 'Line 12 prints, as if nothing had happened: the program cannot reach the two objects, nor tell when their memory is taken back.', 'La línea 12 imprime como si nada: el programa no puede llegar a los dos objetos, ni saber cuándo se recupera su memoria.'),
+    ]),
+    saved: lupa('bytes', B('An object, its bytes and the way back', 'Un objeto, sus bytes y la vuelta'), [
+      run('picture/Save', { after: 9 }, { 'main.book.pages': '310', 'main.book.mark': '40', 'Save.made': '1' }, 'Line 9: an object with two fields, pages and mark. made is static: it is in the class, not in the object.', 'Línea 9: un objeto con dos campos, pages y mark. made es static: está en la clase, no en el objeto.'),
+      run('picture/Save', { after: 11 }, { 'main.out.wraps': 'ByteArrayOutputStream', 'main.bytes.sent': '' }, 'Line 11 puts one stream around another: what out writes goes to bytes, which keeps it in memory.', 'La línea 11 pone un flujo alrededor de otro: lo que escribe out va a bytes, que lo guarda en memoria.'),
+      run('picture/Save', { after: 12 }, { 'main.bytes.sent': 'Save pages=310', 'main.book.mark': '40', 'Save.made': '1' }, 'Line 12 writes the object: pages goes in the bytes. mark is transient and made is static: by default they do not go.', 'La línea 12 escribe el objeto: pages va en los bytes. mark es transient y made es static: por defecto no van.'),
+      run('picture/Save', { after: 14 }, { 'main.p.path': 'book.ser', disk: 'book.ser' }, 'Line 13 makes a Path, which only names the file. Line 14 writes the bytes in it.', 'La línea 13 hace un Path, que solo nombra el archivo. La línea 14 escribe ahí los bytes.'),
+      run('picture/Load', { after: 14, shows: [2, 21] }, { 'main.in.wraps': 'FileInputStream', 'main.in.wraps.file': 'book.ser', 'main.book.shelf': '7' }, 'Load.java saved a book with shelf at 7, a field of Item, which is not Serializable. Line 14 opens the file to read it.', 'Load.java guardó un book con shelf en 7, un campo de Item, que no es Serializable. La línea 14 abre el archivo para leerlo.'),
+      run('picture/Load', { calling: 16, shows: [2, 21] }, { frames: 'main > new Item', 'heap.Load': '2' }, 'Line 16 reads. There is a new object, and the constructor that runs is not the one of Load: it is the one of Item.', 'La línea 16 lee. Hay un objeto nuevo, y el constructor que corre no es el de Load: es el de Item.'),
+      run('picture/Load', { after: 16, shows: [2, 21] }, { 'main.back.shelf': '1', 'main.back.pages': '310', 'main.book.shelf': '7' }, 'pages came in the bytes. shelf did not: the constructor of Item left it at 1.', 'pages vino en los bytes. shelf no: el constructor de Item lo dejó en 1.'),
+      run('picture/Load', { after: 18, shows: [2, 21] }, { out: 'false\n', 'main.back == main.book': 'false' }, 'Line 18 compares the arrows: two objects, false.', 'La línea 18 compara las flechas: dos objetos, false.'),
+    ]),
+    modules: lupa('module', B('Who reads whom', 'Quién lee a quién'), [
+      run('picture/Reads', { start: true }, { 'file shop/module-info.java': 'true', 'file tax/module-info.java': 'true' }, 'Two modules, each one with its declaration. shop requires tax, and tax exports one of its two packages.', 'Dos módulos, cada uno con su declaración. shop requiere tax, y tax exporta uno de sus dos paquetes.'),
+      run('picture/Reads', { after: [0, 1] }, { exit: '0', 'shop reads': 'tax', 'tax reads': '' }, 'javac accepts it: shop reads tax, because it requires it, and Main uses an exported package. tax does not read shop.', 'javac lo acepta: shop lee tax, porque lo requiere, y Main usa un paquete exportado. tax no lee shop.'),
+      run('picture/Reads', { after: [0, 2] }, { exit: '0', out: '21\n' }, 'java starts at shop and finds tax in out, the module path. main prints 21.', 'java empieza en shop y encuentra tax en out, el module path. main imprime 21.'),
+      run('picture/Closed', { after: 10 }, { exit: '1', error: 'package tax.rates is not visible' }, 'Here line 5 of Main uses tax.rates. Its class is public and shop reads tax, but the package is not exported: javac refuses it.', 'Acá la línea 5 de Main usa tax.rates. Su clase es pública y shop lee tax, pero el paquete no se exporta: javac lo rechaza.'),
+      run('picture/Passed', { after: [0, 2] }, { 'shop reads': 'money, orders', 'orders reads': 'money', out: '1250\n' }, 'shop requires only orders. orders requires money with transitive: that is why shop reads money too.', 'shop requiere solo orders. orders requiere money con transitive: por eso shop también lee money.'),
+    ]),
+    service: lupa('module', B('A service and its provider', 'Un servicio y su proveedor'), [
+      run('picture/Asks', { start: true }, { 'file spain/module-info.java': 'true' }, 'tax has the interface. shop says that it uses it, and spain, that it provides it with its class Iva. shop does not name spain.', 'tax tiene la interfaz. shop dice que la usa, y spain, que la provee con su clase Iva. shop no nombra a spain.'),
+      run('picture/Asks', { after: [0, 1] }, { exit: '0', 'shop reads': 'tax', 'spain reads': 'tax' }, 'Compiled. shop and spain read tax, where the interface is, and neither reads the other.', 'Compilado. shop y spain leen tax, donde está la interfaz, y ninguno lee al otro.'),
+      run('picture/Asks', { after: [0, 2] }, { exit: '0', out: 'IVA\nend\n' }, 'ServiceLoader finds in out the module that provides tax.Tax, and gives an Iva. main prints its name.', 'ServiceLoader encuentra en out el módulo que provee tax.Tax, y da un Iva. main imprime su nombre.'),
+      run('picture/Alone', { after: [0, 2] }, { exit: '0', out: 'end\n' }, 'The same program without spain. There is no provider and no error: the for has nothing to go through.', 'El mismo programa sin spain. No hay proveedor y no hay error: el for no tiene nada que recorrer.'),
+    ]),
+    bundle: lupa('bundle', B('The search of a bundle', 'La búsqueda de un bundle'), [
+      run('picture/Speak', { after: 14 }, { disk: 'Msg.properties, Msg_en.properties, Msg_es.properties', default: 'en_US' }, 'Three files: the base one, one in English and one in Spanish. Line 14 makes en_US the default Locale.', 'Tres archivos: el base, uno en inglés y uno en español. La línea 14 deja en_US como Locale por defecto.'),
+      run('picture/Speak', { after: 15 }, { 'main.asked': '"es_AR"' }, 'Line 15: the Locale to ask for, Spanish from Argentina.', 'Línea 15: el Locale que se va a pedir, español de Argentina.'),
+      run('picture/Speak', { after: 16 }, { 'main.b.name': 'Msg_es', 'main.b.parent': 'Msg' }, 'Line 16 looks for Msg_es_AR, which is not there, and then for Msg_es, which is. Its parent is the base one, Msg.', 'La línea 16 busca Msg_es_AR, que no está, y después Msg_es, que sí. Su padre es el base, Msg.'),
+      run('picture/Speak', { after: 18 }, { 'main.b.<hi>': 'Hola', out: 'Hola\n' }, 'Line 18 asks for the key hi. Msg_es has it: Hola.', 'La línea 18 pide la clave hi. Msg_es la tiene: Hola.'),
+      run('picture/Speak', { after: 19 }, { 'main.b.<bye>': undefined, 'main.bye': '"Bye, {0}"' }, 'Line 19 asks for bye. Msg_es does not have it, and the parent answers.', 'La línea 19 pide bye. Msg_es no la tiene, y contesta el padre.'),
+      run('picture/Speak', { after: [20, 2] }, { out: 'Hola\nBye, Ana\n' }, 'Line 20 prints the text with its argument: MessageFormat put Ana in the place of {0}.', 'La línea 20 imprime el texto con su argumento: MessageFormat puso Ana en el lugar de {0}.'),
+      run('picture/Abroad', { after: 16 }, { 'main.asked': '"fr_FR"', 'main.b.name': 'Msg_en', default: 'en_US' }, 'Abroad.java asks for fr_FR, and there is nothing in French. Before the base one, line 16 tries the default Locale: Msg_en.', 'Abroad.java pide fr_FR, y no hay nada en francés. Antes que el base, la línea 16 prueba con el Locale por defecto: Msg_en.'),
+      run('picture/Abroad', { after: 18 }, { out: 'Hello\n' }, 'Line 18 prints Hello, the text of Msg_en.', 'La línea 18 imprime Hello, el texto de Msg_en.'),
+    ]),
+    packed: lupa('path', B('One JAR, two paths', 'Un JAR, dos paths'), [
+      run('picture/Pack', { after: [0, 2] }, { exit: '0', 'file hi.jar': 'true' }, 'jar puts in hi.jar what javac left in out. With module-info.class in its root, it is a modular JAR.', 'jar pone en hi.jar lo que javac dejó en out. Con module-info.class en su raíz, es un JAR modular.'),
+      run('picture/Pack', { after: [0, 3] }, { exit: '0', 'file image/': 'true' }, 'jlink takes the module hi and writes image: a runtime with it and the modules it needs.', 'jlink toma el módulo hi y escribe image: un entorno con él y los módulos que necesita.'),
+      run('picture/Pack', { after: [0, 4] }, { exit: '0', out: 'null\n' }, 'On the class path, hi.jar is one more JAR. The name is null: Main is in the unnamed module.', 'En el class path, hi.jar es un JAR más. El nombre es null: Main está en el módulo sin nombre.'),
+      run('picture/Pack', { after: [0, 5] }, { exit: '0', out: 'hi\n', 'hi automatic': 'false' }, 'The same file on the module path: now it is the module hi.', 'El mismo archivo en el module path: ahora es el módulo hi.'),
+      run('picture/Pack', { after: [0, 7] }, { exit: '0', out: 'old\n', 'old automatic': 'true' }, 'old-1.0.jar has no module-info.class. On the module path it is an automatic module, and its name comes from the file: old.', 'old-1.0.jar no tiene module-info.class. En el module path es un módulo automático, y su nombre sale del archivo: old.'),
     ]),
   }, 'look', { value: look });
 })();

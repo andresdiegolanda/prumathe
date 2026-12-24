@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "data": "4c4c9db745a4c7e7312216318bfd7622293f48d852fba22cce881281dcbd8011",
+  "fragments": [
+    {"file":"FromTheParent.java","sha256":"fd15043a9934ea1a71d5633a5b44eae49d538d548f87dc177a64551bb0dfbfc2","kind":"prints","out":"2\n"},
+    {"file":"InTheMiddle.java","sha256":"0f28705184d7ae3cc57b5e4a37bb3eeb906efb0b410d433014c8ff477174765a","kind":"prints","out":"fr\n"},
+    {"file":"NoSuchField.java","sha256":"f17530c73d584a0d4fc18f5e2bcb9c7849808fc82dedfec1e581e91d7be56fc2","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: HourOfDay","line":7,"out":""},
+    {"file":"TimesAHundred.java","sha256":"ba29bf32f3237a2128cca5849c3f2bdfe4f3f8a1948f0fe87b8545cda93b55a3","kind":"prints","out":"500%\n25%\n"},
+    {"file":"UpToHere.java","sha256":"cc19cbbe0af38d9cabfb348bd1d9762c15d46f7afd039e37066a55b83be829a6","kind":"throws","exception":"java.text.ParseException","message":"Unparseable number: \"pen 7\"","line":9,"out":"7\n"}
+  ]
+}

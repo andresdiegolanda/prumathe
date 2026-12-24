@@ -1,0 +1,1 @@
+javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort

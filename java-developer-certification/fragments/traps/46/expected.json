@@ -1,0 +1,11 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"InTheBuffer.java","sha256":"15ab1b0586d16421680efdfb3ef8bf26e4111990c0bf091ab47a65049d3bb3b4","kind":"prints","out":"[]\n[sol]\n"},
+    {"file":"NoConsole.java","sha256":"8be04d31147d40a30ef10ddd4748baaa6ed1abc34393dd7012fdca0c99996157","kind":"prints","out":"true\n"},
+    {"file":"NobodyTells.java","sha256":"7f6c9f8b455ecd20a7a1f13dfd9940c7383da6f0a236f2eb78c1beeb4d94d33d","kind":"prints","out":"no exception\ntrue\n"},
+    {"file":"OuterCloses.java","sha256":"1ee8981649a9bfad743d25b1653bc7ff85e5b86daaac992862aea8be75f19dd8","kind":"throws","exception":"java.io.IOException","message":"Stream closed","line":7,"out":""},
+    {"file":"ReadIsInt.java","sha256":"f8c0e729ec4541f70f0d12454226160a480fc20ca6c2ef33abdce4854b55f19d","kind":"prints","out":"255 -1\n"}
+  ]
+}

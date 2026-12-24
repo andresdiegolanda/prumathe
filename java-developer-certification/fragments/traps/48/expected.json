@@ -1,0 +1,12 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"HowDeep.java","sha256":"2875b4a4fd46a88cea9651a02d2a88cbfa06aeae46f163babbd4f29fed9b95eb","kind":"prints","out":"3\n1\n"},
+    {"file":"NobodyKeptIt.java","sha256":"0ccfcbaf95c74f8117917db4500367dfbec572663a2b9f7a25681fc9e09ba30a","kind":"prints","out":"docs\n"},
+    {"file":"OneOfEach.java","sha256":"580b4ce85b127cb0c4fba3895d6ec2bfc9a21569f089557cad173ed98aebeb63","kind":"throws","exception":"java.lang.IllegalArgumentException","message":"'other' is different type of Path","line":6,"out":""},
+    {"file":"OnlyNames.java","sha256":"0906ba0019c1d7ad09c61cc0aa9a3adfec35f71e428b2b018344384b9295a09e","kind":"prints","out":"no\nfalse\n"},
+    {"file":"StartsAgain.java","sha256":"e60d6fb9dba9a4e4880fa73b188d9f07fad5cc2b5257e28aaaa39f3497744173","kind":"prints","out":"true\n"},
+    {"file":"StillFull.java","sha256":"a9835cffa0abb2c37b09fdbf7be417292d7fdc4f7bbf8445974d2160a0ab8b85","kind":"throws","exception":"java.nio.file.DirectoryNotEmptyException","message":"box","line":8,"out":""}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"26f2ef5993eb2e9ee4bd2f49a39510bd193047836a0c2f87fb4f984f5f4aaa1e","kind":"prints","out":"null false\n"},
+    {"file":"q2.java","sha256":"8694d513ada29a5bfe87316960a54cda29eae10b72a0e80fb0d43d986802891e","kind":"prints","out":"sent\n"},
+    {"file":"q2a.java","sha256":"635997eb6197e110e5d5101de99efdb6bc9d09b5d50f8ee7ffa36d26d0a34045","kind":"throws","exception":"java.io.NotSerializableException","message":"java.lang.Object","line":11,"out":""},
+    {"file":"q2b.java","sha256":"7324ea251368f9739027cdbc59c034c3c79b3a000b3413a24e68a0745d765cdc","kind":"prints","out":"sent\n"},
+    {"file":"q2c.java","sha256":"63fbdbd9a31cdaa3a9e756ffed53bba44e6c59d90f10266857aa5a74adfb8606","kind":"prints","out":"sent\n"},
+    {"file":"q2d.java","sha256":"e709a86b6b3f8c65d910151037d674fc34bfa75b037e4c89872944851db03cf8","kind":"throws","exception":"java.io.NotSerializableException","message":"java.lang.Object","line":11,"out":""},
+    {"file":"q3.java","sha256":"d4de7d6d07918c36b6b1faf8a3631909a242607b2c32e9a92a71a000b5ccf8ee","kind":"prints","out":"A Main A end\n"},
+    {"file":"q4.java","sha256":"b787700a791ff682e04f60d8c5cab2bc5db2562f140d61d342dae59880a45d47","kind":"throws","exception":"java.io.InvalidClassException","message":"Main; no valid constructor","line":15,"out":"sent "},
+    {"file":"q5.java","sha256":"9ce02ba66e0cc5c8035ab78430858f2db7a23cba800cbb0a79ab6d5daea79aab","kind":"prints","out":"true false\n"},
+    {"file":"q6.java","sha256":"b55b8ffd80ce72cdd645fcbb90f92c130366bba206229df9a750ee3e9f98b813","kind":"prints","out":"9 1\n"}
+  ]
+}

@@ -1,0 +1,3 @@
+javac -d o old/core/Json.java
+jar -c -f json_core.jar -C o .
+javac -p json_core.jar -d out app/module-info.java

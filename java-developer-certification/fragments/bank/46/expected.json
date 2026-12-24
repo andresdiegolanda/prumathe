@@ -1,0 +1,30 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"q1.java","sha256":"9c0810d90bbea17eb39dd4882c149f2454987d4db1ff54c002af8f22801e8527","kind":"prints","out":"255 5 -1 end\n"},
+    {"file":"q2.java","sha256":"6c68dd06b582de004dfb3b7f1ca80140c1df9523873a7a6b6f188e2d0bb4e7b8","kind":"prints","out":"\n"},
+    {"file":"q2a.java","sha256":"3ec674850ee4778cb150b39b6dff9f2f0db6fa9d56c17b562c4109897a286a89","kind":"prints","out":"9798\n"},
+    {"file":"q2b.java","sha256":"f3675d13459cb486cb3aea1b252206b71d3521e9c4883d72e1d0b08fc876b3da","kind":"prints","out":"ab\n"},
+    {"file":"q2c.java","sha256":"91a340dcaf5cd24c8e91862c5017c67734b2e41fce785d06d673506e8271f39d","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":8,"message":"incompatible types: possible lossy conversion from int to char"}]},
+    {"file":"q2d.java","sha256":"84a62c654e22ca0a5d3bd7fcd09105149f852bfffc1060d0799d44444ff1d0a7","kind":"prints","out":"ab\n"},
+    {"file":"q3.java","sha256":"9bb37662036dfeea9ffef0c580aeaf101d7ee3ec51de8ed7d6c8dbc4a979b202","kind":"throws","exception":"java.lang.NullPointerException","message":"Cannot invoke \"java.io.Console.readLine()\" because \"c\" is null","line":4,"out":""},
+    {"file":"q4.java","sha256":"98bd58fb62fb5c35c85652651fb2073d521b6bca91cda2cbc73a5e74d226ce5f","kind":"prints","out":"ok\n"},
+    {"file":"q4a.java","sha256":"515f2a8b45fe266242b1259a26d16faf6c4890638ca7865e9e5db4169778e58b","kind":"prints","out":"ok\n"},
+    {"file":"q4b.java","sha256":"713ec9d96c2b82a5d14c17723b96d1e45430d08f6bc3df50cc7f9bd0e44cf465","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: char[] cannot be converted to java.lang.String"}]},
+    {"file":"q4c.java","sha256":"8547fc65b4b75f8051b393ef4ddc7be0d1746f53348c484a5cb4c0a88d63f13d","kind":"prints","out":"ok\n"},
+    {"file":"q4d.java","sha256":"51b46f9a09ae97f31c2cb46ea7dec8f6380e4d637b2325916d62812589c4d2b3","kind":"compile-error","errors":[{"code":"compiler.err.prob.found.req","line":5,"message":"incompatible types: java.lang.String cannot be converted to char[]"}]},
+    {"file":"q5.java","sha256":"a5bb15cd6a4d9370a2e10bbec9f4ffee3c5b4a823c6e13ada0be1fc199efd92e","kind":"throws","exception":"java.io.IOException","message":"Stream closed","line":8,"out":""},
+    {"file":"q6.java","sha256":"c45ffed4d349db67c51972759aa21c8a309cc2b1155c087ec6eee3c4ff1bc8ee","kind":"prints","out":"body "},
+    {"file":"q6a.java","sha256":"83aabf61da8d9220aedfcfabda365b2c7a3215d6faabfc901efaf50451b59147","kind":"prints","out":"body "},
+    {"file":"q6b.java","sha256":"b5455cb52d280e28634b0e217dac6d7c3c3f1f2e0b7b68174c61094daee6e1d5","kind":"prints","out":"body closed\n"},
+    {"file":"q6c.java","sha256":"078486674eeda7a0714494995e1bd28cce5a1c11e4206124aab0b421082d87e9","kind":"prints","out":"body closed\n"},
+    {"file":"q6d.java","sha256":"29e0e33506721cfc11d8c870bb42385951721b19723f29589f565f7950161f98","kind":"prints","out":"body "},
+    {"file":"q7.java","sha256":"3bba213404662a32fde28e3c9b37515ca1c1eeadcc334e1556d10bdd20e22e7e","kind":"prints","out":"true\n"},
+    {"file":"q8.java","sha256":"33f3e3c445ad5109ab0a7185f3cc04972dcb7cf3dcf95ed91779ce236a1eb0a9","kind":"prints","out":"\n"},
+    {"file":"q8a.java","sha256":"70244a186ebe5413836f2f3c749a704db27b9007674f00ff14b21b1b40495404","kind":"prints","out":"sol\n"},
+    {"file":"q8b.java","sha256":"f1dbb74c986cd94e813e8c3eafb75faa550bb89a901341b12501d69f2514ca74","kind":"prints","out":"\n"},
+    {"file":"q8c.java","sha256":"b85681cdc9024ae28f8289617298e05ef310d83a4ec0a1d3bd6062b1a132cea6","kind":"prints","out":"\n"},
+    {"file":"q8d.java","sha256":"47dc8dfb47864e1e0a3e18013ffe39967e3cf36a79e3d25e41d322be86ea62ab","kind":"prints","out":"sol\n"}
+  ]
+}

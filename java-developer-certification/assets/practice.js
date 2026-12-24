@@ -114,7 +114,7 @@ window.JavaPractice = (kit) => {
   // The glossary marks the words of the language of the page.
   const rich = (x) => (inEnglish() ? e(x.en) : gloss(L(x)));
   const say = (en, es) => (inEnglish() ? en : t(en, es));
-  const code = (fragment) => `<pre class="quiz-code"><code>${window.JAVA_FRAGMENTS[fragment].code.replace(/\n$/, '').split('\n').map((line) => `<span class="ln">${e(line)}</span>\n`).join('').trimEnd()}</code></pre>`;
+  const code = (fragment) => `<pre class="quiz-code"><code>${window.JAVA_FRAGMENTS[fragment].code.replace(/\n$/, '').split('\n').map((line) => (line.startsWith('$ ') ? `<span class="cmd">${e(line)}</span>` : `<span class="ln">${e(line)}</span>\n`)).join('').trimEnd()}</code></pre>`;
   const shown = (q) => window.JAVA_FRAGMENTS[q.fragment];
   const letter = (i) => String.fromCharCode(65 + i);
   function option(q, o, i, a) {

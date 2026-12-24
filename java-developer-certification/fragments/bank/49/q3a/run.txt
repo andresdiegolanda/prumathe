@@ -1,0 +1,2 @@
+# show app/module-info.java app/app/Main.java web/module-info.java
+javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main

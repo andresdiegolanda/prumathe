@@ -1,0 +1,23 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "data": "4c4c9db745a4c7e7312216318bfd7622293f48d852fba22cce881281dcbd8011",
+  "fragments": [
+    {"file":"q1.java","sha256":"9d19b1f20106b442cef87a81d552c43da31220fd384a470c2e54f7dcc5852180","kind":"prints","out":"fr\n"},
+    {"file":"q2.java","sha256":"1cc7b58d81fff3b471b209835863eed6437d0910fda00bd46980d7c60a157574","kind":"throws","exception":"java.lang.NullPointerException","message":"Can't set default locale to NULL","line":4,"out":""},
+    {"file":"q2a.java","sha256":"1bf68d6ad13ea079b5223eb9cbec63d906de5caeda666c8f7d110a186c14c98d","kind":"prints","out":"fr\n"},
+    {"file":"q2b.java","sha256":"397db0cec2457d83fd6a14c92ca5ea51224ebbd2a708dedeabe4cf39d87d5dbc","kind":"prints","out":"base\n"},
+    {"file":"q2c.java","sha256":"f8baa6947b0b1d30bd0374866bf8e9e0ac412c281c4e33f4b8df659bdc8e6ed1","kind":"prints","out":"es\n"},
+    {"file":"q2d.java","sha256":"f878c468e0d9bdccd46baac97412d9ac8b63b4645a87d07394f1ced16cd62e0b","kind":"prints","out":"base\n"},
+    {"file":"q3.java","sha256":"77b4ba063aee37fbccfa54bbea87a1f6e59aa0ebe8fb25b60b93746c8798d247","kind":"prints","out":"325\n"},
+    {"file":"q4.java","sha256":"f6253f80f2be45d662b27a5ee316c1a1ddf11a34fadf6391cb5b072681aff6fe","kind":"throws","exception":"java.util.MissingResourceException","message":"Can't find resource for bundle java.util.PropertyResourceBundle, key d","line":7,"out":""},
+    {"file":"q5.java","sha256":"c1cf17a0bdf60bdc52c7b584b24ea2eb5139d72c75fa306d837c5e29ffabff26","kind":"prints","out":"12 3\n"},
+    {"file":"q6.java","sha256":"ba320cd5fc7f654c0561fd07bc99d0d23c1a3fb44a425e2825ff0221237bc523","kind":"prints","out":"200% 0.5\n"},
+    {"file":"q7.java","sha256":"18aed36ef5982ba1ec1dee4025bc5a07a396c43c5f3d3d9917924b47dc1ac802","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: MinuteOfHour","line":8,"out":""},
+    {"file":"q8.java","sha256":"ac21e3293d8fc41fd55e24a020ac3c35d15f8376f5c21e6b1191bdf58f424554","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: YearOfEra","line":8,"out":""},
+    {"file":"q8a.java","sha256":"23820aaa6f6842eb5396486496e8263cd7aca1f26e2ac9783716067aa290e6b5","kind":"prints","out":"ok\n"},
+    {"file":"q8b.java","sha256":"9ed0a72af66f30e1b23d3a14aaf815995acba3c76322fe6fe76eb0133884beda","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: MonthOfYear","line":8,"out":""},
+    {"file":"q8c.java","sha256":"ce51d5cac2e4d857fa20f3cd26f981408fae6f5f906a7c0882ef581eacccddd6","kind":"prints","out":"ok\n"},
+    {"file":"q8d.java","sha256":"65be8e86eddd184ce815be99532c1762393e469bb7db4872de3d1a8c8ad79610","kind":"throws","exception":"java.time.temporal.UnsupportedTemporalTypeException","message":"Unsupported field: DayOfMonth","line":8,"out":""}
+  ]
+}

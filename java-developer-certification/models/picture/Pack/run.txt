@@ -1,0 +1,7 @@
+javac -d out module-info.java hi/Main.java
+jar -c -f hi.jar -e hi.Main -C out .
+jlink -p hi.jar --add-modules hi --output image
+java -cp hi.jar hi.Main
+java -p hi.jar -m hi
+jar -c -f old-1.0.jar -C out hi/Main.class
+java -p old-1.0.jar -m old/hi.Main

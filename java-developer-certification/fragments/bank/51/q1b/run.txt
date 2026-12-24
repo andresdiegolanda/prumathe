@@ -1,0 +1,2 @@
+javac -d out module-info.java app/Main.java
+java -p out -m app/app.Main

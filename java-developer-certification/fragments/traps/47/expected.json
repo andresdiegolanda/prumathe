@@ -1,0 +1,10 @@
+{
+  "jdk": "21.0.13.1+2-LTS",
+  "recorded": "2026-12-24",
+  "fragments": [
+    {"file":"AnotherOne.java","sha256":"d8993a4e11fda0a9b0587a986a23e104868d787b09d767f025a4d484ba4e77de","kind":"prints","out":"false\n"},
+    {"file":"LeftOut.java","sha256":"689f244f07342bbf447637dfa29be74ac30868b05f390b9929ab1a4a3c030456","kind":"prints","out":"0\n"},
+    {"file":"NotReady.java","sha256":"c25ff9c50f745fcc2e7778c22edad46bcc875f9095de3f87c2c40c90b7de03fc","kind":"throws","exception":"java.io.NotSerializableException","message":"java.lang.Object","line":10,"out":""},
+    {"file":"OnlyAbove.java","sha256":"004934175e55bfb44afe795983a21a920b566bab1bc6efdd166e3caeb525ffee","kind":"prints","out":"Up now it reads\nUp "}
+  ]
+}

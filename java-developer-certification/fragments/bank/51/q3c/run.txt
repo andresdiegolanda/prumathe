@@ -1,0 +1,3 @@
+javac -d out module-info.java app/Main.java
+jar -c -f app.jar -C out .
+java -jar app.jar

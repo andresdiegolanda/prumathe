@@ -1,0 +1,5 @@
+# show app/app/Main.java
+javac -d l lib/lib/Lib.java
+jar -c -f lib.jar -C l .
+javac -cp l -d a app/app/Main.java
+java -cp a -p lib.jar --add-modules lib app.Main

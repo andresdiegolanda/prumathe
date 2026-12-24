@@ -2235,6 +2235,345 @@ window.JAVA_BANK_INDEX = {
     }
    ],
    "cards": 3
+  },
+  "46": {
+   "slug": "io-streams",
+   "questions": [
+    "io-streams/q1",
+    "io-streams/q2",
+    "io-streams/q3",
+    "io-streams/q4",
+    "io-streams/q5",
+    "io-streams/q6",
+    "io-streams/q7",
+    "io-streams/q8"
+   ],
+   "traps": [
+    {
+     "id": "read-returns-an-int",
+     "name": {
+      "en": "read() returns an int",
+      "es": "read() devuelve un int"
+     }
+    },
+    {
+     "id": "the-console-can-be-null",
+     "name": {
+      "en": "System.console() can be null",
+      "es": "System.console() puede ser null"
+     }
+    },
+    {
+     "id": "closing-the-outer-one",
+     "name": {
+      "en": "Closing the outer one closes the inner one",
+      "es": "Cerrar el de afuera cierra el de adentro"
+     }
+    },
+    {
+     "id": "print-writer-keeps-quiet",
+     "name": {
+      "en": "PrintWriter does not throw IOException",
+      "es": "PrintWriter no tira IOException"
+     }
+    },
+    {
+     "id": "what-stays-in-the-buffer",
+     "name": {
+      "en": "What stays in the buffer",
+      "es": "Lo que queda en el buffer"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "47": {
+   "slug": "serialization",
+   "questions": [
+    "serialization/q1",
+    "serialization/q2",
+    "serialization/q3",
+    "serialization/q4",
+    "serialization/q5",
+    "serialization/q6"
+   ],
+   "traps": [
+    {
+     "id": "a-field-that-cannot-travel",
+     "name": {
+      "en": "A field that is not serializable",
+      "es": "Un campo que no es serializable"
+     }
+    },
+    {
+     "id": "what-does-not-travel",
+     "name": {
+      "en": "What transient and static leave out",
+      "es": "Lo que dejan afuera transient y static"
+     }
+    },
+    {
+     "id": "which-constructor-runs",
+     "name": {
+      "en": "The constructor that does run",
+      "es": "El constructor que sí corre"
+     }
+    },
+    {
+     "id": "another-object-comes-back",
+     "name": {
+      "en": "What comes back is another object",
+      "es": "Lo que vuelve es otro objeto"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "48": {
+   "slug": "paths-and-files",
+   "questions": [
+    "paths-and-files/q1",
+    "paths-and-files/q2",
+    "paths-and-files/q3",
+    "paths-and-files/q4",
+    "paths-and-files/q5",
+    "paths-and-files/q6",
+    "paths-and-files/q7",
+    "paths-and-files/q8"
+   ],
+   "traps": [
+    {
+     "id": "resolving-an-absolute-path",
+     "name": {
+      "en": "resolve with an absolute path",
+      "es": "resolve con un camino absoluto"
+     }
+    },
+    {
+     "id": "one-absolute-and-one-relative",
+     "name": {
+      "en": "relativize between absolute and relative",
+      "es": "relativize entre absoluto y relativo"
+     }
+    },
+    {
+     "id": "normalize-does-not-look",
+     "name": {
+      "en": "normalize does not look at the disk",
+      "es": "normalize no mira el disco"
+     }
+    },
+    {
+     "id": "a-path-does-not-change",
+     "name": {
+      "en": "The path that nobody kept",
+      "es": "El camino que nadie guardó"
+     }
+    },
+    {
+     "id": "deleting-a-full-folder",
+     "name": {
+      "en": "Deleting a folder that has something",
+      "es": "Borrar una carpeta que tiene algo"
+     }
+    },
+    {
+     "id": "walk-or-list",
+     "name": {
+      "en": "walk or list",
+      "es": "walk o list"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "49": {
+   "slug": "modules",
+   "questions": [
+    "modules/q1",
+    "modules/q2",
+    "modules/q3",
+    "modules/q4",
+    "modules/q5",
+    "modules/q6",
+    "modules/q7",
+    "modules/q8"
+   ],
+   "traps": [
+    {
+     "id": "public-and-not-exported",
+     "name": {
+      "en": "Public, but not exported",
+      "es": "Público, pero no exportado"
+     }
+    },
+    {
+     "id": "packages-are-exported",
+     "name": {
+      "en": "What is exported is a package",
+      "es": "Lo que se exporta es un paquete"
+     }
+    },
+    {
+     "id": "who-reads-whom",
+     "name": {
+      "en": "What requires passes on, and what it does not",
+      "es": "Lo que requires pasa, y lo que no"
+     }
+    },
+    {
+     "id": "opens-is-not-exports",
+     "name": {
+      "en": "opens or exports",
+      "es": "opens o exports"
+     }
+    },
+    {
+     "id": "modules-in-a-cycle",
+     "name": {
+      "en": "Two modules that require each other",
+      "es": "Dos módulos que se requieren entre sí"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "50": {
+   "slug": "services",
+   "questions": [
+    "services/q1",
+    "services/q2",
+    "services/q3",
+    "services/q4",
+    "services/q5",
+    "services/q6"
+   ],
+   "traps": [
+    {
+     "id": "uses-in-the-wrong-module",
+     "name": {
+      "en": "uses in the wrong module",
+      "es": "uses en el módulo equivocado"
+     }
+    },
+    {
+     "id": "exporting-the-provider",
+     "name": {
+      "en": "Exporting the package of the provider",
+      "es": "Exportar el paquete del proveedor"
+     }
+    },
+    {
+     "id": "a-provider-that-cannot-be-made",
+     "name": {
+      "en": "The provider that cannot be created",
+      "es": "El proveedor que no se puede crear"
+     }
+    },
+    {
+     "id": "a-service-with-no-provider",
+     "name": {
+      "en": "A service that nobody provides",
+      "es": "Un servicio que no da nadie"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "51": {
+   "slug": "build-and-migrate",
+   "questions": [
+    "build-and-migrate/q1",
+    "build-and-migrate/q2",
+    "build-and-migrate/q3",
+    "build-and-migrate/q4",
+    "build-and-migrate/q5",
+    "build-and-migrate/q6",
+    "build-and-migrate/q7",
+    "build-and-migrate/q8"
+   ],
+   "traps": [
+    {
+     "id": "module-path-or-class-path",
+     "name": {
+      "en": "-p or -cp",
+      "es": "-p o -cp"
+     }
+    },
+    {
+     "id": "a-module-with-no-main-class",
+     "name": {
+      "en": "-m with no main class",
+      "es": "-m sin clase principal"
+     }
+    },
+    {
+     "id": "the-automatic-module",
+     "name": {
+      "en": "The automatic module",
+      "es": "El módulo automático"
+     }
+    },
+    {
+     "id": "who-can-read-the-class-path",
+     "name": {
+      "en": "Who can read the class path",
+      "es": "Quién puede leer el classpath"
+     }
+    }
+   ],
+   "cards": 3
+  },
+  "52": {
+   "slug": "localization",
+   "questions": [
+    "localization/q1",
+    "localization/q2",
+    "localization/q3",
+    "localization/q4",
+    "localization/q5",
+    "localization/q6",
+    "localization/q7",
+    "localization/q8"
+   ],
+   "traps": [
+    {
+     "id": "the-default-locale-in-the-middle",
+     "name": {
+      "en": "The default Locale, in the middle",
+      "es": "El Locale por defecto, en el medio"
+     }
+    },
+    {
+     "id": "the-key-of-the-parent",
+     "name": {
+      "en": "The key that comes from the parent",
+      "es": "La clave que viene del padre"
+     }
+    },
+    {
+     "id": "parse-stops-halfway",
+     "name": {
+      "en": "parse stops where it no longer understands",
+      "es": "parse se detiene donde ya no entiende"
+     }
+    },
+    {
+     "id": "the-percentage-multiplies",
+     "name": {
+      "en": "The percentage multiplies by 100",
+      "es": "El porcentaje multiplica por 100"
+     }
+    },
+    {
+     "id": "a-letter-the-type-does-not-have",
+     "name": {
+      "en": "A time pattern on a date",
+      "es": "Un patrón de hora sobre una fecha"
+     }
+    }
+   ],
+   "cards": 3
   }
  }
 };

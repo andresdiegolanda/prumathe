@@ -73,8 +73,9 @@ for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab
 // These programs of the big picture are recorded once more, with what their drawing needs: chain,
 // the classes of an object that has fields of two; inside, what a collection keeps; lambdas, the
 // object of a lambda and what it captured; pipes, what went through each station of a stream;
-// threads, a stack for each thread.
-const EXTRAS = { Fixed: 'chain', Layered: 'chain', Room: 'inside', Titles: 'inside', Ends: 'inside', Flow: 'inside,pipes', Early: 'inside,pipes', Total: 'inside,pipes', Kept: 'lambdas', Own: 'threads', Lost: 'threads', Guard: 'threads', Task: 'threads', Ride: 'threads' };
+// threads, a stack for each thread; io, what a stream wraps, what went in the bytes, the files on
+// the disk, and what a bundle has.
+const EXTRAS = { Fixed: 'chain', Layered: 'chain', Room: 'inside', Titles: 'inside', Ends: 'inside', Flow: 'inside,pipes', Early: 'inside,pipes', Total: 'inside,pipes', Kept: 'lambdas', Own: 'threads', Lost: 'threads', Guard: 'threads', Task: 'threads', Ride: 'threads', Save: 'io', Load: 'chain,io', Speak: 'io', Abroad: 'io' };
 const again = (k) => path.join(root, 'assets', 'traces', `.again-${k}.js`), sets = [...new Set(Object.values(EXTRAS))];
 sets.forEach((extras, k) => {
   const names = Object.keys(EXTRAS).filter((n) => EXTRAS[n] === extras);

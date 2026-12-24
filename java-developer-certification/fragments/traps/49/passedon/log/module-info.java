@@ -1,0 +1,3 @@
+module log {
+  exports log;
+}

@@ -1,0 +1,5 @@
+# show app/module-info.java app/app/Main.java
+javac -d o old/tool/in/Pen.java
+jar -c -f tool-1.0.jar -C o .
+javac -p tool-1.0.jar -d out app/module-info.java app/app/Main.java
+java -p tool-1.0.jar:out -m app/app.Main

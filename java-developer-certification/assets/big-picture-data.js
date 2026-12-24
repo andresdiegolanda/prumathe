@@ -2,7 +2,7 @@
    middle, and the journeys that follow a real program line by line.
    The memory drawn on the scene is one instant of a recording: models/picture/Library.java right
    after its line 19, in assets/traces/picture.js; scripts/check.mjs compares every cell with it.
-   The letters M to O are kept for the journeys of docs/PLAN.md. A stop about memory opens a step of
+   A stop about memory opens a step of
    a magnifier (assets/lupas.js), which is a step of a recording, and names its line.
    Lessons are named by slug, never by number. A piece whose lessons are not written yet is quiet:
    it has its card and no link. Drawn by assets/big-picture.js; coordinates on a 1300 by 720 scene. */
@@ -260,7 +260,6 @@ window.BIG_PICTURE = (() => {
       B('You write a source file, the compiler checks it, the JVM runs it. In the middle is memory while the program runs: the stack with its frames, the heap with its objects, and the class area.', 'Escribís un archivo fuente, el compilador lo comprueba, la JVM lo corre. En el medio está la memoria mientras el programa corre: la pila con sus marcos, el montón con sus objetos, y la zona de clases.'),
       B('Pick a journey. Each one follows a real program, line by line: the stop says what its line does, and the magnifier shows the code and the memory right after it. They are recordings of the program on the JDK of the course.', 'Elegí un recorrido. Cada uno sigue un programa real, línea por línea: la parada dice qué hace su línea, y la lupa muestra el código y la memoria justo después. Son grabaciones del programa en el JDK del curso.'),
       B('The memory of the scene is one instant of one program, Library.java: its line 19 has just run. Journey S gets there line by line. Click any box, piece or area for its card.', 'La memoria de la escena es un instante de un programa, Library.java: acaba de correr su línea 19. El recorrido S llega hasta ahí línea por línea. Hacé clic en cualquier caja, pieza o zona para ver su ficha.'),
-      B('The pieces with no link to a lesson are waiting for their journey. Letters M to O are kept for those journeys.', 'Las piezas sin enlace a una lección esperan su recorrido. Las letras M a O quedan reservadas para esos recorridos.'),
     ],
     tags: {
       rec: { label: B('Recorded', 'Grabado'), text: B('What the stop says comes from a recording of the program on the JDK of the course.', 'Lo que dice la parada sale de una grabación del programa en el JDK del curso.') },
@@ -313,14 +312,14 @@ window.BIG_PICTURE = (() => {
         not: B('It is not what runs. Changing it changes nothing until it is compiled again.', 'No es lo que corre. Cambiarlo no cambia nada hasta compilarlo de nuevo.'), lessons: ['before-you-start'],
       },
       properties: {
-        zone: 'write', x: 26, y: 256, w: 160, h: 113, icon: 'list', quiet: true, table: SHOWS.properties, label: B('Properties', 'Propiedades'), sub: B('library.properties', 'library.properties'), short: B('Properties', 'Propiedades'),
+        zone: 'write', x: 26, y: 256, w: 160, h: 113, icon: 'list', table: SHOWS.properties, label: B('Properties', 'Propiedades'), sub: B('library.properties', 'library.properties'), short: B('Properties', 'Propiedades'),
         what: B('A text file of key and value pairs. A program reads its texts from it, with one file per language.', 'Un archivo de texto con pares de clave y valor. Un programa lee de ahí sus textos, con un archivo por idioma.'),
-        not: B('javac does not compile it: the program looks for it while it runs.', 'javac no lo compila: el programa lo busca mientras corre.'),
+        not: B('javac does not compile it: the program looks for it while it runs.', 'javac no lo compila: el programa lo busca mientras corre.'), lessons: ['localization'],
       },
       module: {
-        zone: 'write', x: 210, y: 256, w: 168, h: 113, icon: 'boxes', quiet: true, table: SHOWS.module, label: B('module-info.java', 'module-info.java'), short: B('Module', 'Módulo'),
+        zone: 'write', x: 210, y: 256, w: 168, h: 113, icon: 'boxes', table: SHOWS.module, label: B('module-info.java', 'module-info.java'), short: B('Module', 'Módulo'),
         what: B('The declaration of a module: its name, the packages it exports and the modules it requires.', 'La declaración de un módulo: su nombre, los paquetes que exporta y los módulos que requiere.'),
-        not: B('A program does not need one: without it, its classes are in the unnamed module.', 'Un programa no lo necesita: sin él, sus clases están en el módulo sin nombre.'),
+        not: B('A program does not need one: without it, its classes are in the unnamed module.', 'Un programa no lo necesita: sin él, sus clases están en el módulo sin nombre.'), lessons: ['modules', 'services'],
       },
       compiler: {
         zone: 'compile', x: 26, y: 421, w: 352, h: 196, icon: 'check', label: B('javac', 'javac'), sub: B('checks, then writes', 'comprueba y después escribe'), short: B('javac', 'javac'),
@@ -350,14 +349,14 @@ window.BIG_PICTURE = (() => {
         not: B('It is not a program for one operating system: a JVM runs it, on any system that has one.', 'No es un programa para un sistema operativo: lo corre una JVM, en cualquier sistema que tenga una.'), lessons: ['before-you-start', 'overloading'],
       },
       jar: {
-        zone: 'compile', x: 26, y: 878, w: 176, h: 101, icon: 'boxes', quiet: true, table: SHOWS.jar, label: B('JAR', 'JAR'), sub: B('hello.jar', 'hello.jar'), short: B('JAR', 'JAR'),
+        zone: 'compile', x: 26, y: 878, w: 176, h: 101, icon: 'boxes', table: SHOWS.jar, label: B('JAR', 'JAR'), sub: B('hello.jar', 'hello.jar'), short: B('JAR', 'JAR'),
         what: B('An archive, in ZIP format, with class files and other files a program needs. With module-info.class in its root it is a modular JAR.', 'Un archivo comprimido, en formato ZIP, con archivos de clase y otros que un programa necesita. Con module-info.class en su raíz es un JAR modular.'),
-        not: B('It does not bring a JVM: whoever runs it needs one.', 'No trae una JVM: quien lo corre necesita una.'),
+        not: B('It does not bring a JVM: whoever runs it needs one.', 'No trae una JVM: quien lo corre necesita una.'), lessons: ['build-and-migrate'],
       },
       image: {
-        zone: 'compile', x: 214, y: 878, w: 164, h: 101, icon: 'layers', quiet: true, table: SHOWS.image, label: B('jlink', 'jlink'), sub: B('a runtime image', 'imagen de runtime'), short: B('jlink', 'jlink'),
+        zone: 'compile', x: 214, y: 878, w: 164, h: 101, icon: 'layers', table: SHOWS.image, label: B('jlink', 'jlink'), sub: B('a runtime image', 'imagen de runtime'), short: B('jlink', 'jlink'),
         what: B('A tool that joins a set of modules and the ones they depend on into a runtime image made to measure.', 'Una herramienta que une un conjunto de módulos y aquellos de los que dependen en una imagen de ejecución a medida.'),
-        not: B('It does not compile: it starts from modules that are already compiled.', 'No compila: parte de módulos ya compilados.'),
+        not: B('It does not compile: it starts from modules that are already compiled.', 'No compila: parte de módulos ya compilados.'), lessons: ['build-and-migrate'],
       },
       launcher: {
         zone: 'launch', x: 420, y: 860, w: 220, h: 113, icon: 'play', table: SHOWS.launcher, label: B('java', 'java'), short: B('java', 'java'),
@@ -367,7 +366,7 @@ window.BIG_PICTURE = (() => {
       path: {
         zone: 'launch', x: 654, y: 860, w: 250, h: 113, icon: 'folder', table: SHOWS.path, label: B('Class, module path', 'Class y module path'), short: B('Paths', 'Paths'),
         what: B('Where classes are looked for. The class path is a list of folders and JAR files; if nobody gives one, it is the current folder. The module path is a list of modules, or of folders with modules.', 'Dónde se buscan las clases. El class path es una lista de carpetas y archivos JAR; si nadie da una, es la carpeta actual. El module path es una lista de módulos, o de carpetas con módulos.'),
-        not: B('It is not where the source is: a class that was not compiled is not found here.', 'No es donde está el fuente: una clase que no se compiló no se encuentra acá.'), lessons: ['before-you-start'],
+        not: B('It is not where the source is: a class that was not compiled is not found here.', 'No es donde está el fuente: una clase que no se compiló no se encuentra acá.'), lessons: ['before-you-start', 'build-and-migrate'],
       },
       loading: {
         zone: 'launch', x: 918, y: 860, w: 262, h: 113, icon: 'layers', table: SHOWS.loading, label: B('Loading a class', 'Carga de una clase'), short: B('Loading', 'Carga'),
@@ -515,19 +514,19 @@ window.BIG_PICTURE = (() => {
         not: B('It does not show memory: println prints a text made from what a box holds. What was printed before an exception stays printed.', 'No muestra la memoria: println imprime un texto hecho con lo que hay en una caja. Lo que se imprimió antes de una excepción queda impreso.'), lessons: ['before-you-start'],
       },
       file: {
-        zone: 'out', x: 1222, y: 175, w: 252, h: 101, icon: 'folder', table: SHOWS.file, quiet: true, label: B('A file', 'Un archivo'), sub: B('read and written', 'se lee y se escribe'), short: B('File', 'Archivo'),
+        zone: 'out', x: 1222, y: 175, w: 252, h: 101, icon: 'folder', table: SHOWS.file, label: B('A file', 'Un archivo'), sub: B('read and written', 'se lee y se escribe'), short: B('File', 'Archivo'),
         what: B('Data outside the program, which it reads or writes through objects of the Java API.', 'Datos afuera del programa, que este lee o escribe a través de objetos de la API de Java.'),
-        not: B('The object that stands for the path is not the file: it can exist when the file does not.', 'El objeto que representa la ruta no es el archivo: puede existir aunque el archivo no exista.'),
+        not: B('The object that stands for the path is not the file: it can exist when the file does not.', 'El objeto que representa la ruta no es el archivo: puede existir aunque el archivo no exista.'), lessons: ['io-streams', 'paths-and-files', 'serialization'],
       },
       bytes: {
-        zone: 'out', x: 1222, y: 288, w: 252, h: 101, icon: 'log', table: SHOWS.bytes, quiet: true, label: B('Object bytes', 'Bytes de un objeto'), sub: B('serialized', 'serializado'), short: B('Bytes', 'Bytes'),
+        zone: 'out', x: 1222, y: 288, w: 252, h: 101, icon: 'log', table: SHOWS.bytes, label: B('Object bytes', 'Bytes de un objeto'), sub: B('serialized', 'serializado'), short: B('Bytes', 'Bytes'),
         what: B('An object written as bytes, with the objects its fields lead to. Its class has to implement Serializable.', 'Un objeto escrito como bytes, con los objetos a los que llevan sus campos. Su clase tiene que implementar Serializable.'),
-        not: B('The static and the transient fields are not written.', 'Los campos estáticos y los transient no se escriben.'),
+        not: B('The static and the transient fields are not written.', 'Los campos estáticos y los transient no se escriben.'), lessons: ['serialization'],
       },
       bundle: {
-        zone: 'out', x: 1222, y: 401, w: 252, h: 101, icon: 'globe', table: SHOWS.bundle, quiet: true, label: B('Bundle', 'Bundle'), sub: B('texts per language', 'textos por idioma'), short: B('Bundle', 'Bundle'),
+        zone: 'out', x: 1222, y: 401, w: 252, h: 101, icon: 'globe', table: SHOWS.bundle, label: B('Bundle', 'Bundle'), sub: B('texts per language', 'textos por idioma'), short: B('Bundle', 'Bundle'),
         what: B('A set of texts for one language and region, found by key. It can come from a properties file.', 'Un conjunto de textos para un idioma y una región, que se buscan por clave. Puede salir de un archivo de propiedades.'),
-        not: B('If there is none for the language asked for, the search goes on with others; if none is found, it is a MissingResourceException.', 'Si no hay uno para el idioma pedido, la búsqueda sigue con otros; si no encuentra ninguno, es una MissingResourceException.'),
+        not: B('If there is none for the language asked for, the search goes on with others; if none is found, it is a MissingResourceException.', 'Si no hay uno para el idioma pedido, la búsqueda sigue con otros; si no encuentra ninguno, es una MissingResourceException.'), lessons: ['localization'],
       },
       logging: {
         zone: 'out', x: 1222, y: 514, w: 252, h: 101, icon: 'list', table: SHOWS.logging, label: B('Logging handler', 'Handler de logging'), sub: B('takes it out', 'lo lleva afuera'), short: B('Handler', 'Handler'),
@@ -560,6 +559,11 @@ window.BIG_PICTURE = (() => {
       { from: 'collector', to: 'classes', kind: 'call' },
       { from: 'stack', to: 'console', kind: 'call', points: [[832, 50], [1201, 50], [1201, 112]] },
       { from: 'stack', to: 'logging', kind: 'call', points: [[832, 50], [1201, 50], [1201, 564]] },
+      { from: 'stack', to: 'file', kind: 'call', points: [[832, 50], [1201, 50], [1201, 225]] },
+      { from: 'stack', to: 'bytes', kind: 'call', points: [[832, 50], [1201, 50], [1201, 338]] },
+      { from: 'stack', to: 'bundle', kind: 'call', points: [[832, 50], [1201, 50], [1201, 451]] },
+      { from: 'bytes', to: 'file', kind: 'call' },
+      { from: 'properties', to: 'stack', kind: 'call', points: [[106, 389], [399, 389], [399, 200]] },
     ],
     items: {
       C: { letter: 'C', color: 'c4', name: B('Compiled class', 'Clase compilada'), what: B('The class in binary form, as javac wrote it.', 'La clase en forma binaria, como la escribió javac.'), from: B('javac, from a source that passed every check.', 'javac, desde un fuente que pasó todas las comprobaciones.'), to: B('The JVM, which loads it once.', 'La JVM, que la carga una vez.'), lessons: ['before-you-start'] },
@@ -576,8 +580,13 @@ window.BIG_PICTURE = (() => {
           { node: 'compiler', lupa: ['start', 0], tag: 'model', lesson: 'before-you-start', text: B('javac reads it and checks it before writing anything. Only text is compared with rules here: no line runs.', 'javac lo lee y lo comprueba antes de escribir nada. Acá solo se compara texto con reglas: no corre ninguna línea.') },
           { node: 'compiler', lupa: ['start', 1], tag: 'lab', lesson: 'primitive-and-object', lab: 'javac -d /tmp/out lessons/01/Local.java', stamp: { text: B('error', 'error'), tone: 'deny' }, text: B('Another program, Stops.java, does not pass: line 4 reads total and no line gave it a value. javac prints the error and writes no class file.', 'Otro programa, Stops.java, no pasa: la línea 4 lee total y ninguna línea le dio un valor. javac imprime el error y no escribe ningún archivo de clase.') },
           { node: 'classfile', lupa: ['start', 2], tag: 'model', lesson: 'before-you-start', carries: ['C'], stamp: { text: B('compiles', 'compila'), tone: 'ok' }, text: B('Hello.java passes. javac writes Hello.class, and from here on nobody reads the source.', 'Hello.java pasa. javac escribe Hello.class, y de acá en adelante nadie lee el fuente.') },
-          { node: 'launcher', tag: 'model', lesson: 'before-you-start', carries: ['C'], detail: B('The labs type java with the .java file. That form compiles in memory and runs, with no class file on disk.', 'Los laboratorios escriben java con el archivo .java. Esa forma compila en memoria y corre, sin archivo de clase en el disco.'), text: B('java Hello starts a JVM and gives it the name of a class.', 'java Hello arranca una JVM y le da el nombre de una clase.') },
+          { node: 'jar', lupa: ['packed', 0], tag: 'rec', lesson: 'build-and-migrate', carries: ['C'], stamp: { text: B('hi.jar', 'hi.jar'), tone: 'ok' }, text: B('Hello stays as a loose file. Another program, the module hi, is packed: jar joins its class files in hi.jar.', 'Hello queda como archivo suelto. Otro programa, el módulo hi, se empaqueta: jar junta sus archivos de clase en hi.jar.') },
+          { node: 'image', lupa: ['packed', 1], via: ['classfile'], tag: 'rec', lesson: 'build-and-migrate', carries: ['C'], stamp: { text: B('image', 'image'), tone: 'ok' }, text: B('jlink goes further: with the module hi and the ones it needs it writes a runtime of its own, in the folder image.', 'jlink va más lejos: con el módulo hi y los que necesita escribe un entorno propio, en la carpeta image.') },
+          { node: 'launcher', via: ['classfile'], tag: 'model', lesson: 'before-you-start', carries: ['C'], detail: B('The labs type java with the .java file. That form compiles in memory and runs, with no class file on disk.', 'Los laboratorios escriben java con el archivo .java. Esa forma compila en memoria y corre, sin archivo de clase en el disco.'), text: B('java Hello starts a JVM and gives it the name of a class.', 'java Hello arranca una JVM y le da el nombre de una clase.') },
           { node: 'path', tag: 'model', lesson: 'build-and-migrate', carries: ['C'], text: B('The class is looked for on the class path. If nobody gives one, it is the current folder, where Hello.class is.', 'La clase se busca en el class path. Si nadie da uno, es la carpeta actual, donde está Hello.class.') },
+          { node: 'path', lupa: ['packed', 2], tag: 'rec', lesson: 'build-and-migrate', carries: ['C'], stamp: { text: B('null', 'null'), tone: 'info' }, text: B('Another program, the one of hi.jar, prints the name of its module. With java -cp it goes on the class path: its class is in the unnamed module, and it prints null.', 'Otro programa, el de hi.jar, imprime el nombre de su módulo. Con java -cp va en el class path: su clase está en el módulo sin nombre, e imprime null.') },
+          { node: 'path', lupa: ['packed', 3], tag: 'rec', lesson: 'build-and-migrate', carries: ['C'], stamp: { text: B('hi', 'hi'), tone: 'ok' }, text: B('The same JAR with java -p hi.jar -m hi, on the module path. Now its module-info.class counts, and it prints hi.', 'El mismo JAR con java -p hi.jar -m hi, en el module path. Ahora su module-info.class cuenta, e imprime hi.') },
+          { node: 'path', lupa: ['packed', 4], tag: 'rec', lesson: 'build-and-migrate', carries: ['C'], stamp: { text: B('automatic', 'automático'), tone: 'info' }, text: B('old-1.0.jar has the same class and no module-info.class. On the module path it is an automatic module. Its manifest gives no name, so it comes from the file: old.', 'old-1.0.jar tiene la misma clase y ningún module-info.class. En el module path es un módulo automático. Su manifiesto no da ningún nombre, así que sale del archivo: old.') },
           { node: 'loading', tag: 'model', lesson: 'before-you-start', carries: ['C'], text: B('The JVM loads the class, links it and initializes it. All that happens before the first line of main.', 'La JVM carga la clase, la enlaza y la inicializa. Todo eso pasa antes de la primera línea de main.') },
           { node: 'classes', lupa: ['classes', 0], tag: 'rec', text: B('The code of the class and its static fields stay in the class area, once for the whole program. Hello has no static field; the magnifier shows the one of another program, Library.java, at 0 before main runs a line.', 'El código de la clase y sus campos estáticos quedan en la zona de clases, una vez para todo el programa. Hello no tiene ningún campo estático; la lupa muestra el de otro programa, Library.java, en 0 antes de que main corra una línea.') },
           { node: 'stack', lupa: ['start', 3], lane: 0, cell: false, tag: 'rec', lesson: 'before-you-start', stamp: { text: B('main', 'main'), tone: 'ok' }, text: B('The JVM calls main. The call opens a frame on the stack of the main thread, and no variable has a value yet.', 'La JVM llama a main. La llamada abre un marco en la pila del hilo principal, y todavía ninguna variable tiene valor.') },
@@ -768,6 +777,48 @@ window.BIG_PICTURE = (() => {
           { node: 'virtual', lupa: ['carrier', 4], tag: 'rec', lesson: 'virtual-threads', stamp: { text: B('on another one', 'en otro'), tone: 'ok' }, text: B('main opened the gate, and line 9 ends. Here the thread is mounted on the other carrier; it could have been the same one.', 'main abrió la puerta, y la línea 9 termina. Acá el hilo queda montado en el otro portador; podría haber sido el mismo.') },
           { node: 'console', lupa: ['carrier', 5], via: ['stack'], tag: 'rec', lesson: 'executors', stamp: { text: B('42', '42'), tone: 'ok' }, text: B('main was waiting on line 13, in get. With a virtual thread the Future works the same: the task ends, and get returns its 42.', 'main estaba esperando en la línea 13, en get. Con un hilo virtual el Future funciona igual: la tarea termina, y get devuelve su 42.') },
           { node: 'stack', lupa: ['carrier', 6], lane: 0, cell: false, tag: 'rec', lesson: 'executors', stamp: { text: B('closed', 'cerrado'), tone: 'ok' }, text: B('Line 14 closes the pool: it takes no more tasks, and close returns when all the ones it had are done.', 'La línea 14 cierra el pool: no acepta más tareas, y close vuelve cuando terminaron todas las que tenía.') },
+        ],
+      },
+      {
+        id: 'M', title: B('An object is saved to a file and comes back', 'Un objeto se guarda en un archivo y vuelve'), summary: B('what goes in the bytes, and what is made again', 'qué va en los bytes, y qué se hace de nuevo'),
+        outcome: B('Writing an object writes its data, not its place in memory: by default, the fields that are neither transient nor static. Here, reading made another object, and no constructor of Load ran.', 'Escribir un objeto escribe sus datos, no su lugar en memoria: por defecto, los campos que no son ni transient ni static. Acá, leer hizo otro objeto, y no corrió ningún constructor de Load.'),
+        stops: [
+          { node: 'object', lupa: ['saved', 0], lane: 0, cell: false, tag: 'rec', lesson: 'serialization', carries: ['V'], text: B('Line 9 of Save.java creates the object. pages and mark are in it; made, which is static, is in the class.', 'La línea 9 de Save.java crea el objeto. pages y mark están ahí; made, que es static, está en la clase.') },
+          { node: 'stack', lupa: ['saved', 1], lane: 0, cell: false, tag: 'rec', lesson: 'io-streams', carries: ['R'], stamp: { text: B('one around the other', 'uno alrededor del otro'), tone: 'info' }, text: B('Line 11: an ObjectOutputStream around a stream that keeps its bytes in memory. The first one knows how to write objects; the second one, where the bytes go.', 'Línea 11: un ObjectOutputStream alrededor de un flujo que guarda sus bytes en memoria. El primero sabe escribir objetos; el segundo, adónde van los bytes.') },
+          { node: 'bytes', lupa: ['saved', 2], tag: 'rec', lesson: 'serialization', carries: ['V'], stamp: { text: B('only pages', 'solo pages'), tone: 'info' }, text: B('Line 12, writeObject(book). pages goes, with its 310. mark stays out because it is transient, and made, because it is static.', 'Línea 12, writeObject(book). pages va, con su 310. mark queda afuera porque es transient, y made, porque es static.') },
+          { node: 'file', lupa: ['saved', 3], tag: 'rec', lesson: 'paths-and-files', carries: ['V'], stamp: { text: B('book.ser', 'book.ser'), tone: 'ok' }, text: B('Lines 13 and 14: Path.of names the file, and it is Files.write that creates it and puts the bytes in it.', 'Líneas 13 y 14: Path.of nombra el archivo, y es Files.write el que lo crea y le pone los bytes.') },
+          { node: 'stack', lupa: ['saved', 4], lane: 0, cell: false, tag: 'rec', lesson: 'io-streams', carries: ['R'], text: B('The way back is in Load.java, which has just saved its own book. Line 14 opens the file: an ObjectInputStream around a FileInputStream.', 'La vuelta está en Load.java, que acaba de guardar su propio book. La línea 14 abre el archivo: un ObjectInputStream alrededor de un FileInputStream.') },
+          { node: 'stack', lupa: ['saved', 5], lane: 0, cell: false, tag: 'rec', lesson: 'serialization', stamp: { text: B('new Item', 'new Item'), tone: 'info' }, text: B('Line 16, readObject(). No constructor of Load runs. The one that runs is the one of Item: the first superclass that is not Serializable, and it has to have one with no arguments.', 'Línea 16, readObject(). No corre ningún constructor de Load. El que corre es el de Item: la primera superclase que no es Serializable, y tiene que tener uno sin argumentos.') },
+          { node: 'object', lupa: ['saved', 6], lane: 0, cell: false, tag: 'rec', lesson: 'serialization', carries: ['V'], stamp: { text: B('shelf: 1', 'shelf: 1'), tone: 'info' }, text: B('Line 16 has ended. pages is 310, from the bytes. shelf was 7 and is 1: Item is not Serializable, so its field was not written.', 'Terminó la línea 16. pages es 310, de los bytes. shelf era 7 y es 1: Item no es Serializable, así que su campo no se escribió.') },
+          { node: 'console', lupa: ['saved', 7], via: ['stack'], tag: 'rec', lesson: 'serialization', stamp: { text: B('false', 'false'), tone: 'deny' }, text: B('Line 18, back == book: false. What came back is another object.', 'Línea 18, back == book: false. Lo que volvió es otro objeto.') },
+        ],
+      },
+      {
+        id: 'N', title: B('A module asks for a service', 'Un módulo pide un servicio'), summary: B('requires, exports, uses and provides', 'requires, exports, uses y provides'),
+        outcome: B('To use a public type of another module it takes two more things: reading that module, and that it exports the package. With a service there is one more road: the one who asks names only the interface, and the provider is found when the program runs.', 'Para usar un tipo público de otro módulo hacen falta dos cosas más: leer ese módulo, y que exporte el paquete. Con un servicio hay un camino más: el que pide nombra solo la interfaz, y al proveedor se lo encuentra cuando el programa corre.'),
+        stops: [
+          { node: 'module', lupa: ['modules', 0], tag: 'rec', lesson: 'modules', text: B('Two modules, two declarations. shop says requires tax; tax says exports tax.api, and does not say anything of its other package, tax.rates.', 'Dos módulos, dos declaraciones. shop dice requires tax; tax dice exports tax.api, y no dice nada de su otro paquete, tax.rates.') },
+          { node: 'compiler', lupa: ['modules', 1], tag: 'rec', lesson: 'modules', stamp: { text: B('compiles', 'compila'), tone: 'ok' }, text: B('javac compiles the two. shop reads tax, and Main calls a class of tax.api: the two conditions are met.', 'javac compila los dos. shop lee tax, y Main llama a una clase de tax.api: se cumplen las dos condiciones.') },
+          { node: 'compiler', lupa: ['modules', 3], tag: 'rec', lesson: 'modules', stamp: { text: B('error', 'error'), tone: 'deny' }, text: B('The same modules with another Main: its line 5 uses tax.rates.Rates. The class is public, and it is not enough: tax does not export that package.', 'Los mismos módulos con otro Main: su línea 5 usa tax.rates.Rates. La clase es pública, y no alcanza: tax no exporta ese paquete.') },
+          { node: 'module', lupa: ['modules', 4], tag: 'rec', lesson: 'modules', stamp: { text: B('transitive', 'transitive'), tone: 'info' }, text: B('Three modules. shop requires only orders, which gives it a Money of the module money. It can use it because orders says requires transitive money: whoever reads orders also reads money.', 'Tres módulos. shop requiere solo orders, que le da un Money del módulo money. Lo puede usar porque orders dice requires transitive money: quien lee orders también lee money.') },
+          { node: 'module', lupa: ['service', 0], tag: 'rec', lesson: 'services', text: B('Now a service: an interface, tax.Tax. shop says uses tax.Tax. Another module, spain, says provides tax.Tax with spain.Iva.', 'Ahora un servicio: una interfaz, tax.Tax. shop dice uses tax.Tax. Otro módulo, spain, dice provides tax.Tax with spain.Iva.') },
+          { node: 'compiler', lupa: ['service', 1], tag: 'rec', lesson: 'services', stamp: { text: B('they do not meet', 'no se conocen'), tone: 'info' }, text: B('They compile, and shop does not read spain: there is no requires between them. Nothing in the code of shop says who will answer.', 'Compilan, y shop no lee spain: no hay ningún requires entre los dos. Nada en el código de shop dice quién va a contestar.') },
+          { node: 'path', lupa: ['service', 2], via: ['classfile', 'launcher'], tag: 'rec', lesson: 'services', stamp: { text: B('IVA', 'IVA'), tone: 'ok' }, text: B('java -p out: the three modules are in out. ServiceLoader.load(tax.Tax.class) finds the provider of spain, and main prints IVA.', 'java -p out: los tres módulos están en out. ServiceLoader.load(tax.Tax.class) encuentra el proveedor de spain, y main imprime IVA.') },
+          { node: 'console', lupa: ['service', 3], via: ['loading', 'classes', 'stack'], tag: 'rec', lesson: 'services', stamp: { text: B('end', 'end'), tone: 'info' }, text: B('Without spain in the folder, the program starts all the same and prints only end. A service with no provider is not an error: ServiceLoader gives nothing.', 'Sin spain en la carpeta, el programa arranca igual e imprime solo end. Un servicio sin proveedor no es un error: ServiceLoader no da nada.') },
+        ],
+      },
+      {
+        id: 'O', title: B('A message in another language', 'Un mensaje en otro idioma'), summary: B('which file answers, and for which key', 'qué archivo contesta, y para qué clave'),
+        outcome: B('getBundle goes from the most particular to the most general, and tries the default Locale before the base file. After that, each key is looked for in the bundle found and in its parents.', 'getBundle va de lo más particular a lo más general, y prueba con el Locale por defecto antes que con el archivo base. Después, cada clave se busca en el bundle encontrado y en sus padres.'),
+        stops: [
+          { node: 'properties', lupa: ['bundle', 0], tag: 'rec', lesson: 'localization', text: B('Speak.java has three files: Msg, Msg_en and Msg_es. Line 14 fixes the default Locale: en_US.', 'Speak.java tiene tres archivos: Msg, Msg_en y Msg_es. La línea 14 fija el Locale por defecto: en_US.') },
+          { node: 'stack', lupa: ['bundle', 1], lane: 0, cell: false, tag: 'rec', lesson: 'localization', carries: ['R'], stamp: { text: B('es_AR', 'es_AR'), tone: 'info' }, text: B('Line 15: the program is going to ask for the texts for es_AR, language and country.', 'Línea 15: el programa va a pedir los textos para es_AR, idioma y país.') },
+          { node: 'bundle', lupa: ['bundle', 2], tag: 'rec', lesson: 'localization', carries: ['R'], stamp: { text: B('Msg_es', 'Msg_es'), tone: 'ok' }, text: B('Line 16, getBundle. There is no Msg_es_AR; there is a Msg_es, and the search ends there. The base one, Msg, is left as its parent.', 'Línea 16, getBundle. No hay Msg_es_AR; hay Msg_es, y la búsqueda termina ahí. El base, Msg, queda como su padre.') },
+          { node: 'console', lupa: ['bundle', 3], via: ['stack'], tag: 'rec', lesson: 'localization', stamp: { text: B('Hola', 'Hola'), tone: 'ok' }, text: B('Line 18 prints what Msg_es has for hi.', 'La línea 18 imprime lo que tiene Msg_es para hi.') },
+          { node: 'bundle', lupa: ['bundle', 4], via: ['stack'], tag: 'rec', lesson: 'localization', carries: ['R'], stamp: { text: B('from the parent', 'del padre'), tone: 'info' }, text: B('Line 19 asks for bye, which is only in Msg. The text comes in English: a key that was not translated does not fail while a parent has it.', 'La línea 19 pide bye, que está solo en Msg. El texto viene en inglés: una clave sin traducir no falla mientras la tenga un padre.') },
+          { node: 'console', lupa: ['bundle', 5], via: ['stack'], tag: 'rec', lesson: 'localization', stamp: { text: B('Bye, Ana', 'Bye, Ana'), tone: 'ok' }, text: B('Line 20: the text was Bye, {0}, and MessageFormat.format put the first argument in the place of {0}.', 'Línea 20: el texto era Bye, {0}, y MessageFormat.format puso el primer argumento en el lugar de {0}.') },
+          { node: 'bundle', lupa: ['bundle', 6], via: ['stack'], tag: 'rec', lesson: 'localization', carries: ['R'], stamp: { text: B('the default Locale', 'el Locale por defecto'), tone: 'info' }, text: B('Abroad.java asks for fr_FR on line 16. There is no file in French, and Msg is not next: first comes the default Locale, en_US, and Msg_en is there.', 'Abroad.java pide fr_FR en la línea 16. No hay ningún archivo en francés, y no sigue Msg: antes va el Locale por defecto, en_US, y Msg_en está.') },
+          { node: 'console', lupa: ['bundle', 7], via: ['stack'], tag: 'rec', lesson: 'localization', stamp: { text: B('Hello', 'Hello'), tone: 'ok' }, text: B('Line 18 prints Hello. If there had been no file at all, not even the base one, getBundle would have thrown a MissingResourceException.', 'La línea 18 imprime Hello. Si no hubiera habido ningún archivo, ni el base, getBundle habría tirado una MissingResourceException.') },
         ],
       },
       {

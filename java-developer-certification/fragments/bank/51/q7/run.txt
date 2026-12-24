@@ -1,0 +1,3 @@
+# show app/Main.java lib/module-info.java
+javac -d l lib/module-info.java lib/in/Pen.java
+java -cp l app/Main.java

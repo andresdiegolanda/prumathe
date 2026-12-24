@@ -6293,6 +6293,1020 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "kind": "prints",
   "out": "[2, 4, 6]\n"
  },
+ "bank/46/q1": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    byte[] b = {-1, 5};\n    var in = new ByteArrayInputStream(b);\n    for (int i = 0; i < 3; i++)\n      System.out.print(in.read() + \" \");\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "255 5 -1 end\n"
+ },
+ "bank/46/q2": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var in = new StringReader(\"ab\");\n    int n;\n    while ((n = in.read()) != -1) {\n      // here\n    }\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/46/q2a": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var in = new StringReader(\"ab\");\n    int n;\n    while ((n = in.read()) != -1) {\n      System.out.print(n);\n    }\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "9798\n"
+ },
+ "bank/46/q2b": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var in = new StringReader(\"ab\");\n    int n;\n    while ((n = in.read()) != -1) {\n      System.out.print((char) n);\n    }\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "ab\n"
+ },
+ "bank/46/q2c": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var in = new StringReader(\"ab\");\n    int n;\n    while ((n = in.read()) != -1) {\n      char c = n; System.out.print(c);\n    }\n    System.out.println();\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 8,
+    "message": "incompatible types: possible lossy conversion from int to char"
+   }
+  ]
+ },
+ "bank/46/q2d": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var in = new StringReader(\"ab\");\n    int n;\n    while ((n = in.read()) != -1) {\n      System.out.printf(\"%c\", n);\n    }\n    System.out.println();\n  }\n}",
+  "kind": "prints",
+  "out": "ab\n"
+ },
+ "bank/46/q3": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    String name = c.readLine();\n    System.out.println(name);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "message": "Cannot invoke \"java.io.Console.readLine()\" because \"c\" is null",
+  "line": 4,
+  "out": ""
+ },
+ "bank/46/q4": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    if (c != null) {\n      // here\n    }\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/46/q4a": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    if (c != null) {\n      String a = c.readLine();\n    }\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/46/q4b": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    if (c != null) {\n      String a = c.readPassword();\n    }\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: char[] cannot be converted to java.lang.String"
+   }
+  ]
+ },
+ "bank/46/q4c": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    if (c != null) {\n      char[] a = c.readPassword();\n    }\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/46/q4d": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    var c = System.console();\n    if (c != null) {\n      char[] a = c.readLine(\"a? \");\n    }\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.prob.found.req",
+    "line": 5,
+    "message": "incompatible types: java.lang.String cannot be converted to char[]"
+   }
+  ]
+ },
+ "bank/46/q5": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var s = InputStream.nullInputStream();\n    var b = new BufferedInputStream(s);\n    b.close();\n    System.out.println(s.read());\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.IOException",
+  "message": "Stream closed",
+  "line": 8,
+  "out": ""
+ },
+ "bank/46/q6": {
+  "code": "import java.io.*;\npublic class Main {\n  static class Src extends InputStream {\n    public int read() { return -1; }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var in = new Src();\n    try (\n        var b = new StringReader(\"a\")) {\n      System.out.print(\"body \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "body "
+ },
+ "bank/46/q6a": {
+  "code": "import java.io.*;\npublic class Main {\n  static class Src extends InputStream {\n    public int read() { return -1; }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var in = new Src();\n    try (\n        var b = new StringReader(\"src\")) {\n      System.out.print(\"body \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "body "
+ },
+ "bank/46/q6b": {
+  "code": "import java.io.*;\npublic class Main {\n  static class Src extends InputStream {\n    public int read() { return -1; }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var in = new Src();\n    try (\n        var b = new DataInputStream(in)) {\n      System.out.print(\"body \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "body closed\n"
+ },
+ "bank/46/q6c": {
+  "code": "import java.io.*;\npublic class Main {\n  static class Src extends InputStream {\n    public int read() { return -1; }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var in = new Src();\n    try (\n        in) {\n      System.out.print(\"body \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "body closed\n"
+ },
+ "bank/46/q6d": {
+  "code": "import java.io.*;\npublic class Main {\n  static class Src extends InputStream {\n    public int read() { return -1; }\n    @Override public void close() {\n      System.out.println(\"closed\");\n    }\n  }\n  public static void main(String[] args)\n      throws Exception {\n    var in = new Src();\n    try (\n        var b = new StringWriter()) {\n      System.out.print(\"body \");\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "body "
+ },
+ "bank/46/q7": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args) {\n    var to = new PipedWriter();\n    var out = new PrintWriter(to);\n    out.println(\"sol\");\n    System.out.println(out.checkError());\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/46/q8": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    // here\n    System.out.println(to);\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/46/q8a": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    out.flush();\n    System.out.println(to);\n  }\n}",
+  "kind": "prints",
+  "out": "sol\n"
+ },
+ "bank/46/q8b": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    to.flush();\n    System.out.println(to);\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/46/q8c": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    out.newLine();\n    System.out.println(to);\n  }\n}",
+  "kind": "prints",
+  "out": "\n"
+ },
+ "bank/46/q8d": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    out.close();\n    System.out.println(to);\n  }\n}",
+  "kind": "prints",
+  "out": "sol\n"
+ },
+ "bank/47/q1": {
+  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  transient boolean on = true;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(m);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + \" \" + m.on);\n  } }",
+  "kind": "prints",
+  "out": "null false\n"
+ },
+ "bank/47/q2": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main\n    implements Serializable {\n  // here\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var b = new ByteArrayOutputStream();\n    var out = new ObjectOutputStream(b);\n    out.writeObject(m);\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "prints",
+  "out": "sent\n"
+ },
+ "bank/47/q2a": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main\n    implements Serializable {\n  Object x = new Object();\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var b = new ByteArrayOutputStream();\n    var out = new ObjectOutputStream(b);\n    out.writeObject(m);\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.NotSerializableException",
+  "message": "java.lang.Object",
+  "line": 11,
+  "out": ""
+ },
+ "bank/47/q2b": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main\n    implements Serializable {\n  Object x = List.of(\"a\", \"b\");\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var b = new ByteArrayOutputStream();\n    var out = new ObjectOutputStream(b);\n    out.writeObject(m);\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "prints",
+  "out": "sent\n"
+ },
+ "bank/47/q2c": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main\n    implements Serializable {\n  transient Object x = new Object();\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var b = new ByteArrayOutputStream();\n    var out = new ObjectOutputStream(b);\n    out.writeObject(m);\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "prints",
+  "out": "sent\n"
+ },
+ "bank/47/q2d": {
+  "code": "import java.io.*;\nimport java.util.*;\npublic class Main\n    implements Serializable {\n  Object x = List.of(\"a\", new Object());\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var b = new ByteArrayOutputStream();\n    var out = new ObjectOutputStream(b);\n    out.writeObject(m);\n    System.out.println(\"sent\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.NotSerializableException",
+  "message": "java.lang.Object",
+  "line": 11,
+  "out": ""
+ },
+ "bank/47/q3": {
+  "code": "import java.io.*;\nclass A { A() { System.out.print(\"A \"); }}\npublic class Main extends A\n    implements Serializable {\n  Main() { System.out.print(\"Main \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
+  "kind": "prints",
+  "out": "A Main A end\n"
+ },
+ "bank/47/q4": {
+  "code": "import java.io.*;\nclass A { A(int n) { } }\npublic class Main extends A\n    implements Serializable {\n  Main() { super(5); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    System.out.print(\"sent \");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"read\"); } }",
+  "kind": "throws",
+  "exception": "java.io.InvalidClassException",
+  "message": "Main; no valid constructor",
+  "line": 15,
+  "out": "sent "
+ },
+ "bank/47/q5": {
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new int[][] {a, a});\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (int[][]) new\n      ObjectInputStream(in).readObject();\n    System.out.println((b[0] == b[1])\n        + \" \" + (b[0] == a));\n  }\n}",
+  "kind": "prints",
+  "out": "true false\n"
+ },
+ "bank/47/q6": {
+  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  static int s = 1; int n = 1;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(m);\n    m.n = s = 9;\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(s + \" \" + m.n); } }",
+  "kind": "prints",
+  "out": "9 1\n"
+ },
+ "bank/48/q1": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"docs/java\");\n    Path b = a.resolve(\"/img\");\n    System.out.println(b.getNameCount()\n        + \" \" + b.isAbsolute());\n  }\n}",
+  "kind": "prints",
+  "out": "1 true\n"
+ },
+ "bank/48/q2": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a\");\n    a.relativize(\n        /* here */);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.cant.apply.symbol",
+    "line": 5,
+    "message": "method relativize in interface java.nio.file.Path cannot be applied to given types;\n  required: java.nio.file.Path\n  found:    no arguments\n  reason: actual and formal argument lists differ in length"
+   }
+  ]
+ },
+ "bank/48/q2a": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a\");\n    a.relativize(\n        Path.of(\"b\"));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q2b": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a\");\n    a.relativize(\n        Path.of(\"/b\"));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "'other' is different type of Path",
+  "line": 5,
+  "out": ""
+ },
+ "bank/48/q2c": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a\");\n    a.relativize(\n        Path.of(\"b\").resolve(\"c\"));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q2d": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path a = Path.of(\"a\");\n    a.relativize(\n        Path.of(\"b\").resolve(\"/c\"));\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "'other' is different type of Path",
+  "line": 5,
+  "out": ""
+ },
+ "bank/48/q3": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path p = Path.of(\"no/such/../file\");\n    Path n = p.normalize();\n    System.out.println(n.getNameCount());\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/48/q4": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path p = Path.of(\"nothing\");\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q4a": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path p = Path.of(\"nothing\");\n    p.normalize();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q4b": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path p = Path.of(\"nothing\");\n    p.toRealPath();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.nio.file.NoSuchFileException",
+  "message": "nothing",
+  "line": 6,
+  "out": ""
+ },
+ "bank/48/q4c": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path p = Path.of(\"nothing\");\n    p.toAbsolutePath();\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q4d": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path p = Path.of(\"nothing\");\n    Files.size(p);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.nio.file.NoSuchFileException",
+  "message": "nothing",
+  "line": 6,
+  "out": ""
+ },
+ "bank/48/q5": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args) {\n    Path p = Path.of(\"a/b/c\");\n    p.resolve(\"d\");\n    p = p.getParent();\n    p.resolve(\"e\");\n    System.out.println(p.getNameCount()\n        + \" \" + p.getFileName());\n  }\n}",
+  "kind": "prints",
+  "out": "2 b\n"
+ },
+ "bank/48/q6": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path a = box.resolve(\"a\");\n    Files.createDirectory(box);\n    Files.writeString(a, \"sol\");\n    // here\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q6a": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path a = box.resolve(\"a\");\n    Files.createDirectory(box);\n    Files.writeString(a, \"sol\");\n    Files.delete(box);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.nio.file.DirectoryNotEmptyException",
+  "message": "box",
+  "line": 9,
+  "out": ""
+ },
+ "bank/48/q6b": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path a = box.resolve(\"a\");\n    Files.createDirectory(box);\n    Files.writeString(a, \"sol\");\n    Files.delete(a);\n    Files.delete(box);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q6c": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path a = box.resolve(\"a\");\n    Files.createDirectory(box);\n    Files.writeString(a, \"sol\");\n    Files.deleteIfExists(box);\n    Files.deleteIfExists(a);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.nio.file.DirectoryNotEmptyException",
+  "message": "box",
+  "line": 9,
+  "out": ""
+ },
+ "bank/48/q6d": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path a = box.resolve(\"a\");\n    Files.createDirectory(box);\n    Files.writeString(a, \"sol\");\n    Files.move(a, Path.of(\"b\"));\n    Files.delete(box);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/48/q7": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Path in = box.resolve(\"in\");\n    Files.createDirectories(in);\n    Files.createFile(in.resolve(\"a\"));\n    Files.createFile(box.resolve(\"b\"));\n    try (var w = Files.walk(box);\n         var l = Files.list(box)) {\n      System.out.println(w.count()\n          + \" \" + l.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "4 2\n"
+ },
+ "bank/48/q8": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = /* here */) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "compiler.err.illegal.start.of.expr",
+    "line": 10,
+    "message": "illegal start of expression"
+   }
+  ]
+ },
+ "bank/48/q8a": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.list(box)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/48/q8b": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box, 1)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "3\n"
+ },
+ "bank/48/q8c": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box)\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "bank/48/q8d": {
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box, 1)\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "1\n"
+ },
+ "bank/49/q1": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var b = lib.api.Shop.box();\n    System.out.println(b.size());\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib.api;\n}\n// lib/lib/api/Shop.java\npackage lib.api;\n\npublic class Shop {\n  public static lib.core.Box box() {\n    return new lib.core.Box();\n  }\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {\n  public int size() { return 7; }\n}\n$ javac -d out --module-source-path . -m app,lib && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 6,
+    "message": "Box.size() in package lib.core is not accessible"
+   }
+  ]
+ },
+ "bank/49/q2": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// lib/module-info.java\nmodule lib {\n  // here\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q2a": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// lib/module-info.java\nmodule lib {\n  exports lib;\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./lib/module-info.java",
+    "line": 2,
+    "message": "package is empty or does not exist: lib"
+   }
+  ]
+ },
+ "bank/49/q2b": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// lib/module-info.java\nmodule lib {\n  exports lib.core;\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q2c": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// lib/module-info.java\nmodule lib {\n  exports lib.core.Box to app;\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./lib/module-info.java",
+    "line": 2,
+    "message": "package is empty or does not exist: lib.core.Box"
+   }
+  ]
+ },
+ "bank/49/q2d": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// lib/module-info.java\nmodule lib {\n  exports lib.core to app;\n}\n// lib/lib/core/Box.java\npackage lib.core;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q3": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(log.Log.NAME);\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {\n  public static final String NAME = \"log\";\n}\n// web/module-info.java\nmodule web {\n  // here\n}\n$ javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package log is not visible"
+   }
+  ]
+ },
+ "bank/49/q3a": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(log.Log.NAME);\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {\n  public static final String NAME = \"log\";\n}\n// web/module-info.java\nmodule web {\n  requires log;\n}\n$ javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package log is not visible"
+   }
+  ]
+ },
+ "bank/49/q3b": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(log.Log.NAME);\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {\n  public static final String NAME = \"log\";\n}\n// web/module-info.java\nmodule web {\n  requires static log;\n}\n$ javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package log is not visible"
+   }
+  ]
+ },
+ "bank/49/q3c": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(log.Log.NAME);\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {\n  public static final String NAME = \"log\";\n}\n// web/module-info.java\nmodule web {\n  requires transitive log;\n}\n$ javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "log\n"
+ },
+ "bank/49/q3d": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(log.Log.NAME);\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {\n  public static final String NAME = \"log\";\n}\n// web/module-info.java\nmodule web {\n  requires log;\n  uses log.Log;\n}\n$ javac -d out --module-source-path . -m app,web,log && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package log is not visible"
+   }
+  ]
+ },
+ "bank/49/q4": {
+  "code": "// app/module-info.java\nmodule app {\n  requires b;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var me = Main.class.getModule();\n    for (var s : \"b c d\".split(\" \")) {\n      var m = ModuleLayer.boot()\n          .findModule(s).get();\n      System.out.println(me.canRead(m));\n    }\n  }\n}\n// b/module-info.java\nmodule b {\n  requires transitive c;\n}\n// c/module-info.java\nmodule c {\n  requires d;\n}\n// d/module-info.java\nmodule d {\n}\n$ javac -d out --module-source-path . -m app\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "true\ntrue\nfalse\n"
+ },
+ "bank/49/q5": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = Class.forName(\"lib.Box\")\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  // here\n}\n// lib/lib/Box.java\npackage lib;\n\nclass Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.lang.reflect.InaccessibleObjectException",
+  "message": "Unable to make field private static int lib.Box.size accessible: module lib does not \"opens lib\" to module app",
+  "line": 0,
+  "out": ""
+ },
+ "bank/49/q5a": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = Class.forName(\"lib.Box\")\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib;\n}\n// lib/lib/Box.java\npackage lib;\n\nclass Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.lang.reflect.InaccessibleObjectException",
+  "message": "Unable to make field private static int lib.Box.size accessible: module lib does not \"opens lib\" to module app",
+  "line": 0,
+  "out": ""
+ },
+ "bank/49/q5b": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = Class.forName(\"lib.Box\")\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  opens lib;\n}\n// lib/lib/Box.java\npackage lib;\n\nclass Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/49/q5c": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = Class.forName(\"lib.Box\")\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  opens lib to app;\n}\n// lib/lib/Box.java\npackage lib;\n\nclass Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/49/q5d": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = Class.forName(\"lib.Box\")\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n    System.out.println(f.get(null));\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib to app;\n}\n// lib/lib/Box.java\npackage lib;\n\nclass Box {\n  private static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.lang.reflect.InaccessibleObjectException",
+  "message": "Unable to make field private static int lib.Box.size accessible: module lib does not \"opens lib\" to module app",
+  "line": 0,
+  "out": ""
+ },
+ "bank/49/q6": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(lib.Box.size);\n  }\n}\n// lib/module-info.java\nmodule lib {\n  opens lib;\n}\n// lib/lib/Box.java\npackage lib;\n\npublic class Box {\n  public static int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package lib is not visible"
+   }
+  ]
+ },
+ "bank/49/q7": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  // here\n}\n// b/b/One.java\npackage b;\n\npublic class One {}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q7a": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  requires a;\n}\n// b/b/One.java\npackage b;\n\npublic class One {}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": "./a/module-info.java:2: error: cyclic dependence involving b\n./b/module-info.java:2: error: cyclic dependence involving a\n"
+ },
+ "bank/49/q7b": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  exports b to a;\n}\n// b/b/One.java\npackage b;\n\npublic class One {}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q7c": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  opens b to a;\n}\n// b/b/One.java\npackage b;\n\npublic class One {}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/49/q7d": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  requires static a;\n}\n// b/b/One.java\npackage b;\n\npublic class One {}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": "./a/module-info.java:2: error: cyclic dependence involving b\n./b/module-info.java:2: error: cyclic dependence involving a\n"
+ },
+ "bank/49/q8": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var x = /* here */ 0;\n    System.out.println(\"ok\");\n  }\n}\n$ javac -d out module-info.java app/Main.java && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/49/q8a": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var x = java.time.Year.of(2000);\n    System.out.println(\"ok\");\n  }\n}\n$ javac -d out module-info.java app/Main.java && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/49/q8b": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var x = new java.sql.Date(0);\n    System.out.println(\"ok\");\n  }\n}\n$ javac -d out module-info.java app/Main.java && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/Main.java",
+    "line": 5,
+    "message": "package java.sql is not visible"
+   }
+  ]
+ },
+ "bank/49/q8c": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var x = java.util.logging.Level.ALL;\n    System.out.println(\"ok\");\n  }\n}\n$ javac -d out module-info.java app/Main.java && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/Main.java",
+    "line": 5,
+    "message": "package java.util.logging is not visible"
+   }
+  ]
+ },
+ "bank/49/q8d": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var x = java.util.List.of();\n    System.out.println(\"ok\");\n  }\n}\n$ javac -d out module-info.java app/Main.java && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/50/q1": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  // here\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module app does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q1a": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  requires plug;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module app does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q1b": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses plug.Saw;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/module-info.java",
+    "line": 3,
+    "message": "package plug is not visible"
+   }
+  ]
+ },
+ "bank/50/q1c": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "saw\n"
+ },
+ "bank/50/q1d": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  opens app to api, plug;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module app does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q2": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().get().name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  // here\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q2a": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().get().name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  exports plug;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.NoSuchElementException",
+  "message": "No value present",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q2b": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().get().name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "saw\n"
+ },
+ "bank/50/q2c": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().get().name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  exports plug;\n  provides plug.Saw with api.Tool;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 4,
+    "message": "the service implementation type must be a subtype of the service interface type, or have a public static no-args method named \"provider\" returning the service implementation"
+   },
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 4,
+    "message": "service implementation must be defined in the same module as the provides directive"
+   }
+  ]
+ },
+ "bank/50/q2d": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().get().name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  exports plug;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "saw\n"
+ },
+ "bank/50/q3": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  private Saw() { }\n  public String name() { return \"saw\"; }\n  // here\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the no arguments constructor of the service implementation is not public: Saw"
+   }
+  ]
+ },
+ "bank/50/q3a": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  private Saw() { }\n  public String name() { return \"saw\"; }\n  public api.Tool provider() {\n    return new Saw();\n  }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the no arguments constructor of the service implementation is not public: Saw"
+   }
+  ]
+ },
+ "bank/50/q3b": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  private Saw() { }\n  public String name() { return \"saw\"; }\n  public static Object provider() {\n    return new Saw();\n  }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the \"provider\" method return type must be a subtype of the service interface type"
+   }
+  ]
+ },
+ "bank/50/q3c": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  private Saw() { }\n  public String name() { return \"saw\"; }\n  public static api.Tool provider() {\n    return new Saw();\n  }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "saw\n"
+ },
+ "bank/50/q3d": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  private Saw() { }\n  public String name() { return \"saw\"; }\n  public static api.Tool provide(int n) {\n    return new Saw();\n  }\n}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the no arguments constructor of the service implementation is not public: Saw"
+   }
+  ]
+ },
+ "bank/50/q4": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var all = java.util.ServiceLoader\n        .load(api.Tool.class);\n    System.out.println(\n        all.findFirst().isPresent());\n  }\n}\n$ javac -d out --module-source-path . -m app,api\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "bank/50/q5": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\nimport java.util.ServiceLoader;\n\npublic interface Tool {\n  static boolean any() {\n    return ServiceLoader.load(Tool.class)\n        .findFirst().isPresent();\n  }\n}\n// app/module-info.java\nmodule app {\n  requires api;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(api.Tool.any());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module api does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q5a": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\nimport java.util.ServiceLoader;\n\npublic interface Tool {\n  static boolean any() {\n    return ServiceLoader.load(Tool.class)\n        .findFirst().isPresent();\n  }\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(api.Tool.any());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module api does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q5b": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n  uses api.Tool;\n}\n// api/api/Tool.java\npackage api;\n\nimport java.util.ServiceLoader;\n\npublic interface Tool {\n  static boolean any() {\n    return ServiceLoader.load(Tool.class)\n        .findFirst().isPresent();\n  }\n}\n// app/module-info.java\nmodule app {\n  requires api;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(api.Tool.any());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "bank/50/q5c": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\nimport java.util.ServiceLoader;\n\npublic interface Tool {\n  static boolean any() {\n    return ServiceLoader.load(Tool.class)\n        .findFirst().isPresent();\n  }\n}\n// app/module-info.java\nmodule app {\n  requires api;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(api.Tool.any());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  uses api.Tool;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module api does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q5d": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\nimport java.util.ServiceLoader;\n\npublic interface Tool {\n  static boolean any() {\n    return ServiceLoader.load(Tool.class)\n        .findFirst().isPresent();\n  }\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(api.Tool.any());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  uses api.Tool;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug && java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module api does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "bank/50/q6": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    try {\n      for (var t : java.util.ServiceLoader\n          .load(api.Tool.class))\n        System.out.println(\"one\");\n    } catch (Exception e) {\n      System.out.println(\"caught\");\n    }\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public Saw() { int n = 1 / 0; }\n}\n$ javac -d out --module-source-path . -m app,plug\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: Provider plug.Saw could not be instantiated",
+  "line": 0,
+  "out": ""
+ },
+ "bank/51/q1": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n$ javac -d out module-info.java app/Main.java",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/51/q1a": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -p out app.Main",
+  "kind": "exit",
+  "exit": 1,
+  "out": "Error: Could not find or load main class app.Main\nCaused by: java.lang.ClassNotFoundException: app.Main\n"
+ },
+ "bank/51/q1b": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "hi\n"
+ },
+ "bank/51/q1c": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -cp out app.Main",
+  "kind": "prints",
+  "out": "hi\n"
+ },
+ "bank/51/q1d": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -cp out -m app/app.Main",
+  "kind": "exit",
+  "exit": 1,
+  "out": "Error occurred during initialization of boot layer\njava.lang.module.FindException: Module app not found\n"
+ },
+ "bank/51/q2": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"on\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java -p app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "module app does not have a ModuleMainClass attribute, use -m <module>/<main-class>\n"
+ },
+ "bank/51/q2a": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"on\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -m app.Main -C out .\n$ java -p app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "Error occurred during initialization of boot layer\njava.lang.module.FindException: Module app not found\n"
+ },
+ "bank/51/q2b": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"on\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -d app.Main -C out .\n$ java -p app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "Error occurred during initialization of boot layer\njava.lang.module.FindException: Module app not found\n"
+ },
+ "bank/51/q2c": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"on\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -0 -C out .\n$ java -p app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "module app does not have a ModuleMainClass attribute, use -m <module>/<main-class>\n"
+ },
+ "bank/51/q2d": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"on\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -e app.Main -C out .\n$ java -p app.jar -m app",
+  "kind": "prints",
+  "out": "on\n"
+ },
+ "bank/51/q3": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"up\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/51/q3a": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"up\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java -p app.jar -m app/app.Main",
+  "kind": "prints",
+  "out": "up\n"
+ },
+ "bank/51/q3b": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"up\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java --module-path app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "module app does not have a ModuleMainClass attribute, use -m <module>/<main-class>\n"
+ },
+ "bank/51/q3c": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"up\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java -jar app.jar",
+  "kind": "exit",
+  "exit": 1,
+  "out": "no main manifest attribute, in app.jar\n"
+ },
+ "bank/51/q3d": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"up\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java -cp app.jar app.Main",
+  "kind": "prints",
+  "out": "up\n"
+ },
+ "bank/51/q4": {
+  "code": "// app/module-info.java\nmodule app {\n  requires json.core;\n}\n// old/core/Json.java\npackage core;\n\npublic class Json {}\n$ javac -d o old/core/Json.java\n$ jar -c -f json.jar -C o .\n$ javac -p json.jar -d out app/module-info.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/module-info.java",
+    "line": 2,
+    "message": "module not found: json.core"
+   }
+  ]
+ },
+ "bank/51/q4a": {
+  "code": "// app/module-info.java\nmodule app {\n  requires json.core;\n}\n// old/core/Json.java\npackage core;\n\npublic class Json {}\n$ javac -d o old/core/Json.java\n$ jar -c -f json-core-2.1.jar -C o .\n$ javac -p json-core-2.1.jar -d out app/module-info.java",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/51/q4b": {
+  "code": "// app/module-info.java\nmodule app {\n  requires json.core;\n}\n// old/core/Json.java\npackage core;\n\npublic class Json {}\n$ javac -d o old/core/Json.java\n$ jar -c -f json-core2.jar -C o .\n$ javac -p json-core2.jar -d out app/module-info.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/module-info.java",
+    "line": 2,
+    "message": "module not found: json.core"
+   }
+  ]
+ },
+ "bank/51/q4c": {
+  "code": "// app/module-info.java\nmodule app {\n  requires json.core;\n}\n// old/core/Json.java\npackage core;\n\npublic class Json {}\n$ javac -d o old/core/Json.java\n$ jar -c -f json_core.jar -C o .\n$ javac -p json_core.jar -d out app/module-info.java",
+  "kind": "prints",
+  "out": ""
+ },
+ "bank/51/q4d": {
+  "code": "// app/module-info.java\nmodule app {\n  requires json.core;\n}\n// old/core/Json.java\npackage core;\n\npublic class Json {}\n$ javac -d o old/core/Json.java\n$ jar -c -f json-core-api-2.1.jar -C o .\n$ javac -p json-core-api-2.1.jar -d out app/module-info.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/module-info.java",
+    "line": 2,
+    "message": "module not found: json.core"
+   }
+  ]
+ },
+ "bank/51/q5": {
+  "code": "// app/module-info.java\nmodule app {\n  requires tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = tool.in.Pen.class.getModule();\n    var d = m.getDescriptor();\n    System.out.println(d.isAutomatic()\n        + \" \" + m.isExported(\"tool.in\"));\n  }\n}\n// old/tool/in/Pen.java\npackage tool.in;\n\npublic class Pen {}\n$ javac -d o old/tool/in/Pen.java\n$ jar -c -f tool-1.0.jar -C o .\n$ javac -p tool-1.0.jar -d out app/module-info.java app/app/Main.java\n$ java -p tool-1.0.jar:out -m app/app.Main",
+  "kind": "prints",
+  "out": "true true\n"
+ },
+ "bank/51/q6": {
+  "code": "// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(in.Pen.size);\n  }\n}\n// lib/module-info.java\nmodule lib {\n}\n// lib/in/Pen.java\npackage in;\n\npublic class Pen {\n  public static int size = 7;\n}\n$ javac -d l lib/module-info.java lib/in/Pen.java\n$ java -p l --add-modules lib app/Main.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/Main.java",
+    "line": 5,
+    "message": "package in is not visible"
+   }
+  ]
+ },
+ "bank/51/q7": {
+  "code": "// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(in.Pen.size);\n  }\n}\n// lib/module-info.java\nmodule lib {\n}\n// lib/in/Pen.java\npackage in;\n\npublic class Pen {\n  public static int size = 7;\n}\n$ javac -d l lib/module-info.java lib/in/Pen.java\n$ java -cp l app/Main.java",
+  "kind": "prints",
+  "out": "7\n"
+ },
+ "bank/51/q8": {
+  "code": "// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var mine = Main.class.getModule();\n    var other = lib.Lib.class.getModule();\n    System.out.println(mine.isNamed()\n        + \" \" + other.isNamed());\n  }\n}\n// lib/lib/Lib.java\npackage lib;\n\npublic class Lib {}\n$ javac -d l lib/lib/Lib.java\n$ jar -c -f lib.jar -C l .\n$ javac -cp l -d a app/app/Main.java\n$ java -cp a -p lib.jar --add-modules lib app.Main",
+  "kind": "prints",
+  "out": "false true\n"
+ },
+ "bank/52/q1": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.FRENCH);\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.ITALIAN);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "fr\n"
+ },
+ "bank/52/q2": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(\n        /* here */ null);\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.GERMANY);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.NullPointerException",
+  "message": "Can't set default locale to NULL",
+  "line": 4,
+  "out": ""
+ },
+ "bank/52/q2a": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(\n        Locale.FRANCE);\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.GERMANY);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "fr\n"
+ },
+ "bank/52/q2b": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(\n        Locale.JAPANESE);\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.GERMANY);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "base\n"
+ },
+ "bank/52/q2c": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(\n        Locale.of(\"es\", \"UY\"));\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.GERMANY);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "es\n"
+ },
+ "bank/52/q2d": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(\n        Locale.of(\"pt\", \"BR\"));\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.GERMANY);\n    System.out.println(b.getString(\"a\"));\n  }\n}",
+  "kind": "prints",
+  "out": "base\n"
+ },
+ "bank/52/q3": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    var b = ResourceBundle.getBundle(\n        \"Sign\", Locale.of(\"es\", \"UY\"));\n    System.out.println(b.getString(\"a\")\n        + b.getString(\"b\")\n        + b.getString(\"c\"));\n  }\n}",
+  "kind": "prints",
+  "out": "325\n"
+ },
+ "bank/52/q4": {
+  "code": "import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    var b = ResourceBundle.getBundle(\n        \"Sign\", Locale.of(\"es\", \"UY\"));\n    System.out.println(b.getString(\"d\"));\n  }\n}",
+  "kind": "throws",
+  "exception": "java.util.MissingResourceException",
+  "message": "Can't find resource for bundle java.util.PropertyResourceBundle, key d",
+  "line": 7,
+  "out": ""
+ },
+ "bank/52/q5": {
+  "code": "import java.util.*;\nimport java.text.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = NumberFormat\n        .getInstance(Locale.ROOT);\n    System.out.println(f.parse(\"12kg\")\n        + \" \" + f.parse(\"3-4\"));\n  }\n}",
+  "kind": "prints",
+  "out": "12 3\n"
+ },
+ "bank/52/q6": {
+  "code": "import java.util.*;\nimport java.text.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = NumberFormat\n        .getPercentInstance(Locale.ROOT);\n    System.out.println(f.format(2)\n        + \" \" + f.parse(\"50%\"));\n  }\n}",
+  "kind": "prints",
+  "out": "200% 0.5\n"
+ },
+ "bank/52/q7": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var f = DateTimeFormatter\n        .ofPattern(\"dd/mm\");\n    var day = LocalDate.of(2024, 5, 3);\n    System.out.println(day.format(f));\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported field: MinuteOfHour",
+  "line": 8,
+  "out": ""
+ },
+ "bank/52/q8": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = LocalTime.of(9, 5);\n    var f = DateTimeFormatter\n        .ofPattern(\"yy\" /* here */);\n    t.format(f);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported field: YearOfEra",
+  "line": 8,
+  "out": ""
+ },
+ "bank/52/q8a": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = LocalTime.of(9, 5);\n    var f = DateTimeFormatter\n        .ofPattern(\"HH:mm\");\n    t.format(f);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/52/q8b": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = LocalTime.of(9, 5);\n    var f = DateTimeFormatter\n        .ofPattern(\"HH:MM\");\n    t.format(f);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported field: MonthOfYear",
+  "line": 8,
+  "out": ""
+ },
+ "bank/52/q8c": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = LocalTime.of(9, 5);\n    var f = DateTimeFormatter\n        .ofPattern(\"hh.mm\");\n    t.format(f);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "prints",
+  "out": "ok\n"
+ },
+ "bank/52/q8d": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class Main {\n  public static void main(String[] args) {\n    var t = LocalTime.of(9, 5);\n    var f = DateTimeFormatter\n        .ofPattern(\"dd HH\");\n    t.format(f);\n    System.out.println(\"ok\");\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported field: DayOfMonth",
+  "line": 8,
+  "out": ""
+ },
  "traps/01/Copy": {
   "code": "public class Copy {\n  public static void main(String[] args) {\n    int stock = 4;\n    int seen = stock;\n    stock = 0;\n    System.out.println(seen);\n  }\n}",
   "kind": "prints",
@@ -7912,6 +8926,224 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
  "traps/45/TheStart": {
   "code": "import java.util.*;\npublic class TheStart {\n  public static void main(String[] args) {\n    var list = List.of(3, 4);\n    int sum = list.parallelStream()\n        .reduce(0, Integer::sum);\n    System.out.println(sum);\n  }\n}",
   "kind": "prints",
+  "out": "7\n"
+ },
+ "traps/46/InTheBuffer": {
+  "code": "import java.io.*;\npublic class InTheBuffer {\n  public static void main(String[] args)\n      throws Exception {\n    var to = new StringWriter();\n    var out = new BufferedWriter(to);\n    out.write(\"sol\");\n    System.out.println(\"[\" + to + \"]\");\n    out.close();\n    System.out.println(\"[\" + to + \"]\");\n  }\n}",
+  "kind": "prints",
+  "out": "[]\n[sol]\n"
+ },
+ "traps/46/NoConsole": {
+  "code": "public class NoConsole {\n  public static void main(String[] args) {\n    var c = System.console();\n    System.out.println(c == null);\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "traps/46/NobodyTells": {
+  "code": "import java.io.*;\npublic class NobodyTells {\n  public static void main(String[] args) {\n    var out = new PrintWriter(\n        new PipedWriter());\n    out.println(\"sol\");\n    System.out.println(\"no exception\");\n    System.out.println(out.checkError());\n  }\n}",
+  "kind": "prints",
+  "out": "no exception\ntrue\n"
+ },
+ "traps/46/OuterCloses": {
+  "code": "import java.io.*;\npublic class OuterCloses {\n  public static void main(String[] args)\n      throws Exception {\n    var s = InputStream.nullInputStream();\n    new DataInputStream(s).close();\n    s.read();\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.IOException",
+  "message": "Stream closed",
+  "line": 7,
+  "out": ""
+ },
+ "traps/46/ReadIsInt": {
+  "code": "import java.io.*;\npublic class ReadIsInt {\n  public static void main(String[] args) {\n    byte[] b = {-1};\n    var in = new ByteArrayInputStream(b);\n    int one = in.read(), two = in.read();\n    System.out.println(one + \" \" + two);\n  }\n}",
+  "kind": "prints",
+  "out": "255 -1\n"
+ },
+ "traps/47/AnotherOne": {
+  "code": "import java.io.*;\npublic class AnotherOne {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(a);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = new ObjectInputStream(in)\n        .readObject();\n    System.out.println(b == a);\n  }\n}",
+  "kind": "prints",
+  "out": "false\n"
+ },
+ "traps/47/LeftOut": {
+  "code": "import java.io.*;\npublic class LeftOut\n    implements Serializable {\n  transient int n = 7;\n  public static void main(String[] args)\n      throws Exception {\n    var a = new LeftOut();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(a);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (LeftOut) new\n      ObjectInputStream(in).readObject();\n    System.out.println(b.n);\n  }\n}",
+  "kind": "prints",
+  "out": "0\n"
+ },
+ "traps/47/NotReady": {
+  "code": "import java.io.*;\npublic class NotReady\n    implements Serializable {\n  Object x = new Object();\n  public static void main(String[] args)\n      throws Exception {\n    var m = new NotReady();\n    var out = new ObjectOutputStream(\n        new ByteArrayOutputStream());\n    out.writeObject(m);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.io.NotSerializableException",
+  "message": "java.lang.Object",
+  "line": 10,
+  "out": ""
+ },
+ "traps/47/OnlyAbove": {
+  "code": "import java.io.*;\nclass Up {\n  Up() { System.out.print(\"Up \"); } }\npublic class OnlyAbove extends Up\n    implements Serializable {\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new OnlyAbove());\n    System.out.println(\"now it reads\");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n  }\n}",
+  "kind": "prints",
+  "out": "Up now it reads\nUp "
+ },
+ "traps/48/HowDeep": {
+  "code": "import java.nio.file.*;\npublic class HowDeep {\n  public static void main(String[] args)\n      throws Exception {\n    Path b = Path.of(\"box\");\n    Path in = b.resolve(\"in\");\n    Files.createDirectories(in);\n    Files.createFile(in.resolve(\"a\"));\n    try (var w = Files.walk(b);\n         var l = Files.list(b)) {\n      System.out.println(w.count());\n      System.out.println(l.count());\n    }\n  }\n}",
+  "kind": "prints",
+  "out": "3\n1\n"
+ },
+ "traps/48/NobodyKeptIt": {
+  "code": "import java.nio.file.*;\npublic class NobodyKeptIt {\n  public static void main(String[] args) {\n    Path p = Path.of(\"docs\");\n    p.resolve(\"java\");\n    System.out.println(p);\n  }\n}",
+  "kind": "prints",
+  "out": "docs\n"
+ },
+ "traps/48/OneOfEach": {
+  "code": "import java.nio.file.*;\npublic class OneOfEach {\n  public static void main(String[] args) {\n    Path a = Path.of(\"docs\");\n    Path b = Path.of(\"/img\");\n    a.relativize(b);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.lang.IllegalArgumentException",
+  "message": "'other' is different type of Path",
+  "line": 6,
+  "out": ""
+ },
+ "traps/48/OnlyNames": {
+  "code": "import java.nio.file.*;\npublic class OnlyNames {\n  public static void main(String[] args) {\n    Path p = Path.of(\"no/such/..\");\n    System.out.println(p.normalize());\n    System.out.println(Files.exists(p));\n  }\n}",
+  "kind": "prints",
+  "out": "no\nfalse\n"
+ },
+ "traps/48/StartsAgain": {
+  "code": "import java.nio.file.*;\npublic class StartsAgain {\n  public static void main(String[] args) {\n    Path a = Path.of(\"docs\");\n    Path b = Path.of(\"/img\");\n    System.out.println(\n        a.resolve(b).equals(b));\n  }\n}",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "traps/48/StillFull": {
+  "code": "import java.nio.file.*;\npublic class StillFull {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectory(box);\n    Files.createFile(box.resolve(\"a\"));\n    Files.delete(box);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.nio.file.DirectoryNotEmptyException",
+  "message": "box",
+  "line": 8,
+  "out": ""
+ },
+ "traps/49/cycle": {
+  "code": "// a/module-info.java\nmodule a {\n  requires b;\n}\n// b/module-info.java\nmodule b {\n  requires a;\n}\n$ javac -d out --module-source-path . -m a,b 2>&1 | grep error: | sort",
+  "kind": "prints",
+  "out": "./a/module-info.java:2: error: cyclic dependence involving b\n./b/module-info.java:2: error: cyclic dependence involving a\n"
+ },
+ "traps/49/hidden": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    new lib.Box();\n  }\n}\n// lib/module-info.java\nmodule lib {\n}\n// lib/lib/Box.java\npackage lib;\n\npublic class Box {}\n$ javac -d out --module-source-path . -m app,lib",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./app/app/Main.java",
+    "line": 5,
+    "message": "package lib is not visible"
+   }
+  ]
+ },
+ "traps/49/notopen": {
+  "code": "// app/module-info.java\nmodule app {\n  requires lib;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    var f = lib.Box.class\n        .getDeclaredField(\"size\");\n    f.setAccessible(true);\n  }\n}\n// lib/module-info.java\nmodule lib {\n  exports lib;\n}\n// lib/lib/Box.java\npackage lib;\n\npublic class Box {\n  private int size = 7;\n}\n$ javac -d out --module-source-path . -m app,lib\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.lang.reflect.InaccessibleObjectException",
+  "message": "Unable to make field private int lib.Box.size accessible: module lib does not \"opens lib\" to module app",
+  "line": 0,
+  "out": ""
+ },
+ "traps/49/oneclass": {
+  "code": "// module-info.java\nmodule lib {\n  exports lib.Box;\n}\n// lib/Box.java\npackage lib;\n\npublic class Box {}\n$ javac -d out module-info.java lib/Box.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "module-info.java",
+    "line": 2,
+    "message": "package is empty or does not exist: lib.Box"
+   }
+  ]
+ },
+ "traps/49/passedon": {
+  "code": "// app/module-info.java\nmodule app {\n  requires web;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = log.Log.class.getModule();\n    var me = Main.class.getModule();\n    System.out.println(me.canRead(m));\n  }\n}\n// log/module-info.java\nmodule log {\n  exports log;\n}\n// log/log/Log.java\npackage log;\n\npublic class Log {}\n// web/module-info.java\nmodule web {\n  requires transitive log;\n}\n$ javac -d out --module-source-path . -m app\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "traps/50/closed": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class)) {\n      var m = t.getClass().getModule();\n      System.out.println(m.getName() + \" \"\n          + m.isExported(\"plug\"));\n    }\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {}\n$ javac -d out --module-source-path . -m app,plug\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "plug false\n"
+ },
+ "traps/50/nobody": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n  uses api.Tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n    System.out.println(\"end\");\n  }\n}\n$ javac -d out --module-source-path . -m app,api\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "end\n"
+ },
+ "traps/50/notpublic": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  Saw() { }\n}\n$ javac -d out --module-source-path . -m plug",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "./plug/module-info.java",
+    "line": 3,
+    "message": "the no arguments constructor of the service implementation is not public: Saw"
+   }
+  ]
+ },
+ "traps/50/nouses": {
+  "code": "// api/module-info.java\nmodule api {\n  exports api;\n}\n// api/api/Tool.java\npackage api;\n\npublic interface Tool {\n  String name();\n}\n// app/module-info.java\nmodule app {\n  requires api;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    for (var t : java.util.ServiceLoader\n        .load(api.Tool.class))\n      System.out.println(t.name());\n  }\n}\n// plug/module-info.java\nmodule plug {\n  requires api;\n  uses api.Tool;\n  provides api.Tool with plug.Saw;\n}\n// plug/plug/Saw.java\npackage plug;\n\npublic class Saw implements api.Tool {\n  public String name() { return \"saw\"; }\n}\n$ javac -d out --module-source-path . -m app,plug\n$ java -p out -m app/app.Main",
+  "kind": "throws",
+  "exception": "java.util.ServiceConfigurationError",
+  "message": "api.Tool: module app does not declare `uses`",
+  "line": 0,
+  "out": ""
+ },
+ "traps/51/cannotread": {
+  "code": "// app/module-info.java\nmodule app {\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    new tool.Pen();\n  }\n}\n// old/tool/Pen.java\npackage tool;\n\npublic class Pen {}\n$ javac -d o old/tool/Pen.java\n$ javac -cp o -d out app/module-info.java app/app/Main.java",
+  "kind": "compile-error",
+  "errors": [
+   {
+    "code": "javac",
+    "file": "app/app/Main.java",
+    "line": 5,
+    "message": "package tool is not visible"
+   }
+  ]
+ },
+ "traps/51/fromthefile": {
+  "code": "// app/module-info.java\nmodule app {\n  requires my.tool;\n}\n// app/app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = tool.Pen.class.getModule();\n    System.out.println(m.getName());\n  }\n}\n// old/tool/Pen.java\npackage tool;\n\npublic class Pen {}\n$ javac -d o old/tool/Pen.java\n$ jar -c -f my-tool-1.0.jar -C o .\n$ javac -p my-tool-1.0.jar -d out app/module-info.java app/app/Main.java\n$ java -p my-tool-1.0.jar:out -m app/app.Main",
+  "kind": "prints",
+  "out": "my.tool\n"
+ },
+ "traps/51/nomain": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    System.out.println(\"in\");\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ jar -c -f app.jar -C out .\n$ java -p app.jar -m app",
+  "kind": "exit",
+  "exit": 1,
+  "out": "module app does not have a ModuleMainClass attribute, use -m <module>/<main-class>\n"
+ },
+ "traps/51/wherefrom": {
+  "code": "// module-info.java\nmodule app {\n}\n// app/Main.java\npackage app;\n\npublic class Main {\n  public static void main(String[] args) {\n    var m = Main.class.getModule();\n    System.out.println(m.isNamed());\n  }\n}\n$ javac -d out module-info.java app/Main.java\n$ java -cp out app.Main\n$ java -p out -m app/app.Main",
+  "kind": "prints",
+  "out": "true\n"
+ },
+ "traps/52/FromTheParent": {
+  "code": "import java.util.*;\npublic class FromTheParent {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    var b = ResourceBundle.getBundle(\n        \"Sign\", Locale.of(\"es\"));\n    System.out.println(b.getString(\"b\"));\n  }\n}",
+  "kind": "prints",
+  "out": "2\n"
+ },
+ "traps/52/InTheMiddle": {
+  "code": "import java.util.*;\npublic class InTheMiddle {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.FRENCH);\n    var b = ResourceBundle.getBundle(\n        \"Menu\", Locale.JAPAN);\n    System.out.println(b.getLocale());\n  }\n}",
+  "kind": "prints",
+  "out": "fr\n"
+ },
+ "traps/52/NoSuchField": {
+  "code": "import java.time.*;\nimport java.time.format.*;\npublic class NoSuchField {\n  public static void main(String[] args) {\n    var f = DateTimeFormatter\n        .ofPattern(\"HH:mm\");\n    LocalDate.of(2024, 5, 3).format(f);\n  }\n}",
+  "kind": "throws",
+  "exception": "java.time.temporal.UnsupportedTemporalTypeException",
+  "message": "Unsupported field: HourOfDay",
+  "line": 7,
+  "out": ""
+ },
+ "traps/52/TimesAHundred": {
+  "code": "import java.util.*;\nimport java.text.*;\npublic class TimesAHundred {\n  public static void main(String[] args) {\n    var f = NumberFormat\n        .getPercentInstance(Locale.ROOT);\n    System.out.println(f.format(5));\n    System.out.println(f.format(0.25));\n  }\n}",
+  "kind": "prints",
+  "out": "500%\n25%\n"
+ },
+ "traps/52/UpToHere": {
+  "code": "import java.util.*;\nimport java.text.*;\npublic class UpToHere {\n  public static void main(String[] args)\n      throws Exception {\n    var f = NumberFormat\n        .getInstance(Locale.ROOT);\n    System.out.println(f.parse(\"7 pens\"));\n    System.out.println(f.parse(\"pen 7\"));\n  }\n}",
+  "kind": "throws",
+  "exception": "java.text.ParseException",
+  "message": "Unparseable number: \"pen 7\"",
+  "line": 9,
   "out": "7\n"
  }
 } };
