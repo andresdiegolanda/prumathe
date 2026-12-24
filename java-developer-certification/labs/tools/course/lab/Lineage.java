@@ -28,9 +28,11 @@ import com.sun.source.util.Trees;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -55,7 +57,9 @@ import javax.tools.ToolProvider;
  * abstract ones it leaves pending. sends, each use of a method or a field through a reference: what
  * the declared type offers and, for each class the object could be of, the body that runs.
  * overrides, each method that has the name of one of a supertype, with the rules it has to keep.
- * tests, each cast and each instanceof. funnels, the cases of each switch with patterns. generics,
+ * tests, each cast and each instanceof, and with them above, what each type has above it, also the
+ * ones of the JDK: the declared types and the ones asked for, as the compiler knows them, and the
+ * class of each object of the run. funnels, the cases of each switch with patterns. generics,
  * the variables with type arguments, what is left of them when erased, the casts the compiler
  * writes, and what can go in and come out through each one.
  */
@@ -65,6 +69,7 @@ final class Lineage extends TreePathScanner<Void, Void> {
 
   private final Map<String, List<String>> found = new LinkedHashMap<>();
   private final Set<Integer> starts = new HashSet<>();
+  private final Map<String, Set<String>> above = new TreeMap<>();
   /** The types the program declares, in order, without the one that has the main method. */
   private final List<TypeElement> own = new ArrayList<>();
   private final Trees trees;
@@ -89,12 +94,26 @@ final class Lineage extends TreePathScanner<Void, Void> {
   }
 
   /** What was asked for, as the fields of a JSON object, each one after a comma. */
-  static String json(Runner.Compiled c, Set<String> more) throws Exception {
+  static String json(Runner.Compiled c, Set<String> more, Map<String, Set<String>> ran) throws Exception {
     if (KINDS.stream().noneMatch(more::contains)) return "";
     Lineage one = read(c);
     StringBuilder b = new StringBuilder();
     for (String kind : KINDS) if (more.contains(kind)) b.append(",\"").append(kind).append("\":[").append(String.join(",", one.found.get(kind))).append(']');
+    if (more.contains("tests")) {
+      ran.forEach(one.above::putIfAbsent);
+      b.append(",\"above\":{").append(one.above.entrySet().stream().map(e -> quote(e.getKey()) + ":[" + e.getValue().stream().map(Lineage::quote).collect(Collectors.joining(",")) + "]").collect(Collectors.joining(","))).append('}');
+    }
     return b.toString();
+  }
+
+  /** What a type has above it, itself first, with no type arguments: they are not there when a cast or an instanceof asks. */
+  private void climb(TypeMirror type) {
+    TypeMirror plain = types.erasure(type);
+    if (plain.getKind() == TypeKind.DECLARED && !above.containsKey(shown(plain))) climb(plain, above.computeIfAbsent(shown(plain), k -> new LinkedHashSet<>()));
+  }
+
+  private void climb(TypeMirror plain, Set<String> all) {
+    if (all.add(shown(plain))) for (TypeMirror up : types.directSupertypes(plain)) climb(types.erasure(up), all);
   }
 
   /** The lines where the switches with patterns of a program start. */
@@ -300,6 +319,8 @@ final class Lineage extends TreePathScanner<Void, Void> {
   private void test(ExpressionTree tree, String kind, ExpressionTree on, TypeMirror to, String name) {
     if (to == null || to.getKind().isPrimitive()) return;
     TypeMirror from = typeOf(on);
+    climb(from);
+    climb(to);
     add("tests", "{\"line\":" + line(tree) + ",\"text\":" + quote(text(tree)) + ",\"kind\":\"" + kind + "\",\"on\":" + quote(text(on)) + ",\"from\":" + quote(shown(from)) + ",\"to\":" + quote(shown(to)) + (name == null ? "" : ",\"name\":" + quote(name)) + "}");
   }
 

@@ -4,8 +4,9 @@ public class Main {
       throws Exception {
     int[] a = {7};
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(new int[][] {a, a});
+    var o = new ObjectOutputStream(out);
+    o.writeObject(new int[][] {a, a});
+    o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var b = (int[][]) new

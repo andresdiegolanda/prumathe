@@ -2253,6 +2253,7 @@ window.JAVA_MODELS = (() => {
     // 47 An object turned into bytes
     'travelling-bytes': {
       show: { panel: 'sent' },
+      asks: { 'control/47/c1': {} },
       scenes: [
         {
           program: '47/Trip',

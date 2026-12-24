@@ -6,12 +6,11 @@ public class OnlyAbove extends Up
   public static void main(String[] args)
       throws Exception {
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(new OnlyAbove());
+    var o = new ObjectOutputStream(out);
+    o.writeObject(new OnlyAbove());
+    o.close();
     System.out.println("now it reads");
     var in = new ByteArrayInputStream(
         out.toByteArray());
     new ObjectInputStream(in)
-        .readObject();
-  }
-}
+        .readObject(); } }

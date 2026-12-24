@@ -633,7 +633,7 @@ window.JAVA_FRAGMENTS = {
   "out": "0\n"
  },
  "control/47/c1": {
-  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  String b = \"B\";\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + m.b);\n  }\n}",
+  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  String b = \"B\";\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new Main()); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + m.b);\n  }\n}",
   "kind": "prints",
   "out": "nullB\n"
  },
@@ -646,7 +646,7 @@ window.JAVA_FRAGMENTS = {
   "out": ""
  },
  "control/47/c3": {
-  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  Main() { System.out.print(\"new \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
+  "code": "import java.io.*;\n\npublic class Main\n    implements Serializable {\n  Main() { System.out.print(\"new \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new Main()); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
   "kind": "prints",
   "out": "new end\n"
  },

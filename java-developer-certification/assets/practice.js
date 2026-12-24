@@ -460,8 +460,17 @@ window.JavaPractice = (kit) => {
     };
     tools.querySelectorAll('[data-pr-step]').forEach((el) => (el.onclick = () => ((k = Math.max(0, Math.min(m.total - 1, k + Number(el.dataset.prStep)))), show())));
     show();
-    // On a phone the drawing scrolls inside its frame: the keyboard reaches it too.
-    if (area.scrollWidth > area.clientWidth) area.tabIndex = 0;
+    // On a phone the drawing scrolls inside its frame: a line above it says so, and the keyboard
+    // reaches the frame, which has a name. Turning the phone can change it.
+    area.insertAdjacentHTML('beforebegin', `<p class="pr-sideways" hidden>${t('The drawing goes on to the right: slide it.', 'El dibujo sigue hacia la derecha: deslizalo.')} <span aria-hidden="true">→</span></p>`);
+    const says = area.previousElementSibling, named = { tabindex: 0, role: 'group', 'aria-label': t('The drawing. It scrolls sideways.', 'El dibujo. Se desplaza hacia los costados.') };
+    const fit = () => {
+      const wide = area.scrollWidth > area.clientWidth;
+      says.hidden = !wide;
+      for (const [k, v] of Object.entries(named)) wide ? area.setAttribute(k, v) : area.removeAttribute(k);
+    };
+    fit();
+    new ResizeObserver(fit).observe(area);
     m.bind(area);
   }
   function bind() {

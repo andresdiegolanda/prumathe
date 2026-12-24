@@ -558,7 +558,8 @@ final class Weaver {
       }
       case "java.util.concurrent.CountDownLatch" -> { return "\"type\":\"CountDownLatch\",\"text\":\"" + number((ObjectReference) get(object, "sync"), "state") + "\""; }
       case "java.util.concurrent.atomic.AtomicInteger", "java.util.concurrent.atomic.AtomicLong" -> { return "\"type\":\"" + Tracer.simple(type) + "\",\"text\":\"" + get(object, "value") + "\""; }
-      case "java.util.concurrent.FutureTask" -> {
+      // The Future of an executor of virtual threads is a FutureTask that also knows its thread.
+      case "java.util.concurrent.FutureTask", "java.util.concurrent.ThreadPerTaskExecutor$ThreadBoundFuture" -> {
         int state = number(object, "state");
         String outcome = state == 2 ? tracer.element(get(object, "outcome"), todo) : state == 3 ? Runner.quote(failure((ObjectReference) get(object, "outcome"))) : null;
         return "\"type\":\"Future\",\"future\":{\"state\":\"" + (state < 2 ? "empty" : state == 2 ? "done" : state == 3 ? "failed" : "cancelled") + "\"" + (outcome == null ? "" : ",\"holds\":" + outcome) + "}";

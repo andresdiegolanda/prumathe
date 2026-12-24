@@ -37,6 +37,7 @@ final class Wires {
       Map.entry("java.io.BufferedReader", new String[] {"in"}),
       Map.entry("java.io.BufferedWriter", new String[] {"out"}),
       Map.entry("java.io.PrintWriter", new String[] {"out"}),
+      Map.entry("java.io.PrintStream", new String[] {"out"}),
       Map.entry("java.io.InputStreamReader", new String[] {"sd", "in"}),
       Map.entry("java.io.FileReader", new String[] {"sd", "in"}),
       Map.entry("java.io.OutputStreamWriter", new String[] {"se", "out"}),
@@ -47,7 +48,7 @@ final class Wires {
       Map.entry("java.io.DataOutputStream", new String[] {"out"}),
       Map.entry("java.io.ObjectOutputStream", new String[] {"bout", "out"}),
       Map.entry("java.io.ObjectInputStream", new String[] {"bin", "in", "in"}));
-  private static final Set<String> ENDS = Set.of("java.io.FileInputStream", "java.io.FileOutputStream", "java.io.ByteArrayInputStream", "java.io.ByteArrayOutputStream");
+  private static final Set<String> ENDS = Set.of("java.io.FileInputStream", "java.io.FileOutputStream", "java.io.ByteArrayInputStream", "java.io.ByteArrayOutputStream", "java.io.StringReader", "java.io.StringWriter");
 
   /** What an object says, as the inside of a JSON object, or null when it is not one of these. */
   static String describe(ObjectReference object, String type, Tracer tracer, Deque<ObjectReference> todo) {
@@ -88,16 +89,18 @@ final class Wires {
       if (type.endsWith("BufferedWriter")) held = number(object, "nextChar");
       if (type.endsWith("BufferedInputStream")) held = number(object, "count") - number(object, "pos");
       if (type.endsWith("BufferedOutputStream")) held = number(object, "count");
-      if (type.endsWith("PrintWriter") && get(object, "trouble") instanceof BooleanValue v && v.value()) b.append("\"trouble\":true,");
+      if (type.contains("Print") && get(object, "trouble") instanceof BooleanValue v && v.value()) b.append("\"trouble\":true,");
     } else {
-      closed = get(object, "closed") instanceof BooleanValue v && v.value();
+      closed = get(object, "closed") instanceof BooleanValue v && v.value() || type.endsWith("StringReader") && get(object, "str") == null;
       if (type.contains("File")) b.append("\"file\":").append(Runner.quote(text(object, "path"))).append(',');
       if (type.endsWith("ByteArrayInputStream")) held = number(object, "count") - number(object, "pos");
       if (type.endsWith("ByteArrayOutputStream")) {
         byte[] all = bytes(get(object, "buf"), number(object, "count"));
         String sent = Sent.read(all);
-        if (sent != null || all.length < 4) b.append("\"size\":").append(all.length).append(',');
+        b.append("\"size\":").append(all.length).append(',');
         if (sent != null) b.append("\"sent\":").append(sent).append(',');
+        // Bytes that no ObjectOutputStream began are told as a text, when they are one: the ones of a number are not.
+        else if (all.length > 0 && !Sent.begins(all) && written(all) && !text(all).equals("null")) b.append("\"text\":").append(text(all)).append(',');
       }
     }
     return b.append("\"held\":").append(Math.max(0, held)).append(",\"closed\":").append(closed).append('}').toString();
@@ -137,6 +140,12 @@ final class Wires {
     } catch (CharacterCodingException binary) {
       return "null";
     }
+  }
+
+  /** Whether some bytes can be a text: none of them is a control character, except the ones that end a line and the tab. */
+  private static boolean written(byte[] all) {
+    for (byte b : all) if (b >= 0 && b < 32 && b != '\n' && b != '\r' && b != '\t') return false;
+    return true;
   }
 
   private static byte[] bytes(Value array, int size) {

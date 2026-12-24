@@ -9,8 +9,8 @@ public class HouseWhole extends Base {
     house.floor = 5;
     house.doors = 6;
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(house);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(house); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var back = new ObjectInputStream(in)

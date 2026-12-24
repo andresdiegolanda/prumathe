@@ -6,8 +6,8 @@ public class LeftOut
       throws Exception {
     var a = new LeftOut();
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(a);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(a); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var b = (LeftOut) new

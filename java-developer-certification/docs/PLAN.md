@@ -20,9 +20,9 @@ The recorder of the kit is built: `lab trace File.java` prints the recording of 
 
 El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
 
-Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; and what is reached only through another object of the JDK is recorded as unreachable. With several threads it records one order, always the same, with at most four threads in a scene.
+Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; of what any other object of the JDK keeps, it says who keeps it, with no arrow. When it records what each expression gives, it follows one loop in each line, with no jump in that line and with a condition, and it does not follow a line that finishes an expression and then calls a method of the program. With several threads it records one order, always the same, with at most four threads in a scene.
 
-Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo cuando un modelo lo pide; y aquello a lo que se llega solo a través de otro objeto del JDK queda grabado como inalcanzable. Con varios hilos graba un orden, siempre el mismo, con cuatro hilos a lo sumo en una escena.
+Falta resolver en el grabador: mira adentro de las colecciones comunes, y solo cuando un modelo lo pide; de lo que guarda cualquier otro objeto del JDK dice quién lo guarda, sin flecha. Cuando graba lo que da cada expresión, sigue un bucle en cada línea, sin saltos en esa línea y con una condición, y no sigue una línea que termina una expresión y después llama a un método del programa. Con varios hilos graba un orden, siempre el mismo, con cuatro hilos a lo sumo en una escena.
 
 ## The big picture / El panorama
 
@@ -125,9 +125,9 @@ Las 53 lecciones están escritas, y cada una es dueña de su alcance, su modelo,
 
 ### Unit 2. Values and flow / Unidad 2. Valores y flujo
 
-Lessons 08 to 14 are written, with their exam layer and their part of the big picture. One trap of lesson 14 is left, the semicolon after the `for`: a loop whose empty body is on the line of its header gives the recorder a single step, however many turns it makes, so its drawing needs a change in the kit first.
+Lessons 08 to 14 are written, with their exam layer and their part of the big picture. Nothing is left here.
 
-Las lecciones 08 a 14 están escritas, con su capa de examen y su parte del panorama. Queda una trampa de la lección 14, el punto y coma después del `for`: un bucle con el cuerpo vacío en la línea de su encabezado le da a la grabadora un solo paso, por más vueltas que dé, así que su dibujo necesita antes un cambio en el kit.
+Las lecciones 08 a 14 están escritas, con su capa de examen y su parte del panorama. Acá no queda nada.
 
 ### Unit 3. Classes and objects / Unidad 3. Clases y objetos
 
@@ -149,18 +149,18 @@ Las lecciones 29 a 34 están escritas, con su capa de examen y su parte del pano
 
 ### Unit 6. Collections and streams / Unidad 6. Colecciones y streams
 
-Lessons 35 to 40 are written, with their exam layer and their part of the big picture. What is left needs a change in the recorder of the kit first: it follows one terminal operation per line, and it does not follow a stream that has two names or that comes out of a `Supplier`. The questions and the traps are written without those cases.
+Lessons 35 to 40 are written, with their exam layer and their part of the big picture. What is left needs a change in the recorder of the kit first: it follows one terminal operation per line, and it does not follow a stream that has two names, that comes out of a `Supplier` or that is in a method called twice. The questions and the traps are written without those cases.
 
-Las lecciones 35 a 40 están escritas, con su capa de examen y su parte del panorama. Lo que queda necesita antes un cambio en la grabadora del kit: sigue una operación terminal por línea, y no sigue un stream que tiene dos nombres o que sale de un `Supplier`. Las preguntas y las trampas están escritas sin esos casos.
+Las lecciones 35 a 40 están escritas, con su capa de examen y su parte del panorama. Lo que queda necesita antes un cambio en la grabadora del kit: sigue una operación terminal por línea, y no sigue un stream que tiene dos nombres, que sale de un `Supplier` o que está en un método al que se llama dos veces. Las preguntas y las trampas están escritas sin esos casos.
 
 ### Unit 7. Threads / Unidad 7. Hilos
 
-Lessons 41 to 45 are written, with their exam layer and their part of the big picture. What is left needs a change in the recorder of the kit first: it does not say what the `Future` of a virtual thread executor holds, and of an object that no variable holds any more it can keep saying that its monitor is taken after the synchronized method has ended. The questions, the traps and the steps are written without those cases.
+Lessons 41 to 45 are written, with their exam layer and their part of the big picture. Nothing is left here.
 
-Las lecciones 41 a 45 están escritas, con su capa de examen y su parte del panorama. Lo que queda necesita antes un cambio en la grabadora del kit: no dice qué guarda el `Future` de un ejecutor de hilos virtuales, y de un objeto que ya no guarda ninguna variable puede seguir diciendo que su monitor está tomado después de que terminó el método synchronized. Las preguntas, las trampas y los pasos están escritos sin esos casos.
+Las lecciones 41 a 45 están escritas, con su capa de examen y su parte del panorama. Acá no queda nada.
 
 ### Unit 8. From the program to the world / Unidad 8. Del programa al mundo
 
-Lessons 46 to 52 are written, with their exam layer and their part of the big picture. What is left needs a change first in what is common to every lesson. In the recorder of the kit: of an object that no variable ever held, it keeps the fields as they were when its constructor began; and it does not say what was written in a `ByteArrayOutputStream` that only another stream reaches, nor when the object leads to a list of `List.of`. In the drawings of the lessons: when a program deletes everything it made, or only asks about a file, the folder says that no line touched the disk; and when the module that uses a service is under the one that provides it, the arrow between the two crosses a name. The questions and the traps are written so that none of the four is seen.
+Lessons 46 to 52 are written, with their exam layer and their part of the big picture. Nothing is left here.
 
-Las lecciones 46 a 52 están escritas, con su capa de examen y su parte del panorama. Lo que queda necesita antes un cambio en lo que es común a todas las lecciones. En la grabadora del kit: de un objeto que nunca guardó ninguna variable, conserva los campos como estaban al empezar su constructor; y no dice qué se escribió en un `ByteArrayOutputStream` al que solo llega otro flujo, ni cuando el objeto lleva a una lista de `List.of`. En los dibujos de las lecciones: cuando un programa borra todo lo que hizo, o solo pregunta por un archivo, la carpeta dice que ninguna línea tocó el disco; y cuando el módulo que usa un servicio queda debajo del que lo provee, la flecha entre los dos cruza un nombre. Las preguntas y las trampas están escritas para que no se vea ninguna de las cuatro cosas.
+Las lecciones 46 a 52 están escritas, con su capa de examen y su parte del panorama. Acá no queda nada.

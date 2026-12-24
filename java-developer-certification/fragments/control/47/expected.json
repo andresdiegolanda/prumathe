@@ -1,9 +1,9 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-22",
+  "recorded": "2026-12-24",
   "fragments": [
-    {"file":"c1.java","sha256":"57932b1f8ef3751eece5fdc4d72e9e806f61097d3c2879c5700e67c5f962119d","kind":"prints","out":"nullB\n"},
+    {"file":"c1.java","sha256":"300420ff23fcb66b87ec8dc9c05ed213f81eb6b878996e09e02866932e5fe2c2","kind":"prints","out":"nullB\n"},
     {"file":"c2.java","sha256":"9c6a0d4b41b4f638c0fc83f6c01589148593641cc68fdd11d3a3d81a50392115","kind":"throws","exception":"java.io.NotSerializableException","message":"Main$Key","line":11,"out":""},
-    {"file":"c3.java","sha256":"cd54e4a151923626afb78808937a25fb6e9bd8a3459cf721cbc33cad1f97e3e2","kind":"prints","out":"new end\n"}
+    {"file":"c3.java","sha256":"ed48ab3092683d0bec9f2f172c9eb347b31bc79c8d8527ada17ecddb3e773fe7","kind":"prints","out":"new end\n"}
   ]
 }

@@ -587,7 +587,7 @@ window.JAVA_COURSE = (() => {
         B('+= and the other variable', '+= y la otra variable'),
         B('second is assigned before the +=. Say what it prints after it.', 'second se asigna antes del +=. Decí qué imprime después.'),
         'cat lessons/04/Plus.java\njava lessons/04/Plus.java',
-        B('Dune Du, and then false: first points at a new String, and second stayed with the old one.', 'Dune Du, y después false: first apunta a un String nuevo, y second se quedó con el viejo.'),
+        B('Dune Du, and then false: first points at a new String, and second stayed with the old one. If first held null, += would throw nothing: joined to a text, a null is written null, and first would read nullne.', 'Dune Du, y después false: first apunta a un String nuevo, y second se quedó con el viejo. Si first guardara null, += no tiraría nada: unido a un texto, un null se escribe null, y first diría nullne.'),
       ),
       check(4, 3),
       LEAVE,
@@ -675,7 +675,7 @@ window.JAVA_COURSE = (() => {
         B('Unboxing a null', 'Desenvolver un null'),
         B('late holds null. One line prints it and the next one needs it as an int.', 'late guarda null. Una línea lo imprime y la siguiente lo necesita como int.'),
         'cat lessons/05/Unboxed.java\njava lessons/05/Unboxed.java',
-        B('null, and then a NullPointerException whose message names the call the compiler wrote: java.lang.Integer.intValue(). It calls the variable <local1>; lesson 07 says why.', 'null, y después una NullPointerException cuyo mensaje nombra la llamada que escribió el compilador: java.lang.Integer.intValue(). A la variable la llama <local1>; la lección 07 dice por qué.'),
+        B('null, and then a NullPointerException whose message names the call the compiler wrote: java.lang.Integer.intValue(). It calls the variable <local1>; lesson 07 says why. A ? : with an int on one side and an Integer on the other gives an int, so it throws too when the side it takes is an Integer that holds null.', 'null, y después una NullPointerException cuyo mensaje nombra la llamada que escribió el compilador: java.lang.Integer.intValue(). A la variable la llama <local1>; la lección 07 dice por qué. Un ? : con un int de un lado y un Integer del otro da un int, así que también tira cuando el lado que toma es un Integer que guarda null.'),
       ),
       S(
         B('parseInt and valueOf', 'parseInt y valueOf'),
@@ -778,7 +778,7 @@ window.JAVA_COURSE = (() => {
         B('clone copies the row, not the objects', 'clone copia la fila, no los objetos'),
         B('copy is a clone of an array with one Book. Say whether the change made through copy is seen through shelf.', 'copy es un clon de un arreglo con un Book. Decí si el cambio hecho a través de copy se ve a través de shelf.'),
         'cat lessons/06/Copy.java\njava lessons/06/Copy.java',
-        B('false, true and 96: two arrays, whose boxes hold the same arrow to the only Book.', 'false, true y 96: dos arreglos, cuyas cajas guardan la misma flecha hacia el único Book.'),
+        B('false, true and 96: two arrays, whose boxes hold the same arrow to the only Book. Arrays.fill puts the same value in every box: with objects, all the arrows lead to a single one. Arrays.setAll calls a function for each box, and that function can create another object each time.', 'false, true y 96: dos arreglos, cuyas cajas guardan la misma flecha hacia el único Book. Arrays.fill pone un mismo valor en todas las cajas: con objetos, todas las flechas llevan a uno solo. Arrays.setAll llama a una función por cada caja, y esa función puede crear otro objeto cada vez.'),
       ),
       check(6, 4),
       LEAVE,
@@ -973,7 +973,7 @@ window.JAVA_COURSE = (() => {
         B('The type of a literal', 'El tipo de un literal'),
         B('A whole number written in the code is an int, and one with a point is a double, unless a letter says otherwise. Compile the two files and count the errors.', 'Un número entero escrito en el código es un int, y uno con punto es un double, salvo que una letra diga otra cosa. Compilá los dos archivos y contá los errores.'),
         'cat lessons/08/Large.java lessons/08/Literals.java\njavac -d /tmp/out lessons/08/Large.java\njavac -d /tmp/out lessons/08/Literals.java',
-        B('First, integer number too large: 3000000000 is read as an int, before anything looks at the long on its left; it needs the L. Then 3 errors, all possible lossy conversion: 1.5 is a double and needs the f, 200 does not fit in a byte, and 10L is a long.', 'Primero, integer number too large: 3000000000 se lee como un int, antes de que nada mire el long que tiene a la izquierda; le falta la L. Después 3 errores, todos possible lossy conversion: 1.5 es un double y le falta la f, 200 no entra en un byte, y 10L es un long.'),
+        B('First, integer number too large: 3000000000 is read as an int, before anything looks at the long on its left; it needs the L. Then 3 errors, all possible lossy conversion: 1.5 is a double and needs the f, 200 does not fit in a byte, and 10L is a long. With wrappers, Short s = 5 compiles, because the constant fits in a short and is then boxed; long x = n, with n an Integer, too, because n is unboxed and then widened; and Long x = 5 does not, because an int is never boxed into a Long.', 'Primero, integer number too large: 3000000000 se lee como un int, antes de que nada mire el long que tiene a la izquierda; le falta la L. Después 3 errores, todos possible lossy conversion: 1.5 es un double y le falta la f, 200 no entra en un byte, y 10L es un long. Con envoltorios, Short s = 5 compila, porque la constante entra en un short y después se envuelve; long x = n, con n Integer, también, porque n se desenvuelve y después se ensancha; y Long x = 5 no, porque un int nunca se envuelve en un Long.'),
       ),
       S(
         B('What var takes', 'Qué toma var'),
@@ -1174,7 +1174,7 @@ window.JAVA_COURSE = (() => {
         B('One object, five changes', 'Un objeto, cinco cambios'),
         B('Every call works on the same line. Keep the text on paper and change it with each one: delete and replace do not include their end either.', 'Cada llamada trabaja sobre el mismo line. Llevá el texto en papel y cambialo con cada una: delete y replace tampoco incluyen su final.'),
         'cat lessons/10/Builder.java\njava lessons/10/Builder.java',
-        B('* Dune 310, June 310 8, and 013 enuJ. reverse changed the object as well: it did not make a copy.', '* Dune 310, June 310 8, y 013 enuJ. reverse también cambió el objeto: no hizo una copia.'),
+        B('* Dune 310, June 310 8, and 013 enuJ. reverse changed the object as well: it did not make a copy. In delete and replace, an end beyond the length means up to the last character; a start beyond it throws, and so does deleteCharAt where there is no character.', '* Dune 310, June 310 8, y 013 enuJ. reverse también cambió el objeto: no hizo una copia. En delete y replace, un final más allá del largo quiere decir hasta el último carácter; un comienzo más allá tira una excepción, y deleteCharAt también, donde no hay un carácter.'),
       ),
       S(
         B('Two builders with the same text', 'Dos StringBuilder con el mismo texto'),
@@ -1186,7 +1186,7 @@ window.JAVA_COURSE = (() => {
         B('Three text blocks', 'Tres bloques de texto'),
         B('The program prints the length of each block and then its text, with a dot for each space and a bar at its end. In the third one, a \\ at the end of a line joins it to the next one, and \\s is a space that is not taken away.', 'El programa imprime el largo de cada bloque y después su texto, con un punto por cada espacio y una barra al final. En el tercero, una \\ al final de una línea la une con la siguiente, y \\s es un espacio que no se saca.'),
         'cat lessons/10/Blocks.java\njava lessons/10/Blocks.java',
-        B('11 10 11. The bar shows where each one ends: on a line of its own in the first and the third, which end in \\n, and beside the 310 in the second. In the third one, Dune and 310 share a line, and the two \\s survive at its end.', '11 10 11. La barra muestra dónde termina cada uno: en una línea propia en el primero y el tercero, que terminan en \\n, y al lado del 310 en el segundo. En el tercero, Dune y 310 comparten una línea, y los dos \\s sobreviven al final.'),
+        B('11 10 11. The bar shows where each one ends: on a line of its own in the first and the third, which end in \\n, and beside the 310 in the second. In the third one, Dune and 310 share a line, and the two \\s survive at its end. For the compiler a text block is one more literal: with the same characters, it is the same shared object of the String pool.', '11 10 11. La barra muestra dónde termina cada uno: en una línea propia en el primero y el tercero, que terminan en \\n, y al lado del 310 en el segundo. En el tercero, Dune y 310 comparten una línea, y los dos \\s sobreviven al final. Para el compilador, un bloque de texto es un literal más: con los mismos caracteres, es el mismo objeto compartido del pool de Strings.'),
       ),
       S(
         B('The opening line', 'La línea de apertura'),
@@ -1475,7 +1475,7 @@ window.JAVA_COURSE = (() => {
         B('A switch in a return', 'Un switch en un return'),
         B('The selector is a String. One case has two values, another one a block with yield.', 'El selector es un String. Un caso tiene dos valores, otro un bloque con yield.'),
         'cat lessons/13/Rule.java\njava lessons/13/Rule.java',
-        B('7 21 0. map is in no case, so it takes the default.', '7 21 0. map no está en ningún caso, así que toma el default.'),
+        B('7 21 0. map is in no case, so it takes the default. If some results were int and others double, a var would receive a double: the whole switch has one type, as the ternary does.', '7 21 0. map no está en ningún caso, así que toma el default. Si unos resultados fueran int y otros double, un var recibiría un double: el switch entero tiene un solo tipo, como el ternario.'),
       ),
       S(
         B('One block for all the cases', 'Un solo bloque para todos los casos'),
@@ -1487,7 +1487,7 @@ window.JAVA_COURSE = (() => {
         B('The value that is missing', 'El valor que falta'),
         B('A switch expression over an enum with three constants, and two cases. type is BOOK, which does have its case.', 'Un switch que es expresión sobre un enum con tres constantes, y dos casos. type es BOOK, que sí tiene su caso.'),
         'cat lessons/13/Missing.java\njavac -d /tmp/out lessons/13/Missing.java',
-        B('the switch expression does not cover all possible input values: MAP is missing. A case MAP or a default would do.', 'the switch expression does not cover all possible input values: falta MAP. Alcanza con un case MAP o con un default.'),
+        B('the switch expression does not cover all possible input values: MAP is missing. A case MAP or a default would do. A case can also throw an exception instead of giving a value; what it cannot do is leave the expression with return, break or continue.', 'the switch expression does not cover all possible input values: falta MAP. Alcanza con un case MAP o con un default. Un caso también puede tirar una excepción en vez de dar un valor; lo que no puede es salir de la expresión con return, break o continue.'),
       ),
       S(
         B('What a label cannot be', 'Lo que una etiqueta no puede ser'),
@@ -1526,7 +1526,7 @@ window.JAVA_COURSE = (() => {
           M('i is 1, and the inner loop will start again from 0.', 'i vale 1, y el bucle de adentro va a arrancar otra vez desde 0.', { after: [4, 2], mark: ['i', '#2'] }),
           M('Three turns of i, and in each one only j at 0 got to print.', 'Tres vueltas de i, y en cada una solo j en 0 llegó a imprimir.', { end: true, mark: ['out', '#3'] }),
         ],
-        B('break ends a loop and continue ends a turn. Without a name they speak of the loop they are in; with one, of the loop that has it.', 'break termina un bucle y continue termina una vuelta. Sin nombre hablan del bucle en el que están; con nombre, del bucle que lo tiene.'),
+        B('break ends a loop and continue ends a turn. Without a name they speak of the loop they are in; with one, of the loop that has it. In a switch used as a statement, a break with no name ends only the switch, and continue still speaks of the loop.', 'break termina un bucle y continue termina una vuelta. Sin nombre hablan del bucle en el que están; con nombre, del bucle que lo tiene. En un switch usado como sentencia, un break sin nombre termina solo el switch, y continue sigue hablando del bucle.'),
       ),
       F(
         B('The variable of the enhanced for', 'La variable del for mejorado'),
@@ -1595,7 +1595,7 @@ window.JAVA_COURSE = (() => {
         B('Outside the loop', 'Afuera del bucle'),
         B('The variable of a for lives in its parentheses and in its body. Compile and see which line fails.', 'La variable de un for vive en sus paréntesis y en su cuerpo. Compilá y mirá qué línea falla.'),
         'cat lessons/14/Outside.java\njavac -d /tmp/out lessons/14/Outside.java',
-        B('lessons/14/Outside.java:6: error: cannot find symbol, and below it, variable i.', 'lessons/14/Outside.java:6: error: cannot find symbol, y debajo, variable i.'),
+        B('lessons/14/Outside.java:6: error: cannot find symbol, and below it, variable i. The first part of a for can declare several variables of one type, and the third one can have several steps, both with commas; any of the three can be left empty.', 'lessons/14/Outside.java:6: error: cannot find symbol, y debajo, variable i. La primera parte de un for puede declarar varias variables de un mismo tipo, y la tercera puede tener varios pasos, las dos con comas; cualquiera de las tres puede quedar vacía.'),
       ),
       S(
         B('Lines that can never run', 'Líneas que no pueden correr nunca'),
@@ -1684,7 +1684,7 @@ window.JAVA_COURSE = (() => {
         B('Three constructors, one object', 'Tres constructores, un objeto'),
         B('Each constructor calls the next one with this(...) and then prints its name. In which order do the names come out?', 'Cada constructor llama al siguiente con this(...) y después imprime su nombre. ¿En qué orden salen los nombres?'),
         'cat lessons/15/Chained.java\njava lessons/15/Chained.java',
-        B('Loan(String, int), Loan(String), Loan(): from the inside out, because this(...) goes first. Then no title, 14.', 'Loan(String, int), Loan(String), Loan(): de adentro hacia afuera, porque this(...) va primero. Después no title, 14.'),
+        B('Loan(String, int), Loan(String), Loan(): from the inside out, because this(...) goes first. Then no title, 14. The chain has to end in a constructor without this(...): two that call each other do not compile.', 'Loan(String, int), Loan(String), Loan(): de adentro hacia afuera, porque this(...) va primero. Después no title, 14. La cadena tiene que terminar en un constructor sin this(...): dos que se llaman entre sí no compilan.'),
       ),
       S(
         B('A final field needs its value, once', 'Un campo final necesita su valor, una vez'),
@@ -2303,7 +2303,7 @@ window.JAVA_COURSE = (() => {
         B('Each object, its copy', 'Cada objeto, su copia'),
         B('rule returns an object of a local class. When getAsInt is called, the frame where days lived is already gone. In the second program, days changes.', 'rule devuelve un objeto de una clase local. Cuando se llama a getAsInt, el marco donde vivía days ya no está. En el segundo programa, days cambia.'),
         'cat lessons/21/Capture.java lessons/21/Moves.java\njava lessons/21/Capture.java\njavac -d /tmp/out lessons/21/Moves.java',
-        B('14 42: each object kept its own days. Then Moves.java:6: local variables referenced from an inner class must be final or effectively final.', '14 42: cada objeto se guardó su propio days. Después Moves.java:6: local variables referenced from an inner class must be final or effectively final.'),
+        B('14 42: each object kept its own days. Then Moves.java:6: local variables referenced from an inner class must be final or effectively final. A record or an enum declared inside a method cannot use those variables at all, not even a final one: it is static, although nobody wrote it.', '14 42: cada objeto se guardó su propio days. Después Moves.java:6: local variables referenced from an inner class must be final or effectively final. Un record o un enum declarado adentro de un método no puede usar esas variables, ni siquiera una final: es static, aunque nadie lo haya escrito.'),
       ),
       S(
         B('With no name and no constructor', 'Sin nombre y sin constructor'),
@@ -2392,7 +2392,7 @@ window.JAVA_COURSE = (() => {
         B('Once per class, once per object', 'Una vez por clase, una vez por objeto'),
         B('Two Books are created. The digits come from static blocks, and the letters, from what runs for each object. Write the whole line.', 'Se crean dos Book. Los dígitos son bloques estáticos, y las letras, lo que corre por cada objeto. Escribí la línea entera.'),
         'cat lessons/22/Once.java\njava lessons/22/Once.java',
-        B('1 2 a b c d a b c d. The static part runs once, the superclass\'s first. The block that prints c is written below the constructor, and it still runs before d.', '1 2 a b c d a b c d. Lo estático corre una vez, primero la superclase. El bloque c está escrito debajo del constructor, y corre igual antes que d.'),
+        B('1 2 a b c d a b c d. The static part runs once, the superclass\'s first. The block that prints c is written below the constructor, and it still runs before d. A static field that is not a constant, used through the subclass, as Book.count when Item declares it, initializes Item and not Book.', '1 2 a b c d a b c d. Lo estático corre una vez, primero la superclase. El bloque c está escrito debajo del constructor, y corre igual antes que d. Un campo static que no es una constante, usado a través de la subclase, como Book.count cuando lo declara Item, inicializa a Item y no a Book.'),
       ),
       S(
         B('Reach the hidden field', 'Llegar al campo oculto'),
@@ -2520,7 +2520,7 @@ window.JAVA_COURSE = (() => {
         B('With and without @Override', 'Con y sin @Override'),
         B('Book means to override extend(long), but writes int. Compile it as it is, and then run a copy without the annotation.', 'Book quiere sobrescribir extend(long), pero escribe int. Compilalo como está, y después corré una copia sin la anotación.'),
         "cat lessons/23/Meant.java\njavac -d /tmp/out lessons/23/Meant.java\nsed 's/@Override//' lessons/23/Meant.java > /tmp/Meant.java\njava /tmp/Meant.java",
-        B('method does not override or implement a method from a supertype. The copy compiles and prints 1: for item, an Item, only extend(long) exists, and nobody overrides it.', 'method does not override or implement a method from a supertype. La copia compila e imprime 1: para item, un Item, existe solo extend(long), y nadie lo sobrescribe.'),
+        B('method does not override or implement a method from a supertype. The copy compiles and prints 1: for item, an Item, only extend(long) exists, and nobody overrides it. On the accessor of a component of a record, @Override is accepted even if nothing above declares it.', 'method does not override or implement a method from a supertype. La copia compila e imprime 1: para item, un Item, existe solo extend(long), y nadie lo sobrescribe. Sobre el accesor de un componente de un record, @Override se acepta aunque nada de arriba lo declare.'),
       ),
       check(23, 6),
       LEAVE,
@@ -2719,7 +2719,7 @@ window.JAVA_COURSE = (() => {
         B('The words nobody writes', 'Las palabras que nadie escribe'),
         B('The interface has a field and a method with no modifier. Look for two lines that forget what that means.', 'La interfaz tiene un campo y un método sin modificadores. Buscá dos líneas que se olvidan de lo que eso quiere decir.'),
         'cat lessons/25/Implicit.java\njavac -d /tmp/out lessons/25/Implicit.java',
-        B('Line 4: cannot assign a value to static final variable DAYS. Line 15: weaker access privileges; was public.', 'Línea 4: cannot assign a value to static final variable DAYS. Línea 15: weaker access privileges; was public.'),
+        B('Line 4: cannot assign a value to static final variable DAYS. Line 15: weaker access privileges; was public. A class can inherit from two interfaces a constant with the same name. With Paper and Online, Paper.DAYS says which one; DAYS on its own, or behind the name of the class, is ambiguous and does not compile.', 'Línea 4: cannot assign a value to static final variable DAYS. Línea 15: weaker access privileges; was public. Una clase puede heredar de dos interfaces una constante con el mismo nombre. Con Paper y Online, Paper.DAYS dice cuál; DAYS solo, o detrás del nombre de la clase, es ambiguo y no compila.'),
       ),
       S(
         B('Count the abstract methods', 'Contá los métodos abstractos'),
@@ -2806,7 +2806,7 @@ window.JAVA_COURSE = (() => {
         B('One with no modifier, one with no permission', 'Una sin palabra, otra sin permiso'),
         B('Three classes extend Item. Say what is wrong with two of them.', 'Tres clases extienden Item. Decí qué tienen de malo dos de ellas.'),
         'cat lessons/26/NotListed.java\njavac -d /tmp/out lessons/26/NotListed.java',
-        B('Line 11: sealed, non-sealed or final modifiers expected. Line 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause).', 'Línea 11: sealed, non-sealed or final modifiers expected. Línea 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause).'),
+        B('Line 11: sealed, non-sealed or final modifiers expected. Line 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause). An anonymous class made with new, or a class declared inside a method, can never be a direct child of a sealed type, not even in the same file.', 'Línea 11: sealed, non-sealed or final modifiers expected. Línea 13: class is not allowed to extend sealed class: Item (as it is not listed in its permits clause). Una clase anónima creada con new, o una declarada adentro de un método, nunca puede ser hija directa de un tipo sellado, ni siquiera en el mismo archivo.'),
       ),
       S(
         B('A list that says too much', 'Una lista que dice de más'),
@@ -2929,7 +2929,7 @@ window.JAVA_COURSE = (() => {
         B('Seven objects, seven cases', 'Siete objetos, siete casos'),
         B('The switch has null, a condition, a record inside another one and a default. Say in which case each object of the array ends.', 'El switch tiene null, una condición, un record adentro de otro y un default. Decí en qué caso termina cada objeto del arreglo.'),
         'cat lessons/27/Shapes.java\njava lessons/27/Shapes.java',
-        B('nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book and something else. The Loan with a null inside does not match Book(...): a record pattern never matches null.', 'nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book y something else. El Loan con un null adentro no coincide con Book(...): un patrón de record nunca coincide con null.'),
+        B('nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book and something else. The Loan with a null inside does not match Book(...): a record pattern never matches null. A type pattern written inside it does, if it takes the whole type of the component: Loan(Book b, int days) would take that Loan, with null in b.', 'nothing, few: 5, many: 50, DUNE, Emma for 21, a loan with no book y something else. El Loan con un null adentro no coincide con Book(...): un patrón de record nunca coincide con null. Un patrón de tipo escrito adentro sí, si abarca todo el tipo del componente: Loan(Book b, int days) tomaría ese Loan, con null en b.'),
       ),
       S(
         B('Cases nothing reaches, and values that fit nowhere', 'Casos que nunca llegan, y valores que no entran'),
@@ -3147,7 +3147,7 @@ window.JAVA_COURSE = (() => {
         B('Eight operations', 'Ocho operaciones'),
         B('Each case of the switch does something that looks harmless. Write down the exception of each one before running it. One of them throws nothing.', 'Cada caso del switch hace algo que parece inofensivo. Anotá la excepción de cada uno antes de correrlo. Uno no tira nada.'),
         'cat lessons/29/Common.java\njava lessons/29/Common.java',
-        B('Cases 1 to 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation and StringIndexOutOfBounds. In 8 the division is between doubles: Infinity, and no exception.', 'De 1 a 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation y StringIndexOutOfBounds. En 8 la división es entre double: Infinity, y ninguna excepción.'),
+        B('Cases 1 to 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation and StringIndexOutOfBounds. In 8 the division is between doubles: Infinity, and no exception. throw null compiles, and throws a NullPointerException.', 'De 1 a 7: NullPointer, ArrayIndexOutOfBounds, Arithmetic, ClassCast, NumberFormat, UnsupportedOperation y StringIndexOutOfBounds. En 8 la división es entre double: Infinity, y ninguna excepción. throw null compila, y tira una NullPointerException.'),
       ),
       S(
         B('An exception that carries another one', 'Una excepción que lleva otra adentro'),
@@ -3159,7 +3159,7 @@ window.JAVA_COURSE = (() => {
         B('What catch (Exception e) lets through', 'Lo que catch (Exception e) deja pasar'),
         B('A method that calls itself forever, and an assertion. Both throw something that is not an Exception. Say what each catch does.', 'Un método que se llama a sí mismo para siempre, y una aserción. Los dos tiran algo que no es una Exception. Decí qué hace cada catch.'),
         'cat lessons/29/Deep.java\njava lessons/29/Deep.java',
-        B('StackOverflowError true: there was no room for more frames, and it was catch (Error e) that took it. Then AssertionError goes past catch (Exception e) and ends the program.', 'StackOverflowError true: los marcos no entraron, y la tomó el catch de Error. Después AssertionError pasa de largo por catch (Exception e) y termina el programa.'),
+        B('StackOverflowError true: there was no room for more frames, and it was catch (Error e) that took it. Then AssertionError goes past catch (Exception e) and ends the program. An exception that is not an Error, if it is thrown while a class is being initialized, arrives as one too: ExceptionInInitializerError, with the original one as its cause.', 'StackOverflowError true: los marcos no entraron, y la tomó el catch de Error. Después AssertionError pasa de largo por catch (Exception e) y termina el programa. Una excepción que no es un Error, si se tira mientras se inicializa una clase, también llega como uno: ExceptionInInitializerError, con la original como su causa.'),
       ),
       check(29, 6),
       LEAVE,
@@ -3264,7 +3264,7 @@ window.JAVA_COURSE = (() => {
         B('A catch that throws', 'Un catch que tira'),
         B('The second catch accepts exactly what the first one throws. Say whether it runs.', 'El segundo catch acepta justo lo que tira el primero. Decí si corre.'),
         'cat lessons/30/FromCatch.java\njava lessons/30/FromCatch.java',
-        B('first catch, finally and main: two. second catch is never printed.', 'first catch, finally y main: two. second catch no se imprime nunca.'),
+        B('first catch, finally and main: two. second catch is never printed. In catch (Exception e) { throw e; }, while nobody assigns e, the compiler asks to declare only the checked exceptions that the try can throw, and not the type of e.', 'first catch, finally y main: two. second catch no se imprime nunca. En catch (Exception e) { throw e; }, mientras nadie asigne e, el compilador pide declarar solo las excepciones verificadas que el try puede tirar, y no el tipo de e.'),
       ),
       check(30, 7),
       LEAVE,
@@ -3365,7 +3365,7 @@ window.JAVA_COURSE = (() => {
         B('Four things you cannot do', 'Cuatro usos que no se permiten'),
         B('Changing a resource, using it in the finally, opening a String, and naming a variable that had two values. Match each one with its error.', 'Cambiar un recurso, usarlo en el finally, abrir un String, y nombrar una variable que tuvo dos valores. Uní cada uno con su error.'),
         'cat lessons/31/NotAllowed.java lessons/31/NotFinal.java\njavac -d /tmp/out lessons/31/NotAllowed.java\njavac -d /tmp/out lessons/31/NotFinal.java',
-        B('3 errors: may not be assigned, cannot find symbol and not applicable to variable type. In NotFinal, novels is neither final nor effectively final.', '3 errores: may not be assigned, cannot find symbol y not applicable to variable type. En NotFinal, novels no es final ni efectivamente final.'),
+        B('3 errors: may not be assigned, cannot find symbol and not applicable to variable type. In NotFinal, novels is neither final nor effectively final. A field can also be named between the parentheses, but only if it is declared final.', '3 errores: may not be assigned, cannot find symbol y not applicable to variable type. En NotFinal, novels no es final ni efectivamente final. También se puede nombrar un campo entre los paréntesis, pero solo si está declarado final.'),
       ),
       S(
         B('A close() you have to answer for', 'Un close() que pide respuesta'),
@@ -3463,7 +3463,7 @@ window.JAVA_COURSE = (() => {
         B('A family of loggers', 'Una familia de loggers'),
         B('library.loans says five things, and changes on the way. For each number, say whether it comes out, and through which handlers.', 'library.loans dice cinco cosas, y cambia en el camino. Para cada número, decí si sale, y por qué manejadores.'),
         'cat lessons/32/Family.java\njava lessons/32/Family.java',
-        B('one stops at the WARNING of its parent. three comes out although library is at WARNING, because loans already had its own level. four comes out twice, and five only through loans.', 'one se queda en el WARNING de su padre. three sale aunque library esté en WARNING, porque loans ya tenía un nivel propio. four sale dos veces, y five solo por loans.'),
+        B('one stops at the WARNING of its parent. three comes out although library is at WARNING, because loans already had its own level. four comes out twice, and five only through loans. getLogger gives the same logger for the same name, as long as the program keeps an arrow to it.', 'one se queda en el WARNING de su padre. three sale aunque library esté en WARNING, porque loans ya tenía un nivel propio. four sale dos veces, y five solo por loans. getLogger da el mismo logger para el mismo nombre, siempre que el programa guarde una flecha hacia él.'),
       ),
       S(
         B('What a message that is not logged costs', 'Lo que cuesta un mensaje que no se registra'),
@@ -3551,7 +3551,7 @@ window.JAVA_COURSE = (() => {
         B('Lambdas that do not fit', 'Lambdas que no encajan'),
         B('Five lines, five different reasons. Say which one it is before compiling.', 'Cinco líneas, cinco motivos distintos. Decí cuál es antes de compilar.'),
         'cat lessons/33/BadForms.java\njavac -d /tmp/out lessons/33/BadForms.java',
-        B('5 errors: var gives no type, Object is not a functional interface, text already exists, one parameter is missing, and a String is not an Integer.', '5 errores: var no da un tipo, Object no es una interfaz funcional, text ya existe, falta un parámetro, y un String no es un Integer.'),
+        B('5 errors: var gives no type, Object is not a functional interface, text already exists, one parameter is missing, and a String is not an Integer. If a lambda fits two overloads that differ only in the interface, and only one of the two interfaces returns something, the compiler picks that one, as long as the lambda has no parameters or has their types written; without the types, the call is ambiguous.', '5 errores: var no da un tipo, Object no es una interfaz funcional, text ya existe, falta un parámetro, y un String no es un Integer. Si una lambda entra en dos sobrecargas que difieren solo en la interfaz, y solo una de las dos interfaces devuelve algo, el compilador elige esa, siempre que la lambda no tenga parámetros o los tenga con su tipo escrito; sin los tipos, la llamada es ambigua.'),
       ),
       S(
         B('Lambdas that are not even well formed', 'Lambdas que ni están bien escritas'),
@@ -3794,7 +3794,7 @@ window.JAVA_COURSE = (() => {
         B('Three ways that do work', 'Tres formas que sí andan'),
         B('The iterator removes the element it has just given. removeIf and replaceAll walk the list themselves.', 'El iterador saca el elemento que acaba de dar. removeIf y replaceAll recorren la lista ellos.'),
         'cat lessons/35/Safely.java\njava lessons/35/Safely.java',
-        B('[14, 7, 30], [7] and [14].', '[14, 7, 30], [7] y [14].'),
+        B('[14, 7, 30], [7] and [14]. sort(null) sorts the list by the natural order of its elements, which have to be Comparable: lesson 37 is about that.', '[14, 7, 30], [7] y [14]. sort(null) ordena la lista por el orden natural de sus elementos, que tienen que ser Comparable: de eso trata la lección 37.'),
       ),
       S(
         B('From a list to an array', 'De una lista a un arreglo'),
@@ -3905,7 +3905,7 @@ window.JAVA_COURSE = (() => {
         B('A map seen from three sides', 'Un mapa visto de tres lados'),
         B('entrySet, keySet and values are views: what you take out of them leaves the map. Who is left at the end?', 'entrySet, keySet y values son vistas: lo que se saca de ellas se va del mapa. ¿Quién queda al final?'),
         'cat lessons/36/Walk.java\njava lessons/36/Walk.java',
-        B('Faust 14, and {Faust=19}. setValue doubled two values, keySet took Emma out, and values took out the 28 of Dune.', 'Faust 14, y {Faust=19}. setValue duplicó dos valores, keySet sacó a Emma, y values sacó el 28 de Dune.'),
+        B('Faust 14, and {Faust=19}. setValue doubled two values, keySet took Emma out, and values took out the 28 of Dune. Neither keySet nor values accepts add: it throws UnsupportedOperationException.', 'Faust 14, y {Faust=19}. setValue duplicó dos valores, keySet sacó a Emma, y values sacó el 28 de Dune. Ni keySet ni values aceptan add: tira UnsupportedOperationException.'),
       ),
       S(
         B('Maps that accept nothing', 'Mapas que no aceptan nada'),
@@ -4010,7 +4010,7 @@ window.JAVA_COURSE = (() => {
         B('Orders built from others', 'Órdenes hechos con otros'),
         B('Five comparators over the same three books. Emma and Dune have the same pages: look at where each reversed() is.', 'Cinco comparadores sobre los mismos tres libros. Emma y Dune tienen las mismas páginas: mirá dónde está cada reversed().'),
         'cat lessons/37/Comparators.java\njava lessons/37/Comparators.java',
-        B('In the fourth line, reversed() turns only the pages around, and the titles still go from A to Z: Dune Emma Faust. In the fifth one it turns everything around: Emma Dune Faust.', 'En la cuarta línea, reversed() da vuelta solo las páginas, y los títulos siguen de la A a la Z: Dune Emma Faust. En la quinta da vuelta todo: Emma Dune Faust.'),
+        B('In the fourth line, reversed() turns only the pages around, and the titles still go from A to Z: Dune Emma Faust. In the fifth one it turns everything around: Emma Dune Faust. comparing accepts a second argument, the Comparator that orders the key: with Comparator.reverseOrder() it turns only that key around.', 'En la cuarta línea, reversed() da vuelta solo las páginas, y los títulos siguen de la A a la Z: Dune Emma Faust. En la quinta da vuelta todo: Emma Dune Faust. comparing acepta un segundo argumento, el Comparator que ordena la clave: con Comparator.reverseOrder() da vuelta solo esa clave.'),
       ),
       S(
         B('Search and prioritize', 'Buscar y dar prioridad'),
@@ -4232,7 +4232,7 @@ window.JAVA_COURSE = (() => {
         B('Open the box', 'Abrir la caja'),
         B('A full one and an empty one, with the same methods. Look at which text() gets called even though it is not needed.', 'Una llena y una vacía, con los mismos métodos. Fijate qué text() se llama aunque no haga falta.'),
         'cat lessons/39/Optionals.java\njava lessons/39/Optionals.java',
-        B('called by else, and never called by get: the argument of orElse is worked out always, and the lambda of orElseGet only runs if the box is empty. The end is a NoSuchElementException, the one of orElseThrow.', 'called by else, y nunca called by get: el argumento de orElse se calcula siempre, y la lambda de orElseGet solo corre si la caja está vacía. El final es una NoSuchElementException, la de orElseThrow.'),
+        B('called by else, and never called by get: the argument of orElse is worked out always, and the lambda of orElseGet only runs if the box is empty. The end is a NoSuchElementException, the one of orElseThrow. And if the function given to the map of an Optional returns null, what comes out is an empty Optional.', 'called by else, y nunca called by get: el argumento de orElse se calcula siempre, y la lambda de orElseGet solo corre si la caja está vacía. El final es una NoSuchElementException, la de orElseThrow. Y si la función que recibe el map de un Optional devuelve null, lo que sale es un Optional vacío.'),
       ),
       check(39, 6),
       LEAVE,
@@ -4730,7 +4730,7 @@ window.JAVA_COURSE = (() => {
         B('With a result and without one', 'Con resultado y sin él'),
         B('A Runnable and a Callable handed over with submit. What does get give for a task that returns nothing?', 'Un Runnable y un Callable entregados con submit. ¿Qué da get para una tarea que no devuelve nada?'),
         'cat lessons/44/Submit.java\njava lessons/44/Submit.java',
-        B('null for the Runnable and 42 for the Callable. The first line comes out before, because main waits in the first get.', 'null para el Runnable y 42 para el Callable. La primera línea sale antes, porque main espera en el primer get.'),
+        B('null for the Runnable and 42 for the Callable. The first line comes out before, because main waits in the first get. A block that only throws, as in () -> { throw new Exception(); }, goes into submit as a Callable, so the exception can be a checked one.', 'null para el Runnable y 42 para el Callable. La primera línea sale antes, porque main espera en el primer get. Un bloque que solo tira una excepción, como en () -> { throw new Exception(); }, entra en submit como Callable, así que la excepción puede ser verificada.'),
       ),
       S(
         B('All together', 'Todas juntas'),
@@ -4848,7 +4848,7 @@ window.JAVA_COURSE = (() => {
         B('Adding while you go through it', 'Agregar mientras se recorre'),
         B('The same loop over two lists: a CopyOnWriteArrayList and an ArrayList.', 'El mismo bucle sobre dos listas: una CopyOnWriteArrayList y un ArrayList.'),
         'cat lessons/45/Copy.java\njava lessons/45/Copy.java\njava lessons/45/Plain.java',
-        B('The first one, [a, b, a!, b!]. The second one, ConcurrentModificationException on line 7. There was a single thread in both.', 'La primera, [a, b, a!, b!]. La segunda, ConcurrentModificationException en la línea 7. En las dos había un solo hilo.'),
+        B('The first one, [a, b, a!, b!]. The second one, ConcurrentModificationException on line 7. There was a single thread in both. The iterator of a CopyOnWriteArrayList only reads the array there was when it was created: its remove throws UnsupportedOperationException.', 'La primera, [a, b, a!, b!]. La segunda, ConcurrentModificationException en la línea 7. En las dos había un solo hilo. El iterador de una CopyOnWriteArrayList solo lee el arreglo que había cuando se creó: su remove tira UnsupportedOperationException.'),
       ),
       S(
         B('Three that several threads fill', 'Tres que llenan varios hilos'),
@@ -5034,7 +5034,7 @@ window.JAVA_COURSE = (() => {
         B('There and back', 'Ir y volver'),
         B('A loan with a book inside goes through an array of bytes. Say the two comparisons.', 'Un préstamo con un libro adentro pasa por un arreglo de bytes. Decí las dos comparaciones.'),
         'cat lessons/47/RoundTrip.java\njava lessons/47/RoundTrip.java',
-        B('Dune 14, and false twice: the loan is another one, and so is its book.', 'Dune 14, y dos veces false: el préstamo es otro, y su libro también.'),
+        B('Dune 14, and false twice: the loan is another one, and so is its book. If writeObject gets an object that the same stream already wrote, only a mark goes: a change made in between does not travel, unless reset() was called before.', 'Dune 14, y dos veces false: el préstamo es otro, y su libro también. Si writeObject recibe un objeto que el mismo flujo ya escribió, va solo una marca: un cambio hecho en el medio no viaja, salvo que antes se haya llamado a reset().'),
       ),
       S(
         B('What comes back empty', 'Lo que vuelve vacío'),
@@ -5339,7 +5339,7 @@ window.JAVA_COURSE = (() => {
         B('Two providers', 'Dos proveedores'),
         B('A second module, and not one line of shop changes to take it in.', 'Un segundo módulo, y para sumarlo no cambia ni una línea de shop.'),
         'cp -r /lab/lessons/50/two /tmp && cd /tmp/two\ncat shop/shop/Main.java\njavac -d out --module-source-path . -m shop,spain,france\njava -p out -m shop/shop.Main',
-        B('IVA, TVA and 2. Between two modules the order is not defined: that is why the program sorts. Inside one module, it is the order of with.', 'IVA, TVA y 2. Entre dos módulos el orden no está definido: por eso el programa ordena. Adentro de un módulo, es el orden de with.'),
+        B('IVA, TVA and 2. Between two modules the order is not defined: that is why the program sorts. Inside one module, it is the order of with. ServiceLoader.stream() gives a Provider for each one without creating it: the object is made by its get().', 'IVA, TVA y 2. Entre dos módulos el orden no está definido: por eso el programa ordena. Adentro de un módulo, es el orden de with. ServiceLoader.stream() da un Provider por cada uno sin crearlo: el objeto lo hace su get().'),
       ),
       S(
         B('Nobody', 'Nadie'),
@@ -5559,7 +5559,7 @@ window.JAVA_COURSE = (() => {
         B('Dates with a pattern', 'Fechas con un patrón'),
         B('The same date written in seven ways, and an eighth one that asks for the time.', 'La misma fecha escrita de siete maneras, y una octava que le pide la hora.'),
         'cat lessons/52/Dates.java\njava lessons/52/Dates.java',
-        B('Two letters fill up with zeros, one does not. EEEE and MMMM are the whole names, in the language of the Locale. hh gives 02 at 14 hours. The last one throws: Unsupported field: HourOfDay.', 'Dos letras completan con ceros, una no. EEEE y MMMM son los nombres enteros, en el idioma del Locale. hh da 02 para las 14. La última tira: Unsupported field: HourOfDay.'),
+        B('Two letters fill up with zeros, one does not. EEEE and MMMM are the whole names, in the language of the Locale. hh gives 02 at 14 hours. The last one throws: Unsupported field: HourOfDay. When reading, HH wants exactly two digits, and a single H takes the ones there are: 9:30 is read with H:mm and not with HH:mm.', 'Dos letras completan con ceros, una no. EEEE y MMMM son los nombres enteros, en el idioma del Locale. hh da 02 para las 14. La última tira: Unsupported field: HourOfDay. Al leer, HH quiere dos dígitos justos, y una sola H toma los que haya: 9:30 se lee con H:mm y no con HH:mm.'),
       ),
       check(52, 5),
       LEAVE,
@@ -5591,12 +5591,12 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.25.0',
-    kit: '0.9.0',
+    version: '0.26.0',
+    kit: '0.10.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',
-    date: '2026-12-22',
+    date: '2026-12-24',
     units,
     lessons,
     planned: plan.slice(lessons.length),

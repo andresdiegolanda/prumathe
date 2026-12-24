@@ -63,7 +63,7 @@ window.JAVA_LUPAS = (() => {
   // The wrappers that only went through a collection or a stream are not drawn: no variable held them.
   const shown = (s) => {
     const own = s.pipe || s.heap.some((o) => o.inside);
-    const all = s.heap.filter((o) => !(s.exception && s.exception.ref === o.id) && !(own && o.gone && o.type === 'Integer'));
+    const all = s.heap.filter((o) => !(s.exception && s.exception.ref === o.id) && !(own && (o.gone || o.held) && o.type === 'Integer'));
     return s.files ? all.filter((o) => !o.gone && !within(s, o)).map((o) => ({ ...o, rows: keptIn(s, o), fields: o.fields?.map((f) => f.slice(0, 3)) })) : all;
   };
   /* In a program that reads or writes files: a stream that only another stream reaches is drawn in
@@ -98,11 +98,11 @@ window.JAVA_LUPAS = (() => {
   const headed = (f) => f.method !== 'main' && f.method !== 'lambda';
   const frameTall = (f) => (headed(f) ? HEAD : 2) + ROW * f.vars.length + 2;
   const laneTall = (s, k) => BAND + framesOf(s, k).reduce((h, f) => h + frameTall(f), 0);
-  const TYPES = { ThreadPerTaskExecutor: 'ExecutorService', 'ThreadPerTaskExecutor.ThreadBoundFuture': 'Future' };
+  const TYPES = { ThreadPerTaskExecutor: 'ExecutorService' };
   const waitersOf = (s, o) => s.threads.filter((th) => th.state === 'BLOCKED' && th.waits === '@' + o.id).map((th) => laneName(th.name));
   const sharedOf = (s, o, t) => {
     if (o.thread) return laneName(o.thread.name) + ' · ' + o.thread.state;
-    if (o.future) return o.future.state === 'empty' ? t('empty', 'vacío') : cut(o.future.holds.replace(/: .*/, ''), 19);
+    if (o.future) return o.future.state === 'empty' ? t('empty', 'vacío') : o.future.state === 'cancelled' ? t('cancelled', 'cancelado') : cut(o.future.holds.replace(/: .*/, ''), 19);
     if (o.pool) return `${o.pool.state} · ${t('queue', 'cola')} ${o.pool.queue.length}`;
     if (o.type === 'CountDownLatch') return t('count: ', 'cuenta: ') + o.text;
     return o.text ? cut(o.text.replace(/: .*/, '').replace(/^.*\./, ''), 19) : '…';
@@ -708,7 +708,7 @@ window.JAVA_LUPAS = (() => {
       run('picture/Ride', { after: 9 }, { 'thread virtual 1': 'WAITING', 'carrier 1': 'free', 'main.gate == virtual 1/gate': 'true' }, 'On line 9 it has to wait: it leaves its carrier, and keeps its stack.', 'En la línea 9 tiene que esperar: deja su portador, y conserva su pila.'),
       run('picture/Ride', { after: 12 }, { 'thread virtual 1': 'RUNNABLE', 'carrier 1': 'free', 'carrier 2': 'free' }, 'Line 12 opens the gate. virtual 1 can go on: it needs a carrier.', 'La línea 12 abre la puerta. virtual 1 puede seguir: falta un portador.'),
       run('picture/Ride', { after: [9, 2] }, { 'carrier 2': 'virtual 1', 'carrier 1': 'free', 'thread virtual 1.line': '10' }, 'Line 9 is done, here on the other carrier. The code does not notice.', 'La línea 9 terminó, acá en el otro portador. El código no se entera.'),
-      run('picture/Ride', { after: [13, 2] }, { out: '42\n', 'thread virtual 1': 'TERMINATED', 'carrier 2': 'free' }, 'The task has ended, and so has its thread. Line 13 prints its 42.', 'La tarea terminó, y su hilo también. La línea 13 imprime su 42.'),
+      run('picture/Ride', { after: [13, 2] }, { out: '42\n', 'thread virtual 1': 'TERMINATED', 'carrier 2': 'free', 'main.f.value': '42' }, 'The task has ended and left its 42 in the Future, and its thread has ended too. Line 13 prints it.', 'La tarea terminó y dejó su 42 en el Future, y su hilo también terminó. La línea 13 lo imprime.'),
       run('picture/Ride', { after: 14 }, { 'thread virtual 1': 'TERMINATED', 'thread virtual 2': 'TERMINATED', 'thread main': 'RUNNABLE' }, 'close, on line 14, waits for the tasks that are left: here, none.', 'close, en la línea 14, espera las tareas que falten: acá, ninguna.'),
     ]),
     pool: lupa('pool', B('The String pool, inside', 'El pool de Strings por dentro'), [

@@ -249,6 +249,85 @@ html[data-theme='projector'] {
   }
 }
 
+/* And the header of a window that is not wide: its letters and its margins shrink with the window,
+   down to the size they have in Classic, and what still does not fit goes to a second row. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  html:is([data-theme='reading'], [data-theme='projector']) .shell > header {
+    padding: 0 clamp(16px, 2vw, 30px);
+    gap: 12px;
+  }
+  html:is([data-theme='reading'], [data-theme='projector']) .brand strong {
+    font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
+  }
+  html:is([data-theme='reading'], [data-theme='projector']) .brand small {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+  html:is([data-theme='reading'], [data-theme='projector']) .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px clamp(4px, 0.5vw, 8px);
+    padding: 6px 0;
+  }
+  html:is([data-theme='reading'], [data-theme='projector']) .header-actions .btn {
+    padding: 8px clamp(7px, 0.8vw, 13px);
+    gap: 5px;
+    font-size: clamp(12px, 1.2vw, 0.75rem);
+  }
+  html:is([data-theme='reading'], [data-theme='projector']) :is(.theme-pick select, .language button) {
+    padding: 7px clamp(6px, 0.7vw, 10px);
+    font-size: clamp(11px, 1.1vw, 0.6875rem);
+  }
+}
+/* The letters of Classic and Dark are smaller: their header needs it only where it has the button of
+   the course map too, and there only the margins shrink. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .shell > header {
+    padding: 0 clamp(16px, 2vw, 30px);
+    gap: 12px;
+  }
+  .brand small {
+    letter-spacing: 1.4px;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px clamp(4px, 0.5vw, 8px);
+    padding: 6px 0;
+  }
+  .header-actions .btn {
+    padding: 8px clamp(7px, 0.8vw, 13px);
+    gap: 5px;
+  }
+  :is(.theme-pick select, .language button) {
+    padding: 7px clamp(6px, 0.7vw, 10px);
+  }
+}
+/* When the home page is taller than the window it scrolls: its first line is never behind the
+   header. In Reading the whole document scrolls. */
+@media (max-width: 1365px) {
+  html:not([data-theme='reading']) .home {
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  html:not([data-theme='reading']) :is(.home, .home-intro, .home-curriculum) {
+    justify-content: safe center;
+  }
+}
+/* And in Projector its title takes less. */
+@media (min-width: 761px) and (max-width: 1365px) {
+  html[data-theme='projector'] .home h1 {
+    font-size: clamp(2.25rem, 4.6vw, 3.0625rem);
+    letter-spacing: -2px;
+  }
+  html[data-theme='projector'] .home .hero-art {
+    min-height: 75px;
+  }
+  html[data-theme='projector'] .home .home-curriculum > .eyebrow {
+    padding-bottom: 3px;
+  }
+}
+
 /* A unit can have more lessons than a small screen shows: the list scrolls, the rest stays. */
 .sidebar nav {
   flex: 0 1 auto;

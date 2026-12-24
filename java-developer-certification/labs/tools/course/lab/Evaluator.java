@@ -12,6 +12,7 @@ import com.sun.source.tree.CompoundAssignmentTree;
 import com.sun.source.tree.ConditionalExpressionTree;
 import com.sun.source.tree.ContinueTree;
 import com.sun.source.tree.DoWhileLoopTree;
+import com.sun.source.tree.EmptyStatementTree;
 import com.sun.source.tree.EnhancedForLoopTree;
 import com.sun.source.tree.ExpressionStatementTree;
 import com.sun.source.tree.ExpressionTree;
@@ -24,12 +25,14 @@ import com.sun.source.tree.LineMap;
 import com.sun.source.tree.LiteralTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
+import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.NewClassTree;
 import com.sun.source.tree.ParenthesizedTree;
 import com.sun.source.tree.ReturnTree;
 import com.sun.source.tree.StatementTree;
 import com.sun.source.tree.SwitchExpressionTree;
 import com.sun.source.tree.SwitchTree;
+import com.sun.source.tree.ThrowTree;
 import com.sun.source.tree.Tree;
 import com.sun.source.tree.TypeCastTree;
 import com.sun.source.tree.UnaryTree;
@@ -40,6 +43,7 @@ import com.sun.source.util.JavacTask;
 import com.sun.source.util.SourcePositions;
 import com.sun.source.util.TreePath;
 import com.sun.source.util.TreePathScanner;
+import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -87,7 +91,7 @@ final class Evaluator extends TreePathScanner<Void, Void> {
     String text, name, into, type;
   }
 
-  /** What one expression did: which one it is, its line, and its text reduced step by step, as JSON. */
+  /** What one expression did: which one it is, its line, and its text reduced step by step, as JSON; or, with no text, that a loop that never leaves that line starts another turn. */
   record Entry(int root, int line, String json) {}
 
   private final Trees trees;
@@ -101,6 +105,11 @@ final class Evaluator extends TreePathScanner<Void, Void> {
   private final Map<Integer, StringBuilder> after = new TreeMap<>();
   private final List<String> flow = new ArrayList<>();
   private final List<int[]> values = new ArrayList<>();
+  private final Map<Integer, List<String>> turns = new TreeMap<>();
+  private final List<Each> eaches = new ArrayList<>();
+
+  /** An enhanced for that goes over something that no variable has, as a list that is made in its header: its lines, its variable and its method. */
+  record Each(int line, int end, String variable, String method) {}
   private final Deque<int[]> targets = new ArrayDeque<>();
   private final Map<Tree, String> labels = new LinkedHashMap<>();
   private final Map<String, Integer> named = new LinkedHashMap<>();
@@ -155,6 +164,52 @@ final class Evaluator extends TreePathScanner<Void, Void> {
   /** The switch expressions of a program: the line each one starts on, the line of its first case, and the lines of its last one. */
   static List<int[]> values(Runner.Compiled c) throws Exception {
     return read(c).values;
+  }
+
+  /** The loops of a program that make all their turns without leaving a line, by that line, with the kind of each one, in order. */
+  static Map<Integer, List<String>> turns(Runner.Compiled c) throws Exception {
+    return read(c).turns;
+  }
+
+  /** The enhanced for loops of a program that go over something that no variable has. */
+  static List<Each> eaches(Runner.Compiled c) throws Exception {
+    return c.source().matches("(?s).*\\bfor\\s*\\([^;)]*:.*") ? read(c).eaches : List.of();
+  }
+
+  /** A statement with no others inside that takes several lines: from which one to which, and the lines of the blocks and the classes written in it, which are statements of their own. */
+  record Span(int from, int to, List<int[]> inner) {
+    /** Whether both lines are of the statement itself. */
+    boolean has(int a, int b) { return a >= from && a <= to && b >= from && b <= to && inner.stream().noneMatch(i -> a > i[0] && a < i[1] || b > i[0] && b < i[1]); }
+  }
+
+  /** The statements of a program that take several lines. */
+  static List<Span> spans(Runner.Compiled c) throws Exception {
+    JavacTask task = (JavacTask) ToolProvider.getSystemJavaCompiler().getTask(null, null, d -> { }, null, null, List.of(new Runner.Source(c.unit(), c.source())));
+    CompilationUnitTree unit = task.parse().iterator().next();
+    SourcePositions at = Trees.instance(task).getSourcePositions();
+    LineMap lines = unit.getLineMap();
+    List<Span> found = new ArrayList<>();
+    new TreeScanner<Void, Void>() {
+      @Override
+      public Void scan(Tree t, Void none) {
+        if (t instanceof ExpressionStatementTree || t instanceof VariableTree || t instanceof ReturnTree || t instanceof ThrowTree || t instanceof YieldTree) {
+          int[] own = lines(t);
+          List<int[]> inner = new ArrayList<>();
+          new TreeScanner<Void, Void>() {
+            @Override
+            public Void scan(Tree in, Void none) {
+              if (in instanceof BlockTree || in instanceof ClassTree) inner.add(lines(in));
+              return super.scan(in, none);
+            }
+          }.scan(t, null);
+          if (own[0] < own[1]) found.add(new Span(own[0], own[1], inner));
+        }
+        return super.scan(t, none);
+      }
+
+      private int[] lines(Tree t) { return new int[] {(int) lines.getLineNumber(at.getStartPosition(unit, t)), (int) lines.getLineNumber(Math.max(at.getStartPosition(unit, t), at.getEndPosition(unit, t) - 1))}; }
+    }.scan(unit, null);
+    return found;
   }
 
   private static Evaluator read(Runner.Compiled c) throws Exception {
@@ -262,6 +317,11 @@ final class Evaluator extends TreePathScanner<Void, Void> {
 
   @Override
   public Void visitEnhancedForLoop(EnhancedForLoopTree tree, Void none) {
+    if (!variable(path(bare(tree.getExpression())))) {
+      String method = "";
+      for (TreePath p = getCurrentPath(); p != null && method.isEmpty(); p = p.getParentPath()) if (p.getLeaf() instanceof MethodTree m) method = m.getName().toString();
+      eaches.add(new Each(line(tree), end(tree), tree.getVariable().getName().toString(), method));
+    }
     loop(tree, "each", List.of(tree.getVariable().getName().toString()), null, tree.getStatement(), () -> { });
     return null;
   }
@@ -284,11 +344,64 @@ final class Evaluator extends TreePathScanner<Void, Void> {
     List<String> quoted = new ArrayList<>();
     names.forEach(n -> quoted.add(Runner.quote(n)));
     String label = labels.get(tree);
-    flow.add("{\"kind\":\"" + kind + "\",\"line\":" + line(tree) + ",\"end\":" + end(tree) + (label == null ? "" : ",\"label\":" + Runner.quote(label)) + ",\"vars\":[" + String.join(",", quoted) + "]" + (test == null ? "" : ",\"test\":" + quoted(test) + ",\"at\":" + line(test)) + ",\"body\":" + inside(body) + "}");
+    // A body with nothing in it is on no line of its own: the turns are the ones of the line of the loop.
+    String in = empty(body) ? "[" + line(tree) + "," + end(tree) + "]" : inside(body);
+    flow.add("{\"kind\":\"" + kind + "\",\"line\":" + line(tree) + ",\"end\":" + end(tree) + (label == null ? "" : ",\"label\":" + Runner.quote(label)) + ",\"vars\":[" + String.join(",", quoted) + "]" + (test == null ? "" : ",\"test\":" + quoted(test) + ",\"at\":" + line(test)) + ",\"body\":" + in + "}");
+    int line = turning(tree, test, body);
+    if (line > 0) {
+      turns.computeIfAbsent(line, k -> new ArrayList<>()).add(kind);
+      if (test == null) before.computeIfAbsent(from(body), k -> new StringBuilder()).append("{ course.lab.Tape.turn(").append(line).append("); ");
+      else before.computeIfAbsent(from(test), k -> new StringBuilder()).append("course.lab.Tape.again(").append(line).append(", ");
+    }
     head.run();
+    if (line > 0 && test != null) after.computeIfAbsent(to(test), k -> new StringBuilder()).append(')');
     targets.push(new int[] {line(tree), 1});
     scan(body, null);
     targets.pop();
+    if (line > 0 && test == null) after.computeIfAbsent(to(body), k -> new StringBuilder()).append(" }");
+  }
+
+  private static boolean empty(StatementTree s) { return s instanceof EmptyStatementTree || s instanceof BlockTree b && b.getStatements().stream().allMatch(Evaluator::empty); }
+
+  /** The line where a loop makes all its turns, or 0 when it goes through others. One that has another loop or a jump in that line is left out, and so is one with no test: what each of its turns did cannot be told apart. */
+  private int turning(Tree tree, ExpressionTree test, StatementTree body) {
+    List<Tree> code = new ArrayList<>();
+    if (tree instanceof ForLoopTree f) {
+      code.addAll(f.getInitializer());
+      code.addAll(f.getUpdate());
+    }
+    if (tree instanceof EnhancedForLoopTree f) code.add(f.getExpression());
+    else if (test == null || !decides(test)) return 0;
+    if (test != null) code.add(test);
+    if (!empty(body)) code.add(body);
+    int line = tree instanceof DoWhileLoopTree && empty(body) ? line(test) : line(tree);
+    if (code.stream().anyMatch(t -> line(t) != line || end(t) != line)) return 0;
+    for (TreePath p = path(tree).getParentPath(); p != null; p = p.getParentPath()) if (loops(p.getLeaf()) && line(p.getLeaf()) == line) return 0;
+    boolean[] more = {false};
+    new TreeScanner<Void, Void>() {
+      @Override
+      public Void scan(Tree t, Void none) {
+        if (t instanceof LambdaExpressionTree || t instanceof ClassTree) return null;
+        more[0] |= loops(t) || t instanceof BreakTree || t instanceof ContinueTree;
+        return super.scan(t, none);
+      }
+    }.scan(body, null);
+    return more[0] ? 0 : line;
+  }
+
+  private static boolean loops(Tree t) { return t instanceof ForLoopTree || t instanceof EnhancedForLoopTree || t instanceof WhileLoopTree || t instanceof DoWhileLoopTree; }
+
+  /** Whether a test can give one thing or the other: it reads a variable or calls a method. */
+  private boolean decides(ExpressionTree test) {
+    boolean[] calls = {false};
+    new TreeScanner<Void, Void>() {
+      @Override
+      public Void visitMethodInvocation(MethodInvocationTree t, Void none) {
+        calls[0] = true;
+        return null;
+      }
+    }.scan(test, null);
+    return calls[0] || !variables(test).isEmpty();
   }
 
   private List<String> variables(ExpressionTree test) {
@@ -492,6 +605,10 @@ final class Evaluator extends TreePathScanner<Void, Void> {
     Map<Integer, List<String[]>> open = new LinkedHashMap<>();
     for (String text : log) {
       String[] f = text.split(" ");
+      if (f[0].equals("t")) {
+        done.add(new Entry(-1, Integer.parseInt(f[1]), null));
+        continue;
+      }
       for (int i = 1; i < f.length; i++) f[i] = URLDecoder.decode(f[i], StandardCharsets.UTF_8);
       int id = Integer.parseInt(f[0]), root = parts.get(id).root;
       open.computeIfAbsent(root, k -> new ArrayList<>()).add(f);

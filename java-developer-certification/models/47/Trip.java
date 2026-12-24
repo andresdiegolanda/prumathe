@@ -6,8 +6,8 @@ public class Trip
       throws Exception {
     var trip = new Trip();
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(trip);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(trip); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var back = new ObjectInputStream(in)

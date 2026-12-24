@@ -11,7 +11,10 @@
    storage, it also walks the two marks of a lesson: moving on marks nothing, the button of the
    lab marks the lab, a passed checkpoint marks the checkpoint, and a new attempt is shown apart
    from its mark; an answer does not move the panel. In a course with its discussion set up (enabled in assets/forum.js), it walks
-   the tab of the discussion and the lines that lead to it. Run from anywhere, for every course and the home page or only for the folders
+   the tab of the discussion and the lines that lead to it. In a course whose checkpoint opens the
+   recording of a question, it opens every one and walks its steps: every line of code inside its
+   panel. In a course with review cards, it turns each one in the three appearances that do not
+   scroll the page: the card whole in the window, with nothing that scrolls. Run from anywhere, for every course and the home page or only for the folders
    named:
      node scripts/test-visual.mjs [folder ...]
    It needs puppeteer-core, looked up in PRUMATHE_TOOLS (by default tmp/herramientas-node), and a
@@ -424,6 +427,131 @@ async function walkForum(browser, folder, file) {
   }
 }
 
+// The two screens that only some courses have, each one looked up in what the course has: a question
+// of the checkpoint that opens its own recording ([data-question-model] in assets/app.js), and the
+// review cards of a unit (practice-unit-N.html?view=cards). With an empty storage, in a context apart.
+const opensRecordings = (folder) => {
+  const app = path.join(repo, folder, 'assets', 'app.js');
+  return fs.existsSync(app) && fs.readFileSync(app, 'utf8').includes('data-question-model="');
+};
+const decksOf = (pages) => pages.filter((f) => /^practice-unit-\d+\.html$/.test(f));
+
+// Runs in the page: every question of a checkpoint answered, and its recording walked to the end. The
+// boxes are the ones of the drawing, in its own units, so the size of the screen changes nothing.
+const measureCode = () => {
+  const problems = [];
+  let drawings = 0, steps = 0;
+  const cut = (s) => (s.length > 40 ? s.slice(0, 40) + '...' : s);
+  for (const q of new Set([...document.querySelectorAll('[data-answer]')].map((b) => b.dataset.answer.split(':')[0]))) {
+    document.querySelector(`[data-answer="${q}:0"]`).click();
+    const open = document.querySelector(`[data-question-model="${q}"]`);
+    if (!open) continue;
+    open.click();
+    drawings++;
+    for (let was; ; ) {
+      steps++;
+      const [, k, last] = /(\d+) \/ (\d+)/.exec(document.querySelector('#q-count')?.textContent || '') || [];
+      const at = `question ${Number(q) + 1}, ${k ? `step ${k}` : 'its only drawing'}`;
+      if (k && k === was) {
+        problems.push(`${at}: the button of the next step does not move the drawing`);
+        break;
+      }
+      was = k;
+      const code = document.querySelector('#qmodel .mem-step:not(.off) [data-node$=":code"]'), panel = code?.querySelector('rect')?.getBBox();
+      if (!panel?.width) {
+        problems.push(`${at}: there is no code in its panel`);
+        break;
+      }
+      for (const t of code.querySelectorAll('text')) {
+        const b = t.getBBox();
+        // An empty line of the code has no box.
+        if (!b.width) continue;
+        if (b.x < panel.x - 0.5 || b.x + b.width > panel.x + panel.width + 0.5 || b.y < panel.y - 1 || b.y + b.height > panel.y + panel.height + 1) problems.push(`${at}: the code "${cut(t.textContent.trim())}" leaves its panel`);
+      }
+      if (k === last) break;
+      document.querySelector('[data-q-step="1"]').click();
+    }
+    document.querySelector('#dialog [data-close]').click();
+  }
+  return { problems, drawings, steps };
+};
+
+// Runs in the page: the review cards of a unit, turned one by one. A card that is longer than its
+// place makes something around it, or inside it, scroll, or what is around it cuts it.
+const measureCards = () => {
+  const problems = [], all = Number(/\/ (\d+)/.exec(document.querySelector('.pr-total span')?.textContent || '')?.[1]);
+  let cards = 0;
+  for (let turn; (turn = document.querySelector('[data-card="turn"]')); ) {
+    turn.click();
+    cards++;
+    const card = document.querySelector('.pr-card'), around = [];
+    for (let el = card; el; el = el.parentElement) around.push(el);
+    for (const el of [...around, ...card.querySelectorAll('*')]) {
+      const more = el.scrollHeight - el.clientHeight;
+      if (el.clientHeight && more > 1 && (el === document.documentElement || (around.includes(el) ? /auto|scroll|hidden|clip/ : /auto|scroll/).test(getComputedStyle(el).overflowY))) problems.push(`the review card "${card.querySelector('h2').textContent}" is ${more} px longer than its place`);
+    }
+    document.querySelector('[data-card="known"]').click();
+  }
+  if (cards > 0 && cards !== all) problems.push(`only ${cards} of the ${all} review cards were turned`);
+  return { problems: [...new Set(problems)], cards };
+};
+
+async function walkRecordings(browser, folder, pages) {
+  const context = await browser.createBrowserContext();
+  const tab = await context.newPage();
+  const problems = [];
+  let drawings = 0, steps = 0;
+  try {
+    await tab.setViewport({ width: DESK.width, height: DESK.height });
+    for (const lang of ['es', 'en']) {
+      for (const file of pages.filter((f) => f.startsWith('lessons/'))) {
+        await tab.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?lang=${lang}&theme=light&view=check`, { waitUntil: 'load' });
+        const found = await tab.evaluate(measureCode);
+        drawings += found.drawings;
+        steps += found.steps;
+        // A line that leaves its panel leaves it in every step: the first one names it.
+        const seen = new Set();
+        for (const p of found.problems) {
+          const what = p.replace(/, step \d+/, '');
+          if (!seen.has(what)) problems.push(`${folder}/${file} [${lang}], step by step: ${p}`);
+          seen.add(what);
+        }
+      }
+    }
+    if (drawings === 0) problems.push(`${folder}, step by step: no question of a checkpoint opens its recording`);
+  } catch (err) {
+    problems.push(`${folder}, step by step: ${err.message}`);
+  } finally {
+    await context.close();
+  }
+  return { problems, drawings: drawings / 2, steps };
+}
+
+async function walkCards(browser, folder, decks) {
+  const context = await browser.createBrowserContext();
+  const tab = await context.newPage();
+  const problems = [];
+  let cards = 0;
+  const looks = ['light', 'dark', 'projector'].flatMap((theme) => ['es', 'en'].map((lang) => ({ theme, lang })));
+  try {
+    await tab.setViewport({ width: DESK.width, height: DESK.height });
+    for (const { theme, lang } of looks) {
+      for (const file of decks) {
+        await tab.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?view=cards&lang=${lang}&theme=${theme}`, { waitUntil: 'load' });
+        const found = await tab.evaluate(measureCards), where = `${folder}/${file} [${lang} ${theme} ${DESK.width}x${DESK.height}]`;
+        cards += found.cards;
+        if (found.cards === 0) problems.push(`${where}: there are no review cards`);
+        for (const p of found.problems) problems.push(`${where}: ${p}`);
+      }
+    }
+  } catch (err) {
+    problems.push(`${folder}, review cards: ${err.message}`);
+  } finally {
+    await context.close();
+  }
+  return { problems, cards: cards / looks.length };
+}
+
 fs.mkdirSync(shots, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: browserPath, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const page = await browser.newPage();
@@ -500,8 +628,12 @@ try {
       const talk = await walkForum(browser, folder, marked);
       if (talk) failures.push(talk);
     }
+    const recordings = opensRecordings(folder) ? await walkRecordings(browser, folder, pages) : null;
+    const decks = decksOf(pages);
+    const cards = decks.length > 0 ? await walkCards(browser, folder, decks) : null;
+    failures.push(...(recordings?.problems ?? []), ...(cards?.problems ?? []));
     const bad = failures.length - before;
-    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${marked ? ', the two marks of a lesson and its discussion walked' : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
+    console.log(`${bad === 0 ? 'PASS' : 'FAIL'} ${folder}: ${pages.length} pages, ${loads} page loads${pieces ? `, ${pieces} pieces of the big picture measured in two languages` : ''}${glossary ? `, a glossary of ${glossary.terms} terms with ${glossary.figures} figures measured in two languages` : ''}${lupas ? `, ${lupas.lupas} magnifiers with ${lupas.steps} steps measured in two languages` : ''}${marked ? ', the two marks of a lesson and its discussion walked' : ''}${recordings ? `, the code of ${recordings.drawings} questions measured step by step in two languages` : ''}${cards ? `, ${cards.cards} review cards measured in three appearances and two languages` : ''}${bad ? `, ${bad} problem${bad === 1 ? '' : 's'}` : ''}`);
   }
 } finally {
   await browser.close();

@@ -247,7 +247,8 @@ for (const [key, t] of Object.entries(traces)) {
     if (ran.map((x) => x.run).join('\n') !== runOf(dir).join('\n')) fail(where, 'does not run the commands of run.txt');
     for (const f of filesOf(dir).filter((x) => x.endsWith('module-info.java'))) {
       const own = read(`${at}/${f}`), name = /module\s+([\w.]+)/.exec(own)[1], m = t.declared.find((x) => x.name === name);
-      const said = (word) => [...own.matchAll(new RegExp(`^\\s*${word}\\s+(?:transitive\\s+|static\\s+)?([\\w.]+)`, 'gm'))].map((x) => x[1]).sort().join();
+      // A requires can have the two modifiers, in either order.
+      const said = (word) => [...own.matchAll(new RegExp(`^\\s*${word}\\s+(?:(?:transitive|static)\\s+)*([\\w.]+)`, 'gm'))].map((x) => x[1]).sort().join();
       if (!m || ['requires', 'exports', 'opens', 'provides', 'uses'].some((word) => said(word) !== m[word].map((x) => (Array.isArray(x) ? x[0] : x)).sort().join())) fail(where, `does not draw what ${f} declares`);
     }
     continue;
@@ -381,12 +382,15 @@ const official = ([title, url, day] = []) => !!title && /^https:\/\/(docs\.oracl
 const ruled = (at, key, own = null) => {
   if (!official(own?.[key] ?? refs.rules[key])) fail(at, `names the source ${key}, which ${own ? 'neither its file nor assets/reference.js has' : 'assets/reference.js does not have'} with its title, its official address and the day it was read`);
 };
-// The drawing a question or a trap opens, checked as the scene of a lesson.
-const drawing = (at, lesson, key, see) => {
+// The drawing a question opens, of a checkpoint or of the bank, or a trap, checked as the scene of a lesson.
+const drawing = (at, lesson, key, see, minds = () => true) => {
   const own = models[lesson.visual] ?? {}, show = see?.show ?? own.asks?.[key] ?? own.show;
   models[key] = { show, scenes: [{ program: key }] };
-  for (const p of memory.problems(key, models[key], () => (see?.after === undefined ? [] : [see]))) fail(at, p);
+  for (const p of memory.problems(key, models[key], () => (see?.after === undefined ? [] : [see])).filter(minds)) fail(at, p);
 };
+// The code of a checkpoint can be longer than the one of a scene, and it is not looked at here whether all of it has room.
+const room = /the panel holds|do not fit|has no collection/;
+for (const l of course.lessons) (l.quiz ?? []).forEach((q, i) => q.fragment && drawing(`assets/curriculum.js lesson ${l.id} question ${i + 1}`, l, q.fragment, null, (p) => !room.test(p)));
 const used = new Set(), trapIds = new Set(), bankIds = new Set();
 let bankQuestions = 0, bankTraps = 0, bankCards = 0;
 const places = (at, list, round = (x) => x) => {

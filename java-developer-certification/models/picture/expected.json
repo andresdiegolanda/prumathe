@@ -37,7 +37,7 @@
     {"file":"Ride.java","sha256":"18aba14720ceca28b4a43e812be138c985ddd22d518d17b256f3d2f7a77ba57a","kind":"prints","out":"42\n"},
     {"file":"Room.java","sha256":"3de447f3e1f9eb435e3dc549e9f66e96c93f20e37d4f96efade194a264ad1d00","kind":"prints","out":"[14, 7]\n"},
     {"file":"Roots.java","sha256":"8ce67daf13e85102416da4e90f9e3dc5e3a93da26042309c02edf989d91698c6","kind":"prints","out":"done\n"},
-    {"file":"Save.java","sha256":"8b3961479df923829c1c351758804ece0782d82beb5b4025e858b6737e649a3c","kind":"prints","out":""},
+    {"file":"Save.java","sha256":"efb2b94b1f587abaeec4fc25ff35da57a0dfaf8268f6c707b3514c86f8f7e30f","kind":"prints","out":""},
     {"file":"Speak.java","sha256":"2e9f42220ad061947d863cd7e44f3b501bec2911bbbfaa0a68c8ceb939dd09da","kind":"prints","out":"Hola\nBye, Ana\n"},
     {"file":"Task.java","sha256":"8ad3e799c853c8f80e5f89bd7d7dc8e5a43dd786b15915bb21e076b72db83d66","kind":"prints","out":"java.lang.ArithmeticException: / by zero\n"},
     {"file":"Texts.java","sha256":"26260068b498e0f9afef1517ea264e87379c54c39a462aafb57d63f33490e7be","kind":"prints","out":"true\nfalse\nfalse\ntrue\n"},

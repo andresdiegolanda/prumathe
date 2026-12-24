@@ -9,7 +9,7 @@ public class Save implements Serializable {
     var book = new Save();
     var bytes = new ByteArrayOutputStream();
     var out = new ObjectOutputStream(bytes);
-    out.writeObject(book);
+    out.writeObject(book); out.close();
     Path p = Path.of("book.ser");
     Files.write(p, bytes.toByteArray());
   }

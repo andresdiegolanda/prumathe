@@ -7,8 +7,8 @@ public class Main
       throws Exception {
     var m = new Main();
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(m);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(m); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     m = (Main) new

@@ -413,6 +413,10 @@ a.pr-row:hover {
   line-height: 1.6;
   color: var(--text-soft);
 }
+.pr-model .pr-sideways {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+}
 .pr-variants {
   display: flex;
   flex-wrap: wrap;

@@ -7,10 +7,10 @@ public class Key implements Serializable {
       throws Exception {
     var card = new Key();
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(card);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(card); o.close();
     made = 9;
-    var in = new ByteArrayInputStream(
-        out.toByteArray());
-    var back = new ObjectInputStream(in)
+    var back = new ObjectInputStream(
+        new ByteArrayInputStream(
+            out.toByteArray()))
         .readObject(); } }

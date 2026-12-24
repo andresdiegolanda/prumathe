@@ -36,6 +36,14 @@ window.JavaBank.add(14, 'repeating', ({ B, T, C, Q, O, yes, is, say, RESULT, PRI
       'jls-14.14.2',
       { ...B('d held 30 twice, and the array still holds 7 and 14.', 'd guardó 30 dos veces, y el arreglo sigue con 7 y 14.'), after: 7, mark: ['days->', 'out'] },
     ),
+    T(
+      'semicolon-after-the-for',
+      'EmptyBody',
+      B('The semicolon after the for', 'El punto y coma después del for'),
+      B('The body of a for is one statement, the one right after the parenthesis. A semicolon alone is a statement too, the empty one, and it does nothing. With it there, the loop makes its turns with nothing inside, and what comes next runs once, however it is indented.', 'El cuerpo de un for es una sola sentencia, la que sigue al paréntesis. Un punto y coma solo también es una sentencia, la vacía, y no hace nada. Si está ahí, el bucle da sus vueltas sin nada adentro, y lo que sigue corre una vez, diga lo que diga la sangría.'),
+      'jls-14.6',
+      { ...B('The three turns are over and total is still 0. The block of line 5 starts now, and it runs once.', 'Las tres vueltas terminaron y total sigue en 0. El bloque de la línea 5 empieza recién ahora, y corre una vez.'), after: [4, 4], mark: ['total', '#3', '#test'] },
+    ),
   ],
   cards: [
     C(
@@ -123,19 +131,6 @@ window.JavaBank.add(14, 'repeating', ({ B, T, C, Q, O, yes, is, say, RESULT, PRI
       'jls-14.22',
     ),
     Q(
-      'q6',
-      'code-after-an-endless-loop',
-      RESULT,
-      [
-        yes(say.prints('3'), is.prints('3'), B('The condition never ends the loop, but the break does. That is why line 10 can be reached.', 'La condición nunca termina el bucle, pero el break sí. Por eso a la línea 10 se puede llegar.')),
-        O(say.noCompile, is.noCompile, B('It would not compile without the break. The compiler sees that there is a way out, although it does not work out when it is used.', 'No compilaría sin el break. El compilador ve que hay una salida, aunque no calcula cuándo se usa.')),
-        O(say.prints('2'), is.prints('2'), B('n goes up before the if looks at it: when the break runs, it is already 3.', 'n sube antes de que el if la mire: cuando corre el break, ya vale 3.')),
-        O(say.throws('StackOverflowError'), is.throws('StackOverflowError'), B('A loop does not pile up frames, however many turns it makes. That comes from calls that never return.', 'Un bucle no apila marcos, por más vueltas que dé. Eso viene de llamadas que nunca vuelven.')),
-      ],
-      ['jls-14.22', 'jls-14.15'],
-      { show: {}, after: 10, mark: ['n', 'out'] },
-    ),
-    Q(
       'q7',
       'copy-in-the-variable',
       PRINTS,
@@ -161,6 +156,19 @@ window.JavaBank.add(14, 'repeating', ({ B, T, C, Q, O, yes, is, say, RESULT, PRI
       ],
       'jls-14.14.2',
       { show: {}, after: 8, mark: ['grid->', 'out'] },
+    ),
+    Q(
+      'q9',
+      'semicolon-after-the-for',
+      PRINTS,
+      [
+        O('6', is.prints('6'), B('That is 0 + 1 + 2 + 3, with line 6 inside the loop. The semicolon at the end of line 5 is already the whole body.', 'Eso es 0 + 1 + 2 + 3, con la línea 6 adentro del bucle. El punto y coma del final de la línea 5 ya es todo el cuerpo.')),
+        O('3', is.prints('3'), B('3 is the i of the last turn. After it the update runs once more, and the loop ends because i is 4.', '3 es la i de la última vuelta. Después corre una vez más la actualización, y el bucle termina porque i vale 4.')),
+        yes('4', is.prints('4'), B('The four turns do nothing except raise i to 4. Line 6 is after the loop, so it runs once and adds that 4.', 'Las cuatro vueltas no hacen nada más que subir i hasta 4. La línea 6 está después del bucle: corre una sola vez y suma ese 4.')),
+        O('0', is.prints('0'), B('The body is empty, but the loop turns all the same: i goes up, and line 6 runs when it ends.', 'El cuerpo está vacío, pero el bucle da vueltas igual: i sube, y la línea 6 corre cuando termina.')),
+      ],
+      ['jls-14.6', 'jls-14.14.1'],
+      { after: 7, mark: ['n', 'i', 'out'] },
     ),
   ],
 }));

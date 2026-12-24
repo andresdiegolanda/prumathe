@@ -51,7 +51,8 @@ import javax.tools.ToolProvider;
  * recording: it is there even when the program does not compile.
  *
  * <p>tries, each try with its blocks, its resources, what each catch accepts and the values its
- * return statements name. risks, each throw and each call that declares an exception: the class of
+ * return statements name; a resource says when the close() of its type is of the JDK, whose
+ * methods are not recorded. risks, each throw and each call that declares an exception: the class of
  * the exception with the ones above it, whether it is checked, and who answers for it, a catch or
  * the throws of its method. functions, each lambda and each method reference: the interface it is
  * for, what goes in and what comes out, what it captures, and which of its parts fit. joins, each
@@ -119,7 +120,7 @@ final class Bodies extends TreePathScanner<Void, Void> {
     for (Tree r : tree.getResources()) {
       String name = r instanceof VariableTree v ? v.getName().toString() : text(r).replaceFirst("\\s*;$", "");
       TypeMirror type = r instanceof VariableTree v ? typeOf(v.getType()) : typeOf(r);
-      resources.add("{\"name\":" + quote(name) + ",\"type\":" + quote(shown(type)) + ",\"line\":" + line(r) + ",\"here\":" + (r instanceof VariableTree) + "}");
+      resources.add("{\"name\":" + quote(name) + ",\"type\":" + quote(shown(type)) + ",\"line\":" + line(r) + ",\"here\":" + (r instanceof VariableTree) + (outside(type) ? ",\"jdk\":true" : "") + "}");
       risk(r, "close", "close()", closing(type));
     }
     for (CatchTree k : tree.getCatches()) {
@@ -148,11 +149,17 @@ final class Bodies extends TreePathScanner<Void, Void> {
     return List.of(trees.getTypeMirror(new TreePath(at, type)));
   }
 
-  /** What the close method of a resource declares. */
-  private List<? extends TypeMirror> closing(TypeMirror type) {
-    if (!(type instanceof DeclaredType d) || !(d.asElement() instanceof TypeElement e)) return List.of();
-    return ElementFilter.methodsIn(elements.getAllMembers(e)).stream().filter(m -> m.getSimpleName().contentEquals("close") && m.getParameters().isEmpty()).findFirst().map(ExecutableElement::getThrownTypes).orElse(List.of());
+  /** The close method of a resource, or null when it has none. */
+  private ExecutableElement close(TypeMirror type) {
+    if (!(type instanceof DeclaredType d) || !(d.asElement() instanceof TypeElement e)) return null;
+    return ElementFilter.methodsIn(elements.getAllMembers(e)).stream().filter(m -> m.getSimpleName().contentEquals("close") && m.getParameters().isEmpty()).findFirst().orElse(null);
   }
+
+  /** What the close method of a resource declares. */
+  private List<? extends TypeMirror> closing(TypeMirror type) { return close(type) == null ? List.of() : close(type).getThrownTypes(); }
+
+  /** Whether the close method that the declared type of a resource has is not of the program. */
+  private boolean outside(TypeMirror type) { return close(type) != null && trees.getPath(close(type)) == null; }
 
   @Override
   public Void visitThrow(ThrowTree tree, Void none) {
@@ -374,7 +381,9 @@ final class Bodies extends TreePathScanner<Void, Void> {
     if (a == null || b == null) return;
     ExecutableType first = before ? b : a, second = before ? a : b;
     boolean fits = second.getParameterTypes().isEmpty() || first.getReturnType().getKind() == TypeKind.VOID || first.getReturnType().getKind().isPrimitive() || types.isSubtype(first.getReturnType(), second.getParameterTypes().get(0));
-    add("joins", "{\"line\":" + line(tree) + ",\"text\":" + quote(text(tree)) + ",\"how\":" + quote(how) + ",\"first\":" + part(before ? with : on, first) + ",\"second\":" + part(before ? on : with, second) + ",\"fits\":" + fits + "}");
+    // The variable that receives it: a program with two is told by the one that is called.
+    String variable = getCurrentPath().getParentPath().getLeaf() instanceof VariableTree v ? ",\"variable\":" + quote(v.getName().toString()) : "";
+    add("joins", "{\"line\":" + line(tree) + variable + ",\"text\":" + quote(text(tree)) + ",\"how\":" + quote(how) + ",\"first\":" + part(before ? with : on, first) + ",\"second\":" + part(before ? on : with, second) + ",\"fits\":" + fits + "}");
   }
 
   private String part(ExpressionTree tree, ExecutableType shape) {

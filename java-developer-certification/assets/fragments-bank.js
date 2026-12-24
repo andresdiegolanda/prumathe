@@ -1211,11 +1211,6 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "kind": "prints",
   "out": "1\n"
  },
- "bank/14/q6": {
-  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    while (true) {\n      n++;\n      if (n == 3) {\n        break;\n      }\n    }\n    System.out.println(n);\n  }\n}",
-  "kind": "prints",
-  "out": "3\n"
- },
  "bank/14/q7": {
   "code": "public class Main {\n  public static void main(String[] args) {\n    int[] a = {1, 2, 3};\n    for (int n : a) {\n      n = n * 2;\n      a[2] = n;\n    }\n    System.out.println(a[2]);\n  }\n}",
   "kind": "prints",
@@ -1225,6 +1220,11 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "code": "public class Main {\n  public static void main(String[] args) {\n    int[][] grid = {{1}, {2}};\n    for (int[] row : grid) {\n      row[0] = 9;\n      row = new int[] {7};\n    }\n    System.out.println(grid[0][0]);\n  }\n}",
   "kind": "prints",
   "out": "9\n"
+ },
+ "bank/14/q9": {
+  "code": "public class Main {\n  public static void main(String[] args) {\n    int n = 0;\n    int i = 0;\n    for (; i < 4; i++);\n      n += i;\n    System.out.println(n);\n  }\n}",
+  "kind": "prints",
+  "out": "4\n"
  },
  "bank/15/q1": {
   "code": "public class Main {\n  public static void main(String[] args) {\n    new Book();\n    System.out.print(\"-\");\n    new Book();\n  }\n}\nclass Book {\n  Book() { add(\"c\"); }\n  int n = add(\"a\");\n  { add(\"b\"); }\n  static int add(String s) {\n    System.out.print(s);\n    return 1;\n  }\n}",
@@ -6438,7 +6438,7 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": "sol\n"
  },
  "bank/47/q1": {
-  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  transient boolean on = true;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(m);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + \" \" + m.on);\n  } }",
+  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  transient String a = \"A\";\n  transient boolean on = true;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(m); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(m.a + \" \" + m.on);\n  } }",
   "kind": "prints",
   "out": "null false\n"
  },
@@ -6474,12 +6474,12 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": ""
  },
  "bank/47/q3": {
-  "code": "import java.io.*;\nclass A { A() { System.out.print(\"A \"); }}\npublic class Main extends A\n    implements Serializable {\n  Main() { System.out.print(\"Main \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
+  "code": "import java.io.*;\nclass A { A() { System.out.print(\"A \"); }}\npublic class Main extends A\n    implements Serializable {\n  Main() { System.out.print(\"Main \"); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new Main()); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"end\");\n  }\n}",
   "kind": "prints",
   "out": "A Main A end\n"
  },
  "bank/47/q4": {
-  "code": "import java.io.*;\nclass A { A(int n) { } }\npublic class Main extends A\n    implements Serializable {\n  Main() { super(5); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new Main());\n    System.out.print(\"sent \");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"read\"); } }",
+  "code": "import java.io.*;\nclass A { A(int n) { } }\npublic class Main extends A\n    implements Serializable {\n  Main() { super(5); }\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new Main()); o.close();\n    System.out.print(\"sent \");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n    System.out.println(\"read\"); } }",
   "kind": "throws",
   "exception": "java.io.InvalidClassException",
   "message": "Main; no valid constructor",
@@ -6487,12 +6487,12 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": "sent "
  },
  "bank/47/q5": {
-  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new int[][] {a, a});\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (int[][]) new\n      ObjectInputStream(in).readObject();\n    System.out.println((b[0] == b[1])\n        + \" \" + (b[0] == a));\n  }\n}",
+  "code": "import java.io.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new int[][] {a, a});\n    o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (int[][]) new\n      ObjectInputStream(in).readObject();\n    System.out.println((b[0] == b[1])\n        + \" \" + (b[0] == a));\n  }\n}",
   "kind": "prints",
   "out": "true false\n"
  },
  "bank/47/q6": {
-  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  static int s = 1; int n = 1;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(m);\n    m.n = s = 9;\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(s + \" \" + m.n); } }",
+  "code": "import java.io.*;\npublic class Main\n    implements Serializable {\n  static int s = 1; int n = 1;\n  public static void main(String[] args)\n      throws Exception {\n    var m = new Main();\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(m); o.close();\n    m.n = s = 9;\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    m = (Main) new\n      ObjectInputStream(in).readObject();\n    System.out.println(s + \" \" + m.n); } }",
   "kind": "prints",
   "out": "9 1\n"
  },
@@ -7713,6 +7713,11 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "code": "public class CopyOfBox {\n  public static void main(String[] args) {\n    int[] days = {7, 14};\n    for (int d : days) {\n      d = 30;\n    }\n    System.out.println(days[0]);\n  }\n}",
   "kind": "prints",
   "out": "7\n"
+ },
+ "traps/14/EmptyBody": {
+  "code": "public class EmptyBody {\n  public static void main(String[] args) {\n    int total = 0;\n    for (int i = 0; i < 3; i++);\n    {\n      total += 10;\n    }\n    System.out.println(total);\n  }\n}",
+  "kind": "prints",
+  "out": "10\n"
  },
  "traps/14/Never": {
   "code": "public class Never {\n  public static void main(String[] args) {\n    for (;;) {\n    }\n    System.out.println(\"end\");\n  }\n}",
@@ -8957,12 +8962,12 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": "255 -1\n"
  },
  "traps/47/AnotherOne": {
-  "code": "import java.io.*;\npublic class AnotherOne {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(a);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = new ObjectInputStream(in)\n        .readObject();\n    System.out.println(b == a);\n  }\n}",
+  "code": "import java.io.*;\npublic class AnotherOne {\n  public static void main(String[] args)\n      throws Exception {\n    int[] a = {7};\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(a); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = new ObjectInputStream(in)\n        .readObject();\n    System.out.println(b == a);\n  }\n}",
   "kind": "prints",
   "out": "false\n"
  },
  "traps/47/LeftOut": {
-  "code": "import java.io.*;\npublic class LeftOut\n    implements Serializable {\n  transient int n = 7;\n  public static void main(String[] args)\n      throws Exception {\n    var a = new LeftOut();\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(a);\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (LeftOut) new\n      ObjectInputStream(in).readObject();\n    System.out.println(b.n);\n  }\n}",
+  "code": "import java.io.*;\npublic class LeftOut\n    implements Serializable {\n  transient int n = 7;\n  public static void main(String[] args)\n      throws Exception {\n    var a = new LeftOut();\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(a); o.close();\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    var b = (LeftOut) new\n      ObjectInputStream(in).readObject();\n    System.out.println(b.n);\n  }\n}",
   "kind": "prints",
   "out": "0\n"
  },
@@ -8975,7 +8980,7 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": ""
  },
  "traps/47/OnlyAbove": {
-  "code": "import java.io.*;\nclass Up {\n  Up() { System.out.print(\"Up \"); } }\npublic class OnlyAbove extends Up\n    implements Serializable {\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    new ObjectOutputStream(out)\n        .writeObject(new OnlyAbove());\n    System.out.println(\"now it reads\");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject();\n  }\n}",
+  "code": "import java.io.*;\nclass Up {\n  Up() { System.out.print(\"Up \"); } }\npublic class OnlyAbove extends Up\n    implements Serializable {\n  public static void main(String[] args)\n      throws Exception {\n    var out = new ByteArrayOutputStream();\n    var o = new ObjectOutputStream(out);\n    o.writeObject(new OnlyAbove());\n    o.close();\n    System.out.println(\"now it reads\");\n    var in = new ByteArrayInputStream(\n        out.toByteArray());\n    new ObjectInputStream(in)\n        .readObject(); } }",
   "kind": "prints",
   "out": "Up now it reads\nUp "
  },

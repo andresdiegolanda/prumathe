@@ -6,8 +6,8 @@ public class TripTwice
       throws Exception {
     var trip = new TripTwice();
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(trip);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(trip); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var t = (TripTwice) new

@@ -24,7 +24,7 @@ import java.util.stream.Stream;
  * method per primitive type, so that the type of each part does not change.
  *
  * <p>v is a part that has a value; w is a part that also leaves a value in a variable, which it
- * reads right after.
+ * reads right after; again and turn say where a loop that never leaves its line starts each turn.
  *
  * <p>A program rewritten by {@link Pipes} calls the rest: pass is a station put between two of a
  * stream, end and run go around its terminal operation, and start counts what the program prints.
@@ -50,6 +50,15 @@ public final class Tape {
   public static float v(int id, float x) { note(id, x, null); return x; }
   public static double v(int id, double x) { note(id, x, null); return x; }
   public static boolean v(int id, boolean x) { note(id, x, null); return x; }
+  // A wrapper has its own methods too: in a ?: that mixes it with a primitive, a generic one would make the whole expression a reference.
+  public static Byte v(int id, Byte x) { note(id, x, null); return x; }
+  public static Short v(int id, Short x) { note(id, x, null); return x; }
+  public static Character v(int id, Character x) { note(id, x, null); return x; }
+  public static Integer v(int id, Integer x) { note(id, x, null); return x; }
+  public static Long v(int id, Long x) { note(id, x, null); return x; }
+  public static Float v(int id, Float x) { note(id, x, null); return x; }
+  public static Double v(int id, Double x) { note(id, x, null); return x; }
+  public static Boolean v(int id, Boolean x) { note(id, x, null); return x; }
   public static <T> T v(int id, T x) { note(id, x, null); return x; }
 
   public static byte w(int id, byte x, byte now) { note(id, x, show(now)); return x; }
@@ -60,7 +69,24 @@ public final class Tape {
   public static float w(int id, float x, float now) { note(id, x, show(now)); return x; }
   public static double w(int id, double x, double now) { note(id, x, show(now)); return x; }
   public static boolean w(int id, boolean x, boolean now) { note(id, x, show(now)); return x; }
+  public static Byte w(int id, Byte x, Byte now) { note(id, x, show(now)); return x; }
+  public static Short w(int id, Short x, Short now) { note(id, x, show(now)); return x; }
+  public static Character w(int id, Character x, Character now) { note(id, x, show(now)); return x; }
+  public static Integer w(int id, Integer x, Integer now) { note(id, x, show(now)); return x; }
+  public static Long w(int id, Long x, Long now) { note(id, x, show(now)); return x; }
+  public static Float w(int id, Float x, Float now) { note(id, x, show(now)); return x; }
+  public static Double w(int id, Double x, Double now) { note(id, x, show(now)); return x; }
+  public static Boolean w(int id, Boolean x, Boolean now) { note(id, x, show(now)); return x; }
   public static <T> T w(int id, T x, T now) { note(id, x, show(now)); return x; }
+
+  /** The test of a loop that has all its code in one line: when it lets another turn in, that is written down too. */
+  public static boolean again(int line, boolean x) {
+    if (x) turn(line);
+    return x;
+  }
+
+  /** Another turn of such a loop starts. */
+  public static void turn(int line) { OUT.print("t " + line + "\n"); }
 
   private static void note(int id, Object x, String now) {
     OUT.print(id + " " + URLEncoder.encode(show(x), StandardCharsets.UTF_8) + (now == null ? "" : " " + URLEncoder.encode(now, StandardCharsets.UTF_8)) + "\n");

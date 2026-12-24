@@ -1,6 +1,6 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-22",
+  "recorded": "2026-12-24",
   "fragments": [
     {"file":"q1.java","sha256":"d6a17f0d862b25041f3202872c7b852899c317ad7db7cdc224a0e883ed84033d","kind":"prints","out":"4\n"},
     {"file":"q2.java","sha256":"19fe7e8ac2ea0c98c2cec6b1dd30738f5e5290edaab4b4ee3ce15e72a2f984ef","kind":"compile-error","errors":[{"code":"compiler.err.not.loop.label","line":7,"message":"not a loop label: seat"}]},
@@ -11,8 +11,8 @@
     {"file":"q5b.java","sha256":"85a67dc0b2e326f3fcb0338fcd57a67e8636712498ddc15b4eba6dd73b8c3ea3","kind":"prints","out":"0\n"},
     {"file":"q5c.java","sha256":"9350428b9a88277a4a617f6add9ceb04e0a4d97b5c37c2f7a76b9e6cef13cc0e","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":4,"message":"unreachable statement"}]},
     {"file":"q5d.java","sha256":"97e294554b430d27bc450dc3dc9678ae5de257a68f1d4e61afbcb0e8273093f8","kind":"prints","out":"1\n"},
-    {"file":"q6.java","sha256":"5f098155996a42d1f0e6878cc4dfd6b1262166701634a4cf20a6ae51d978ec8f","kind":"prints","out":"3\n"},
     {"file":"q7.java","sha256":"3aee6c4890065060520de2e62c935c71e58bec88c1948cf6cb77e29bad08ccf6","kind":"prints","out":"8\n"},
-    {"file":"q8.java","sha256":"da9f5366085b50fd0d3cf4981de75d4799ae95816986f1c0e12c8c229f7e7933","kind":"prints","out":"9\n"}
+    {"file":"q8.java","sha256":"da9f5366085b50fd0d3cf4981de75d4799ae95816986f1c0e12c8c229f7e7933","kind":"prints","out":"9\n"},
+    {"file":"q9.java","sha256":"0a3c497524ca37f521a4d2d847e1d84d2bc710647b75714b21d3e038473f2e57","kind":"prints","out":"4\n"}
   ]
 }

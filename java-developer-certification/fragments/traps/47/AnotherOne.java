@@ -4,8 +4,8 @@ public class AnotherOne {
       throws Exception {
     int[] a = {7};
     var out = new ByteArrayOutputStream();
-    new ObjectOutputStream(out)
-        .writeObject(a);
+    var o = new ObjectOutputStream(out);
+    o.writeObject(a); o.close();
     var in = new ByteArrayInputStream(
         out.toByteArray());
     var b = new ObjectInputStream(in)

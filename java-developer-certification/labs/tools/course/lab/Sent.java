@@ -5,12 +5,15 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reads the bytes that an ObjectOutputStream wrote and says which objects travel in them, in their
  * order, with the values of their fields. An object that was already there travels as a mark: the
  * number of the first time. It follows the grammar of the protocol of the serialization of Java,
- * for classes without a writeObject of their own, arrays, enums and Strings.
+ * for classes without a writeObject of their own, arrays, enums and Strings, and for the lists of
+ * List.of and ArrayList, which write their elements after their fields. A String that is written by
+ * itself is an object of the bytes too, with its text.
  */
 final class Sent {
   /** A class as the bytes describe it. */
@@ -28,12 +31,22 @@ final class Sent {
 
   private Sent(byte[] bytes) { in = new DataInputStream(new ByteArrayInputStream(bytes)); }
 
-  /** The objects of the bytes, as JSON, or null when they are not a whole stream of objects. */
+  /** The lists that write themselves in a way that is known: how many elements, and then each one. */
+  private static final Map<String, String> LISTS = Map.of("java.util.CollSer", "List", "java.util.ArrayList", "ArrayList");
+
+  /** Whether an ObjectOutputStream began these bytes. */
+  static boolean begins(byte[] bytes) { return bytes.length > 1 && (bytes[0] & 0xff) == 0xac && (bytes[1] & 0xff) == 0xed; }
+
+  /** The objects of the bytes, as JSON, or null when they are not a whole stream of objects that can be told. */
   static String read(byte[] bytes) {
     try {
       Sent sent = new Sent(bytes);
       if (sent.in.readUnsignedShort() != 0xaced || sent.in.readUnsignedShort() != 5) return null;
-      while (sent.in.available() > 0) sent.value(sent.in.readUnsignedByte());
+      while (sent.in.available() > 0) {
+        int code = sent.in.readUnsignedByte();
+        String value = sent.value(code);
+        if (code == 0x74) sent.objects.add("{\"type\":\"String\",\"fields\":[[\"\"," + Runner.quote(value) + "]]}");
+      }
       return "[" + String.join(",", sent.objects) + "]";
     } catch (IOException | IndexOutOfBoundsException | IllegalStateException halfway) {
       return null;
@@ -57,8 +70,9 @@ final class Sent {
         Type type = type(in.readUnsignedByte());
         int place = place(type.name);
         List<String> fields = new ArrayList<>();
-        data(type, fields);
-        objects.set(place, "{\"type\":" + Runner.quote(Tracer.simple(type.name)) + ",\"fields\":[" + String.join(",", fields) + "]}");
+        if (LISTS.containsKey(type.name)) list(type, fields);
+        else data(type, fields);
+        objects.set(place, "{\"type\":" + Runner.quote(LISTS.getOrDefault(type.name, Tracer.simple(type.name))) + ",\"fields\":[" + String.join(",", fields) + "]}");
         return "#" + place;
       }
       case 0x7e -> {
@@ -104,6 +118,17 @@ final class Sent {
     if (in.readUnsignedByte() != 0x78) throw new IllegalStateException("annotated class");
     type.parent = type(in.readUnsignedByte());
     return type;
+  }
+
+  /** The elements of a list: its own field, a block of bytes that ends with how many there are, and one after the other. The one of List.of says with its field whether it is a list, a set or a map. */
+  private void list(Type type, List<String> fields) throws IOException {
+    int own = in.readInt();
+    if (type.name.endsWith("CollSer") && (own & 0xff) != 1 && (own & 0xff) != 4) throw new IllegalStateException("a set or a map");
+    if (in.readUnsignedByte() != 0x77 || in.readUnsignedByte() != 4) throw new IllegalStateException("a list with no size");
+    int size = in.readInt();
+    // What an ArrayList writes there is its size, and nothing else counts.
+    for (int i = 0; i < size; i++) fields.add("[\"" + i + "\"," + Runner.quote(value(in.readUnsignedByte())) + "]");
+    if (in.readUnsignedByte() != 0x78) throw new IllegalStateException("a list that does not end");
   }
 
   /** The values of an object, the ones of its superclasses first. */

@@ -635,9 +635,9 @@ window.JAVA_BANK_INDEX = {
     "repeating/q3",
     "repeating/q4",
     "repeating/q5",
-    "repeating/q6",
     "repeating/q7",
-    "repeating/q8"
+    "repeating/q8",
+    "repeating/q9"
    ],
    "traps": [
     {
@@ -666,6 +666,13 @@ window.JAVA_BANK_INDEX = {
      "name": {
       "en": "The enhanced for does not change the array",
       "es": "El for mejorado no cambia el arreglo"
+     }
+    },
+    {
+     "id": "semicolon-after-the-for",
+     "name": {
+      "en": "The semicolon after the for",
+      "es": "El punto y coma después del for"
      }
     }
    ],

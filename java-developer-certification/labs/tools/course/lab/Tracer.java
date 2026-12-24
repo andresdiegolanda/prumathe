@@ -2,19 +2,24 @@ package course.lab;
 
 import com.sun.jdi.AbsentInformationException;
 import com.sun.jdi.ArrayReference;
+import com.sun.jdi.ArrayType;
 import com.sun.jdi.Bootstrap;
 import com.sun.jdi.CharValue;
+import com.sun.jdi.ClassNotLoadedException;
 import com.sun.jdi.ClassType;
 import com.sun.jdi.Field;
+import com.sun.jdi.InterfaceType;
 import com.sun.jdi.LocalVariable;
 import com.sun.jdi.Location;
 import com.sun.jdi.Method;
+import com.sun.jdi.ObjectCollectedException;
 import com.sun.jdi.ObjectReference;
 import com.sun.jdi.PrimitiveValue;
 import com.sun.jdi.ReferenceType;
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.StringReference;
 import com.sun.jdi.ThreadReference;
+import com.sun.jdi.Type;
 import com.sun.jdi.Value;
 import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.connect.Connector;
@@ -55,9 +60,11 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -66,11 +73,16 @@ import java.util.regex.Pattern;
  * Runs one source file under the debugging interface of the JDK (JDI) and records, line by line,
  * what memory holds: the frames with their variables, the static fields of its classes, the
  * objects that can be reached, the ones that no longer can, and what the program has printed.
+ * When a recording brings tape or flow, a loop that has all its code in one line gives a step for
+ * each of its turns ({@link Turns}); otherwise its line is one step, as any other.
  *
  * <p>A step says which line has just run and shows memory right after it. A line that calls a
  * method of the program gives a step when the call opens its frame and another when the line ends.
  * The first step is the program about to run its first line. Objects get small numbers in the
  * order they are first seen, so that two recordings of the same program are the same text.
+ *
+ * <p>An object that no variable leads to is gone, unless an object of the JDK that a variable leads
+ * to still has it: then it says which one (held). A list does not have to be opened for that.
  *
  * <p>Four things about an object are asked to the program itself, because nothing else knows
  * them: whether a String is the one the pool keeps for a literal of the program (pool), whether
@@ -136,8 +148,30 @@ final class Tracer {
   private final Map<Long, Integer> numbers = new LinkedHashMap<>();
   private final Map<Integer, String> last = new LinkedHashMap<>();
   private Set<Integer> before = new HashSet<>();
-  private final Set<Integer> flight = new HashSet<>();
+  /** The objects that a call has just let go, with the depth of the frame whose line is still open: that line can still have them. */
+  private final Map<Integer, Integer> flight = new HashMap<>();
+  /** Every object that has a number. */
+  private final Map<Integer, ObjectReference> objects = new HashMap<>();
+  /** The objects that some variable had in the last step, with nothing in between. */
+  private Set<Integer> hands = Set.of();
+  /** The lines where a catch starts. */
+  private final Set<Integer> catches = new HashSet<>();
+  /** The line where each frame was in the last step. */
+  private List<Integer> sat = List.of();
+  /** Whether the step that is being told is the start of a method that the JDK calls once more, with nothing in between. */
+  private boolean again;
+  /** The statements that take several lines: their first line can end when they have not. */
+  private List<Evaluator.Span> spans = List.of();
+  /** The enhanced for loops that go over something that no variable has. */
+  private List<Evaluator.Each> loose = List.of();
+  /** What the variable of each one of those has held since it started, by its line and the depth of its frame. */
+  private final Map<List<Integer>, Set<Integer>> over = new HashMap<>();
   final ByteArrayOutputStream printed = new ByteArrayOutputStream();
+  /** The objects whose monitor some thread had when they were last read, with the rest of what they said. */
+  private final Map<Integer, Taken> taken = new HashMap<>();
+  private record Taken(ObjectReference object, String text) {}
+  /** The streams of java.io that have been seen: closing one writes what it held in the one it wraps, and lets it go. */
+  private final Map<Integer, ObjectReference> streams = new HashMap<>();
   /** What a method of the JDK has just handed out, until the next step can ask it for its text. */
   private final Map<Integer, ObjectReference> handed = new LinkedHashMap<>();
   final List<StringBuilder> steps = new ArrayList<>();
@@ -147,10 +181,16 @@ final class Tracer {
   private List<int[]> values = List.of();
   /** The lines where a switch with patterns starts. */
   private Set<Integer> patterns = Set.of();
+  /** The loops that never leave their line, when each of their turns is a step. */
+  private Map<Integer, List<String>> loops = Map.of();
   /** Whether each step says which classes are initialized. */
   private boolean classes;
   /** Whether each object says the classes it is made of. */
   private boolean chains;
+  /** What each class of the objects of the run has above it, when the program asks for types. */
+  private boolean climbs;
+  private final Map<String, Set<String>> above = new TreeMap<>();
+  private static final Pattern SHOWN = Pattern.compile("\"type\":\"([^\"]+)\"");
   /** What the methods of the program answered since the last step, when it is recorded. */
   private List<String> told;
   /** Whether a throw is a step of its own, and exceptions say what they carry. */
@@ -194,7 +234,7 @@ final class Tracer {
           Runner.Problem p = c.errors().get(i);
           b.append(i == 0 ? "" : ",").append("{\"code\":").append(Runner.quote(p.code())).append(",\"line\":").append(p.line()).append(",\"message\":").append(Runner.quote(p.message())).append('}');
         }
-        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append(Pipes.json(c, more)).append('}').toString();
+        return b.append(']').append(Declared.json(c, more)).append(Lineage.json(c, more, Map.of())).append(Bodies.json(c, more)).append(Pipes.json(c, more)).append('}').toString();
       }
       if (c.main() == null) return b.append("\"kind\":\"no-main\"}").toString();
       Tracer tracer = new Tracer();
@@ -205,9 +245,14 @@ final class Tracer {
         }
       }
       if (more.contains("flow")) tracer.values = Evaluator.values(c);
+      if (more.contains("flow") || more.contains("tape")) tracer.loops = Evaluator.turns(c);
+      tracer.loose = Evaluator.eaches(c);
+      tracer.spans = Evaluator.spans(c);
+      for (int i = 0; i < lines.length; i++) if (lines[i].matches(".*\\bcatch\\s*\\(.*")) tracer.catches.add(i + 1);
       if (more.contains("funnels") || more.contains("types")) tracer.patterns = Lineage.patterns(c);
       tracer.classes = more.contains("classes");
       tracer.chains = more.contains("chain");
+      tracer.climbs = more.contains("tests");
       if (more.contains("told")) tracer.told = new ArrayList<>();
       tracer.unwind = more.contains("unwind");
       tracer.loggers = more.contains("loggers");
@@ -232,7 +277,7 @@ final class Tracer {
       b.append(']');
       if (more.contains("flow")) b.append(",\"flow\":").append(Evaluator.flow(c));
       if (more.contains("zones")) b.append(",\"zones\":").append(tracer.zones());
-      b.append(Declared.json(c, more)).append(Lineage.json(c, more)).append(Bodies.json(c, more)).append(Pipes.json(c, more));
+      b.append(Declared.json(c, more)).append(Lineage.json(c, more, tracer.above)).append(Bodies.json(c, more)).append(Pipes.json(c, more));
       return b.append('}').toString();
     } finally {
       Runner.delete(c.work());
@@ -275,7 +320,12 @@ final class Tracer {
       List<String> own = new ArrayList<>();
       // A line evaluates each of its expressions once: the second time is another turn of a loop.
       Set<Integer> seen = new HashSet<>();
-      while (!left.isEmpty() && left.peek().line() == ended.get(i) && seen.add(left.peek().root())) own.add(left.poll().json());
+      while (!left.isEmpty() && left.peek().line() == ended.get(i) && seen.add(left.peek().root())) {
+        String one = left.poll().json();
+        // Here the loop of this line starts another turn, and that is the next step.
+        if (one == null) break;
+        own.add(one);
+      }
       if (!own.isEmpty()) steps.get(i).append(",\"tape\":[").append(String.join(",", own)).append(']');
     }
     if (!left.isEmpty()) throw new IllegalStateException("no step for the expressions of line " + left.peek().line());
@@ -347,7 +397,7 @@ final class Tracer {
     prepare.enable();
     // The debugger does not step into the initialization of a class that a static member starts, nor
     // into what runs inside it: every line of the classes stops the program by itself.
-    if (classes) {
+    if (classes || !loops.isEmpty()) {
       for (String type : types) {
         if (type.equals(main)) continue;
         ClassPrepareRequest other = requests.createClassPrepareRequest();
@@ -361,15 +411,32 @@ final class Tracer {
     // The line where each frame waits, by its depth, and the last place where the program stopped.
     Map<Integer, Integer> waiting = new HashMap<>();
     Location stopped = null;
+    Set<Location> turns = new HashSet<>();
     try {
       loop:
       while (true) {
         EventSet set = vm.eventQueue().remove();
-        boolean stepped = set.stream().anyMatch(e -> e instanceof StepEvent);
+        boolean stepped = set.stream().anyMatch(e -> e instanceof StepEvent), turned = !stepping;
         for (Event event : set) {
           if (event instanceof ClassPrepareEvent e) {
             boolean first = e.referenceType().name().equals(main);
-            for (Location at : first ? List.of(e.referenceType().methodsByName("main").get(0).location()) : e.referenceType().allLineLocations()) requests.createBreakpointRequest(at).enable();
+            for (Location at : first ? List.of(e.referenceType().methodsByName("main").get(0).location()) : classes ? e.referenceType().allLineLocations() : List.<Location>of()) requests.createBreakpointRequest(at).enable();
+            for (Location at : Turns.of(e.referenceType(), loops)) if (turns.add(at)) requests.createBreakpointRequest(at).enable();
+          } else if (event instanceof BreakpointEvent e && stepping && turns.contains(e.location())) {
+            // Another turn of a loop that never leaves its line. The first one can start where the line does, and that place has its step.
+            if (stepped || turned) continue;
+            turned = true;
+            int now = frames(e.thread()).size();
+            if (now > depth) waiting.put(depth, pending);
+            snapshot(e.thread(), now < depth ? waiting.getOrDefault(now, pending) : pending, now > depth, now < depth, null);
+            depth = now;
+            pending = line(e.location(), pending);
+            stopped = e.location();
+            if (count >= MAX_STEPS) {
+              whole = false;
+              vm.exit(0);
+              break loop;
+            }
           } else if (event instanceof BreakpointEvent e && stepping) {
             Location at = e.location();
             if (stepped || at.equals(stopped) || at.method().name().equals("$values")) continue;
@@ -418,7 +485,10 @@ final class Tracer {
             if (!types.contains(at.declaringType().name()) || at.method().name().equals("$values") || at.method().isBridge()) continue;
             int now = frames(e.thread()).size();
             if (now > depth) waiting.put(depth, pending);
+            // At its first line, and not further than where the last one was: a method that has just started.
+            again = now == depth && stopped != null && at.lineNumber() == at.method().location().lineNumber() && (!at.method().equals(stopped.method()) || at.codeIndex() <= stopped.codeIndex()) && !asked(e.thread());
             snapshot(e.thread(), pending, now > depth, now < depth, null);
+            again = false;
             depth = now;
             stopped = at;
             pending = line(at, pending);
@@ -548,6 +618,11 @@ final class Tracer {
     }
   }
 
+  /** Whether the method that is running was called by a line of the program, and not by the JDK, which can call it many times in one line. */
+  private boolean asked(ThreadReference thread) throws Exception {
+    return thread.frameCount() < 2 || types.contains(thread.frame(1).location().declaringType().name());
+  }
+
   /** The frames of the program itself, the oldest first. */
   List<StackFrame> frames(ThreadReference thread) throws Exception {
     List<StackFrame> own = new ArrayList<>();
@@ -660,6 +735,7 @@ final class Tracer {
     flat.add((weaver == null ? frames(thread) : weaver.frames(new ArrayList<>())).size() * 2 + (call || back ? 1 : 0));
     ran.add(line);
     // At the moment it was handed out nothing could be asked to it; now it can.
+    Set<Integer> given = new HashSet<>(handed.keySet());
     for (Map.Entry<Integer, ObjectReference> one : handed.entrySet()) {
       last.put(one.getKey(), describe(one.getValue(), one.getKey(), new ArrayDeque<>()) + ",\"unheld\":true");
       one.getValue().enableCollection();
@@ -668,6 +744,7 @@ final class Tracer {
     if (call) b.append(",\"call\":true");
     b.append(",\"stack\":[");
     boolean firstFrame = true;
+    Set<Integer> holding = new HashSet<>();
     // Asked for here and not before: a question to the program makes the frames that were read useless.
     List<Integer> whose = new ArrayList<>();
     List<StackFrame> own = weaver == null ? frames(thread) : weaver.frames(whose);
@@ -695,6 +772,7 @@ final class Tracer {
         // The args of main are in every program and no model talks about them.
         if (method.name().equals("main") && variable.isArgument() && variable.typeName().equals("java.lang.String[]")) continue;
         b.append(first ? "" : ",").append('[').append(Runner.quote(variable.name())).append(',').append(Runner.quote(simple(variable.typeName()))).append(',').append(Runner.quote(value(frame.getValue(variable), todo))).append(']');
+        if (frame.getValue(variable) instanceof ObjectReference o && numbers.containsKey(o.uniqueID())) holding.add(numbers.get(o.uniqueID()));
         first = false;
       }
       b.append("]}");
@@ -706,8 +784,13 @@ final class Tracer {
     for (String type : types) loaded.addAll(vm.classesByName(type));
     List<String> started = new ArrayList<>();
     for (ReferenceType type : loaded) {
-      boolean starting = classes && own.stream().anyMatch(f -> f.location().method().isStaticInitializer() && f.location().declaringType().equals(type));
+      boolean starting = own.stream().anyMatch(f -> f.location().method().isStaticInitializer() && f.location().declaringType().equals(type));
       if (!type.isInitialized() && !starting) continue;
+      if (!type.isInitialized() && !classes) {
+        // Its fields are not told yet, but what they already have is not lost.
+        for (Field field : type.fields()) if (field.isStatic() && type.getValue(field) instanceof ObjectReference o && numbers.containsKey(o.uniqueID())) todo.add(o);
+        continue;
+      }
       started.add("[" + Runner.quote(simple(type.name())) + ",\"" + (type.isInitialized() ? "ready" : "starting") + "\"]");
       for (Field field : type.fields()) {
         if (!field.isStatic() || field.isSynthetic() || field.name().startsWith("$")) continue;
@@ -750,36 +833,80 @@ final class Tracer {
         }
       }
     }
+    Map<Integer, Integer> held = held(weaver == null ? frames(thread) : own, reached);
+    List<StackFrame> stack = weaver == null ? frames(thread) : own;
+    // The statement that has just stopped has not ended: it has called a method, it is back from one, or it goes on in another line. What it has made or used can still be in its hands.
+    boolean open = again || weaver == null && (call || back || exception == null && !stack.isEmpty() && goesOn(line, stack.get(stack.size() - 1).location().lineNumber()));
+    List<Integer> sits = new ArrayList<>();
+    for (StackFrame f : stack) sits.add(f.location().lineNumber());
+    // Back from a call with nothing else to do in the line that made it, or thrown out of it: that line has ended too.
+    boolean landed = false;
+    if (weaver == null && back && !again && !sits.isEmpty() && sits.size() <= sat.size()) {
+      int was = sat.get(sits.size() - 1), is = sits.get(sits.size() - 1);
+      if (was != is && !goesOn(was, is)) open = false;
+      landed = !open && catches.contains(is);
+    }
+    sat = sits;
+    int where = own.size() - (call || again ? 1 : 0);
     // Objects of the classes of the program that no variable ever held: created and dropped.
     Set<Integer> live = new HashSet<>(reached);
     for (ReferenceType type : loaded) {
       for (ObjectReference object : type.instances(0)) {
+        Deque<ObjectReference> inside = new ArrayDeque<>();
         if (numbers.containsKey(object.uniqueID())) {
-          // No variable holds it while its constructor returns, and that is when its last fields are written.
+          // No variable holds it while its constructor returns, and that is when its last fields are written, with the objects they lead to.
           int known = numbers.get(object.uniqueID());
-          if (chains && !reached.contains(known)) last.put(known, describe(object, known, new ArrayDeque<>()));
+          if (!live.add(known)) continue;
+          last.put(known, describe(object, known, inside));
+          while (!inside.isEmpty()) {
+            ObjectReference o = inside.poll();
+            int number = numbers.get(o.uniqueID());
+            if (!live.add(number)) continue;
+            last.put(number, describe(o, number, inside));
+            if (back && before.contains(known)) flight.put(number, own.size());
+          }
           continue;
         }
-        Deque<ObjectReference> inside = new ArrayDeque<>();
         value(object, inside);
         while (!inside.isEmpty()) {
           ObjectReference o = inside.poll();
           int number = numbers.get(o.uniqueID());
-          if (live.add(number)) last.put(number, describe(o, number, inside));
+          if (!live.add(number)) continue;
+          last.put(number, describe(o, number, inside));
+          // In the middle of a line it is not dropped yet: its constructor may be about to run.
+          if (open) flight.putIfAbsent(number, where);
         }
-        // In the middle of a line it is not dropped yet: its constructor may be about to run.
-        if (classes && back) flight.add(numbers.get(object.uniqueID()));
       }
     }
-    // What a call has just returned is held by no variable until its line ends: it is in flight,
-    // and it is gone only if the line ends without storing it.
-    if (back) {
-      for (int number : before) if (!reached.contains(number)) flight.add(number);
-    } else {
-      flight.clear();
+    // A synchronized method can end, or a synchronized block, when no variable holds its object any more.
+    taken.entrySet().removeIf(one -> {
+      if (reached.contains(one.getKey())) return false;
+      String owner = weaver.monitor(one.getValue().object());
+      last.put(one.getKey(), one.getValue().text() + owner);
+      return owner.isEmpty();
+    });
+    for (Map.Entry<Integer, ObjectReference> one : Map.copyOf(streams).entrySet()) {
+      if (!reached.contains(one.getKey())) last.put(one.getKey(), describe(one.getValue(), one.getKey(), new ArrayDeque<>()));
     }
-    flight.removeAll(reached);
+    // What a call has just returned, or received, is held by no variable until its line ends: it is
+    // in flight, and it is gone only if the line ends without storing it. A call inside that line,
+    // or the lines of what it calls, do not end it. What was in flight when a method ends can be
+    // what it returns: it goes on in the line of the frame below. The same goes for a method that
+    // has ended because the JDK has called it again.
+    if (open) {
+      // One that a variable had, and that the same variable has let go, is lost right there with all it leads to: only a method that ends can still hand it out.
+      Set<Integer> dropped = back || again ? Set.of() : from(hands.stream().filter(number -> !reached.contains(number)).toList());
+      for (int number : before) if (!reached.contains(number) && !dropped.contains(number)) flight.put(number, where);
+      for (int number : given) if (!reached.contains(number)) flight.putIfAbsent(number, where);
+      if (back || again) flight.replaceAll((number, depth) -> Math.min(depth, where));
+    } else if (!call) {
+      flight.values().removeIf(depth -> depth >= where);
+      // What a throw brought to a catch is in no variable yet.
+      if (landed) for (int number : before) if (!reached.contains(number) && throwable(objects.get(number))) flight.put(number, where);
+    }
+    flight.keySet().removeAll(reached);
     before = reached;
+    hands = holding;
     if (told != null) {
       b.append("],\"told\":[").append(String.join(",", told));
       told.clear();
@@ -790,7 +917,7 @@ final class Tracer {
     first = true;
     for (Map.Entry<Integer, String> entry : last.entrySet()) {
       int number = entry.getKey();
-      b.append(first ? "" : ",").append('{').append(entry.getValue()).append(reached.contains(number) ? "" : flight.contains(number) ? ",\"flight\":true" : ",\"gone\":true").append('}');
+      b.append(first ? "" : ",").append('{').append(entry.getValue()).append(held.containsKey(number) ? ",\"held\":" + (held.get(number) == 0 ? "true" : "\"@" + held.get(number) + "\"") : reached.contains(number) ? "" : flight.containsKey(number) ? ",\"flight\":true" : ",\"gone\":true").append('}');
       first = false;
     }
     b.append("],\"out\":").append(Runner.quote(output()));
@@ -812,6 +939,146 @@ final class Tracer {
       if (text != null) b.append(",\"message\":").append(Runner.quote(text));
       b.append('}');
     }
+  }
+
+  /** Some objects, with the ones they lead to. */
+  private Set<Integer> from(List<Integer> some) {
+    Set<Integer> all = new HashSet<>(some);
+    Set<Long> seen = new HashSet<>();
+    Deque<ObjectReference> way = new ArrayDeque<>();
+    some.forEach(number -> way.add(objects.get(number)));
+    while (!way.isEmpty() && seen.size() < WIDE) {
+      ObjectReference object = way.poll();
+      if (!seen.add(object.uniqueID())) continue;
+      try {
+        List<Field> own = types.contains(object.referenceType().name()) ? object.referenceType().allFields().stream().filter(f -> !f.isStatic()).toList() : List.of();
+        for (Value value : own.isEmpty() ? contents(object) : new ArrayList<>(object.getValues(own).values())) {
+          if (!(value instanceof ObjectReference next)) continue;
+          if (numbers.containsKey(next.uniqueID())) all.add(numbers.get(next.uniqueID()));
+          way.add(next);
+        }
+      } catch (ObjectCollectedException none) {
+        // Nothing had it any more.
+      }
+    }
+    return all;
+  }
+
+  private static boolean throwable(ObjectReference object) {
+    for (ClassType t = object.referenceType() instanceof ClassType c ? c : null; t != null; t = t.superclass()) if (t.name().equals("java.lang.Throwable")) return true;
+    return false;
+  }
+
+  /** Whether a statement that takes several lines goes on: the line that has just ended is one of its own, and so is the next one. */
+  private boolean goesOn(int ended, int next) { return ended != next && spans.stream().anyMatch(s -> s.has(ended, next)); }
+
+  // ---------------------------------------------------------------- what the objects of the JDK keep
+
+  /** How many objects of the JDK are looked into in one step before giving up: the ones of a program that is drawn are a few. */
+  private static final int WIDE = 20000;
+  /** What never leads back to an object of the program, or leads to the whole JVM. */
+  private static final Pattern SHUT = Pattern.compile("java\\.lang\\.(String|Class|ClassLoader|Module|ModuleLayer|ThreadGroup|invoke\\..*|ref\\..*|reflect\\..*)|java\\.(security|util\\.logging)\\..*|java\\.util\\.Locale|(sun|jdk|com\\.sun)\\..*");
+
+  /**
+   * The objects that no arrow of the drawing reaches and that something still has: an object of the
+   * JDK that a variable leads to (a list, an Optional, a stream, a thread), through any number of
+   * others of the JDK, or a for that goes over something that no variable has. Each one with the
+   * number of the object that keeps it, or 0 when it is the for. They are reached, with what their
+   * fields lead to.
+   */
+  private Map<Integer, Integer> held(List<StackFrame> own, Set<Integer> reached) throws Exception {
+    Map<Integer, Integer> held = new HashMap<>();
+    Set<Integer> over = over(own);
+    Deque<Integer> roots = new ArrayDeque<>(new TreeSet<>(reached));
+    Set<Long> seen = new HashSet<>();
+    look(roots, seen, held, reached);
+    for (int number : over) if (!reached.contains(number) && kept(number)) keep(number, 0, held, reached, roots);
+    look(roots, seen, held, reached);
+    return held;
+  }
+
+  /** Whether some object that the program can still reach has this one, as the JVM says it. */
+  private boolean kept(int number) {
+    try {
+      return !objects.get(number).referringObjects(1).isEmpty();
+    } catch (ObjectCollectedException none) {
+      return false;
+    }
+  }
+
+  private void look(Deque<Integer> roots, Set<Long> seen, Map<Integer, Integer> held, Set<Integer> reached) {
+    while (!roots.isEmpty() && !reached.containsAll(last.keySet())) {
+      int from = roots.poll();
+      Deque<ObjectReference> way = new ArrayDeque<>(List.of(objects.get(from)));
+      while (!way.isEmpty()) {
+        ObjectReference object = way.poll();
+        if (!seen.add(object.uniqueID())) continue;
+        if (seen.size() > WIDE) throw new IllegalStateException("too many objects of the JDK to say who holds what");
+        for (Value value : contents(object)) {
+          if (!(value instanceof ObjectReference next)) continue;
+          Integer known = numbers.get(next.uniqueID());
+          if (known == null) way.add(next);
+          else if (!reached.contains(known)) keep(known, from, held, reached, roots);
+        }
+      }
+    }
+  }
+
+  /** Something still has this object: it is described again, with everything its fields lead to. */
+  private void keep(int number, int by, Map<Integer, Integer> held, Set<Integer> reached, Deque<Integer> roots) {
+    held.put(number, by);
+    Deque<ObjectReference> todo = new ArrayDeque<>(List.of(objects.get(number)));
+    while (!todo.isEmpty()) {
+      ObjectReference object = todo.poll();
+      int one = numbers.get(object.uniqueID());
+      if (!reached.add(one)) continue;
+      // No variable received it, and that is still so.
+      boolean unheld = last.getOrDefault(one, "").endsWith(",\"unheld\":true");
+      last.put(one, describe(object, one, todo) + (unheld ? ",\"unheld\":true" : ""));
+      roots.add(one);
+    }
+  }
+
+  /** The references an object of the JDK has. The ones of an object of the program are its arrows, and they have been followed. */
+  private List<Value> contents(ObjectReference object) {
+    String type = object.referenceType().name();
+    if (object instanceof ArrayReference array) return array.length() == 0 || type.matches("[a-z]+\\[]") ? List.of() : array.getValues();
+    if (types.contains(type) || BOXES.contains(type) || SHUT.matcher(type).matches()) return List.of();
+    boolean runs = object instanceof ThreadReference;
+    List<Field> fields = object.referenceType().allFields().stream().filter(f -> !f.isStatic() && f.signature().matches("[L\\[].*") && !f.declaringType().name().startsWith("java.lang.ref.") && (!runs || f.name().equals("holder"))).toList();
+    Map<Field, Value> values = object.getValues(fields);
+    List<Value> all = new ArrayList<>();
+    for (Field f : fields) if (!type.equals("java.lang.Thread$FieldHolder") || f.name().equals("task")) all.add(values.get(f));
+    return all;
+  }
+
+  /** What the variables of the loops that go over something with no name have held in this turn and in the ones before, and what their headers made. */
+  private Set<Integer> over(List<StackFrame> own) throws Exception {
+    Set<List<Integer>> open = new HashSet<>();
+    Set<Integer> all = new HashSet<>();
+    for (int depth = 0; depth < own.size(); depth++) {
+      StackFrame frame = own.get(depth);
+      int at = frame.location().lineNumber();
+      for (Evaluator.Each loop : loose) {
+        if (at < loop.line() || at > loop.end() || !frame.location().method().name().equals(loop.method())) continue;
+        List<Integer> key = List.of(loop.line(), depth);
+        open.add(key);
+        Set<Integer> had = over.get(key);
+        try {
+          for (LocalVariable v : frame.visibleVariables()) {
+            if (!v.name().equals(loop.variable())) continue;
+            // What the header made is in the loop from its first turn, before the variable gets to it.
+            if (had == null) over.put(key, had = new HashSet<>(flight.keySet().stream().filter(n -> flight.get(n) == own.size()).toList()));
+            if (frame.getValue(v) instanceof ObjectReference o && numbers.containsKey(o.uniqueID())) had.add(numbers.get(o.uniqueID()));
+          }
+        } catch (AbsentInformationException none) {
+          // A frame with no variables.
+        }
+        if (had != null) all.addAll(had);
+      }
+    }
+    over.keySet().retainAll(open);
+    return all;
   }
 
   /** Each logger that the program names, and the root one, whose name is empty: its own level, the one that counts, its parent, whether it uses the handlers of its parent, and its own handlers with their levels. */
@@ -925,14 +1192,44 @@ final class Tracer {
     if (number == null) {
       number = numbers.size() + 1;
       numbers.put(object.uniqueID(), number);
+      objects.put(number, object);
     }
     todo.add(object);
     return "@" + number;
   }
 
+  /** The types a class has above it, itself first: its superclasses and every interface; for an array, the arrays of what its elements are too. */
+  private static Set<String> climb(Type type, Set<String> all) {
+    if (type instanceof ArrayType a) {
+      all.add(simple(a.name()));
+      try {
+        if (a.componentType() instanceof ReferenceType of) climb(of, new LinkedHashSet<>()).forEach(name -> all.add(name + "[]"));
+      } catch (ClassNotLoadedException none) {
+        // An array of a class that never had an object: its own type is what is known.
+      }
+      all.addAll(List.of("Object", "Cloneable", "Serializable"));
+    } else if (type instanceof ClassType c && all.add(simple(c.name()))) {
+      climb(c.superclass(), all);
+      c.interfaces().forEach(i -> climb(i, all));
+    } else if (type instanceof InterfaceType i && all.add(simple(i.name()))) {
+      i.superinterfaces().forEach(up -> climb(up, all));
+    }
+    return all;
+  }
+
   /** One object: a String with its text, an array with its items, or an object with its fields, the ones of its superclasses first. */
   private String describe(ObjectReference object, int number, Deque<ObjectReference> todo) {
-    return described(object, number, todo) + (weaver == null ? "" : weaver.monitor(object));
+    String text = described(object, number, todo);
+    if (climbs) {
+      // By the name the drawing gives it, which for a class of the JDK that is not public is another one.
+      Matcher m = SHOWN.matcher(text);
+      if (m.find()) above.computeIfAbsent(m.group(1), k -> climb(object.referenceType(), new LinkedHashSet<>()));
+    }
+    if (weaver == null) return text;
+    String owner = weaver.monitor(object);
+    if (owner.isEmpty()) taken.remove(number);
+    else taken.put(number, new Taken(object, text));
+    return text + owner;
   }
 
   private String described(ObjectReference object, int number, Deque<ObjectReference> todo) {
@@ -955,6 +1252,7 @@ final class Tracer {
     if (!box && !types.contains(type)) {
       if (ground != null) {
         String wire = Wires.describe(object, type, this, todo);
+        if (wire != null && wire.contains("\"io\":") && streams.put(number, object) == null) object.disableCollection();
         if (wire != null) return "\"id\":" + number + "," + wire + ",\"opaque\":true";
       }
       if (type.equals("java.lang.StringBuilder") || (type.startsWith("java.time.") && object.referenceType().fieldByName("detailMessage") == null)) {

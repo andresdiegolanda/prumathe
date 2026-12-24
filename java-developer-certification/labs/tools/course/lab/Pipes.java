@@ -122,11 +122,11 @@ final class Pipes extends TreePathScanner<Void, Void> {
 
   @Override
   public Void visitMethodInvocation(MethodInvocationTree tree, Void none) {
-    if (!stream(tree) && !stream(receiver(tree))) return super.visitMethodInvocation(tree, none);
+    if (!stream(tree) && !along(receiver(tree))) return super.visitMethodInvocation(tree, none);
     // From the last call back to the source; what the lambdas inside do with other streams is theirs.
     List<MethodInvocationTree> calls = new ArrayList<>();
     ExpressionTree at = tree;
-    while (at instanceof MethodInvocationTree call && (stream(call) || stream(receiver(call)))) {
+    while (at instanceof MethodInvocationTree call && (stream(call) || along(receiver(call)))) {
       calls.add(0, call);
       at = receiver(call);
     }
@@ -148,7 +148,7 @@ final class Pipes extends TreePathScanner<Void, Void> {
     }
     for (MethodInvocationTree call : calls) {
       ExpressionTree on = receiver(call);
-      boolean source = pipe.stations.isEmpty(), last = !stream(call);
+      boolean source = pipe.stations.isEmpty(), last = !stream(call) && call == calls.get(calls.size() - 1);
       int name = name(call);
       String called = call.getMethodSelect() instanceof MemberSelectTree m ? m.getIdentifier().toString() : call.getMethodSelect().toString();
       String text = (source ? this.source.substring(from(call), to(call)) : this.source.substring(name, to(call))).replaceAll("\\s+", " ");
@@ -234,6 +234,9 @@ final class Pipes extends TreePathScanner<Void, Void> {
     TypeMirror type = type(tree);
     return type != null && type.getKind() == TypeKind.DECLARED && types.isAssignable(types.erasure(type), base);
   }
+
+  /** Whether an expression is a stream or would be one: an operation that the compiler rejects has no type, and the pipeline goes on after it all the same. */
+  private boolean along(ExpressionTree tree) { return stream(tree) || tree instanceof MethodInvocationTree call && type(call) != null && type(call).getKind() == TypeKind.ERROR && along(receiver(call)); }
 
   private static ExpressionTree receiver(MethodInvocationTree call) { return call.getMethodSelect() instanceof MemberSelectTree m ? m.getExpression() : null; }
 

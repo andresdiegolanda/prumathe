@@ -1,8 +1,9 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-22",
+  "recorded": "2026-12-24",
   "fragments": [
     {"file":"CopyOfBox.java","sha256":"d9370ba19f44d5a1491fd1ca13d111d503b3f658622f0f553f8fbcad61848236","kind":"prints","out":"7\n"},
+    {"file":"EmptyBody.java","sha256":"0b398b39386fd787cec4725dcbd921cbc4adb75b536348268cef23bf6ca098dc","kind":"prints","out":"10\n"},
     {"file":"Never.java","sha256":"e2f6c0544d1ed691b37995672596ec67f848e698fb0cb087134dca4ef10b30da","kind":"compile-error","errors":[{"code":"compiler.err.unreachable.stmt","line":5,"message":"unreachable statement"}]},
     {"file":"NextRow.java","sha256":"0350fe33e50caa1322250040fd6aacb5f6c999615773ff8a51dd69640ea556e9","kind":"prints","out":"0 0\n1 0\n"},
     {"file":"Outside.java","sha256":"20fa3f4d075a9371c41300f11f443c2338f81d84f938eaf1b7823a3599f8c789","kind":"compile-error","errors":[{"code":"compiler.err.cant.resolve.location","line":5,"message":"cannot find symbol\n  symbol:   variable i\n  location: class Outside"}]}

@@ -227,7 +227,7 @@ final class Project {
         if (module == null) continue;
         List<String> requires = new ArrayList<>(), exports = new ArrayList<>(), opens = new ArrayList<>(), provides = new ArrayList<>(), uses = new ArrayList<>();
         for (DirectiveTree d : module.getDirectives()) {
-          if (d instanceof RequiresTree r) requires.add("[" + Runner.quote(r.getModuleName().toString()) + ",\"" + (r.isTransitive() ? "transitive" : r.isStatic() ? "static" : "") + "\"]");
+          if (d instanceof RequiresTree r) requires.add("[" + Runner.quote(r.getModuleName().toString()) + ",\"" + (r.isStatic() ? r.isTransitive() ? "static transitive" : "static" : r.isTransitive() ? "transitive" : "") + "\"]");
           if (d instanceof ExportsTree e) exports.add("[" + Runner.quote(e.getPackageName().toString()) + "," + names(e.getModuleNames()) + "]");
           if (d instanceof OpensTree o) opens.add("[" + Runner.quote(o.getPackageName().toString()) + "," + names(o.getModuleNames()) + "]");
           if (d instanceof ProvidesTree p) provides.add("[" + Runner.quote(p.getServiceName().toString()) + "," + names(p.getImplementationNames()) + "]");
