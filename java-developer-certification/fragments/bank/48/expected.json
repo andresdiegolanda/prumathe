@@ -24,7 +24,7 @@
     {"file":"q8.java","sha256":"ae0d87098c8a5e2cc0e8633b878b7544dbccb666832ceb36c101b3418e53572d","kind":"compile-error","errors":[{"code":"compiler.err.illegal.start.of.expr","line":10,"message":"illegal start of expression"}]},
     {"file":"q8a.java","sha256":"a9143d6827840319305bbb66e86ff32310ac54c0d7c13c2a1c52d3ddb06d5876","kind":"prints","out":"2\n"},
     {"file":"q8b.java","sha256":"8c3f459749fd6bee782e7b79d7ebb7a404bec74c5756a2d14e576830e9b77db5","kind":"prints","out":"3\n"},
-    {"file":"q8c.java","sha256":"6ca705084e81c7c20ade0f47dc26f2bbc449e2e65ad8e0eb1793686471378f89","kind":"prints","out":"2\n"},
-    {"file":"q8d.java","sha256":"2f5e128ca7a7849341ec10c9ec917aa7c7cde7945b9eb3277a4abe2df6046e77","kind":"prints","out":"1\n"}
+    {"file":"q8c.java","sha256":"b95bfe6e4b1eb20f16dd823083ea7c3e2bcac7394a0bd1142829fa734a37307b","kind":"prints","out":"2\n"},
+    {"file":"q8d.java","sha256":"1e8fdb8e85b61e6a67390c37dd9b90f1b1b2ed88827c52bef3aa9737beea39a2","kind":"prints","out":"1\n"}
   ]
 }

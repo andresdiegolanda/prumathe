@@ -6637,12 +6637,12 @@ window.JAVA_FRAGMENTS = { ...window.JAVA_FRAGMENTS, ...{
   "out": "3\n"
  },
  "bank/48/q8c": {
-  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box)\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box)\n        .sorted()\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
   "kind": "prints",
   "out": "2\n"
  },
  "bank/48/q8d": {
-  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box, 1)\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
+  "code": "import java.nio.file.*;\npublic class Main {\n  public static void main(String[] args)\n      throws Exception {\n    Path box = Path.of(\"box\");\n    Files.createDirectories(\n        Path.of(\"box/in\"));\n    Files.createFile(Path.of(\"box/in/a\"));\n    Files.createFile(Path.of(\"box/b\"));\n    try (var s = Files.walk(box, 1)\n        .sorted()\n        .filter(Files::isRegularFile)) {\n      System.out.println(s.count());\n    }\n  }\n}",
   "kind": "prints",
   "out": "1\n"
  },

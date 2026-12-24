@@ -175,8 +175,8 @@ window.JavaBank.add(48, 'paths-and-files', ({ B, T, C, Q, O, yes, is, say, RESUL
       [
         yes('Files.list(box)', is.ran('a', { ...is.prints('2'), show: { io: true } }), B('in and b: what box has at its first level.', 'in y b: lo que tiene box en su primer nivel.')),
         O('Files.walk(box, 1)', is.ran('b', { ...is.prints('2'), show: { io: true } }), B('box, in and b: the starting point counts.', 'box, in y b: el punto de partida cuenta.')),
-        yes('Files.walk(box).filter(Files::isRegularFile)', is.ran('c', { ...is.prints('2'), show: { io: true } }), B('Of the four it goes through, two are files: a and b.', 'De los cuatro por los que pasa, dos son archivos: a y b.')),
-        O('Files.walk(box, 1).filter(Files::isRegularFile)', is.ran('d', { ...is.prints('2'), show: { io: true } }), B('At the first level there is a single file: b.', 'En el primer nivel hay un solo archivo: b.')),
+        yes('Files.walk(box).sorted().filter(Files::isRegularFile)', is.ran('c', { ...is.prints('2'), show: { io: true } }), B('Of the four it goes through, two are files: a and b.', 'De los cuatro por los que pasa, dos son archivos: a y b.')),
+        O('Files.walk(box, 1).sorted().filter(Files::isRegularFile)', is.ran('d', { ...is.prints('2'), show: { io: true } }), B('At the first level there is a single file: b.', 'En el primer nivel hay un solo archivo: b.')),
       ],
       'api-files',
       {},

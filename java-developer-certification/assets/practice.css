@@ -298,6 +298,10 @@ a.pr-row:hover {
   font: 0.8125rem/1.5 var(--mono);
   font-variant-ligatures: none;
 }
+/* An option that is one long call, with no space where it can break. */
+.pr .answer > span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
 .answer.chosen {
   border-color: var(--green);
   box-shadow: inset 0 0 0 1px var(--green);

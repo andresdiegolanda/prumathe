@@ -4,6 +4,28 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## 0.24.1 and kit 0.9.0, 24 December 2026 / 0.24.1 y kit 0.9.0, 24 de diciembre de 2026
+
+Two programs of question 8 of lesson 48, whose recordings came out different on Linux, and the options of the bank on a phone. The kit did not change.
+
+Dos programas de la pregunta 8 de la lección 48, cuyas grabaciones salían distintas en Linux, y las opciones del banco en un teléfono. El kit no cambió.
+
+**The records and the recordings.** On Windows 11 with Docker Engine and Linux x86 containers, `node scripts/verify.mjs` ran the 2081 programs of 265 folders twice in a row, and neither run changed any of the files it writes.
+
+**Los registros y las grabaciones.** En Windows 11 con Docker Engine y contenedores Linux x86, `node scripts/verify.mjs` corrió los 2081 programas de 265 carpetas dos veces seguidas, y ninguna de las dos corridas cambió un archivo de los que escribe.
+
+**The same recording on another file system.** On Linux, two recordings of question 8 of lesson 48 came out different: options C and D go through a folder with two entries, and the order in which a folder gives them depends on the file system. Both sort now before they filter; the question, the right options and what each one prints are the same. The 352 programs of the 38 folders that touch files or run commands were run with the temporary folder on two file systems of the container, overlay and tmpfs, which give those two entries in opposite orders. Before the change, in the folder of that question, only those two recordings differed; after it, the records and the recordings of the 38 folders are the same on both. No other program shows the order of a folder: the ones that go through one sort, count or find a single entry.
+
+**La misma grabación en otro sistema de archivos.** En Linux, dos grabaciones de la pregunta 8 de la lección 48 salían distintas: las opciones C y D recorren una carpeta con dos entradas, y el orden en que una carpeta las entrega depende del sistema de archivos. Ahora las dos ordenan antes de filtrar; la pregunta, las opciones correctas y lo que imprime cada una son los mismos. Los 352 programas de las 38 carpetas que tocan archivos o corren comandos se corrieron con la carpeta temporal en dos sistemas de archivos del contenedor, overlay y tmpfs, que entregan esas dos entradas en orden opuesto. Antes del cambio, en la carpeta de esa pregunta, diferían solo esas dos grabaciones; después, los registros y las grabaciones de las 38 carpetas son iguales en los dos. Ningún otro programa muestra el orden de una carpeta: los que recorren una ordenan, cuentan o encuentran una sola entrada.
+
+**The options on a phone.** The options of the 428 questions of the bank were measured in English at 390 by 844, in Classic, Reading and Projector. An option that is one long call, with no space, went out of its box in three questions, by up to 71 px; it breaks now, and none goes out.
+
+**Las opciones en un teléfono.** Las opciones de las 428 preguntas del banco se midieron en inglés a 390 por 844, en Clásico, Lectura y Proyector. Una opción que es una sola llamada larga, sin espacios, se salía de su caja en tres preguntas, hasta 71 px; ahora se parte, y ninguna se sale.
+
+**Not executed.** Another machine with Linux before publishing: the workflow of the repository runs every program there with each push.
+
+**No ejecutado.** Otra máquina con Linux antes de publicar: el workflow del repositorio corre ahí todos los programas con cada push.
+
 ## 0.24.0 and kit 0.9.0, 24 December 2026 / 0.24.0 y kit 0.9.0, 24 de diciembre de 2026
 
 The screen in small windows and on a phone, the code of the checkpoint drawings, the review cards, and the programs of lesson 07 that count eligible objects. Two programs changed, `models/07/Island.java` and `fragments/control/07/c1.java`, with their records and their recordings. The kit did not.
