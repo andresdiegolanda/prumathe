@@ -1,0 +1,130 @@
+/* The vocabulary: how the course names each concept, in its two languages, and which lesson explains
+   it. One concept, one name, from the first lesson to the glossary: a lesson that needs a word
+   looks for it here first and uses it as it is written.
+
+   V(id, slug, en, es): slug is the lesson that owns the term, and its file has the entry of the
+   glossary (terms) with that id. The other lessons only name the word, and the page links it. The
+   check fails when a written lesson leaves out a term that it owns, and when two lessons explain
+   the same one. A lesson can add a term that is not here: it says its names in its own entry.
+
+   In Spanish, the terms that a Spring developer says in English stay in English (bean, scope,
+   proxy, aspect, advice, commit...), and so does every name of an annotation, a class, a method or a
+   property. The rest is in Spanish, and the glossary shows its English name beside it. */
+window.SPRING_VOCABULARY = (() => {
+  const V = (id, slug, en, es = en) => ({ id, slug, term: { en, es } });
+  return [
+    V('experiment', 'before-you-start', 'Experiment', 'Experimento'),
+    V('breakpoint', 'before-you-start', 'Breakpoint'),
+
+    V('bean', 'who-creates-objects', 'Bean'),
+    V('container', 'who-creates-objects', 'Container', 'Contenedor'),
+    V('application-context', 'who-creates-objects', 'ApplicationContext'),
+    V('dependency', 'who-creates-objects', 'Dependency', 'Dependencia'),
+    V('dependency-injection', 'who-creates-objects', 'Dependency injection', 'Inyección de dependencias'),
+    V('inversion-of-control', 'who-creates-objects', 'Inversion of control', 'Inversión de control'),
+    V('configuration', 'who-creates-objects', 'Configuration', 'Configuración'),
+
+    V('configuration-class', 'bean-methods', '@Configuration'),
+    V('bean-method', 'bean-methods', '@Bean'),
+    V('bean-name', 'bean-methods', 'Bean name', 'Nombre del bean'),
+    V('get-bean', 'get-bean', 'getBean'),
+    V('import', 'import-configuration', '@Import'),
+    V('scope', 'scopes', 'Scope'),
+    V('singleton', 'scopes', 'Singleton'),
+    V('prototype', 'scopes', 'Prototype'),
+    V('property', 'external-properties', 'Property', 'Propiedad'),
+    V('environment', 'external-properties', 'Environment'),
+    V('property-source', 'external-properties', 'Property source', 'Fuente de propiedades'),
+    V('value', 'external-properties', '@Value'),
+    V('profile', 'profiles', 'Profile', 'Perfil'),
+    V('spel', 'spel', 'SpEL'),
+
+    V('component-scanning', 'component-scanning', 'Component scanning'),
+    V('stereotype', 'component-scanning', 'Stereotype'),
+    V('annotation', 'component-scanning', 'Annotation', 'Anotación'),
+    V('autowired', 'autowired', '@Autowired'),
+    V('constructor-injection', 'autowired', 'Constructor injection', 'Inyección por constructor'),
+    V('qualifier', 'two-candidates', '@Qualifier'),
+    V('primary', 'two-candidates', '@Primary'),
+    V('post-construct', 'lifecycle-callbacks', '@PostConstruct'),
+    V('pre-destroy', 'lifecycle-callbacks', '@PreDestroy'),
+    V('life-cycle', 'bean-lifecycle', 'Life cycle', 'Ciclo de vida'),
+    V('bean-definition', 'bean-lifecycle', 'Bean definition', 'Definición de un bean'),
+    V('bean-factory-post-processor', 'post-processors', 'BeanFactoryPostProcessor'),
+    V('bean-post-processor', 'post-processors', 'BeanPostProcessor'),
+    V('proxy', 'proxies', 'Proxy'),
+    V('jdk-proxy', 'proxies', 'JDK dynamic proxy'),
+    V('cglib-proxy', 'proxies', 'CGLIB proxy'),
+    V('lazy', 'creation-order', '@Lazy'),
+    V('depends-on', 'creation-order', '@DependsOn'),
+
+    V('cross-cutting-concern', 'why-aop', 'Cross-cutting concern'),
+    V('aspect', 'why-aop', 'Aspect'),
+    V('join-point', 'why-aop', 'Join point'),
+    V('pointcut', 'why-aop', 'Pointcut'),
+    V('advice', 'why-aop', 'Advice'),
+    V('weaving', 'why-aop', 'Weaving'),
+    V('pointcut-expression', 'pointcuts', 'Pointcut expression'),
+    V('proceeding-join-point', 'advice-types', 'ProceedingJoinPoint'),
+    V('test', 'junit-5', 'Test', 'Prueba'),
+    V('assertion', 'junit-5', 'Assertion', 'Aserción'),
+    V('integration-test', 'context-tests', 'Integration test', 'Prueba de integración'),
+    V('context-cache', 'context-tests', 'Context cache', 'Caché de contextos'),
+    V('active-profiles', 'test-profiles', '@ActiveProfiles'),
+
+    V('data-source', 'jdbc-template', 'DataSource'),
+    V('jdbc-template', 'jdbc-template', 'JdbcTemplate'),
+    V('query', 'jdbc-template', 'Query', 'Consulta'),
+    V('callback', 'jdbc-callbacks', 'Callback'),
+    V('row-mapper', 'jdbc-callbacks', 'RowMapper'),
+    V('data-access-exception', 'data-access-exceptions', 'DataAccessException'),
+    V('embedded-database', 'database-tests', 'Embedded database', 'Base embebida'),
+    V('transaction', 'transactional', 'Transaction', 'Transacción'),
+    V('transaction-manager', 'transactional', 'Transaction manager'),
+    V('commit', 'transactional', 'Commit'),
+    V('propagation', 'propagation', 'Propagation', 'Propagación'),
+    V('rollback', 'rollback', 'Rollback'),
+
+    V('spring-boot', 'why-boot', 'Spring Boot'),
+    V('starter', 'dependency-management', 'Starter'),
+    V('bom', 'dependency-management', 'BOM'),
+    V('configuration-properties', 'boot-properties', '@ConfigurationProperties'),
+    V('auto-configuration', 'auto-configuration', 'Auto-configuration', 'Auto-configuración'),
+    V('condition', 'auto-configuration', 'Condition', 'Condición'),
+    V('jpa', 'jpa-with-boot', 'JPA'),
+    V('entity', 'jpa-with-boot', 'Entity', 'Entidad'),
+    V('entity-manager', 'jpa-with-boot', 'EntityManager'),
+    V('repository', 'data-repositories', 'Repository', 'Repositorio'),
+
+    V('embedded-server', 'web-application', 'Embedded server', 'Servidor embebido'),
+    V('dispatcher-servlet', 'request-path', 'DispatcherServlet'),
+    V('request', 'request-path', 'Request'),
+    V('response', 'request-path', 'Response'),
+    V('handler-mapping', 'request-path', 'HandlerMapping'),
+    V('message-converter', 'request-path', 'HttpMessageConverter'),
+    V('controller', 'get-controller', 'Controller'),
+    V('response-entity', 'other-verbs', 'ResponseEntity'),
+    V('rest-template', 'rest-template', 'RestTemplate'),
+    V('executable-jar', 'package-and-deploy', 'Executable jar', 'Jar ejecutable'),
+
+    V('spring-boot-test', 'spring-boot-test', '@SpringBootTest'),
+    V('test-rest-template', 'boot-integration-tests', 'TestRestTemplate'),
+    V('mock-mvc', 'mock-mvc', 'MockMvc'),
+    V('slice', 'test-slices', 'Slice'),
+    V('mock', 'test-slices', 'Mock'),
+    V('authentication', 'security-basics', 'Authentication', 'Autenticación'),
+    V('authorization', 'security-basics', 'Authorization', 'Autorización'),
+    V('filter', 'security-basics', 'Filter', 'Filtro'),
+    V('security-context', 'security-basics', 'SecurityContext'),
+    V('user-details-service', 'authentication', 'UserDetailsService'),
+    V('password-encoder', 'authentication', 'PasswordEncoder'),
+    V('role', 'authorize-requests', 'Role', 'Rol'),
+    V('method-security', 'method-security', 'Method security', 'Seguridad en métodos'),
+
+    V('actuator', 'actuator', 'Actuator'),
+    V('endpoint', 'actuator', 'Endpoint'),
+    V('metric', 'custom-metrics', 'Metric', 'Métrica'),
+    V('meter-registry', 'custom-metrics', 'MeterRegistry'),
+    V('health-indicator', 'health-indicators', 'Health indicator'),
+  ];
+})();

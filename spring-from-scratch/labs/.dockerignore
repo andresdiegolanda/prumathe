@@ -1,0 +1,4 @@
+# The image needs only the Maven wrapper.
+*
+!mvnw
+!.mvn

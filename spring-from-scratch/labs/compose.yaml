@@ -1,0 +1,19 @@
+name: spring-from-scratch
+
+services:
+  # One experiment per run: docker compose run --rm lab 15 jdkProxy
+  # A web application: docker compose run --rm --service-ports lab 39 run
+  lab:
+    build: .
+    image: spring-course-lab:0.1.0
+    init: true
+    # Used only with --service-ports, and reachable only from this computer.
+    ports: ["127.0.0.1:18100:18100"]
+    volumes:
+      # Your files, read only: a change is there in the next run, and the container never writes here.
+      - .:/labs:ro
+      # What Maven downloads, kept between runs.
+      - maven-cache:/root/.m2
+
+volumes:
+  maven-cache:
