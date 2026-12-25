@@ -13,6 +13,7 @@
     frame = 0,
     labStep = 0,
     answers = {},
+    tips = {},
     sim = {},
     surface = 'visual',
     inspected = null,
@@ -382,7 +383,7 @@
     // A wrong option says why it is wrong and invites another try; the right one gets the explanation.
     const why = correct ? null : q.why?.[chosen];
     const feedback = why ? `${gloss(L(why))} <span class="quiz-retry">${t('Try another option.', 'Probá otra opción.')}</span>` : gloss(L(q.explanation));
-    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${feedback}</div>` : ''}</div>`;
+    return `<div class="quiz-block"><span class="eyebrow">${t('QUESTION', 'PREGUNTA')} ${qi + 1} / ${lesson.quiz.length}</span><h2 class="quiz-question">${e(L(q.question))}</h2>${q.options.map((o, i) => `<button class="answer ${chosen === i ? (correct ? 'selected' : 'incorrect') : ''}" data-answer="${qi}:${i}" aria-pressed="${chosen === i}"><span class="letter" aria-hidden="${chosen === i}">${chosen === i ? (correct ? '✓' : '✗') : String.fromCharCode(65 + i)}</span>${e(L(o))}</button>`).join('')}${done ? `<div class="quiz-feedback ${correct ? 'right' : 'wrong'}" aria-live="polite"><span class="sr-only">${correct ? t('Correct.', 'Correcto.') : t('Incorrect.', 'Incorrecto.')} </span>${feedback}</div>` : ''}${tips[qi] ? `<div data-tip-slot="${qi}"></div>` : `<button type="button" class="btn tip-btn" data-tip="${qi}">${correct ? t('See it move', 'Verlo en movimiento') : t('Tip', 'Pista')}</button>`}</div>`;
   }
   function quizCompletion() {
     return `<div class="quiz-completion"><span class="eyebrow">${progress[lesson.slug]?.lab ? t('✓ Lab, marked by you', '✓ Laboratorio, marcado por vos') : t('○ Docker lab', '○ Laboratorio Docker')} &nbsp; ${progress[lesson.slug]?.quiz ? t('✓ Checkpoint, passed', '✓ Control, aprobado') : t('○ Checkpoint', '○ Control')}</span>${reading() ? '' : `<button class="btn" data-tab="lab">${t('Return to lab', 'Volvé al laboratorio')}</button>`}${progress[lesson.slug]?.lab && progress[lesson.slug]?.quiz && lesson.id < course.lessons.length - 1 ? `<a class="btn primary" href="${link(course.lessons[lesson.id + 1])}">${t('Next lesson', 'Siguiente lección')} →</a>` : ''}</div>`;
@@ -552,6 +553,25 @@
           surface = el.dataset.surface;
           updatePanel();
         };
+    });
+    // A tip stays open while the page is drawn again: its animation goes back to its place, and it
+    // tells the end once the answer is right.
+    const solved = (qi) => answers[qi] === lesson.quiz[qi].correct;
+    document.querySelectorAll('[data-tip]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          const qi = +el.dataset.tip;
+          tips[qi] = window.kafkaTip(window.KAFKA_TIP_OF[lesson.slug][qi], lang, solved(qi));
+          el.replaceWith(tips[qi].node);
+          tips[qi].node.querySelector('.btn.primary').focus({ preventScroll: true });
+          tips[qi].node.scrollIntoView({ block: 'nearest' });
+        }),
+    );
+    document.querySelectorAll('[data-tip-slot]').forEach((el) => {
+      const qi = +el.dataset.tipSlot;
+      el.replaceWith(tips[qi].node);
+      tips[qi].repaint(lang);
+      if (solved(qi)) tips[qi].open();
     });
     document.querySelectorAll('[data-answer]').forEach(
       (el) =>

@@ -4,6 +4,16 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.17.0 and kit 3.3.0, 25 December 2026 / 2.17.0 y kit 3.3.0, 25 de diciembre de 2026
+
+Each of the 108 questions of the checkpoints has a tip: an animation that shows how the thing works and stops before the answer. After the right answer it goes on to its end. There are 103 animations; five of them serve two questions of different lessons. How they are written is in [`TEACHING.md`](TEACHING.md), under Checkpoints.
+
+On Windows 11 with Chrome, each of the 692 steps of the animations, in the two languages, was measured in the four skins: every text stays in its box and in the drawing, and nothing covers another thing. A pass through the page opened the tips of the 36 lessons, and checked in lesson 09 that a tip stops before the end, that a wrong answer does not show it, that the right one does, that answering does not move the scroll and that a change of language keeps it open; also at 390 px. `npm run build`, `npm run check` and `node scripts/test-visual.mjs kafka-from-scratch` pass. The labs did not run: the change does not touch the kit.
+
+Cada una de las 108 preguntas de los controles tiene una pista: una animación que muestra cómo funciona la cosa y se corta antes de la respuesta. Después de la respuesta correcta sigue hasta el final. Son 103 animaciones; cinco sirven a dos preguntas de lecciones distintas. Cómo se escriben está en [`TEACHING.md`](TEACHING.md), en Controles.
+
+En Windows 11 con Chrome, cada uno de los 692 pasos de las animaciones, en los dos idiomas, se midió en las cuatro apariencias: cada texto queda en su caja y en el dibujo, y nada tapa a otra cosa. Una pasada por la página abrió las pistas de las 36 lecciones, y comprobó en la lección 09 que una pista se corta antes del final, que una respuesta incorrecta no lo muestra, que la correcta sí, que contestar no mueve el scroll y que el cambio de idioma la deja abierta; también en 390 px. `npm run build`, `npm run check` y `node scripts/test-visual.mjs kafka-from-scratch` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.16.0 and kit 3.3.0, 25 December 2026 / 2.16.0 y kit 3.3.0, 25 de diciembre de 2026
 
 Each lesson closes its lab with a takeaway: two to four sentences in plain words that join its three scenes with what the lab showed, with the words of the glossary linked. It also goes in the downloadable notes, and in Reading it stands before the button that marks the lab. Of the 108 rules of the scenes, 73 were rewritten in plain words; the other 35 already were. Each text was compared with the beats of its scene and with what the steps of the lab say to observe. `check.mjs` fails when a lesson has no takeaway, when it is shorter than 20 words or longer than 60, or when it has no word of the glossary.

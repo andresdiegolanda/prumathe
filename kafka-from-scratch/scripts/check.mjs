@@ -275,6 +275,36 @@ for (const l of lessons)
     assert.ok(glossary.some((g) => (g.match?.[lang] || []).some((w) => new RegExp(`(^|[^\\p{L}])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(low))), `${l.slug} takeaway ${lang}: no word of the glossary`);
   }
 
+// The tips: every question of a checkpoint has its animation, and every animation is used. A tip has
+// two steps or more, leaves something for the answer and never says the right option as it is written.
+const tipCtx = { window: {}, document: {} };
+for (const name of ['tips', 'tips-data']) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), tipCtx, { filename: name + '.js' });
+const { KAFKA_TIPS: TIPS, KAFKA_TIP_OF: TIP_OF } = tipCtx.window;
+assert.equal(Object.keys(TIP_OF).join(), lessons.map((l) => l.slug).join(), 'KAFKA_TIP_OF names the lessons, in their order');
+const tipsUsed = new Set(Object.values(TIP_OF).flat());
+for (const id of Object.keys(TIPS)) assert.ok(tipsUsed.has(id), 'tip ' + id + ': no question uses it');
+for (const [id, [cut, ...steps]] of Object.entries(TIPS)) {
+  assert.ok(cut >= 2 && cut < steps.length, 'tip ' + id + ': ' + cut + ' of ' + steps.length + ' steps');
+  steps.forEach(([es, en, changes], i) => {
+    const where = 'tip ' + id + ', step ' + (i + 1);
+    bilingual({ en, es }, where);
+    assert.ok(!/[áéíóúñ¿¡]/i.test(en), where + ': Spanish letters in English');
+    for (const p of Object.values(changes)) for (const v of p ? [p.name, p.sub] : []) if (Array.isArray(v)) assert.ok(v.length === 2 && v[0] && v[1] && !/[áéíóúñ¿¡]/i.test(v[1]), where + ': a piece without its two languages');
+  });
+}
+for (const l of lessons) {
+  assert.equal(TIP_OF[l.slug].length, l.quiz.length, l.slug + ': one tip per question');
+  l.quiz.forEach((q, i) => {
+    const tip = TIPS[TIP_OF[l.slug][i]];
+    assert.ok(tip, l.slug + ': the tip ' + TIP_OF[l.slug][i] + ' does not exist');
+    for (const [k, lang] of [[1, 'en'], [0, 'es']]) {
+      const said = tip.slice(1, 1 + tip[0]).map((s) => s[k]).join(' ').toLowerCase(), right = q.options[q.correct][lang].toLowerCase();
+      assert.ok(right.length < 7 || !said.includes(right), l.slug + ', question ' + (i + 1) + ': the tip says the answer');
+    }
+  });
+}
+assert.ok(fs.readFileSync(path.join(root, 'lessons', lessons[0].slug + '.html'), 'utf8').includes('assets/tips-data.js'), 'lesson pages load the tips');
+
 // Kafka Java Utils.murmur2, positive form.
 const murmur = visuals.murmur2;
 assert.equal(murmur(''), 275646681);
@@ -365,7 +395,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }

@@ -5462,5 +5462,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   for (const l of lessons) l.takeaway = takeaways[l.slug];
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.16.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.17.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

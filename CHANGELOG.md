@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.17.0, kit sin cambios: cada pregunta de los controles tiene una pista, una animación que muestra el mecanismo, se corta antes de la respuesta y sigue hasta el final al acertar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.16.0, kit sin cambios: cada lección cierra su laboratorio con un "Para llevarte" en lenguaje llano, con sus palabras enlazadas al glosario, y 73 de las 108 reglas de las escenas se reescribieron sin jerga. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): la card de esas frases pasa a "Hecho".
 
