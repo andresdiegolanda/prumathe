@@ -14,7 +14,8 @@
    "lab traces" writes assets/traces/NN.js from models/NN and assets/traces/KIND-NN.js from
    fragments/KIND/NN, where KIND is control (the checkpoints), bank (the questions of the exam
    layer), traps (the examples of its catalog), form-a or form-b (the questions of the two exam
-   forms): what memory holds after each line, and what the panel of that lesson draws besides (how
+   forms), and assets/traces/lab-NN.js from the program of labs/lessons/NN that the lesson says to
+   look at in the live viewer: what memory holds after each line, and what the panel of that lesson draws besides (how
    the expressions were evaluated, the lines of the decisions and the loops, the
    changes of hour, the classes that are initialized, what the compiler knows of each class, call
    and member), which its model names in assets/models.js. It also compiles the programs whose
@@ -35,7 +36,8 @@ const ctx = { window: {} };
 for (const name of ['curriculum', 'memory', 'models']) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 const course = ctx.window.JAVA_COURSE;
 // The tag that opens the kit is one for every copy of the course, and another copy can move it while
-// this runs. What runs here goes by a tag of its content: the same files, the same image.
+// this runs. What runs here goes by a tag of its content: the same files, the same image. It is the
+// part of the image that records, without the page of the live viewer.
 const parts = ['Dockerfile', ...fs.readdirSync(path.join(root, 'labs', 'tools'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(path.join(root, 'labs'), path.join(e.parentPath ?? e.path, e.name)).replaceAll('\\', '/')).sort()];
 const content = crypto.createHash('sha256');
 for (const f of parts) content.update(`${f}\n`).update(fs.readFileSync(path.join(root, 'labs', f)));
@@ -88,6 +90,14 @@ for (const model of Object.values(ctx.window.JAVA_MODELS)) {
   }
 }
 const extra = (folder) => [...(more.get(path.posix.basename(folder)) ?? [])].sort().join(',');
+// The program of each lab that its lesson says to look at in the live viewer, recorded with what that
+// drawing needs, into assets/traces/lab-NN.js: scripts/check.mjs compares with it what the text says.
+const looks = course.lessons.flatMap((l) => l.lab.flatMap((s) => s.observe).filter((o) => o.where === 'visor').map((o) => ({ ...o, nn: String(l.id).padStart(2, '0'), show: o.show ?? shown(l) }))).filter((o) => wanted(`lessons/${o.nn}`));
+function shown(l) {
+  const model = ctx.window.JAVA_MODELS[l.visual];
+  return model.show ?? model.scenes.find((s) => s.show)?.show ?? {};
+}
+for (const o of looks) commands.push(`echo && echo lessons/${o.program}, for the live viewer && rm -rf /tmp/look && mkdir -p /tmp/look && cp -r $(ls -d lessons/${o.program} lessons/${o.nn}/data 2> /dev/null) /tmp/look && lab traces /tmp/look traces/lab-${o.nn}.js lab/${o.nn} ${[...new Set(ctx.window.JavaMemory.needs(o.show))].sort().join(',')}`);
 for (const [folder, out] of traced) commands.push(`echo && echo ${folder} && lab traces ${folder} ${out} ${folder.replace(/^(models|fragments)\//, String())} ${extra(folder)}`);
 // These programs of the big picture are recorded once more, with what their drawing needs: chain,
 // the classes of an object that has fields of two; inside, what a collection keeps; lambdas, the
@@ -112,7 +122,7 @@ if (picture) for (const [file] of BYTECODE) {
 if (picture) commands.push('java -version 2> traces/.javap-jdk.txt');
 docker(['compose', '-f', path.join('labs', 'compose.yaml'), 'build', '--quiet']);
 // Without the attestations of buildx, which carry the time: the same files are then the same image.
-docker(['build', '--quiet', '--tag', image, 'labs'], { env: { ...process.env, BUILDX_NO_DEFAULT_ATTESTATIONS: '1' } });
+docker(['build', '--quiet', '--target', 'recorder', '--tag', image, 'labs'], { env: { ...process.env, BUILDX_NO_DEFAULT_ATTESTATIONS: '1' } });
 // They go in through its standard input: the command line of Windows ends at 32767 characters.
 docker(['run', '--rm', '-i', '--network', 'none', ...volumes, image, 'sh', '-c', 'eval "$(cat)"'], { input: commands.join(' && '), stdio: ['pipe', 'inherit', 'inherit'] });
 const done = (besides) => console.log(`\n${recorded.length} folders recorded, ${traced.length} traced${besides} with JDK ${course.jdk}. Now run: node scripts/build.mjs && node scripts/check.mjs`);

@@ -7,8 +7,7 @@ public class Main {
     Locale asked = Locale.JAPAN;
     var t = ResourceBundle.getBundle(
         "Text", asked);
-    String a = t.getString("a");
-    String b = t.getString("b");
-    System.out.println(a + b);
+    System.out.print(t.getString("a"));
+    System.out.println(t.getString("b"));
   }
 }

@@ -85,10 +85,23 @@ final class Turns {
     return op >= 54 && op <= 78;
   }
 
+  /** The variable where an instruction stores a reference, or -1 when it does something else. */
+  static int stored(byte[] code, int pc) { return variable(code, pc, 58, 75); }
+
+  /** The variable an instruction loads a reference from, or -1. */
+  static int loaded(byte[] code, int pc) { return variable(code, pc, 25, 42); }
+
+  /** These instructions have a form that says its variable, and one for each of the first four. */
+  private static int variable(byte[] code, int pc, int any, int first) {
+    int op = op(code, pc);
+    if (op == 196 && op(code, pc + 1) == any) return op(code, pc + 2) << 8 | op(code, pc + 3);
+    return op == any ? op(code, pc + 1) : op >= first && op < first + 4 ? op - first : -1;
+  }
+
   private static int number(byte[] code, int at) { return op(code, at) << 24 | op(code, at + 1) << 16 | op(code, at + 2) << 8 | op(code, at + 3); }
 
   /** How many bytes an instruction takes, with its operands. */
-  private static int size(byte[] code, int pc) {
+  static int size(byte[] code, int pc) {
     int op = op(code, pc), aligned = (pc / 4 + 1) * 4;
     return switch (op) {
       case 16, 18, 21, 22, 23, 24, 25, 54, 55, 56, 57, 58, 169, 188 -> 2;

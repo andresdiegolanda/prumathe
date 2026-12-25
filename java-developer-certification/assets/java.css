@@ -232,6 +232,23 @@ html[data-theme='projector'] {
   html[data-theme='projector'] #diagram {
     flex: 1 0 350px;
   }
+  /* Its buttons keep their rows: the note under them never goes over one. */
+  html[data-theme='projector'] .diagram-tools {
+    flex: none;
+  }
+}
+
+/* On a phone lower than 844 px Classic and Dark do the same: what is around the drawing left it no
+   height there. */
+@media (max-width: 760px) and (max-height: 843px) {
+  html:is([data-theme='light'], [data-theme='dark']) .lesson-main:has([data-surface='visual'] #diagram) {
+    position: relative;
+    grid-template-rows: auto 38px minmax(min-content, 1fr);
+    overflow-y: auto;
+  }
+  html:is([data-theme='light'], [data-theme='dark']) #diagram {
+    flex: 1 0 350px;
+  }
 }
 
 /* The larger letters of two of the skins leave the header of a phone its room. */
@@ -241,11 +258,20 @@ html[data-theme='projector'] {
     letter-spacing: -0.4px;
   }
   html[data-theme='projector'] :is(.header-actions .btn, .theme-pick select, .language button) {
-    padding: 6px 4px;
+    padding: 6px 3.5px;
     font-size: 0.625rem;
   }
   html[data-theme='projector'] .theme-pick select {
     max-width: 4.75rem;
+  }
+}
+/* On a narrower phone the name of the course goes on in a second line instead of pushing the header
+   out of the window. */
+@media (max-width: 389px) {
+  .brand strong {
+    display: block;
+    line-height: 1.15;
+    white-space: normal;
   }
 }
 

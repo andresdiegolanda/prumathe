@@ -115,8 +115,27 @@
     const code = trace.source.join('\n'), first = new Set(trace.steps[0].files.map((f) => f[0]));
     return (f) => !first.has(f[0]) || code.includes(f[0].split('/')[0]);
   };
+  /* In a drawing that can be taller, a panel whose rows come from the program takes the height
+     that all of them need: in the ones of the course they fit in the height the panel has. */
+  let loose = false;
+  const most = (list) => Math.max(1, ...list);
+  const NEEDED = {
+    tape: (trace) => 34 + 17 * most(trace.steps.map((s) => (s.tape || []).reduce((n, r) => n + 1 + r.rows.length, 0))),
+    told: (trace) => 24 + 14 * trace.steps.reduce((n, s) => n + (s.told || []).filter((x) => x.jdk).length, 1),
+    tree: (trace) => {
+      const levels = [], own = (x) => 28 + 11 * (x.has.length + (['interface', 'abstract'].includes(x.kind) ? 0 : x.pending.length) + clashOf(trace, x).length);
+      for (const x of trace.types || []) levels[depthOf(trace, x)] = Math.max(levels[depthOf(trace, x)] || 0, own(x));
+      return 24 + levels.reduce((n, h) => n + h + 13, 0);
+    },
+    cast: (trace) => 58 + 14 * ((trace.types || []).length + 1),
+    unwind: (trace) => 66 + 17 * most(trace.steps.map((s) => (s.thrown || []).length)),
+    ways: (trace) => 44 + 24 * most((trace.tries || []).map((x) => 1 + x.catches.length + (x.finally ? 1 : 0))),
+    closing: (trace) => 46 + 17 * (most((trace.tries || []).map((x) => x.resources.length)) + Math.max(0, ...trace.steps.map((s) => s.heap.filter((o) => o.throwable).length))),
+    sent: (trace) => 24 + 16 * most(trace.steps.flatMap((s) => s.heap.map((o) => (o.io && o.io.sent ? o.io.sent.length : 0)))),
+  };
   // The panels of the streams take the height their stations or their keys need, and the heap gets the rest.
   const panelOf = (trace, show) => {
+    if (loose && NEEDED[show.panel]) return Math.max(PANELS[show.panel].min, NEEDED[show.panel](trace));
     if (show.panel === 'stream') return Math.max(94, 46 + 24 * Math.max(...trace.pipes.map((p) => p.stations.length + (p.stations.at(-1).kind === 'end' ? 0 : 1))));
     if (show.panel === 'disk') return Math.min(PANELS.disk.min, 28 + 17 * Math.max(1, new Set(trace.steps.flatMap((s) => (s.files || []).filter(filesOf(trace)).map((f) => f[0]))).size));
     return PANELS[show.panel].min;
@@ -195,7 +214,7 @@
       classes.set(name, { x: area.x + 4, y: cy, w: area.w - 8, h });
       cy += h + 7;
     }
-    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, heapW, area, classes, lanes, x0, overflow: Math.max(col[0], col[1]) - 8 > bottom || (!!area && cy - 7 > HEAP.y + heapH) };
+    return { place, statics, staticsTop, bottom, regions, show, panel, heapH, heapW, area, classes, lanes, x0, overflow: Math.max(col[0], col[1]) - 8 > bottom || (!!area && cy - 7 > HEAP.y + heapH) || (loose && !!panel && panel.h < panelOf(trace, show)) };
   }
 
   /* The threads of a recording: how many, how wide the stack of each one can be, whether some are
@@ -405,6 +424,9 @@
   // Text of a fixed width whatever the font: n characters of w each.
   const fixed = (x, y, s, size, w, fill, more = '') => (s ? text(x, y, s, size, fill, `textLength="${(s.length * w).toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="mem-pre" ${MONO} ${more}`) : '');
   const caption = (r, env, kind) => (r.whole || kind === 'planes' ? '' : text(r.x + 8, r.y + 13, env.t(PANELS[kind].en, PANELS[kind].es), 8.5, env.C.blue, `letter-spacing="1" font-weight="700" ${MONO}`));
+
+  // A panel asked for in the live viewer can have nothing to do with the program, or with the step: it says so.
+  const orNothing = (drawn, r, { C, t }) => (!loose || /<(text|rect|path|circle)\b/.test(drawn) ? drawn : drawn + text(r.x + r.w / 2, r.y + r.h / 2 + 4, t('nothing to draw here', 'nada que dibujar acá'), 10.5, C.muted, 'text-anchor="middle"'));
 
   const PANEL = {};
 
@@ -895,10 +917,12 @@
 
   // The call or the use of a member a panel talks about: the one of the line that has just run, the last one that ran, or the first one of the program. In a program that does not compile, the one of the error.
   function about(list, c) {
-    const lines = c.trace.kind === 'runs' ? c.trace.steps.slice(0, c.i + 1).map((s) => s.line).reverse() : c.trace.errors.map((e) => e.line);
-    for (const line of lines) {
-      const found = list.find((x) => x.line === line);
-      if (found) return found;
+    const steps = c.trace.kind === 'runs' ? c.trace.steps.slice(0, c.i + 1).reverse() : c.trace.errors;
+    for (const s of steps) {
+      const here = list.filter((x) => x.line === s.line);
+      // Of a line with several calls, the one whose frame is open.
+      const open = s.call && s.stack.at(-1).method;
+      if (here.length) return (open && here.find((x) => (x.of || x.text || '').replace(/\(.*$/, '').replace(/^.*\./, '') === open)) || here[0];
     }
     return list[0];
   }
@@ -1178,7 +1202,12 @@
     const used = levels.reduce((n, l) => n + Math.max(...l.map(tall)), 0), gap = levels.length < 2 ? 21 : Math.max(13, Math.min(21, (r.y + r.h - 3 - y - used) / (levels.length - 1)));
     for (const l of levels) {
       const w = Math.min(118, (r.w - 12 - (l.length - 1) * 7) / l.length), x0 = r.x + (r.w - l.length * w - (l.length - 1) * 7) / 2;
-      l.forEach((x, k) => box.set(x.name, { x: x0 + k * (w + 7), y, w, h: tall(x) }));
+      // In the live viewer each one goes under its parent, as far as there is room: a program can have a child of only one of several.
+      const mid = (x) => box.get(x.up[0]).x + box.get(x.up[0]).w / 2, like = (x) => l.filter((o) => o.up[0] === x.up[0]);
+      const at = l.map((x, k) => (loose && x.up.length ? mid(x) - w / 2 + (like(x).indexOf(x) - (like(x).length - 1) / 2) * (w + 7) : x0 + k * (w + 7)));
+      at.forEach((v, k) => (at[k] = Math.max(v, k ? at[k - 1] + w + 7 : r.x + 6)));
+      for (let k = at.length - 1; k >= 0; k--) at[k] = Math.min(at[k], (k + 1 < at.length ? at[k + 1] - 7 : r.x + r.w - 6) - w);
+      l.forEach((x, k) => box.set(x.name, { x: at[k], y, w, h: tall(x) }));
       y += Math.max(...l.map(tall)) + gap;
     }
     let g = '';
@@ -1472,7 +1501,7 @@
     // Two that closed in the same step did it in the order of the language: the last one opened, first.
     const order = list.filter((x) => x.start >= 0).sort((x, y) => x.start - y.start || list.indexOf(y) - list.indexOf(x)), heap = s ? s.heap.filter((o) => o.throwable) : [], most = Math.max(0, ...(trace.steps || []).map((p) => p.heap.filter((o) => o.throwable).length));
     const n = Math.max(1, list.length) + most, pitch = Math.min(24, (r.y + r.h - y0 - 24) / n), h = pitch - 3, plain = (x) => (trace.errors || []).some((e) => e.line === x.line && /AutoCloseable/.test(e.message)), bad = error && list.find(plain), loud = error && (trace.risks || []).find((x) => x.what === 'close' && x.checked && !x.catch && !x.declared && x.line === error.line && /unreported/.test(error.code)), scoped = error && list.find((x) => x.here && missing(error) === x.name);
-    const row = (k, id, name, right, says, fill, edge, ink, dash) => node('p:' + id, name, says, `<rect x="${r.x + 6}" y="${y0 + k * pitch}" width="${r.w - 12}" height="${h}" rx="5" fill="${fill}" stroke="${edge}" stroke-width="1.5"${dash ? ' stroke-dasharray="4 3"' : ''}/>` + text(r.x + 13, y0 + k * pitch + h / 2 + 3.4, cut(name, 24), 9.8, C.ink, `font-weight="700" ${MONO}`) + text(r.x + r.w - 13, y0 + k * pitch + h / 2 + 3.4, right, 9.2, ink, 'text-anchor="end" font-weight="650"'));
+    const row = (k, id, name, right, says, fill, edge, ink, dash) => node('p:' + id, name, says, `<rect x="${r.x + 6}" y="${y0 + k * pitch}" width="${r.w - 12}" height="${h}" rx="5" fill="${fill}" stroke="${edge}" stroke-width="1.5"${dash ? ' stroke-dasharray="4 3"' : ''}/>` + text(r.x + 13, y0 + k * pitch + h / 2 + 3.4, cut(loose && name.length > 24 ? name.replace(/^\w+: (?=.)/, '') : name, 24), 9.8, C.ink, `font-weight="700" ${MONO}`) + text(r.x + r.w - 13, y0 + k * pitch + h / 2 + 3.4, right, 9.2, ink, 'text-anchor="end" font-weight="650"'));
     let g = '';
     [...list].reverse().forEach((x, k) => {
       const nth = order.indexOf(x) + 1, S = { none: ['', C.white, C.line, C.muted], null: [t('null: nothing to close', 'null: nada que cerrar'), C.panel, C.line, C.muted], open: [t('open', 'abierto'), C.mint, C.green, C.green], closing: [x.failed ? t('close() throws', 'close() tira') : t('closing', 'cerrándose'), C.amber, C.orange, x.failed ? C.red : C.ink], closed: [x.failed ? t(`${nth}: close() threw`, `${nth}: close() tiró`) : t(`closed: number ${nth}`, `cerrado: número ${nth}`), C.white, x.failed ? C.red : C.muted, x.failed ? C.red : C.ink] }[x.state];
@@ -1489,7 +1518,7 @@
       g += row(Math.max(1, list.length) + k, o.message || o.type, `${o.type}: ${o.message || ''}`, words, `${o.type}: ${o.message || ''}. ${words}.`, dead ? C.fail : what === 'carried' ? C.panel : C.white, dead ? C.red : what === 'out' ? C.orange : C.line, dead ? C.red : what === 'out' ? C.orange : C.muted, what === 'waits' || dead);
     });
     const lost = heap.some((o) => role(o) === 'lost' || (role(o) === 'waits' && !later.some((p) => p.flying === o.id))), open = list.filter((x) => x.state === 'open').length, closing = list.some((x) => x.state === 'closing');
-    const end = loud ? t('nobody answers for its close()', 'nadie responde por su close()') : bad ? t('the compiler does not know how to close it', 'el compilador no sabe cómo cerrarlo') : scoped ? t('the catch is outside: they are closed by then', 'el catch está afuera: ya se cerraron') : error ? stopped(error, t) : lost ? t('the first exception is lost', 'la primera excepción se pierde') : heap.some(carried) ? t('the first one gets out, and carries the other', 'sale la primera, y lleva a la otra') : again ? t('the first one waits: it is not forgotten', 'la primera espera: no se olvida') : !list.length ? (hand ? t('nobody helps: it is all in your hands', 'nadie ayuda: todo queda en tus manos') : t('this try opens no resource', 'este try no abre ningún recurso')) : order.length && !open && !closing ? t('closed, before any catch or finally', 'cerrados, antes de cualquier catch o finally') : order.length ? t('the last one opened is the first one closed', 'el último en abrirse es el primero en cerrarse') : open ? t(`${open} open`, `${open} ${open > 1 ? 'abiertos' : 'abierto'}`) : t('nothing is open yet', 'todavía no se abrió nada');
+    const end = loud ? t('nobody answers for its close()', 'nadie responde por su close()') : bad ? t('the compiler does not know how to close it', 'el compilador no sabe cómo cerrarlo') : scoped ? t('the catch is outside: they are closed by then', 'el catch está afuera: ya se cerraron') : error ? stopped(error, t) : lost ? t('the first exception is lost', 'la primera excepción se pierde') : heap.some(carried) ? (heap.filter(carried).length > 1 ? t('the first one gets out, and carries the others', 'sale la primera, y lleva a las otras') : t('the first one gets out, and carries the other', 'sale la primera, y lleva a la otra')) : again ? t('the first one waits: it is not forgotten', 'la primera espera: no se olvida') : !list.length ? (hand ? t('nobody helps: it is all in your hands', 'nadie ayuda: todo queda en tus manos') : t('this try opens no resource', 'este try no abre ningún recurso')) : order.length && !open && !closing ? t('closed, before any catch or finally', 'cerrados, antes de cualquier catch o finally') : order.length ? t('the last one opened is the first one closed', 'el último en abrirse es el primero en cerrarse') : open ? t(`${open} open`, `${open} ${open > 1 ? 'abiertos' : 'abierto'}`) : t('nothing is open yet', 'todavía no se abrió nada');
     return g + node('p:result', end, end, verdict(r, C, end, error || lost ? C.red : order.length ? C.green : C.muted));
   };
 
@@ -1687,7 +1716,7 @@
     const gone = prev ? (prev.files || []).filter((f) => mine(f) && !now.some((x) => x[0] === f[0])) : [], rows = [...now.map((f) => [f[0], f[1], f[2], false]), ...gone.map((f) => [f[0], f[1], f[2], true])].sort((a, b) => (a[0] < b[0] ? -1 : 1));
     if (!rows.length) {
       const had = trace.steps.slice(0, i + 1).some((x) => (x.files || []).some(mine));
-      return text(r.x + r.w / 2, r.y + r.h / 2 + 6, had ? t('empty again: what there was is gone', 'vacía otra vez: lo que había ya no está') : t('there is no file of this program', 'no hay ningún archivo de este programa'), 10.5, C.muted, 'text-anchor="middle"');
+      return text(r.x + r.w / 2, r.y + r.h / 2 + 6, had ? t('empty again: what there was is gone', 'vacía otra vez: lo que había ya no está') : t('there is nothing in it', 'no hay nada en ella'), 10.5, C.muted, 'text-anchor="middle"');
     }
     const pitch = Math.min(20, (r.h - 26) / rows.length);
     return rows.map(([name, kind, held, left], k) => {
@@ -1705,12 +1734,22 @@
     // Which rungs there are is known at the end: the Locale that was asked for and the default one do not change after that.
     const last = trace.steps.filter((x) => x.stack.length).at(-1), named = last.stack.flatMap((f) => f.vars).map((v) => last.heap.find((o) => '@' + o.id === v[2])).find((o) => o && o.type === 'Locale'), base = /getBundle\(\s*"(\w+)"/.exec(trace.source.join(' '))[1], asked = { locale: named ? named.text : '', fallback: last.locale || '' };
     const chain = (l) => (l ? (l.includes('_') ? [l, l.split('_')[0]] : [l]) : []);
-    const names = [...chain(asked.locale), ...chain(asked.fallback), ''].filter((x, k, a) => a.indexOf(x) === k);
-    return names.map((l) => ({ name: base + (l ? '_' + l : ''), locale: l, file: files.includes(`${base}${l ? '_' + l : ''}.properties`), by: chain(asked.locale).includes(l) ? 'asked' : l ? 'default' : 'root', o: all.find((o) => o.bundle.locale === l) }));
+    // A program that keeps no Locale in a variable does not say which one it asked for: its rungs are the bundles that it loaded.
+    const met = named ? [] : trace.steps.flatMap((x) => x.heap.filter((o) => o.bundle).map((o) => o.bundle.locale)).filter((l) => l && !chain(asked.fallback).includes(l));
+    const names = [...chain(asked.locale), ...met, ...chain(asked.fallback), ''].filter((x, k, a) => a.indexOf(x) === k);
+    return names.map((l) => ({ name: base + (l ? '_' + l : ''), locale: l, file: files.includes(`${base}${l ? '_' + l : ''}.properties`), by: chain(asked.locale).includes(l) || met.includes(l) ? 'asked' : l ? 'default' : 'root', o: all.find((o) => o.bundle.locale === l) }));
   };
   PANEL.bundles = ({ trace, i, s, prev, env, r, node }) => {
     const { C, t } = env, rungs = rungsOf(trace, i), pitch = Math.min(27, (r.h - 24) / rungs.length), top = r.y + 21;
-    const key = i ? /getString\("([\w.]+)"\)/.exec(trace.source[s.line - 1] || '') : null, from = key && rungs.find((x) => x.o && x.o.bundle.keys.some((k) => k[0] === key[1]));
+    const key = i ? /(?:(\w+)\.)?getString\("([\w.]+)"\)/.exec(trace.source[s.line - 1] || '') : null, held = key && s.stack.length ? s.stack.at(-1).vars.find((v) => v[0] === key[1]) : null;
+    // The search starts in the bundle of the variable, when the drawing has it, and goes up by its parents.
+    const reach = [];
+    for (let at = held && held[2]; isRef(at); ) {
+      const o = s.heap.find((x) => '@' + x.id === at && x.bundle);
+      if (o) reach.push(o.id);
+      at = o && o.bundle.parent;
+    }
+    const from = key && rungs.find((x) => x.o && (!reach.length || reach.includes(x.o.id)) && x.o.bundle.keys.some((k) => k[0] === key[2]));
     return rungs.map((x, k) => {
       const y = top + k * pitch, on = !!x.o, fresh = on && !(prev && prev.heap.some((o) => o.id === x.o.id)), hit = from === x, edge = hit || fresh ? C.orange : on ? C.green : C.line;
       const keys = on ? x.o.bundle.keys.map((q) => `${q[0]}=${q[1]}`).join('  ') : x.file ? (s.heap.some((o) => o.bundle) ? t('not needed', 'no hizo falta') : '') : t('no file', 'no hay archivo');
@@ -2135,7 +2174,7 @@
     if (lay.show.panel === 'birth') for (const row of birthOf(trace, at)) for (const f of row.fields) wrote.set(`${row.key}.${f}`, row);
     if (lay.panel) {
       const r = lay.panel;
-      g += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + caption(r, env, lay.show.panel) + PANEL[lay.show.panel]({ trace, i: at, s, prev, env, r, node, show: lay.show });
+      g += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + caption(r, env, lay.show.panel) + orNothing(PANEL[lay.show.panel]({ trace, i: at, s, prev, env, r, node, show: lay.show }), r, env);
     }
     for (const r of lay.regions) {
       const pool = r.kind === 'pool';
@@ -2457,14 +2496,41 @@
         details('s0:' + id, info);
         return `<g class="selectable" tabindex="0" role="button" aria-label="${esc(label)}" data-node="s0:${id}">${body}</g>`;
       };
-      panel = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + PANEL[decides]({ trace, i: 0, s: null, prev: null, env, r, node });
+      panel = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="8" fill="${C.glass}" stroke="${C.line}"/>` + orNothing(PANEL[decides]({ trace, i: 0, s: null, prev: null, env, r, node }), r, env);
     }
     const says = decides ? [t('No class file:', 'Sin archivo de clase:'), t('nothing runs.', 'nada corre.')] : [t('javac writes no class file: nothing runs.', 'javac no escribe ningún archivo de clase: nada corre.'), t('No frame, no object, no output.', 'Ni marco, ni objeto, ni salida.')];
     return `<g class="mem-step" data-step="0"><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Code', 'Código'))}" data-node="s0:code">${code}</g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('The line of the error', 'La línea del error'))}" data-node="s0:line"><rect x="${CODE.x + 3}" y="${y1 - 11.5}" width="${CODE.w - 6}" height="${pitch * stop.parts.length}" fill="none"/></g><g class="selectable" tabindex="0" role="button" aria-label="${esc(t('Compiler', 'Compilador'))}" data-node="s0:stack"><rect x="${x}" y="${STACK.y}" width="${w}" height="${STACK.h}" rx="8" fill="${C.glass}" stroke="${C.red}" stroke-dasharray="6 5"/>${text(x + w / 2, STACK.y + 112, t('Does not compile', 'No compila'), decides ? 16 : 19, C.red, 'text-anchor="middle" font-weight="650"')}${text(x + w / 2, STACK.y + 138, says[0], 12, C.muted, 'text-anchor="middle"')}${text(x + w / 2, STACK.y + 158, says[1], 12, C.muted, 'text-anchor="middle"')}</g>${panel}${consoleBox(trace, null, env, 's0:')}</g>`;
   }
 
+  /* The programs of the course fit in one height. One that is longer, or that leaves more objects
+     or more frames, is drawn in a taller drawing: the live viewer asks for it with __tall, how much
+     more, which roomFor works out. */
+  const TALL = [[VIEW, 'h'], [CODE, 'h'], [STACK, 'h'], [HEAP, 'h'], [OUT, 'y']];
+  function taller(more, draw) {
+    const before = loose;
+    loose = more !== null;
+    TALL.forEach(([box, side]) => (box[side] += more));
+    try {
+      return draw();
+    } finally {
+      loose = before;
+      TALL.forEach(([box, side]) => (box[side] -= more));
+    }
+  }
+  const PITCH = 13;
+  function roomFor(trace, show = {}) {
+    if (!trace.source) return 0;
+    let more = Math.max(0, Math.ceil(rowsOfCode(trace.source).total * (trace.project ? 11 : PITCH) + 14 - CODE.h));
+    if (trace.kind !== 'runs') return more;
+    const lanes = show.threads && lanesOf(trace);
+    for (const s of trace.steps) more = Math.max(more, ...(lanes ? s.threads.map((_, k) => LANE_HEAD + s.stack.filter((f) => f.of === k).reduce((h, f) => h + laneFrame(f) + 5, 0) - lanes.h) : [s.stack.reduce((h, f) => h + 32 + 28 * f.vars.length, 8) - STACK.h]));
+    while (more < 6000 && taller(more, () => layout(trace, show).overflow)) more += 40;
+    return more;
+  }
+
   // The drawing of the scene on screen, with the control of the scene and, for a variant, its own story.
-  function scene(model, frame, state, env) {
+  const scene = (model, frame, state, env) => taller(state.__tall ?? null, () => sceneNow(model, frame, state, env));
+  function sceneNow(model, frame, state, env) {
     const { scene: sc, key, trace } = sceneOf(model, frame, state);
     if (sc.control) env.toggle(sc.control.key, sc.control.label.en, sc.control.label.es, sc.control.options, key);
     const story = sc.control && sc.control.stories && key !== sc.program ? sc.control.stories[key] || null : null;
@@ -2472,16 +2538,43 @@
     const shows = sc.show || model.show || {};
     if (trace.kind !== 'runs') {
       const decides = DECIDES.includes(shows.panel) ? shows.panel : null;
-      return { svg: titles(env, true, { decides }) + drawError(trace, env, decides), story, view: VIEW };
+      return { svg: titles(env, true, { decides }) + drawError(trace, env, decides), story, view: { ...VIEW } };
     }
-    const lay = layout(trace, shows), steps = walk(trace, lay.show), show = state.__step !== undefined ? state.__step : steps.at(-1);
-    return { svg: titles(env, false, lay) + steps.map((i) => draw(trace, i, lay, env, i === show)).join(''), story, view: VIEW };
+    // With __only, that step and no other: a recording can have hundreds.
+    const lay = layout(trace, shows), steps = state.__only !== undefined ? [state.__only] : walk(trace, lay.show), show = state.__step !== undefined ? state.__step : steps.at(-1);
+    return { svg: titles(env, false, lay) + steps.map((i) => draw(trace, i, lay, env, i === show)).join(''), story, view: { ...VIEW } };
+  }
+
+  /* What a step says, in one sentence, where a recording is walked with no story of its own: key is
+     the step, as walk gives it, and k its place. */
+  function sentence(trace, key, k, t) {
+    if (trace.kind !== 'runs') return t('The compiler stops this code: there are no steps to walk.', 'El compilador frena este código: no hay pasos que recorrer.');
+    const { s } = stepAt(trace, key);
+    // A program that is a folder is walked command by command.
+    if (trace.project) return !k ? t('The files are there, and no command has run yet.', 'Los archivos están, y todavía no corrió ningún comando.') : s.exit ? t(`Command ${k} ends with an error.`, `El comando ${k} termina con un error.`) : t(`Command ${k} has run.`, `Corrió el comando ${k}.`);
+    if (!k) return t('The program is about to run its first line.', 'El programa está por ejecutar su primera línea.');
+    // A throw is walked frame by frame when the lesson shows how the stack unwinds.
+    if (s.thrown && s.left) return s.left === s.thrown.length ? t('No frame is left to ask: the program ends here.', 'No queda ningún marco al que preguntarle: el programa termina acá.') : t(`${s.thrown[s.left - 1][0]} has no catch for it, and its frame goes away.`, `${s.thrown[s.left - 1][0]} no tiene un catch para ella, y su marco se va.`);
+    if (s.thrown) return t(`Line ${s.line} throws a ${s.heap.find((o) => o.id === s.flying).type}.`, `La línea ${s.line} tira una ${s.heap.find((o) => o.id === s.flying).type}.`);
+    if (s.exception) return t(`Line ${s.line} throws ${s.exception.type}, and nothing catches it: the program ends here.`, `La línea ${s.line} tira ${s.exception.type}, y nada la captura: el programa termina acá.`);
+    // With threads, each step says whose turn it was.
+    if (s.threads) return turn(s, t);
+    // A pipeline is walked element by element.
+    if (key % 1 && s.pipe) return `${passed(trace, s, t)}.`;
+    if (key % 1) return t(`Line ${s.line} is running.`, `La línea ${s.line} está corriendo.`);
+    if (s.call) return t(`Line ${s.line} calls a method of the program: its frame is open.`, `La línea ${s.line} llama a un método del programa: su marco está abierto.`);
+    return t(`Line ${s.line} has just run.`, `La línea ${s.line} acaba de ejecutarse.`);
   }
 
   /* What scripts/check.mjs asks of a model of memory: every program has its recording, the code
      fits its panel, the frames and the objects fit theirs, and every beat names a step and objects
-     that exist. beatsOf(frame, key) gives the beats told over that program. */
-  function problems(name, model, beatsOf) {
+     that exist. beatsOf(frame, key) gives the beats told over that program. With tall, the model is
+     a program of a lab, which the live viewer draws with the height that it needs. */
+  const problems = (name, model, beatsOf) => {
+    const [sc] = model.scenes, trace = model.tall && (root.JAVA_TRACES || {})[sc.program];
+    return taller(trace ? roomFor(trace, sc.show || model.show) : null, () => problemsOf(name, model, beatsOf));
+  };
+  function problemsOf(name, model, beatsOf) {
     const out = [];
     model.scenes.forEach((sc, frame) => {
       const keys = [sc.program, ...(sc.control ? sc.control.options.map((o) => o[0]) : [])].filter((k, i, a) => a.indexOf(k) === i);
@@ -2492,8 +2585,8 @@
           continue;
         }
         const lines = trace.project ? PROJECT_LINES : CODE_LINES;
-        if (trace.source.length > lines) out.push(`${where}: ${trace.source.length} lines of code, and the panel holds ${lines}`);
-        trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
+        if (!model.tall && trace.source.length > lines) out.push(`${where}: ${trace.source.length} lines of code, and the panel holds ${lines}`);
+        if (!model.tall) trace.source.forEach((l, n) => l.length > CODE_CHARS && out.push(`${where}: line ${n + 1} has ${l.length} characters, and the panel holds ${CODE_CHARS}`));
         const wants = sc.show || model.show || {};
         for (const need of needs(wants)) if (LISTS.includes(need) && !trace[need]) out.push(`${where}: its recording has no ${need}; run node scripts/verify.mjs`);
         // Without its threads there is nothing to draw.
@@ -2507,8 +2600,8 @@
           if (wants.classes && !trace.steps[0].classes) out.push(`${where}: its recording has no classes; run node scripts/verify.mjs`);
           if (wants.panel === 'levels') {
             if (!trace.steps[0].loggers) out.push(`${where}: its recording has no loggers; run node scripts/verify.mjs`);
-            // The gates the panel draws, against what came out: one line for each handler of the program that lets the message through.
-            else
+            // The gates the panel draws, against what came out: one line for each handler of the program that lets the message through. A program that sends its errors to the output also shows there what the one of the console lets through.
+            else if (!trace.source.some((l) => l.includes('System.setErr(')))
               for (const log of trace.logs) {
                 const j = trace.steps.findIndex((s) => s.line === log.line), k = trace.steps.findIndex((s, n) => n >= j && s.stack.length === 1), G = j > 0 && gatesOf(trace.steps[k], log), lines = (s) => s.out.split('\n').length;
                 if (G && lines(trace.steps[k]) - lines(trace.steps[j - 1]) !== (G.passes ? G.handlers.filter((h) => h.name !== 'ConsoleHandler' && levelOf(log.level) >= levelOf(h.level)).length : 0)) out.push(`${where}: the gates of line ${log.line} do not agree with what the program printed`);
@@ -2580,5 +2673,5 @@
   const LISTS = ['members', 'records', 'calls', 'access', 'types', 'sends', 'overrides', 'tests', 'funnels', 'generics', 'tries', 'risks', 'functions', 'joins', 'logs', 'pipes'];
   const needs = (show) => [...(show.io ? ['io'] : []), ...(show.threads ? ['threads', 'lambdas'] : []), ...(show.inside ? ['inside'] : []), ...(show.classes ? ['classes'] : []), ...(show.layers ? ['chain'] : []), ...(show.unwind ? ['unwind'] : []), ...(show.lambdas ? ['lambdas'] : []), ...(show.panel ? NEEDS[show.panel].split(',') : [])].filter(Boolean);
 
-  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, turn, needs, NEEDS };
+  root.JavaMemory = { scene, beat, problems, stepOf, sceneOf, walk, stepAt, birthOf, passed, turn, sentence, roomFor, needs, NEEDS, PANELS };
 })();

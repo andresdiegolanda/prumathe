@@ -357,7 +357,6 @@
           'Ejecutá un paso por vez. El primer paso abre la terminal del kit, desde la carpeta <strong>labs</strong> descomprimida; el resto se escribe ahí adentro, donde <code>java</code> y <code>javac</code> son los del JDK fijado.',
         );
   }
-  // The kit has no live viewer yet: a lesson has no link to one.
   function labView() {
     const s = lesson.lab[labStep];
     return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>TERMINAL / JDK</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${gloss(L(s.text))}</p><div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() : ''}`;
@@ -418,17 +417,21 @@
   }
   // What to observe after the step, in each place it shows: the terminal, the viewer, the console.
   function observeBlock(s) {
+    const open = (o) => ` <a class="visor-open" href="${visorAddress(o.program)}" target="_blank" rel="noopener">${t('Open it there', 'Abrilo ahí')} ↗</a>`;
     const places = { terminal: t('In the terminal', 'En la terminal'), visor: t('In the viewer', 'En el visor'), console: t('In the console', 'En la consola') };
-    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.observe.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p></div>`).join('')}</div>`;
+    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.observe.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}${o.where === 'visor' ? open(o) : ''}</p></div>`).join('')}</div>`;
   }
   function practiceTopic() {
     return '';
   }
+  // The live viewer of the kit runs on the machine of whoever studies: the link takes the program there, and nothing runs until it is asked for.
+  const visorAddress = (program) => e(`http://127.0.0.1:18099/?${new URLSearchParams({ program, lang, theme })}`);
   function visorLink() {
-    return '';
+    const look = lesson.lab.flatMap((s) => s.observe).find((o) => o.where === 'visor');
+    return look ? `<a class="btn visor-link" href="${visorAddress(look.program)}" target="_blank" rel="noopener">${t('Live viewer', 'Visor en vivo')} ↗</a>` : '';
   }
   function visorHint() {
-    return '';
+    return `<div class="visor-hint"${visorOpened ? '' : ' hidden'}><button class="visor-hint-close" data-visor-close aria-label="${t('Close this note', 'Cerrar esta nota')}">×</button><strong><span aria-hidden="true">!</span> ${t('The viewer runs on your machine.', 'El visor corre en tu máquina.')}</strong> ${t('If the page does not open, start it from the <code>labs</code> folder, in another terminal:', 'Si la página no abre, levantalo desde la carpeta <code>labs</code>, en otra terminal:')} <code>docker compose up -d --wait visor</code></div>`;
   }
   /* The checkpoint in English while the course is read in Spanish, as in the exam layer and with the
      same choice, which that layer keeps: whoever asked for it there finds it here too. */
@@ -467,24 +470,7 @@
     const keys = trace.kind === 'runs' ? JavaMemory.walk(trace, shows) : [];
     const steps = keys.map((key) => JavaMemory.stepAt(trace, key).s);
     const beat = see && steps.length ? JavaVisuals.beats([{ en: '', es: '', ...see }], lang, theme, { visual: name, frame: 0, sim: {} })[0] : null;
-    const caption = (k) => {
-      if (!steps.length) return t('The compiler stops this code: there are no steps to walk.', 'El compilador frena este código: no hay pasos que recorrer.');
-      const s = steps[k];
-      // A program that is a folder is walked command by command.
-      if (trace.project) return !k ? t('The files are there, and no command has run yet.', 'Los archivos están, y todavía no corrió ningún comando.') : s.exit ? t(`Command ${k} ends with an error.`, `El comando ${k} termina con un error.`) : t(`Command ${k} has run.`, `Corrió el comando ${k}.`);
-      if (!k) return t('The program is about to run its first line.', 'El programa está por ejecutar su primera línea.');
-      // A throw is walked frame by frame when the lesson shows how the stack unwinds.
-      if (s.thrown && s.left) return s.left === s.thrown.length ? t('No frame is left to ask: the program ends here.', 'No queda ningún marco al que preguntarle: el programa termina acá.') : t(`${s.thrown[s.left - 1][0]} has no catch for it, and its frame goes away.`, `${s.thrown[s.left - 1][0]} no tiene un catch para ella, y su marco se va.`);
-      if (s.thrown) return t(`Line ${s.line} throws a ${s.heap.find((o) => o.id === s.flying).type}.`, `La línea ${s.line} tira una ${s.heap.find((o) => o.id === s.flying).type}.`);
-      if (s.exception) return t(`Line ${s.line} throws ${s.exception.type}, and nothing catches it: the program ends here.`, `La línea ${s.line} tira ${s.exception.type}, y nada la captura: el programa termina acá.`);
-      // With threads, each step says whose turn it was.
-      if (s.threads) return JavaMemory.turn(s, t);
-      // A pipeline is walked element by element.
-      if (keys[k] % 1 && s.pipe) return `${JavaMemory.passed(trace, s, t)}.`;
-      if (keys[k] % 1) return t(`Line ${s.line} is running.`, `La línea ${s.line} está corriendo.`);
-      if (s.call) return t(`Line ${s.line} calls a method of the program: its frame is open.`, `La línea ${s.line} llama a un método del programa: su marco está abierto.`);
-      return t(`Line ${s.line} has just run.`, `La línea ${s.line} acaba de ejecutarse.`);
-    };
+    const caption = (k) => JavaMemory.sentence(trace, keys[k], k, t);
     return {
       svg: v.svg,
       total: steps.length,
@@ -625,7 +611,7 @@
       .forEach((el) => (el.onclick = () => copyText(lesson.lab[+el.dataset.copy].command)));
     document.querySelectorAll('[data-copy-code]').forEach((el) => (el.onclick = () => copyText(window.JAVA_CODE[el.dataset.copyCode].text)));
     // The link opens the viewer in a new tab as usual; the page only adds the hint beside it.
-    document.querySelectorAll('.visor-link').forEach((el) => {
+    document.querySelectorAll('.visor-link, .visor-open').forEach((el) => {
       const show = () => {
         visorOpened = true;
         document.querySelectorAll('.visor-hint').forEach((h) => (h.hidden = false));

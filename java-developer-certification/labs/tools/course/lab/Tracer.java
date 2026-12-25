@@ -40,6 +40,7 @@ import com.sun.jdi.request.ExceptionRequest;
 import com.sun.jdi.request.MethodExitRequest;
 import com.sun.jdi.request.StepRequest;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -56,6 +57,7 @@ import java.time.zone.ZoneOffsetTransition;
 import java.time.zone.ZoneRules;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -130,6 +132,10 @@ import java.util.regex.Pattern;
 final class Tracer {
   /** A recording stops here: a model shows a few lines, never a long run. */
   static final int MAX_STEPS = 300;
+  /** How many answers of String, or of java.time, are listened to in one line: the first + of Strings of a program needs some 15000. Once a line has gone over it, the next ones get less, or the recording would take too long. */
+  private static final int LISTENED = 20_000, AFTER = 5_000;
+  /** How many each one gets in the next line, once it went over it, and how many it has given since the last step. */
+  private final Map<EventRequest, Integer> most = new HashMap<>(), heard = new HashMap<>();
 
   /** What a recording can bring besides memory. */
   static final Set<String> MORE = Set.of("tape", "flow", "zones", "classes", "chain", "told", "unwind", "lambdas", "loggers", "members", "records", "calls", "access", "types", "sends", "overrides", "tests", "funnels", "generics", "tries", "risks", "functions", "joins", "logs", "inside", "pipes", "threads", "io");
@@ -154,6 +160,16 @@ final class Tracer {
   private final Map<Integer, ObjectReference> objects = new HashMap<>();
   /** The objects that some variable had in the last step, with nothing in between. */
   private Set<Integer> hands = Set.of();
+  /** The returns whose value waits for a finally or for the resources of a try. */
+  private List<Evaluator.Late> lates = List.of();
+  /** The values that are waiting now, the last one first. */
+  private final Deque<Wait> waits = new ArrayDeque<>();
+  /** One of them: its return, how many frames there were, the first step where it waits, the objects it can be, and in its method, the instruction that stored it and the one that returns it, or -1 when a finally never lets it get there. */
+  private record Wait(Evaluator.Late late, int depth, int step, List<Integer> value, Method method, int from, int to) {
+    boolean has(Location at) { return at.method().equals(method) && at.codeIndex() > from && (to < 0 ? late.ends(at.lineNumber()) : at.codeIndex() <= to); }
+  }
+  /** What each variable of the last frame had in the last step. */
+  private Map<String, Integer> names = Map.of();
   /** The lines where a catch starts. */
   private final Set<Integer> catches = new HashSet<>();
   /** The line where each frame was in the last step. */
@@ -202,9 +218,9 @@ final class Tracer {
   private int landing;
   /** The exceptions left on the way when another one was thrown: closing a resource throws them again, and a finally that throws loses them. */
   private final Map<ObjectReference, Integer> waiting = new LinkedHashMap<>();
-  /** The lambdas of the program, when they are recorded, and the one each object came from. */
+  /** The lambdas of the program, when they are recorded, and the one that each class of objects came from. */
   private List<Bodies.Function> lambdas;
-  private final Map<Integer, Bodies.Function> made = new HashMap<>();
+  private final Map<String, Bodies.Function> made = new HashMap<>();
   /** Whether each step says how the loggers are set. */
   private boolean loggers;
   /** Whether a collection says what it keeps inside. */
@@ -248,6 +264,7 @@ final class Tracer {
       if (more.contains("flow") || more.contains("tape")) tracer.loops = Evaluator.turns(c);
       tracer.loose = Evaluator.eaches(c);
       tracer.spans = Evaluator.spans(c);
+      tracer.lates = Evaluator.lates(c);
       for (int i = 0; i < lines.length; i++) if (lines[i].matches(".*\\bcatch\\s*\\(.*")) tracer.catches.add(i + 1);
       if (more.contains("funnels") || more.contains("types")) tracer.patterns = Lineage.patterns(c);
       tracer.classes = more.contains("classes");
@@ -328,7 +345,7 @@ final class Tracer {
       }
       if (!own.isEmpty()) steps.get(i).append(",\"tape\":[").append(String.join(",", own)).append(']');
     }
-    if (!left.isEmpty()) throw new IllegalStateException("no step for the expressions of line " + left.peek().line());
+    if (!left.isEmpty()) throw new IllegalStateException("no step for the expressions of line " + left.peek().line() + ": the order in which it ran does not say where they go, as with two loops in one line");
   }
 
   /** Gives each terminal operation what travelled through its pipeline. What ran inside it, line by line, is told there: only the step of the whole statement is left. */
@@ -336,9 +353,10 @@ final class Tracer {
     int from = 1;
     for (Pipes.Run run : runs) {
       while (from < steps.size() && (ran.get(from) < run.from() || ran.get(from) > run.to())) from++;
-      if (from == steps.size()) throw new IllegalStateException("no step for the stream of line " + run.from());
-      int depth = flat.get(from - 1) / 2 * 2, last = from;
-      while (last + 1 < steps.size() && (flat.get(last + 1) != depth || (ran.get(last + 1) >= run.from() && ran.get(last + 1) <= run.to()))) last++;
+      if (from == steps.size()) throw new IllegalStateException("no step for the stream of line " + run.from() + ": what travels can be told for one stream in each line");
+      // It lasts until another line of the same frame runs, or calls. What it hands its result to can be a method of the program: its lines are part of it.
+      int depth = flat.get(from - 1) / 2, last = from;
+      while (last + 1 < steps.size() && (runner(last + 1) != depth || (ran.get(last + 1) >= run.from() && ran.get(last + 1) <= run.to()))) last++;
       // The line of a statement with several is the one of its terminal operation, whichever the compiler gave to its last instruction.
       StringBuilder step = steps.get(last);
       step.replace(0, step.indexOf(","), "{\"line\":" + run.end());
@@ -351,6 +369,12 @@ final class Tracer {
       }
       from++;
     }
+  }
+
+  /** How many frames there were under the line of a step, with its own: the ones left when it calls, without the new one, and the ones before it returned. */
+  private int runner(int step) {
+    int frames = flat.get(step) / 2;
+    return ended.get(step) < 0 ? frames - 1 : flat.get(step) % 2 == 1 ? frames + 1 : frames;
   }
 
   private static final Pattern ZONED = Pattern.compile("\\d{4}-[\\dT:.-]+(?:[+-][\\d:]+|Z)\\[([\\w/]+)]");
@@ -457,7 +481,7 @@ final class Tracer {
             exit.addClassFilter(main);
             exit.addThreadFilter(thread);
             exit.enable();
-            if (told != null) {
+            if (told != null || !lates.isEmpty()) {
               for (String type : types) {
                 if (type.equals(main)) continue;
                 MethodExitRequest other = requests.createMethodExitRequest();
@@ -497,6 +521,7 @@ final class Tracer {
             // So does the first run of a switch with patterns, which prepares how it will choose.
             inside |= patterns.contains(at.lineNumber());
             for (MethodExitRequest answer : answers) if (answer.isEnabled() == inside) answer.setEnabled(!inside);
+            heard.clear();
             if (count >= MAX_STEPS) {
               whole = false;
               vm.exit(0);
@@ -504,14 +529,20 @@ final class Tracer {
             }
           } else if (event instanceof MethodExitEvent e) {
             if (!types.contains(e.method().declaringType().name())) {
+              // A line that starts a big part of the JDK, such as the first message of a logger, does hundreds of thousands of things with Strings: it stops being listened to until it ends.
+              if (heard.merge(e.request(), 1, Integer::sum) > most.getOrDefault(e.request(), LISTENED)) {
+                e.request().disable();
+                most.put(e.request(), AFTER);
+              }
               returned(e);
             } else if (e.method().name().equals("main") && e.thread().frameCount() == 1) {
               // The main method is about to return: memory as its last line left it.
               snapshot(e.thread(), pending, false, false, null);
               requests.deleteEventRequests(requests.stepRequests());
               requests.deleteEventRequests(requests.methodExitRequests());
-            } else if (told != null && !e.method().isConstructor() && !e.method().isBridge() && !e.method().returnTypeName().equals("void")) {
-              tell(e);
+            } else if (!e.method().isConstructor() && !e.method().isBridge() && !e.method().returnTypeName().equals("void")) {
+              settle(e);
+              if (told != null) tell(e);
             }
           } else if (event instanceof ExceptionEvent e) {
             // What the JDK throws and catches by itself is not the program's.
@@ -745,6 +776,7 @@ final class Tracer {
     b.append(",\"stack\":[");
     boolean firstFrame = true;
     Set<Integer> holding = new HashSet<>();
+    Map<String, Integer> has = new HashMap<>();
     // Asked for here and not before: a question to the program makes the frames that were read useless.
     List<Integer> whose = new ArrayList<>();
     List<StackFrame> own = weaver == null ? frames(thread) : weaver.frames(whose);
@@ -758,8 +790,10 @@ final class Tracer {
       firstFrame = false;
       boolean first = true;
       ObjectReference self = frame.thisObject();
+      has.clear();
       if (self != null) {
         b.append("[\"this\",").append(Runner.quote(owner)).append(',').append(Runner.quote(value(self, todo))).append(']');
+        has.put("this", numbers.get(self.uniqueID()));
         first = false;
       }
       List<LocalVariable> variables;
@@ -772,7 +806,10 @@ final class Tracer {
         // The args of main are in every program and no model talks about them.
         if (method.name().equals("main") && variable.isArgument() && variable.typeName().equals("java.lang.String[]")) continue;
         b.append(first ? "" : ",").append('[').append(Runner.quote(variable.name())).append(',').append(Runner.quote(simple(variable.typeName()))).append(',').append(Runner.quote(value(frame.getValue(variable), todo))).append(']');
-        if (frame.getValue(variable) instanceof ObjectReference o && numbers.containsKey(o.uniqueID())) holding.add(numbers.get(o.uniqueID()));
+        if (frame.getValue(variable) instanceof ObjectReference o && numbers.containsKey(o.uniqueID())) {
+          holding.add(numbers.get(o.uniqueID()));
+          has.put(variable.name(), numbers.get(o.uniqueID()));
+        }
         first = false;
       }
       b.append("]}");
@@ -837,8 +874,11 @@ final class Tracer {
     List<StackFrame> stack = weaver == null ? frames(thread) : own;
     // The statement that has just stopped has not ended: it has called a method, it is back from one, or it goes on in another line. What it has made or used can still be in its hands.
     boolean open = again || weaver == null && (call || back || exception == null && !stack.isEmpty() && goesOn(line, stack.get(stack.size() - 1).location().lineNumber()));
-    List<Integer> sits = new ArrayList<>();
-    for (StackFrame f : stack) sits.add(f.location().lineNumber());
+    List<Location> places = new ArrayList<>();
+    for (StackFrame f : stack) places.add(f.location());
+    List<Integer> sits = places.stream().map(Location::lineNumber).toList();
+    // The line that this frame has just left: after a call, the one that made it, and not the last one of what it called.
+    int from = back && !sits.isEmpty() && sits.size() <= sat.size() ? sat.get(sits.size() - 1) : line;
     // Back from a call with nothing else to do in the line that made it, or thrown out of it: that line has ended too.
     boolean landed = false;
     if (weaver == null && back && !again && !sits.isEmpty() && sits.size() <= sat.size()) {
@@ -849,7 +889,7 @@ final class Tracer {
     sat = sits;
     int where = own.size() - (call || again ? 1 : 0);
     // Objects of the classes of the program that no variable ever held: created and dropped.
-    Set<Integer> live = new HashSet<>(reached);
+    Set<Integer> live = new HashSet<>(reached), fresh = new HashSet<>(given);
     for (ReferenceType type : loaded) {
       for (ObjectReference object : type.instances(0)) {
         Deque<ObjectReference> inside = new ArrayDeque<>();
@@ -873,6 +913,7 @@ final class Tracer {
           int number = numbers.get(o.uniqueID());
           if (!live.add(number)) continue;
           last.put(number, describe(o, number, inside));
+          fresh.add(number);
           // In the middle of a line it is not dropped yet: its constructor may be about to run.
           if (open) flight.putIfAbsent(number, where);
         }
@@ -893,6 +934,32 @@ final class Tracer {
     // or the lines of what it calls, do not end it. What was in flight when a method ends can be
     // what it returns: it goes on in the line of the frame below. The same goes for a method that
     // has ended because the JDK has called it again.
+    // A value that waits is lost when its method leaves the way to that return: by another one, by a jump or by an exception.
+    if (weaver == null) {
+      waits.removeIf(one -> {
+        if (exception == null && places.size() >= one.depth() && one.has(places.get(one.depth() - 1))) return false;
+        flight.keySet().removeAll(from(one.value()));
+        return true;
+      });
+      int deep = places.size();
+      Evaluator.Late late = call || exception != null || deep == 0 ? null : lates.stream().filter(l -> l.has(from)).min(Comparator.comparingInt(l -> l.to() - l.from())).orElse(null);
+      int[] way = late == null ? null : way(places.get(deep - 1), late);
+      if (way != null && waits.stream().noneMatch(one -> one.depth() == deep && one.from() == way[0])) {
+        // What the lines of the frames below have in their hands is not of this return.
+        flight.forEach((number, depth) -> {
+          if (depth >= deep) fresh.add(number);
+        });
+        // Another return, in a try of the finally, takes the place of the one that was waiting.
+        waits.removeIf(one -> {
+          if (one.depth() != deep) return false;
+          fresh.removeAll(one.value());
+          flight.keySet().removeAll(from(one.value()));
+          return true;
+        });
+        Method method = places.get(deep - 1).method();
+        waits.push(new Wait(late, deep, steps.size() - 1, worth(late, method.returnTypeName(), fresh, reached), method, way[0], way[1]));
+      }
+    }
     if (open) {
       // One that a variable had, and that the same variable has let go, is lost right there with all it leads to: only a method that ends can still hand it out.
       Set<Integer> dropped = back || again ? Set.of() : from(hands.stream().filter(number -> !reached.contains(number)).toList());
@@ -904,8 +971,10 @@ final class Tracer {
       // What a throw brought to a catch is in no variable yet.
       if (landed) for (int number : before) if (!reached.contains(number) && throwable(objects.get(number))) flight.put(number, where);
     }
+    for (Wait one : waits) for (int number : from(one.value())) flight.put(number, one.depth() - 1);
     flight.keySet().removeAll(reached);
     before = reached;
+    names = has;
     hands = holding;
     if (told != null) {
       b.append("],\"told\":[").append(String.join(",", told));
@@ -941,12 +1010,89 @@ final class Tracer {
     }
   }
 
+  /** Where the value of a return that waits at this place was stored, to do first what its tries have left, and where it is loaded again and returned, or -1 when a finally never lets it get there. Null when none waits: an if in the line of the return that did not take it comes here from another place. */
+  private static int[] way(Location at, Evaluator.Late late) {
+    byte[] code = at.method().bytecodes();
+    int[] found = null;
+    for (int pc = 0, next; pc < at.codeIndex(); pc = next) {
+      next = pc + Turns.size(code, pc);
+      int variable = Turns.stored(code, pc);
+      if (variable < 0 || !late.has(at.method().locationOfCodeIndex(pc).lineNumber())) continue;
+      int end = -1;
+      for (int i = next, then; end < 0 && i < code.length; i = then) {
+        then = i + Turns.size(code, i);
+        // 176 is areturn, which returns a reference.
+        if (Turns.loaded(code, i) == variable && (code[then] & 0xff) == 176 && late.has(at.method().locationOfCodeIndex(i).lineNumber())) end = then;
+      }
+      if (end < 0 ? next == at.codeIndex() && late.ends(at.lineNumber()) : at.codeIndex() <= end) found = new int[] {pc, end};
+    }
+    return found;
+  }
+
+  /** The value that was waiting is returned: now it is known which one it was, and the steps where it waited say so. */
+  private void settle(MethodExitEvent e) throws Exception {
+    Wait one = waits.peek();
+    if (one == null || !e.method().equals(one.method()) || e.location().codeIndex() != one.to() || frames(e.thread()).size() != one.depth()) return;
+    waits.pop();
+    Set<Integer> maybe = from(one.value()), is = e.returnValue() instanceof ObjectReference value ? reach(List.of(value)) : Set.of();
+    flight.keySet().removeAll(maybe);
+    for (int number : is) flight.put(number, one.depth() - 1);
+    maybe.addAll(is);
+    for (StringBuilder step : steps.subList(one.step(), steps.size())) for (int number : maybe) mark(step, number, is.contains(number));
+  }
+
+  /** Says in a step that an object that nothing reached was in use, or that it was lost. */
+  private static void mark(StringBuilder step, int number, boolean used) {
+    int at = step.indexOf("{\"id\":" + number + ",");
+    if (at < 0) return;
+    String was = used ? ",\"gone\":true}" : ",\"flight\":true}";
+    int next = step.indexOf(",{\"id\":", at), said = step.indexOf(was, at);
+    if (said >= 0 && (next < 0 || said < next)) step.replace(said, said + was.length(), used ? ",\"flight\":true}" : ",\"gone\":true}");
+  }
+
+  /** The objects that the value of a return can be. A variable, or a field of what it leads to, says which one; of anything else it can be what the line has made and, unless it is a new, what its variables lead to, when its class allows it. */
+  private List<Integer> worth(Evaluator.Late late, String type, Set<Integer> made, Set<Integer> reached) {
+    String text = late.text();
+    if (text.matches("\\w+(\\.\\w+)*")) {
+      String[] path = text.split("\\.");
+      Integer number = names.get(path[0]);
+      int next = 1;
+      if (number == null && names.containsKey("this")) {
+        number = names.get("this");
+        next = 0;
+      }
+      for (; number != null && next < path.length; next++) {
+        ObjectReference object = objects.get(number);
+        Field field = object.referenceType().fieldByName(path[next]);
+        number = field != null && object.getValue(field) instanceof ObjectReference o ? numbers.get(o.uniqueID()) : null;
+      }
+      if (number != null) return List.of(number);
+    }
+    Set<Integer> all = new HashSet<>(made);
+    if (!text.startsWith("new ")) {
+      List<Integer> named = new ArrayList<>();
+      for (String word : text.split("\\W+")) if (names.containsKey(word)) named.add(names.get(word));
+      all.addAll(from(named));
+    }
+    // One of the JDK can have any other inside; one of the program, a text or a number is only itself.
+    boolean plain = types.contains(type) || type.startsWith("java.lang.") && !type.equals("java.lang.Object") && !type.equals("java.lang.Iterable") || type.startsWith("java.time.");
+    return all.stream().filter(number -> !reached.contains(number) && (!plain || is(objects.get(number).referenceType(), type))).sorted().toList();
+  }
+
+  private static boolean is(ReferenceType type, String name) {
+    if (type.name().equals(name)) return true;
+    if (type instanceof InterfaceType i) return i.superinterfaces().stream().anyMatch(up -> is(up, name));
+    return type instanceof ClassType c && (c.superclass() != null && is(c.superclass(), name) || c.interfaces().stream().anyMatch(up -> is(up, name)));
+  }
+
   /** Some objects, with the ones they lead to. */
-  private Set<Integer> from(List<Integer> some) {
-    Set<Integer> all = new HashSet<>(some);
+  private Set<Integer> from(List<Integer> some) { return reach(some.stream().map(objects::get).toList()); }
+
+  private Set<Integer> reach(List<ObjectReference> some) {
+    Set<Integer> all = new HashSet<>();
+    for (ObjectReference object : some) if (numbers.containsKey(object.uniqueID())) all.add(numbers.get(object.uniqueID()));
     Set<Long> seen = new HashSet<>();
-    Deque<ObjectReference> way = new ArrayDeque<>();
-    some.forEach(number -> way.add(objects.get(number)));
+    Deque<ObjectReference> way = new ArrayDeque<>(some);
     while (!way.isEmpty() && seen.size() < WIDE) {
       ObjectReference object = way.poll();
       if (!seen.add(object.uniqueID())) continue;
@@ -1129,14 +1275,18 @@ final class Tracer {
     String of = simple(type.interfaces().get(0).name());
     List<Field> fields = type.fields().stream().filter(f -> !f.isStatic()).toList();
     boolean own = types.contains(type.name().replaceFirst("\\$\\$Lambda.*$", ""));
-    Bodies.Function from = made.get(number);
+    // All the objects that one lambda gives are of one class: a loop makes several.
+    Bodies.Function from = made.get(type.name());
     if (own && from == null) {
-      // The one of the line that has just run. A loop makes several objects from the same one.
       List<Bodies.Function> like = lambdas.stream().filter(f -> f.target().equals(of) && f.captures().size() == fields.size()).toList();
-      List<Bodies.Function> here = like.stream().filter(f -> f.line() == now).toList();
+      // Its body is a method of the program, and says its line. The object can be seen for the first time much later than where it was made, as when a list had it.
+      Method body = body(type);
+      int line = like.stream().mapToInt(Bodies.Function::line).filter(n -> body != null && n <= body.location().lineNumber()).max().orElse(now);
+      List<Bodies.Function> here = like.stream().filter(f -> f.line() == line).toList();
       if (here.isEmpty()) here = like;
-      from = here.stream().filter(f -> !made.containsValue(f)).findFirst().orElse(here.isEmpty() ? null : here.get(0));
-      if (from != null) made.put(number, from);
+      from = written(body, line);
+      if (!here.contains(from)) from = here.stream().filter(f -> !made.containsValue(f)).findFirst().orElse(here.isEmpty() ? null : here.get(0));
+      if (from != null) made.put(type.name(), from);
     }
     StringBuilder b = new StringBuilder("\"id\":").append(number).append(",\"type\":").append(Runner.quote(of)).append(",\"lambda\":").append(from == null ? "{}" : "{\"line\":" + from.line() + ",\"text\":" + Runner.quote(from.text()) + "}").append(",\"fields\":[");
     for (int i = 0; i < fields.size(); i++) {
@@ -1144,6 +1294,43 @@ final class Tracer {
       b.append(i == 0 ? "" : ",").append('[').append(Runner.quote(from == null ? f.name() : from.captures().get(i))).append(',').append(Runner.quote(simple(f.typeName()))).append(',').append(Runner.quote(value(object.getValue(f), todo))).append(']');
     }
     return b.append(']').toString();
+  }
+
+  /** Of several lambdas in one line, the one of a body: the compiler numbers the bodies in the order in which they are written. Null when it does not say, as with one inside another. */
+  private Bodies.Function written(Method body, int line) {
+    if (body == null) return null;
+    List<Bodies.Function> all = lambdas.stream().filter(f -> f.line() == line && f.text().contains("->")).toList();
+    if (all.stream().anyMatch(f -> f.text().indexOf("->") != f.text().lastIndexOf("->"))) return null;
+    List<Method> bodies = body.declaringType().methods().stream().filter(m -> m.name().matches("lambda\\$.*\\$\\d+") && m.location() != null && m.location().lineNumber() == body.location().lineNumber())
+        .sorted(Comparator.comparingInt((Method m) -> Integer.parseInt(m.name().substring(m.name().lastIndexOf('$') + 1)))).toList();
+    return all.size() == bodies.size() ? all.get(bodies.indexOf(body)) : null;
+  }
+
+  /** The method with the body of a lambda, or null: a reference to a method has no body in the program. The class of the object names the method it calls. */
+  private Method body(ClassType type) {
+    Matcher name = Pattern.compile("lambda\\$[\\w$]+").matcher("");
+    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(type.constantPool()))) {
+      for (int i = 1, size = type.constantPoolCount(); i < size; i++) {
+        int tag = in.readUnsignedByte();
+        switch (tag) {
+          case 1 -> {
+            if (!name.reset(in.readUTF()).matches()) continue;
+            for (String owner : types) for (ReferenceType one : type.virtualMachine().classesByName(owner)) for (Method m : one.methodsByName(name.group())) return m;
+          }
+          case 3, 4, 9, 10, 11, 12, 17, 18 -> in.skipBytes(4);
+          case 5, 6 -> {
+            in.skipBytes(8);
+            i++;
+          }
+          case 7, 8, 16, 19, 20 -> in.skipBytes(2);
+          case 15 -> in.skipBytes(3);
+          default -> throw new IOException("constant pool tag " + tag);
+        }
+      }
+    } catch (IOException | UnsupportedOperationException unknown) {
+      // Then the line that has just run is what is left to go by.
+    }
+    return null;
   }
 
   /** What an exception carries: its message, its cause and the ones that were suppressed. */

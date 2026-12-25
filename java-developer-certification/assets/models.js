@@ -975,6 +975,7 @@ window.JAVA_MODELS = (() => {
     },
     'type-tree': {
       show: { panel: 'tree' },
+      asks: { 'control/25/c2': { panel: 'dispatch' } },
       scenes: [
         {
           program: '25/Pending',

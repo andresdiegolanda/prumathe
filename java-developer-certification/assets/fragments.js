@@ -738,7 +738,7 @@ window.JAVA_FRAGMENTS = {
   ]
  },
  "control/52/c1": {
-  "code": "import java.util.Locale;\nimport java.util.ResourceBundle;\n\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    Locale asked = Locale.JAPAN;\n    var t = ResourceBundle.getBundle(\n        \"Text\", asked);\n    String a = t.getString(\"a\");\n    String b = t.getString(\"b\");\n    System.out.println(a + b);\n  }\n}",
+  "code": "import java.util.Locale;\nimport java.util.ResourceBundle;\n\npublic class Main {\n  public static void main(String[] args) {\n    Locale.setDefault(Locale.ENGLISH);\n    Locale asked = Locale.JAPAN;\n    var t = ResourceBundle.getBundle(\n        \"Text\", asked);\n    System.out.print(t.getString(\"a\"));\n    System.out.println(t.getString(\"b\"));\n  }\n}",
   "kind": "prints",
   "out": "32\n"
  },

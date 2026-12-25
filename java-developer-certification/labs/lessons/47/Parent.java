@@ -22,9 +22,13 @@ public class Parent {
     m.level = 5;
     m.size = 5;
     var bytes = new ByteArrayOutputStream();
-    new ObjectOutputStream(bytes).writeObject(m);
+    try (var out = new ObjectOutputStream(bytes)) {
+      out.writeObject(m);
+    }
     System.out.println("read");
-    Middle back = (Middle) new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray())).readObject();
-    System.out.println("level " + back.level + ", size " + back.size);
+    try (var in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+      Middle back = (Middle) in.readObject();
+      System.out.println("level " + back.level + ", size " + back.size);
+    }
   }
 }

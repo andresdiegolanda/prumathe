@@ -116,3 +116,17 @@ Cuando un curso estrena una función del motor común o aprende algo sobre cómo
 
 Origen: Kafka 2.2.0 a 2.5.0 llevó su panorama a explicar lo que dibuja, a tener un recorrido por mecanismo, un glosario enlazado y lupas. Los otros cinco cursos siguieron con su panorama como estaba, hasta que el 7 de diciembre de 2026 se abrió una card por curso ([`tablero.md`](../../tablero.md)).
 Control: al cerrar una card de una función del motor común se buscan en el tablero las cards de los otros cursos; es revisión.
+
+### Una pregunta se contesta a ciegas antes de publicarla
+
+Quien revisa recibe el enunciado, el código y las opciones, sin la marca ni las devoluciones, escribe su respuesta y recién entonces la compara con la marcada y con lo que hizo el programa. Lo que escribe quien revisa lo contesta otro.
+
+Origen: las 100 preguntas de las formas de examen de Java SE 21 Developer 0.25.0; ninguna respuesta estaba mal marcada, y la lectura encontró cuatro que repetían a otra y devoluciones con un error ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
+Control: la revisión lleva una línea por pregunta: la respuesta a ciegas, la marcada y el registro.
+
+### Un medidor que dice "sin problemas" dice también cuánto midió
+
+Toda medida informa cuántos casos recorrió, y cero casos es una falla.
+
+Origen: en Java SE 21 Developer 0.24.0, tres corridas del panorama terminaron sin problemas y con cero estados: una opción mal escrita había filtrado todo. El control de las fichas de repaso dejaba pasar además una ficha salteada.
+Control: `scripts/test-visual.mjs` falla cuando no encuentra lo que tiene que medir.

@@ -14,11 +14,11 @@ A lesson is built with its model of three scenes, its lab, its three checkpoint 
 
 Una lección se construye con su modelo de tres escenas, su laboratorio, sus tres preguntas de control y su parte de la capa de examen ([TEACHING.md](TEACHING.md)). Falta construir: la elección entre el fragmento de una pregunta y el programa completo que lo envuelve.
 
-## The live viewer / El visor en vivo
+## The recorder / El grabador
 
-The recorder of the kit is built: `lab trace File.java` prints the recording of a program, and [TEACHING.md](TEACHING.md) says what it records. The live viewer is the same mechanism on the reader's machine: a page served by the kit at `127.0.0.1:18099` that draws a recording with the drawing of the course and steps forward and back. It also takes a file of the reader's own. The lab of lesson 00 will end by opening it, and each lab will say what to look at in it.
+The recorder of the kit and the live viewer that draws what it records are built: [TEACHING.md](TEACHING.md) says how they work.
 
-El grabador del kit está construido: `lab trace Archivo.java` imprime la grabación de un programa, y [TEACHING.md](TEACHING.md) dice qué graba. El visor en vivo es el mismo mecanismo en la máquina de quien cursa: una página que sirve el kit en `127.0.0.1:18099`, que dibuja una grabación con el dibujo del curso y avanza y retrocede. Recibe también un archivo propio. El laboratorio de la lección 00 va a terminar abriéndolo, y cada laboratorio va a decir qué mirar en él.
+El grabador del kit y el visor en vivo que dibuja lo que graba están construidos: [TEACHING.md](TEACHING.md) dice cómo funcionan.
 
 Still to solve in the recorder: it looks inside the common collections, and only when a model asks for it; of what any other object of the JDK keeps, it says who keeps it, with no arrow. When it records what each expression gives, it follows one loop in each line, with no jump in that line and with a condition, and it does not follow a line that finishes an expression and then calls a method of the program. With several threads it records one order, always the same, with at most four threads in a scene.
 

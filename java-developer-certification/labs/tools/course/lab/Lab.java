@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The command of the lab kit. It only dispatches: one case per command.
@@ -36,6 +37,8 @@ public final class Lab {
       case "record" -> record(folder(args));
       case "trace" -> trace(args);
       case "traces" -> traces(args);
+      case "visor" -> Visor.serve();
+      case "door" -> Visor.door(args[1]);
       default -> {
         System.err.println("Unknown command: " + command);
         help();
@@ -55,6 +58,7 @@ public final class Lab {
     System.out.println("                  tries, risks, functions, joins, logs; or inside (what a collection keeps) and pipes (what travels through a stream);");
     System.out.println("                  or threads (a program with several: one goes on at a time, always in the same order);");
     System.out.println("                  or io (its files, and what its streams, paths and bundles hold)");
+    System.out.println("lab visor, lab door HOST  serve the live viewer: the services recorder and visor of compose.yaml run them");
     System.out.println("lab record FOLDER write the record of a folder (maintenance)");
     System.out.println("lab traces FOLDER OUT [NAME [MORE]]  write the recordings of a folder as one script of the course (maintenance)");
     System.out.println("JDK " + Runtime.version());
@@ -65,7 +69,7 @@ public final class Lab {
       System.err.println("Say which file: lab trace lessons/01/Values.java");
       System.exit(2);
     }
-    System.out.println(Tracer.trace(Path.of(args[1]), Set.of(args).stream().filter(Tracer.MORE::contains).collect(Collectors.toSet())));
+    System.out.println(Tracer.trace(Path.of(args[1]), Stream.of(args).filter(Tracer.MORE::contains).collect(Collectors.toSet())));
   }
 
   /** The recordings of every program of a folder, under the name of the folder: 01/Values. The last argument names what else to record: tape,flow. */

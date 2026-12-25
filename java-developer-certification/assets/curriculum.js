@@ -99,6 +99,11 @@ window.JAVA_COURSE = (() => {
   const ASK = B('What is the result?', '¿Cuál es el resultado?');
   // A lab step: what to do, the command, and what to observe after it in the terminal.
   const T = (en, es) => ({ where: 'terminal', en, es });
+  // What to look at in the live viewer: a program of the lab and the step of its recording that the
+  // text talks about, named as a beat names it. sees says what the text states, as a path and its
+  // value (assets/lupas.js, look), and scripts/check.mjs compares it. show, when that program asks
+  // for another drawing than the one of its lesson.
+  const V = (en, es, program, see, sees = {}, show = null) => ({ where: 'visor', en, es, program, see, sees, ...(show ? { show } : {}) });
   const S = (title, text, command, ...observe) => ({ title, text, command, observe: observe.map((o) => (o.where ? o : T(o.en, o.es))) });
   // Every lab is typed in the terminal of the kit: its first step opens it, its last one leaves it.
   const OPEN = S(
@@ -195,9 +200,9 @@ window.JAVA_COURSE = (() => {
       ),
       S(
         B('Build the kit', 'Construí el kit'),
-        B('The first time, this downloads the image of the JDK of the course and builds the image of the kit on it. Nothing is installed on your machine outside Docker.', 'La primera vez, esto descarga la imagen del JDK del curso y construye sobre ella la imagen del kit. No se instala nada en tu máquina fuera de Docker.'),
+        B('The first time, this downloads the image of the JDK of the course and builds on it the two images of the kit, the one of the terminal and the one of the live viewer. Nothing is installed on your machine outside Docker.', 'La primera vez, esto descarga la imagen del JDK del curso y construye sobre ella las dos imágenes del kit, la de la terminal y la del visor en vivo. No se instala nada en tu máquina fuera de Docker.'),
         'docker compose build',
-        B('The build ends without errors and names the image java-certification-lab. A second run takes a moment: everything is already there.', 'El build termina sin errores y nombra la imagen java-certification-lab. Una segunda corrida tarda un momento: ya está todo.'),
+        B('The build ends without errors and names the two images, both java-certification-lab. A second run takes a moment: everything is already there.', 'El build termina sin errores y nombra las dos imágenes, las dos java-certification-lab. Una segunda corrida tarda un momento: ya está todo.'),
       ),
       S(
         B('Open the terminal of the kit', 'Abrí la terminal del kit'),
@@ -219,6 +224,13 @@ window.JAVA_COURSE = (() => {
       ),
       check(0, 1),
       LEAVE,
+      S(
+        B('Open the live viewer', 'Abrí el visor en vivo'),
+        B('From the labs folder, on your machine. The kit brings a page that records a program of lessons and draws it as the models do, with the code that is in your folder. When the command ends, open http://127.0.0.1:18099. From the next lesson on, each lab says what to look at in it. The kit guide, labs/README.md, says how to stop it.', 'Desde la carpeta labs, en tu máquina. El kit trae una página que graba un programa de lessons y lo dibuja como los modelos, con el código que hay en tu carpeta. Cuando termine el comando, abrí http://127.0.0.1:18099. Desde la lección que sigue, cada laboratorio dice qué mirar ahí. La guía del kit, labs/README.md, dice cómo se frena.'),
+        'docker compose up -d --wait visor',
+        B('Two containers, recorder and visor, and both end as Healthy.', 'Dos contenedores, recorder y visor, y los dos terminan en Healthy.'),
+        V('Choose Hello in lesson 00 and press Record. Walk to line 3: kit has its box in the frame of main, and what it holds is an arrow to "ready", on the heap. It is the drawing of the scenes, made now from your own run.', 'Elegí Hello en la lección 00 y tocá Grabar. Andá hasta la línea 3: kit tiene su caja en el marco de main, y lo que guarda es una flecha hacia "ready", en el montón. Es el dibujo de las escenas, hecho ahora con tu propia corrida.', '00/Hello.java', { after: 3, mark: ['kit', 'kit->'] }, { 'main.kit': '"ready" in the pool' }),
+      ),
     ],
     'jls-execution',
   );
@@ -299,6 +311,7 @@ window.JAVA_COURSE = (() => {
         B('This one creates a Book, fills its two fields and reads them through the variable.', 'Este crea un Book, llena sus dos campos y los lee a través de la variable.'),
         'cat lessons/01/Arrow.java\njava lessons/01/Arrow.java',
         B('310 Dune: both values were read by following the arrow of book.', '310 Dune: los dos valores se leyeron siguiendo la flecha de book.'),
+        V('When line 4 ends, the Book is already whole, with null and 0 in its two fields, before anybody writes in them. Lines 5 and 6 fill those boxes, and the arrow of book does not move.', 'Al terminar la línea 4, el Book ya está entero, con null y 0 en sus dos campos, antes de que nadie escriba en ellos. Las líneas 5 y 6 llenan esas cajas, y la flecha de book no se mueve.', '01/Arrow.java', { after: 4, mark: ['book.title', 'book.pages'] }, { 'main.book.title': 'null', 'main.book.pages': '0' }),
       ),
       S(
         B('Fields that nobody assigned', 'Campos que nadie asignó'),
@@ -389,6 +402,7 @@ window.JAVA_COURSE = (() => {
         B('Read the program and write down what it prints before running it. Only one of the two variables is used to change the name.', 'Leé el programa y anotá qué imprime antes de correrlo. Solo una de las dos variables se usa para cambiar el nombre.'),
         'cat lessons/02/Alias.java\njava lessons/02/Alias.java',
         B('Luz: second is another name for the Member of first.', 'Luz: second es otro nombre para el Member de first.'),
+        V('After line 6 two arrows end at the same Member. It has a single box name, and it already leads to "Luz", for first too. "Ana" is still drawn, in grey: no box leads to it.', 'Después de la línea 6 hay dos flechas que terminan en el mismo Member. Tiene una sola caja name, y ya lleva a "Luz", también para first. "Ana" sigue dibujado, en gris: ninguna caja lleva a él.', '02/Alias.java', { after: 6, mark: ['first.name', 'second'] }, { 'main.first == main.second': 'true', 'main.second.name': '"Luz" in the pool' }),
       ),
       S(
         B('== and the equals of Object', '== y el equals de Object'),
@@ -492,6 +506,7 @@ window.JAVA_COURSE = (() => {
         B('This method does not change the Loan it receives: it makes its parameter point at another one.', 'Este método no cambia el Loan que recibe: hace que su parámetro apunte a otro.'),
         'cat lessons/03/Replace.java\njava lessons/03/Replace.java',
         B('7: the Loan of main is the same as before, and the one with 30 days is lost when replace ends.', '7: el Loan de main es el mismo de antes, y el de 30 días se pierde cuando termina replace.'),
+        V('After line 9, with two frames open, l and loan stop pointing at the same place. Go on: when the frame of replace goes away, it takes the only arrow to the second Loan with it, and that box turns grey.', 'Después de la línea 9, con dos marcos abiertos, l y loan dejan de apuntar al mismo lugar. Seguí: cuando se va el marco de replace, se lleva la única flecha al segundo Loan, y esa caja se pone gris.', '03/Replace.java', { after: 9, mark: ['l', 'loan'] }, { 'replace.l == main.loan': 'false', 'main.loan.days': '7' }),
       ),
       S(
         B('A result that nobody stores', 'Un resultado que nadie guarda'),
@@ -588,6 +603,7 @@ window.JAVA_COURSE = (() => {
         B('second is assigned before the +=. Say what it prints after it.', 'second se asigna antes del +=. Decí qué imprime después.'),
         'cat lessons/04/Plus.java\njava lessons/04/Plus.java',
         B('Dune Du, and then false: first points at a new String, and second stayed with the old one. If first held null, += would throw nothing: joined to a text, a null is written null, and first would read nullne.', 'Dune Du, y después false: first apunta a un String nuevo, y second se quedó con el viejo. Si first guardara null, += no tiraría nada: unido a un texto, un null se escribe null, y first diría nullne.'),
+        V('After line 5 there are two Strings. "Du" is still in the pool, with the arrow of second. "Dune" is outside, because it was made while running, and first moved to it.', 'Después de la línea 5 hay dos String. "Du" sigue en el pool, con la flecha de second. "Dune" está afuera, porque se armó al correr, y first se mudó a él.', '04/Plus.java', { after: 5, mark: ['first->', 'second->'] }, { 'main.first': '"Dune"', 'main.second': '"Du" in the pool' }),
       ),
       check(4, 3),
       LEAVE,
@@ -664,6 +680,7 @@ window.JAVA_COURSE = (() => {
         B('Two Integer with 1000, and an int with 1000. Say what each of the three comparisons prints.', 'Dos Integer con 1000, y un int con 1000. Decí qué imprime cada una de las tres comparaciones.'),
         'cat lessons/05/Compare.java\njava lessons/05/Compare.java',
         B('false, true and true: two objects, the same number inside, and a comparison of numbers once one side is an int.', 'false, true y true: dos objetos, el mismo número adentro, y una comparación de números cuando uno de los lados es un int.'),
+        V('a and b lead to two Integer objects, each one with its own 1000, and c has the number in its box. Line 6 compares two arrows. Line 8 compares numbers, because one side is not an arrow.', 'a y b llevan a dos objetos Integer, cada uno con su 1000, y c tiene el número en su caja. La línea 6 compara dos flechas. La línea 8 compara números, porque de un lado no hay flecha.', '05/Compare.java', { after: 5, mark: ['a->', 'b->', 'c'] }, { 'main.a': 'Integer 1000', 'main.b': 'Integer 1000', 'main.a == main.b': 'false', 'main.c': '1000' }),
       ),
       S(
         B('The calls the compiler wrote', 'Las llamadas que escribió el compilador'),
@@ -779,6 +796,7 @@ window.JAVA_COURSE = (() => {
         B('copy is a clone of an array with one Book. Say whether the change made through copy is seen through shelf.', 'copy es un clon de un arreglo con un Book. Decí si el cambio hecho a través de copy se ve a través de shelf.'),
         'cat lessons/06/Copy.java\njava lessons/06/Copy.java',
         B('false, true and 96: two arrays, whose boxes hold the same arrow to the only Book. Arrays.fill puts the same value in every box: with objects, all the arrows lead to a single one. Arrays.setAll calls a function for each box, and that function can create another object each time.', 'false, true y 96: dos arreglos, cuyas cajas guardan la misma flecha hacia el único Book. Arrays.fill pone un mismo valor en todas las cajas: con objetos, todas las flechas llevan a uno solo. Arrays.setAll llama a una función por cada caja, y esa función puede crear otro objeto cada vez.'),
+        V('Two arrays, and a single Book. The box 0 of each one has an arrow, and the two end at the same object: the 96 written through copy is what shelf reads.', 'Dos arreglos, y un solo Book. La caja 0 de cada uno tiene una flecha, y las dos terminan en el mismo objeto: el 96 que se escribió por copy es el que lee shelf.', '06/Copy.java', { after: 5, mark: ['shelf[0]', 'copy[0]', 'shelf[0].pages'] }, { 'main.shelf == main.copy': 'false', 'main.shelf[0] == main.copy[0]': 'true', 'main.shelf[0].pages': '96' }),
       ),
       check(6, 4),
       LEAVE,
@@ -862,6 +880,7 @@ window.JAVA_COURSE = (() => {
         B('Two Loan objects that point at each other, and then two variables set to null.', 'Dos objetos Loan que se apuntan entre sí, y después dos variables puestas en null.'),
         'cat lessons/07/Island.java\njava lessons/07/Island.java',
         B('true, and then null null: the two objects still point at each other, and the program has no way back to them.', 'true, y después null null: los dos objetos se siguen apuntando, y el programa no tiene cómo volver a ellos.'),
+        V('After line 9 the two Loans turn grey, and the arrows between them are still drawn. The line at the bottom of the heap counts 2: arrows between objects do not save anybody if no variable leads to the first one.', 'Después de la línea 9 los dos Loan se ponen grises, y las flechas entre ellos siguen dibujadas. El renglón de abajo del montón cuenta 2: las flechas entre objetos no salvan a nadie si ninguna variable lleva al primero.', '07/Island.java', { after: 9, mark: ['lost', '@1', '@2'] }, { lost: '2', 'main.a': 'null', 'main.b': 'null' }),
       ),
       S(
         B('What a null reference can still do', 'Lo que una referencia null todavía puede hacer'),
@@ -962,6 +981,7 @@ window.JAVA_COURSE = (() => {
         B('Every line assigns a result that is wider than its variable, and there is no cast in sight. Follow pages: 10, by 1.5, over 4.', 'Cada línea asigna un resultado más ancho que su variable, y no hay ningún cast a la vista. Seguí a pages: 10, por 1.5, sobre 4.'),
         'cat lessons/08/Compound.java\njava lessons/08/Compound.java',
         B('16 3. pages *= 1.5 is pages = (int) (pages * 1.5), so 15; and 15 / 4 is an integer division, 3.', '16 3. pages *= 1.5 es pages = (int) (pages * 1.5), o sea 15; y 15 / 4 es una división entera, 3.'),
+        V('Line 7 goes up the ladder and comes back: pages rises to the rung of double to be multiplied by 1.5, and the cast that += and *= bring along takes it down to int. In line 4, stock does the same between short and int.', 'La línea 7 sube la escalera y vuelve: pages llega al escalón de double para multiplicarse por 1.5, y el cast que += y *= traen adentro la baja a int. En la línea 4, stock hace lo mismo entre short e int.', '08/Compound.java', { after: 7, mark: ['#int', '#double', 'pages'] }, { 'main.pages': '15', 'main.stock': '16' }),
       ),
       S(
         B('Past the largest int', 'Más allá del int más grande'),
@@ -1064,6 +1084,7 @@ window.JAVA_COURSE = (() => {
         B('Write down the value of i after each line. The last assignment is the one of the model.', 'Anotá el valor de i después de cada línea. La última asignación es la del modelo.'),
         'cat lessons/09/Increments.java\njava lessons/09/Increments.java',
         B('6 10 5, and then 5: i++ * 2 uses the 3, ++i * 2 uses the 5, and i = i++ changes nothing.', '6 10 5, y después 5: i++ * 2 usa el 3, ++i * 2 usa el 5, e i = i++ no cambia nada.'),
+        V('In line 7 the tape has two rows. i++ gives 5 and leaves i at 6; then the = stores that 5 again. The 6 did exist, for a moment, and nothing the program prints can show it.', 'En la línea 7 la cinta tiene dos renglones. i++ da 5 y deja i en 6; después el = vuelve a guardar ese 5. El 6 existió, un momento, y nada de lo que imprime el programa lo puede mostrar.', '09/Increments.java', { after: 7, mark: ['#1', '#2', 'i'] }, { 'main.i': '5' }),
       ),
       S(
         B('See who gets called', 'Mirá a quién se llama'),
@@ -1175,6 +1196,7 @@ window.JAVA_COURSE = (() => {
         B('Every call works on the same line. Keep the text on paper and change it with each one: delete and replace do not include their end either.', 'Cada llamada trabaja sobre el mismo line. Llevá el texto en papel y cambialo con cada una: delete y replace tampoco incluyen su final.'),
         'cat lessons/10/Builder.java\njava lessons/10/Builder.java',
         B('* Dune 310, June 310 8, and 013 enuJ. reverse changed the object as well: it did not make a copy. In delete and replace, an end beyond the length means up to the last character; a start beyond it throws, and so does deleteCharAt where there is no character.', '* Dune 310, June 310 8, y 013 enuJ. reverse también cambió el objeto: no hizo una copia. En delete y replace, un final más allá del largo quiere decir hasta el último carácter; un comienzo más allá tira una excepción, y deleteCharAt también, donde no hay un carácter.'),
+        V('From the first step to the last there is one object, and the arrow of line never moves. What changes is the text inside its box: after line 6 it reads June 310. Compare it with Clean, where every method leaves another String.', 'Del primer paso al último hay un solo objeto, y la flecha de line no se mueve nunca. Lo que cambia es el texto adentro de su caja: después de la línea 6 dice June 310. Comparalo con Clean, donde cada método deja otro String.', '10/Builder.java', { after: 6, mark: ['line', 'line->'] }, { 'main.line': '"June 310"' }),
       ),
       S(
         B('Two builders with the same text', 'Dos StringBuilder con el mismo texto'),
@@ -1270,6 +1292,7 @@ window.JAVA_COURSE = (() => {
         B('The same date all along. Say what each line prints; the last one adds two hours to 23:30, with no date to carry them to.', 'La misma fecha todo el tiempo. Decí qué imprime cada línea; la última le suma dos horas a las 23:30, sin una fecha a la que pasarlas.'),
         'cat lessons/11/Shift.java\njava lessons/11/Shift.java',
         B('2026-01-31, then 2026-02-28 2025-12-31, then 01:30: a LocalTime goes past midnight and starts again.', '2026-01-31, después 2026-02-28 2025-12-31, después 01:30: un LocalTime pasa la medianoche y vuelve a empezar.'),
+        V('After line 6 the timeline has two dates. 2026-02-01 is the answer of plusDays, and its name is not there, because no variable received it. The arrow of day still goes to 31 January.', 'Después de la línea 6 la línea de tiempo tiene dos fechas. 2026-02-01 es lo que contestó plusDays, y no lleva nombre, porque ninguna variable la recibió. La flecha de day sigue yendo al 31 de enero.', '11/Shift.java', { after: 6, mark: ['#2026-02-01', '#2026-01-31', 'day'] }, { 'main.day': '"2026-01-31"' }),
       ),
       S(
         B('A day that does not exist', 'Un día que no existe'),
@@ -1382,6 +1405,7 @@ window.JAVA_COURSE = (() => {
         B('First the night of October, and in the last line the one of March. Say which hour the clock shows after adding one hour to 02:30.', 'Primero la noche de octubre, y en la última línea la de marzo. Decí qué hora muestra el reloj después de sumarle una hora a las 02:30.'),
         'cat lessons/12/Twice.java\njava lessons/12/Twice.java',
         B('02:30 02:30, +02:00 +01:00 and 03:30. The same hour twice, with another offset; and the 02:30 of March, which does not exist, moved to 03:30.', '02:30 02:30, +02:00 +01:00 y 03:30. La misma hora dos veces, con otro desfase; y las 02:30 de marzo, que no existen, corridas a las 03:30.'),
+        V('Look at the two rulers. On the one of UTC, first and second are an hour apart. On the one of Europe/Rome the clock goes back from 03:00 to 02:00, and the two of them read 02:30.', 'Mirá las dos reglas. En la de UTC, first y second están a una hora de distancia. En la de Europe/Rome el reloj vuelve de las 03:00 a las 02:00, y las dos marcan 02:30.', '12/Twice.java', { after: 7, mark: ['#first', '#second'] }, { 'main.first': '"2026-10-25T02:30+02:00[Europe/Rome]"', 'main.second': '"2026-10-25T02:30+01:00[Europe/Rome]"' }),
       ),
       S(
         B('Equal in what', 'Iguales en qué'),
@@ -1470,6 +1494,7 @@ window.JAVA_COURSE = (() => {
         B('The same switch with three values. Two labels share a body, default is in the middle, and there is only one break. Write what each day prints.', 'El mismo switch con tres valores. Dos etiquetas comparten cuerpo, default está en el medio, y hay un solo break. Escribí qué imprime cada día.'),
         'cat lessons/13/Falls.java\njava lessons/13/Falls.java',
         B('day 1: start. day 3: middle. day 9: other and middle: it enters at default and falls into case 3.', 'day 1: start. day 3: middle. day 9: other y middle: entra por default y cae en case 3.'),
+        V('Go to the third call, the one with 9. The way goes in by default, which is in the middle, and with no break it falls into case 3. No label was compared for that: the drawing says so if you select it.', 'Andá a la tercera llamada, la del 9. El camino entra por default, que está en el medio, y sin un break cae en case 3. Para eso no se comparó ninguna etiqueta: el dibujo lo dice si la elegís.', '13/Falls.java', { after: [18, 2], mark: ['#15', '#17'] }, { out: 'day 1\n  start\nday 3\n  middle\nday 9\n  other\n  middle\n' }),
       ),
       S(
         B('A switch in a return', 'Un switch en un return'),
@@ -1572,6 +1597,7 @@ window.JAVA_COURSE = (() => {
         B('Rows and seats. Follow the two jumps on paper: one cuts a row, the other cuts everything.', 'Filas y asientos. Seguí los dos saltos en papel: uno corta una fila, el otro corta todo.'),
         'cat lessons/14/Labels.java\njava lessons/14/Labels.java',
         B('1 1 and 2 1. At seat 2 it goes on with the next row; in row 3 it leaves both loops before printing.', '1 1 y 2 1. En el asiento 2 sigue con la fila siguiente; en la fila 3 sale de los dos bucles antes de imprimir.'),
+        V('The panel has a row for each turn. Turn 1 of the outer loop was cut in its second seat by continue outer: the inner loop did not get to 3. Follow it to row 3, and see who cuts there.', 'El panel tiene un renglón por vuelta. A la vuelta 1 del bucle de afuera la cortó continue outer en su segundo asiento: el de adentro no llegó al 3. Seguí hasta la fila 3, y mirá quién corta ahí.', '14/Labels.java', { after: [4, 2], mark: ['#1', '#1.2'] }, { 'main.row': '2', out: '1 1\n' }),
       ),
       S(
         B('Zero turns or one', 'Cero vueltas o una'),
@@ -1679,6 +1705,7 @@ window.JAVA_COURSE = (() => {
         B('Two blocks, a field that calls a method, and the constructor in the middle of the class. Write the eight lines before running it.', 'Dos bloques, un campo que llama a un método, y el constructor en el medio de la clase. Escribí las ocho líneas antes de correrlo.'),
         'cat lessons/15/Steps.java\njava lessons/15/Steps.java',
         B('The same four lines twice: block one, limit starts at 3, block two, and then constructor, with limit 4. The constructor is written above the field and runs after it.', 'Dos veces las mismas cuatro líneas: block one, limit starts at 3, block two, y después constructor, con limit 4. El constructor está escrito arriba del campo y corre después.'),
+        V('Each row of the panel is one thing that ran, in its order, and the last one is the constructor. limit was written three times: the 0 of the defaults, the 3 of its initializer and the 4 of the block. The number beside its box says which row wrote last.', 'Cada renglón del panel es una cosa que corrió, en su orden, y el último es el constructor. limit se escribió tres veces: el 0 de los valores por defecto, el 3 de su inicializador y el 4 del bloque. El número al lado de su caja dice qué renglón escribió último.', '15/Steps.java', { after: 12, mark: ['#1', '#3', '#4', '#5'] }, { 'new Member.this.limit': '4' }),
       ),
       S(
         B('Three constructors, one object', 'Tres constructores, un objeto'),
@@ -1792,6 +1819,7 @@ window.JAVA_COURSE = (() => {
         B('MAX is static final with a constant; days is only static. When does Rules is initialized come out?', 'MAX es static final con una constante; days es solo static. ¿Cuándo sale Rules is initialized?'),
         'cat lessons/16/Lazy.java\njava lessons/16/Lazy.java',
         B('3, now days, and only then Rules is initialized, followed by 14 and 14.', '3, now days, y recién ahí Rules is initialized, seguido de 14 y 14.'),
+        V('Line 4 has read MAX, and the area of the classes still has no Rules. Its box shows up in line 6, with days at 0: a static field also starts at its default value, and the 14 comes one step later.', 'La línea 4 ya leyó MAX, y en la zona de clases todavía no está Rules. Su caja aparece en la línea 6, con days en 0: un campo estático también arranca en su valor por defecto, y el 14 llega un paso después.', '16/Lazy.java', { calling: 6, mark: ['class Rules', 'Rules.days'] }, { 'Rules.days': '0', 'Rules.MAX': '3', out: '3\nnow days\n' }),
       ),
       S(
         B('Two calls on null', 'Dos llamadas sobre null'),
@@ -1883,6 +1911,7 @@ window.JAVA_COURSE = (() => {
         B('Four calls to pages, with no argument, one, two, and an array. Say which method takes each one.', 'Cuatro llamadas a pages, sin argumentos, con uno, con dos y con un arreglo. Decí qué método recibe cada una.'),
         'cat lessons/17/Varargs.java\njava lessons/17/Varargs.java',
         B('int... 0, Object, int... 2 and int... 3. With one int, boxing it into an Object comes before varargs. The array goes in as it is, in phase 1: an int[] is an Object too, and int[] is more specific.', 'int... 0, Object, int... 2 e int... 3. Con un solo int, envolverlo en un Object está antes que varargs. El arreglo entra tal cual, en la fase 1: un int[] también es un Object, e int[] es más específico.'),
+        V('For line 4 the search stops at phase 2: boxed, the 310 is an Object, so nobody gets to look at int..., which is in phase 3. In lines 3 and 5 there is nothing in the first two, and it does get there.', 'Para la línea 4 la búsqueda termina en la fase 2: envuelto, el 310 es un Object, así que nadie llega a mirar int..., que está en la fase 3. En las líneas 3 y 5 no hay nada en las dos primeras, y ahí sí se llega.', '17/Varargs.java', { calling: 4, mark: ['#2', '#phase3', '#result'] }, { frames: 'main > pages', 'pages.one': 'Integer 310' }),
       ),
       S(
         B('From int to Long there is no way', 'De int a Long no hay camino'),
@@ -1993,6 +2022,7 @@ window.JAVA_COURSE = (() => {
         B('Two final variables whose objects change. Does it compile?', 'Dos variables final cuyos objetos cambian. ¿Compila?'),
         'cat lessons/18/Fixed.java\njava lessons/18/Fixed.java',
         B('Dune! and 7. final forbids another assignment to the variable; the object it points at goes on being as mutable as before.', 'Dune! y 7. final prohíbe otra asignación a la variable; el objeto al que apunta sigue siendo tan mutable como antes.'),
+        V('final is about the boxes title and days: walk the whole recording, and their arrows never move. What changes is at the other end: the text of the StringBuilder in line 4, and the box 0 of the array in line 7.', 'final habla de las cajas title y days: recorré toda la grabación, y sus flechas no se mueven nunca. Lo que cambia está en la otra punta: el texto del StringBuilder en la línea 4, y la caja 0 del arreglo en la línea 7.', '18/Fixed.java', { after: 7, mark: ['title', 'days', 'days[0]'] }, { 'main.days[0]': '7', 'main.title': '"Dune!"' }),
       ),
       S(
         B('A copy that does not change', 'Una copia que no cambia'),
@@ -2086,6 +2116,7 @@ window.JAVA_COURSE = (() => {
         B('Shelf stores the list as it comes; Safe, a copy. Then the original changes.', 'Shelf guarda la lista como viene; Safe, una copia. Después cambia la original.'),
         'cat lessons/19/WithList.java\njava lessons/19/WithList.java',
         B('Shelf[titles=[Dune, Emma]] Safe[titles=[Dune]]. One line in the compact constructor is the difference.', 'Shelf[titles=[Dune, Emma]] Safe[titles=[Dune]]. La diferencia es una línea en el constructor compacto.'),
+        V('Follow the two fields called titles. The one of Shelf goes to the same ArrayList as the variable titles of main, so Emma got into it too. The one of Safe goes to another list, the one that List.copyOf made.', 'Seguí los dos campos que se llaman titles. El de Shelf va al mismo ArrayList que la variable titles de main, así que Emma también le entró. El de Safe va a otra lista, la que hizo List.copyOf.', '19/WithList.java', { after: 9, mark: ['shelf.titles', 'safe.titles'] }, { 'main.shelf.titles == main.titles': 'true', 'main.safe.titles == main.titles': 'false' }),
       ),
       S(
         B('What a record does not admit', 'Lo que un record no admite'),
@@ -2174,6 +2205,7 @@ window.JAVA_COURSE = (() => {
         B('Two private fields, two constructors and two methods. values() goes through the constants. Write the three lines.', 'Dos campos private, dos constructores y dos métodos. values() recorre las constantes. Escribí las tres líneas.'),
         'cat lessons/20/Fields.java\njava lessons/20/Fields.java',
         B('0 BOOK 21 true, 1 MAP 7 false and 2 FILM 3 false. MAP(7) goes into the constructor with one int, which calls the other one.', '0 BOOK 21 true, 1 MAP 7 false y 2 FILM 3 false. MAP(7) entra en el constructor de un int, que llama al otro.'),
+        V('The three constants are static fields of Kind, and they are filled one at a time. With the constructor of MAP open, BOOK already has its object, and MAP and FILM are still null. main has not finished its first line.', 'Las tres constantes son campos estáticos de Kind, y se llenan de a una. Con el constructor de MAP abierto, BOOK ya tiene su objeto, y MAP y FILM siguen en null. main no terminó su primera línea.', '20/Fields.java', { calling: 11, mark: ['class Kind', 'Kind.BOOK', 'Kind.MAP'] }, { 'Kind.BOOK': 'Kind', 'Kind.MAP': 'null', 'Kind.FILM': 'null' }),
       ),
       S(
         B('Constructors before the static block', 'Constructores antes que el bloque estático'),
@@ -2280,6 +2312,7 @@ window.JAVA_COURSE = (() => {
         B('Two shelves, slots created from outside and from inside, and a static nested class. Predict the three lines.', 'Dos estantes, lugares creados desde afuera y desde adentro, y una anidada estática. Predecí las tres líneas.'),
         'cat lessons/21/Create.java\njava lessons/21/Create.java',
         B('C1 B1, B2 and red. one sees the change of room because it has an arrow to a, not a copy. Inside a method of Shelf, new Slot() uses this as the outer object.', 'C1 B1, B2 y red. one ve el cambio de room porque tiene una flecha hacia a, no una copia. Adentro de un método de Shelf, new Slot() usa this como objeto exterior.'),
+        V('Each Slot has one box more than its source: the hidden arrow to its Shelf. The one of one goes to a and the one of two goes to b, and that is where place() finds room. Go on to line 10: Label has no such box.', 'Cada Slot tiene una caja más que su fuente: la flecha oculta hacia su Shelf. La de one va a a y la de two va a b, y por ahí encuentra place() el campo room. Seguí hasta la línea 10: Label no tiene esa caja.', '21/Create.java', { after: 7, mark: ['one.this$0', 'two.this$0'] }, { 'main.one.this$0 == main.a': 'true', 'main.two.this$0 == main.b': 'true', 'main.a.room': '"C" in the pool' }),
       ),
       S(
         B('See the hidden arrow', 'Ver la flecha oculta'),
@@ -2405,6 +2438,7 @@ window.JAVA_COURSE = (() => {
         B('Item\'s constructor calls label(), which Book overrides to return its title. Predict the two lines.', 'El constructor de Item llama a label(), que Book sobrescribe para devolver su title. Predecí las dos líneas.'),
         'cat lessons/22/Early.java\njava lessons/22/Early.java',
         B('Item sees null, and then main sees Dune. Book\'s method ran before its field was initialized.', 'Item sees null, y después main sees Dune. El método de Book corrió antes que el inicializador de su campo.'),
+        V('Two constructors are open for the same object, and a third frame, label, is the version of Book. The object already has its layer of Book, with title in null: the line that gives it "Dune" is still waiting for the constructor of Item to end.', 'Hay dos constructores abiertos para el mismo objeto, y un tercer marco, label, que es el de la versión de Book. El objeto ya tiene su capa de Book, con title en null: la línea que le da "Dune" todavía espera que termine el constructor de Item.', '22/Early.java', { calling: 10, mark: ['@1', 'line'] }, { 'label.this.title': 'null', frames: 'main > new Book > new Item > label' }),
       ),
       S(
         B('A superclass that asks for something', 'Una superclase que pide algo'),
@@ -2491,6 +2525,7 @@ window.JAVA_COURSE = (() => {
         B('An array of Item holds an Item, a Book and a Comic, and one line asks each of them for the same thing. Write the three lines it prints.', 'Un arreglo de Item guarda un Item, un Book y un Comic, y una sola línea les pide lo mismo a todos. Escribí las tres líneas que imprime.'),
         'cat lessons/23/Calls.java\njava lessons/23/Calls.java',
         B('item 21, then book, item 21, then book, item 7. Comic writes no label(), so Book\'s runs, and super.label() goes one class further up.', 'item 21, después book, item 21, después book, item 7. Comic no escribe label(), así que corre el de Book, y super.label() va una clase más arriba.'),
+        V('Go to the last turn, where the object is a Comic. For days() the search starts in Comic and ends there. A few steps before, label() had gone past Comic, which does not write it, and stopped at Book. The declared type, Item, chose neither.', 'Andá a la última vuelta, donde el objeto es un Comic. Para days() la búsqueda empieza en Comic y termina ahí. Un rato antes, label() había pasado de largo por Comic, que no lo escribe, y paró en Book. El tipo declarado, Item, no eligió ninguno de los dos.', '23/Calls.java', { calling: [4, 6], mark: ['#call', '#Comic', '#result'] }, { frames: 'main > days', 'main.item': 'Comic' }),
       ),
       S(
         B('What the label does not offer', 'Lo que la etiqueta no ofrece'),
@@ -2596,6 +2631,7 @@ window.JAVA_COURSE = (() => {
         B('hashCode and equals print a line each time they are called. Follow what the set is asked and say when equals is not called.', 'hashCode y equals imprimen una línea cada vez que los llaman. Seguí las tres preguntas al conjunto y decí cuándo no se llama a equals.'),
         'cat lessons/24/Asks.java\njava lessons/24/Asks.java',
         B('hashCode of Dune when adding; hashCode and equals of Dune when looking for an equal one, and true; only hashCode of Emma, and false: there was nothing under its number.', 'hashCode of Dune al agregar; hashCode y equals de Dune al buscar uno igual, y true; solo hashCode of Emma, y false: no había nada con su número.'),
+        V('In line 9 two frames open that no line of yours calls: hashCode, and after it equals. In that one, this is the new Book and o is the one that was already in the set: two objects with the same title.', 'En la línea 9 se abren dos marcos que ninguna línea tuya llama: hashCode, y después equals. En ese, this es el Book nuevo y o es el que ya estaba en el conjunto: dos objetos con el mismo título.', '24/Asks.java', { after: [27, 2], mark: ['o', 'o->'] }, { frames: 'main > equals', 'equals.this == equals.o': 'false', 'equals.o.title': '"Dune" in the pool' }, { panel: 'told' }),
       ),
       S(
         B('Two signatures that look right', 'Dos firmas que parecen bien'),
@@ -2696,6 +2732,7 @@ window.JAVA_COURSE = (() => {
         B('Item leaves two methods pending and has a constructor; Book writes one of them and stays abstract; Comic writes the other. Does any of Item\'s code run?', 'Item deja dos métodos pendientes y tiene un constructor; Book escribe uno y sigue siendo abstract; Comic escribe el otro. ¿Corre algo de Item?'),
         'cat lessons/25/Levels.java\njava lessons/25/Levels.java',
         B('building an item and comic 21. There is no new Item(), and still its constructor runs, for Item\'s layer inside the Comic.', 'building an item y comic 21. No hay ningún new Item(), y aun así corre su constructor, para la capa de Item adentro del Comic.'),
+        V('The tree says what each level brings and what it leaves pending: Item, two methods; Book, one of them; Comic, the other. There is a single object, a Comic, and to build it three constructors were open at the same time.', 'El árbol dice qué aporta y qué deja pendiente cada nivel: Item, dos métodos; Book, uno de ellos; Comic, el otro. Hay un solo objeto, un Comic, y para armarlo hubo tres constructores abiertos a la vez.', '25/Levels.java', { after: 10, mark: ['#Item', '#Comic', 'out'] }, { frames: 'main > new Comic > new Book > new Item', 'heap.Comic': '1', out: 'building an item\n' }),
       ),
       S(
         B('Words that exclude each other', 'Palabras que se excluyen'),
@@ -2801,6 +2838,7 @@ window.JAVA_COURSE = (() => {
         B('Item permits a record, an enum and a non-sealed class. The program asks each class whether it is sealed, and then goes through three objects. Predict the five lines.', 'Item permite un record, un enum y una clase non-sealed. El programa le pregunta a cada clase si es sealed, y después recorre tres objetos. Predecí las cinco líneas.'),
         'cat lessons/26/Tree.java\njava lessons/26/Tree.java',
         B('true 3, false true, 21, 7 and 3. Neither the record nor the enum says final: they already are. And CityMap, which is not on the list, gets in through Map.', 'true 3, false true, 21, 7 y 3. Ni el record ni el enum dicen final: ya lo son. Y CityMap, que no está en la lista, entra por Map.'),
+        V('Select each type of the tree and read its door. Book and Kind are final without writing it, one for being a record and the other for being an enum. Map says non-sealed: the door is open again below it, and CityMap goes in there.', 'Elegí cada tipo del árbol y leé su puerta. Book y Kind son final sin escribirlo, uno por ser un record y el otro por ser un enum. Map dice non-sealed: debajo la puerta vuelve a estar abierta, y por ahí entra CityMap.', '26/Tree.java', { after: 5, mark: ['#Book', '#Kind', '#Map', '#CityMap'] }, { 'heap.CityMap': '1', 'heap.Kind': '2' }),
       ),
       S(
         B('One with no modifier, one with no permission', 'Una sin palabra, otra sin permiso'),
@@ -2906,6 +2944,7 @@ window.JAVA_COURSE = (() => {
         B('One object is given several labels. Look for the cast that compiles and fails.', 'Un objeto pasa por cuatro cambios de etiqueta. Tres funcionan. Buscá el que compila y falla.'),
         'cat lessons/27/Fails.java\njava lessons/27/Fails.java',
         B('true, 48 and then ClassCastException: class Comic cannot be cast to class Map. The message names the class of the object, not the type of the variable.', 'true, 48 y después ClassCastException: class Comic cannot be cast to class Map. El mensaje nombra la clase del objeto, no el tipo de la variable.'),
+        V('The object is a Comic from the first line to the last. The panel marks the labels that fit it: Comic, Book, Item and Object. Map is not one of them, and line 8 asks for that one. The compiler let it through because any is an Object.', 'El objeto es un Comic desde la primera línea hasta la última. El panel marca las etiquetas que le quedan: Comic, Book, Item y Object. Map no está entre ellas, y la línea 8 pide esa. El compilador la dejó pasar porque any es un Object.', '27/Fails.java', { end: true, mark: ['#Map', '#result', 'any'] }, { exception: 'ClassCastException', 'main.any': 'Comic' }),
       ),
       S(
         B('Questions with only one answer', 'Preguntas con una sola respuesta'),
@@ -3011,6 +3050,7 @@ window.JAVA_COURSE = (() => {
         B('The program compares the class of a List<String> with that of a List<Integer>, and prints its name. Predict the three lines.', 'El programa compara la clase de un List<String> con la de un List<Integer>, e imprime su nombre. Predecí las tres líneas.'),
         'cat lessons/28/Erasure.java\njava lessons/28/Erasure.java',
         B('true, java.util.ArrayList and Dune. The name of the class says nothing about String.', 'true, java.util.ArrayList y Dune. El nombre de la clase no dice nada de String.'),
+        V('The two planes, one above the other. For the compiler, titles is a List<String> and days a List<Integer>. Below, with the program running, the two are List, and their objects are both ArrayList.', 'Los dos planos, uno arriba del otro. Para el compilador, titles es una List<String> y days una List<Integer>. Abajo, con el programa corriendo, las dos son List, y sus objetos son los dos ArrayList.', '28/Erasure.java', { after: 7, mark: ['#titles', '#days'] }, { 'main.titles': 'ArrayList', 'main.days': 'ArrayList', 'main.titles == main.days': 'false' }),
       ),
       S(
         B('The cast nobody wrote', 'El cast que nadie escribió'),
@@ -3130,6 +3170,7 @@ window.JAVA_COURSE = (() => {
         B('Nobody catches this one. Before running it, say which of the four texts gets printed. Then read the trace from top to bottom.', 'A esta no la captura nadie. Antes de correrlo, decí cuál de los cuatro textos se llega a imprimir. Después leé la traza de arriba hacia abajo.'),
         'cat lessons/29/Trace.java\njava lessons/29/Trace.java',
         B('open, and then the exception: only 3 copies. The first at is the line that threw it, in take; the ones below are the lines that were waiting, in lend and in main.', 'open, y después la excepción: only 3 copies. El primer at es la línea que la tiró, en take; los de abajo son las líneas que esperaban, en lend y en main.'),
+        V('The trace in the terminal is this drawing in words. When line 14 throws there are three frames open, and the panel names them in the same order: take, lend, main. Keep pressing Step, and see each one go away because it has no catch.', 'La traza de la terminal es este dibujo contado en palabras. Cuando tira la línea 14 hay tres marcos abiertos, y el panel los nombra en el mismo orden: take, lend, main. Seguí tocando Paso, y mirá cómo se va cada uno porque no tiene un catch.', '29/Trace.java', { end: true, mark: ['#exception', '#take', '#lend', '#main'] }, { frames: 'main > lend > take', exception: 'IllegalStateException' }),
       ),
       S(
         B('Two ways to answer', 'Dos maneras de responder'),
@@ -3253,6 +3294,7 @@ window.JAVA_COURSE = (() => {
         B('Three methods with a return in the try and something in the finally. In which ones does the finally change what main sees?', 'Tres métodos con un return en el try y algo en el finally. ¿En cuáles el finally cambia lo que ve main?'),
         'cat lessons/30/Returns.java\njava lessons/30/Returns.java',
         B('21, 0 and 14. In the first one the value was already waiting. In the second one what waited was an arrow, and the object changed. In the third one there are two returns, and the last one counts.', '21, 0 y 14. En el primero el valor ya estaba esperando. En el segundo lo que esperaba era una flecha, y el objeto cambió. En el tercero hay dos return, y vale el último.'),
+        V('After line 13, days already holds 0, and the panel says that the 21 is waiting for the finally: return had taken a copy before. In object(), what waits is an arrow, and the finally changes the object at its end.', 'Después de la línea 13, days ya guarda 0, y el panel dice que el 21 está esperando al finally: return se había llevado una copia antes. En object() lo que espera es una flecha, y el finally cambia el objeto que está en la punta.', '30/Returns.java', { after: 13, mark: ['days', '#finally', '#result'] }, { 'value.days': '0', frames: 'main > value' }),
       ),
       S(
         B('The real problem, hidden', 'El verdadero problema, tapado'),
@@ -3348,6 +3390,7 @@ window.JAVA_COURSE = (() => {
         B('The block throws, and so do both calls to close(). In the second try only the calls to close() fail. For each one, say which exception gets out and which ones it carries.', 'El bloque tira, y los dos close() también. En el segundo try fallan solo los close(). Para cada uno, decí qué excepción sale y cuáles lleva.'),
         'cat lessons/31/Carried.java\njava lessons/31/Carried.java',
         B('torn page carries maps is stuck and novels is stuck, in the order in which they were closed. In the second one maps is stuck gets out, and the trace shows the other one as Suppressed.', 'torn page lleva maps is stuck y novels is stuck, en el orden en que se cerraron. En el segundo sale maps is stuck, y la traza muestra la otra como Suppressed.'),
+        V('When the catch gets the exception, the panel has the three: torn page is the one that gets out, and the ones of the two close() are inside it, as suppressed, maps first and novels after, the reverse of how they were opened.', 'Cuando el catch recibe la excepción, el panel tiene las tres: torn page es la que sale, y las de los dos close() van adentro de ella, como suprimidas, primero maps y después novels, al revés de como se abrieron.', '31/Carried.java', { after: 5, mark: ['#torn page', '#maps is stuck', '#novels is stuck'] }, { 'main.e': 'IllegalStateException', out: '' }),
       ),
       S(
         B('One that never opens', 'Uno que no llega a abrirse'),
@@ -3458,6 +3501,7 @@ window.JAVA_COURSE = (() => {
         B('The logger is at ALL, and even so one of the config messages is not printed. The format of the messages is set in a property, so that they have no date.', 'El logger está en ALL, y aun así uno de los config no se imprime. El formato de los mensajes se fija en una propiedad, para que no tengan fecha.'),
         'cat lessons/32/Plain.java\njava lessons/32/Plain.java',
         B('Only CONFIG: after. before came while the handler was still at INFO, and never is FINE.', 'Solo CONFIG: after. before llegó cuando el manejador todavía estaba en INFO, y never es FINE.'),
+        V('Each message goes through two gates. "before" passes the one of the logger, which lets everything in, and stops at the one of the handler, still at INFO. In line 17 the second one is already at CONFIG, and "after" goes through both.', 'Cada mensaje pasa por dos puertas. "before" pasa la del logger, que deja entrar todo, y se frena en la del manejador, que sigue en INFO. En la línea 17 la segunda ya está en CONFIG, y "after" pasa por las dos.', '32/Plain.java', { after: 15, mark: ['#logger', '#handler', '#result'] }, { out: '' }),
       ),
       S(
         B('A family of loggers', 'Una familia de loggers'),
@@ -3564,6 +3608,7 @@ window.JAVA_COURSE = (() => {
         B('A list of tasks that nobody runs until the end. For name, count and limit, say whether the lambda sees the value from before or the last one.', 'Una lista de tareas que nadie corre hasta el final. Para name, count y limit, decí si la lambda ve el valor de antes o el último.'),
         'cat lessons/33/Keeps.java\njava lessons/33/Keeps.java',
         B('nothing has run yet, Emma, Bruno and 1 14. Each name was copied. With count, what was copied is the arrow to the array, whose box did change. And limit is a field: the last value.', 'nothing has run yet, Emma, Bruno y 1 14. Cada name se copió. De count se copió la flecha al arreglo, cuya caja sí cambió. Y limit es un campo: el último valor.'),
+        V('Look at the object of the third task: it has a box count, and its arrow goes to the same array as the count of main. The first two had name instead, each one with its own text. limit is in none of them: it is a field, and the lambda reads it when it runs.', 'Mirá el objeto de la tercera tarea: tiene una caja count, y su flecha va al mismo arreglo que el count de main. Las dos primeras tenían name, cada una con su texto. limit no está en ninguna: es un campo, y la lambda lo lee cuando corre.', '33/Keeps.java', { calling: [15, 3], mark: ['task->', 'count'] }, { 'main.task.count == main.count': 'true', 'Keeps.limit': '14' }),
       ),
       S(
         B('Variables that change', 'Variables que cambian'),
@@ -3683,6 +3728,7 @@ window.JAVA_COURSE = (() => {
         B('Six references. For each one, write the lambda it replaces. Then look at title, which changes before anyone calls.', 'Seis referencias. Para cada una, escribí la lambda que reemplaza. Después mirá title, que cambia antes de que alguien llame.'),
         'cat lessons/34/Four.java\njava lessons/34/Four.java',
         B('21 4 7 and 3 ammE 3. bound kept the String that title had at the time, Dune: 4. unbound receives the String when it is called: Ulysses, 7. int[]::new receives the length.', '21 4 7 y 3 ammE 3. bound se quedó con el String que tenía title, Dune: 4. unbound recibe el String cuando la llaman: Ulysses, 7. int[]::new recibe el largo.'),
+        V('After line 15, title already goes to "Ulysses", and the object of bound still has its own arrow to "Dune": title::length took it when it was made. unbound has no box at all, because it waits for the String of each call.', 'Después de la línea 15, title ya va a "Ulysses", y el objeto de bound conserva su propia flecha a "Dune": title::length se la llevó cuando se armó. unbound no tiene ninguna caja, porque espera el String de cada llamada.', '34/Four.java', { after: 15, mark: ['title', 'bound.title'] }, { 'main.title': '"Ulysses" in the pool', 'main.bound.title': '"Dune" in the pool' }),
       ),
       S(
         B('A reference with two owners', 'Una referencia con dos dueños'),
@@ -3777,6 +3823,7 @@ window.JAVA_COURSE = (() => {
         B('clear() on a view of two boxes. There is also a view that only reads, and a copy. Which of the three lists change?', 'clear() sobre una vista de dos cajas. Hay además una vista que solo lee, y una copia. ¿Cuáles de las tres listas cambian?'),
         'cat lessons/35/Views.java\njava lessons/35/Views.java',
         B('[Emma, Odas] twice, and the copy with its four elements. unmodifiableList stops you from changing the list through it, but it does not stop the list from changing.', '[Emma, Odas] dos veces, y la copia con sus cuatro elementos. unmodifiableList no te deja cambiar la lista por ella, pero no impide que la lista cambie.'),
+        V('read has no boxes of its own: it is a frame drawn around the ones of names, so when names is left with two, it shows two. copy has four boxes that belong to it, and clear did not get there.', 'read no tiene cajas propias: es un marco dibujado alrededor de las de names, así que cuando names queda con dos, muestra dos. copy tiene cuatro cajas suyas, y clear no llegó hasta ahí.', '35/Views.java', { after: 8, mark: ['names->', 'read->', 'copy->'] }, { 'main.names.size': '2', 'main.copy.size': '4', 'main.names[1]': '"Odas"' }),
       ),
       S(
         B('A view left behind', 'Una vista que quedó atrás'),
@@ -3906,6 +3953,7 @@ window.JAVA_COURSE = (() => {
         B('entrySet, keySet and values are views: what you take out of them leaves the map. Who is left at the end?', 'entrySet, keySet y values son vistas: lo que se saca de ellas se va del mapa. ¿Quién queda al final?'),
         'cat lessons/36/Walk.java\njava lessons/36/Walk.java',
         B('Faust 14, and {Faust=19}. setValue doubled two values, keySet took Emma out, and values took out the 28 of Dune. Neither keySet nor values accepts add: it throws UnsupportedOperationException.', 'Faust 14, y {Faust=19}. setValue duplicó dos valores, keySet sacó a Emma, y values sacó el 28 de Dune. Ni keySet ni values aceptan add: tira UnsupportedOperationException.'),
+        V('After line 9 the map has the same three entries in the same buckets, and only two values changed: setValue writes in the box of the entry. Follow lines 10 and 11, which work on keySet() and values(), and see that the entries go out of this same map.', 'Después de la línea 9 el mapa tiene las mismas tres entradas en las mismas cubetas, y solo cambiaron dos valores: setValue escribe en la caja de la entrada. Seguí las líneas 10 y 11, que trabajan sobre keySet() y values(), y mirá que las entradas salen de este mismo mapa.', '36/Walk.java', { after: 9, mark: ['days->'] }, { 'main.days.size': '3', 'main.days.<"Dune">': '28', 'main.days.<"Emma">': '21' }),
       ),
       S(
         B('Maps that accept nothing', 'Mapas que no aceptan nada'),
@@ -3987,6 +4035,7 @@ window.JAVA_COURSE = (() => {
         B('add, push, offer and offerFirst on the same row. Draw it before looking at the first line.', 'add, push, offer y offerFirst sobre la misma fila. Dibujala antes de mirar la primera línea.'),
         'cat lessons/37/WhichEnd.java\njava lessons/37/WhichEnd.java',
         B('[4, 2, 1, 3], then 4 2 1, and [3]. pop, poll and remove() are three names for the same end.', '[4, 2, 1, 3], después 4 2 1, y [3]. pop, poll y remove() son tres nombres para el mismo extremo.'),
+        V('The row grows on both sides. push and offerFirst go in on the left, add and offer on the right: after line 9 it reads 4 2 1 3. In line 11 the three calls take from the left, whatever their names suggest.', 'La fila crece para los dos lados. push y offerFirst entran por la izquierda, add y offer por la derecha: después de la línea 9 dice 4 2 1 3. En la línea 11 las tres llamadas sacan de la izquierda, digan lo que digan sus nombres.', '37/WhichEnd.java', { after: 9, mark: ['row->'] }, { 'main.row[0]': '4', 'main.row[1]': '2', 'main.row[3]': '3', 'main.row.size': '4' }),
       ),
       S(
         B('The ones that throw and the ones that do not', 'Los que tiran y los que no'),
@@ -4099,6 +4148,7 @@ window.JAVA_COURSE = (() => {
         B('peek does something with each element that goes by, and lets it go on. Write the five lines in order before running it.', 'peek hace algo con cada elemento que pasa, y lo deja seguir. Escribí las cinco líneas en orden antes de correrlo.'),
         'cat lessons/38/Peek.java\njava lessons/38/Peek.java',
         B('in Emma, in Dune, in Faust, out Faust and 5. The first two do not get to the second peek.', 'in Emma, in Dune, in Faust, out Faust y 5. Los dos primeros no llegan al segundo peek.'),
+        V('Go one step at a time: they are the elements, not the lines. Emma comes out of the source, goes through the first peek and is left at the filter, and only then does Dune come out. Faust is the only one that gets to the second peek.', 'Andá de a un paso: son los elementos, no las líneas. Emma sale de la fuente, pasa el primer peek y se queda en el filter, y recién ahí sale Dune. Faust es el único que llega al segundo peek.', '38/Peek.java', { after: 10, mark: ['#filter', 'out'] }, { 'event 1': '"Emma" from 0', 'event 3': 'nothing from 2', 'event 4': '"Dune" from 0', 'event 9': '"Faust" from 2', result: '5' }),
       ),
       S(
         B('Later than it looks', 'Más tarde de lo que parece'),
@@ -4215,6 +4265,7 @@ window.JAVA_COURSE = (() => {
         B('The same split with map and with flatMap, and mapMulti, where the lambda hands over as many as it wants.', 'El mismo split con map y con flatMap, y mapMulti, donde la lambda entrega los que quiere.'),
         'cat lessons/39/Flatten.java\njava lessons/39/Flatten.java',
         B('2, [Emma, Dune, Faust], 2 and [1, 10, 3, 30]. With map there were two arrays; with flatMap, three words.', '2, [Emma, Dune, Faust], 2 y [1, 10, 3, 30]. Con map había dos arreglos; con flatMap, tres palabras.'),
+        V('In line 8, one element goes into flatMap, "Emma Dune", and two come out, one after the other, before the source gives "Faust". In line 7, with map, what came out was one array for each line.', 'En la línea 8 entra un elemento a flatMap, "Emma Dune", y salen dos, uno detrás del otro, antes de que la fuente dé "Faust". En la línea 7, con map, lo que salía era un arreglo por cada línea.', '39/Flatten.java', { after: 8, mark: ['#flatMap', 'out'] }, { 'event 1': '"Emma Dune" from 0', 'event 2': '"Emma" from 1', 'event 3': '"Dune" from 1', 'event 4': '"Faust" from 0' }),
       ),
       S(
         B('Streams of numbers', 'Streams de números'),
@@ -4318,6 +4369,7 @@ window.JAVA_COURSE = (() => {
         B('The same three books grouped by genre five times. Only the second collector changes. Say the type of the value in each one.', 'Los mismos tres libros agrupados por género cinco veces. Solo cambia el segundo colector. Decí el tipo del valor en cada una.'),
         'cat lessons/40/Groups.java\njava lessons/40/Groups.java',
         B('Long, List<String>, Double, String and Long. The last one says drama=0: filtering inside keeps the key. With a filter before collect, drama would not be there.', 'Long, List<String>, Double, String y Long. La última dice drama=0: filtering adentro conserva la clave. Con un filter antes del collect, drama no estaría.'),
+        V('Go to line 13 and walk it one element at a time. Faust arrives, its key drama is made, and its count stays at 0: the filter is inside the collector, after the group. In the other four lines the panel fills the same two keys, each time with something else.', 'Andá a la línea 13 y recorrela de a un elemento. Llega Faust, se arma su clave drama, y su cuenta queda en 0: el filtro está adentro del colector, después del grupo. En las otras cuatro líneas el panel llena las mismas dos claves, cada vez con otra cosa.', '40/Groups.java', { after: 13, mark: ['#drama', '#result'] }, { 'event 2': 'Faust from 0', out: '{drama=1, novel=2}\n{drama=[Faust], novel=[Emma, Dune]}\n{drama=96.0, novel=443.0}\n{drama=Faust, novel=Emma+Dune}\n{drama=0, novel=2}\n' }),
       ),
       S(
         B('In two parts', 'En dos partes'),
@@ -4427,6 +4479,7 @@ window.JAVA_COURSE = (() => {
         B('The state of a thread before start and after join. Say the two states, and in which of them isAlive is true.', 'El estado de un hilo antes de start y después de join. Decí los dos estados, y en cuál de ellos isAlive da true.'),
         'cat lessons/41/States.java\njava lessons/41/States.java',
         B('NEW false, the line of the thread, and TERMINATED false. isAlive is true only in between.', 'NEW false, la línea del hilo, y TERMINATED false. isAlive da true solo en el medio.'),
+        V('When line 6 runs, main stops: WAITING, and beside it the reason, the end of the other thread. That one has its own stack, with the frame of the lambda. After line 3, it had neither: there was a Thread object, and no stack.', 'Cuando corre la línea 6, main se frena: WAITING, y al lado el motivo, el final del otro hilo. Ese tiene su propia pila, con el marco de la lambda. Después de la línea 3 no tenía ni una cosa ni la otra: había un objeto Thread, y ninguna pila.', '41/States.java', { after: 6, mark: ['thread 0', 'thread 1'] }, { 'thread main': 'WAITING', 'thread Thread-0': 'RUNNABLE', 'thread Thread-0.frames': 'lambda' }),
       ),
       S(
         B('Cut a nap short', 'Cortar una siesta'),
@@ -4527,6 +4580,7 @@ window.JAVA_COURSE = (() => {
         B('A virtual thread waits for a gate that nobody opens. Does the program end?', 'Un hilo virtual espera una puerta que nadie abre. ¿Termina el programa?'),
         'cat lessons/42/NoWait.java\njava lessons/42/NoWait.java',
         B('main ends, and the prompt comes back. Neither of the two lines of the thread came out.', 'main ends, y vuelve el prompt. No salió ninguna de las dos líneas del hilo.'),
+        V('The last step is the end of the program, and the stack of the virtual thread is still there, at line 8, waiting for a gate that nobody opens. main ended, no other thread counts, and the JVM leaves without asking it.', 'El último paso es el final del programa, y la pila del hilo virtual sigue ahí, en la línea 8, esperando una puerta que nadie abre. main terminó, ningún otro hilo cuenta, y la JVM se va sin preguntarle.', '42/NoWait.java', { end: true, mark: ['thread 1'] }, { 'thread main': 'TERMINATED', 'thread virtual 1.line': '8', out: 'main ends\n' }),
       ),
       S(
         B('The same, with a platform thread', 'Lo mismo, con un hilo de plataforma'),
@@ -4642,6 +4696,7 @@ window.JAVA_COURSE = (() => {
         B('Each thread takes one of the two objects and asks for the other one. timeout cuts it after five seconds, because it does not end by itself.', 'Cada hilo toma uno de los dos objetos y pide el otro. timeout lo corta a los cinco segundos, porque solo no termina.'),
         'cat lessons/43/Dead.java\ntimeout 5 java lessons/43/Dead.java',
         B('main ends, and the line "never" does not come out. main did end: the ones that are left are a and b.', 'main ends, y la línea "never" no sale. main sí terminó: los que quedan son a y b.'),
+        V('In the last step the circle is complete: the monitor of LEFT belongs to a, the one of RIGHT to b, and each one is BLOCKED asking for the other. main is TERMINATED, and it makes no difference.', 'En el último paso el círculo está completo: el monitor de LEFT es de a, el de RIGHT es de b, y cada uno está BLOCKED pidiendo el otro. main está TERMINATED, y no cambia nada.', '43/Dead.java', { end: true, mark: ['thread 1', 'thread 2'] }, { 'Dead.LEFT.monitor': 'a', 'Dead.RIGHT.monitor': 'b', 'thread a': 'BLOCKED', 'thread b': 'BLOCKED', 'thread main': 'TERMINATED' }),
       ),
       S(
         B('See it from outside', 'Verlo desde afuera'),
@@ -4731,6 +4786,7 @@ window.JAVA_COURSE = (() => {
         B('A Runnable and a Callable handed over with submit. What does get give for a task that returns nothing?', 'Un Runnable y un Callable entregados con submit. ¿Qué da get para una tarea que no devuelve nada?'),
         'cat lessons/44/Submit.java\njava lessons/44/Submit.java',
         B('null for the Runnable and 42 for the Callable. The first line comes out before, because main waits in the first get. A block that only throws, as in () -> { throw new Exception(); }, goes into submit as a Callable, so the exception can be a checked one.', 'null para el Runnable y 42 para el Callable. La primera línea sale antes, porque main espera en el primer get. Un bloque que solo tira una excepción, como en () -> { throw new Exception(); }, entra en submit como Callable, así que la excepción puede ser verificada.'),
+        V('submit gives the Future at once, and it is empty. main gets to the get of line 12 before the task ends, and that is why it is WAITING. With the second task, the Future in the drawing goes from empty to 42.', 'submit da el Future enseguida, y está vacío. main llega al get de la línea 12 antes de que la tarea termine, y por eso está en WAITING. Con la segunda tarea, el Future del dibujo pasa de vacío a 42.', '44/Submit.java', { step: 5, mark: ['first->', 'thread 0'] }, { 'main.first.value': 'empty', 'thread main': 'WAITING' }),
       ),
       S(
         B('All together', 'Todas juntas'),
@@ -4849,6 +4905,7 @@ window.JAVA_COURSE = (() => {
         B('The same loop over two lists: a CopyOnWriteArrayList and an ArrayList.', 'El mismo bucle sobre dos listas: una CopyOnWriteArrayList y un ArrayList.'),
         'cat lessons/45/Copy.java\njava lessons/45/Copy.java\njava lessons/45/Plain.java',
         B('The first one, [a, b, a!, b!]. The second one, ConcurrentModificationException on line 7. There was a single thread in both. The iterator of a CopyOnWriteArrayList only reads the array there was when it was created: its remove throws UnsupportedOperationException.', 'La primera, [a, b, a!, b!]. La segunda, ConcurrentModificationException en la línea 7. En las dos había un solo hilo. El iterador de una CopyOnWriteArrayList solo lee el arreglo que había cuando se creó: su remove tira UnsupportedOperationException.'),
+        V('Each add makes another array inside the list: its version goes from 1 to 3, and at the end it has four boxes. The for took two turns, not four, because it kept walking the array there was when it started.', 'Cada add hace otro arreglo adentro de la lista: su versión va de 1 a 3, y al final tiene cuatro cajas. El for dio dos vueltas, no cuatro, porque siguió recorriendo el arreglo que había cuando empezó.', '45/Copy.java', { after: [8, 2], mark: ['list->'] }, { 'main.list.version': '3', 'main.list.size': '4', 'main.list[2]': '"a!"' }),
       ),
       S(
         B('Three that several threads fill', 'Tres que llenan varios hilos'),
@@ -4947,6 +5004,7 @@ window.JAVA_COURSE = (() => {
         B('One byte, flush, another byte and close. Say the three numbers.', 'Un byte, flush, otro byte y close. Decí los tres números.'),
         'cat lessons/46/Buffer.java\njava lessons/46/Buffer.java',
         B('0, 1 and 2. After write there is nothing inside yet; flush and close push it.', '0, 1 y 2. Después de write todavía no hay nada adentro; flush y close lo empujan.'),
+        V('One stream inside the other. After line 9 the A is in the buffer of the one outside, and the one inside has nothing. flush pushes it, and in line 14 it is close who does it with the B.', 'Un flujo adentro del otro. Después de la línea 9 la A está en el buffer del de afuera, y el de adentro no tiene nada. flush la empuja, y en la línea 14 el que lo hace con la B es close.', '46/Buffer.java', { after: 9, mark: ['#outside', '#inside'] }, { 'main.outside.wraps': 'ByteArrayOutputStream' }),
       ),
       S(
         B('A PrintWriter that keeps quiet', 'Un PrintWriter que se calla'),
@@ -5035,6 +5093,7 @@ window.JAVA_COURSE = (() => {
         B('A loan with a book inside goes through an array of bytes. Say the two comparisons.', 'Un préstamo con un libro adentro pasa por un arreglo de bytes. Decí las dos comparaciones.'),
         'cat lessons/47/RoundTrip.java\njava lessons/47/RoundTrip.java',
         B('Dune 14, and false twice: the loan is another one, and so is its book. If writeObject gets an object that the same stream already wrote, only a mark goes: a change made in between does not travel, unless reset() was called before.', 'Dune 14, y dos veces false: el préstamo es otro, y su libro también. Si writeObject recibe un objeto que el mismo flujo ya escribió, va solo una marca: un cambio hecho en el medio no viaja, salvo que antes se haya llamado a reset().'),
+        V('The panel opens the bytes: two objects travelled, and you wrote one. The Loan has the number of the row where its Book is, not an arrow. When it comes back there are two Loan and two Book on the heap, and no arrow joins the old ones with the new ones.', 'El panel abre los bytes: viajaron dos objetos, y vos escribiste uno. El Loan lleva el número de la fila donde está su Book, no una flecha. A la vuelta hay dos Loan y dos Book en el montón, y ninguna flecha une los viejos con los nuevos.', '47/RoundTrip.java', { after: 29, mark: ['#0', '#1'] }, { 'copy.bytes.sent': 'RoundTrip.Loan days=14 book=#1, RoundTrip.Book title="Dune"' }),
       ),
       S(
         B('What comes back empty', 'Lo que vuelve vacío'),
@@ -5134,6 +5193,7 @@ window.JAVA_COURSE = (() => {
         B('The parts of an absolute path, with a .. in the middle. The names count from 0, and the root is not one.', 'Las partes de un camino absoluto, con un .. en el medio. Los nombres se cuentan desde 0, y la raíz no es uno.'),
         'cat lessons/48/Paths.java\njava lessons/48/Paths.java',
         B('6 names, and the .. is one of them. subpath(1, 3) is lessons/48, without the root. startsWith compares whole names: with /la it says false.', '6 nombres, y el .. es uno de ellos. subpath(1, 3) es lessons/48, sin la raíz. startsWith compara nombres enteros: con /la dice false.'),
+        V('A Path is drawn as what it is: a row of names, with a bar at the start because it is absolute. The .. is one more name, and it stays there until line 10 asks for normalize. Nothing in this program touched the disk.', 'Un Path se dibuja como lo que es: una fila de nombres, con una barra al principio porque es absoluto. El .. es un nombre más, y sigue ahí hasta que la línea 10 pide normalize. Nada en este programa tocó el disco.', '48/Paths.java', { after: 5, mark: ['p->'] }, { 'main.p.path': '/lab/lessons/48/../01/Values.java' }, { io: true }),
       ),
       S(
         B('Join and compare', 'Uní y compará'),
@@ -5250,6 +5310,7 @@ window.JAVA_COURSE = (() => {
         B('shop uses Money and does not require the module money.', 'shop usa Money y no requiere el módulo money.'),
         'cp -r /lab/lessons/49/orders /tmp && cd /tmp/orders\ncat shop/module-info.java orders/module-info.java\njavac -d out --module-source-path . -m shop,orders,money\njava -p out -m shop/shop.Main\njava -p out --describe-module orders | tail -n +2 | sort',
         B('1250, and requires money transitive. Take transitive away in /tmp/orders and compile again: shop no longer reads money.', '1250, y requires money transitive. Sacá transitive en /tmp/orders y volvé a compilar: shop ya no lee money.'),
+        V('The panel has three modules and two requires. Once the program runs, a third arrow shows up: shop reads money without having asked for it, because orders passes it on. Take transitive away from orders/module-info.java, in the lessons/49/orders of your machine, and record it again: shop no longer compiles, and that arrow is not there. Then put it back.', 'El panel tiene tres módulos y dos requires. Cuando corre el programa aparece una tercera flecha: shop lee money sin haberlo pedido, porque se lo pasa orders. Sacá transitive de orders/module-info.java, en el lessons/49/orders de tu máquina, y grabalo de nuevo: shop ya no compila, y esa flecha no está. Después volvé a ponerlo.', '49/orders', { step: 2, mark: ['#shop>money', '#orders>money'] }, { 'shop reads': 'money, orders', out: '1250\n' }),
       ),
       S(
         B('A cycle', 'Un ciclo'),
@@ -5340,6 +5401,7 @@ window.JAVA_COURSE = (() => {
         B('A second module, and not one line of shop changes to take it in.', 'Un segundo módulo, y para sumarlo no cambia ni una línea de shop.'),
         'cp -r /lab/lessons/50/two /tmp && cd /tmp/two\ncat shop/shop/Main.java\njavac -d out --module-source-path . -m shop,spain,france\njava -p out -m shop/shop.Main',
         B('IVA, TVA and 2. Between two modules the order is not defined: that is why the program sorts. Inside one module, it is the order of with. ServiceLoader.stream() gives a Provider for each one without creating it: the object is made by its get().', 'IVA, TVA y 2. Entre dos módulos el orden no está definido: por eso el programa ordena. Adentro de un módulo, es el orden de with. ServiceLoader.stream() da un Provider por cada uno sin crearlo: el objeto lo hace su get().'),
+        V('shop only has an arrow to tax, and so do spain and france. The line that joins shop with the two providers is another one: ServiceLoader found them while running, and no module names the other in its module-info.', 'shop tiene una sola flecha, a tax, y lo mismo spain y france. La línea que une a shop con los dos proveedores es otra: los encontró ServiceLoader al correr, y ningún module-info nombra al otro.', '50/two', { step: 2, mark: ['#spain=shop', '#france=shop'] }, { 'shop reads': 'tax', out: 'IVA\nTVA\n2\n' }),
       ),
       S(
         B('Nobody', 'Nadie'),
@@ -5456,6 +5518,7 @@ window.JAVA_COURSE = (() => {
         B('Before compiling app, ask the JAR what it will be called, and which modules it needs.', 'Antes de compilar app, preguntale al JAR cómo se va a llamar, y qué módulos necesita.'),
         'cp -r /lab/lessons/51/old /tmp && cd /tmp/old\njavac -d o old/util/Old.java\njar -c -f old-util-1.2.jar -C o .\njar -d -f old-util-1.2.jar | grep . | sort\njdeps --print-module-deps old-util-1.2.jar\njavac -p old-util-1.2.jar -d out app/module-info.java app/app/Main.java\njava -p old-util-1.2.jar:out -m app/app.Main',
         B('old.util@1.2 automatic: the name and the version come from the file. jdeps says java.base. At the end, still here and true.', 'old.util@1.2 automatic: el nombre y la versión salen del archivo. jdeps dice java.base. Al final, still here y true.'),
+        V('old.util has no module-info of its own, and the panel says so: automatic. It exports everything and reads everybody, and app reads it by the name that came out of the file, old-util-1.2.jar.', 'old.util no tiene un module-info propio, y el panel lo dice: automático. Exporta todo y lee a todos, y app lo lee por el nombre que salió del archivo, old-util-1.2.jar.', '51/old', { step: 6, mark: ['#old.util', '#app>old.util'] }, { 'app reads': 'old.util', 'old.util automatic': 'true' }),
       ),
       S(
         B('Bottom-up, and what the class path sees', 'De abajo hacia arriba, y lo que ve el classpath'),
@@ -5536,6 +5599,7 @@ window.JAVA_COURSE = (() => {
         B('Three files: App, App_en and App_es. The program sets the default Locale to en_US. -cp says where to look for them.', 'Tres archivos: App, App_en y App_es. El programa fija el Locale por defecto en en_US. -cp dice dónde buscarlos.'),
         'grep . lessons/52/data/*.properties\ncat lessons/52/Bundles.java\njava -cp lessons/52/data lessons/52/Bundles.java',
         B('For es_AR, es answers, and total comes from the base one. For French, en: the default Locale goes before the base one. For ROOT, the base one, whose getLocale() is empty. And discount is nowhere: MissingResourceException.', 'Para es_AR contesta es, y total viene del de base. Para francés, en: el Locale por defecto va antes que el de base. Para ROOT, el de base, que tiene un getLocale() vacío. Y discount no está en ningún lado: MissingResourceException.'),
+        V('es is the bundle App_es, and it has a single key, title. total is not there: the arrow to its parent leads to App, the base one, and that is where its text comes from. Go on to line 11, which asks for French: there is no file for it, and the one that loads is App_en.', 'es es el bundle App_es, y tiene una sola clave, title. total no está ahí: la flecha a su padre lleva a App, el de base, y de ahí sale su texto. Seguí hasta la línea 11, que pide francés: no hay archivo para eso, y el que se carga es App_en.', '52/Bundles.java', { after: 9, mark: ['#App_es', '#App'] }, { 'main.es.name': 'App_es', 'main.es.<title>': 'Tienda', 'main.es.parent.<total>': 'Total: {0}' }, { panel: 'bundles' }),
       ),
       S(
         B('Numbers, currency and percent', 'Números, moneda y porcentaje'),
@@ -5591,8 +5655,8 @@ window.JAVA_COURSE = (() => {
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
   return {
-    version: '0.26.0',
-    kit: '0.10.0',
+    version: '0.27.0',
+    kit: '0.11.0',
     exam: '1Z0-830',
     jdk: '21.0.13.1+2-LTS',
     image: 'eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630',

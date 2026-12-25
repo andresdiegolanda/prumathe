@@ -1,7 +1,7 @@
 # Construye el sitio del curso y corre sus verificaciones estáticas en cada push que lo toque.
 # El segundo trabajo es la ruta de Linux del kit: vuelve a correr cada programa del curso con el
 # JDK fijado, en Docker Engine, y falla si un registro o una grabación dejan de coincidir con los
-# del repositorio.
+# del repositorio. Después levanta el visor en vivo desde una copia del kit y corre su suite.
 name: Validar java-developer-certification
 on:
   push:
@@ -54,3 +54,5 @@ jobs:
         run: git diff --exit-code -- .
       - run: npm run build
       - run: npm run check
+      - name: El visor en vivo
+        run: npm run test:visor

@@ -7,8 +7,9 @@
    written with the pinned JDK for the text it has today (docs/TEACHING.md, "Fragments and
    records"); and when a written lesson is not whole: its three scenes with their beats, a model
    whose every beat names a step of its recording and objects that are in it, a lab whose commands
-   name programs of the kit, and a checkpoint whose right answers agree with the records; and when
-   a recording does not end as the record of its program says.
+   name programs of the kit, and a checkpoint whose right answers agree with the records; when
+   a recording does not end as the record of its program says; and when the objects or the frames
+   of a drawing do not fit their place, in a scene, a question or a trap.
    Of the exam layer (assets/bank) it fails when a question has no record, when its right options
    are not the ones the record gives, when it lacks a feedback, a trap of the catalog, its source or
    one of the two languages, when the text of an option is not what it states, or its code is not in
@@ -147,8 +148,14 @@ for (const id of ids) {
 const pkg = JSON.parse(read('package.json'));
 if (pkg.version !== course.version) fail('package.json', `says ${pkg.version} and assets/curriculum.js says ${course.version}`);
 const kitImage = `java-certification-lab:${course.kit}`;
-if (!read('labs/compose.yaml').includes(`image: ${kitImage}`)) fail('labs/compose.yaml', `does not use the image ${kitImage}`);
-if (!read('labs/Dockerfile').split('\n').includes(`FROM ${course.image}`)) fail('labs/Dockerfile', `does not start from ${course.image}`);
+const images = [...read('labs/compose.yaml').matchAll(/^ +image: (\S+)$/gm)].map((m) => m[1]);
+if (!images.includes(kitImage) || images.some((i) => i !== kitImage && i !== `${kitImage}-visor`)) fail('labs/compose.yaml', `does not use the image ${kitImage}, or ${kitImage}-visor, in all its services`);
+// Two services that build the same name can step on each other: docker compose build makes them at once.
+const built = read('labs/compose.yaml').split(/^  (?=\w[\w-]*:$)/m).filter((s) => /^ +build:/m.test(s)).map((s) => /^ +image: (\S+)$/m.exec(s)?.[1]);
+if (new Set(built).size !== built.length) fail('labs/compose.yaml', `builds the image ${built.find((i, k) => built.indexOf(i) !== k)} in two services`);
+// The live viewer carries the drawing of the course, because the kit is copied without it.
+for (const f of ['visuals.js', 'memory.js']) if (!files.includes(`labs/visor/course/${f}`) || read(`labs/visor/course/${f}`) !== read(`assets/${f}`)) fail(`labs/visor/course/${f}`, `is not the one of assets/; run node scripts/build.mjs`);
+if (!read('labs/Dockerfile').split('\n').includes(`FROM ${course.image} AS recorder`)) fail('labs/Dockerfile', `does not start from ${course.image}`);
 if (!course.image.includes(course.jdk.replace('+', '_').replace(/-LTS$/, ''))) fail('assets/curriculum.js', `pins the image ${course.image} and says its JDK is ${course.jdk}`);
 for (const f of ['README.md', 'labs/README.md']) {
   if (!text.get(f)?.includes(course.jdk.replace(/\+.*$/, ''))) fail(f, `does not name the JDK of the course, ${course.jdk}`);
@@ -224,11 +231,13 @@ for (const f of ['assets/figures.js', 'assets/glossary.js', 'assets/reference.js
 const { JAVA_MODELS: models, JAVA_REFERENCE: refs, JAVA_GLOSSARY: glossary, JavaMemory: memory } = world.window;
 const traces = world.window.JAVA_TRACES || {};
 // The recordings of the questions and of the traps come from fragments; the others, from models.
-const treeOf = (key) => (/^(control|bank|traps|form-[ab])\//.test(key) ? 'fragments' : 'models');
+const treeOf = (key) => (/^(control|bank|traps|form-[ab])\//.test(key) ? 'fragments' : key.startsWith('lab/') ? 'labs' : 'models');
+// The one of a program of a lab is lab/NN/Name: that program is in labs/lessons/NN.
+const homeOf = (key) => (treeOf(key) === 'labs' ? key.replace(/^lab\//, 'labs/lessons/') : `${treeOf(key)}/${key}`);
 // A recording is another run of a program that has a record: same text, same JDK, same end.
 for (const [key, t] of Object.entries(traces)) {
   const where = `assets/traces (${key})`;
-  const r = results.get(treeOf(key) === 'fragments' ? key : 'models/' + key);
+  const r = results.get(treeOf(key) === 'fragments' ? key : homeOf(key));
   if (!r) {
     fail(where, 'is the recording of a program that has no record; run node scripts/verify.mjs');
     continue;
@@ -236,14 +245,16 @@ for (const [key, t] of Object.entries(traces)) {
   if (t.jdk !== course.jdk) fail(where, `was recorded with JDK ${t.jdk}; the course pins ${course.jdk}`);
   // The recording of a folder is its commands: what each one printed is what its record says, and the graph is of the modules its files declare.
   if (t.project) {
-    const at = `${treeOf(key)}/${key}`, dir = rel(at);
+    const at = homeOf(key), dir = rel(at);
     // It has been said: run.txt chooses a file that is not there.
     if (chosenOf(dir).some((f) => !files.includes(`${at}/${f}`))) continue;
     if (t.sha256 !== r.sha256 || t.source.join('\n') !== textOf(dir, chosenOf(dir)) || t.others.join() !== filesOf(dir).filter((f) => !chosenOf(dir).includes(f)).join()) fail(where, 'is behind its program; run node scripts/verify.mjs');
     const ran = t.steps.slice(1).map(({ run, exit, out }) => ({ run, exit, out }));
     if (JSON.stringify(ran) !== JSON.stringify(r.runs)) fail(where, 'does not say of each command what its record says');
-    for (const [n, l] of t.source.entries()) if (l.length > 42) fail(where, `line ${n + 1} has ${l.length} characters, and the drawing holds 42`);
-    if (t.source.length > 20) fail(where, `shows ${t.source.length} lines, and the drawing holds 20: choose its files in run.txt, with # show`);
+    // The program of a lab is drawn in the live viewer, which gives it the height it needs.
+    const fits = treeOf(key) === 'labs';
+    if (!fits) for (const [n, l] of t.source.entries()) if (l.length > 42) fail(where, `line ${n + 1} has ${l.length} characters, and the drawing holds 42`);
+    if (!fits && t.source.length > 20) fail(where, `shows ${t.source.length} lines, and the drawing holds 20: choose its files in run.txt, with # show`);
     if (ran.map((x) => x.run).join('\n') !== runOf(dir).join('\n')) fail(where, 'does not run the commands of run.txt');
     for (const f of filesOf(dir).filter((x) => x.endsWith('module-info.java'))) {
       const own = read(`${at}/${f}`), name = /module\s+([\w.]+)/.exec(own)[1], m = t.declared.find((x) => x.name === name);
@@ -256,7 +267,7 @@ for (const [key, t] of Object.entries(traces)) {
   if (sha(t.source.join('\n') + '\n') !== r.sha256) fail(where, 'is behind its program; run node scripts/verify.mjs');
   const end = t.kind === 'runs' ? t.steps[t.steps.length - 1] : null;
   const kind = t.kind === 'compile-error' ? 'compile-error' : end?.exception ? 'throws' : end?.stuck ? 'timeout' : r.kind === 'exit' ? 'exit' : 'prints';
-  if (end?.stuck) endless.delete(`${treeOf(key)}/${key}.java`);
+  if (end?.stuck) endless.delete(`${homeOf(key)}.java`);
   if (kind !== r.kind || (end && end.out !== r.out) || (end?.exception && end.exception.type !== r.exception)) fail(where, `does not end as its record says: ${JSON.stringify({ kind: r.kind, out: r.out, exception: r.exception })}`);
 }
 // How many objects nothing reaches once a line has run, counted on the recording of a fragment.
@@ -271,7 +282,10 @@ for (const [slug, list] of Object.entries(refs.further ?? {})) {
   if (!list.length || list.some(([title, url, day]) => !title || !/^https:\/\//.test(url) || !/^\d{4}-\d{2}-\d{2}$/.test(day))) fail('assets/reference.js', `the further sources of ${slug} need their title, their address and the day they were read`);
 }
 const seenModels = new Set();
-let questions = 0;
+let questions = 0, seen = 0;
+// How a value of a recording is read, the same as in the magnifiers of the big picture.
+vm.runInNewContext(read('assets/lupas.js'), world);
+const looked = world.window.JAVA_LUPAS.look;
 const matches = (is, r, key) => (is.lost !== undefined ? lostAfter(key, is.after) === is.lost : is.kind === r.kind && (is.out === undefined || is.out === r.out) && (is.exception === undefined || r.exception === is.exception));
 for (const l of course.lessons) {
   const nn = String(l.id).padStart(2, '0');
@@ -335,6 +349,26 @@ for (const l of course.lessons) {
     }
     if (!l.lab.some((s) => new RegExp(`^lab check ${l.id}$`, 'm').test(s.command))) fail(where, `its lab has to end with lab check ${l.id}`);
     if (!programs) fail(where, `has no programs in labs/lessons/${nn}`);
+    // What to look at in the live viewer: one program of the lab, whose recording has the step, what the text points at and what it states.
+    const views = l.lab.flatMap((s, i) => s.observe.filter((o) => o.where === 'visor').map((o) => [o, i]));
+    if (!views.length) fail(where, 'its lab does not say what to look at in the live viewer');
+    for (const [o, i] of views) {
+      const at = `${where} lab step ${i + 1}, the live viewer`, key = `lab/${o.program.replace(/\.java$/, '')}`, show = o.show ?? model?.show ?? model?.scenes?.find((s) => s.show)?.show ?? {};
+      // The lab of lesson 00 ends by starting the viewer, and says it there.
+      if (!l.lab[i].command.includes(`lessons/${o.program}`) && l.lab[i].command !== 'docker compose up -d --wait visor') fail(at, `talks about ${o.program}, which is not the program of the step`);
+      if (views.length > 1) fail(at, 'is the second of its lesson: the recording of a lab is of one program');
+      // A beat looks for the model it belongs to by its name.
+      models[at] = { tall: true, show, scenes: [{ program: key }] };
+      for (const p of memory.problems(at, models[at], () => [o.see])) fail('assets/curriculum.js', p);
+      delete models[at];
+      const t = traces[key], step = t?.kind === 'runs' && t.steps[Math.floor(memory.stepOf(t, o.see) ?? -1)];
+      if (!Object.keys(o.sees).length && !o.see.mark?.length) fail(at, 'states nothing that can be compared with the recording');
+      for (const [p, v] of Object.entries(t ? o.sees : {})) {
+        seen++;
+        const real = step ? looked(step, p) : p === 'error' ? t.errors?.[0].message : undefined;
+        if (real !== v) fail(at, `says that ${p} is ${JSON.stringify(v)} and the recording has ${JSON.stringify(real)}`);
+      }
+    }
     // Of a program that is a folder, the lab types the commands whose results the record keeps.
     const typed = l.lab.map((s) => s.command).join('\n');
     for (const p of projects.filter((x) => x.startsWith(`labs/lessons/${nn}/`))) {
@@ -388,9 +422,9 @@ const drawing = (at, lesson, key, see, minds = () => true) => {
   models[key] = { show, scenes: [{ program: key }] };
   for (const p of memory.problems(key, models[key], () => (see?.after === undefined ? [] : [see])).filter(minds)) fail(at, p);
 };
-// The code of a checkpoint can be longer than the one of a scene, and it is not looked at here whether all of it has room.
-const room = /the panel holds|do not fit|has no collection/;
-for (const l of course.lessons) (l.quiz ?? []).forEach((q, i) => q.fragment && drawing(`assets/curriculum.js lesson ${l.id} question ${i + 1}`, l, q.fragment, null, (p) => !room.test(p)));
+// The code of a checkpoint can be longer than the one of a scene: its lines go closer, or on in a row of their own. A question about collections can have none.
+const longer = /the panel holds|has no collection/;
+for (const l of course.lessons) (l.quiz ?? []).forEach((q, i) => q.fragment && drawing(`assets/curriculum.js lesson ${l.id} question ${i + 1}`, l, q.fragment, null, (p) => !longer.test(p)));
 const used = new Set(), trapIds = new Set(), bankIds = new Set();
 let bankQuestions = 0, bankTraps = 0, bankCards = 0;
 const places = (at, list, round = (x) => x) => {

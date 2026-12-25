@@ -1,16 +1,100 @@
 name: java-developer-certification
 
-# Teaching kit, not a deployment template. One service: a terminal with the JDK of the course,
-# where javac, java, jar, jdeps and jlink are typed as they are. It has no network and publishes
-# no port. The lessons folder is the one beside this file, so a program can be read and edited
-# from the host; whatever a command writes anywhere else is gone when the container ends.
+# Teaching kit, not a deployment template: the terminal of the labs, and the live viewer, which is
+# the other two services. The image of the viewer is the one of the terminal with its page, and has
+# a name of its own: two builds of the same name at once can step on each other.
 services:
+  # A terminal with the JDK of the course, where javac, java, jar, jdeps and jlink are typed as they
+  # are. It has no network and publishes no port. The lessons folder is the one beside this file, so
+  # a program can be read and edited from the host; whatever a command writes anywhere else is gone
+  # when the container ends.
   jdk:
-    build: .
-    image: java-certification-lab:0.10.0
+    build:
+      context: .
+      target: recorder
+    image: java-certification-lab:0.11.0
     working_dir: /lab
     network_mode: none
     stdin_open: true
     tty: true
     volumes:
       - ./lessons:/lab/lessons
+
+  # The live viewer: a page at http://127.0.0.1:18099 that records a program of lessons and draws it.
+  # This service is only its door: it publishes the port, on this machine and nowhere else, and hands
+  # what comes in over to the recorder. It runs no program and does not have the lessons. Its image
+  # is the one that the recorder builds.
+  visor:
+    image: java-certification-lab:0.11.0-visor
+    pull_policy: never
+    command: ["lab", "door", "recorder"]
+    init: true
+    restart: on-failure
+    depends_on:
+      recorder:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${VISOR_PORT:-18099}:18099"
+    networks:
+      - door
+      - inside
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 192m
+    memswap_limit: 192m
+    pids_limit: 100
+    healthcheck: &listening
+      # Whether it answers, and not only whether somebody listens.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/18099 && printf 'GET / HTTP/1.0\\r\\n\\r\\n' >&3 && read -r -t 2 says <&3 && [[ $$says == HTTP* ]]"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      start_interval: 1s
+
+  # And this one serves the page and runs the programs, so it gets little: its network has no way out,
+  # neither to the internet nor to this machine; it reads lessons and writes only in its own memory;
+  # it is not root; and what it can take of the machine has a limit. A program that manages to take
+  # the server down ends the container, and Docker starts another one.
+  recorder:
+    build: .
+    image: java-certification-lab:0.11.0-visor
+    working_dir: /lab
+    command: ["lab", "visor"]
+    init: true
+    restart: on-failure
+    environment:
+      VISOR_PORT: "${VISOR_PORT:-18099}"
+    networks:
+      - inside
+    volumes:
+      - ./lessons:/lab/lessons:ro
+    user: "1000:1000"
+    read_only: true
+    ipc: none
+    tmpfs:
+      - /tmp:exec,size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    memswap_limit: 1g
+    pids_limit: 400
+    cpus: 2
+    healthcheck: *listening
+
+networks:
+  door:
+  # No way out: a container that is only here reaches the ones that are here too, and nothing else.
+  # Without the second line it would still reach what listens on this machine, by the address that
+  # the machine has in the network. Docker Engine takes it from version 28.
+  inside:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

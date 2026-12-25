@@ -1,11 +1,11 @@
 {
   "jdk": "21.0.13.1+2-LTS",
-  "recorded": "2026-12-22",
+  "recorded": "2026-12-24",
   "fragments": [
     {"file":"Fields.java","sha256":"b02e3ff11316a6e90bf969bd3056e66896891ebe6b7674fda0864e5732637886","kind":"prints","out":"ana null 0 9\n"},
     {"file":"NotReady.java","sha256":"41cad836b2768de0c6ee93b1d7e8ac49978611303f005735199c3939fd2b3cba","kind":"throws","exception":"java.io.NotSerializableException","message":"NotReady$Engine","line":19,"out":"with no engine, it travels\n"},
-    {"file":"Parent.java","sha256":"9c481e0bbc5e258d4e01e04831b785319d6b0f8b906fa7cc5b4915bd666a877a","kind":"prints","out":"new\n  Plain()\n  Middle()\nread\n  Plain()\nlevel 1, size 5\n"},
-    {"file":"Records.java","sha256":"a05529716bcc364370a0ce8ee3a9641ec0d018cb80dadef0b05f8a9ba1499241","kind":"prints","out":"new\n  constructor with 3, 4\nread\n  constructor with 3, 4\ntrue false\n"},
+    {"file":"Parent.java","sha256":"a1f5eb70de36f6832fd1e3d65198be7b2f0a92d5fab79337e0cb1cb81e42d508","kind":"prints","out":"new\n  Plain()\n  Middle()\nread\n  Plain()\nlevel 1, size 5\n"},
+    {"file":"Records.java","sha256":"c62f4d35fdbb25cf34af10b124fa83e8363701023f9a139944352a936c15aa28","kind":"prints","out":"new\n  constructor with 3, 4\nread\n  constructor with 3, 4\ntrue false\n"},
     {"file":"RoundTrip.java","sha256":"57bd62725aaa37b8a0d92d5bb6c8b76218559572beac38a4a7c533136c7617a8","kind":"prints","out":"Dune 14\nthe same loan: false\nthe same book: false\n"}
   ]
 }

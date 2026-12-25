@@ -301,3 +301,24 @@ Cuando una práctica pide resolver algo sin pasos, el kit comprueba desde afuera
 
 Origen: el caso de la lección 34 de Kafka 2.14.0, una venta con dos tickets de cocina. Antes de construirlo, un probador mostró que desde afuera se distinguen recordar por pedido y comprobar e imprimir en dos momentos del arreglo bueno ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite `case` de [`scripts/test-labs.mjs`](../../kafka-from-scratch/scripts/test-labs.mjs), y `check.mjs` del curso, que revisa que el ZIP del kit traiga solo lo que se entrega.
+
+### Una grabación no depende del orden en que un directorio entrega sus entradas
+
+Un programa que recorre una carpeta ordena antes de hacer cualquier cosa que se vea, aunque el resultado no dependa del orden.
+
+Origen: dos variantes de una pregunta de Java SE 21 Developer solo contaban archivos, y su grabación paso a paso salía distinta en Linux ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
+Control: la misma carpeta se graba con `/tmp` en el disco y en memoria (`--tmpfs`), que entregan las entradas en orden distinto; en GitHub, el workflow falla si algo cambia.
+
+### Dos servicios de un Compose no construyen la misma imagen
+
+Si dos servicios usan la misma imagen, la construye uno solo, y los demás la esperan o llevan otro nombre.
+
+Origen: el visor de Java SE 21 Developer 0.27.0; `docker compose build`, el primer comando del curso, fallaba seis de cada ocho veces en una máquina sin la imagen.
+Control: el `check.mjs` del curso falla cuando dos servicios construyen el mismo nombre, y la suite empieza por ese comando.
+
+### Un visor que corre código de quien cursa se prueba como si el código fuera hostil
+
+Sin red de salida y sin dirección de la máquina en su red, con lo montado solo para leer, con tope de memoria, procesos y tiempo, y sin nada que quede de un programa para el siguiente.
+
+Origen: la revisión del visor de Java SE 21 Developer 0.27.0: una red `internal` de Docker igual le da a la máquina una dirección en ella, y un proceso nieto seguía corriendo después de la grabación ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
+Control: `scripts/test-visor.mjs`.

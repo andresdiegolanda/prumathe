@@ -34,6 +34,7 @@ import com.sun.source.tree.SwitchExpressionTree;
 import com.sun.source.tree.SwitchTree;
 import com.sun.source.tree.ThrowTree;
 import com.sun.source.tree.Tree;
+import com.sun.source.tree.TryTree;
 import com.sun.source.tree.TypeCastTree;
 import com.sun.source.tree.UnaryTree;
 import com.sun.source.tree.VariableTree;
@@ -208,6 +209,72 @@ final class Evaluator extends TreePathScanner<Void, Void> {
       }
 
       private int[] lines(Tree t) { return new int[] {(int) lines.getLineNumber(at.getStartPosition(unit, t)), (int) lines.getLineNumber(Math.max(at.getStartPosition(unit, t), at.getEndPosition(unit, t) - 1))}; }
+    }.scan(unit, null);
+    return found;
+  }
+
+  /**
+   * A return with a value inside a try that has something to do before the method ends, a finally or
+   * its resources: its lines, what it returns, and the lines of the finally blocks that run first.
+   */
+  record Late(int from, int to, String text, List<int[]> last) {
+    boolean has(int line) { return line >= from && line <= to; }
+
+    /** Whether a line is of one of those finally blocks. */
+    boolean ends(int line) { return last.stream().anyMatch(l -> line >= l[0] && line <= l[1]); }
+  }
+
+  /** The returns of a program whose value waits. */
+  static List<Late> lates(Runner.Compiled c) throws Exception {
+    if (!c.source().contains("try")) return List.of();
+    JavacTask task = (JavacTask) ToolProvider.getSystemJavaCompiler().getTask(null, null, d -> { }, null, null, List.of(new Runner.Source(c.unit(), c.source())));
+    CompilationUnitTree unit = task.parse().iterator().next();
+    SourcePositions at = Trees.instance(task).getSourcePositions();
+    LineMap lines = unit.getLineMap();
+    List<Late> found = new ArrayList<>();
+    new TreeScanner<Void, Void>() {
+      /** The tries around that have something to do before the method ends. */
+      private List<TryTree> around = new ArrayList<>();
+
+      @Override
+      public Void visitMethod(MethodTree tree, Void none) { return apart(() -> super.visitMethod(tree, none)); }
+
+      @Override
+      public Void visitLambdaExpression(LambdaExpressionTree tree, Void none) { return apart(() -> super.visitLambdaExpression(tree, none)); }
+
+      private Void apart(Runnable inside) {
+        List<TryTree> out = around;
+        around = new ArrayList<>();
+        inside.run();
+        around = out;
+        return null;
+      }
+
+      @Override
+      public Void visitTry(TryTree tree, Void none) {
+        scan(tree.getResources(), none);
+        part(tree, tree.getBlock(), tree.getFinallyBlock() != null || !tree.getResources().isEmpty());
+        for (var k : tree.getCatches()) part(tree, k.getBlock(), tree.getFinallyBlock() != null);
+        return scan(tree.getFinallyBlock(), none);
+      }
+
+      private void part(TryTree tree, BlockTree block, boolean more) {
+        if (more) around.add(tree);
+        scan(block, null);
+        if (more) around.remove(around.size() - 1);
+      }
+
+      @Override
+      public Void visitReturn(ReturnTree tree, Void none) {
+        if (tree.getExpression() != null && !around.isEmpty()) {
+          String text = c.source().substring((int) at.getStartPosition(unit, tree.getExpression()), (int) at.getEndPosition(unit, tree.getExpression()));
+          int[] own = lines(tree);
+          found.add(new Late(own[0], own[1], text, around.stream().filter(t -> t.getFinallyBlock() != null).map(t -> lines(t.getFinallyBlock())).toList()));
+        }
+        return super.visitReturn(tree, none);
+      }
+
+      private int[] lines(Tree t) { return new int[] {(int) lines.getLineNumber(at.getStartPosition(unit, t)), (int) lines.getLineNumber(at.getEndPosition(unit, t) - 1)}; }
     }.scan(unit, null);
     return found;
   }

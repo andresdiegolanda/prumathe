@@ -18,6 +18,10 @@ El [panorama](big-picture.html) pone el curso en una escena, con la memoria en e
 
 [Entrená para el examen](practice.html) es la entrada a la capa de examen. Una ronda tiene hasta ocho preguntas, cada una con una trampa que tiene nombre; una vez respondida, el dibujo de su grabación muestra qué hizo el código. Lo que falta dominar es el `exit code`, y queda en el navegador. Dos corridas mezclan todas las unidades: el build nocturno, cinco preguntas por día que son las mismas para todos y sostienen la racha, y la excepción sin capturar, que termina en el primer error. Seis rangos dicen hasta dónde llegó quien estudia. Una forma de examen tiene los números del examen, 50 preguntas, 120 minutos y 68 % para aprobar, y no dice nada hasta el final; ahí da el resultado por tema y por objetivo, y abre cada pregunta que salió mal con sus opciones explicadas y su dibujo.
 
+The live viewer of the lab kit does the same with your own code: a page on your machine that records a program, one of the kit or one of yours, and draws it as the lessons do, step by step.
+
+El visor en vivo del kit hace lo mismo con tu código: una página en tu máquina que graba un programa, uno del kit o uno tuyo, y lo dibuja como las lecciones, paso a paso.
+
 The [coverage matrix](coverage.html) goes objective by objective, in Oracle's words: the lessons that teach each one, and the model, the lab, the checkpoint and the part of the exam layer that each lesson has.
 
 La [matriz de cobertura](coverage.html) va objetivo por objetivo, con las palabras de Oracle: las lecciones que enseñan cada uno, y el modelo, el laboratorio, el control y la parte de la capa de examen que tiene cada lección.
@@ -50,9 +54,9 @@ docker compose build
 docker compose run --rm jdk
 ```
 
-That opens a terminal inside the container. There, `javac`, `java`, `jar`, `jdeps` and `jlink` are typed as they are, and `lab check 1` runs the programs of lesson 01 and compares them with the record of the kit. Lesson 00 walks through this first run. See [the lab guide](labs/README.md).
+That opens a terminal inside the container. There, `javac`, `java`, `jar`, `jdeps` and `jlink` are typed as they are, and `lab check 1` runs the programs of lesson 01 and compares them with the record of the kit. Lesson 00 walks through this first run. In another terminal, `docker compose up -d --wait visor` starts the live viewer at `http://127.0.0.1:18099`, and `docker compose stop` stops it. See [the lab guide](labs/README.md).
 
-Eso abre una terminal adentro del contenedor. Ahí, `javac`, `java`, `jar`, `jdeps` y `jlink` se escriben tal cual, y `lab check 1` corre los programas de la lección 01 y los compara con el registro del kit. La lección 00 recorre esta primera ejecución. Mirá [la guía del kit](labs/README.md).
+Eso abre una terminal adentro del contenedor. Ahí, `javac`, `java`, `jar`, `jdeps` y `jlink` se escriben tal cual, y `lab check 1` corre los programas de la lección 01 y los compara con el registro del kit. La lección 00 recorre esta primera ejecución. En otra terminal, `docker compose up -d --wait visor` levanta el visor en vivo en `http://127.0.0.1:18099`, y `docker compose stop` lo frena. Mirá [la guía del kit](labs/README.md).
 
 ## Learning sequence / Secuencia
 
@@ -78,9 +82,9 @@ El orden sigue lo que cada concepto necesita, no el orden del temario. Completar
 
 ## Versions / Versiones
 
-Course 0.26.0, lab kit 0.10.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on 24 December 2026; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
+Course 0.27.0, lab kit 0.11.0. The course pins **Eclipse Temurin 21.0.13.1+2** (the image `eclipse-temurin:21.0.13.1_2-jdk-noble`, by tag and digest), the latest release of the 21 line on 21 December 2026, and what it says compiles, prints or fails holds for that JDK. The exam data was read on Oracle's page on 24 December 2026; its address is in `assets/exam.js`. A newer JDK or a change in the topics is a deliberate step, never a silent one.
 
-Curso 0.26.0, kit de laboratorio 0.10.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle el 24 de diciembre de 2026; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
+Curso 0.27.0, kit de laboratorio 0.11.0. El curso fija **Eclipse Temurin 21.0.13.1+2** (la imagen `eclipse-temurin:21.0.13.1_2-jdk-noble`, por etiqueta y digest), la última versión de la línea 21 al 21 de diciembre de 2026, y lo que dice que compila, imprime o falla vale para ese JDK. Los datos del examen se leyeron en la página de Oracle el 24 de diciembre de 2026; su dirección está en `assets/exam.js`. Un JDK más nuevo o un cambio del temario es un paso deliberado, nunca silencioso.
 
 ## Develop / Editá
 
@@ -92,11 +96,16 @@ Node.js 18 o superior, solo para mantenimiento. No hace falta `npm install`.
 node scripts/verify.mjs
 node scripts/build.mjs
 node scripts/check.mjs
+node scripts/test-visor.mjs
 ```
 
 `verify` needs Docker: it runs every program with the pinned JDK, writes its record again, records the programs of the models step by step and keeps what javap prints for the class file of the big picture. `build` generates the pages, the big picture, the notes, the ZIP of the kit and `dist/`. `check` reads the course and fails when something disagrees: the files, the curriculum against the topics of the exam, the versions, the record of every fragment, every written lesson against its recordings and its records, every question of the bank and of the exam forms against the record of its code, and the big picture against its recordings. See [how the course is taught and maintained](docs/TEACHING.md) and [what was executed](docs/VALIDATION.md).
 
 `verify` necesita Docker: corre cada programa con el JDK fijado, vuelve a escribir su registro, graba paso a paso los programas de los modelos y guarda lo que imprime javap para el archivo de clase del panorama. `build` genera las páginas, el panorama, los apuntes, el ZIP del kit y `dist/`. `check` lee el curso y falla cuando algo no coincide: los archivos, el currículo contra el temario del examen, las versiones, el registro de cada fragmento, cada lección escrita contra sus grabaciones y sus registros, cada pregunta del banco y de las formas de examen contra el registro de su código, y el panorama contra sus grabaciones. Mirá [cómo se enseña y se mantiene el curso](docs/TEACHING.md) y [qué se ejecutó](docs/VALIDATION.md).
+
+`test-visor` needs Docker too: it starts the live viewer from a copy of the kit, tries what it serves and what it has to refuse, and takes away what it created.
+
+`test-visor` también necesita Docker: levanta el visor en vivo desde una copia del kit, prueba lo que sirve y lo que tiene que rechazar, y saca lo que creó.
 
 ## Folder independence / Independencia
 

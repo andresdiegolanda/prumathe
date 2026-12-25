@@ -16,9 +16,13 @@ public class Records {
     System.out.println("new");
     Point p = new Point(3, 4);
     var bytes = new ByteArrayOutputStream();
-    new ObjectOutputStream(bytes).writeObject(p);
+    try (var out = new ObjectOutputStream(bytes)) {
+      out.writeObject(p);
+    }
     System.out.println("read");
-    Object back = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray())).readObject();
-    System.out.println(back.equals(p) + " " + (back == p));
+    try (var in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+      Object back = in.readObject();
+      System.out.println(back.equals(p) + " " + (back == p));
+    }
   }
 }
