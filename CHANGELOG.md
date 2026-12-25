@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`tablero.md`](tablero.md): la propuesta del curso de Spring queda aprobada y su card dice lo decidido: la carpeta `spring-from-scratch/`, la versión de Spring que nombra la guía del examen, un kit Maven que se abre en un IDE, y la construcción sin paradas de aprobación, con commit y push autorizados por parte.
+- [`tablero.md`](tablero.md): card en curso para un curso nuevo, la preparación del examen Spring Professional Develop (2V0-72.22), con el formato del curso de Kafka. Es un cambio grande y empieza por su propuesta: la ficha y el temario oficial, las versiones que fija el kit, el uso de un IDE en los laboratorios, el índice con su matriz de cobertura y las fases. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.18.0, kit sin cambios: los términos del examen quedan en inglés en los textos en español, con su traducción en el glosario, que suma source y sink; 22 pasos de los laboratorios muestran con un clic dónde está la evidencia en el disco de un broker, y los 30 que cargan datos de ejemplo dicen qué escriben. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): suma la card de las palabras del visor que esperan una versión del kit.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.17.0, kit sin cambios: cada pregunta de los controles tiene una pista, una animación que muestra el mecanismo, se corta antes de la respuesta y sigue hasta el final al acertar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).

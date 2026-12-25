@@ -11,6 +11,8 @@ Las columnas:
 
 ## En curso
 
+- [ ] **Curso nuevo: Spring desde cero, la base de conceptos que cubre la guía del examen Spring Professional Develop (2V0-72.22)**: Tamaño grande, con commit y push autorizados al terminar cada parte. La propuesta está aprobada: el índice, con el formato del curso de Kafka, en la carpeta `spring-from-scratch/`; un kit Maven que se abre en un IDE y fija la versión de Spring que nombra la guía del examen; sin ficha del examen ni exámenes de práctica adentro del curso. Se construye entero sin paradas de aprobación y se publica unidad por unidad: primero la base, que es el kit, el motor y las lecciones de muestra. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md). **Andrés**
+
 ## Para empezar
 
 - [ ] **Java SE 21 Developer: en Lectura y en Proyector, en una ventana chica, la lupa del panorama tapa su pieza**: a 1024 por 768, de 199 paradas, pasa en Proyector en 45 en español y en 13 en inglés, y en Lectura en 8 y en 6; antes eran 160, 110, 41 y 40. Abierta a mano queda un solo paso, en Lectura en español, el primero de la lupa del programa entero, y ningún globo tapa ya su pieza. En las que quedan, el dibujo con su letra más chica a 9 px y la pieza no entran juntos en la escena: en Proyector en español el encabezado ocupa tres renglones y le deja 482 px de alto. Queda abierta porque lo que falta pide cambiar el motor que comparten los cursos, el alto de ese encabezado o la cámara, y medirlo en todos ([`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md)). **Andrés**
