@@ -305,6 +305,32 @@ for (const l of lessons) {
 }
 assert.ok(fs.readFileSync(path.join(root, 'lessons', lessons[0].slug + '.html'), 'utf8').includes('assets/tips-data.js'), 'lesson pages load the tips');
 
+// The sample data: every step that runs a seed command says what it writes, on words of its own text.
+let seeds = 0, proofs = 0;
+for (const l of lessons)
+  l.lab.forEach((s, i) => {
+    const where = l.slug + ' step ' + (i + 1);
+    if (/\blab \S*seed\b/.test(s.command)) assert.ok(s.seed, where + ': it does not say what its seed command writes');
+    if (s.seed) {
+      seeds++;
+      bilingual(s.seed.words, where + ' seed words');
+      bilingual(s.seed.note, where + ' seed note');
+      for (const lang of ['en', 'es']) assert.ok(s.text[lang].includes(s.seed.words[lang]), where + ': the text does not have the words "' + s.seed.words[lang] + '"');
+    }
+    // The evidence: a command that only reads, on the file it names, of a topic of this lesson.
+    if (s.evidence) {
+      proofs++;
+      const { service, file, command, look } = s.evidence;
+      bilingual(look, where + ' evidence');
+      assert.ok(command.startsWith('docker compose exec ' + service + ' '), where + ': the evidence runs in another container');
+      assert.ok(/kafka-dump-log\.sh|\bls /.test(command) && !/[$`>]/.test(command), where + ': the evidence command only reads, and runs the same in every shell');
+      assert.ok(file.startsWith('/var/lib/kafka/data/'), where + ': the evidence is not in the data folder');
+      if (command.includes('dump-log')) assert.ok(command.includes(file), where + ': the command reads another file');
+      const n = /\blab(\d+)/.exec(command)?.[1];
+      assert.ok(!n || +n === l.id, where + ': the evidence is of another lesson');
+    }
+  });
+
 // Kafka Java Utils.murmur2, positive form.
 const murmur = visuals.murmur2;
 assert.equal(murmur(''), 275646681);
@@ -554,5 +580,5 @@ assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes(
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps, ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps (${proofs} with their evidence on disk, ${seeds} with their sample data explained), ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

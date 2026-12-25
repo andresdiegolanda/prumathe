@@ -726,6 +726,51 @@ header {
   line-height: 1.6;
   color: var(--ink);
 }
+/* The evidence of a step on the disk of a broker. */
+.evidence {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--expected-border);
+}
+.evidence summary {
+  cursor: pointer;
+  font: 600 0.6875rem var(--sans);
+  color: var(--green);
+}
+.evidence dl {
+  margin: 8px 0 0;
+}
+.evidence dt {
+  font: 600 0.625rem var(--sans);
+  color: var(--green);
+}
+.evidence dd {
+  margin: 2px 0 8px;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.evidence dd code {
+  font: 0.6875rem var(--mono);
+  overflow-wrap: anywhere;
+}
+.evidence-command .btn {
+  padding: 2px 8px;
+  font-size: 0.625rem;
+  margin-bottom: 4px;
+}
+.evidence pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-en {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 /* A step with a long explanation scrolls; its buttons stay in sight at the bottom. */
 .inspector > .scene-navigation {
   position: sticky;

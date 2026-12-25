@@ -77,7 +77,7 @@ window.KAFKA_ABOUT = (() => {
           label: B('Kafka 4.0', 'Kafka 4.0'),
           text: B(
             'First major release without ZooKeeper; the new consumer rebalance protocol is generally available; early access to queues (share groups).',
-            'Primera versión mayor sin ZooKeeper; el nuevo protocolo de rebalanceo de consumidores queda disponible en general; acceso anticipado a las colas (share groups).',
+            'Primera versión mayor sin ZooKeeper; el nuevo protocolo de rebalance de consumidores queda disponible en general; acceso anticipado a las colas (share groups).',
           ),
         },
         {
@@ -198,7 +198,7 @@ window.KAFKA_ABOUT = (() => {
           ),
           instead: B(
             'Design around keys, or a single writer with a sequence number if the volume allows it.',
-            'Diseñar alrededor de las claves, o un único escritor con un número de secuencia si el volumen lo permite.',
+            'Diseñar alrededor de las claves, o un único escritor con un sequence number si el volumen lo permite.',
           ),
         },
         {

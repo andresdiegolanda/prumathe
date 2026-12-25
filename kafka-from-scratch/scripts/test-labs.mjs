@@ -1,7 +1,7 @@
 /* Integration checks against the isolated kafka-from-scratch Compose project.
    Resets course practice topics. Never point BOOTSTRAP_SERVERS at another cluster. */
 import {spawnSync} from 'node:child_process';
-import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {writeFixes} from './case-fixes.mjs';
+import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import {fileURLToPath} from 'node:url';import {writeFixes} from './case-fixes.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),cwd=path.join(root,'labs');
 const suite=process.argv[2]||'core',log=[];fs.mkdirSync(path.join(root,'.qa'),{recursive:true});
 function docker(args,{allowFailure=false,match=null,timeout=90000}={}){const r=spawnSync('docker',['compose',...args],{cwd,encoding:'utf8',timeout,maxBuffer:8*1024*1024});const out=(r.stdout||'')+(r.stderr||'');log.push({args,status:r.status,output:out});fs.writeFileSync(path.join(root,'.qa',`labs-${suite}.json`),JSON.stringify(log,null,2));if(r.error)throw r.error;if(!allowFailure&&r.status!==0)throw new Error(`docker compose ${args.join(' ')} failed:\n${out}`);if(match&&!match.test(out))throw new Error(`Missing ${match} in:\n${out}`);console.log(`${r.status===0?'PASS':'EXPECTED FAILURE'} ${args.join(' ')}`);return out;}
@@ -101,6 +101,33 @@ else if(suite==='integrations'){
       const again=members();if(again.length!==4||again.map(r=>r[5]).sort().join('')!=='0111')throw new Error('Members after the restart: '+JSON.stringify(again));
     }finally{docker(['--profile','deploy','rm','-sf','worker']);}}
   docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
+}else if(suite==='evidence'){
+  // Every "See the evidence" of the lessons: the steps before it, then its command as the page gives it, through a shell.
+  const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/curriculum.js'),'utf8'),ctx);const lessons=ctx.window.KAFKA_COURSE.lessons,done=new Set();
+  const proof=(slug,step,test)=>{const x=lessons.find(l=>l.slug===slug).lab[step-1].evidence;const r=spawnSync(x.command,{cwd,shell:true,encoding:'utf8',timeout:60000,maxBuffer:32*1024*1024});const out=(r.stdout||'')+(r.stderr||'');log.push({args:[x.command],status:r.status,output:out});done.add(slug+step);if(r.status!==0||!test(out))throw new Error('Evidence of '+slug+', step '+step+' does not show what it says:\n'+out.slice(-3000));console.log('EVIDENCE '+slug+' '+step);};
+  const has=(...p)=>o=>p.every(x=>x.test(o)),times=(re,n)=>o=>(o.match(re)||[]).length===n,both=(...f)=>o=>f.every(g=>g(o)),count=o=>Number(/ count: (\d+)/.exec(o)?.[1]||0);
+  lab('prepare',2);lab('seed',2);proof('event-log',2,times(/^\| offset/gm,3));
+  lab('prepare',3);lab('seed',3);lab('seed',3);proof('record',4,has(/offset: 0 .*"eventId":"E1"/,/offset: 3 .*"eventId":"E1"/));
+  lab('prepare',4);lab('seed',4);proof('partitions',3,has(/lab4-0/,/lab4-1/,/lab4-2/));
+  lab('prepare',5);lab('seed',5);lab('expand',5,4);lab('seed',5);proof('keys-order',4,o=>{const [,one,two]=o.split(/^Dumping /m);return /lab5-1/.test(one)&&(one.match(/key: order-1/g)||[]).length===2&&/lab5-2/.test(two)&&(two.match(/key: order-1/g)||[]).length===2;});
+  {let few=0;lab('prepare',6);lab('benchmark',6,0,1024);proof('producer',2,o=>(few=count(o))>0&&/compresscodec: lz4/.test(o));lab('benchmark',6,20,65536);proof('producer',3,o=>count(o)>few);}
+  lab('prepare',9);lab('seed',9);lab('consume',9,'bookmarks');proof('offsets',3,has(/"group":"bookmarks","topic":"lab9","partition":0.*"offset":3/));
+  lab('prepare',12);lab('seed',12);proof('replication',2,times(/^\| offset/gm,3));
+  lab('prepare',13);lab('seed',13);try{docker(['stop','kafka3']);await eventually(()=>lab('describe',13),x=>{const isr=x.match(/isr=(.*?), elr=/)?.[1]||'';return isr&&!isr.includes('id: 3');});failure(['seed',13],/NotEnoughReplicas|NOT_ENOUGH_REPLICAS|Timeout/);proof('durability',4,times(/^\| offset/gm,3));}finally{docker(['up','-d','--wait'],{timeout:180000});}
+  lab('prepare',14);lab('poison-seed',14);lab('poison',14);proof('errors-retries',4,has(/offset: 2 .*payload: not-a-number/));
+  lab('prepare',15);lab('seed',15);await pause(2500);lab('seed',15);proof('retention',3,has(/^0{20}\.log/m,/^0{19}3\.log/m));await pause(32000);proof('retention',4,o=>!/^0{20}\.log/m.test(o));
+  lab('prepare',16);lab('compact-seed',16);await pause(2500);lab('put',16,'A','40');await pause(60000);proof('compaction',4,both(o=>!/^\| offset: [01] /m.test(o),has(/offset: 2 .*key: A payload: 30/,/offset: 3 .*valueSize: -1 .*key: B/)));
+  lab('prepare',17);lab('seed',17);failure(['delivery','crash'],/INTENTIONAL CRASH/);lab('delivery','resume');proof('delivery',4,has(/offset: 0 .*"eventId":"E1"/,/offset: 1 .*"eventId":"E1"/));
+  lab('prepare',18);lab('duplicate',18);proof('idempotence',2,o=>{const ids=[...o.matchAll(/baseSequence: (\d+) .*?producerId: (\d+)/g)];return ids.length===2&&ids[0][1]==='0'&&ids[1][1]==='1'&&ids[0][2]===ids[1][2];});
+  lab('prepare',19);lab('transactions',19);proof('transactions',2,has(/offset: 1 .*endTxnMarker: COMMIT/,/offset: 3 .*endTxnMarker: ABORT/,/isControl: true/,/offset: 2 .*payload: ABORTED/));
+  lab('seed',19);lab('eos',19);lab('eos',19);proof('transactions',4,has(/"group":"eos-19","topic":"lab19".*"offset":7[\s\S]*endTxnMarker: COMMIT/));
+  lab('prepare',20);lab('put',20,'order-1','not-avro');proof('schemas',4,has(/payload: not-avro/));
+  lab('prepare',23);docker(['--profile','database','up','-d','--wait','postgres'],{timeout:180000});try{lab('outbox','create');failure(['outbox','crash'],/INTENTIONAL CRASH/);lab('outbox','relay');proof('cdc-outbox',5,times(/"eventId":"outbox-E42"/g,2));}finally{docker(['--profile','database','stop','postgres']);}
+  lab('prepare',24);{const name='kafka-course-qa-evidence';try{docker(['run','-d','--name',name,'lab','streams','24']);await pause(6000);lab('seed',24);await eventually(()=>lab('read-topic','lab24-counts','read_committed'),x=>/RECORDS 3/.test(x));proof('streams',3,has(/lab24-0/,/lab24-counts-0/,/course-count-24-order-counts-changelog-0/));}finally{spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm','-f',name],{encoding:'utf8',timeout:10000});}}
+  docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');proof('security',3,has(/"principal":"User:writer"/,/"principal":"User:reader"/));}finally{docker(['--profile','security','stop','secure']);}
+  lab('prepare',34);lab('seed',34);lab('eos',34,'abort');proof('capstone',3,has(/payload: ready:/,/endTxnMarker: ABORT/));
+  const all=lessons.flatMap(l=>l.lab.flatMap((x,i)=>x.evidence?[l.slug+(i+1)]:[])),missing=all.filter(x=>!done.has(x));if(missing.length)throw new Error('No test for the evidence of '+missing.join(', '));
+  console.log('PASS: '+all.length+' evidences');
 }else if(suite==='spring'){
   expect(['prepare',35],/READY lab35 partitions=3/);
   docker(['--profile','spring','up','-d','--wait','spring'],{timeout:180000});
