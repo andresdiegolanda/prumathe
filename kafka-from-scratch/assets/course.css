@@ -2641,6 +2641,10 @@ html[data-theme='reading'] .about {
     display: none;
   }
 }
+/* The lesson in plain words, below the last step of the lab. */
+.takeaway {
+  margin-top: 1rem;
+}
 /* A line that leads to the discussion, below the lab and the checkpoint. */
 .forum-ask {
   margin: 0.85rem 0 0;

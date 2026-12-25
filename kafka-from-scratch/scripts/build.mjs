@@ -90,6 +90,7 @@ for (const lang of ['en', 'es']) {
     for (const [i, s] of l.lab.entries()) {
       text += `${i + 1}. ${s.title[lang]}\n${s.text[lang]}\n\n${s.command}\n\n${s.observe.map((o) => `${{ terminal: lang === 'en' ? 'Observe in the terminal' : 'Observá en la terminal', visor: lang === 'en' ? 'Observe in the viewer' : 'Observá en el visor', console: lang === 'en' ? 'Observe in the console' : 'Observá en la consola' }[o.where]}: ${o[lang]}`).join('\n')}\n\n`;
     }
+    text += `${lang === 'en' ? 'THE WHOLE LESSON, IN PLAIN WORDS' : 'PARA LLEVARTE'}\n${l.takeaway[lang]}\n\n`;
     text += lang === 'en' ? 'CHECKPOINT\n' : 'CONTROL\n';
     for (const [qi, q] of l.quiz.entries()) {
       text += `${qi + 1}. ${q.question[lang]}\n${q.options.map((x, i) => `${letter(i)}. ${x[lang]}`).join('\n')}\n${lang === 'en' ? 'Answer' : 'Respuesta'}: ${letter(q.correct)}. ${q.explanation[lang]}\n\n`;

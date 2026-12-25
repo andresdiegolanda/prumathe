@@ -4,6 +4,16 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.16.0 and kit 3.3.0, 25 December 2026 / 2.16.0 y kit 3.3.0, 25 de diciembre de 2026
+
+Each lesson closes its lab with a takeaway: two to four sentences in plain words that join its three scenes with what the lab showed, with the words of the glossary linked. It also goes in the downloadable notes, and in Reading it stands before the button that marks the lab. Of the 108 rules of the scenes, 73 were rewritten in plain words; the other 35 already were. Each text was compared with the beats of its scene and with what the steps of the lab say to observe. `check.mjs` fails when a lesson has no takeaway, when it is shorter than 20 words or longer than 60, or when it has no word of the glossary.
+
+On Windows 11 with Chrome, the words linked in the 144 texts were listed in both languages: three led to a term with another meaning, and those texts changed. `npm run build`, `npm run check` and `node scripts/test-visual.mjs kafka-from-scratch` pass. The labs did not run: the change does not touch the kit.
+
+Cada lección cierra su laboratorio con un "Para llevarte": de dos a cuatro oraciones en lenguaje llano que juntan sus tres escenas con lo que mostró el laboratorio, con las palabras del glosario enlazadas. Va también en los apuntes que se descargan, y en Lectura queda antes del botón que marca el laboratorio. De las 108 reglas de las escenas, 73 se reescribieron en lenguaje llano; las otras 35 ya lo estaban. Cada texto se comparó con lo que cuenta su escena y con lo que los pasos del laboratorio dicen que hay que observar. `check.mjs` falla cuando a una lección le falta su cierre, cuando tiene menos de 20 palabras o más de 60, o cuando no tiene ninguna palabra del glosario.
+
+En Windows 11 con Chrome, se listaron las palabras enlazadas en los 144 textos, en los dos idiomas: tres llevaban a un término con otro sentido, y esos textos cambiaron. `npm run build`, `npm run check` y `node scripts/test-visual.mjs kafka-from-scratch` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.15.1 and kit 3.3.0, 24 December 2026 / 2.15.1 y kit 3.3.0, 24 de diciembre de 2026
 
 The published discussion had a grey frame around it, because the content policy keeps out the style sheet of giscus; the course now has those rules in its `assets/course.css`, and the policy does not change. `npm run build`, `npm run check` and `node scripts/test-visual.mjs` pass. The labs did not run: the change does not touch the kit.

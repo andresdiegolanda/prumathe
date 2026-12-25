@@ -625,7 +625,7 @@ window.KAFKA_GLOSSARY = (() => {
       { figure: F.dlt, see: ['deserializer', 'seek'], lessons: ['errors-retries'] }),
     T('event-id', B('Event ID', 'ID de evento'),
       B('A stable business identity written with the event, such as outbox-E42. It survives retries and copies, so a reader can apply each event once; an offset cannot do that.', 'Una identidad de negocio estable que se escribe con el evento, como outbox-E42. Sobrevive a reintentos y copias, así que quien lee puede aplicar cada evento una vez; un offset no puede.'),
-      null, { en: ['event ID', 'event IDs'], es: ['ID de evento', 'IDs de evento', 'ID del evento'] },
+      null, { en: ['event ID', 'event IDs'], es: ['ID de evento', 'IDs de evento', 'ID del evento', 'ID propio'] },
       { figure: F.outbox, see: ['idempotence', 'outbox', 'at-least-once'], lessons: ['idempotence'] }),
     T('outbox', B('Outbox', 'Outbox'),
       B('A table where the application writes the event in the same database transaction as the business change. A relay publishes it to Kafka later, at least once, so the event ID makes repeats harmless.', 'Una tabla donde la aplicación escribe el evento en la misma transacción de base de datos que el cambio de negocio. Un relay lo publica en Kafka después, al menos una vez, así que el ID del evento vuelve inofensivas las repeticiones.'),

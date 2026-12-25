@@ -84,6 +84,7 @@ for (const l of lessons) {
   bilingual(l.title, l.slug);
   bilingual(l.intro, l.slug);
   bilingual(l.experiment, l.slug + ' experiment');
+  bilingual(l.takeaway, l.slug + ' takeaway');
   assert.equal(l.frames.length, 3);
   assert.ok(l.lab.length >= 4);
   assert.ok(ctx.window.KAFKA_REFERENCE.sources[l.source]);
@@ -266,6 +267,13 @@ for (const lang of ['en', 'es']) {
 const glossary = ctx.window.KAFKA_GLOSSARY;
 for (const g of glossary)
   assert.ok(g.lessons?.length && g.lessons.every((s) => lessons.some((l) => l.slug === s)), `glossary ${g.id}: unknown lesson`);
+// The takeaway of a lesson is short, says more than one of its rules, and has words of the glossary to follow.
+for (const l of lessons)
+  for (const lang of ['en', 'es']) {
+    const words = l.takeaway[lang].split(/\s+/).length, low = l.takeaway[lang].toLowerCase();
+    assert.ok(words >= 20 && words <= 60, `${l.slug} takeaway ${lang}: ${words} words`);
+    assert.ok(glossary.some((g) => (g.match?.[lang] || []).some((w) => new RegExp(`(^|[^\\p{L}])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(low))), `${l.slug} takeaway ${lang}: no word of the glossary`);
+  }
 
 // Kafka Java Utils.murmur2, positive form.
 const murmur = visuals.murmur2;

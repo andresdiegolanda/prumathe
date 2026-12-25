@@ -2,6 +2,13 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-25]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.16.0, kit sin cambios: cada lección cierra su laboratorio con un "Para llevarte" en lenguaje llano, con sus palabras enlazadas al glosario, y 73 de las 108 reglas de las escenas se reescribieron sin jerga. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): la card de esas frases pasa a "Hecho".
+
 ## [2026-12-24]
 
 ### Agregado
