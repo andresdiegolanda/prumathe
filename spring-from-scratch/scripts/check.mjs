@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { root, at, read, two, loadCourse, askedLesson, termsOf, labOf, rightPlaces, generateAll, sourceOf, assetOf, pageOf, pages } from './lib.mjs';
+import { root, at, read, two, loadCourse, askedLesson, termsOf, labOf, rightPlaces, generateAll, sourceOf, assetOf, pageOf, pages, statesOf } from './lib.mjs';
 
 const LANGS = ['en', 'es'];
 const only = askedLesson();
@@ -83,7 +83,7 @@ function checkSvg(svg, where) {
 
 // ------------------------------------------------------------------ one lesson
 
-const count = { scenes: 0, beats: 0, steps: 0, experiments: 0, questions: 0, terms: 0 };
+const count = { states: 0, scenes: 0, beats: 0, steps: 0, experiments: 0, questions: 0, terms: 0 };
 const longest = { en: 0, es: 0 };
 function checkLesson(l) {
   const c = l.content, me = `${two(l.id)} ${l.slug}`, lab = labOf(l.id);
@@ -109,8 +109,13 @@ function checkLesson(l) {
         const out = visuals.render(c.model, step, {}, lang, theme);
         checkSvg(out.svg, `${scene} (${lang}, ${theme})`);
         first ??= out;
-        // Each state that a control offers is drawn too.
-        for (const x of out.controls) for (const o of x.options || []) checkSvg(visuals.render(c.model, step, { [x.key]: o.value }, lang, theme).svg, `${scene} (${lang}, ${theme}, ${x.key} = ${o.value})`);
+        // Each state that the controls offer, all together, is drawn too, and its story if the model tells it.
+        for (const state of statesOf(out.controls).slice(1)) {
+          const changed = visuals.render(c.model, step, state, lang, theme), where = `${scene} (${lang}, ${theme}, ${Object.entries(state).map((x) => x.join(' = ')).join(', ')})`;
+          checkSvg(changed.svg, where);
+          if (changed.story) for (const m of visuals.beats(changed.story, lang, theme)) if (m.add) checkSvg(`<g data-moment="start"/>${m.add}`, where + ', what a beat adds');
+          count.states++;
+        }
       }
     const nodes = new Set([...first.svg.matchAll(/data-node="([^"]+)"/g)].map((m) => m[1]));
     ok(f.beats.length >= 2 && f.beats.length <= 5, `${scene}: two to five beats`);
@@ -161,11 +166,20 @@ function checkLesson(l) {
       ok(s.see?.some((o) => o.where === 'terminal' && o.out.length), `${where}: quote in T(...) the lines that the experiment prints`);
     }
     ok(s.scene === undefined || [0, 1, 2].includes(s.scene), `${where}: scene is 0, 1 or 2, the one to see beside the step`);
+    if (s.app) ok(s.see?.some((o) => o.where === 'browser'), `${where}: a step that starts the application says with W(...) what to open in the browser`);
     if (s.app) ok(lab.main, `${where}: labs/lab${two(l.id)} has no application`);
     for (const name of s.open || []) ok(lab.files[name] && !lab.files[name].twice, `${where}: ${lab.files[name] ? 'two files are' : 'no file is'} called ${name} in labs/lab${two(l.id)}`);
     ok(s.see?.length, `${where}: it does not say what to observe`);
     (s.see || []).forEach((o) => {
-      ok(['terminal', 'ide'].includes(o.where), `${where}: observe with T(...) or I(...)`);
+      ok(['terminal', 'ide', 'browser'].includes(o.where), `${where}: observe with T(...), I(...) or W(...)`);
+      if (o.where === 'browser') {
+        ok(s.app, `${where}: W(...) is for a step that starts the application, with app: true`);
+        ok(/^\/[^\s]*$/.test(o.path || ''), `${where}: W(...) says the path to open, which starts with /`);
+        ok(Number.isInteger(o.status) && o.status >= 100 && o.status < 600, `${where}: W(...) says the status of the answer as a number`);
+        ok(o.text.every((x) => typeof x === 'string' && x), `${where}: the texts of the answer are texts, the same in both languages`);
+        ok(o.text.length || o.status !== 200, `${where}: W(...) says a text that is in the answer of ${o.path}`);
+        ok(!o.user || /^[^:\s]+:\S+$/.test(o.user), `${where}: user is 'name:password'`);
+      }
       bilingual(o, `${where}, observe`);
       ok(o.out.every((x) => typeof x === 'string'), `${where}: the lines of the output are texts, the same in both languages`);
     });
@@ -238,6 +252,7 @@ function checkLesson(l) {
     const where = `${me}, term ${g.id}`, known = vocabulary.find((v) => v.id === g.id);
     count.terms++;
     if (!bilingual(g.term, `${where}: its name`)) continue;
+    ok(!known || (known.term.en === g.term.en && known.term.es === g.term.es), `${where}: src/vocabulary.js calls it ${known?.term.en} / ${known?.term.es}`);
     ok(!known || known.slug === l.slug, `${where}: src/vocabulary.js gives it to ${known?.slug}`);
     bilingual(g.short, `${where}, short`);
     if (g.more) bilingual(g.more, `${where}, more`);
@@ -363,4 +378,4 @@ if (problems.length) {
   process.exit(1);
 }
 const done = only === null ? `${written.length} lessons written and ${lessons.length - written.length} planned` : `lesson ${two(only)}, ${lessons[only].slug}`;
-console.log(`PASS: ${done}; ${count.scenes} scenes told in ${count.beats} beats, drawn in ${visuals.themes.length} skins and 2 languages; ${count.steps} lab steps, ${count.experiments} with an experiment of the kit; ${count.questions} questions with their tips; ${count.terms} terms of the glossary${only === null ? `; what is generated is up to date${pages().about ? '' : '; the page What Spring is and the big picture wait for their data'}` : ''}.`);
+console.log(`PASS: ${done}; ${count.scenes} scenes told in ${count.beats} beats, drawn in ${visuals.themes.length} skins and 2 languages, with ${count.states / visuals.themes.length / 2} states of their controls; ${count.steps} lab steps, ${count.experiments} with an experiment of the kit; ${count.questions} questions with their tips; ${count.terms} terms of the glossary${only === null ? `; what is generated is up to date${pages().about ? '' : '; the page What Spring is and the big picture wait for their data'}` : ''}.`);

@@ -81,6 +81,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 | `M(en, es, moves)` | A beat of a scene / Un paso de una escena |
 | `T(en, es, ...lines)` | What to observe in the terminal, with the lines that it prints / Qué observar en la terminal, con las líneas que imprime |
 | `I(en, es)` | What to observe in the IDE / Qué observar en el IDE |
+| `W(en, es, path, { status, text, user })` | What to observe in the browser, in a step that starts the application / Qué observar en el navegador, en un paso que levanta la aplicación |
 | `Q(question, options, correct, explanation, why, tip)` | A question / Una pregunta |
 | `tip(cut, ...steps)`, `at(en, es, pieces)`, `P` | A tip, one of its steps, and the pieces of its drawing / Una pista, uno de sus pasos, y las piezas de su dibujo |
 | `fig`, `svg`, `box`, `label`, `line`, `arrow`, `under`, `over` | The figure of a term, with `assets/figures.js` / La figura de un término, con `assets/figures.js` |
@@ -172,6 +173,8 @@ model(k) {
 | `box`, `cyl`, `pill`, `chip`, `zone`, `txt`, `mono`, `line`, `arrow`, `route`, `cross` | What is not of Spring: a server, a database, a note / Lo que no es de Spring: un servidor, una base de datos, una nota |
 
 - Every object that a beat names has an id, and an `info`: the text of whoever selects it. / Todo objeto que nombra un paso tiene un id, y un `info`: el texto de quien lo selecciona.
+- `check.mjs` and `shots.mjs` draw every state that the controls offer, all together, in both languages: a text has to stay in its box in all of them. / `check.mjs` y `shots.mjs` dibujan cada estado que ofrecen los controles, todos juntos, en los dos idiomas: un texto tiene que quedar en su caja en todos.
+- Beside the lab, the drawing shows the scene of the step (`scene`, or the last one) already told, with everything that its beats add. / Al lado del laboratorio, el dibujo muestra la escena del paso (`scene`, o la última) ya contada, con todo lo que agregan sus pasos.
 - A name of code goes as the program writes it, and a text of its own goes through `t`. / Un nombre de código va como lo escribe el programa, y un texto propio pasa por `t`.
 - Leave a free place of about 340 x 90 for the bubble in each scene: it looks for the emptiest one beside its object. / Dejá en cada escena un lugar libre de unos 340 x 90 para la burbuja: busca el más vacío al lado de su objeto.
 - `k.toggle(key, en, es, [[value, en, es], ...], current)` gives the reader two or more states of the drawing, with `const current = k.value(key, first)`; `k.range` and `k.field` do the same with a number and a text. Each scene plays over its first state. / `k.toggle(...)` le da a quien lee dos o más estados del dibujo, con `const current = k.value(key, first)`; `k.range` y `k.field` hacen lo mismo con un número y un texto. Cada escena se reproduce sobre su primer estado.
@@ -181,6 +184,8 @@ model(k) {
 Lesson N uses the module `labs/labNN`, with its package `club.labNN`. The cast is a neighbourhood club, the same in the whole course: members (`Member`), fees (`Fee`), payments (`Payment`) and court bookings (`Booking`), with three roles: `MEMBER`, `TREASURER` and `ADMIN`. The code and its comments are in English, short, and written for whoever reads them from the lesson.
 
 La lección N usa el módulo `labs/labNN`, con su paquete `club.labNN`. El elenco es un club de barrio, el mismo en todo el curso: socios (`Member`), cuotas (`Fee`), pagos (`Payment`) y reservas de cancha (`Booking`), con tres roles: `MEMBER`, `TREASURER` y `ADMIN`. El código y sus comentarios van en inglés, cortos, y escritos para quien los lee desde la lección.
+
+[`LABS.md`](LABS.md) has the rules of a module: what it brings, the order of its experiments, how to keep a warning of Spring out of the output, and what can be done in the container. Its `package-info.java` is only a filler: delete it when you write the first class. / [`LABS.md`](LABS.md) tiene las reglas de un módulo: qué trae, el orden de sus experimentos, cómo dejar un aviso de Spring afuera de la salida, y qué se puede hacer en el contenedor. Su `package-info.java` es solo un relleno: borralo al escribir la primera clase.
 
 An experiment is a JUnit 5 test method. Its name is unique in its lab; a comment above it says what it shows; it prints a few stable lines, in English, and checks the same thing with assertions. No dates, no hashes, no order that changes from one run to another. What a step asks to see in the debugger also has an assertion. / Un experimento es un método de test de JUnit 5. Su nombre es único en su laboratorio; un comentario arriba dice qué muestra; imprime unas pocas líneas estables, en inglés, y comprueba lo mismo con aserciones. Sin fechas, ni hashes, ni un orden que cambie de una corrida a otra. Lo que un paso pide mirar en el depurador tiene además una aserción.
 
@@ -230,9 +235,20 @@ From `run` and the number of the lesson, the page writes the line for Docker and
 | Instead of `run` / En lugar de `run` | What it does / Qué hace |
 |---|---|
 | `all: true` | Every experiment of the lab / Todos los experimentos del laboratorio |
-| `app: true` | Starts the application of the lab on `http://127.0.0.1:18100` / Levanta la aplicación del laboratorio |
+| `app: true` | Starts the application of the lab on `http://127.0.0.1:18100`; it says what to open with `W` / Levanta la aplicación del laboratorio; dice qué abrir con `W` |
 | `terminal: 'line'` | Another line; `{ docker, jdk }` if each one has its own. Its explanation goes in `assets/commands.js` / Otra línea; `{ docker, jdk }` si cada uno tiene la suya. Su explicación va en `assets/commands.js` |
 | `ide: B(...)` | What to do in the IDE, alone or beside `run`, for example with a breakpoint / Qué hacer en el IDE, solo o junto a `run`, por ejemplo con un breakpoint |
+
+A step that starts the application says every address that the reader opens, with what it answers. `test-labs.mjs` starts the application, asks for each one as a browser does, and compares the status and the text. The status is 200 if it does not say another one; the text can be a list; `user` is `'name:password'`, for an address that asks who you are. / Un paso que levanta la aplicación dice cada dirección que abre quien lee, con lo que contesta. `test-labs.mjs` levanta la aplicación, pide cada una como lo hace un navegador, y compara el código de estado y el texto. El código es 200 si no dice otro; el texto puede ser una lista; `user` es `'nombre:contraseña'`, para una dirección que pregunta quién sos.
+
+```js
+app: true,
+see: [
+  T('The port, when it starts.', 'El puerto, al arrancar.', 'the line of the log / la línea del log'),
+  W('The member, written as JSON.', 'El socio, escrito como JSON.', '/members/1', { text: '{"id":1,"name":"Ana"}' }),
+  W('Nobody answers this address.', 'Esta dirección no la atiende nadie.', '/nothing', { status: 404 }),
+],
+```
 
 - The lines of `T` are copied from the real output, in its order, the same in both languages. `test-labs.mjs` fails when one is missing, and says in a NOTE which lines the step leaves out. / Las líneas de `T` se copian de la salida real, en su orden, iguales en los dos idiomas. `test-labs.mjs` falla si falta una, y dice en una NOTE qué líneas deja afuera el paso.
 - A step with an experiment has `predict`, `why` and `limit`, and every experiment of the lab is used by a step or covers a change. / Un paso con un experimento tiene `predict`, `why` y `limit`, y todo experimento del laboratorio lo usa un paso o cubre un cambio.

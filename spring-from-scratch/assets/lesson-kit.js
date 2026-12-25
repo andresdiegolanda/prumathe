@@ -20,13 +20,17 @@ window.SPRING_LESSON = (() => {
   // What to observe after a step: in the terminal, with the lines that the experiment prints; in the IDE.
   const T = (en, es, ...out) => ({ where: 'terminal', en, es, out });
   const I = (en, es) => ({ where: 'ide', en, es, out: [] });
+  // What to observe in the browser, in a step that starts the application (app: true): the path to
+  // open, the status that it answers, 200 by default, a text (or several) that is in the answer, and
+  // user, 'name:password', when it asks who you are. scripts/test-labs.mjs asks for the same path.
+  const W = (en, es, path, { status = 200, text = [], user = '' } = {}) => ({ where: 'browser', en, es, out: [], path, status, text: [].concat(text), user });
   // A tip: how many of its steps are the tip, and all its steps, the last ones for after the answer.
   const tip = (cut, ...steps) => [cut, ...steps];
   // One step of a tip: its text, and the pieces that change over what the step before left.
   const at = (en, es, pieces) => [en, es, pieces];
   return (slug, build) => {
     // P: the pieces of the tips (assets/tips.js). fig, svg...: the ones of the figures of the glossary.
-    const lesson = build({ ...window.SPRING_FIGURES, B, M, F, Q, T, I, tip, at, P: window.COURSE_TIP_KIT });
+    const lesson = build({ ...window.SPRING_FIGURES, B, M, F, Q, T, I, W, tip, at, P: window.COURSE_TIP_KIT });
     window.SPRING_LESSONS[slug] = lesson;
   };
 })();

@@ -235,12 +235,20 @@
         '',
       )}</nav><div id="lesson-panel" class="${['learn', 'lab'].includes(currentTab) ? 'content-grid ' + (currentTab === 'lab' ? 'lab-grid' : '') : currentTab === 'check' ? 'quiz-wrap' : 'reference-wrap'}" role="tabpanel" aria-labelledby="tab-${currentTab}" data-surface="${surface}">${panelContent()}</div></main></div>`;
   }
+  // Beside the lab the scene is already told: its drawing has what its beats add, so that nobody works
+  // next to an empty place. A model that the reader changed is drawn as it is.
+  function drawing(data) {
+    const changed = Object.keys(sim).some((k) => sim[k] !== V.render(lesson.model, frame, {}, lang, theme).values[k]);
+    if (currentTab !== 'lab' || reading() || changed) return data.svg;
+    const told = V.beats(lesson.scenes[frame].beats, lang, theme).map((b) => b.add).join('');
+    return told ? data.svg.replace(/<\/svg>$/, () => `<g class="told">${told}</g></svg>`) : data.svg;
+  }
   function panelContent() {
     if (currentTab === 'check') return quizView();
     if (currentTab === 'sources') return sourcesView();
     if (currentTab === 'forum') return forumView();
     const data = V.render(lesson.model, frame, sim, lang, theme);
-    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/spring-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Lab', 'Laboratorio') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
+    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${drawing(data)}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/spring-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Lab', 'Laboratorio') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
   }
   function controlsHTML(controls) {
     return controls
@@ -248,7 +256,7 @@
         c.kind === 'range'
             ? `<label>${e(c.label)} <input type="range" data-sim="${c.key}" min="${c.min}" max="${c.max}" value="${c.value}" aria-label="${e(c.label)}"><output>${c.value}</output></label>`
             : c.kind === 'text'
-              ? `<label>${e(c.label)} <input type="text" data-sim="${c.key}" value="${e(c.value)}" maxlength="40" spellcheck="false"></label>`
+              ? `<label>${e(c.label)} <input type="text" data-sim="${c.key}" value="${e(c.value)}" maxlength="${c.max}" spellcheck="false"></label>`
               : c.kind === 'toggle'
                 ? `<fieldset class="seg"><legend>${e(c.label)}</legend><span class="seg-options">${c.options.map((o) => `<label><input type="radio" name="seg-${c.key}" data-seg="${c.key}" value="${e(JSON.stringify(o.value))}"${o.value === c.value ? ' checked' : ''}><span>${e(o.label)}</span></label>`).join('')}</span></fieldset>`
                 : '',
@@ -364,8 +372,14 @@
   }
   // What to observe after the step, in each place it shows: the terminal, with its lines, and the IDE.
   function observeBlock(s) {
-    const places = { terminal: t('In the terminal', 'En la terminal'), ide: t('In your IDE', 'En tu IDE') };
-    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.see.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p>${o.out.length ? `<pre class="observe-out"><code>${e(o.out.join('\n'))}</code></pre>` : ''}</div>`).join('')}</div>`;
+    const places = { terminal: t('In the terminal', 'En la terminal'), ide: t('In your IDE', 'En tu IDE'), browser: t('In the browser', 'En el navegador') };
+    // The address to open, and what it answers.
+    const visit = (o) => {
+      if (o.where !== 'browser') return '';
+      const url = 'http://127.0.0.1:18100' + o.path;
+      return `<p class="observe-visit"><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(url)}</a> <span>${o.user ? `${t('as', 'como')} ${e(o.user.split(':')[0])} · ` : ''}${t('status', 'código')} ${o.status}</span></p>${o.text.length ? `<pre class="observe-out"><code>${e(o.text.join('\n'))}</code></pre>` : ''}`;
+    };
+    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.see.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p>${o.out.length ? `<pre class="observe-out"><code>${e(o.out.join('\n'))}</code></pre>` : ''}${visit(o)}</div>`).join('')}</div>`;
   }
   function quizQuestion(q, qi) {
     const chosen = answers[qi],
@@ -470,10 +484,11 @@
       history.replaceState({}, '', u);
     } catch {}
   }
-  // A step of the lab shows beside it the scene that it is about.
+  // A step of the lab shows beside it the scene that it is about, or the last one.
   function sceneOfStep() {
-    const scene = currentTab === 'lab' ? lesson.lab[labStep].scene : undefined;
-    if (scene === undefined || scene === frame) return;
+    if (currentTab !== 'lab') return;
+    const scene = lesson.lab[labStep].scene ?? 2;
+    if (scene === frame) return;
     frame = scene;
     sim = {};
   }
@@ -632,8 +647,8 @@
     });
   }
   function refreshSVG() {
-    const v = V.render(lesson.model, frame, sim, lang, theme);
-    $('#diagram').innerHTML = v.svg;
+    stopAnimation();
+    $('#diagram').innerHTML = drawing(V.render(lesson.model, frame, sim, lang, theme));
     bindObjects();
     refreshStory();
   }
@@ -695,6 +710,8 @@
     const moments = svg ? sceneMoments() : [];
     if (!moments.length) return;
     area.querySelector('.object-info')?.remove();
+    // The story starts from the drawing of the scene, before any of its beats.
+    svg.querySelector('.told')?.remove();
     const layer = document.createElementNS(SVG_NS, 'g');
     layer.setAttribute('class', 'anim-layer');
     svg.appendChild(layer);
@@ -703,6 +720,11 @@
     area.appendChild(bubble);
     anim = { moments, layer, bubble, svg, area };
     moment(Math.max(0, Math.min(moments.length - 1, start)));
+  }
+  // Closed beside the lab, the scene goes back to be told whole.
+  function closeStory() {
+    stopAnimation();
+    if (currentTab === 'lab' && !reading()) refreshSVG();
   }
   // A place of the model: a point of its drawing, or the centre of one of its objects.
   function place(p) {
@@ -741,7 +763,7 @@
     a.bubble.innerHTML = `<p>${gloss(m.text)}</p><div class="anim-bar"><span>${i + 1} / ${total}</span><button type="button" data-anim="prev" aria-label="${t('Previous moment', 'Momento anterior')}" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-anim="next" aria-label="${i === total - 1 ? t('Play it again', 'Verla de nuevo') : t('Next moment', 'Momento siguiente')}">${i === total - 1 ? '↺' : '›'}</button><button type="button" data-anim="close" aria-label="${t('Close the animation', 'Cerrá la animación')}">×</button></div>`;
     a.bubble.querySelector('[data-anim="prev"]').onclick = () => moment(i - 1);
     a.bubble.querySelector('[data-anim="next"]').onclick = () => moment(i === total - 1 ? 0 : i + 1);
-    a.bubble.querySelector('[data-anim="close"]').onclick = stopAnimation;
+    a.bubble.querySelector('[data-anim="close"]').onclick = closeStory;
     // The bubble goes beside the object it talks about, wherever it covers least of that object, of
     // what the beat marks and of what the animation has drawn.
     const at = m.at || (m.token && m.token.to) || [380, 230];
@@ -927,7 +949,7 @@
       const v = V.render(lesson.model, frame, sim, lang, theme);
       dialog(
         L(lesson.title),
-        '<div class="expanded-model">' + v.svg + '</div><p>' + gloss(L(lesson.experiment)) + '</p>',
+        '<div class="expanded-model">' + drawing(v) + '</div><p>' + gloss(L(lesson.experiment)) + '</p>',
       );
       $('#dialog').classList.add('wide-dialog');
       bindObjects();
@@ -1207,7 +1229,7 @@
   }
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && anim) {
-      stopAnimation();
+      closeStory();
       return;
     }
     if (

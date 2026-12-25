@@ -55,6 +55,7 @@ window.SPRING_VOCABULARY = (() => {
     V('proxy', 'proxies', 'Proxy'),
     V('jdk-proxy', 'proxies', 'JDK dynamic proxy'),
     V('cglib-proxy', 'proxies', 'CGLIB proxy'),
+    V('self-invocation', 'proxies', 'Self-invocation', 'Llamada dentro de la misma clase'),
     V('lazy', 'creation-order', '@Lazy'),
     V('depends-on', 'creation-order', '@DependsOn'),
 
@@ -97,6 +98,7 @@ window.SPRING_VOCABULARY = (() => {
     V('repository', 'data-repositories', 'Repository', 'Repositorio'),
 
     V('embedded-server', 'web-application', 'Embedded server', 'Servidor embebido'),
+    V('servlet', 'web-application', 'Servlet'),
     V('dispatcher-servlet', 'request-path', 'DispatcherServlet'),
     V('request', 'request-path', 'Request'),
     V('response', 'request-path', 'Response'),

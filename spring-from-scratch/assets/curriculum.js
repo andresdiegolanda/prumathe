@@ -136,7 +136,44 @@ window.SPRING_COURSE = {
     "en": "One bean per method",
     "es": "Un bean por método"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The names of the beans",
+      "es": "Los nombres de los beans"
+     }
+    },
+    {
+     "title": {
+      "en": "A name of your own",
+      "es": "Un nombre propio"
+     }
+    },
+    {
+     "title": {
+      "en": "Two calls without a container",
+      "es": "Dos llamadas sin contenedor"
+     }
+    },
+    {
+     "title": {
+      "en": "The same calls, in the container",
+      "es": "Las mismas llamadas, en el contenedor"
+     }
+    },
+    {
+     "title": {
+      "en": "The real class of the configuration",
+      "es": "La clase real de la configuración"
+     }
+    },
+    {
+     "title": {
+      "en": "A class that cannot be extended",
+      "es": "Una clase que no se puede extender"
+     }
+    }
+   ]
   },
   {
    "id": 3,
@@ -146,7 +183,44 @@ window.SPRING_COURSE = {
     "en": "Asking the context for a bean",
     "es": "Pedirle un bean al contexto"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Before anybody asks",
+      "es": "Antes de que alguien pida"
+     }
+    },
+    {
+     "title": {
+      "en": "Three ways, one bean",
+      "es": "Tres formas, un bean"
+     }
+    },
+    {
+     "title": {
+      "en": "Something that is not there",
+      "es": "Algo que no está"
+     }
+    },
+    {
+     "title": {
+      "en": "Two that fit",
+      "es": "Dos que sirven"
+     }
+    },
+    {
+     "title": {
+      "en": "Say which one",
+      "es": "Decir cuál"
+     }
+    },
+    {
+     "title": {
+      "en": "The context that Spring Boot starts",
+      "es": "El contexto que arranca Spring Boot"
+     }
+    }
+   ]
   },
   {
    "id": 4,
@@ -156,7 +230,44 @@ window.SPRING_COURSE = {
     "en": "Several configuration classes",
     "es": "Varias clases de configuración"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "One class goes in, two are read",
+      "es": "Entra una clase, se leen dos"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for it in a parameter",
+      "es": "Pedirlo en un parámetro"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for it in a field",
+      "es": "Pedirlo en un campo"
+     }
+    },
+    {
+     "title": {
+      "en": "Take away the import",
+      "es": "Sacar el import"
+     }
+    },
+    {
+     "title": {
+      "en": "The other way to join them",
+      "es": "La otra manera de unirlas"
+     }
+    },
+    {
+     "title": {
+      "en": "Imported twice",
+      "es": "Importada dos veces"
+     }
+    }
+   ]
   },
   {
    "id": 5,
@@ -166,7 +277,44 @@ window.SPRING_COURSE = {
     "en": "How many instances",
     "es": "Cuántas instancias"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Ask three times for the price list",
+      "es": "Pedir tres veces la lista de precios"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask three times for the form",
+      "es": "Pedir tres veces la planilla"
+     }
+    },
+    {
+     "title": {
+      "en": "One, but one for each what?",
+      "es": "Uno, pero ¿uno por cada qué?"
+     }
+    },
+    {
+     "title": {
+      "en": "The form that does not change",
+      "es": "La planilla que no cambia"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask in each booking",
+      "es": "Pedir en cada reserva"
+     }
+    },
+    {
+     "title": {
+      "en": "A web scope without a web application",
+      "es": "Un scope web sin aplicación web"
+     }
+    }
+   ]
   },
   {
    "id": 6,
@@ -176,7 +324,50 @@ window.SPRING_COURSE = {
     "en": "External properties",
     "es": "Propiedades externas"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A value from a file",
+      "es": "Un valor desde un archivo"
+     }
+    },
+    {
+     "title": {
+      "en": "The pile, from the top",
+      "es": "La pila, desde arriba"
+     }
+    },
+    {
+     "title": {
+      "en": "The same key, higher up",
+      "es": "La misma clave, más arriba"
+     }
+    },
+    {
+     "title": {
+      "en": "With an environment variable",
+      "es": "Con una variable de entorno"
+     }
+    },
+    {
+     "title": {
+      "en": "Two files with the same key",
+      "es": "Dos archivos con la misma clave"
+     }
+    },
+    {
+     "title": {
+      "en": "A key that nobody defined",
+      "es": "Una clave que nadie definió"
+     }
+    },
+    {
+     "title": {
+      "en": "Let the missing key be an error",
+      "es": "Que la clave que falta sea un error"
+     }
+    }
+   ]
   },
   {
    "id": 7,
@@ -186,7 +377,44 @@ window.SPRING_COURSE = {
     "en": "Profiles",
     "es": "Perfiles"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Activate a profile",
+      "es": "Activar un perfil"
+     }
+    },
+    {
+     "title": {
+      "en": "Choose from outside the code",
+      "es": "Elegir desde afuera del código"
+     }
+    },
+    {
+     "title": {
+      "en": "No active profile",
+      "es": "Ningún perfil activo"
+     }
+    },
+    {
+     "title": {
+      "en": "The profile default",
+      "es": "El perfil default"
+     }
+    },
+    {
+     "title": {
+      "en": "Two active profiles",
+      "es": "Dos perfiles activos"
+     }
+    },
+    {
+     "title": {
+      "en": "Everywhere but in production",
+      "es": "En todos lados menos en producción"
+     }
+    }
+   ]
   },
   {
    "id": 8,
@@ -196,7 +424,50 @@ window.SPRING_COURSE = {
     "en": "SpEL",
     "es": "SpEL"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The same characters, two signs",
+      "es": "Los mismos caracteres, dos signos"
+     }
+    },
+    {
+     "title": {
+      "en": "Read another bean",
+      "es": "Leer otro bean"
+     }
+    },
+    {
+     "title": {
+      "en": "A name that nobody has",
+      "es": "Un nombre que no tiene nadie"
+     }
+    },
+    {
+     "title": {
+      "en": "The names that Spring brings",
+      "es": "Los nombres que trae Spring"
+     }
+    },
+    {
+     "title": {
+      "en": "The two signs together",
+      "es": "Los dos signos juntos"
+     }
+    },
+    {
+     "title": {
+      "en": "Three courts plus one",
+      "es": "Tres canchas más una"
+     }
+    },
+    {
+     "title": {
+      "en": "The quotes",
+      "es": "Las comillas"
+     }
+    }
+   ]
   },
   {
    "id": 9,
@@ -206,7 +477,50 @@ window.SPRING_COURSE = {
     "en": "Component scanning and stereotypes",
     "es": "Component scanning y estereotipos"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Beans without a method",
+      "es": "Beans sin un método"
+     }
+    },
+    {
+     "title": {
+      "en": "What they are called",
+      "es": "Cómo se llaman"
+     }
+    },
+    {
+     "title": {
+      "en": "The same annotation, somewhere else",
+      "es": "La misma anotación, en otro lugar"
+     }
+    },
+    {
+     "title": {
+      "en": "One drawer and nothing else",
+      "es": "Un cajón y nada más"
+     }
+    },
+    {
+     "title": {
+      "en": "What is inside a mark",
+      "es": "Qué hay adentro de una marca"
+     }
+    },
+    {
+     "title": {
+      "en": "A mark of your own",
+      "es": "Una marca propia"
+     }
+    },
+    {
+     "title": {
+      "en": "A class that you cannot mark",
+      "es": "Una clase que no podés marcar"
+     }
+    }
+   ]
   },
   {
    "id": 10,
@@ -216,7 +530,56 @@ window.SPRING_COURSE = {
     "en": "@Autowired",
     "es": "@Autowired"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The same bean through three doors",
+      "es": "El mismo bean por tres puertas"
+     }
+    },
+    {
+     "title": {
+      "en": "A constructor without the annotation",
+      "es": "Un constructor sin la anotación"
+     }
+    },
+    {
+     "title": {
+      "en": "Two constructors",
+      "es": "Dos constructores"
+     }
+    },
+    {
+     "title": {
+      "en": "Take the candidate away",
+      "es": "Sacá el candidato"
+     }
+    },
+    {
+     "title": {
+      "en": "A setter that can be left uncalled",
+      "es": "Un setter que puede quedar sin llamar"
+     }
+    },
+    {
+     "title": {
+      "en": "An empty box instead of nothing",
+      "es": "Una caja vacía en lugar de nada"
+     }
+    },
+    {
+     "title": {
+      "en": "Without Spring",
+      "es": "Sin Spring"
+     }
+    },
+    {
+     "title": {
+      "en": "What the private field costs",
+      "es": "Lo que cuesta el campo privado"
+     }
+    }
+   ]
   },
   {
    "id": 11,
@@ -226,7 +589,44 @@ window.SPRING_COURSE = {
     "en": "Two candidates for one type",
     "es": "Dos candidatos para un tipo"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Two beans, and no way to choose",
+      "es": "Dos beans, y nada con qué elegir"
+     }
+    },
+    {
+     "title": {
+      "en": "The name of the parameter",
+      "es": "El nombre del parámetro"
+     }
+    },
+    {
+     "title": {
+      "en": "A preferred bean",
+      "es": "Un bean preferido"
+     }
+    },
+    {
+     "title": {
+      "en": "The preferred one against the name",
+      "es": "El preferido contra el nombre"
+     }
+    },
+    {
+     "title": {
+      "en": "Say it with a qualifier",
+      "es": "Decirlo con un calificador"
+     }
+    },
+    {
+     "title": {
+      "en": "The preferred one against the qualifier",
+      "es": "El preferido contra el calificador"
+     }
+    }
+   ]
   },
   {
    "id": 12,
@@ -236,7 +636,50 @@ window.SPRING_COURSE = {
     "en": "@PostConstruct and @PreDestroy",
     "es": "@PostConstruct y @PreDestroy"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Null, and then not",
+      "es": "Null, y después no"
+     }
+    },
+    {
+     "title": {
+      "en": "Working in the constructor",
+      "es": "Trabajar en el constructor"
+     }
+    },
+    {
+     "title": {
+      "en": "Close the context",
+      "es": "Cerrar el contexto"
+     }
+    },
+    {
+     "title": {
+      "en": "Let the JVM close it",
+      "es": "Que lo cierre la JVM"
+     }
+    },
+    {
+     "title": {
+      "en": "A class that you cannot annotate",
+      "es": "Una clase que no podés anotar"
+     }
+    },
+    {
+     "title": {
+      "en": "A method called close()",
+      "es": "Un método llamado close()"
+     }
+    },
+    {
+     "title": {
+      "en": "Two prototypes, and nobody saves",
+      "es": "Dos prototypes, y nadie guarda"
+     }
+    }
+   ]
   },
   {
    "id": 13,
@@ -246,7 +689,38 @@ window.SPRING_COURSE = {
     "en": "The life cycle of a bean",
     "es": "El ciclo de vida de un bean"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Definitions first",
+      "es": "Primero las definiciones"
+     }
+    },
+    {
+     "title": {
+      "en": "Three breakpoints",
+      "es": "Tres breakpoints"
+     }
+    },
+    {
+     "title": {
+      "en": "A bean that is not finished",
+      "es": "Un bean que no se termina"
+     }
+    },
+    {
+     "title": {
+      "en": "Three ways to say the same",
+      "es": "Tres maneras de decir lo mismo"
+     }
+    },
+    {
+     "title": {
+      "en": "The whole line",
+      "es": "La línea entera"
+     }
+    }
+   ]
   },
   {
    "id": 14,
@@ -256,7 +730,50 @@ window.SPRING_COURSE = {
     "en": "BeanFactoryPostProcessor and BeanPostProcessor",
     "es": "BeanFactoryPostProcessor y BeanPostProcessor"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Only definitions",
+      "es": "Solo definiciones"
+     }
+    },
+    {
+     "title": {
+      "en": "Change a value",
+      "es": "Cambiar un valor"
+     }
+    },
+    {
+     "title": {
+      "en": "One that Spring brings",
+      "es": "Uno que trae Spring"
+     }
+    },
+    {
+     "title": {
+      "en": "Before and after",
+      "es": "Antes y después"
+     }
+    },
+    {
+     "title": {
+      "en": "Return another object",
+      "es": "Devolver otro objeto"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for a bean too early",
+      "es": "Pedir un bean antes de tiempo"
+     }
+    },
+    {
+     "title": {
+      "en": "A method that is not `static`",
+      "es": "Un método que no es `static`"
+     }
+    }
+   ]
   },
   {
    "id": 15,
@@ -266,7 +783,50 @@ window.SPRING_COURSE = {
     "en": "Proxies",
     "es": "Proxies"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A proxy made by hand",
+      "es": "Un proxy hecho a mano"
+     }
+    },
+    {
+     "title": {
+      "en": "The real class of the bean",
+      "es": "La clase real del bean"
+     }
+    },
+    {
+     "title": {
+      "en": "A bean without an interface",
+      "es": "Un bean sin interfaz"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for a subclass",
+      "es": "Pedir una subclase"
+     }
+    },
+    {
+     "title": {
+      "en": "A `final` method",
+      "es": "Un método `final`"
+     }
+    },
+    {
+     "title": {
+      "en": "A call to `this`",
+      "es": "Una llamada a `this`"
+     }
+    },
+    {
+     "title": {
+      "en": "The same, from another bean",
+      "es": "Lo mismo, desde otro bean"
+     }
+    }
+   ]
   },
   {
    "id": 16,
@@ -276,7 +836,50 @@ window.SPRING_COURSE = {
     "en": "The order in which beans are created",
     "es": "El orden en que se crean los beans"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Three beans that say when they are created",
+      "es": "Tres beans que avisan cuando se crean"
+     }
+    },
+    {
+     "title": {
+      "en": "Declare what the code does not show",
+      "es": "Declarar lo que el código no muestra"
+     }
+    },
+    {
+     "title": {
+      "en": "A bean that waits",
+      "es": "Un bean que espera"
+     }
+    },
+    {
+     "title": {
+      "en": "Lazy, but somebody needs it",
+      "es": "Lazy, pero alguien lo necesita"
+     }
+    },
+    {
+     "title": {
+      "en": "Two beans that need each other",
+      "es": "Dos beans que se necesitan uno al otro"
+     }
+    },
+    {
+     "title": {
+      "en": "`@Lazy` on the parameter",
+      "es": "`@Lazy` en el parámetro"
+     }
+    },
+    {
+     "title": {
+      "en": "The same, with setters",
+      "es": "Lo mismo, con setters"
+     }
+    }
+   ]
   },
   {
    "id": 17,
@@ -506,7 +1109,44 @@ window.SPRING_COURSE = {
     "en": "A web application with Boot",
     "es": "Una aplicación web con Boot"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A server that nobody installed",
+      "es": "Un servidor que nadie instaló"
+     }
+    },
+    {
+     "title": {
+      "en": "Who declared each piece",
+      "es": "Quién declaró cada pieza"
+     }
+    },
+    {
+     "title": {
+      "en": "A first request",
+      "es": "Un primer request"
+     }
+    },
+    {
+     "title": {
+      "en": "Another port",
+      "es": "Otro puerto"
+     }
+    },
+    {
+     "title": {
+      "en": "Look at it in the browser",
+      "es": "Miralo en el navegador"
+     }
+    },
+    {
+     "title": {
+      "en": "The same application, without a server",
+      "es": "La misma aplicación, sin servidor"
+     }
+    }
+   ]
   },
   {
    "id": 40,

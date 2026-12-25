@@ -4,7 +4,8 @@
      node scripts/shots.mjs                 the home page and every written lesson
      --out FOLDER                           where the pictures go (by default .qa/shots)
      --quick                                measures, and takes no pictures
-   In both languages it walks every beat of the three scenes, every step of the lab and every tip, and
+   In both languages it walks every beat of the three scenes, every state that the controls of a
+   drawing offer, all together, every step of the lab and every tip, and
    fails when a text leaves its box or its drawing, when two texts are one over the other, when a page
    is wider than its screen or when the console has an error. It takes the first and the last beat of
    each scene, each step of the lab and the checkpoint with a tip open, in Classic and Dark, on a
@@ -15,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { root, at, two, loadCourse, askedLesson, pageOf } from './lib.mjs';
+import { root, at, two, loadCourse, askedLesson, pageOf, statesOf } from './lib.mjs';
 
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
 const only = askedLesson(), quick = process.argv.includes('--quick');
@@ -55,8 +56,8 @@ const measure = () => {
     };
     const all = [...svg.querySelectorAll('text')].filter((x) => x.textContent.trim() && !x.closest('.anim-token, .gone, marker')).map((el) => ({ el, s: cut(el.textContent), ...boxOf(el) }));
     // What a beat adds can cover, whole, something of the model: its text is not in sight any more.
-    const covers = [...svg.querySelectorAll('.anim-layer rect')].filter((r) => r.getAttribute('fill') !== 'none').map((r) => boxOf(r));
-    for (let i = all.length - 1; i >= 0; i--) if (!all[i].el.closest('.anim-layer') && covers.some((c) => c.l <= all[i].l && c.r >= all[i].r && c.t <= all[i].t && c.b >= all[i].b)) all.splice(i, 1);
+    const covers = [...svg.querySelectorAll('.anim-layer rect, .told rect')].filter((r) => r.getAttribute('fill') !== 'none').map((r) => boxOf(r));
+    for (let i = all.length - 1; i >= 0; i--) if (!all[i].el.closest('.anim-layer, .told') && covers.some((c) => c.l <= all[i].l && c.r >= all[i].r && c.t <= all[i].t && c.b >= all[i].b)) all.splice(i, 1);
     texts += all.length;
     for (const x of all) {
       if (x.l < -1 || x.t < -1 || x.r > frame.width + 1 || x.b > frame.height + 1) problems.push(`"${x.s}" leaves its drawing`);
@@ -81,7 +82,7 @@ const measure = () => {
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const failures = [];
-let views = 0, texts = 0, pictures = 0;
+let states = 0, views = 0, texts = 0, pictures = 0;
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -126,11 +127,22 @@ try {
             await look(where(`scene ${f + 1}, beat ${b + 1}`));
             if (taken) await shot(folder, `scene${f + 1}-beat${b + 1}-${tag}`);
           }
-          // Every state that a control offers.
-          const states = await page.evaluate(() => document.querySelectorAll('[data-seg]').length);
-          for (let k = 0; k < states; k++) {
-            await page.evaluate((n) => { const el = document.querySelectorAll('[data-seg]')[n]; el.checked = true; el.onchange(); }, k);
-            await look(where(`scene ${f + 1}, state ${k + 1}`));
+          // Every state that the controls offer, moved as a reader would.
+          for (const state of statesOf(course.visuals.render(l.content.model, f, {}, lang, theme).controls).slice(1)) {
+            const missing = await page.evaluate((wanted) => {
+              for (const [key, value] of Object.entries(wanted)) {
+                const radio = [...document.querySelectorAll('[data-seg]')].find((x) => x.dataset.seg === key && x.value === JSON.stringify(value));
+                const input = document.querySelector(`[data-sim="${key}"]`);
+                if (radio) { radio.checked = true; radio.onchange(); }
+                else if (input) { input.value = value; input.oninput(); }
+                else return key;
+              }
+              return null;
+            }, state);
+            const name = Object.entries(state).map((x) => x.join(' = ')).join(', ');
+            if (missing) failures.push(where(`scene ${f + 1}: the page has no control for ${name}`));
+            await look(where(`scene ${f + 1}, with ${name}`));
+            states++;
           }
         }
         await open(pageOf(l), lang, theme, 'lab');
@@ -182,4 +194,4 @@ if (once.size || !views || !texts) {
   console.error(`\n${once.size} problems in ${views} views.`);
   process.exit(1);
 }
-console.log(`PASS: ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}, ${views} views and ${texts} texts measured${quick ? '' : `, ${pictures} pictures in ${out}`}.`);
+console.log(`PASS: ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}, ${views} views, ${states} of them states of a control, and ${texts} texts measured${quick ? '' : `, ${pictures} pictures in ${out}`}.`);

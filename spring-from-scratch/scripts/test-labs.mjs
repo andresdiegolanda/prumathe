@@ -3,10 +3,12 @@
      node scripts/test-labs.mjs --lesson 15    one lesson
      node scripts/test-labs.mjs --runner jdk   with the JDK 17 of this machine, not with Docker
    Each line quoted by a step has to be in the output, in the same order, and the experiment has to
-   end well. The experiment that covers a change is run too. The lines come from the lesson itself,
+   end well. A step that starts the application is tested against it: each path that the step opens in
+   the browser, W(...), has to answer its status and have its texts. The experiment that covers a change is run too. The lines come from the lesson itself,
    through assets/commands.js: there is no second list of commands. What each run printed stays in
    .qa/labs/. It builds the image of the kit, uses the volume with what Maven downloads, and leaves no
-   container behind; an application of a lab needs the port 18100 free. */
+   container behind; an application of a lab needs the port 18100, and waits for it while another one
+   has it. */
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import { at, two, loadCourse, askedLesson } from './lib.mjs';
@@ -35,7 +37,7 @@ const exec = (line, log) =>
   });
 
 const failures = [], notes = [];
-let ran = 0, quoted = 0;
+let ran = 0, quoted = 0, visited = 0;
 /** Every quoted line is in the output, one after the other. */
 function compare(where, wanted, out) {
   const lines = out.split('\n').map((l) => l.trimEnd());
@@ -53,19 +55,46 @@ function compare(where, wanted, out) {
   if (wanted.length && rest.length) notes.push(`${where}: it also prints ${rest.map((l) => `"${l}"`).join(', ')}`);
 }
 
+/** The application of a lab, started as the step says, and visited as its reader would. */
 async function application(where, l, step) {
   const line = course.commands.line(step, l.id, runner), name = `spring-from-scratch-app-${two(l.id)}`;
-  const { code, err } = await exec(line.replace('run --rm', `run --rm -d --name ${name}`));
-  if (code !== 0) return failures.push(`${where}: ${line} did not start: ${err}`);
-  let answer = null;
-  for (let i = 0; i < 150 && !answer; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    answer = await fetch('http://127.0.0.1:18100/').then((r) => r.status, () => null);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const visits = step.see.filter((o) => o.where === 'browser');
+  // What a browser asks for: a page if there is one, and otherwise whatever there is.
+  const ask = (o) =>
+    fetch('http://127.0.0.1:18100' + o.path, { headers: { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', ...(o.user ? { Authorization: 'Basic ' + Buffer.from(o.user).toString('base64') } : {}) } }).then(
+      async (r) => ({ status: r.status, body: await r.text() }),
+      () => null,
+    );
+  let started = await exec(line.replace('run --rm', `run --rm -d --name ${name}`));
+  for (let i = 0; i < 120 && started.code !== 0 && /port is already allocated|address already in use/i.test(started.err); i++) {
+    if (i === 0) console.log(`${where}: the port 18100 is busy; waiting for it`);
+    await exec(`docker rm -f ${name}`);
+    await wait(5000);
+    started = await exec(line.replace('run --rm', `run --rm -d --name ${name}`));
   }
-  const log = await exec(`docker logs ${name}`, `${two(l.id)}-run.txt`);
-  await exec(`docker stop ${name}`);
-  if (!answer) return failures.push(`${where}: the application did not answer on http://127.0.0.1:18100`);
-  compare(where, step.see.flatMap((o) => o.out), log.out);
+  ran++;
+  try {
+    if (started.code !== 0) return failures.push(`${where}: ${line} did not start: ${started.err}`);
+    let answer = null;
+    for (let i = 0; i < 180 && !answer; i++) {
+      await wait(1000);
+      answer = await ask({ path: visits[0]?.path || '/' });
+    }
+    if (!answer) failures.push(`${where}: the application did not answer on http://127.0.0.1:18100 in three minutes`);
+    else
+      for (const o of visits) {
+        const got = await ask(o);
+        visited++;
+        if (got?.status !== o.status) failures.push(`${where}: ${o.path} answers ${got?.status}, and the step says ${o.status}`);
+        for (const text of o.text) if (!got?.body.includes(text)) failures.push(`${where}: the answer of ${o.path} does not have "${text}". It is:\n      ${got?.body.slice(0, 600)}`);
+      }
+    await wait(500);
+    const log = await exec(`docker logs ${name}`, `${two(l.id)}-run.txt`);
+    compare(where, step.see.flatMap((o) => o.out), log.out);
+  } finally {
+    await exec(`docker rm -f ${name}`);
+  }
 }
 
 if (runner === 'docker') {
@@ -115,4 +144,4 @@ if (failures.length || !ran) {
   console.error(`\n${failures.length} problems in ${ran} runs.`);
   process.exit(1);
 }
-console.log(`PASS: ${chosen.length} lesson${chosen.length === 1 ? '' : 's'}, ${ran} runs with ${runner === 'docker' ? 'Docker' : 'the JDK of this machine'}, ${quoted} quoted lines found in the output.`);
+console.log(`PASS: ${chosen.length} lesson${chosen.length === 1 ? '' : 's'}, ${ran} runs with ${runner === 'docker' ? 'Docker' : 'the JDK of this machine'}, ${quoted} quoted lines found in the output${visited ? `, ${visited} addresses of an application visited` : ''}.`);

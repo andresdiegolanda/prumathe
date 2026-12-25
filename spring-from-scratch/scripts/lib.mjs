@@ -60,6 +60,17 @@ export function loadCourse({ only = null } = {}) {
   return { source, vocabulary, lessons, written: lessons.filter((l) => l.content), strays, skipped, visuals: w.CourseVisuals, commands: w.SPRING_COMMANDS };
 }
 
+/** Every state that the controls of a drawing offer, together: each option of a toggle, each value of a
+    range and, in a field, its first text and the longest one that fits. The first one is {}, the state
+    in which the scene starts. */
+export function statesOf(controls) {
+  const values = (c) =>
+    c.kind === 'toggle' ? c.options.map((o) => o.value) : c.kind === 'range' ? Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i) : [c.value, 'M'.repeat(c.max)];
+  let all = [{}];
+  for (const c of controls) all = all.flatMap((s) => values(c).map((v) => ({ ...s, [c.key]: v })));
+  return controls.length ? [{}, ...all] : all;
+}
+
 /** The terms that a lesson adds to the glossary, each with its name, from the vocabulary or its own. */
 export function termsOf(course, l) {
   return (l.content.terms || []).map((g) => ({ ...g, term: g.term || course.vocabulary.find((v) => v.id === g.id)?.term, slug: l.slug }));
@@ -216,7 +227,7 @@ export function notes(course, lang) {
       if (x.predict) s += `${t('Predict first', 'Primero predecí')}: ${x.predict[lang]}\n`;
       if (lines.length) s += `\n${[...new Set(lines)].join(`\n${t('or', 'o')}\n`)}\n\n`;
       if (x.ide) s += `IDE: ${x.ide[lang]}\n`;
-      for (const o of x.see) s += `${o.where === 'terminal' ? t('In the terminal', 'En la terminal') : t('In your IDE', 'En tu IDE')}: ${o[lang]}\n${o.out.map((y) => '    ' + y + '\n').join('')}`;
+      for (const o of x.see) s += `${{ terminal: t('In the terminal', 'En la terminal'), ide: t('In your IDE', 'En tu IDE'), browser: t('In the browser', 'En el navegador') }[o.where]}: ${o[lang]}\n${o.path ? `    http://127.0.0.1:18100${o.path} (${o.status})\n` : ''}${[...o.out, ...(o.text || [])].map((y) => '    ' + y + '\n').join('')}`;
       if (x.why) s += `${t('Why', 'Por qué')}: ${x.why[lang]}\n`;
       if (x.limit) s += `${t('The limit', 'El límite')}: ${x.limit[lang]}\n`;
       if (x.change) s += `${t('Change it', 'Cambialo')}: ${x.change.text[lang]} ${x.change.result[lang]}\n`;

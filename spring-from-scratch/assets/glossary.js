@@ -304,5 +304,1263 @@ window.SPRING_GLOSSARY = [
    "es": "Configuración"
   },
   "slug": "who-creates-objects"
+ },
+ {
+  "id": "configuration-class",
+  "short": {
+   "en": "The annotation of a class whose methods declare beans. The container reads it as a recipe.",
+   "es": "La anotación de una clase cuyos métodos declaran beans. El contenedor la lee como una receta."
+  },
+  "more": {
+   "en": "Spring generates a subclass of it at startup, so that two calls to the same `@Bean` method give the same object. With `proxyBeanMethods = false` it does not generate it, and each call runs the method.",
+   "es": "Spring genera una subclase de ella al arrancar, para que dos llamadas al mismo método `@Bean` den el mismo objeto. Con `proxyBeanMethods = false` no la genera, y cada llamada corre el método."
+  },
+  "match": {
+   "en": [
+    "@Configuration"
+   ],
+   "es": [
+    "@Configuration"
+   ]
+  },
+  "see": [
+   "configuration",
+   "bean-method"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "@Configuration",
+   "es": "@Configuration"
+  },
+  "slug": "bean-methods"
+ },
+ {
+  "id": "bean-method",
+  "short": {
+   "en": "The annotation of a method that declares a bean: the container calls the method and keeps the object that it returns.",
+   "es": "La anotación de un método que declara un bean: el contenedor llama al método y guarda el objeto que devuelve."
+  },
+  "more": {
+   "en": "In a class with `@Configuration`, the method cannot be `private` or `final`, because the subclass that Spring generates has to replace it.",
+   "es": "En una clase con `@Configuration`, el método no puede ser `private` ni `final`, porque la subclase que genera Spring lo tiene que reemplazar."
+  },
+  "match": {
+   "en": [
+    "@Bean"
+   ],
+   "es": [
+    "@Bean"
+   ]
+  },
+  "see": [
+   "bean",
+   "configuration-class",
+   "bean-name"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "@Bean",
+   "es": "@Bean"
+  },
+  "slug": "bean-methods"
+ },
+ {
+  "id": "bean-name",
+  "short": {
+   "en": "How the container calls a bean. With `@Bean`, it is the name of the method, unless you write another one in the annotation.",
+   "es": "Cómo llama el contenedor a un bean. Con `@Bean`, es el nombre del método, salvo que escribas otro en la anotación."
+  },
+  "more": {
+   "en": "The annotation accepts several, `@Bean({\"greeter\", \"welcome\"})`: the first one is the name, and the others are aliases of the same bean.",
+   "es": "La anotación acepta varios, `@Bean({\"greeter\", \"welcome\"})`: el primero es el nombre, y los demás son alias del mismo bean."
+  },
+  "match": {
+   "en": [
+    "bean name",
+    "name of the bean",
+    "names of its beans"
+   ],
+   "es": [
+    "nombre del bean",
+    "nombres de sus beans"
+   ]
+  },
+  "see": [
+   "bean-method",
+   "bean"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Bean name",
+   "es": "Nombre del bean"
+  },
+  "slug": "bean-methods"
+ },
+ {
+  "id": "get-bean",
+  "short": {
+   "en": "The method with which you ask the context for a bean: by its type, by its name or by both.",
+   "es": "El método con el que le pedís un bean al contexto: por su tipo, por su nombre o por los dos."
+  },
+  "more": {
+   "en": "It returns one bean or throws an exception: `NoSuchBeanDefinitionException` when there is none, and `NoUniqueBeanDefinitionException` when several are of that type. It is for whoever is outside, like a test; the classes of an application receive what they need.",
+   "es": "Devuelve un bean o lanza una excepción: `NoSuchBeanDefinitionException` cuando no hay ninguno, y `NoUniqueBeanDefinitionException` cuando varios son de ese tipo. Es para quien está afuera, como un test; las clases de una aplicación reciben lo que necesitan."
+  },
+  "match": {
+   "en": [
+    "getBean"
+   ],
+   "es": [
+    "getBean"
+   ]
+  },
+  "see": [
+   "application-context",
+   "bean-name",
+   "dependency-injection"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "getBean",
+   "es": "getBean"
+  },
+  "slug": "get-bean"
+ },
+ {
+  "id": "import",
+  "short": {
+   "en": "The annotation of a configuration class that tells the container to read other classes too.",
+   "es": "La anotación de una clase de configuración que le dice al contenedor que lea también otras clases."
+  },
+  "more": {
+   "en": "It accepts a list, `@Import({ClubConfig.class, BookingConfig.class})`, and the imported classes can import others. It is not the `import` of Java, which only shortens the name of a class.",
+   "es": "Acepta una lista, `@Import({ClubConfig.class, BookingConfig.class})`, y las clases importadas pueden importar otras. No es el `import` de Java, que solo acorta el nombre de una clase."
+  },
+  "match": {
+   "en": [
+    "@Import"
+   ],
+   "es": [
+    "@Import"
+   ]
+  },
+  "see": [
+   "configuration-class",
+   "bean-method"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@Import",
+   "es": "@Import"
+  },
+  "slug": "import-configuration"
+ },
+ {
+  "id": "scope",
+  "short": {
+   "en": "What says how many objects come out of the definition of a bean, and for whom each one is. It is written with `@Scope`.",
+   "es": "Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`."
+  },
+  "more": {
+   "en": "Without `@Scope` it is singleton. `singleton` and `prototype` always exist; `request`, `session` and `application`, only in a web application.",
+   "es": "Sin `@Scope` es singleton. `singleton` y `prototype` existen siempre; `request`, `session` y `application`, solo en una aplicación web."
+  },
+  "match": {
+   "en": [
+    "scope",
+    "scopes",
+    "@Scope"
+   ],
+   "es": [
+    "scope",
+    "scopes",
+    "@Scope"
+   ]
+  },
+  "see": [
+   "singleton",
+   "prototype"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Scope",
+   "es": "Scope"
+  },
+  "slug": "scopes"
+ },
+ {
+  "id": "singleton",
+  "short": {
+   "en": "The scope of a bean that says no other: one object for each definition, in each container.",
+   "es": "El scope de un bean que no dice otro: un objeto por cada definición, en cada contenedor."
+  },
+  "more": {
+   "en": "As everybody shares it, it suits objects that do not keep data of whoever uses them. It is not the Singleton pattern: the class can have more objects.",
+   "es": "Como lo comparten todos, sirve para objetos que no guardan datos de quien los usa. No es el patrón Singleton: la clase puede tener más objetos."
+  },
+  "match": {
+   "en": [
+    "singleton",
+    "singletons"
+   ],
+   "es": [
+    "singleton",
+    "singletons"
+   ]
+  },
+  "skip": {
+   "en": [
+    "Singleton pattern"
+   ],
+   "es": [
+    "patrón Singleton"
+   ]
+  },
+  "see": [
+   "scope",
+   "prototype"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Singleton",
+   "es": "Singleton"
+  },
+  "slug": "scopes"
+ },
+ {
+  "id": "prototype",
+  "short": {
+   "en": "The scope with which the container creates a new object each time that somebody asks for the bean, and does not keep it.",
+   "es": "El scope con el que el contenedor crea un objeto nuevo cada vez que alguien pide el bean, y no se lo queda."
+  },
+  "more": {
+   "en": "It suits objects that keep data of one use. Injected into a singleton it is asked for only once: the singleton stays with that object.",
+   "es": "Sirve para objetos que guardan datos de un uso. Inyectado en un singleton se pide una sola vez: el singleton se queda con ese objeto."
+  },
+  "match": {
+   "en": [
+    "prototype",
+    "prototypes"
+   ],
+   "es": [
+    "prototype",
+    "prototypes"
+   ]
+  },
+  "see": [
+   "scope",
+   "singleton"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Prototype",
+   "es": "Prototype"
+  },
+  "slug": "scopes"
+ },
+ {
+  "id": "property",
+  "short": {
+   "en": "A key with its value, both written as text and outside the code: `fee.amount=20`.",
+   "es": "Una clave con su valor, los dos escritos como texto y afuera del código: `fee.amount=20`."
+  },
+  "more": {
+   "en": "A system property is one that the Java program receives when it starts, with `-D`, or that the code sets with `System.setProperty`.",
+   "es": "Una propiedad del sistema es la que el programa Java recibe al arrancar, con `-D`, o la que define el código con `System.setProperty`."
+  },
+  "match": {
+   "en": [
+    "property",
+    "properties",
+    "system property",
+    "system properties"
+   ],
+   "es": [
+    "propiedad",
+    "propiedades",
+    "propiedad del sistema",
+    "propiedades del sistema"
+   ]
+  },
+  "see": [
+   "property-source",
+   "environment",
+   "value"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Property",
+   "es": "Propiedad"
+  },
+  "slug": "external-properties"
+ },
+ {
+  "id": "environment",
+  "short": {
+   "en": "The object of the context that you ask for a property by its key. It looks for it in its sources, in order.",
+   "es": "El objeto del contexto al que se le pide una propiedad por su clave. La busca en sus fuentes, en orden."
+  },
+  "more": {
+   "en": "The context has it from the beginning, with two sources: the system properties and the environment variables. It answers `null` when no source has the key.",
+   "es": "El contexto lo tiene desde el principio, con dos fuentes: las propiedades del sistema y las variables de entorno. Contesta `null` cuando ninguna fuente tiene la clave."
+  },
+  "match": {
+   "en": [
+    "Environment"
+   ],
+   "es": [
+    "Environment"
+   ]
+  },
+  "see": [
+   "property-source",
+   "property",
+   "application-context"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Environment",
+   "es": "Environment"
+  },
+  "slug": "external-properties"
+ },
+ {
+  "id": "property-source",
+  "short": {
+   "en": "A place from which the `Environment` takes properties: a file, the system properties or the environment variables.",
+   "es": "Un lugar del que el `Environment` saca propiedades: un archivo, las propiedades del sistema o las variables de entorno."
+  },
+  "more": {
+   "en": "The annotation `@PropertySource` adds a file as one more source, below those of the system. With two files, the last one that is declared goes above the other.",
+   "es": "La anotación `@PropertySource` suma un archivo como una fuente más, debajo de las del sistema. Con dos archivos, el último que se declara va arriba del otro."
+  },
+  "match": {
+   "en": [
+    "property source",
+    "property sources",
+    "@PropertySource"
+   ],
+   "es": [
+    "fuente de propiedades",
+    "fuentes de propiedades",
+    "@PropertySource"
+   ]
+  },
+  "see": [
+   "environment",
+   "property"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 124\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">It is looked for from the top</text><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"24\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"40.6\" text-anchor=\"middle\">systemProperties</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"56\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"72.6\" text-anchor=\"middle\">systemEnvironment: 30</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"88\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"104.6\" text-anchor=\"middle\">club.properties: 20</text></g><g class=\"gl-arrow\"><path d=\"M18 26L18 76\"/><path class=\"gl-head\" d=\"M18 80L20.7 74.1L15.3 74.1Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M226 69L284 69\"/><path class=\"gl-head\" d=\"M288 69L282.1 66.3L282.1 71.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"290\" y=\"56\" width=\"62\" height=\"26\" rx=\"4\"/><text x=\"321\" y=\"72.6\" text-anchor=\"middle\" class=\"gl-b\">30</text></g></svg>",
+    "es": "<svg viewBox=\"0 0 360 124\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">Se busca desde arriba</text><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"24\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"40.6\" text-anchor=\"middle\">systemProperties</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"56\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"72.6\" text-anchor=\"middle\">systemEnvironment: 30</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"88\" width=\"190\" height=\"26\" rx=\"4\"/><text x=\"129\" y=\"104.6\" text-anchor=\"middle\">club.properties: 20</text></g><g class=\"gl-arrow\"><path d=\"M18 26L18 76\"/><path class=\"gl-head\" d=\"M18 80L20.7 74.1L15.3 74.1Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M226 69L284 69\"/><path class=\"gl-head\" d=\"M288 69L282.1 66.3L282.1 71.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"290\" y=\"56\" width=\"62\" height=\"26\" rx=\"4\"/><text x=\"321\" y=\"72.6\" text-anchor=\"middle\" class=\"gl-b\">30</text></g></svg>"
+   },
+   "caption": {
+    "en": "The first source does not have the key; the second one does, and the search ends there.",
+    "es": "La primera fuente no tiene la clave; la segunda sí, y la búsqueda termina ahí."
+   }
+  },
+  "term": {
+   "en": "Property source",
+   "es": "Fuente de propiedades"
+  },
+  "slug": "external-properties"
+ },
+ {
+  "id": "value",
+  "short": {
+   "en": "The annotation that says which value a parameter or a field receives. With `${fee.amount}`, the one of that property.",
+   "es": "La anotación que dice qué valor recibe un parámetro o un campo. Con `${fee.amount}`, el de esa propiedad."
+  },
+  "more": {
+   "en": "The value arrives when the bean is created, converted to the type that was asked for. After a colon goes a default: `${fee.currency:EUR}`.",
+   "es": "El valor llega cuando se crea el bean, convertido al tipo que se pidió. Después de dos puntos va un valor por defecto: `${fee.currency:EUR}`."
+  },
+  "match": {
+   "en": [
+    "@Value"
+   ],
+   "es": [
+    "@Value"
+   ]
+  },
+  "see": [
+   "property",
+   "environment",
+   "placeholder"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@Value",
+   "es": "@Value"
+  },
+  "slug": "external-properties"
+ },
+ {
+  "id": "placeholder",
+  "term": {
+   "en": "Placeholder",
+   "es": "Placeholder"
+  },
+  "short": {
+   "en": "A `${key}` inside a text, which Spring replaces with the value of that property.",
+   "es": "Un `${clave}` adentro de un texto, que Spring reemplaza por el valor de esa propiedad."
+  },
+  "more": {
+   "en": "If no source has the key and there is no default, the text stays as it is, unless the context has a `PropertySourcesPlaceholderConfigurer`: then the startup fails.",
+   "es": "Si ninguna fuente tiene la clave y no hay valor por defecto, el texto queda como está, salvo que el contexto tenga un `PropertySourcesPlaceholderConfigurer`: ahí falla el arranque."
+  },
+  "match": {
+   "en": [
+    "placeholder",
+    "placeholders"
+   ],
+   "es": [
+    "placeholder",
+    "placeholders"
+   ]
+  },
+  "see": [
+   "value",
+   "placeholder-configurer"
+  ],
+  "scene": 2,
+  "slug": "external-properties"
+ },
+ {
+  "id": "placeholder-configurer",
+  "term": {
+   "en": "PropertySourcesPlaceholderConfigurer",
+   "es": "PropertySourcesPlaceholderConfigurer"
+  },
+  "short": {
+   "en": "A bean that replaces each `${...}` with the value of the `Environment`, and stops the startup if one has no value.",
+   "es": "Un bean que reemplaza cada `${...}` por el valor del `Environment`, y frena el arranque si alguno no tiene valor."
+  },
+  "more": {
+   "en": "`${...}` also works without it. It is declared to be strict with missing keys, or to change how a placeholder is written. Its `@Bean` method is `static`.",
+   "es": "`${...}` también funciona sin él. Se lo declara para ser estricto con las claves que faltan, o para cambiar cómo se escribe un placeholder. Su método `@Bean` es `static`."
+  },
+  "match": {
+   "en": [
+    "PropertySourcesPlaceholderConfigurer"
+   ],
+   "es": [
+    "PropertySourcesPlaceholderConfigurer"
+   ]
+  },
+  "see": [
+   "placeholder",
+   "environment"
+  ],
+  "scene": 2,
+  "slug": "external-properties"
+ },
+ {
+  "id": "profile",
+  "short": {
+   "en": "A name for a group of beans. They enter the container only if that profile is active when it starts.",
+   "es": "Un nombre para un grupo de beans. Entran al contenedor solo si ese perfil está activo cuando arranca."
+  },
+  "more": {
+   "en": "`@Profile` goes on a class or on a `@Bean` method, and accepts `!` for \"not\", `&` for \"and\", and `|` for \"or\"; to mix the last two you need parentheses. The active ones are said with `spring.profiles.active` or with `setActiveProfiles`. If nobody says any, `default` is active.",
+   "es": "`@Profile` va en una clase o en un método `@Bean`, y acepta `!` para «no», `&` para «y», y `|` para «o»; para mezclar los dos últimos hacen falta paréntesis. Los activos se dicen con `spring.profiles.active` o con `setActiveProfiles`. Si nadie dice ninguno, está activo `default`."
+  },
+  "match": {
+   "en": [
+    "profile",
+    "profiles",
+    "@Profile"
+   ],
+   "es": [
+    "perfil",
+    "perfiles",
+    "@Profile"
+   ]
+  },
+  "see": [
+   "environment",
+   "property",
+   "bean-method"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Profile",
+   "es": "Perfil"
+  },
+  "slug": "profiles"
+ },
+ {
+  "id": "spel",
+  "short": {
+   "en": "The expression language of Spring. In `@Value` it goes inside `#{...}`, and Spring injects the result.",
+   "es": "El lenguaje de expresiones de Spring. En `@Value` va adentro de `#{...}`, y Spring inyecta el resultado."
+  },
+  "more": {
+   "en": "SpEL is short for Spring Expression Language. An expression reads any bean by its name, and also `environment`, `systemProperties` and `systemEnvironment`, which nobody has to declare.",
+   "es": "SpEL es la abreviatura de Spring Expression Language. Una expresión lee cualquier bean por su nombre, y también `environment`, `systemProperties` y `systemEnvironment`, que nadie tiene que declarar."
+  },
+  "match": {
+   "en": [
+    "SpEL"
+   ],
+   "es": [
+    "SpEL"
+   ]
+  },
+  "see": [
+   "value",
+   "property",
+   "environment"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "SpEL",
+   "es": "SpEL"
+  },
+  "slug": "spel"
+ },
+ {
+  "id": "component-scanning",
+  "short": {
+   "en": "The container goes through packages, looks for the classes that have a mark, and creates a bean for each one.",
+   "es": "El contenedor recorre paquetes, busca las clases que tienen una marca, y crea un bean por cada una."
+  },
+  "more": {
+   "en": "You ask for it with `@ComponentScan`. It starts from the packages of `basePackages` or, if there are none, from the package of the class that has the annotation, and goes down from there.",
+   "es": "Se pide con `@ComponentScan`. Sale de los paquetes de `basePackages` o, si no hay ninguno, del paquete de la clase que tiene la anotación, y desde ahí baja."
+  },
+  "match": {
+   "en": [
+    "component scanning",
+    "@ComponentScan"
+   ],
+   "es": [
+    "component scanning",
+    "@ComponentScan"
+   ]
+  },
+  "see": [
+   "stereotype",
+   "bean",
+   "bean-method"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Component scanning",
+   "es": "Component scanning"
+  },
+  "slug": "component-scanning"
+ },
+ {
+  "id": "stereotype",
+  "short": {
+   "en": "An annotation that says what role a class has, and that makes component scanning find it: `@Component`, `@Service`, `@Repository`, `@Controller`.",
+   "es": "Una anotación que dice qué papel cumple una clase, y que hace que component scanning la encuentre: `@Component`, `@Service`, `@Repository`, `@Controller`."
+  },
+  "more": {
+   "en": "`@Component` is the general one. The others have it on top and name a layer: the services, the access to data and the web. You can make one of your own in the same way.",
+   "es": "`@Component` es el general. Los demás lo tienen arriba y nombran una capa: los servicios, el acceso a datos y la web. De la misma manera podés hacer uno propio."
+  },
+  "match": {
+   "en": [
+    "stereotype",
+    "stereotypes",
+    "@Component",
+    "@Service",
+    "@Repository"
+   ],
+   "es": [
+    "stereotype",
+    "stereotypes",
+    "@Component",
+    "@Service",
+    "@Repository"
+   ]
+  },
+  "see": [
+   "component-scanning",
+   "annotation"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Stereotype",
+   "es": "Stereotype"
+  },
+  "slug": "component-scanning"
+ },
+ {
+  "id": "annotation",
+  "short": {
+   "en": "A note that is written on a class, a method or a field, with an `@` in front. It does nothing by itself: it is there for whoever reads it.",
+   "es": "Una nota que se escribe sobre una clase, un método o un campo, con una `@` adelante. No hace nada sola: está para quien la lea."
+  },
+  "more": {
+   "en": "The container reads the ones of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.",
+   "es": "El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`."
+  },
+  "match": {
+   "en": [
+    "annotation",
+    "annotations"
+   ],
+   "es": [
+    "anotación",
+    "anotaciones"
+   ]
+  },
+  "see": [
+   "stereotype",
+   "component-scanning"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Annotation",
+   "es": "Anotación"
+  },
+  "slug": "component-scanning"
+ },
+ {
+  "id": "autowired",
+  "short": {
+   "en": "The annotation that asks the container for a dependency, on a constructor, a setter or a field. The container looks for a bean of that type.",
+   "es": "La anotación que le pide una dependencia al contenedor, en un constructor, un setter o un campo. El contenedor busca un bean de ese tipo."
+  },
+  "more": {
+   "en": "If there is none, the context does not start. With `required = false`, the container does not call the setter, or leaves the field as it was.",
+   "es": "Si no hay ninguno, el contexto no arranca. Con `required = false`, el contenedor no llama al setter, o deja el campo como estaba."
+  },
+  "match": {
+   "en": [
+    "@Autowired"
+   ],
+   "es": [
+    "@Autowired"
+   ]
+  },
+  "see": [
+   "constructor-injection",
+   "setter-injection",
+   "field-injection"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@Autowired",
+   "es": "@Autowired"
+  },
+  "slug": "autowired"
+ },
+ {
+  "id": "constructor-injection",
+  "short": {
+   "en": "The class asks for what it needs in its constructor, and receives it when it is created.",
+   "es": "La clase pide lo que necesita en su constructor, y lo recibe al crearse."
+  },
+  "more": {
+   "en": "It is the one that the documentation of Spring recommends for what is required. The field can be `final`, and if the class has only one constructor, it does not need `@Autowired`.",
+   "es": "Es la que recomienda la documentación de Spring para lo obligatorio. El campo puede ser `final`, y si la clase tiene un solo constructor, no necesita `@Autowired`."
+  },
+  "match": {
+   "en": [
+    "constructor injection"
+   ],
+   "es": [
+    "inyección por constructor"
+   ]
+  },
+  "see": [
+   "autowired",
+   "dependency-injection"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Constructor injection",
+   "es": "Inyección por constructor"
+  },
+  "slug": "autowired"
+ },
+ {
+  "id": "setter-injection",
+  "term": {
+   "en": "Setter injection",
+   "es": "Inyección por setter"
+  },
+  "short": {
+   "en": "The container creates the object and then calls a setter with `@Autowired`, passing it the bean.",
+   "es": "El contenedor crea el objeto y después llama a un setter con `@Autowired`, pasándole el bean."
+  },
+  "more": {
+   "en": "It fits what may be missing, when the class has a reasonable default value.",
+   "es": "Sirve para lo que puede faltar, cuando la clase tiene un valor razonable por defecto."
+  },
+  "match": {
+   "en": [
+    "setter injection"
+   ],
+   "es": [
+    "inyección por setter"
+   ]
+  },
+  "see": [
+   "autowired",
+   "constructor-injection"
+  ],
+  "scene": 1,
+  "slug": "autowired"
+ },
+ {
+  "id": "field-injection",
+  "term": {
+   "en": "Field injection",
+   "es": "Inyección por campo"
+  },
+  "short": {
+   "en": "The container creates the object and then writes the bean in a field with `@Autowired`, even if it is private.",
+   "es": "El contenedor crea el objeto y después escribe el bean en un campo con `@Autowired`, aunque sea privado."
+  },
+  "more": {
+   "en": "It is the shortest to write. The cost comes when creating the class without a container: nothing says that something is missing, and to fill the field you need reflection.",
+   "es": "Es la más corta de escribir. El costo aparece al crear la clase sin un contenedor: nada dice que falta algo, y para completar el campo hace falta reflection."
+  },
+  "match": {
+   "en": [
+    "field injection"
+   ],
+   "es": [
+    "inyección por campo"
+   ]
+  },
+  "see": [
+   "autowired",
+   "constructor-injection"
+  ],
+  "scene": 2,
+  "slug": "autowired"
+ },
+ {
+  "id": "qualifier",
+  "short": {
+   "en": "The annotation that says which of the candidates of a type is needed. It goes on the parameter or on the field, with a value.",
+   "es": "La anotación que dice cuál de los candidatos de un tipo hace falta. Va en el parámetro o en el campo, con un valor."
+  },
+  "more": {
+   "en": "A bean without a qualifier of its own answers to its name. The value does not have to be unique: it is a filter over the beans of the type, and it is applied before looking for the preferred one.",
+   "es": "Un bean sin un calificador propio responde a su nombre. El valor no tiene que ser único: es un filtro sobre los beans del tipo, y se aplica antes de buscar el preferido."
+  },
+  "match": {
+   "en": [
+    "@Qualifier",
+    "qualifier",
+    "qualifiers"
+   ],
+   "es": [
+    "@Qualifier",
+    "calificador",
+    "calificadores"
+   ]
+  },
+  "see": [
+   "primary",
+   "bean-name",
+   "autowired"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "@Qualifier",
+   "es": "@Qualifier"
+  },
+  "slug": "two-candidates"
+ },
+ {
+  "id": "primary",
+  "short": {
+   "en": "The annotation of the bean that is preferred when several candidates of a type are left.",
+   "es": "La anotación del bean que se prefiere cuando quedan varios candidatos de un tipo."
+  },
+  "more": {
+   "en": "It goes on the `@Bean` method or on the class with its stereotype, not on the one who asks. If two candidates have it, the context does not start.",
+   "es": "Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca."
+  },
+  "match": {
+   "en": [
+    "@Primary",
+    "preferred bean"
+   ],
+   "es": [
+    "@Primary",
+    "bean preferido"
+   ]
+  },
+  "see": [
+   "qualifier",
+   "autowired"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "@Primary",
+   "es": "@Primary"
+  },
+  "slug": "two-candidates"
+ },
+ {
+  "id": "post-construct",
+  "short": {
+   "en": "The annotation of a method that the container calls once in each object, when it has already given it everything it asked for.",
+   "es": "La anotación de un método al que el contenedor llama una vez en cada objeto, cuando ya le dio todo lo que pidió."
+  },
+  "more": {
+   "en": "The method has no parameters, and it can be private. For a class that you cannot annotate, `@Bean(initMethod = \"...\")` does the same.",
+   "es": "El método no lleva parámetros, y puede ser privado. Para una clase que no podés anotar, `@Bean(initMethod = \"...\")` hace lo mismo."
+  },
+  "match": {
+   "en": [
+    "@PostConstruct"
+   ],
+   "es": [
+    "@PostConstruct"
+   ]
+  },
+  "see": [
+   "pre-destroy",
+   "autowired",
+   "bean-method"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@PostConstruct",
+   "es": "@PostConstruct"
+  },
+  "slug": "lifecycle-callbacks"
+ },
+ {
+  "id": "pre-destroy",
+  "short": {
+   "en": "The annotation of a method that the container calls before the context closes, so that the bean saves or closes what it has open.",
+   "es": "La anotación de un método al que el contenedor llama antes de que el contexto se cierre, para que el bean guarde o cierre lo que tiene abierto."
+  },
+  "more": {
+   "en": "It runs if somebody closes the context, and not in a prototype. For a class that you cannot annotate, `@Bean(destroyMethod = \"...\")` does the same.",
+   "es": "Corre si alguien cierra el contexto, y no en un prototype. Para una clase que no podés anotar, `@Bean(destroyMethod = \"...\")` hace lo mismo."
+  },
+  "match": {
+   "en": [
+    "@PreDestroy"
+   ],
+   "es": [
+    "@PreDestroy"
+   ]
+  },
+  "see": [
+   "post-construct",
+   "application-context",
+   "prototype"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "@PreDestroy",
+   "es": "@PreDestroy"
+  },
+  "slug": "lifecycle-callbacks"
+ },
+ {
+  "id": "life-cycle",
+  "short": {
+   "en": "Everything that happens to a bean, in order: the startup, in which it is created, injected and initialized; its use; and its destruction, when the context closes.",
+   "es": "Todo lo que le pasa a un bean, en orden: el arranque, en el que se crea, se inyecta y se inicializa; su uso; y su destrucción, cuando el contexto se cierra."
+  },
+  "more": {
+   "en": "The container drives it, and your class can take part at two points: when it is initialized and when it is destroyed.",
+   "es": "Lo maneja el contenedor, y tu clase puede participar en dos puntos: cuando se inicializa y cuando se destruye."
+  },
+  "match": {
+   "en": [
+    "life cycle"
+   ],
+   "es": [
+    "ciclo de vida"
+   ]
+  },
+  "see": [
+   "bean-definition",
+   "bean"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Life cycle",
+   "es": "Ciclo de vida"
+  },
+  "slug": "bean-lifecycle"
+ },
+ {
+  "id": "bean-definition",
+  "short": {
+   "en": "What the container notes down about a bean before creating it: how to create it, its scope, whether it has init and destroy methods.",
+   "es": "Lo que el contenedor anota sobre un bean antes de crearlo: cómo crearlo, su scope, si tiene métodos de inicialización y de destrucción."
+  },
+  "more": {
+   "en": "In the code it is an object of the type `BeanDefinition`. It is the same whether it came from a `@Bean` method, from an annotated class or from an XML file.",
+   "es": "En el código es un objeto del tipo `BeanDefinition`. Da igual si salió de un método `@Bean`, de una clase anotada o de un archivo XML."
+  },
+  "match": {
+   "en": [
+    "bean definition",
+    "bean definitions",
+    "definition",
+    "definitions",
+    "BeanDefinition"
+   ],
+   "es": [
+    "definición de un bean",
+    "definición",
+    "definiciones",
+    "BeanDefinition"
+   ]
+  },
+  "see": [
+   "configuration",
+   "life-cycle"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Bean definition",
+   "es": "Definición de un bean"
+  },
+  "slug": "bean-lifecycle"
+ },
+ {
+  "id": "bean-factory-post-processor",
+  "short": {
+   "en": "A bean that receives all the definitions at startup and can change them, before the other beans are created.",
+   "es": "Un bean que recibe todas las definiciones al arrancar y puede cambiarlas, antes de que se creen los demás beans."
+  },
+  "more": {
+   "en": "Its only method is `postProcessBeanFactory`. If you declare it with a `@Bean` method, that method goes with `static`. Spring brings some, like `PropertySourcesPlaceholderConfigurer`.",
+   "es": "Su único método es `postProcessBeanFactory`. Si lo declarás con un método `@Bean`, ese método va con `static`. Spring trae algunos, como `PropertySourcesPlaceholderConfigurer`."
+  },
+  "match": {
+   "en": [
+    "BeanFactoryPostProcessor"
+   ],
+   "es": [
+    "BeanFactoryPostProcessor"
+   ]
+  },
+  "see": [
+   "bean-definition",
+   "bean-post-processor"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "BeanFactoryPostProcessor",
+   "es": "BeanFactoryPostProcessor"
+  },
+  "slug": "post-processors"
+ },
+ {
+  "id": "bean-post-processor",
+  "short": {
+   "en": "A bean that receives each new bean, before and after its initialization, and returns the object that has to be used in its place: the same one or another.",
+   "es": "Un bean que recibe cada bean nuevo, antes y después de su inicialización, y devuelve el objeto que hay que usar en su lugar: el mismo u otro."
+  },
+  "more": {
+   "en": "Its methods are `postProcessBeforeInitialization` and `postProcessAfterInitialization`. With beans of this kind, Spring fills the `@Autowired` fields and puts its proxies.",
+   "es": "Sus métodos son `postProcessBeforeInitialization` y `postProcessAfterInitialization`. Con beans de esta clase, Spring llena los campos con `@Autowired` y pone sus proxies."
+  },
+  "match": {
+   "en": [
+    "BeanPostProcessor"
+   ],
+   "es": [
+    "BeanPostProcessor"
+   ]
+  },
+  "see": [
+   "bean-factory-post-processor",
+   "life-cycle",
+   "proxy"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "BeanPostProcessor",
+   "es": "BeanPostProcessor"
+  },
+  "slug": "post-processors"
+ },
+ {
+  "id": "proxy",
+  "short": {
+   "en": "An object that stands in front of another one, receives the calls in its place, adds something and passes them on.",
+   "es": "Un objeto que está delante de otro, recibe las llamadas en su lugar, agrega algo y las deja seguir."
+  },
+  "more": {
+   "en": "When a bean has a proxy, the container keeps the proxy and gives it to whoever asks for the bean. Your object is behind, and does not know it.",
+   "es": "Cuando un bean tiene un proxy, el contenedor guarda el proxy y se lo da a quien pide el bean. Tu objeto está detrás, y no lo sabe."
+  },
+  "match": {
+   "en": [
+    "proxy",
+    "proxies"
+   ],
+   "es": [
+    "proxy",
+    "proxies"
+   ]
+  },
+  "see": [
+   "jdk-proxy",
+   "cglib-proxy",
+   "self-invocation"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Proxy",
+   "es": "Proxy"
+  },
+  "slug": "proxies"
+ },
+ {
+  "id": "jdk-proxy",
+  "short": {
+   "en": "A proxy that implements the same interfaces as your object. It is what Spring Framework creates when the class has at least one.",
+   "es": "Un proxy que implementa las mismas interfaces que tu objeto. Es lo que crea Spring Framework cuando la clase tiene al menos una."
+  },
+  "more": {
+   "en": "Java itself makes it, with no other library. It is not an object of your class, so it has to be asked for by its interface.",
+   "es": "Lo hace el propio Java, sin otra biblioteca. No es un objeto de tu clase, así que hay que pedirlo por su interfaz."
+  },
+  "match": {
+   "en": [
+    "JDK dynamic proxy",
+    "JDK dynamic proxies"
+   ],
+   "es": [
+    "JDK dynamic proxy",
+    "JDK dynamic proxies"
+   ]
+  },
+  "see": [
+   "proxy",
+   "cglib-proxy"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "JDK dynamic proxy",
+   "es": "JDK dynamic proxy"
+  },
+  "slug": "proxies"
+ },
+ {
+  "id": "cglib-proxy",
+  "short": {
+   "en": "A proxy that is a subclass of your class, generated while the program runs. Spring creates it when there is no interface, or when `proxyTargetClass` is `true`.",
+   "es": "Un proxy que es una subclase de tu clase, generada con el programa en marcha. Spring lo crea cuando no hay interfaz, o cuando `proxyTargetClass` es `true`."
+  },
+  "more": {
+   "en": "As it works by overriding methods, it cannot be in front of a `final` method, and a `final` class cannot have one.",
+   "es": "Como funciona redefiniendo métodos, no puede estar delante de un método `final`, y una clase `final` no puede tener uno."
+  },
+  "match": {
+   "en": [
+    "CGLIB proxy",
+    "CGLIB proxies"
+   ],
+   "es": [
+    "CGLIB proxy",
+    "CGLIB proxies"
+   ]
+  },
+  "see": [
+   "proxy",
+   "jdk-proxy"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "CGLIB proxy",
+   "es": "CGLIB proxy"
+  },
+  "slug": "proxies"
+ },
+ {
+  "id": "self-invocation",
+  "term": {
+   "en": "Self-invocation",
+   "es": "Llamada dentro de la misma clase"
+  },
+  "short": {
+   "en": "A method that calls another one of the same object, with `this` or with nothing in front. It does not go through the proxy.",
+   "es": "Un método que llama a otro del mismo objeto, con `this` o sin nada adelante. No pasa por el proxy."
+  },
+  "more": {
+   "en": "The documentation calls it self-invocation, and recommends arranging the code so that it does not happen: for example, moving one of the two methods to another bean.",
+   "es": "La documentación la llama self-invocation, y recomienda ordenar el código para que no ocurra: por ejemplo, pasar uno de los dos métodos a otro bean."
+  },
+  "match": {
+   "en": [
+    "self-invocation"
+   ],
+   "es": [
+    "llamada dentro de la misma clase",
+    "self-invocation"
+   ]
+  },
+  "see": [
+   "proxy"
+  ],
+  "scene": 2,
+  "slug": "proxies"
+ },
+ {
+  "id": "depends-on",
+  "short": {
+   "en": "An annotation with the names of the beans that have to be created before this one, although this one does not receive them.",
+   "es": "Una anotación con los nombres de los beans que se tienen que crear antes que este, aunque este no los reciba."
+  },
+  "more": {
+   "en": "With singletons it also counts when the context closes: this bean is destroyed before the ones that it names.",
+   "es": "Con singletons vale también al cerrar el contexto: este bean se destruye antes que los que nombra."
+  },
+  "match": {
+   "en": [
+    "@DependsOn"
+   ],
+   "es": [
+    "@DependsOn"
+   ]
+  },
+  "see": [
+   "lazy",
+   "dependency"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "@DependsOn",
+   "es": "@DependsOn"
+  },
+  "slug": "creation-order"
+ },
+ {
+  "id": "lazy",
+  "short": {
+   "en": "On a bean, it makes the container create it the first time somebody asks for it, and not at startup.",
+   "es": "En un bean, hace que el contenedor lo cree la primera vez que alguien lo pide, y no al arrancar."
+  },
+  "more": {
+   "en": "On a parameter or a field, it injects a proxy, which looks for the real bean when it is called. On a `@Configuration` class, it counts for all its `@Bean` methods.",
+   "es": "En un parámetro o en un campo, inyecta un proxy, que busca el bean real cuando lo llaman. En una clase `@Configuration`, vale para todos sus métodos `@Bean`."
+  },
+  "match": {
+   "en": [
+    "@Lazy"
+   ],
+   "es": [
+    "@Lazy"
+   ]
+  },
+  "see": [
+   "singleton",
+   "proxy",
+   "circular-dependency"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "@Lazy",
+   "es": "@Lazy"
+  },
+  "slug": "creation-order"
+ },
+ {
+  "id": "circular-dependency",
+  "term": {
+   "en": "Circular dependency",
+   "es": "Dependencia circular"
+  },
+  "short": {
+   "en": "Two or more beans that need each other. If they ask in the constructor, none can go first, and the context fails with `BeanCurrentlyInCreationException`.",
+   "es": "Dos o más beans que se necesitan entre sí. Si se piden en el constructor, ninguno puede ir primero, y el contexto falla con `BeanCurrentlyInCreationException`."
+  },
+  "more": {
+   "en": "With setters, Spring Framework connects them by giving one of them before it is complete. Its documentation does not recommend it.",
+   "es": "Con setters, Spring Framework los conecta dando uno de ellos antes de que esté completo. Su documentación no lo recomienda."
+  },
+  "match": {
+   "en": [
+    "circular dependency",
+    "BeanCurrentlyInCreationException"
+   ],
+   "es": [
+    "dependencia circular",
+    "BeanCurrentlyInCreationException"
+   ]
+  },
+  "see": [
+   "dependency",
+   "lazy"
+  ],
+  "scene": 2,
+  "slug": "creation-order"
+ },
+ {
+  "id": "embedded-server",
+  "short": {
+   "en": "A web server that is a library of your application: it starts inside its process, and stops with it.",
+   "es": "Un servidor web que es una biblioteca de tu aplicación: arranca adentro de su proceso, y se frena con ella."
+  },
+  "more": {
+   "en": "The web starter brings Tomcat. Boot 2.5 also supports Jetty and Undertow, each one with its own starter.",
+   "es": "El starter web trae Tomcat. Boot 2.5 soporta también Jetty y Undertow, cada uno con su starter."
+  },
+  "match": {
+   "en": [
+    "embedded server",
+    "embedded servers",
+    "embedded Tomcat"
+   ],
+   "es": [
+    "servidor embebido",
+    "servidores embebidos",
+    "Tomcat embebido"
+   ]
+  },
+  "see": [
+   "starter",
+   "servlet"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Embedded server",
+   "es": "Servidor embebido"
+  },
+  "slug": "web-application"
+ },
+ {
+  "id": "servlet",
+  "term": {
+   "en": "Servlet",
+   "es": "Servlet"
+  },
+  "short": {
+   "en": "An object that a Java web server calls when a request arrives, so that it writes the response.",
+   "es": "Un objeto que un servidor web Java llama cuando llega un request, para que escriba la response."
+  },
+  "more": {
+   "en": "It is a standard of Java, older than Spring. With Spring MVC you do not write servlets: there is one, the `DispatcherServlet`, which calls your classes.",
+   "es": "Es un estándar de Java, anterior a Spring. Con Spring MVC no escribís servlets: hay uno, el `DispatcherServlet`, que llama a tus clases."
+  },
+  "match": {
+   "en": [
+    "servlet",
+    "servlets"
+   ],
+   "es": [
+    "servlet",
+    "servlets"
+   ]
+  },
+  "see": [
+   "embedded-server",
+   "dispatcher-servlet"
+  ],
+  "scene": 1,
+  "slug": "web-application"
  }
 ];

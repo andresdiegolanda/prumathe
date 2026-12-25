@@ -734,6 +734,17 @@ dd code,
   background: color-mix(in srgb, var(--green) 9%, transparent);
   overflow-wrap: anywhere;
 }
+.expected .observe-visit {
+  margin-top: 4px;
+}
+.observe-visit a {
+  color: var(--green);
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.observe-visit span {
+  color: var(--muted);
+}
 /* The parts of a lab step around its line: the files to open, the prediction, the IDE, the
    explanation with its limit and the change to try. */
 .lab-files {
