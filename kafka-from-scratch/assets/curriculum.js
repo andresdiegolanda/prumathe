@@ -3641,40 +3641,60 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Aggregate into a store', 'Agregá en un store'),
         [
           M(
-            'count, reduce and aggregate fold the records of each key into one value, kept in a state store.',
-            'count, reduce y aggregate juntan los mensajes de cada clave en un solo valor, guardado en un state store.',
-            { go: ['o1', 'so0', 'agg', 'purple'], mark: ['store'] },
+            'The café wants to know how much each customer has spent. Each order says who spent and how much, but its key is the order: the two of c1 can be in different partitions.',
+            'El café quiere saber cuánto gastó cada cliente. Cada pedido dice quién gastó y cuánto, pero su clave es el pedido: los dos de c1 pueden estar en particiones distintas.',
+            { mark: ['so0', 'so2'], at: 'so1' },
           ),
           M(
-            'reduce combines values of one type and returns that same type; aggregate starts from an initializer and can return another, like a Long total from text amounts.',
-            'reduce combina valores de un tipo y devuelve ese mismo tipo; aggregate empieza de un inicializador y puede devolver otro, como un total Long a partir de montos de texto.',
-            { go: [B('total 300', 'total 300'), 'agg', 'store', 'green'] },
+            'First it brings them together. groupBy makes the customer their key, and Kafka Streams writes them to a repartition topic. There, all those of c1 are in one partition, and a single instance reads them.',
+            'Primero los junta. groupBy les pone como clave el cliente, y Kafka Streams los escribe en un repartition topic. Ahí todos los de c1 están en una partición, y los lee una sola instancia.',
+            { go: ['c1 · 100', 'group', 're0', 'orange'], mark: ['re0', 're2'] },
           ),
           M(
-            'The totals are a KTable, and their store has a changelog. To total by customer the records are grouped by a new key, and that adds a repartition topic.',
-            'El resultado es una KTable, y su store tiene un changelog. Para totalizar por cliente los mensajes se agrupan por una clave nueva, y eso suma un repartition topic.',
-            { go: ['c1 → 300', 'store', 'changelog', 'green'], mark: ['repartition'] },
+            'Then it adds. aggregate starts at 0, which is its initializer: c1 goes to 100, and then to 300.',
+            'Después suma. aggregate arranca en 0, que es su initializer: c1 pasa a 100, y después a 300.',
+            { go: ['c1 · 200', 're2', 'agg', 'purple'] },
+          ),
+          M(
+            'The totals stay in a state store, on the disk of your application. Each change also goes to a changelog, in case another machine has to rebuild it.',
+            'Los totales quedan en un state store, en el disco de tu aplicación. Cada cambio va también a un changelog, por si otra máquina lo tiene que rehacer.',
+            { go: ['c1 → 300', 'store', 'changelog', 'green'], mark: ['store'] },
+          ),
+          M(
+            'count and reduce are shorter versions: count only counts, and reduce gives back the type it receives. Here text comes in and a number goes out, so it takes aggregate.',
+            'count y reduce son versiones más cortas: count solo cuenta, y reduce devuelve el tipo que recibe. Acá entra texto y sale un número, así que hace falta aggregate.',
+            { mark: ['agg'], at: 'agg' },
           ),
         ],
-        B('If you count by another key, the records make one more trip through Kafka.', 'Si contás por otra clave, los mensajes dan una vuelta más por Kafka.'),
+        B('Adding up by another key costs one more trip through Kafka.', 'Sumar por otra clave cuesta una vuelta más por Kafka.'),
       ),
       F(
         B('Three joins, three rules', 'Tres joins, tres reglas'),
         [
           M(
-            'A stream with a stream: two events join only when they are close in time, inside a window.',
-            'Un stream con un stream: dos eventos se unen solo cuando están cerca en el tiempo, adentro de una ventana.',
-            { go: [B('o1 + payment', 'o1 + pago'), 'so0', 'join', 'purple'] },
+            'The order says c1, and you want it to say Ana. A join completes a record with another one: here, each order looks up its customer in a table.',
+            'El pedido dice c1, y vos querés que diga Ana. Un join completa un mensaje con otro: acá, cada pedido busca a su cliente en una tabla.',
+            { go: ['o1 · c1', 'bo0', 'join2', 'purple'], mark: ['table2'] },
           ),
           M(
-            'A stream with a table: each order looks up its customer in the table, and only a stream record triggers the lookup. If the table changes later, earlier results are not emitted again.',
-            'Un stream con una tabla: cada pedido busca a su cliente en la tabla, y solo un mensaje del stream dispara la búsqueda. Si la tabla cambia después, los resultados anteriores no se vuelven a emitir.',
-            { go: [B('lookup c1', 'buscar c1'), 'join', 'cu0', 'purple'] },
+            'The order and its customer have to arrive at the same instance. So both topics need the same key, the same number of partitions and the same partitioner: that is co-partitioning.',
+            'El pedido y su cliente tienen que llegar a la misma instancia. Por eso los dos tópicos necesitan la misma clave, la misma cantidad de particiones y el mismo partitioner: eso es co-partitioning.',
+            { mark: ['orders2', 'customers2'], at: 'customers2' },
           ),
           M(
-            'Both need co-partitioned inputs, with the same partition count and the same partitioner. A GlobalKTable keeps the whole topic on every instance, so it needs no co-partitioning.',
-            'Los dos necesitan entradas co-particionadas, con la misma cantidad de particiones y el mismo partitioner. Una GlobalKTable guarda el tópico entero en cada instancia, así que no necesita co-particionado.',
-            { mark: ['customers', 'orders'], at: 'customers' },
+            'Only an order triggers the lookup. If Ana changes her name, the table is updated and nothing comes out.',
+            'Solo un pedido dispara la búsqueda. Si Ana cambia de nombre, la tabla se actualiza y no sale nada.',
+            { mark: ['table2'], at: 'table2' },
+          ),
+          M(
+            'With a GlobalKTable, each instance keeps the whole table. It needs no co-partitioning, but it takes more disk. It is the one of the lab.',
+            'Con una GlobalKTable, cada instancia guarda la tabla entera. No necesita co-partitioning, pero ocupa más disco. Es la del laboratorio.',
+            { mark: ['globalA', 'globalB'], at: 'byGlobal' },
+          ),
+          M(
+            'An order and its payment are two streams. Neither waits forever, so they join only inside a window of time. They need co-partitioning too.',
+            'Un pedido y su pago son dos streams. Ninguno espera para siempre, así que se unen solo adentro de una ventana de tiempo. También necesitan co-partitioning.',
+            { mark: ['order1', 'pay1'], at: 'byWindow' },
           ),
         ],
         B('If the table changes later, the results that already came out are not corrected.', 'Si la tabla cambia después, los resultados que ya salieron no se corrigen.'),
@@ -3683,31 +3703,36 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Ask the application', 'Preguntale a la aplicación'),
         [
           M(
-            'An interactive query reads the store from your own code, without waiting for an output topic: c1 has spent 300.',
-            'Una consulta interactiva lee el store desde tu propio código, sin esperar un tópico de salida: c1 gastó 300.',
-            { go: [B('query c1', 'consulta c1'), 'query', 'store', 'blue'] },
+            'A web page wants the total of c2 right now. It is already in the state store, so your own code reads it there, with no output topic and no database. That is an interactive query.',
+            'Una página web quiere el total de c2 ahora. Ya está en el state store, así que tu propio código lo lee ahí, sin un tópico de salida y sin una base de datos. Eso es una interactive query.',
+            { go: ['c2?', 'code', 'store', 'blue'] },
           ),
           M(
-            'It is read only: the store changes only through the topology.',
-            'Es de solo lectura: el store cambia solo a través de la topología.',
+            'It is read only: the state store changes only through the topology.',
+            'Es de solo lectura: el state store cambia solo a través de la topología.',
             { mark: ['store'], at: 'store' },
           ),
           M(
-            'Each instance holds the stores of its own tasks. With several instances the state is split among them, and a query for one key has to go to the instance that holds it.',
-            'Cada instancia tiene los stores de sus propias tareas. Con varias instancias el estado queda repartido entre ellas, y una consulta por una clave tiene que ir a la instancia que la tiene.',
-            { go: [B('query c3', 'consulta c3'), 'query', 'storeB', 'blue'], mark: ['storeB'] },
+            'Now it wants the total of c1. Instance A does not have it: the orders of c1 are in P2, which instance B reads, so the total is there.',
+            'Ahora quiere el total de c1. La instancia A no lo tiene: los pedidos de c1 están en P2, que la lee la instancia B, así que el total está ahí.',
+            { mark: ['lane2', 'storeB'], at: 'storeB' },
+          ),
+          M(
+            'Kafka Streams tells you which instance holds a key. The call from one instance to the other, over HTTP for example, is code that you write.',
+            'Kafka Streams te dice qué instancia tiene una clave. La llamada de una instancia a la otra, por HTTP por ejemplo, es código que escribís vos.',
+            { go: ['c1?', 'code', 'codeB', 'blue'], mark: ['storeB'] },
           ),
         ],
         B('Each instance answers only for its own partitions, not for the whole application.', 'Cada instancia contesta solo por sus particiones, no por toda la aplicación.'),
       ),
     ],
-    B('Select the store, the repartition topic, the changelog and the join. Which live in Kafka, and which only on an instance?', 'Seleccioná el store, el repartition topic, el changelog y el join. ¿Cuáles viven en Kafka y cuáles solo en una instancia?'),
+    B('In the first scene, select the state store, the repartition topic and the changelog. If you lose the machine of the application, what is lost, and what is used to rebuild it?', 'En la primera escena, seleccioná el state store, el repartition topic y el changelog. Si perdés la máquina de la aplicación, ¿qué se pierde, y con qué se rehace?'),
     [
       Q(
         B('Amounts arrive as text and you need a numeric total per customer. Which operator fits?', 'Los montos llegan como texto y necesitás un total numérico por cliente. ¿Qué operador sirve?'),
         [B('reduce, because it adds the values that arrive', 'reduce, porque suma los valores que llegan'), B('filter, because it drops the records that are text', 'filter, porque descarta los mensajes que son texto'), B('aggregate, because its result can have another type', 'aggregate, porque su resultado puede tener otro tipo')],
         2,
-        B('reduce returns the same type it receives. aggregate starts from an initializer of the type you want.', 'reduce devuelve el mismo tipo que recibe. aggregate arranca de un inicializador del tipo que querés.'),
+        B('reduce returns the same type it receives. aggregate starts from an initializer of the type you want.', 'reduce devuelve el mismo tipo que recibe. aggregate arranca de un initializer del tipo que querés.'),
         [B('reduce keeps the type of its input: text in, text out. A numeric total needs a result of another type.', 'reduce mantiene el tipo de su entrada: entra texto, sale texto. Un total numérico necesita un resultado de otro tipo.'), B('Every amount arrives as text, so filtering would drop them all; and filter never adds anything up.', 'Todos los montos llegan como texto, así que filtrar los descartaría a todos; y filter nunca suma nada.'), null],
       ),
       Q(
@@ -3718,7 +3743,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         [B('A stream-table join is triggered from the stream side. A table update does not revisit past orders.', 'Un join entre stream y tabla se dispara del lado del stream. Una actualización de la tabla no revisa los pedidos pasados.'), null, B('Tables change all the time; that is their nature. Streams never waits for one to settle.', 'Las tablas cambian todo el tiempo; es su naturaleza. Streams nunca espera a que una se asiente.')],
       ),
       Q(
-        B('Why does a join with a GlobalKTable need no co-partitioning?', '¿Por qué un join con una GlobalKTable no pide co-partición?'),
+        B('Why does a join with a GlobalKTable need no co-partitioning?', '¿Por qué un join con una GlobalKTable no necesita co-partitioning?'),
         [B('Its topic always has one partition', 'Su tópico siempre tiene una partición'), B('The brokers perform the join', 'El join lo hacen los brokers'), B('Every instance holds the whole table', 'Cada instancia tiene toda la tabla')],
         2,
         B('That is also why the lookup key can come from the value. The price: every instance reads and stores the entire topic.', 'Por eso mismo la clave de búsqueda puede salir del valor. El precio: cada instancia lee y guarda todo el tópico.'),
@@ -3739,7 +3764,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Run the topology', 'Corré la topología'),
-        B('Leave it running in terminal A; it does not end until Ctrl+C. Its code is joins() in src/main/java/course/Streaming.java: a join against a GlobalKTable, an aggregate, and a query of its own store every second.', 'Dejala corriendo en la terminal A; no termina hasta Ctrl+C. El código es joins() en src/main/java/course/Streaming.java: un join contra una GlobalKTable, un aggregate y una consulta a su propio store cada segundo.'),
+        B('Leave it running in terminal A; it does not end until Ctrl+C. Its topology is joinsTopology() in src/main/java/course/Streaming.java: a join against a GlobalKTable, and an aggregate. joins() starts it and queries its own store every second.', 'Dejala corriendo en la terminal A; no termina hasta Ctrl+C. Su topología es joinsTopology() en src/main/java/course/Streaming.java: un join contra una GlobalKTable y un aggregate. joins() la arranca y consulta su propio store cada segundo.'),
         run('joins 25'),
         B('The topology with its repartition topic, RUNNING, and QUERY spend-by-customer {c1=300, c2=50, c3=70}. Warnings about the new repartition topic may print first.', 'La topología con su repartition topic, RUNNING y QUERY spend-by-customer {c1=300, c2=50, c3=70}. Antes pueden aparecer avisos por el repartition topic recién creado.'),
         V(
@@ -3839,7 +3864,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
           M(
             'The join keeps state until the window closes, so an unbounded wait would need unbounded state. And both inputs have to be co-partitioned, with compatible key serializers.',
-            'El join guarda estado hasta que la ventana cierra, así que una espera sin límite necesitaría estado sin límite. Y las dos entradas tienen que estar co-particionadas, con serializers de clave compatibles.',
+            'El join guarda estado hasta que la ventana cierra, así que una espera sin límite necesitaría estado sin límite. Y las dos entradas necesitan co-partitioning, con serializers de clave compatibles.',
             { mark: ['window'], at: 'window' },
           ),
         ],
@@ -3864,9 +3889,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       Q(
         B('A stream-stream join needs...', 'Un join entre dos streams necesita...'),
-        [B('Only matching keys, no matter when the two records arrive', 'Solo claves coincidentes, sin importar cuándo llegan los dos mensajes'), B('A table on one of the two sides, always kept up to date', 'Una tabla de uno de los dos lados, que se mantiene siempre al día'), B('Matching keys within a time window, with co-partitioned inputs', 'Claves iguales dentro de una ventana de tiempo, con entradas coparticionadas')],
+        [B('Only matching keys, no matter when the two records arrive', 'Solo claves coincidentes, sin importar cuándo llegan los dos mensajes'), B('A table on one of the two sides, always kept up to date', 'Una tabla de uno de los dos lados, que se mantiene siempre al día'), B('Matching keys within a time window, with co-partitioned inputs', 'Claves iguales dentro de una ventana de tiempo, con co-partitioning de las entradas')],
         2,
-        B('Without a window the state to hold is unbounded. Without co-partitioning the matching records may never meet in the same task.', 'Sin ventana, el estado a guardar no tiene límite. Sin coparticionado, los mensajes que coinciden pueden no encontrarse nunca en la misma tarea.'),
+        B('Without a window the state to hold is unbounded. Without co-partitioning the matching records may never meet in the same task.', 'Sin ventana, el estado a guardar no tiene límite. Sin co-partitioning, los mensajes que coinciden pueden no encontrarse nunca en la misma tarea.'),
         [B('Two endless streams cannot be joined over all time; the join needs a time limit.', 'Dos streams sin fin no se pueden juntar sobre todo el tiempo; el join necesita un límite de tiempo.'), B('With a table it would be a stream-table join. Here both sides are streams.', 'Con una tabla sería un join entre stream y tabla. Acá los dos lados son streams.'), null],
       ),
     ],
@@ -5877,5 +5902,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.20.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.21.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

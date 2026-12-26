@@ -3,6 +3,7 @@
 window.KAFKA_CODE = {
  "lab:cluster": {
   "file": "labs/src/main/java/course/Topics.java",
+  "name": "cluster",
   "from": 226,
   "to": 232,
   "lang": "java",
@@ -10,6 +11,7 @@ window.KAFKA_CODE = {
  },
  "lab:prepare": {
   "file": "labs/src/main/java/course/Topics.java",
+  "name": "prepare",
   "from": 51,
   "to": 179,
   "lang": "java",
@@ -17,6 +19,7 @@ window.KAFKA_CODE = {
  },
  "lab:seed": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "seed",
   "from": 25,
   "to": 46,
   "lang": "java",
@@ -24,6 +27,7 @@ window.KAFKA_CODE = {
  },
  "lab:describe": {
   "file": "labs/src/main/java/course/Topics.java",
+  "name": "describe",
   "from": 181,
   "to": 211,
   "lang": "java",
@@ -31,6 +35,7 @@ window.KAFKA_CODE = {
  },
  "lab:read": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "readAndPrint",
   "from": 91,
   "to": 97,
   "lang": "java",
@@ -38,6 +43,7 @@ window.KAFKA_CODE = {
  },
  "lab:read-topic": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "readAndPrint",
   "from": 91,
   "to": 97,
   "lang": "java",
@@ -45,6 +51,7 @@ window.KAFKA_CODE = {
  },
  "lab:put": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "put",
   "from": 48,
   "to": 54,
   "lang": "java",
@@ -52,6 +59,7 @@ window.KAFKA_CODE = {
  },
  "lab:send-modes": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "sendModes",
   "from": 56,
   "to": 92,
   "lang": "java",
@@ -59,6 +67,7 @@ window.KAFKA_CODE = {
  },
  "lab:offsets": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "offsets",
   "from": 99,
   "to": 111,
   "lang": "java",
@@ -66,6 +75,7 @@ window.KAFKA_CODE = {
  },
  "lab:expand": {
   "file": "labs/src/main/java/course/Topics.java",
+  "name": "expand",
   "from": 213,
   "to": 224,
   "lang": "java",
@@ -73,6 +83,7 @@ window.KAFKA_CODE = {
  },
  "lab:consume": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "consume",
   "from": 161,
   "to": 176,
   "lang": "java",
@@ -80,6 +91,7 @@ window.KAFKA_CODE = {
  },
  "lab:seek": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "seek",
   "from": 178,
   "to": 201,
   "lang": "java",
@@ -87,6 +99,7 @@ window.KAFKA_CODE = {
  },
  "lab:watch": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "watch",
   "from": 203,
   "to": 254,
   "lang": "java",
@@ -94,6 +107,7 @@ window.KAFKA_CODE = {
  },
  "lab:reset": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "reset",
   "from": 145,
   "to": 159,
   "lang": "java",
@@ -101,6 +115,7 @@ window.KAFKA_CODE = {
  },
  "lab:lag": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "lag",
   "from": 113,
   "to": 143,
   "lang": "java",
@@ -108,6 +123,7 @@ window.KAFKA_CODE = {
  },
  "lab:describe-group": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "describeGroup",
   "from": 256,
   "to": 261,
   "lang": "java",
@@ -115,6 +131,7 @@ window.KAFKA_CODE = {
  },
  "lab:benchmark": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "benchmark",
   "from": 94,
   "to": 127,
   "lang": "java",
@@ -122,6 +139,7 @@ window.KAFKA_CODE = {
  },
  "lab:compact-seed": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "compactSeed",
   "from": 139,
   "to": 149,
   "lang": "java",
@@ -129,6 +147,7 @@ window.KAFKA_CODE = {
  },
  "lab:table": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "table",
   "from": 263,
   "to": 275,
   "lang": "java",
@@ -136,6 +155,7 @@ window.KAFKA_CODE = {
  },
  "lab:delivery": {
   "file": "labs/src/main/java/course/Transactions.java",
+  "name": "delivery",
   "from": 25,
   "to": 46,
   "lang": "java",
@@ -143,6 +163,7 @@ window.KAFKA_CODE = {
  },
  "lab:duplicate": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "duplicate",
   "from": 129,
   "to": 137,
   "lang": "java",
@@ -150,6 +171,7 @@ window.KAFKA_CODE = {
  },
  "lab:dedup": {
   "file": "labs/src/main/java/course/Consuming.java",
+  "name": "dedup",
   "from": 277,
   "to": 285,
   "lang": "java",
@@ -157,6 +179,7 @@ window.KAFKA_CODE = {
  },
  "lab:transactions": {
   "file": "labs/src/main/java/course/Transactions.java",
+  "name": "transactions",
   "from": 48,
   "to": 65,
   "lang": "java",
@@ -164,6 +187,7 @@ window.KAFKA_CODE = {
  },
  "lab:eos": {
   "file": "labs/src/main/java/course/Transactions.java",
+  "name": "eos",
   "from": 67,
   "to": 115,
   "lang": "java",
@@ -171,6 +195,7 @@ window.KAFKA_CODE = {
  },
  "lab:verify": {
   "file": "labs/src/main/java/course/Transactions.java",
+  "name": "verify",
   "from": 117,
   "to": 143,
   "lang": "java",
@@ -178,6 +203,7 @@ window.KAFKA_CODE = {
  },
  "lab:tickets": {
   "file": "labs/src/main/java/course/Tickets.java",
+  "name": "tickets",
   "from": 94,
   "to": 145,
   "lang": "java",
@@ -185,6 +211,7 @@ window.KAFKA_CODE = {
  },
  "lab:schema": {
   "file": "labs/src/main/java/course/Integrations.java",
+  "name": "schema",
   "from": 40,
   "to": 58,
   "lang": "java",
@@ -192,6 +219,7 @@ window.KAFKA_CODE = {
  },
  "lab:connect-status": {
   "file": "labs/src/main/java/course/Integrations.java",
+  "name": "connectStatus",
   "from": 60,
   "to": 79,
   "lang": "java",
@@ -199,6 +227,7 @@ window.KAFKA_CODE = {
  },
  "lab:outbox": {
   "file": "labs/src/main/java/course/Integrations.java",
+  "name": "outbox",
   "from": 81,
   "to": 147,
   "lang": "java",
@@ -206,6 +235,7 @@ window.KAFKA_CODE = {
  },
  "lab:streams": {
   "file": "labs/src/main/java/course/Integrations.java",
+  "name": "streams",
   "from": 149,
   "to": 211,
   "lang": "java",
@@ -213,6 +243,7 @@ window.KAFKA_CODE = {
  },
  "lab:windows": {
   "file": "labs/src/main/java/course/Integrations.java",
+  "name": "streams",
   "from": 149,
   "to": 211,
   "lang": "java",
@@ -220,6 +251,7 @@ window.KAFKA_CODE = {
  },
  "lab:window-seed": {
   "file": "labs/src/main/java/course/Producing.java",
+  "name": "windowSeed",
   "from": 151,
   "to": 166,
   "lang": "java",
@@ -227,6 +259,7 @@ window.KAFKA_CODE = {
  },
  "lab:join-seed": {
   "file": "labs/src/main/java/course/Streaming.java",
+  "name": "joinSeed",
   "from": 95,
   "to": 118,
   "lang": "java",
@@ -234,13 +267,24 @@ window.KAFKA_CODE = {
  },
  "lab:joins": {
   "file": "labs/src/main/java/course/Streaming.java",
+  "name": "joins",
   "from": 120,
   "to": 152,
   "lang": "java",
-  "text": "/**\n * Orders are keyed by order ID and carry \"customer:amount\". One branch joins each order with the\n * customer's name from a GlobalKTable, looking it up by a key taken from the value. The other\n * groups by customer, which changes the key and adds a repartition topic, and aggregates the\n * amounts into a Long. Every second the application reads its own store: an interactive query.\n */\nstatic void joins(int n) throws Exception {\n  if (n != 25) {\n    throw new IllegalArgumentException(\"Use joins 25\");\n  }\n  var p = config(\"course-joins-25\");\n  p.put(\"processing.exception.handler.global.enabled\", true);\n  run(\n      joinsTopology(),\n      p,\n      () -> {\n        try {\n          ReadOnlyKeyValueStore<String, Long> store =\n              current.store(\n                  StoreQueryParameters.fromNameAndType(\n                      \"spend-by-customer\", QueryableStoreTypes.keyValueStore()));\n          Map<String, Long> all = new TreeMap<>();\n          try (var it = store.all()) {\n            it.forEachRemaining(kv -> all.put(kv.key, kv.value));\n          }\n          if (!all.isEmpty()) {\n            printOnChange(\"QUERY spend-by-customer \" + all);\n          }\n        } catch (InvalidStateStoreException ex) {\n          // The store is not readable while the application starts or rebalances.\n        }\n      });\n}"
+  "text": "/**\n * Orders are keyed by order ID and carry \"customer:amount\". One branch joins each order with the\n * customer's name from a GlobalKTable, looking it up by a key taken from the value. The other\n * groups by customer, which changes the key and adds a repartition topic, and aggregates the\n * amounts into a Long. Every second the application reads its own store: an interactive query.\n */\nstatic void joins(int n) throws Exception {\n  if (n != 25) {\n    throw new IllegalArgumentException(\"Use joins 25\");\n  }\n  var p = config(\"course-joins-25\");\n  p.put(\"processing.exception.handler.global.enabled\", true);\n  run(\n      joinsTopology(),\n      p,\n      () -> {\n        try {\n          ReadOnlyKeyValueStore<String, Long> store =\n              current.store(\n                  StoreQueryParameters.fromNameAndType(\n                      \"spend-by-customer\", QueryableStoreTypes.keyValueStore()));\n          Map<String, Long> all = new TreeMap<>();\n          try (var it = store.all()) {\n            it.forEachRemaining(kv -> all.put(kv.key, kv.value));\n          }\n          if (!all.isEmpty()) {\n            printOnChange(\"QUERY spend-by-customer \" + all);\n          }\n        } catch (InvalidStateStoreException ex) {\n          // The store is not readable while the application starts or rebalances.\n        }\n      });\n}",
+  "first": "topology:joins"
+ },
+ "topology:joins": {
+  "file": "labs/src/main/java/course/Streaming.java",
+  "name": "joinsTopology",
+  "from": 154,
+  "to": 184,
+  "lang": "java",
+  "text": "/** The topology of joins, apart from the running application so a test can drive it. */\nstatic Topology joinsTopology() {\n  StreamsBuilder b = new StreamsBuilder();\n  GlobalKTable<String, String> customers =\n      b.globalTable(\n          \"lab25-customers\",\n          Consumed.with(Serdes.String(), Serdes.String()),\n          Materialized.as(\"customers\"));\n  KStream<String, String> orders =\n      b.stream(topic(25), Consumed.with(Serdes.String(), Serdes.String()));\n  orders\n      .join(\n          customers,\n          (orderId, value) -> value.split(\":\")[0],\n          (value, name) -> name + \" ordered \" + value.split(\":\")[1])\n      .to(\"lab25-enriched\", Produced.with(Serdes.String(), Serdes.String()));\n  orders\n      .groupBy(\n          (orderId, value) -> value.split(\":\")[0],\n          Grouped.with(\"by-customer\", Serdes.String(), Serdes.String()))\n      .aggregate(\n          () -> 0L,\n          (customer, value, total) -> total + Long.parseLong(value.split(\":\")[1]),\n          Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"spend-by-customer\")\n              .withKeySerde(Serdes.String())\n              .withValueSerde(Serdes.Long()))\n      .toStream()\n      .mapValues(total -> String.valueOf(total))\n      .to(\"lab25-totals\", Produced.with(Serdes.String(), Serdes.String()));\n  return b.build();\n}"
  },
  "lab:task-seed": {
   "file": "labs/src/main/java/course/Streaming.java",
+  "name": "taskSeed",
   "from": 186,
   "to": 205,
   "lang": "java",
@@ -248,13 +292,24 @@ window.KAFKA_CODE = {
  },
  "lab:tasks": {
   "file": "labs/src/main/java/course/Streaming.java",
+  "name": "tasks",
   "from": 207,
   "to": 238,
   "lang": "java",
-  "text": "/**\n * A sum per key over a three-partition topic: three tasks, shared by the given number of stream\n * threads, with one standby copy of each store when another instance runs. Values must be Long;\n * a record that is not is skipped and copied to lab27-dlq by the built-in handler.\n */\nstatic void tasks(int n, int threads) throws Exception {\n  if (n != 27) {\n    throw new IllegalArgumentException(\"Use tasks 27 THREADS\");\n  }\n  run(\n      tasksTopology(),\n      tasksConfig(threads),\n      () ->\n          printOnChange(\n              current.metadataForLocalThreads().stream()\n                  .map(\n                      t ->\n                          \"THREAD \"\n                              + t.threadName().replaceAll(\"^.*-StreamThread-\", \"StreamThread-\")\n                              + \" active=\"\n                              + t.activeTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList()\n                              + \" standby=\"\n                              + t.standbyTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList())\n                  .sorted()\n                  .collect(Collectors.joining(\"\\n\"))));\n}"
+  "text": "/**\n * A sum per key over a three-partition topic: three tasks, shared by the given number of stream\n * threads, with one standby copy of each store when another instance runs. Values must be Long;\n * a record that is not is skipped and copied to lab27-dlq by the built-in handler.\n */\nstatic void tasks(int n, int threads) throws Exception {\n  if (n != 27) {\n    throw new IllegalArgumentException(\"Use tasks 27 THREADS\");\n  }\n  run(\n      tasksTopology(),\n      tasksConfig(threads),\n      () ->\n          printOnChange(\n              current.metadataForLocalThreads().stream()\n                  .map(\n                      t ->\n                          \"THREAD \"\n                              + t.threadName().replaceAll(\"^.*-StreamThread-\", \"StreamThread-\")\n                              + \" active=\"\n                              + t.activeTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList()\n                              + \" standby=\"\n                              + t.standbyTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList())\n                  .sorted()\n                  .collect(Collectors.joining(\"\\n\"))));\n}",
+  "first": "topology:tasks"
+ },
+ "topology:tasks": {
+  "file": "labs/src/main/java/course/Streaming.java",
+  "name": "tasksTopology",
+  "from": 240,
+  "to": 254,
+  "lang": "java",
+  "text": "/** The topology of tasks, apart from the running application so a test can drive it. */\nstatic Topology tasksTopology() {\n  StreamsBuilder b = new StreamsBuilder();\n  b.stream(topic(27), Consumed.with(Serdes.String(), Serdes.Long()))\n      .groupByKey()\n      .reduce(\n          Long::sum,\n          Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"sum-by-sensor\")\n              .withKeySerde(Serdes.String())\n              .withValueSerde(Serdes.Long()))\n      .toStream()\n      .mapValues(total -> String.valueOf(total))\n      .to(\"lab27-sums\", Produced.with(Serdes.String(), Serdes.String()));\n  return b.build();\n}"
  },
  "lab:dlq": {
   "file": "labs/src/main/java/course/Streaming.java",
+  "name": "dlq",
   "from": 268,
   "to": 289,
   "lang": "java",
@@ -262,6 +317,7 @@ window.KAFKA_CODE = {
  },
  "lab:send-errors": {
   "file": "labs/src/main/java/course/Errors.java",
+  "name": "sendErrors",
   "from": 53,
   "to": 73,
   "lang": "java",
@@ -269,6 +325,7 @@ window.KAFKA_CODE = {
  },
  "lab:poison-seed": {
   "file": "labs/src/main/java/course/Errors.java",
+  "name": "poisonSeed",
   "from": 75,
   "to": 95,
   "lang": "java",
@@ -276,6 +333,7 @@ window.KAFKA_CODE = {
  },
  "lab:poison": {
   "file": "labs/src/main/java/course/Errors.java",
+  "name": "poison",
   "from": 106,
   "to": 162,
   "lang": "java",
@@ -283,6 +341,7 @@ window.KAFKA_CODE = {
  },
  "lab:acl": {
   "file": "labs/src/main/java/course/Security.java",
+  "name": "acl",
   "from": 50,
   "to": 87,
   "lang": "java",
@@ -290,6 +349,7 @@ window.KAFKA_CODE = {
  },
  "lab:visor": {
   "file": "labs/src/main/java/course/Visor.java",
+  "name": "run",
   "from": 41,
   "to": 69,
   "lang": "java",

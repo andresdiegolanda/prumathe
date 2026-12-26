@@ -17,6 +17,10 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.19.0, kit sin cambios: la lección 20 presenta Avro y explica por qué pasa o falla cada cambio de schema, y las de Connect distinguen el Connect worker, el connector y sus tareas; el panorama suma un recorrido y una lupa por adentro de Connect y se abre desde cada lección, el cuadro de las animaciones se puede mover y el glosario suma once términos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): suma las cards del panorama en el encabezado de los otros cursos y del encabezado de Kafka en ventanas angostas.
 
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.21.0, kit sin cambios: la lección 25 se cuenta de nuevo, desde cuánto gastó cada cliente, con lo que está en Kafka separado de lo que está en la aplicación y un dibujo para cada join. "Ver el código" de los laboratorios 25 y 27 muestra primero el método que arma la topología, y el glosario suma ocho términos de Kafka Streams. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-25]
 
 ### Agregado

@@ -205,12 +205,10 @@ const blockEnd = (src, i) => {
 const lineOf = (src, i) => src.slice(0, i).split('\n').length;
 const code = {};
 const lab = fs.readFileSync(path.join(javaDir, 'Lab.java'), 'utf8');
-for (const m of lab.matchAll(/case "([\w-]+)" ->\s*([A-Z]\w*)\.(\w+)\(/g)) {
-  const [, command, cls, method] = m;
-  const file = cls + '.java';
+const methodCode = (file, method) => {
   const src = fs.readFileSync(path.join(javaDir, file), 'utf8');
-  const decl = new RegExp(`^ {2}(?:(?:public|private|protected|static|final|synchronized)\\s+)*[\\w<>\\[\\], ]+\\s${method}\\(`, 'm').exec(src);
-  if (!decl) throw new Error(`build: ${file} has no method ${method} for the command ${command}`);
+  const decl = new RegExp(`^ {2}(?=\\S)(?:(?:public|private|protected|static|final|synchronized)\\s+)*[\\w<>\\[\\], ]+\\s${method}\\(`, 'm').exec(src);
+  if (!decl) throw new Error(`build: ${file} has no method ${method}`);
   // The comment right above the method belongs to it.
   let start = decl.index;
   const before = src.slice(0, start).replace(/\s+$/, '');
@@ -218,7 +216,17 @@ for (const m of lab.matchAll(/case "([\w-]+)" ->\s*([A-Z]\w*)\.(\w+)\(/g)) {
   start = src.lastIndexOf('\n', start) + 1;
   const end = blockEnd(src, src.indexOf('{', decl.index));
   const text = src.slice(start, end + 1).replace(/^ {2}/gm, '');
-  code['lab:' + command] = { file: 'labs/src/main/java/course/' + file, from: lineOf(src, start), to: lineOf(src, end), lang: 'java', text };
+  return { file: 'labs/src/main/java/course/' + file, name: method, from: lineOf(src, start), to: lineOf(src, end), lang: 'java', text };
+};
+for (const m of lab.matchAll(/case "([\w-]+)" ->\s*([A-Z]\w*)\.(\w+)\(/g)) {
+  const [, command, cls, method] = m;
+  const main = (code['lab:' + command] = methodCode(cls + '.java', method));
+  // A command that runs a topology written in a method of its own shows that method first: it is what the lesson is about.
+  const topology = /\b(\w+Topology)\(\)/.exec(main.text);
+  if (topology) {
+    code['topology:' + command] = methodCode(cls + '.java', topology[1]);
+    main.first = 'topology:' + command;
+  }
 }
 const compose = fs.readFileSync(path.join(root, 'labs/compose.yaml'), 'utf8').split('\n');
 const services = compose.indexOf('services:');

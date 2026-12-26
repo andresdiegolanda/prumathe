@@ -352,7 +352,7 @@
     const up = /\b(?:up|start|restart)\b(.*)$/.exec(line);
     const named = up ? up[1].trim().split(/\s+/).filter((s) => s && !s.startsWith('-')) : [];
     if (up) keys.push(...(named.length ? named.map((s) => 'service:' + s) : ['service:brokers']));
-    return [...new Set(keys)].filter((k) => C[k]);
+    return [...new Set(keys)].filter((k) => C[k]).flatMap((k) => (C[k].first ? [C[k].first, k] : [k]));
   }
   // Comments dimmed, as an editor shows them: whole comment lines, and a comment at the end of a line
   // when it starts outside quotes.
@@ -372,7 +372,7 @@
     return codeKeys(line)
       .map((key) => {
         const c = window.KAFKA_CODE[key];
-        return `<details class="cmd-code"><summary>${t('See the code', 'Ver el código')} · <code>${e(c.file.split('/').pop())}</code>, ${t('lines', 'líneas')} ${c.from} ${t('to', 'a')} ${c.to}</summary><div class="cmd-code-body"><button class="btn" data-copy-code="${e(key)}">${t('Copy', 'Copiar')} ⧉</button><pre><code>${highlight(c)}</code></pre></div></details>`;
+        return `<details class="cmd-code"><summary>${t('See the code', 'Ver el código')} · ${c.name ? `<code>${e(c.name)}()</code> ${t('in', 'en')} ` : ''}<code>${e(c.file.split('/').pop())}</code>, ${t('lines', 'líneas')} ${c.from} ${t('to', 'a')} ${c.to}</summary><div class="cmd-code-body"><button class="btn" data-copy-code="${e(key)}">${t('Copy', 'Copiar')} ⧉</button><pre><code>${highlight(c)}</code></pre></div></details>`;
       })
       .join('');
   }

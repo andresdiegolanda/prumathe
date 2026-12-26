@@ -988,32 +988,62 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
-  // 25 State, aggregations and joins: a total per customer, a lookup in a table, a query to the instance.
+  // 25 State, aggregations and joins. Scene 1, the total of each customer: what is in Kafka on the left,
+  // what is in the application on the right. Scene 2, three joins, one panel each. Scene 3, a query to the
+  // instance that holds the key. Partitions are those of the real partitioner with three: c2 goes to P1,
+  // c1 and c3 to P2.
   M['streams-stateful'] = (k) => {
     const { step, t, C } = k;
     let s = head(k, 'STATE, AGGREGATIONS AND JOINS', 'ESTADO, AGREGACIONES Y JOINS', [
-      ['Fold many records into one value.', 'Juntá muchos mensajes en un valor.'],
+      ['How much has each customer spent?', '¿Cuánto gastó cada cliente?'],
       ['Three joins, three rules.', 'Tres joins, tres reglas.'],
       ['Ask the instance that holds the key.', 'Preguntale a la instancia que tiene la clave.'],
     ]);
-    s += k.log(20, 112, 300, 'orders · KStream', ['o1 c1', 'o2 c2', 'o3 c1'].map((label, i) => ({ label, id: 'so' + i })), 'orders', t('Orders, each with the customer that placed it.', 'Pedidos, cada uno con el cliente que lo hizo.'));
-    if (step >= 1) s += k.log(20, 214, 300, 'customers · KTable', ['c1 Ana', 'c2 Bo'].map((label, i) => ({ label, id: 'cu' + i })), 'customers', t('A table of customers: the latest value of each customer.', 'Una tabla de clientes: el último valor de cada cliente.'));
-    s += area(k, 350, 96, 390, 236, t('INSTANCE A', 'INSTANCIA A'), 'instA', t('One instance of the application, with the stores of its own tasks.', 'Una instancia de la aplicación, con los stores de sus propias tareas.'));
-    s += k.line(322, 142, 364, 152, C.purple);
-    s += k.box(366, 126, 170, 56, 'aggregate()', t('initializer + adder', 'inicial + sumador'), C.blue, 'agg', t('count, reduce and aggregate fold the records of each key into one value.', 'count, reduce y aggregate juntan los mensajes de cada clave en un valor.'));
-    s += k.line(536, 154, 554, 154, C.green);
-    s += k.cyl(556, 118, 168, 76, 'totals', 'c1 → 300', C.green, 'store', t('The state store of the totals: read only from outside the topology.', 'El store de los totales: de solo lectura desde afuera de la topología.'));
-    s += k.box(366, 204, 170, 50, 'repartition', t('by customer', 'por cliente'), C.orange, 'repartition', t('Grouping by a new key, the customer, adds this internal topic.', 'Agrupar por una clave nueva, el cliente, agrega este tópico interno.'));
-    s += k.box(556, 204, 168, 50, 'changelog', t('of totals', 'de totals'), C.green, 'changelog', t('Every change of the store, in Kafka.', 'Cada cambio del store, en Kafka.'));
-    if (step >= 1) {
-      s += k.box(366, 268, 358, 50, 'join()', t('order + customer, on the same key', 'pedido + cliente, por la misma clave'), C.purple, 'join', t('A stream-table join: each order looks up its customer. Inputs must be co-partitioned.', 'Un join de stream con tabla: cada pedido busca su cliente. Las entradas tienen que estar co-particionadas.'));
-      s += k.line(322, 244, 364, 286, C.purple);
+    if (step === 0) {
+      s += area(k, 12, 84, 324, 364, t('KAFKA · TOPICS', 'KAFKA · TÓPICOS'), 'kafka', t('Topics, on the brokers. The brokers keep them and do none of the adding.', 'Tópicos, en los brokers. Los brokers los guardan y no hacen ninguna suma.'));
+      const spent = [['o1', 'c1', 100], ['o2', 'c2', 50], ['o3', 'c1', 200], ['o4', 'c3', 70]];
+      s += k.log(24, 132, 300, t('orders · key: the order', 'pedidos · clave: el pedido'), spent.map(([o, c, n], i) => ({ label: o, offset: c + ':' + n, id: 'so' + i, info: t(`Order ${o}: ${c} spent ${n}. The key is the order.`, `Pedido ${o}: ${c} gastó ${n}. La clave es el pedido.`) })), 'orders', t('The orders of the café, with the order as the key. The customer is inside the value.', 'Los pedidos del café, con el pedido como clave. El cliente está adentro del valor.'));
+      s += k.log(24, 224, 300, t('repartition topic · key: the customer', 'repartition topic · clave: el cliente'), spent.map(([o, c, n], i) => ({ label: c, offset: n, id: 're' + i, info: t(`Order ${o}, written again with ${c} as the key.`, `El pedido ${o}, escrito de nuevo con ${c} como clave.`) })), 'repartition', t('The same orders, now with the customer as the key: all those of c1 go to the same partition. Kafka Streams creates this topic.', 'Los mismos pedidos, ahora con el cliente como clave: todos los de c1 van a la misma partición. Este tópico lo crea Kafka Streams.'));
+      s += k.box(24, 306, 300, 52, 'changelog', t('each change of the state store', 'cada cambio del state store'), C.green, 'changelog', t('Each new total, in Kafka. Another instance can rebuild the state store by reading it. Kafka Streams creates this topic.', 'Cada total nuevo, en Kafka. Otra instancia puede rehacer el state store leyéndolo. Este tópico lo crea Kafka Streams.'));
+      s += k.box(24, 380, 300, 52, t('totals', 'totales'), t('the result, for whoever reads it', 'el resultado, para quien lo lea'), C.orange, 'totals', t('The output topic of the application: each new total of each customer.', 'El tópico de salida de la aplicación: cada total nuevo de cada cliente.'));
+      s += area(k, 400, 84, 348, 364, t('YOUR APPLICATION', 'TU APLICACIÓN'), 'app', t('Your Java program, with Kafka Streams inside. The grouping and the adding are done here.', 'Tu programa Java, con Kafka Streams adentro. Acá se agrupa y se suma.'));
+      s += k.box(424, 136, 300, 54, t('1 · group by customer', '1 · agrupá por cliente'), 'groupBy()', C.purple, 'group', t('It reads each order and gives it a new key, the customer.', 'Lee cada pedido y le da una clave nueva, el cliente.'));
+      s += k.box(424, 228, 300, 54, t('2 · add up, from 0', '2 · sumá, desde 0'), 'aggregate()', C.purple, 'agg', t('It adds each amount to the total of its customer. The initializer says where a new customer starts: at 0.', 'Suma cada monto al total de su cliente. El initializer dice desde dónde arranca un cliente nuevo: desde 0.'));
+      s += k.cyl(424, 324, 300, 96, t('3 · state store', '3 · state store'), 'c1 → 300 · c2 → 50 · c3 → 70', C.green, 'store', t('The table of totals, on the disk of your application.', 'La tabla de totales, en el disco de tu aplicación.'));
+      s += k.line(326, 156, 421, 156, C.purple) + k.line(421, 176, 327, 238, C.orange) + k.line(326, 262, 421, 256, C.purple);
+      s += k.line(574, 284, 574, 321, C.green) + k.line(421, 356, 327, 334, C.green) + k.line(421, 392, 327, 406, C.orange);
+      return s;
     }
-    if (step === 2) {
-      s += k.box(20, 352, 220, 60, t('Your code', 'Tu código'), t('interactive query', 'consulta interactiva'), C.blue, 'query', t('It reads a store of the application, without an output topic.', 'Lee un store de la aplicación, sin un tópico de salida.'));
-      s += k.zone(350, 346, 390, 94, t('INSTANCE B', 'INSTANCIA B'));
-      s += k.cyl(366, 372, 358, 58, t('totals · other partitions', 'totals · otras particiones'), 'c3 → 120', C.green, 'storeB', t('The stores of the tasks of instance B: a query for c3 has to come here.', 'Los stores de las tareas de la instancia B: una consulta por c3 tiene que venir acá.'));
+    if (step === 1) {
+      s += area(k, 12, 84, 736, 210, t('1 · STREAM + TABLE', '1 · STREAM + TABLA'), 'byTable', t('Each order looks up the row of its customer. The two topics have the same key and the same number of partitions.', 'Cada pedido busca la fila de su cliente. Los dos tópicos tienen la misma clave y la misma cantidad de particiones.'));
+      const row = (y, p, orders, who, name, inst, id) =>
+        k.log(24, y, 152, t(`orders · P${p}`, `pedidos · P${p}`), orders.map((o, i) => ({ label: o, offset: who, id: id + 'o' + i, info: t(`Order ${o}, with ${who} as the key.`, `Pedido ${o}, con ${who} como clave.`) })), 'orders' + p, t(`Partition P${p} of the orders, with the customer as the key.`, `Partición P${p} de los pedidos, con el cliente como clave.`)) +
+        k.log(190, y, 104, t(`customers · P${p}`, `clientes · P${p}`), [{ label: who, offset: name, id: id + 'c', info: t(`${who} is ${name}.`, `${who} es ${name}.`) }], 'customers' + p, t(`Partition P${p} of the customers: the same number as that of their orders.`, `Partición P${p} de los clientes: el mismo número que la de sus pedidos.`)) +
+        k.zone(404, y - 22, 332, 88, '') + k.txt(418, y - 6, inst, 11, C.muted, 'start', 'letter-spacing="1.5" font-weight="700"') +
+        k.box(418, y + 4, 150, 54, 'join()', orders[0] + ' + ' + name, C.purple, 'join' + p, t('It has the order and its customer at hand, because both came from the same partition number.', 'Tiene a mano el pedido y su cliente, porque los dos vinieron del mismo número de partición.')) +
+        k.cyl(586, y - 6, 138, 68, 'KTable', who + ' → ' + name, C.green, 'table' + p, t('Only the customers of its partition.', 'Solo los clientes de su partición.')) +
+        k.line(296, y + 30, 415, y + 30, C.purple);
+      s += row(132, 1, ['o2'], 'c2', 'Beto', t('INSTANCE A', 'INSTANCIA A'), 'a') + row(224, 2, ['o1', 'o3'], 'c1', 'Ana', t('INSTANCE B', 'INSTANCIA B'), 'b');
+      s += area(k, 12, 306, 362, 142, '2 · STREAM + GLOBALKTABLE', 'byGlobal', t('Every instance keeps the whole table, so the partition of the order does not matter.', 'Cada instancia guarda la tabla entera, así que la partición del pedido no importa.'));
+      for (const [x, n] of [[28, 'A'], [200, 'B']]) s += k.cyl(x, 338, 158, 94, t('instance ', 'instancia ') + n, 'c1 → Ana · c2 → Beto', C.green, 'global' + n, t('The whole table of customers, on this instance.', 'La tabla entera de clientes, en esta instancia.'));
+      s += area(k, 386, 306, 362, 142, '3 · STREAM + STREAM', 'byWindow', t('Two events that happen: an order and its payment. They join only inside a window of time.', 'Dos eventos que pasan: un pedido y su pago. Se unen solo adentro de una ventana de tiempo.'));
+      s += `<rect x="402" y="336" width="196" height="62" rx="10" fill="${C.amber}" opacity="0.45"/>`;
+      s += k.rec(414, 345, 'o1', t('order', 'pedido'), 'mint', 'order1', t('Order o1, at second 3.', 'El pedido o1, en el segundo 3.')) + k.rec(527, 345, 'o1', t('payment', 'pago'), 'mint', 'pay1', t('The payment of o1, at second 8: inside the window, so they join.', 'El pago de o1, en el segundo 8: adentro de la ventana, así que se unen.')) + k.rec(668, 345, 'o2', t('payment', 'pago'), 'mint', 'pay2', t('The payment of o2, a day later: its order is out of the window, so they do not join.', 'El pago de o2, un día después: su pedido quedó afuera de la ventana, así que no se unen.'));
+      s += k.line(402, 410, 734, 410, C.line) + k.txt(500, 430, t('window: they join', 'ventana: se unen'), 12, C.muted, 'middle') + k.txt(697, 430, t('too late', 'muy tarde'), 12, C.muted, 'middle');
+      return s;
     }
+    s += area(k, 12, 84, 248, 364, t('KAFKA · TOPICS', 'KAFKA · TÓPICOS'), 'kafka', t('The records already grouped by customer, in their partitions.', 'Los mensajes ya agrupados por cliente, en sus particiones.'));
+    s += k.log(24, 160, 224, 'repartition topic · P1', [{ label: 'c2', offset: 50, id: 'q0' }], 'lane1', t('Partition P1: instance A reads it.', 'Partición P1: la lee la instancia A.'));
+    s += k.log(24, 336, 224, 'repartition topic · P2', [['c1', 100], ['c1', 200], ['c3', 70]].map(([label, offset], i) => ({ label, offset, id: 'r' + i })), 'lane2', t('Partition P2: instance B reads it.', 'Partición P2: la lee la instancia B.'));
+    s += area(k, 312, 84, 436, 364, t('YOUR APPLICATION · TWO INSTANCES', 'TU APLICACIÓN · DOS INSTANCIAS'), 'app', t('The same program, started twice. They share the partitions between them.', 'El mismo programa, levantado dos veces. Se reparten las particiones.'));
+    const inst = (y, n, sub, id) =>
+      area(k, 326, y, 408, 140, t('INSTANCE ', 'INSTANCIA ') + n, 'inst' + n, t('One instance, with the totals of the customers of its partitions.', 'Una instancia, con los totales de los clientes de sus particiones.')) +
+      k.box(342, y + 44, 168, 60, t('Your code', 'Tu código'), 'interactive query', C.blue, 'code' + id, t('It reads the state store directly, without an output topic.', 'Lee el state store directamente, sin un tópico de salida.')) +
+      k.cyl(562, y + 28, 158, 92, t('totals', 'totales'), sub, C.green, 'store' + id, t('Only the totals of the customers of its partitions.', 'Solo los totales de los clientes de sus particiones.')) +
+      k.line(512, y + 74, 559, y + 74, C.blue);
+    s += inst(114, 'A', 'c2 → 50', '') + inst(296, 'B', 'c1 → 300 · c3 → 70', 'B');
+    s += k.line(250, 190, 323, 190, C.purple) + k.line(250, 366, 323, 366, C.purple);
+    s += k.line(426, 220, 426, 337, C.blue, true) + k.txt(436, 280, t('a call that you write', 'una llamada que escribís vos'), 12, C.muted);
     return s;
   };
 

@@ -262,6 +262,13 @@ for (const lang of ['en', 'es']) {
   for (const l of lessons)
     assert.ok(notes.includes(String(l.id).padStart(2, '0') + '. ' + l.title[lang]));
 }
+// A command that runs a topology shows the method that builds it, before the one that starts it.
+{
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/code.js'), 'utf8'), box);
+  for (const [command, word] of [['joins', '.aggregate('], ['tasks', '.reduce(']])
+    assert.ok(box.window.KAFKA_CODE[box.window.KAFKA_CODE['lab:' + command].first]?.text.includes(word), `the code of ${command} shows its topology`);
+}
 // The glossary: every term names the lesson that teaches it, by slug. The engine of the big picture
 // checks the rest of each entry further down, with the picture that uses it.
 const glossary = ctx.window.KAFKA_GLOSSARY;
