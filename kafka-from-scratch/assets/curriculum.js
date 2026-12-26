@@ -2890,82 +2890,102 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['bytes', 'writer', 'kafka'], mark: ['kafka'] },
           ),
           M(
-            'What those bytes mean is the job of a schema: the contract that writer and reader share.',
-            'Qué significan esos bytes es el trabajo de un schema: el contrato que comparten el escritor y el lector.',
+            'What those bytes mean is the job of a schema: the contract that writer and reader share, with the fields there are and the type of each one.',
+            'Qué significan esos bytes es el trabajo de un schema: el contrato que comparten el escritor y el lector, con los campos que hay y el tipo de cada uno.',
             { mark: ['writer', 'reader'], at: [380, 200] },
           ),
           M(
-            'A schema registry keeps the versions of each schema under a subject, by default the topic plus -value or -key, like orders-value, and checks each new version against a compatibility rule. It is a separate service, not the broker.',
-            'Un schema registry guarda las versiones de cada schema bajo un sujeto, por defecto el tópico más -value o -key, como orders-value, y revisa cada versión nueva contra una regla de compatibilidad. Es un servicio aparte, no el broker.',
+            'Here the bytes are written with Avro, a format that follows the schema: it writes only the values, without the names of the fields. So the bytes alone say nothing: to read them you need the schema. Protobuf and JSON Schema are the other two usual options.',
+            'Acá los bytes se escriben con Avro, un formato que sigue el schema: escribe solo los valores, sin los nombres de los campos. Por eso los bytes solos no dicen nada: para leerlos hace falta el schema. Protobuf y JSON Schema son las otras dos opciones habituales.',
+            { mark: ['writer', 'reader'], at: 'writer' },
+          ),
+          M(
+            'A schema registry keeps the versions of each schema under a name, the subject: by default the topic plus -value or -key, like orders-value. It checks each new version against a compatibility rule. It is a separate service, not the broker.',
+            'Un schema registry guarda las versiones de cada schema bajo un nombre, el subject: por defecto el tópico más -value o -key, como orders-value. Revisa cada versión nueva contra una regla de compatibilidad. Es un servicio aparte, no el broker.',
             { go: ['v1', 'writer', 'registry', 'blue'], mark: ['registry'] },
           ),
         ],
         B('The schema registry is a separate service: the broker does not look at what the records say.', 'El schema registry es un servicio aparte: el broker no mira qué dicen los mensajes.'),
       ),
       F(
-        B('Ask who must read whose data', 'Preguntá quién tiene que leer qué'),
+        B('Ask who may have to read whose data', 'Preguntá quién puede llegar a leer qué'),
         [
           M(
-            'Backward: the new reader, v2, has to read data written with the old schema, v1. Here it can, because currency takes its default.',
-            'Hacia atrás: el lector nuevo, v2, tiene que leer datos escritos con el schema viejo, v1. Acá puede, porque currency toma su valor por defecto.',
+            'v1 of the order has one field, amount. v2 adds another, currency, with a default value: "EUR". For a while there will be programs with v1 and with v2, and records of both in the topic.',
+            'La v1 del pedido tiene un solo campo, amount. La v2 agrega otro, currency, con un valor por defecto: "EUR". Por un tiempo va a haber programas con v1 y con v2, y mensajes de las dos en el tópico.',
+            { mark: ['versions'], at: 'versions' },
+          ),
+          M(
+            'Backward compatibility looks back: can a program with the new schema read the records that were written with the old one? Here it can: an old record has no currency, and the reader fills it in with "EUR".',
+            'La backward compatibility mira para atrás: ¿un programa con el schema nuevo puede leer los mensajes que se escribieron con el viejo? Acá puede: un mensaje viejo no tiene currency, y el lector lo completa con "EUR".',
             { go: ['{ amount }', 'kafka', 'reader', 'purple'], mark: ['reader'] },
           ),
           M(
-            'Forward is the other direction: an old reader has to read data written with the new schema.',
-            'Hacia adelante es la dirección contraria: un lector viejo tiene que leer datos escritos con el schema nuevo.',
+            'Forward compatibility looks ahead: can a program that is still on the old schema read the records written with the new one? Here it can: it does not know currency, and ignores it.',
+            'La forward compatibility mira para adelante: ¿un programa que sigue con el schema viejo puede leer los mensajes escritos con el nuevo? Acá puede: no conoce currency, y lo ignora.',
             { go: [B('v2 data', 'datos v2'), 'writer', 'kafka'], mark: ['writer'] },
           ),
           M(
-            'Full asks for both. And the transitive modes compare against every earlier version, not only the last one.',
-            'Full pide las dos. Y los modos transitivos comparan contra todas las versiones anteriores, no solo contra la última.',
+            'Full compatibility asks for both. And the transitive modes compare with every earlier version, not only the last one: that matters to whoever reads a topic from its beginning.',
+            'La full compatibility pide las dos. Y los modos transitivos comparan con todas las versiones anteriores, no solo con la última: eso le importa a quien lee un tópico desde el principio.',
             { mark: ['check'], at: 'check' },
           ),
+          M(
+            'The registry does not know who reads the topic. It compares two schemas, before there is a single record with the new one: it says who could read what. With BACKWARD, update the readers first; with FORWARD, the writers.',
+            'El registry no sabe quién lee el tópico. Compara dos schemas, antes de que haya un solo mensaje con el nuevo: dice quién podría leer qué. Con BACKWARD, actualizá primero a los lectores; con FORWARD, a los escritores.',
+            { mark: ['registry'], at: 'registry' },
+          ),
         ],
-        B('Always ask who reads what: the new program the old records, or the old program the new ones?', 'Preguntá siempre quién lee qué: ¿el programa nuevo los mensajes viejos, o el viejo los nuevos?'),
+        B('Before you change a schema, ask who may one day have to read what: a new program the old records, or an old program the new ones.', 'Antes de cambiar un schema, preguntá quién puede llegar a tener que leer qué: un programa nuevo los mensajes viejos, o un programa viejo los nuevos.'),
       ),
       F(
         B('Evolve deliberately', 'Evolucioná a propósito'),
         [
           M(
-            'In Avro, adding a field with a default is safe for a new reader: old records take the default.',
-            'En Avro, agregar un campo con valor por defecto es seguro para un lector nuevo: los mensajes viejos toman ese valor.',
+            'Adding a field with a default is the safe change: the new reader takes the default in the old records, and the old reader ignores a field it does not know.',
+            'Agregar un campo con valor por defecto es el cambio seguro: el lector nuevo toma ese valor en los mensajes viejos, y el lector viejo ignora un campo que no conoce.',
             { mark: ['reader'], at: 'reader' },
           ),
           M(
-            'Changing amount from a string to an incompatible type can break reading: the check answers INCOMPATIBLE before anything is written.',
-            'Cambiar amount de texto a un tipo incompatible puede romper la lectura: la verificación responde INCOMPATIBLE antes de que se escriba nada.',
+            'Changing amount from string to int breaks reading in both directions: Avro does not turn one into the other. The check answers INCOMPATIBLE before anything is written. Not every change of type fails: in Avro, an int can be read as a long.',
+            'Cambiar amount de string a int rompe la lectura en los dos sentidos: Avro no convierte uno en el otro. La verificación responde INCOMPATIBLE antes de que se escriba nada. No todo cambio de tipo falla: en Avro, un int se puede leer como long.',
             { go: ['amount: int', 'writer', 'registry', 'red'], add: [['card', 540, 330, 200, 70, 'BACKWARD', 'INCOMPATIBLE', 'red']] },
           ),
           M(
-            'On the wire, a serializer that knows the registry puts the schema ID in front of each value, and the deserializer fetches that schema by its ID; Avro, Protobuf and JSON Schema work the same way. And a compatible change can still change what the data means.',
-            'En la red, un serializer que conoce el registro pone el ID del schema delante de cada valor, y el deserializer busca ese schema por su ID; Avro, Protobuf y JSON Schema funcionan igual. Y un cambio compatible igual puede cambiar lo que significan los datos.',
-            { go: [B('schema ID + value', 'ID de schema + valor'), 'writer', 'reader'], mark: ['wire'] },
+            'How does the reader know which schema a value was written with? The serializer puts the schema ID in front of each value. The deserializer asks the registry for the schema with that ID, and only then can it read. Protobuf and JSON Schema travel the same way, but each format has compatibility rules of its own.',
+            '¿Cómo sabe el lector con qué schema se escribió un valor? El serializer pone el schema ID delante de cada valor. El deserializer le pide al registry el schema de ese ID, y recién ahí puede leer. Protobuf y JSON Schema viajan igual, pero cada formato tiene sus propias reglas de compatibilidad.',
+            { go: [B('schema ID + value', 'schema ID + valor'), 'writer', 'reader'], mark: ['wire'] },
+          ),
+          M(
+            'A compatible change can still change what the data means. If amount goes from euros to cents, every check passes and every total is wrong.',
+            'Un cambio compatible igual puede cambiar lo que significan los datos. Si amount pasa de euros a centavos, todas las verificaciones pasan y todos los totales están mal.',
+            { mark: ['reader'], at: 'reader' },
           ),
         ],
         B('A compatible change of the schema does not mean that everyone still understands the same thing.', 'Un cambio compatible del schema no quiere decir que todos sigan entendiendo lo mismo.'),
       ),
     ],
-    B('From scene 2 on, choose the change of v2 and the compatibility rule. A field with a default passes all three rules, removing a field passes only BACKWARD, and a change of type passes none.', 'Desde la escena 2, elegí el cambio de v2 y la regla de compatibilidad. Un campo con valor por defecto pasa las tres reglas, quitar un campo pasa solo BACKWARD, y un cambio de tipo no pasa ninguna.'),
+    B('From scene 2 on, choose the change of v2 and the compatibility rule, and say why before you look. Currency with a default passes all three. Without the default it passes only FORWARD: a new reader has nothing to put in the old records. Removing amount passes only BACKWARD: the new reader ignores it, but the old one needs it, and v1 gives it no default. From string to int passes none.', 'Desde la escena 2, elegí el cambio de v2 y la regla de compatibilidad, y decí por qué antes de mirar. Currency con valor por defecto pasa las tres. Sin ese valor pasa solo FORWARD: un lector nuevo no tiene qué poner en los mensajes viejos. Quitar amount pasa solo BACKWARD: el lector nuevo lo ignora, pero el viejo lo necesita, y la v1 no le da un valor por defecto. De string a int no pasa ninguna.'),
     [
       Q(
         B('Backward compatibility asks whether…', 'La backward compatibility pregunta si…'),
         [B('The old reader can read new data', 'El lector viejo puede leer datos nuevos'), B('The new reader can read old data', 'El lector nuevo puede leer datos viejos'), B('The broker can parse JSON', 'El broker puede interpretar JSON')],
         1,
-        B('Backward: new reader, old writer data. The lab uses Avro’s compatibility checker directly so no registry account is needed.', 'Hacia atrás: lector nuevo, datos del escritor viejo. El laboratorio usa directamente el verificador de Avro y no necesita una cuenta de registro.'),
+        B('Backward: new reader, old writer data. The lab asks the checker that comes with Avro, so it needs no schema registry.', 'Backward: lector nuevo, datos del escritor viejo. El laboratorio le pregunta al verificador que viene con Avro, así que no necesita un schema registry.'),
         [B('That is the other direction, called forward compatibility.', 'Esa es la otra dirección, que se llama forward compatibility.'), null, B('Compatibility is about the readers and writers of a schema; the broker parses no values.', 'La compatibilidad trata de lectores y escritores de un schema; el broker no interpreta valores.')],
       ),
       Q(
-        B('You add a field with a default to an Avro record. Can the new reader read old data?', 'Agregás un campo con valor por defecto a un record Avro. ¿El lector nuevo puede leer datos viejos?'),
-        [B('Yes: the default fills the field that old data lack', 'Sí: el valor por defecto completa el campo que no tienen los datos viejos'), B('No: any new field breaks compatibility with old data', 'No: cualquier campo nuevo rompe la compatibilidad con los datos viejos'), B('Only if the registry is in FORWARD compatibility mode', 'Solo si el registro está en modo de forward compatibility')],
+        B('You add a field with a default to an Avro schema. Can the new reader read old data?', 'Agregás un campo con valor por defecto a un schema de Avro. ¿El lector nuevo puede leer datos viejos?'),
+        [B('Yes: the default fills the field that old data lack', 'Sí: el valor por defecto completa el campo que no tienen los datos viejos'), B('No: any new field breaks compatibility with old data', 'No: cualquier campo nuevo rompe la compatibilidad con los datos viejos'), B('Only if the registry is in FORWARD compatibility mode', 'Solo si el schema registry está en modo de forward compatibility')],
         0,
         B('That is the classic safe evolution. Removing the default, or changing a type, is where it breaks.', 'Esa es la evolución segura clásica. Sacar el valor por defecto, o cambiar un tipo, es donde se rompe.'),
-        [null, B('A new field breaks old data only when the reader has no value to put there.', 'Un campo nuevo rompe los datos viejos solo cuando el lector no tiene qué valor poner ahí.'), B('The registry mode only decides which changes it accepts; reading old data depends on the schemas themselves.', 'El modo del registro solo decide qué cambios acepta; leer datos viejos depende de los propios schemas.')],
+        [null, B('A new field breaks old data only when the reader has no value to put there.', 'Un campo nuevo rompe los datos viejos solo cuando el lector no tiene qué valor poner ahí.'), B('The registry mode only decides which changes it accepts; reading old data depends on the schemas themselves.', 'El modo del schema registry solo decide qué cambios acepta; leer datos viejos depende de los propios schemas.')],
       ),
       Q(
         B('You produce bytes that do not match the schema straight to a topic. What does the broker do?', 'Publicás bytes que no cumplen el schema directo en un tópico. ¿Qué hace el broker?'),
         [B('It stores them: the checks live in serializers and consumers', 'Los guarda: los controles viven en los serializers y los consumidores'), B('It rejects them with a schema error before writing', 'Los rechaza con un error de schema antes de escribir'), B('It converts them to the schema registered for that topic first', 'Los convierte primero al schema que está registrado para el tópico')],
         0,
-        B('The broker stores bytes. A registry and validating serializers are ecosystem components, not the broker.', 'El broker guarda bytes. Un registro y serializers que validan son componentes del ecosistema, no el broker.'),
+        B('The broker stores bytes. A schema registry and validating serializers are ecosystem components, not the broker.', 'El broker guarda bytes. Un schema registry y serializers que validan son componentes del ecosistema, no el broker.'),
         [null, B('A broker never looks up a schema before writing; to it, a value is bytes.', 'Un broker nunca consulta un schema antes de escribir; para él, un valor son bytes.'), B('A broker never rewrites the bytes it receives; converting them would need the schema, which it does not use.', 'Un broker nunca reescribe los bytes que recibe; convertirlos requeriría el schema, que no usa.')],
       ),
     ],
@@ -2973,9 +2993,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       prep(20),
       S(
         B('Check the compatible change', 'Verificá el cambio compatible'),
-        B('The client tests an Avro v2 reader with a new currency field and default against v1 writer data. Schemas ship with the source.', 'El cliente compara un lector Avro v2 que agrega currency con valor por defecto contra datos del escritor v1. Los schemas vienen en el código.'),
+        B('Avro comes with a checker. The client asks it whether a program with v2, which adds currency with a default, can read data written with v1. The two schemas are in the code of the kit.', 'Avro viene con un verificador. El cliente le pregunta si un programa con la v2, que agrega currency con un valor por defecto, puede leer datos escritos con la v1. Los dos schemas están en el código del kit.'),
         run('schema compatible'),
-        B('COMPATIBLE. This is the same underlying reader/writer compatibility idea a registry enforces.', 'COMPATIBLE. Es la misma idea de compatibilidad entre lector y escritor que aplica un registro.'),
+        B('COMPATIBLE. A schema registry in BACKWARD mode asks this same question before it accepts a version.', 'COMPATIBLE. Un schema registry en modo BACKWARD hace esta misma pregunta antes de aceptar una versión.'),
         V(
           'Nothing changes: the check runs in the client, without the cluster.',
           'No cambia nada: la verificación corre en el cliente, sin el clúster.',
@@ -2983,9 +3003,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Break the contract', 'Rompé el contrato'),
-        B('Change the amount field from string to an incompatible record type in the supplied example.', 'El ejemplo cambia amount de string a un tipo record incompatible.'),
+        B('Now v2 changes the type of amount: from a string to a record, which in Avro is a value with fields of its own and has nothing to do with a Kafka record.', 'Ahora la v2 cambia el tipo de amount: de string a record, que en Avro es un valor con campos propios y no tiene nada que ver con un mensaje de Kafka.'),
         run('schema incompatible'),
-        B('INCOMPATIBLE with a type mismatch explanation.', 'INCOMPATIBLE con una explicación de incompatibilidad de tipos.'),
+        B('INCOMPATIBLE, with the reason: the types do not match.', 'INCOMPATIBLE, con el motivo: los tipos no coinciden.'),
         V(
           'Nothing changes either: the incompatible schema never reaches Kafka.',
           'Tampoco cambia nada: el schema incompatible nunca llega a Kafka.',
@@ -2993,7 +3013,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Prove the broker is not the validator', 'Probá que el broker no valida'),
-        B('Produce arbitrary bytes as a string into the lesson topic. This deliberately bypasses an Avro serializer.', 'Publicá bytes arbitrarios como texto en el tópico. Esto evita deliberadamente el serializer Avro.'),
+        B('Write a plain text, not-avro, to lab20, without going through any Avro serializer. Nobody checks it.', 'Escribí un texto común, not-avro, en lab20, sin pasar por ningún serializer de Avro. Nadie lo revisa.'),
         run('put 20 order-1 not-avro') + '\n' + run('read 20'),
         B('Kafka stores the value. Contract enforcement belongs in serializers, consumers and your governance.', 'Kafka guarda el valor. El contrato se hace cumplir en serializers, consumidores y tus controles.'),
         V(
@@ -3009,25 +3029,25 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   add(
     'connect',
     B('Move data without a custom loop', 'Mové datos sin escribir otro loop'),
-    B('Workers run connectors. Connectors create tasks.', 'Los workers ejecutan connectors. Los connectors crean tareas.'),
+    B('Connect workers run connectors. Connectors create tasks. Tasks move the data.', 'Los Connect workers ejecutan connectors. Los connectors crean tareas. Las tareas mueven los datos.'),
     'connect-standalone',
     [
       F(
         B('Four pieces, four roles', 'Cuatro piezas, cuatro funciones'),
         [
           M(
-            'A worker is the process that runs everything inside this box.',
-            'Un worker es el proceso que corre todo lo que está adentro de este recuadro.',
+            'A Connect worker is a process: someone starts it, someone stops it, and it can crash. Everything inside this box runs in it.',
+            'Un Connect worker es un proceso: alguien lo arranca, alguien lo detiene, y se puede caer. Todo lo que está adentro de este recuadro corre en él.',
             { mark: ['connector', 'task', 'converter'], at: 'worker' },
           ),
           M(
-            'The connector defines the integration: copy this file into lab21. It splits the work into tasks; this file gives one.',
-            'El connector define la integración: copiar este archivo en lab21. Divide el trabajo en tareas; este archivo da una.',
-            { mark: ['connector'], at: 'connector' },
+            'The connector is not another process. It is a configuration with a name, and this one says: read this file and write it to lab21. Running in the Connect worker, it decides how to split the work and creates the tasks. A single file gives one task.',
+            'El connector no es otro proceso. Es una configuración con un nombre, y esta dice: leé este archivo y escribilo en lab21. Corriendo en el Connect worker, decide cómo repartir el trabajo y crea las tareas. Un solo archivo da una tarea.',
+            { go: [B('creates', 'crea'), 'connector', 'task', 'blue'], mark: ['connector'], at: 'connector' },
           ),
           M(
-            'Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka.',
-            'La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka.',
+            'The task is the one that moves data. Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka.',
+            'La tarea es la que mueve los datos. La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka.',
             { go: ['line 1', 'file', 'task'], mark: ['converter'] },
           ),
           M(
@@ -3036,7 +3056,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('record', 'mensaje'), 'converter', [700.5, 249.5]], add: [['rec', 671, 228, 'line 1', '1', 'orange']] },
           ),
         ],
-        B('The connector decides how many tasks the work can be split into.', 'El connector decide en cuántas tareas se puede dividir el trabajo.'),
+        B('The Connect worker is the process, the connector says what to copy, and its tasks copy it.', 'El Connect worker es el proceso, el connector dice qué copiar, y sus tareas lo copian.'),
       ),
       F(
         B('Keep coordination durable', 'Hacé durable la coordinación'),
@@ -3047,8 +3067,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['line 1', 'task', 'offsets', 'blue'] },
           ),
           M(
-            'Distributed workers keep it in internal Kafka topics, with the configurations and the statuses of the connectors. Standalone mode, the one of this lab, keeps it in a local file.',
-            'Los workers distribuidos lo guardan en tópicos internos de Kafka, con las configuraciones y los estados de los connectors. El modo standalone, el de este laboratorio, lo guarda en un archivo local.',
+            'Distributed Connect workers keep it in internal Kafka topics, with the configurations and the statuses of the connectors. Standalone mode, the one of this lab, keeps it in a local file.',
+            'Los Connect workers distribuidos lo guardan en tópicos internos de Kafka, con las configuraciones y los estados de los connectors. El modo standalone, el de este laboratorio, lo guarda en un archivo local.',
             { mark: ['offsets'], at: 'offsets' },
           ),
           M(
@@ -3081,63 +3101,63 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('A green connector is not proof that records are moving.', 'Un connector en verde no prueba que estén pasando mensajes.'),
       ),
     ],
-    B('Inspect worker, connector, task and converter. Fail the task and compare its state with the connector.', 'Inspeccioná worker, connector, tarea y converter. Hacé fallar la tarea y compará su estado con el connector.'),
+    B('Select the Connect worker, the connector, the task and the converter, one by one. Then fail the task and compare its state with the state of the connector.', 'Seleccioná el Connect worker, el connector, la tarea y el converter, de a uno. Después hacé fallar la tarea y compará su estado con el del connector.'),
     [
       Q(
         B('The connector status is RUNNING. Is the pipeline healthy?', 'El connector dice RUNNING. ¿La integración está sana?'),
-        [B('Always: RUNNING means that records are flowing through it', 'Siempre: RUNNING quiere decir que pasan mensajes'), B('Not necessarily; inspect tasks and data progress', 'No necesariamente; revisá tareas y avance'), B('Only if the cluster has a single worker', 'Solo si el clúster tiene un único worker')],
+        [B('Always: RUNNING means that records are flowing through it', 'Siempre: RUNNING quiere decir que pasan mensajes'), B('Not necessarily; inspect tasks and data progress', 'No necesariamente; revisá tareas y avance'), B('Only if the cluster has a single Connect worker', 'Solo si el clúster tiene un único Connect worker')],
         1,
         B('Connector lifecycle and task execution have separate status. Real data progress is the end-to-end check.', 'El ciclo de vida del connector y la ejecución de tareas tienen estados separados. El avance real verifica el flujo completo.'),
-        [B('A connector can be RUNNING while a task failed or no new data arrive. Status is not throughput.', 'Un connector puede estar RUNNING mientras una tarea falló o no llegan datos nuevos. El estado no es el caudal.'), null, B('The number of workers does not change what RUNNING means. The question is the same with one worker or ten.', 'La cantidad de workers no cambia lo que significa RUNNING. La pregunta es la misma con un worker o con diez.')],
+        [B('A connector can be RUNNING while a task failed or no new data arrive. Status is not throughput.', 'Un connector puede estar RUNNING mientras una tarea falló o no llegan datos nuevos. El estado no es el caudal.'), null, B('The number of Connect workers does not change what RUNNING means. The question is the same with one or with ten.', 'La cantidad de Connect workers no cambia lo que significa RUNNING. La pregunta es la misma con uno o con diez.')],
       ),
       Q(
         B('Where does a distributed Connect cluster keep connector configurations and source progress?', '¿Dónde guarda un clúster Connect distribuido las configuraciones de connectors y el avance de los sources?'),
-        [B('In a local file on each worker', 'En un archivo local de cada worker'), B('In the consumer group of the sink', 'En el consumer group del sink'), B('In internal Kafka topics', 'En tópicos internos de Kafka')],
+        [B('In a local file on each Connect worker', 'En un archivo local de cada Connect worker'), B('In the consumer group of the sink', 'En el consumer group del sink'), B('In internal Kafka topics', 'En tópicos internos de Kafka')],
         2,
-        B('Standalone mode uses local files, which is what this lab runs. Distributed workers coordinate through Kafka itself.', 'El modo standalone usa archivos locales, que es lo que corre este laboratorio. Los workers distribuidos se coordinan a través del propio Kafka.'),
-        [B('That is standalone mode. Distributed workers must share their state, so a local file would not do.', 'Ese es el modo standalone. Los workers distribuidos tienen que compartir su estado, así que un archivo local no sirve.'), B('The group of a sink only holds its read offsets. Configurations and source progress need a shared store.', 'El grupo de un sink guarda solo sus offsets de lectura. Las configuraciones y el avance de los sources necesitan un almacén compartido.'), null],
+        B('Standalone mode uses local files, which is what this lab runs. Distributed Connect workers coordinate through Kafka itself.', 'El modo standalone usa archivos locales, que es lo que corre este laboratorio. Los Connect workers distribuidos se coordinan a través del propio Kafka.'),
+        [B('That is standalone mode. Distributed Connect workers must share their state, so a local file would not do.', 'Ese es el modo standalone. Los Connect workers distribuidos tienen que compartir su estado, así que un archivo local no sirve.'), B('The group of a sink only holds its read offsets. Configurations and source progress need a shared store.', 'El grupo de un sink guarda solo sus offsets de lectura. Las configuraciones y el avance de los sources necesitan un almacén compartido.'), null],
       ),
       Q(
         B('What does a converter do?', '¿Qué hace un converter?'),
-        [B('Splits a connector into tasks that run on the workers', 'Divide un connector en tareas que corren en los workers'), B('Translates between Connect’s data representation and Kafka bytes', 'Traduce entre la representación de datos de Connect y los bytes de Kafka'), B('Reads lines from the source file and sends each one as a record', 'Lee líneas del archivo de origen y manda cada una como un mensaje')],
+        [B('Splits a connector into tasks that run on the Connect workers', 'Divide un connector en tareas que corren en los Connect workers'), B('Translates between Connect’s data representation and Kafka bytes', 'Traduce entre la representación de datos de Connect y los bytes de Kafka'), B('Reads lines from the source file and sends each one as a record', 'Lee líneas del archivo de origen y manda cada una como un mensaje')],
         1,
-        B('Connector, task and converter are three roles. Mixing them up is the usual source of debugging confusion.', 'Connector, tarea y converter son tres funciones. Confundirlas es la fuente habitual de confusión al depurar.'),
-        [B('The connector itself decides its tasks. A converter works on each record, not on the division of work.', 'El propio connector decide sus tareas. Un converter trabaja sobre cada mensaje, no sobre el reparto del trabajo.'), null, B('Reading the source is the job of the connector. The converter only deals with the format of each record.', 'Leer el source es trabajo del connector. El converter solo se ocupa del formato de cada mensaje.')],
+        B('Connect worker, connector, task and converter are four roles. Mixing them up is the usual reason to look for a failure in the wrong place.', 'Connect worker, connector, tarea y converter son cuatro funciones. Confundirlas es el motivo habitual de buscar una falla en el lugar equivocado.'),
+        [B('The connector itself decides its tasks. A converter works on each record, not on the division of work.', 'El propio connector decide sus tareas. Un converter trabaja sobre cada mensaje, no sobre el reparto del trabajo.'), null, B('Reading the source is the job of the task. The converter only deals with the format of each record.', 'Leer el source es trabajo de la tarea. El converter solo se ocupa del formato de cada mensaje.')],
       ),
     ],
     [
       prep(21),
       S(
-        B('Start a file source', 'Arrancá un file source'),
-        B('The optional service runs the official Kafka file connector. Its sample file and offsets live on a dedicated volume.', 'El servicio opcional ejecuta el connector oficial de archivos. El archivo de muestra y sus posiciones viven en un volumen propio.'),
+        B('Start a Connect worker with one connector', 'Arrancá un Connect worker con un connector'),
+        B('This command starts a container with a Connect worker: a process that stays running. When it starts, it reads the file below, and that is the connector: read input.txt and write each line to lab21. The Docker volume of the container keeps input.txt and how far it was read, so after a restart it goes on from there.', 'Este comando levanta un contenedor con un Connect worker: un proceso que queda andando. Al arrancar lee el archivo de abajo, y eso es el connector: leé input.txt y escribí cada línea en lab21. El volumen de Docker del contenedor guarda input.txt y hasta dónde se leyó, así que después de un reinicio sigue desde ahí.'),
         'docker compose --profile connect up -d connect',
-        B('A standalone Connect worker starts on internal port 8083.', 'Arranca un worker Connect standalone en el puerto interno 8083.'),
+        B('The container of the Connect worker starts. Its REST API listens on port 8083, inside the Docker network.', 'Arranca el contenedor del Connect worker. Su API REST escucha en el puerto 8083, adentro de la red de Docker.'),
         V(
-          'Nothing changes yet in lab21: the worker starts, but has not read a line.',
-          'Todavía no cambia nada en lab21: el worker arranca, pero no leyó ninguna línea.',
+          'Nothing changes yet in lab21: input.txt is empty, so the task has nothing to read.',
+          'Todavía no cambia nada en lab21: input.txt está vacío, así que la tarea no tiene nada para leer.',
         ),
       ),
       S(
         B('Append a line', 'Agregá una línea'),
-        B('The helper appends to the connector’s source file inside the container.', 'El ayudante agrega una línea al archivo de origen dentro del contenedor.'),
+        B('Append a line to input.txt, the file that the connector names. append.sh, a small script of the kit, does only that: it plays the part of another system that writes to the file. The task sees the new line and writes it to lab21.', 'Agregá una línea a input.txt, el archivo que nombra el connector. append.sh, un script chico del kit, hace solo eso: hace de otro sistema que escribe en el archivo. La tarea ve la línea nueva y la escribe en lab21.'),
         'docker compose exec connect sh /course/connect/append.sh',
-        B('A new line is added to the file. The connector publishes it into lab21.', 'Se agrega una línea al archivo. El connector la publica en lab21.'),
+        B('One line appended. A moment later the task writes it to lab21.', 'Se agregó una línea. Un momento después la tarea la escribe en lab21.'),
         V(
-          'lab21 receives one record, with no key: the connector published the line.',
-          'lab21 recibe un mensaje, sin clave: el connector publicó la línea.',
+          'lab21 receives one record, with no key: the line, written by the task.',
+          'lab21 recibe un mensaje, sin clave: la línea, escrita por la tarea.',
         ),
       ),
       S(
         B('Inspect task and data', 'Inspeccioná tarea y datos'),
-        B('Read the Connect REST status from the client, then read Kafka.', 'Consultá el estado REST de Connect desde el cliente y después leé Kafka.'),
+        B('Ask the Connect worker, through its REST API, for the state of the connector and of its task. Then read lab21.', 'Preguntale al Connect worker, por su API REST, el estado del connector y el de su tarea. Después leé lab21.'),
         run('connect-status') + '\n' + run('read 21'),
-        B('Connector and task state plus the file line in Kafka. If startup is slow, repeat after a few seconds.', 'Estado de connector y tarea, más la línea en Kafka. Si demora en arrancar, repetí después de unos segundos.'),
+        B('Two states, one of the connector and one of its task, both RUNNING, and the line as a record of lab21. If the Connect worker is still starting, repeat after a few seconds.', 'Dos estados, uno del connector y uno de su tarea, los dos RUNNING, y la línea como un mensaje de lab21. Si el Connect worker todavía está arrancando, repetí después de unos segundos.'),
       ),
       S(
-        B('Stop the optional service', 'Detené el servicio opcional'),
-        B('Release memory before continuing. Its offset file remains in the volume.', 'Liberá memoria antes de seguir. El archivo de posiciones queda en el volumen.'),
+        B('Stop the Connect worker', 'Detené el Connect worker'),
+        B('Release memory before continuing. The connector and its task stop with their Connect worker; how far the file was read stays in the volume.', 'Liberá memoria antes de seguir. El connector y su tarea se detienen con su Connect worker; hasta dónde se leyó el archivo queda en el volumen.'),
         'docker compose --profile connect stop connect',
-        B('Connect stops; Kafka stays up.', 'Connect se detiene; Kafka sigue funcionando.'),
+        B('The Connect worker stops; Kafka stays up.', 'El Connect worker se detiene; Kafka sigue funcionando.'),
         V(
           'The three brokers stay up, and lab21 keeps its record.',
           'Los tres brokers siguen arriba, y lab21 conserva su mensaje.',
@@ -3151,15 +3171,15 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   add(
     'connect-deploy',
     B('Configure and deploy a connector', 'Configurá y desplegá un conector'),
-    B('Distributed workers, a REST API, and a plan for the record that fails.', 'Workers distribuidos, una API REST y un plan para el mensaje que falla.'),
+    B('Distributed Connect workers, a REST API, and a plan for the record that fails.', 'Connect workers distribuidos, una API REST y un plan para el mensaje que falla.'),
     'connect-distributed',
     [
       F(
-        B('Many workers, one cluster', 'Varios workers, un clúster'),
+        B('Many Connect workers, one cluster', 'Varios Connect workers, un clúster'),
         [
           M(
-            'In distributed mode, workers with the same group.id form one Connect cluster: here a second worker joins.',
-            'En modo distribuido, los workers con el mismo group.id forman un clúster de Connect: acá se suma un segundo worker.',
+            'In distributed mode, Connect workers with the same group.id form one Connect cluster: here a second one joins.',
+            'En modo distribuido, los Connect workers con el mismo group.id forman un clúster de Connect: acá se suma un segundo.',
             { go: [B('joins', 'entra'), [748, 110], 'worker2', 'blue'], mark: ['worker2'] },
           ),
           M(
@@ -3168,8 +3188,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('state', 'estado'), 'connector', 'internal', 'green'], mark: ['internal'] },
           ),
           M(
-            'They share connectors and tasks among themselves; if a worker dies, another one takes over its tasks.',
-            'Se reparten connectors y tareas entre ellos; si un worker muere, otro toma sus tareas.',
+            'They share the connectors and their tasks among themselves. If a Connect worker dies, the connectors still exist, and another Connect worker takes over the tasks.',
+            'Se reparten los connectors y sus tareas. Si un Connect worker se cae, los connectors siguen existiendo, y otro Connect worker toma las tareas.',
             { go: [B('Task 0', 'Tarea 0'), 'task', 'worker2', 'blue'] },
           ),
           M(
@@ -3228,14 +3248,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Tolerating errors without a dead letter topic loses records in silence.', 'Tolerar errores sin un dead letter topic pierde mensajes en silencio.'),
       ),
     ],
-    B('Inspect worker, connector, task and converter. Fail the task and compare its state with the connector: the REST API reports those same two states.', 'Inspeccioná worker, connector, tarea y converter. Hacé fallar la tarea y compará su estado con el del connector: la API REST informa esos mismos dos estados.'),
+    B('Select the Connect workers, the connector, the task and the converter, one by one. Then fail the task and compare its state with the state of the connector: the REST API reports those same two states.', 'Seleccioná los Connect workers, el connector, la tarea y el converter, de a uno. Después hacé fallar la tarea y compará su estado con el del connector: la API REST informa esos mismos dos estados.'),
     [
       Q(
-        B('A worker of a distributed Connect cluster dies. What happens to its tasks?', 'Muere un worker de un clúster distribuido de Connect. ¿Qué pasa con sus tareas?'),
-        [B('The remaining workers take them over', 'Los workers que quedan se hacen cargo'), B('They wait until that worker comes back', 'Esperan a que ese worker vuelva'), B('Their source offsets are lost', 'Se pierden sus source offsets')],
+        B('A Connect worker of a distributed Connect cluster dies. What happens to its tasks?', 'Muere un Connect worker de un clúster distribuido de Connect. ¿Qué pasa con sus tareas?'),
+        [B('The remaining Connect workers take them over', 'Los Connect workers que quedan se hacen cargo'), B('They wait until that Connect worker comes back', 'Esperan a que ese Connect worker vuelva'), B('Their source offsets are lost', 'Se pierden sus source offsets')],
         0,
-        B('Configuration, offsets and status live in Kafka topics, so another worker continues from the stored position.', 'Configuración, posiciones y estado viven en tópicos de Kafka: otro worker sigue desde la posición guardada.'),
-        [null, B('Waiting for one worker would turn a distributed cluster into a single point of failure.', 'Esperar a un worker convertiría a un clúster distribuido en un punto único de falla.'), B('Source offsets live in a Kafka topic, not in the worker, so they outlive it.', 'Los source offsets viven en un tópico de Kafka, no en el worker, así que lo sobreviven.')],
+        B('Configuration, offsets and status live in Kafka topics, so another Connect worker continues from the stored position.', 'Configuración, posiciones y estado viven en tópicos de Kafka: otro Connect worker sigue desde la posición guardada.'),
+        [null, B('Waiting for one Connect worker would turn a distributed cluster into a single point of failure.', 'Esperar a un Connect worker convertiría a un clúster distribuido en un punto único de falla.'), B('Source offsets live in a Kafka topic, not in the Connect worker, so they outlive it.', 'Los source offsets viven en un tópico de Kafka, no en el Connect worker, así que lo sobreviven.')],
       ),
       Q(
         B('A connector has tasks.max=4 and reads one file. How many tasks run?', 'Un connector tiene tasks.max=4 y lee un archivo. ¿Cuántas tareas corren?'),
@@ -3246,7 +3266,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       Q(
         B('A sink task is FAILED because of one malformed record. You add errors.tolerance=all and nothing else. What changes?', 'Una tarea sink está FAILED por un mensaje mal formado. Agregás errors.tolerance=all y nada más. ¿Qué cambia?'),
-        [B('The record is retried again and again until it is valid', 'El mensaje se reintenta una y otra vez hasta que sea válido'), B('The worker deletes the record from its topic', 'El worker borra el mensaje de su tópico'), B('The task skips such records and nothing keeps them', 'La tarea saltea esos mensajes y nada los guarda')],
+        [B('The record is retried again and again until it is valid', 'El mensaje se reintenta una y otra vez hasta que sea válido'), B('The Connect worker deletes the record from its topic', 'El Connect worker borra el mensaje de su tópico'), B('The task skips such records and nothing keeps them', 'La tarea saltea esos mensajes y nada los guarda')],
         2,
         B('The record stays in its topic, but the sink never delivers it. A dead letter topic keeps a copy with the reason.', 'El mensaje sigue en su tópico, pero el sink nunca lo entrega. Un dead letter topic guarda una copia con el motivo.'),
         [B('A malformed record never becomes valid by retrying. Tolerance is about moving past it.', 'Un mensaje mal formado nunca se vuelve válido reintentando. La tolerancia trata de pasarlo de largo.'), B('Connect never deletes records from a Kafka topic; the record stays in the topic it came from.', 'Connect nunca borra mensajes de un tópico de Kafka; el mensaje sigue en el tópico del que vino.'), null],
@@ -3255,13 +3275,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     [
       prep(22),
       S(
-        B('Start a distributed worker', 'Levantá un worker distribuido'),
-        B('Start the worker and ask its REST API which plugins it has. The request retries while the worker starts.', 'Levantá el worker y preguntale a su API REST qué plugins tiene. El pedido reintenta mientras el worker arranca.'),
+        B('Start a distributed Connect worker', 'Levantá un Connect worker distribuido'),
+        B('Start the Connect worker and ask its REST API which plugins it has. The request retries while the Connect worker starts.', 'Levantá el Connect worker y preguntale a su API REST qué plugins tiene. El pedido reintenta mientras el Connect worker arranca.'),
         'docker compose --profile connect up -d workers\n' + http('--retry 20 --retry-connrefused --retry-delay 3 http://workers:8083/connector-plugins'),
         B('A JSON list with FileStreamSourceConnector, FileStreamSinkConnector and the three MirrorMaker connectors.', 'Una lista JSON con FileStreamSourceConnector, FileStreamSinkConnector y los tres connectors de MirrorMaker.'),
         V(
-          'The worker keeps its state in Kafka: course-connect-status receives records.',
-          'El worker guarda su estado en Kafka: course-connect-status recibe mensajes.',
+          'The Connect worker keeps its state in Kafka: course-connect-status receives records.',
+          'El Connect worker guarda su estado en Kafka: course-connect-status recibe mensajes.',
         ),
       ),
       S(
@@ -3306,12 +3326,12 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Tolerate, and keep the record', 'Tolerá, y guardá el mensaje'),
-        B('Update the sink with errors.tolerance=all and a dead letter topic; the new configuration restarts its task. Read the dead letter topic and stop the worker.', 'Actualizá el sink con errors.tolerance=all y un dead letter topic; la configuración nueva reinicia su tarea. Leé el dead letter topic y detené el worker.'),
+        B('Update the sink with errors.tolerance=all and a dead letter topic; the new configuration restarts its task. Read the dead letter topic and stop the Connect worker.', 'Actualizá el sink con errors.tolerance=all y un dead letter topic; la configuración nueva reinicia su tarea. Leé el dead letter topic y detené el Connect worker.'),
         putJson('file-sink-tolerant.json', 'orders-sink') + '\n' + run('dlq 22') + '\n' + 'docker compose --profile connect stop workers',
         B('DLQ shows value=not-json with its topic, partition, offset, the stage VALUE_CONVERTER and DataException. Run dlq again if it prints RECORDS 0.', 'DLQ muestra value=not-json con su tópico, partición, offset, la etapa VALUE_CONVERTER y DataException. Corré dlq otra vez si imprime RECORDS 0.'),
         V(
-          'connect-orders-sink comes back with one member and moves its bookmark to 2, and lab22-dlq receives the record not-json. When the workers stop, the group has no members.',
-          'connect-orders-sink vuelve con un miembro y mueve su señalador a 2, y lab22-dlq recibe el mensaje not-json. Cuando se detienen los workers, el grupo se queda sin miembros.',
+          'connect-orders-sink comes back with one member and moves its bookmark to 2, and lab22-dlq receives the record not-json. When the Connect workers stop, the group has no members.',
+          'connect-orders-sink vuelve con un miembro y mueve su señalador a 2, y lab22-dlq recibe el mensaje not-json. Cuando se detienen los Connect workers, el grupo se queda sin miembros.',
         ),
       ),
     ],
@@ -3556,7 +3576,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       Q(
         B('Where does Kafka Streams run?', '¿Dónde corre Kafka Streams?'),
-        [B('As a separate service on the broker', 'Como un servicio aparte en el broker'), B('Inside the Kafka Connect workers of the cluster', 'Dentro de los workers de Kafka Connect del clúster'), B('Inside your application process, as a library', 'Dentro del proceso de tu aplicación, como biblioteca')],
+        [B('As a separate service on the broker', 'Como un servicio aparte en el broker'), B('Inside the Connect workers of the cluster', 'Dentro de los Connect workers del clúster'), B('Inside your application process, as a library', 'Dentro del proceso de tu aplicación, como biblioteca')],
         2,
         B('No cluster to install: the topology, its tasks and their local stores live in your JVM.', 'No hay clúster que instalar: la topología, sus tareas y sus stores locales viven en tu JVM.'),
         [B('Brokers run no user processing. Kafka Streams is not a cluster you deploy.', 'Los brokers no corren procesamiento de usuario. Kafka Streams no es un clúster que se despliega.'), B('Connect runs connectors, a different framework. Streams needs no cluster besides Kafka.', 'Connect corre connectors, que es otro framework. Streams no necesita ningún clúster además de Kafka.'), null],
@@ -4219,7 +4239,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['dep', 'hot', 'fail'], at: 'hot' },
           ),
           M(
-            'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding workers.',
+            'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding consumers.',
             'Más consumidores no arreglan una partición caliente ni una base que falla: encontrá el recurso que limita antes de sumar trabajadores.',
             { go: [B('more consumers', 'más consumidores'), [748, 160], 'consumer', 'red'], mark: ['hot', 'dep'] },
           ),
@@ -4247,7 +4267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Lag grows on every partition and the consumer waits on a slow database. Adding consumers will...', 'El lag crece en todas las particiones y el consumidor espera a una base lenta. Agregar consumidores va a...'),
         [B('Not help: the constrained resource is the database', 'No ayudar: el recurso limitado es la base'), B('Drain the backlog in proportion to the consumers added', 'Bajar el pendiente en proporción a los consumidores sumados'), B('Reduce the lag on the busiest partition', 'Reducir el lag de la partición más cargada')],
         0,
-        B('Find the constraint before scaling. More workers waiting on the same dependency wait together.', 'Encontrá el límite antes de escalar. Más workers esperando a la misma dependencia esperan juntos.'),
+        B('Find the constraint before scaling. More consumers waiting on the same dependency wait together.', 'Encontrá el límite antes de escalar. Más consumidores esperando a la misma dependencia esperan juntos.'),
         [null, B('More consumers only help when consumers are the limit. Here every one of them would wait on the same database.', 'Más consumidores solo ayudan cuando el límite son ellos. Acá todos esperarían a la misma base.'), B('A partition has one owner in the group; extra members cannot share it, and the database stays slow.', 'Una partición tiene un solo dueño en el grupo; los miembros extra no pueden compartirla, y la base sigue lenta.')],
       ),
     ],
@@ -4756,8 +4776,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('One image, many environments', 'Una imagen, muchos entornos'),
         [
           M(
-            'The kitchen worker is built once, as one image.',
-            'El worker de la cocina se construye una vez, como una imagen.',
+            'The kitchen app is built once, as one image.',
+            'La app de la cocina se construye una vez, como una imagen.',
             { mark: ['image'], at: 'image' },
           ),
           M(
@@ -4766,9 +4786,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['bootstrap.servers', 'env', 'member0', 'blue'], mark: ['env'] },
           ),
           M(
-            'client.id is a name the brokers attach to each request and each metric, so every instance should carry its own: worker-1, worker-2.',
-            'client.id es un nombre que los brokers ponen en cada pedido y cada métrica, así que cada instancia tendría que llevar el suyo: worker-1, worker-2.',
-            { go: ['client.id worker-2', 'env', 'member1', 'blue'] },
+            'client.id is a name the brokers attach to each request and each metric, so every instance should carry its own: kitchen-1, kitchen-2.',
+            'client.id es un nombre que los brokers ponen en cada pedido y cada métrica, así que cada instancia tendría que llevar el suyo: kitchen-1, kitchen-2.',
+            { go: ['client.id kitchen-2', 'env', 'member1', 'blue'] },
           ),
         ],
         B('Build once; configure at start.', 'Construí una vez; configurá al arrancar.'),
@@ -4844,7 +4864,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       prep(33),
       S(
         B('Deploy two instances', 'Desplegá dos instancias'),
-        B('The worker service is the lab image running watch, configured only by its environment in compose.yaml. Start two instances and read their logs.', 'El servicio worker es la imagen del laboratorio corriendo watch, configurada solo por su entorno en compose.yaml. Levantá dos instancias y leé sus logs.'),
+        B('The service worker of the kit plays the kitchen app: the lab image running watch, configured only by its environment in compose.yaml. It is a consumer, and has nothing to do with a Connect worker. Start two instances and read their logs.', 'El servicio worker del kit hace de app de la cocina: la imagen del laboratorio corriendo watch, configurada solo por su entorno en compose.yaml. Es un consumidor, y no tiene nada que ver con un Connect worker. Levantá dos instancias y leé sus logs.'),
         'docker compose --profile deploy up -d --scale worker=2 worker\ndocker compose --profile deploy logs worker',
         B('Between the two they are ASSIGNED the three partitions of lab33. The first one printed REVOKED when the second arrived.', 'Entre las dos tienen ASSIGNED las tres particiones de lab33. La primera imprimió REVOKED cuando llegó la segunda.'),
         V(
@@ -5395,16 +5415,16 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'Una transacción hace que varias escrituras en Kafka cuenten todas juntas, o ninguna. Para saltear las que se cancelaron, el que lee tiene que pedir read_committed. Solo cubre lo que pasa adentro de Kafka: un email que ya mandaste no vuelve.',
     ),
     schemas: B(
-      'The broker stores bytes and does not look at what they say. The agreement about which fields there are is the schema, and the programs that write and read are the ones that enforce it. Before you change it, check that whoever reads can handle the old records and the new ones.',
-      'El broker guarda bytes y no mira qué dicen. El acuerdo sobre qué campos hay es el schema, y lo hacen cumplir los programas que escriben y leen. Antes de cambiarlo, comprobá que quien lee pueda con los mensajes viejos y con los nuevos.',
+      'The broker stores bytes and does not look at what they say. The agreement about which fields there are is the schema, and the programs that write and read enforce it. Before you change it, ask who may one day have to read what: a new program the old records, or an old one the new.',
+      'El broker guarda bytes y no mira qué dicen. El acuerdo sobre qué campos hay es el schema, y lo hacen cumplir los programas que escriben y leen. Antes de cambiarlo, preguntá quién puede llegar a leer qué: un programa nuevo los mensajes viejos, o uno viejo los nuevos.',
     ),
     connect: B(
-      'Kafka Connect copies data between Kafka and other systems with configuration, and no program to write. A connector that says RUNNING is not enough: its tasks do the work, and one may have failed. Look at the tasks, and check that records arrive.',
-      'Kafka Connect copia datos entre Kafka y otros sistemas con configuración, sin escribir un programa. Que el connector diga RUNNING no alcanza: el trabajo lo hacen sus tareas, y una puede haber fallado. Mirá las tareas, y comprobá que lleguen mensajes.',
+      'Kafka Connect copies data between Kafka and other systems with configuration, and no program to write. The Connect worker is the process, the connector says what to copy, and its tasks copy it. A connector that says RUNNING is not enough: one of its tasks may have failed. Look at the tasks.',
+      'Kafka Connect copia datos entre Kafka y otros sistemas con configuración, sin escribir un programa. El Connect worker es el proceso, el connector dice qué copiar, y sus tareas lo copian. Que el connector diga RUNNING no alcanza: una de sus tareas puede haber fallado. Mirá las tareas.',
     ),
     'connect-deploy': B(
-      'A connector is a configuration that you send to Connect. By default, a single record that cannot be converted stops its task. You can tell it to skip it, and a sink can keep it in a dead letter topic; without that, you lose it and never find out.',
-      'Un connector es una configuración que le mandás a Connect. Por defecto, un solo mensaje que no se puede convertir frena su tarea. Podés decirle que lo saltee, y un sink lo puede guardar en un dead letter topic; sin eso, lo perdés y no te enterás.',
+      'A connector is a configuration that you send to a Connect worker. By default, a single record that cannot be converted stops its task. You can tell it to skip it, and a sink can keep it in a dead letter topic; without that, you lose it and never find out.',
+      'Un connector es una configuración que le mandás a un Connect worker. Por defecto, un solo mensaje que no se puede convertir frena su tarea. Podés decirle que lo saltee, y un sink lo puede guardar en un dead letter topic; sin eso, lo perdés y no te enterás.',
     ),
     'cdc-outbox': B(
       'Saving to the database and telling Kafka are two steps: if you crash in between, Kafka never hears of it. The outbox solves it by writing the event in the same database, together with the order, to send it later. It can go out twice, so whoever receives it has to recognize the event ID.',
@@ -5839,6 +5859,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   };
   for (const [slug, list] of Object.entries(evidence)) for (const [n, [service, file], command, look] of list) lessons.find((l) => l.slug === slug).lab[n - 1].evidence = { service, file, command, look };
 
+  // The file of the kit that a step shows, from assets/code.js: [lesson, step, its key].
+  for (const [slug, n, key] of [['connect', 2, 'file:source.properties']]) lessons.find((l) => l.slug === slug).lab[n - 1].shows = key;
+
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.18.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.19.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

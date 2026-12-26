@@ -786,8 +786,8 @@ window.KAFKA_MODELS = (() => {
     // registry defines them: BACKWARD lets the new reader read the old data, FORWARD lets the old
     // reader read the new data, FULL asks for both. Each change says which of the three accept it.
     const changes = [
-      ['add currency = "EUR"', 'agregar currency = "EUR"', 'v2  { amount, currency = "EUR" }', [true, true, true]],
-      ['add currency, no default', 'agregar currency sin default', 'v2  { amount, currency }', [false, true, false]],
+      ['add currency = "EUR"', 'agregar currency = "EUR"', 'v2  { amount: string, currency: string = "EUR" }', [true, true, true]],
+      ['add currency, no default', 'agregar currency sin default', 'v2  { amount: string, currency: string }', [false, true, false]],
       ['amount: string to int', 'amount: de string a int', 'v2  { amount: int }', [false, false, false]],
       ['remove amount', 'quitar amount', 'v2  { }', [true, false, false]],
     ];
@@ -797,7 +797,7 @@ window.KAFKA_MODELS = (() => {
     const breaking = !changes[ci][3][mi];
     let s = head(k, 'A CONTRACT THAT CAN EVOLVE', 'UN CONTRATO QUE PUEDE EVOLUCIONAR', [
       ['Kafka stores bytes; a schema gives them meaning.', 'Kafka guarda bytes; un schema les da sentido.'],
-      ['Compatibility says who reads whose data.', 'La compatibilidad dice quién lee los datos de quién.'],
+      ['Compatibility says who can read whose data.', 'La compatibilidad dice quién puede leer los datos de quién.'],
       ['Evolve on purpose.', 'Evolucioná a propósito.'],
     ]);
     s += k.box(20, 112, 150, 64, t('Writer', 'Escritor'), t('serializer', 'serializer'), C.orange, 'writer', t('It serializes each order with a schema, and registers that schema first.', 'Serializa cada pedido con un schema, y antes registra ese schema.'));
@@ -807,10 +807,12 @@ window.KAFKA_MODELS = (() => {
     s += k.box(590, 112, 150, 64, t('Reader', 'Lector'), t('deserializer', 'deserializer'), C.purple, 'reader', t('It fetches the schema by the ID in front of each value, and reads with its own version.', 'Busca el schema por el ID que va delante de cada valor, y lee con su propia versión.'));
     s += k.route([[95, 178], [95, 270], [248, 270]], C.blue, true) + k.route([[665, 178], [665, 270], [512, 270]], C.blue, true);
     s += k.box(250, 230, 260, 80, t('Schema registry', 'Schema registry'), t('subject orders-value', 'subject orders-value'), C.blue, 'registry', t('A separate service, not the broker: it keeps the versions of each subject and checks each new one.', 'Un servicio aparte, no el broker: guarda las versiones de cada subject y revisa cada versión nueva.'));
-    s += k.chip(250, 324, 'v1  { amount: string }', C.mint);
-    if (step >= 1) s += k.chip(250, 354, changes[ci][2], breaking ? C.ghost : C.mint);
+    // The versions of the subject, as one object that a beat can talk about.
+    k.details('versions', t('The versions of the subject orders-value: each schema, with its fields and their types.', 'Las versiones del subject orders-value: cada schema, con sus campos y sus tipos.'));
+    s += `<g class="selectable" tabindex="0" role="button" aria-label="versions" data-node="versions"><rect x="172" y="318" width="352" height="${step >= 1 ? 64 : 34}" rx="8" fill="none" stroke="${C.line}"/></g>` + k.chip(180, 324, 'v1  { amount: string }', C.mint);
+    if (step >= 1) s += k.chip(180, 354, changes[ci][2], breaking ? C.ghost : C.mint);
     const reads = [t('compatible: v2 reads v1', 'compatible: v2 lee v1'), t('compatible: v1 reads v2', 'compatible: v1 lee v2'), t('compatible both ways', 'compatible en los dos sentidos')][mi];
-    if (step >= 1) s += k.box(540, 330, 200, 70, modes[mi], breaking ? t('INCOMPATIBLE · rejected', 'INCOMPATIBLE · rechazada') : reads, breaking ? C.red : C.green, 'check', t('The rule of the subject: can the new reader read the data of the earlier version?', 'La regla del subject: ¿el lector nuevo puede leer los datos de la versión anterior?'));
+    if (step >= 1) s += k.box(540, 330, 200, 70, modes[mi], breaking ? t('INCOMPATIBLE · rejected', 'INCOMPATIBLE · rechazada') : reads, breaking ? C.red : C.green, 'check', [t('BACKWARD asks: can a reader with v2 read data written with v1?', 'BACKWARD pregunta: ¿un lector con v2 puede leer datos escritos con v1?'), t('FORWARD asks: can a reader with v1 read data written with v2?', 'FORWARD pregunta: ¿un lector con v1 puede leer datos escritos con v2?'), t('FULL asks both: can each version read data written with the other?', 'FULL pregunta las dos: ¿cada versión puede leer datos escritos con la otra?')][mi]);
     if (step === 2) {
       k.details('wire', t('Each value on the wire: a magic byte, the schema ID, then the encoded value.', 'Cada valor en el cable: un byte mágico, el ID del schema, y después el valor codificado.'));
       s += `<g class="selectable" tabindex="0" role="button" aria-label="wire" data-node="wire"><rect x="20" y="404" width="470" height="34" rx="6" fill="${C.white}" stroke="${C.line}"/></g>`;
@@ -823,7 +825,7 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
-  // 21 Move data without a custom loop: a worker, a connector, its task and a converter.
+  // 21 Move data without a custom loop: a Connect worker, a connector, its task and a converter.
   M['connect-standalone'] = (k) => {
     const { step, t, C } = k;
     const failed = !!k.value('toggle', false);
@@ -832,46 +834,49 @@ window.KAFKA_MODELS = (() => {
       ['A source remembers where it read.', 'Un source recuerda hasta dónde leyó.'],
       ['Look at the tasks too.', 'Mirá también las tareas.'],
     ]);
-    s += k.box(20, 214, 130, 70, 'orders.txt', t('a text file', 'un archivo de texto'), C.ink, 'file', t('The source: a file, one record per line.', 'El source: un archivo, un mensaje por línea.'));
-    s += area(k, 170, 100, 400, 210, t('WORKER · STANDALONE', 'WORKER · STANDALONE'), 'worker', t('The process that runs connectors and their tasks.', 'El proceso que corre los connectors y sus tareas.'));
-    s += k.box(190, 132, 360, 54, t('Connector', 'Connector'), `FileStreamSource · RUNNING`, C.blue, 'connector', t('It defines the integration, copy this file into lab21, and splits it into tasks: here, one.', 'Define la integración, copiar este archivo a lab21, y la divide en tareas: acá, una.'));
-    s += k.box(190, 214, 160, 70, t('Task 0', 'Tarea 0'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.orange, 'task', t('It does the work: it reads new lines, and hands each one on as a record.', 'Hace el trabajo: lee las líneas nuevas, y pasa cada una como un mensaje.'));
+    s += k.box(20, 214, 130, 70, 'input.txt', t('a text file', 'un archivo de texto'), C.ink, 'file', t('The source: a file, one record per line.', 'El source: un archivo, un mensaje por línea.'));
+    s += area(k, 170, 100, 400, 210, 'CONNECT WORKER · STANDALONE', 'worker', t('A process: it is started, stopped, and it can crash. The connector and its tasks run in it.', 'Un proceso: se arranca, se detiene, y se puede caer. El connector y sus tareas corren en él.'));
+    s += k.box(190, 132, 360, 54, t('Connector', 'Connector'), `FileStreamSource · RUNNING`, C.blue, 'connector', t('A configuration with a name: read this file and write it to lab21. It creates the tasks, here one, and moves no data itself.', 'Una configuración con un nombre: leé este archivo y escribilo en lab21. Crea las tareas, acá una, y no mueve datos.'));
+    s += k.line(250, 186, 250, 212, C.blue) + k.txt(258, 204, t('creates', 'crea'), 12, C.blue);
+    s += k.box(190, 214, 160, 70, t('Task 0', 'Tarea 0'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.orange, 'task', t('It moves the data: it reads new lines, and hands each one on as a record. It can fail while its connector says RUNNING.', 'Mueve los datos: lee las líneas nuevas, y pasa cada una como un mensaje. Puede fallar mientras su connector dice RUNNING.'));
     if (failed) s += k.cross(334, 230);
     s += k.box(380, 214, 170, 70, t('Converter', 'Converter'), 'StringConverter', C.orange, 'converter', t('It turns each record into the bytes that Kafka stores.', 'Convierte cada mensaje en los bytes que guarda Kafka.'));
     s += k.line(150, 249, 188, 249, C.orange) + k.line(350, 249, 378, 249, C.orange) + k.line(550, 249, 588, 249, C.orange);
     s += k.log(590, 219, 150, 'lab21', [{ label: 'line 0', id: 'k0' }], 'lab21', t('The topic lab21: this connector is a source, which imports.', 'El tópico lab21: este connector es un source, que importa.'));
     if (step === 1) {
       s += k.route([[270, 284], [270, 360], [288, 360]], C.blue, true);
-      s += k.box(290, 334, 230, 56, t('Source offset', 'Source offset'), t('a local file, in standalone', 'un archivo local, en standalone'), C.blue, 'offsets', t('How far the source read the file. Distributed workers keep it in an internal Kafka topic instead.', 'Hasta dónde leyó el source el archivo. Los workers distribuidos lo guardan en un tópico interno de Kafka.'));
+      s += k.box(290, 334, 230, 56, t('Source offset', 'Source offset'), t('a local file, in standalone', 'un archivo local, en standalone'), C.blue, 'offsets', t('How far the source read the file. Distributed Connect workers keep it in an internal Kafka topic instead.', 'Hasta dónde leyó el source el archivo. Los Connect workers distribuidos lo guardan en un tópico interno de Kafka.'));
       s += k.chip(540, 352, t('distributed: connect-offsets', 'distribuido: connect-offsets'), C.panelAlt);
     }
     k.toggle('toggle', 'Task', 'Tarea', [[false, 'Running', 'Andando'], [true, 'Failed', 'Fallada']], failed);
     return s;
   };
 
-  // 22 Configure and deploy a connector: a cluster of workers, its REST API, and the record that fails.
+  // 22 Configure and deploy a connector: a cluster of Connect workers, its REST API, and the record that fails.
   M['connect-distributed'] = (k) => {
     const { step, t, C } = k;
     const failed = !!k.value('toggle', false);
-    let s = head(k, 'CONFIGURE AND DEPLOY A CONNECTOR', 'CONFIGURÁ Y DESPLEGÁ UN Connector', [
-      ['Many workers, one cluster.', 'Muchos workers, un clúster.'],
+    let s = head(k, 'CONFIGURE AND DEPLOY A CONNECTOR', 'CONFIGURÁ Y DESPLEGÁ UN CONNECTOR', [
+      ['Many Connect workers, one cluster.', 'Muchos Connect workers, un clúster.'],
       ['A connector is a configuration.', 'Un connector es una configuración.'],
       ['Decide what a failed record does.', 'Decidí qué hace un mensaje que falla.'],
     ]);
     s += k.zone(20, 92, 720, 206, t('CONNECT CLUSTER · group.id = connect', 'CLÚSTER DE CONNECT · group.id = connect'));
-    s += area(k, 36, 120, 330, 164, 'WORKER 1', 'worker1', t('A worker of the cluster.', 'Un worker del clúster.'));
-    s += area(k, 394, 120, 330, 164, 'WORKER 2', 'worker2', t('Another worker with the same group.id: if a worker dies, the other takes its tasks.', 'Otro worker con el mismo group.id: si un worker se muere, el otro toma sus tareas.'));
+    s += area(k, 36, 120, 330, 164, 'CONNECT WORKER 1', 'worker1', t('A Connect worker of the cluster: a process.', 'Un Connect worker del clúster: un proceso.'));
+    s += area(k, 394, 120, 330, 164, 'CONNECT WORKER 2', 'worker2', t('Another Connect worker with the same group.id: if one dies, the other takes its tasks.', 'Otro Connect worker con el mismo group.id: si uno se cae, el otro toma sus tareas.'));
     s += k.box(52, 148, 298, 50, 'orders-file', 'FileStreamSource · tasks.max=3 · RUNNING', C.blue, 'connector', t('A connector is a configuration, sent to the REST API. tasks.max is a ceiling: this one creates a single task.', 'Un connector es una configuración, mandada a la API REST. tasks.max es un techo: este crea una sola tarea.'));
+    s += k.line(98, 198, 98, 211, C.blue) + k.txt(105, 209, t('creates', 'crea'), 10, C.blue);
     const taskFailed = failed && step < 2;
     s += k.box(52, 212, 92, 56, t('Task 0', 'Tarea 0'), taskFailed ? 'FAILED' : 'RUNNING', taskFailed ? C.red : C.orange, 'task', t('The only task of this connector.', 'La única tarea de este connector.'));
     s += k.box(152, 212, 96, 56, 'SMTs', 'Hoist · Insert', C.orange, 'smt', t('The transforms, in order: HoistField wraps the line in a field, InsertField adds origin.', 'Las transformaciones, en orden: HoistField envuelve la línea en un campo, InsertField agrega origin.'));
     s += k.box(256, 212, 94, 56, 'JSON', t('converter', 'converter'), C.orange, 'converter', t('The converter of this connector: it turns the record into bytes for Kafka.', 'El converter de este connector: convierte el mensaje en bytes para Kafka.'));
     if (step === 2) {
       s += k.box(410, 148, 298, 50, 'orders-sink', 'errors.tolerance=all · RUNNING', C.purple, 'sink', t('A sink connector: it exports a topic. With errors.tolerance=all it skips a record it cannot convert.', 'Un sink connector: exporta un tópico. Con errors.tolerance=all saltea un mensaje que no puede convertir.'));
+      s += k.line(456, 198, 456, 211, C.blue) + k.txt(463, 209, t('creates', 'crea'), 10, C.blue);
       s += k.box(410, 212, 298, 56, t('Sink task 0', 'Tarea 0 del sink'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.purple, 'sinktask', t('The task of the sink: it reads the topic as a consumer group.', 'La tarea del sink: lee el tópico como un consumer group.'));
     } else s += k.txt(559, 210, t('ready to take tasks', 'lista para tomar tareas'), 13, C.muted, 'middle');
     s += k.route([[110, 328], [110, 300]], C.blue);
-    s += k.box(20, 330, 180, 64, 'REST API', 'PUT /connectors/…/config', C.blue, 'rest', t('Where a connector is created or updated, in any worker of the cluster.', 'Donde se crea o actualiza un connector, en cualquier worker del clúster.'));
+    s += k.box(20, 330, 180, 64, 'REST API', 'PUT /connectors/…/config', C.blue, 'rest', t('Where a connector is created or updated, in any Connect worker of the cluster.', 'Donde se crea o actualiza un connector, en cualquier Connect worker del clúster.'));
     s += k.route([[250, 298], [250, 322]], C.green, true);
     s += k.cyl(220, 324, 280, 76, t('Internal topics', 'Tópicos internos'), 'configs · offsets · status', C.green, 'internal', t('Where the cluster keeps configurations, source offsets and statuses.', 'Donde el clúster guarda configuraciones, source offsets y estados.'));
     s += k.route([[303, 268], [303, 310], [630, 310], [630, 328]], C.orange);
@@ -1221,15 +1226,15 @@ window.KAFKA_MODELS = (() => {
       ['Instances are members of a group.', 'Las instancias son miembros de un grupo.'],
       ['A stable identity turns a restart into a pause.', 'Una identidad estable vuelve un reinicio una pausa.'],
     ]);
-    s += k.box(20, 112, 200, 64, 'kitchen-worker', t('one image', 'una imagen'), C.orange, 'image', t('The application, built once as one image.', 'La aplicación, construida una vez como una imagen.'));
+    s += k.box(20, 112, 200, 64, 'kitchen-app', t('one image', 'una imagen'), C.orange, 'image', t('The application, built once as one image.', 'La aplicación, construida una vez como una imagen.'));
     s += area(k, 20, 196, 200, step === 2 ? 158 : 130, t('AT START', 'AL ARRANCAR'), 'env', t('Environment variables: each instance gets its settings when it starts.', 'Variables de entorno: cada instancia recibe su configuración cuando arranca.'));
-    ['bootstrap.servers', 'group.id=kitchen', 'client.id=worker-N'].concat(step === 2 ? ['group.instance.id'] : []).forEach((x, i) => (s += k.chip(34, 226 + 28 * i, x, i === 3 ? C.amber : C.panelAlt)));
+    ['bootstrap.servers', 'group.id=kitchen', 'client.id=kitchen-N'].concat(step === 2 ? ['group.instance.id'] : []).forEach((x, i) => (s += k.chip(34, 226 + 28 * i, x, i === 3 ? C.amber : C.panelAlt)));
     s += topic(k, 245, 235);
     const list = Array.from({ length: n }, (_, i) => {
       const parts = [0, 1, 2].filter((p) => p % n === i);
       return {
         name: t(`Instance ${i + 1}`, `Instancia ${i + 1}`),
-        sub: `worker-${i + 1} · ` + (parts.length ? parts.map((p) => 'P' + p).join(' ') : t('idle', 'sin partición')) + (step === 2 && i === 0 ? t(' · static', ' · estática') : ''),
+        sub: `kitchen-${i + 1} · ` + (parts.length ? parts.map((p) => 'P' + p).join(' ') : t('idle', 'sin partición')) + (step === 2 && i === 0 ? t(' · static', ' · estática') : ''),
         color: parts.length ? C.purple : C.muted,
         id: 'member' + i,
         info: t('One running copy of the image, a member of the group kitchen.', 'Una copia corriendo de la imagen, miembro del grupo kitchen.'),

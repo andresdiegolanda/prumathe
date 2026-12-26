@@ -203,14 +203,14 @@
     const tasks = (n, cls) => Object.fromEntries([0, 1, 2, 3].map(i => ["t" + i, B(380, 14 + i * 48, 200, 40, i < n ? ["tarea " + i, "task " + i] : ["lugar libre", "free slot"], i < n ? cls : "off")]));
     const lagpic = { ...tray("r", 70, ["20", "21", "22", "23", "24", "25"]), k: X(147, 60, ["señalador", "bookmark"], "hot"), f: X(445, 98, ["final: 26", "end: 26"], "gold") };
     D["connect-state"] = [3,
-      ["Un worker lleva sus apuntes: qué connectors tiene, por dónde va cada uno y cómo están.", "A worker keeps its notes: which connectors it has, how far each one is and how they are.", { w1: B(20, 80, 150, 50, "worker 1", "ok"), ...three("") }],
-      ["Se cae. Otro tiene que seguir desde el mismo lugar.", "It goes down. Another one has to carry on from the same place.", { w1: B(20, 80, 150, 50, "worker 1", "off"), w2: B(470, 80, 150, 50, "worker 2", "hot") }],
+      ["Un Connect worker lleva sus apuntes: qué connectors tiene, por dónde va cada uno y cómo están.", "A Connect worker keeps its notes: which connectors it has, how far each one is and how they are.", { w1: B(20, 80, 150, 50, "Connect worker 1", "ok"), ...three("") }],
+      ["Se cae. Otro tiene que seguir desde el mismo lugar.", "It goes down. Another one has to carry on from the same place.", { w1: B(20, 80, 150, 50, "Connect worker 1", "off"), w2: B(470, 80, 150, 50, "Connect worker 2", "hot") }],
       ["Si los apuntes estaban en su disco, se fueron con él. ¿Dónde los pondrías, para que cualquiera los lea?", "If the notes were on its disk, they went with it. Where would you put them, so that anyone can read them?", { ...three("bad"), ...Q("?", "hot", 210) }],
-      ["En Kafka: tres tópicos internos. En modo standalone la posición queda en un archivo local.", "In Kafka: three internal topics. In standalone mode the position stays in a local file.", { ...three("ok"), w2: B(470, 80, 150, 50, "worker 2", "ok", ["sigue", "carries on"]), ...Q(["tres tópicos de Kafka", "three Kafka topics"], "ok", 210) }],
+      ["En Kafka: tres tópicos internos. En modo standalone la posición queda en un archivo local.", "In Kafka: three internal topics. In standalone mode the position stays in a local file.", { ...three("ok"), w2: B(470, 80, 150, 50, "Connect worker 2", "ok", ["sigue", "carries on"]), ...Q(["tres tópicos de Kafka", "three Kafka topics"], "ok", 210) }],
     ];
     D["connect-failover"] = [3,
-      ["Tres tareas repartidas entre dos workers. Los apuntes de cada una están en Kafka.", "Three tasks shared between two workers. The notes of each one are in Kafka.", { w1: L(30, 40, 270, 80), w2: L(340, 40, 270, 80), n1: X(165, 30, "worker 1"), n2: X(475, 30, "worker 2"), t0: R(45, 67, ["tarea 0", "task 0"], "hot", 75), t1: R(125, 67, ["tarea 1", "task 1"], "hot", 75), t2: R(355, 67, ["tarea 2", "task 2"], "", 75), k: B(230, 150, 180, 44, ["apuntes en Kafka", "notes in Kafka"], "gold") }],
-      ["Se cae el worker 1.", "Worker 1 goes down.", { w1: L(30, 40, 270, 80, "bad"), n1: X(165, 30, ["worker 1, caído", "worker 1, down"], "bad"), t0: R(45, 67, ["tarea 0", "task 0"], "bad", 75), t1: R(125, 67, ["tarea 1", "task 1"], "bad", 75) }],
+      ["Tres tareas repartidas entre dos Connect workers. Los apuntes de cada una están en Kafka.", "Three tasks shared between two Connect workers. The notes of each one are in Kafka.", { w1: L(30, 40, 270, 80), w2: L(340, 40, 270, 80), n1: X(165, 30, "Connect worker 1"), n2: X(475, 30, "Connect worker 2"), t0: R(45, 67, ["tarea 0", "task 0"], "hot", 75), t1: R(125, 67, ["tarea 1", "task 1"], "hot", 75), t2: R(355, 67, ["tarea 2", "task 2"], "", 75), k: B(230, 150, 180, 44, ["apuntes en Kafka", "notes in Kafka"], "gold") }],
+      ["Se cae el Connect worker 1.", "Connect worker 1 goes down.", { w1: L(30, 40, 270, 80, "bad"), n1: X(165, 30, ["Connect worker 1, caído", "Connect worker 1, down"], "bad"), t0: R(45, 67, ["tarea 0", "task 0"], "bad", 75), t1: R(125, 67, ["tarea 1", "task 1"], "bad", 75) }],
       ["El otro sigue vivo, y puede leer los apuntes. ¿Hace falta que alguien haga algo?", "The other is alive, and can read the notes. Does anyone have to do anything?", { q: X(560, 175, "?", "big hot") }],
       ["No. El grupo nota la caída y le pasa las tareas, que siguen desde donde estaban.", "No. The group notices the failure and hands it the tasks, which carry on where they were.", { t0: R(435, 67, ["tarea 0", "task 0"], "ok", 75), t1: R(515, 67, ["tarea 1", "task 1"], "ok", 75), q: null }],
     ];
@@ -221,7 +221,7 @@
       ["Una. tasks.max es un tope: el connector crea las que puede repartir. En un sink, el otro tope son las particiones que lee.", "One. tasks.max is a ceiling: the connector creates as many as it can share out. In a sink, the other ceiling is the partitions it reads.", { ...tasks(1, "ok"), q: X(140, 175, ["un máximo, no una orden", "a maximum, not an order"], "ok") }],
     ];
     D["converter"] = [3,
-      ["El connector sabe hablar con la base. Kafka solo guarda bytes.", "The connector knows how to talk to the database. Kafka only stores bytes.", { ...chain([DB, CONN, ["Kafka", "Kafka", "gold", "bytes"]]) }],
+      ["La tarea del connector sabe hablar con la base. Kafka solo guarda bytes.", "The task of the connector knows how to talk to the database. Kafka only stores bytes.", { ...chain([DB, CONN, ["Kafka", "Kafka", "gold", "bytes"]]) }],
       ["En el medio, Connect tiene los datos en un formato propio, con campos y tipos.", "In between, Connect holds the data in a format of its own, with fields and types.", { ...chain([DB, CONN, ["?", "?", "hot"], ["Kafka", "Kafka", "gold", "bytes"]]) }],
       ["Falta alguien que pase de ese formato a bytes, y al revés del otro lado. ¿Qué trabajo es ese?", "Someone is missing to go from that format to bytes, and back on the other side. What job is that?", Q(["campos ↔ bytes", "fields ↔ bytes"])],
       ["El del converter: JSON, Avro, Protobuf. Se elige con key.converter y value.converter.", "The converter's: JSON, Avro, Protobuf. You choose it with key.converter and value.converter.", { ...chain([DB, CONN, [...CONV, "ok"], ["Kafka", "Kafka", "gold", "bytes"]]), ...Q("key.converter · value.converter", "ok") }],
@@ -235,7 +235,7 @@
     D["client-id"] = [2,
       ["Tres copias de la aplicación. En el log del broker, las tres son una dirección y un puerto.", "Three copies of the application. In the log of the broker, all three are an address and a port.", opts(["10.0.0.7:51022", "10.0.0.7:51040", "10.0.0.9:40118"])],
       ["Una está pidiendo demasiado. ¿Qué te gustaría leer ahí en lugar de esos números?", "One of them is asking for too much. What would you like to read there instead of those numbers?", Q("?")],
-      ["Un nombre: client.id. Sale en los logs, las métricas y las cuotas. No autentica ni arma grupos.", "A name: client.id. It shows in the logs, the metrics and the quotas. It does not authenticate or form groups.", { ...opts(["worker-1", "worker-2", "worker-3"]), ...Q("client.id", "ok") }],
+      ["Un nombre: client.id. Sale en los logs, las métricas y las cuotas. No autentica ni arma grupos.", "A name: client.id. It shows in the logs, the metrics and the quotas. It does not authenticate or form groups.", { ...opts(["kitchen-1", "kitchen-2", "kitchen-3"]), ...Q("client.id", "ok") }],
     ];
   }
   {
@@ -659,7 +659,7 @@
     ["Al salir, cuando terminó bien. AckMode.RECORD confirma después de que tu método vuelve, mensaje por mensaje.", "On the way out, when it went well. AckMode.RECORD commits after your method returns, record by record.", { b2: B(460, 80, 160, 54, ["vuelve bien", "returns well"], "ok", "commit"), m: null }],
   ];
   D["stop-or-skip"] = [2,
-    ["Una línea de montaje. El operario encuentra una pieza que no puede poner.", "An assembly line. The worker finds a piece they cannot fit.", tray("r", 80, ["1||ok", "2||ok", "✗||bad", "4"], { w: 90 })],
+    ["Una línea de montaje. El operario encuentra una pieza que no puede poner.", "An assembly line. The operator finds a piece that does not fit.", tray("r", 80, ["1||ok", "2||ok", "✗||bad", "4"], { w: 90 })],
     ["Puede tirarla y seguir, y nadie se entera. O apretar el botón rojo. En el ejemplo, la clase que maneja el error se llama CommonContainerStoppingErrorHandler. ¿Qué dice su nombre?", "They can throw it away and go on, and nobody finds out. Or press the red button. In the example, the class that handles the error is called CommonContainerStoppingErrorHandler. What does its name say?", Q("?")],
     ["Que frena. El listener se detiene, y el mensaje queda sin confirmar: cuando vuelva, empieza por ese.", "That it stops. The listener stops, and the record is left uncommitted: when it comes back, it starts with that one.", { k: X(305, 70, ["señalador", "bookmark"], "ok"), ...Q(["línea parada, nada perdido", "line stopped, nothing lost"], "ok") }],
   ];

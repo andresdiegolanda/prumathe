@@ -164,8 +164,8 @@ window.KAFKA_ABOUT = (() => {
             'Una partición es un log ordenado: sin prioridad, sin entrega programada, sin borrar un mensaje. Los share groups agregan confirmación por registro, no prioridad ni retraso.',
           ),
           instead: B(
-            'A task queue such as RabbitMQ or SQS, or a table with a worker.',
-            'Una cola de tareas como RabbitMQ o SQS, o una tabla con un worker.',
+            'A task queue such as RabbitMQ or SQS, or a table that a program polls.',
+            'Una cola de tareas como RabbitMQ o SQS, o una tabla que un programa consulta.',
           ),
         },
         {

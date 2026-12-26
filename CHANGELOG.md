@@ -2,6 +2,13 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-26]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.19.0, kit sin cambios: la lección 20 presenta Avro y explica por qué pasa o falla cada cambio de schema, y las de Connect distinguen el Connect worker, el connector y sus tareas; el panorama suma un recorrido y una lupa por adentro de Connect y se abre desde cada lección, el cuadro de las animaciones se puede mover y el glosario suma once términos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`tablero.md`](tablero.md): suma las cards del panorama en el encabezado de los otros cursos y del encabezado de Kafka en ventanas angostas.
+
 ## [2026-12-25]
 
 ### Agregado

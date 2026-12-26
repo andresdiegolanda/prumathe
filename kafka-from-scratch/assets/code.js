@@ -406,5 +406,14 @@ window.KAFKA_CODE = {
   "to": 63,
   "lang": "yaml",
   "text": "kafka1:\n  <<: *broker\n  ports: [\"127.0.0.1:19092:19092\"]\n  environment:\n    <<: *environment\n    KAFKA_NODE_ID: 1\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka1:9092,HOST://localhost:19092\n  volumes: [\"kafka1-data:/var/lib/kafka/data\"]\nkafka2:\n  <<: *broker\n  ports: [\"127.0.0.1:29092:19092\"]\n  environment:\n    <<: *environment\n    KAFKA_NODE_ID: 2\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka2:9092,HOST://localhost:29092\n  volumes: [\"kafka2-data:/var/lib/kafka/data\"]\nkafka3:\n  <<: *broker\n  ports: [\"127.0.0.1:39092:19092\"]\n  environment:\n    <<: *environment\n    KAFKA_NODE_ID: 3\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka3:9092,HOST://localhost:39092\n  volumes: [\"kafka3-data:/var/lib/kafka/data\"]"
+ },
+ "file:source.properties": {
+  "file": "labs/connect/source.properties",
+  "from": 1,
+  "to": 5,
+  "lang": "yaml",
+  "text": "name=course-file-source\nconnector.class=FileStreamSource\ntasks.max=1\nfile=/data/input.txt\ntopic=lab21"
  }
 };
+/* The journey of the big picture that explains each lesson, and its first stop on it. */
+window.KAFKA_JOURNEY_OF = {"start":["C",1],"event-log":["A",10],"partitions":["A",5],"keys-order":["B",1],"producer":["A",4],"consumer-groups":["D",1],"offsets":["E",1],"consumer-loop":["F",3],"rebalances":["F",1],"replication":["G",1],"durability":["A",8],"errors-retries":["M",1],"retention":["I",1],"compaction":["J",1],"delivery":["K",1],"idempotence":["H",1],"transactions":["L",1],"connect":["Q",1],"connect-deploy":["Q",4],"cdc-outbox":["N",1],"streams":["O",1],"time-windows":["O",6],"admin-console":["P",2],"capstone":["L",9],"spring-java":["A",1]};

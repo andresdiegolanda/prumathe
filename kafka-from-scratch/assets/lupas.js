@@ -192,6 +192,31 @@ window.KAFKA_LUPAS = (() => {
   }, caption);
   const toMarks = (cls) => [[220, 52, 98, 154, cls], [220, 52, 217, 154, cls], [220, 52, 361, 154, cls]];
 
+  /* Kafka Connect: a Connect worker, the connector of the lab of lesson 21, its task and what it
+     remembers. s.two draws the distributed mode instead: two Connect workers and the topics of Kafka
+     where they keep the state. */
+  const connect = (s, caption) => fig((t) => {
+    if (s.two) {
+      const one = (x, n, alive) => box(x, 8, 200, 108, [], alive ? 'gl-frame' : 'gl-gone') + label(x + 8, 22, `Connect worker ${n}` + (alive ? '' : t(', down', ', caído')), 'gl-s gl-b' + (alive ? '' : ' gl-t-warn'));
+      const pair = (x, cls) => box(x + 10, 32, 180, 28, ['orders-file'], cls) + box(x + 10, 78, 180, 28, [t('task 0', 'tarea 0')], cls) + arrow(x + 40, 60, x + 40, 76, cls === 'gl-gone' ? 'gl-dash' : '');
+      return svg(440, 178, one(10, 1, false) + pair(10, 'gl-gone') + one(230, 2, true) + pair(230, 'gl-hot') +
+        arrow(212, 92, 238, 92, 'gl-dash') + box(90, 138, 260, 30, [[t('in Kafka: configurations, offsets, status', 'en Kafka: configuraciones, offsets, estado'), 'gl-s']], 'gl-key') + arrow(330, 136, 330, 118));
+    }
+    let out = box(92, 8, 236, 128, [], 'gl-frame') + label(100, 22, 'Connect worker', 'gl-s gl-b');
+    out += box(102, 30, 216, 30, ['course-file-source', [t('connector', 'connector') + (s.state ? ' · RUNNING' : ''), 'gl-s']], s.on === 'connector' ? 'gl-hot' : '');
+    out += box(6, 90, 66, 34, ['input.txt'], s.on === 'path' ? 'gl-hot' : '') + box(350, 90, 84, 34, ['lab21', [t('topic', 'tópico'), 'gl-s']], s.on === 'path' ? 'gl-hot' : '');
+    if (s.task) {
+      out += arrow(126, 60, 126, 88) + label(133, 78, t('creates', 'crea'), 'gl-s');
+      out += box(102, 90, 78, 34, [t('task 0', 'tarea 0'), ...(s.state ? [[s.state, 'gl-s']] : [])], s.state === 'FAILED' ? 'gl-warn' : s.on === 'task' || s.on === 'path' ? 'gl-hot' : '');
+      out += box(236, 90, 82, 34, [t('converter', 'converter')], s.on === 'path' ? 'gl-hot' : '');
+      out += arrow(72, 107, 100, 107) + arrow(180, 107, 234, 107) + arrow(318, 107, 348, 107);
+      if (s.on === 'path') out += label(207, 101, t('SMTs', 'SMT'), 'gl-s', 'middle') + label(334, 84, t('bytes', 'bytes'), 'gl-s', 'middle');
+    }
+    if (s.memory) out += box(102, 146, 216, 26, [[t('source offset: how far it read', 'source offset: hasta dónde leyó'), 'gl-s']], 'gl-key') + arrow(141, 124, 141, 144);
+    s.notes?.forEach(([en, es, cls], i) => { out += label(6, 156 + i * 14, t(en, es), 'gl-s' + (cls ? ' ' + cls : '')); });
+    return svg(440, 178, out);
+  }, caption);
+
   return {
     producer: {
       node: 'producer',
@@ -319,6 +344,24 @@ window.KAFKA_LUPAS = (() => {
           B('The commit, in three steps: 1, the coordinator writes PREPARE_COMMIT to the transaction log; 2, a COMMIT marker in each partition makes outputs and offsets visible together; 3, it writes COMMITTED. The transaction log is replicated, so it keeps a record of every transaction.', 'El commit, en tres pasos: 1, el coordinador escribe PREPARE_COMMIT en el log de transacciones; 2, un marcador COMMIT en cada partición hace visibles juntas las salidas y los offsets; 3, escribe COMMITTED. El log de transacciones está replicado, así que guarda un registro de cada transacción.')),
         txn({ log: ['1 PREPARE_ABORT', '3 ABORTED'], out0: [...done('a', 'b'), gone('x'), mark('A')], out1: [...done('c'), gone('y'), mark('A')], offsets: [...done('41'), gone('43'), mark('A')], arrows: toMarks('gl-warn') },
           B('An abort follows the same three steps with PREPARE_ABORT, ABORT markers and ABORTED: read_committed readers skip x and y, and offset 43 does not count. The coordinator aborts by itself a transaction left open longer than transaction.timeout.ms, one minute by default.', 'Un abort sigue los mismos tres pasos con PREPARE_ABORT, marcadores ABORT y ABORTED: quien lee con read_committed saltea x e y, y el offset 43 no cuenta. El coordinador aborta por su cuenta una transacción abierta más de transaction.timeout.ms, un minuto por defecto.')),
+      ],
+    },
+    connect: {
+      node: 'connect',
+      title: B('Kafka Connect, inside', 'Kafka Connect por dentro'),
+      steps: [
+        connect({ on: 'connector', notes: [['connector.class=FileStreamSource', 'connector.class=FileStreamSource', 'gl-m'], ['file=/data/input.txt   topic=lab21', 'file=/data/input.txt   topic=lab21', 'gl-m']] },
+          B('The Connect worker is a process. When it starts, it reads the configuration of a connector: which plugin to use, which file to read and which topic to write to. The connector is that configuration, running in the Connect worker. It is not a process of its own.', 'El Connect worker es un proceso. Cuando arranca, lee la configuración de un connector: qué plugin usar, qué archivo leer y en qué tópico escribir. El connector es esa configuración, corriendo en el Connect worker. No es un proceso aparte.')),
+        connect({ on: 'task', task: true, notes: [['one file: one task, whatever tasks.max says', 'un archivo: una tarea, diga lo que diga tasks.max']] },
+          B('The connector decides how to split the work, and creates the tasks. It moves no data. A single file cannot be split, so it creates one task; tasks.max is only a ceiling.', 'El connector decide cómo repartir el trabajo, y crea las tareas. No mueve datos. Un solo archivo no se puede repartir, así que crea una tarea; tasks.max es solo un techo.')),
+        connect({ on: 'path', task: true, notes: [['read, transform, convert, write', 'leer, transformar, convertir, escribir']] },
+          B('The path of one line. The task reads it from the file. The single message transforms, if the connector names some, change it. The converter turns it into bytes, and a producer inside the Connect worker writes it to the topic.', 'El camino de una línea. La tarea la lee del archivo. Los single message transforms, si el connector nombra alguno, la cambian. El converter la pasa a bytes, y un productor adentro del Connect worker la escribe en el tópico.')),
+        connect({ task: true, memory: true },
+          B('The source offset says how far the file was read. In standalone mode it is kept in a local file; in distributed mode, in a topic of Kafka. It is what lets the task go on after a restart, and it is not the offset of the record in lab21.', 'El source offset dice hasta dónde se leyó el archivo. En modo standalone se guarda en un archivo local; en modo distribuido, en un tópico de Kafka. Es lo que le permite a la tarea seguir después de un reinicio, y no es el offset del mensaje en lab21.')),
+        connect({ task: true, state: 'FAILED', notes: [['the connector says RUNNING, and nothing arrives', 'el connector dice RUNNING, y no llega nada', 'gl-t-warn']] },
+          B('A task fails on its own. The connector still says RUNNING, because the Connect worker runs it, and no record reaches the topic. That is why you look at both states, and at the data.', 'Una tarea falla por su cuenta. El connector sigue diciendo RUNNING, porque el Connect worker lo está corriendo, y no llega ningún mensaje al tópico. Por eso se miran los dos estados, y los datos.')),
+        connect({ two: true },
+          B('In distributed mode there are several Connect workers. Connect worker 1 goes down: the connector still exists, because its configuration is in Kafka, and Connect worker 2 runs it and its task from the last source offset that was saved.', 'En modo distribuido hay varios Connect workers. Se cae el Connect worker 1: el connector sigue existiendo, porque su configuración está en Kafka, y el Connect worker 2 lo corre, con su tarea, desde el último source offset guardado.')),
       ],
     },
     streams: {

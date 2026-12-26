@@ -38,12 +38,12 @@ window.KAFKA_COMMANDS = (() => {
     visor: B('The service visor: the lab image running the live viewer, published at http://localhost:18090. It only reads the cluster.', 'El servicio visor: la imagen del laboratorio corriendo el visor en vivo, publicado en http://localhost:18090. Solo lee el clúster.'),
     kafbat: B('The service kafbat: Kafbat UI, a team console in read-only mode, published at http://localhost:18081.', 'El servicio kafbat: Kafbat UI, una consola de equipo en modo de solo lectura, publicada en http://localhost:18081.'),
     spring: B('The service spring: the Spring Boot app of the course, at http://localhost:18080 from your computer and at spring:8080 inside the network.', 'El servicio spring: la app Spring Boot del curso, en http://localhost:18080 desde tu computadora y en spring:8080 adentro de la red.'),
-    connect: B('The service connect: a Kafka Connect worker in standalone mode, with a connector that reads a file.', 'El servicio connect: un worker de Kafka Connect en modo standalone, con un connector que lee un archivo.'),
-    workers: B('The service workers: a Kafka Connect worker in distributed mode, managed through its REST API at workers:8083.', 'El servicio workers: un worker de Kafka Connect en modo distribuido, que se maneja con su API REST en workers:8083.'),
+    connect: B('The service connect: a Connect worker in standalone mode, with a connector that reads a file.', 'El servicio connect: un Connect worker en modo standalone, con un connector que lee un archivo.'),
+    workers: B('The service workers: a Connect worker in distributed mode, managed through its REST API at workers:8083.', 'El servicio workers: un Connect worker en modo distribuido, que se maneja con su API REST en workers:8083.'),
     postgres: B('The service postgres: the PostgreSQL database of the outbox.', 'El servicio postgres: la base PostgreSQL del outbox.'),
     secure: B('The service secure: a separate one-node broker with SASL/PLAIN and ACLs, apart from the cluster of the course.', 'El servicio secure: un broker aparte, de un solo nodo, con SASL/PLAIN y ACL, separado del clúster del curso.'),
     kitchen: B('The service kitchen: a small HTTP service outside Kafka, at kitchen:8080 inside the network, with no port published. It runs case/KitchenApi.java straight from the source, compiling it each time it starts, and keeps its tickets in memory.', 'El servicio kitchen: un servicio HTTP chico fuera de Kafka, en kitchen:8080 adentro de la red, sin ningún puerto publicado. Corre case/KitchenApi.java directo desde el fuente, que compila cada vez que arranca, y guarda sus tickets en memoria.'),
-    worker: B('The service worker: the lab image running watch 33 workers, one consumer of the group workers per instance.', 'El servicio worker: la imagen del laboratorio corriendo watch 33 workers, un consumidor del grupo workers por instancia.'),
+    worker: B('The service worker: the lab image running watch 33 workers, one consumer of the group workers per instance. It is not a Connect worker.', 'El servicio worker: la imagen del laboratorio corriendo watch 33 workers, un consumidor del grupo workers por instancia. No es un Connect worker.'),
   };
   const PROFILES = {
     spring: 'spring', connect: 'connect', database: 'postgres', deploy: 'worker', security: 'secure', case: 'kitchen',
@@ -118,7 +118,7 @@ window.KAFKA_COMMANDS = (() => {
       verify: B('tickets verify: empties the kitchen, returns the group tickets-34 to the beginning, repeats the crash and the restart, and checks the tickets from outside. It prints PASS, or FAIL with what it saw.', 'tickets verify: vacía la cocina, lleva el grupo tickets-34 al principio, repite la caída y el reinicio, y comprueba los tickets desde afuera. Imprime PASS, o FAIL con lo que vio.'),
     })[m]],
     schema: ([m]) => [B(`schema ${m}: checks a reader schema against a writer schema with Avro’s own compatibility checker; no registry server is involved.`, `schema ${m}: compara un schema de lectura con uno de escritura con el verificador de compatibilidad de Avro; no participa ningún servidor de registro.`)],
-    'connect-status': () => [B('connect-status: asks the REST API of the standalone Connect worker for the state of its connector and its task.', 'connect-status: le pregunta a la API REST del worker standalone de Connect el estado de su connector y de su tarea.')],
+    'connect-status': () => [B('connect-status: asks the REST API of the standalone Connect worker for the state of its connector and its task.', 'connect-status: le pregunta a la API REST del Connect worker standalone el estado de su connector y de su tarea.')],
     outbox: ([m]) => [({
       create: B('outbox create: writes the order row and its outbox row in one database transaction.', 'outbox create: escribe la fila del pedido y su fila de outbox en una sola transacción de la base.'),
       crash: B('outbox crash: publishes the pending rows to lab23 and fails on purpose before marking them as sent.', 'outbox crash: publica las filas pendientes en lab23 y falla a propósito antes de marcarlas como enviadas.'),
@@ -184,7 +184,7 @@ window.KAFKA_COMMANDS = (() => {
     '--data-binary': (v) => B(`Sends the file ${unquote(v).slice(1)} as the body of the request, exactly as it is. The @ means "the content of this file".`, `Envía el archivo ${unquote(v).slice(1)} como cuerpo del pedido, tal como está. La @ quiere decir «el contenido de este archivo».`),
     '--data': (v) => B(`Sends the file ${unquote(v).slice(1)} as the body of the request. The @ means "the content of this file".`, `Envía el archivo ${unquote(v).slice(1)} como cuerpo del pedido. La @ quiere decir «el contenido de este archivo».`),
     '--retry': (v) => B(`Tries again up to ${v} times if the request fails.`, `Vuelve a intentar hasta ${v} veces si el pedido falla.`),
-    '--retry-connrefused': () => B('Also tries again when the connection is refused, while the worker is still starting.', 'También vuelve a intentar cuando se rechaza la conexión, mientras el worker todavía arranca.'),
+    '--retry-connrefused': () => B('Also tries again when the connection is refused, while the Connect worker is still starting.', 'También vuelve a intentar cuando se rechaza la conexión, mientras el Connect worker todavía arranca.'),
     '--retry-delay': (v) => B(`Waits ${v} seconds between tries.`, `Espera ${v} segundos entre intentos.`),
   };
   const url = (u) => {
@@ -196,7 +196,7 @@ window.KAFKA_COMMANDS = (() => {
       : p.endsWith('/config') ? B(`the configuration of the connector ${p.split('/')[2]}; PUT creates it or changes it`, `la configuración del connector ${p.split('/')[2]}; PUT lo crea o lo cambia`)
         : p.endsWith('/status') ? B(`the state of the connector ${p.split('/')[2]} and its task`, `el estado del connector ${p.split('/')[2]} y de su tarea`)
           : p.endsWith('/pause') || p.endsWith('/resume') ? B(`${p.endsWith('/pause') ? 'pauses' : 'resumes'} the connector ${p.split('/')[2]}`, `${p.endsWith('/pause') ? 'pausa' : 'reanuda'} el connector ${p.split('/')[2]}`)
-            : B('the list of connector plugins that the worker has', 'la lista de plugins de connectors que tiene el worker');
+            : B('the list of connector plugins that the Connect worker has', 'la lista de plugins de connectors que tiene el Connect worker');
     return B(`${u}: the service ${host}, port ${port}, inside the network; ${p} is ${what.en}.`, `${u}: el servicio ${host}, puerto ${port}, adentro de la red; ${p} es ${what.es}.`);
   };
 
@@ -235,7 +235,7 @@ window.KAFKA_COMMANDS = (() => {
     let i = 2;
     while (ws[i] === '--profile') {
       const p = ws[i + 1];
-      if (unquote(p) === '*') parts.push({ text: '--profile ' + p, about: B('Enables every profile, so the command also reaches the services that are left out by default: the viewer, Kafbat UI, Connect, PostgreSQL, the security broker, the Spring app, the workers and the kitchen. The quotes keep the shell from reading the asterisk as file names.', 'Habilita todos los perfiles, así el comando alcanza también a los servicios que quedan afuera por defecto: el visor, Kafbat UI, Connect, PostgreSQL, el broker de seguridad, la app de Spring, los workers y la cocina. Las comillas evitan que la terminal lea el asterisco como nombres de archivo.') });
+      if (unquote(p) === '*') parts.push({ text: '--profile ' + p, about: B('Enables every profile, so the command also reaches the services that are left out by default: the viewer, Kafbat UI, Connect, PostgreSQL, the security broker, the Spring app, the client instances and the kitchen. The quotes keep the shell from reading the asterisk as file names.', 'Habilita todos los perfiles, así el comando alcanza también a los servicios que quedan afuera por defecto: el visor, Kafbat UI, Connect, PostgreSQL, el broker de seguridad, la app de Spring, las instancias cliente y la cocina. Las comillas evitan que la terminal lea el asterisco como nombres de archivo.') });
       else parts.push({ text: '--profile ' + p, about: B(`Enables the profile ${p}: the services in it, like ${PROFILES[p] || p}, are left out until the profile is enabled or the service is named.`, `Habilita el perfil ${p}: sus servicios, como ${PROFILES[p] || p}, quedan afuera hasta que se habilita el perfil o se nombra el servicio.`) });
       i += 2;
     }

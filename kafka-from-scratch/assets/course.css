@@ -817,8 +817,28 @@ header {
   font: 0.625rem var(--mono);
   color: var(--muted);
 }
+.anim-bar {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.anim-bubble.moving,
+.anim-bubble.moving .anim-bar {
+  cursor: grabbing;
+}
 .anim-bar span {
   margin-right: auto;
+}
+.kit-file {
+  margin: 0 0 12px;
+}
+.kit-file pre {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 0.75rem/1.6 var(--mono);
+  overflow-x: auto;
 }
 .anim-bar button {
   min-width: 26px;
@@ -1614,6 +1634,15 @@ html[data-theme='projector'] .glossary-art svg {
     gap: 10px;
   }
   .header-actions .download-label {
+    display: none;
+  }
+  /* It stays inside Course, where the narrow header has no room for it. */
+  .header-actions .picture-btn {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  html[data-theme='projector'] .header-actions .picture-btn {
     display: none;
   }
 }
