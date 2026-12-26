@@ -34,6 +34,8 @@
 
   <build>
     <directory>${lab.target}</directory>
+    <!-- lab44.jar, without the version of the kit in the name. -->
+    <finalName>${project.artifactId}</finalName>
     <pluginManagement>
       <!-- A BOM gives versions to dependencies, not to plugins: these are the ones that
            spring-boot-starter-parent of the same version uses. -->
@@ -65,6 +67,10 @@
         <plugin>
           <artifactId>maven-war-plugin</artifactId>
           <version>3.3.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>3.1.2</version>
         </plugin>
         <plugin>
           <groupId>org.springframework.boot</groupId>

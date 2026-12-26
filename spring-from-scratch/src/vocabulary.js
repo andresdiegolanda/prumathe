@@ -36,6 +36,8 @@ window.SPRING_VOCABULARY = (() => {
     V('environment', 'external-properties', 'Environment'),
     V('property-source', 'external-properties', 'Property source', 'Fuente de propiedades'),
     V('value', 'external-properties', '@Value'),
+    V('placeholder', 'external-properties', 'Placeholder'),
+    V('placeholder-configurer', 'external-properties', 'PropertySourcesPlaceholderConfigurer'),
     V('profile', 'profiles', 'Profile', 'Perfil'),
     V('spel', 'spel', 'SpEL'),
 
@@ -44,6 +46,8 @@ window.SPRING_VOCABULARY = (() => {
     V('annotation', 'component-scanning', 'Annotation', 'Anotación'),
     V('autowired', 'autowired', '@Autowired'),
     V('constructor-injection', 'autowired', 'Constructor injection', 'Inyección por constructor'),
+    V('setter-injection', 'autowired', 'Setter injection', 'Inyección por setter'),
+    V('field-injection', 'autowired', 'Field injection', 'Inyección por campo'),
     V('qualifier', 'two-candidates', '@Qualifier'),
     V('primary', 'two-candidates', '@Primary'),
     V('post-construct', 'lifecycle-callbacks', '@PostConstruct'),
@@ -58,6 +62,7 @@ window.SPRING_VOCABULARY = (() => {
     V('self-invocation', 'proxies', 'Self-invocation', 'Llamada dentro de la misma clase'),
     V('lazy', 'creation-order', '@Lazy'),
     V('depends-on', 'creation-order', '@DependsOn'),
+    V('circular-dependency', 'creation-order', 'Circular dependency', 'Dependencia circular'),
 
     V('cross-cutting-concern', 'why-aop', 'Cross-cutting concern'),
     V('aspect', 'why-aop', 'Aspect'),

@@ -13,13 +13,36 @@
   <artifactId>lab33</artifactId>
 
   <dependencies>
+    <!-- A starter: one line, and everything needed to write objects as JSON. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
+      <artifactId>spring-boot-starter-json</artifactId>
+    </dependency>
+    <!-- One library, without its version: the BOM of Boot has it. -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Only for the experiments that read the files of the poms folder. The first one is the part of
+         Maven that reads a pom.xml: the BOM does not have it, so it says its version. The second one
+         is the parent of Boot, a file that the kit does not use. -->
+    <dependency>
+      <groupId>org.apache.maven</groupId>
+      <artifactId>maven-model-builder</artifactId>
+      <version>3.9.16</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-parent</artifactId>
+      <version>${spring-boot.version}</version>
+      <type>pom</type>
       <scope>test</scope>
     </dependency>
   </dependencies>

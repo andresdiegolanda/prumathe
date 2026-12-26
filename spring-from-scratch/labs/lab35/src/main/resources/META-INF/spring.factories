@@ -1,0 +1,3 @@
+# The auto-configurations that this library offers.
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+club.lab35.receipts.ReceiptAutoConfiguration

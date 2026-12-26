@@ -5,6 +5,12 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- Tomcat warns when the experiment that starts one by hand ran before another one. -->
+  <logger name="org.apache.tomcat.util.modeler.Registry" level="ERROR"/>
+  <!-- And when a busy machine takes long to give it random numbers. -->
+  <logger name="org.apache.catalina.util.SessionIdGeneratorBase" level="ERROR"/>
+  <!-- Undertow warns about a setting of its WebSockets, which this lab does not use. -->
+  <logger name="io.undertow.websockets.jsr" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

@@ -235,12 +235,12 @@
         '',
       )}</nav><div id="lesson-panel" class="${['learn', 'lab'].includes(currentTab) ? 'content-grid ' + (currentTab === 'lab' ? 'lab-grid' : '') : currentTab === 'check' ? 'quiz-wrap' : 'reference-wrap'}" role="tabpanel" aria-labelledby="tab-${currentTab}" data-surface="${surface}">${panelContent()}</div></main></div>`;
   }
-  // Beside the lab the scene is already told: its drawing has what its beats add, so that nobody works
-  // next to an empty place. A model that the reader changed is drawn as it is.
+  // Beside the lab, the drawing has what the beats add until the one that is shown. A model that the
+  // reader changed is drawn as it is.
   function drawing(data) {
     const changed = Object.keys(sim).some((k) => sim[k] !== V.render(lesson.model, frame, {}, lang, theme).values[k]);
-    if (currentTab !== 'lab' || reading() || changed) return data.svg;
-    const told = V.beats(lesson.scenes[frame].beats, lang, theme).map((b) => b.add).join('');
+    if (currentTab !== 'lab' || reading() || changed || frame !== beside().scene) return data.svg;
+    const told = V.beats(lesson.scenes[frame].beats, lang, theme).slice(0, beside().beat + 1).map((b) => b.add).join('');
     return told ? data.svg.replace(/<\/svg>$/, () => `<g class="told">${told}</g></svg>`) : data.svg;
   }
   function panelContent() {
@@ -484,13 +484,24 @@
       history.replaceState({}, '', u);
     } catch {}
   }
-  // A step of the lab shows beside it the scene that it is about, or the last one.
+  // Beside a step of the lab the model is at the first beat of its first scene, so that it does not
+  // give away what the step asks to predict, or at the scene and the beat that the step chose with
+  // beside. The button plays the scene that the step is about.
+  const beside = () => ({ scene: 0, beat: 0, ...lesson.lab[labStep].beside });
+  let besideStep = -1;
   function sceneOfStep() {
-    if (currentTab !== 'lab') return;
-    const scene = lesson.lab[labStep].scene ?? 2;
-    if (scene === frame) return;
-    frame = scene;
+    if (currentTab !== 'lab') return void (besideStep = -1);
+    if (besideStep === labStep) return;
+    besideStep = labStep;
+    frame = beside().scene;
     sim = {};
+    undoSim = null;
+  }
+  // A page drawn again keeps the reader at the same place of the step.
+  function keepingPlace(draw) {
+    const top = currentTab === 'lab' ? $('.inspector')?.scrollTop || 0 : 0;
+    draw();
+    if (top && $('.inspector')) $('.inspector').scrollTop = top;
   }
   function updatePanel() {
     inspected = null;
@@ -688,7 +699,7 @@
       frame = i;
       sim = {};
       undoSim = null;
-      updatePanel();
+      keepingPlace(updatePanel);
     } else if (lesson.scenes[i].beats && changed) {
       if (!V.render(lesson.model, i, sim, lang, theme).story) {
         undoSim = { state: { ...sim }, frame };
@@ -721,10 +732,12 @@
     anim = { moments, layer, bubble, svg, area };
     moment(Math.max(0, Math.min(moments.length - 1, start)));
   }
-  // Closed beside the lab, the scene goes back to be told whole.
+  // Closed beside the lab, the model goes back to where the step has it.
   function closeStory() {
     stopAnimation();
-    if (currentTab === 'lab' && !reading()) refreshSVG();
+    if (currentTab !== 'lab' || reading()) return;
+    besideStep = -1;
+    keepingPlace(updatePanel);
   }
   // A place of the model: a point of its drawing, or the centre of one of its objects.
   function place(p) {
@@ -812,6 +825,18 @@
         }
         if (best.c === 0) break;
       }
+      // When none of those is free, anywhere in the drawing: the place that covers least and, among
+      // the ones that cover the same, the nearest one.
+      if (best.c > 0)
+        for (const width of [340, 420, 270]) {
+          a.bubble.style.width = Math.min(width, box.width - 16) + 'px';
+          const bw = a.bubble.offsetWidth, bh = a.bubble.offsetHeight;
+          for (let left = 8; left <= box.width - bw - 8; left += 14)
+            for (let top = 8; top <= box.height - bh - 8; top += 14) {
+              const c = drawn.reduce((s, [r, w]) => s + w * Math.max(0, Math.min(r.right - box.left, left + bw) - Math.max(r.left - box.left, left)) * Math.max(0, Math.min(r.bottom - box.top, top + bh) - Math.max(r.top - box.top, top)), 0) + Math.hypot(left + bw / 2 - (obj.left + obj.right) / 2, top + bh / 2 - (obj.top + obj.bottom) / 2);
+              if (c < best.c) best = { p: [left, top], c, width: a.bubble.style.width };
+            }
+        }
       a.bubble.style.width = best.width;
       a.bubble.style.left = best.p[0] + 'px';
       a.bubble.style.top = best.p[1] + 'px';
@@ -888,7 +913,7 @@
     }
   }
   async function action(a) {
-    if (a === 'animate') return playScene(frame, 0);
+    if (a === 'animate') return playScene(currentTab === 'lab' && !reading() ? lesson.lab[labStep].scene ?? beside().scene : frame, 0);
     if (reading() && (a === 'next' || a === 'prev')) {
       // In the reading skin the arrows only move the model between its three scenes.
       frame = Math.max(0, Math.min(2, frame + (a === 'next' ? 1 : -1)));

@@ -2,7 +2,7 @@ package club.lab08;
 
 import org.springframework.beans.factory.annotation.Value;
 
-/** The same sum, written in the file and written in an expression. */
+/** The same calculation, written in the file and written in an expression. */
 public class YearlyFee {
 
     /** Looks up the property: its text arrives as it is. */

@@ -63,8 +63,8 @@ window.SPRING_GLOSSARY = [
  {
   "id": "bean",
   "short": {
-   "en": "An object that the container creates, connects with others and keeps.",
-   "es": "Un objeto que el contenedor crea, conecta con otros y guarda."
+   "en": "An object that the container creates, connects with others and manages.",
+   "es": "Un objeto que el contenedor crea, conecta con otros y administra."
   },
   "more": {
    "en": "What makes it a bean is not its class, but who manages it: another object of the same class, created by your code with `new`, is not one.",
@@ -94,8 +94,8 @@ window.SPRING_GLOSSARY = [
  {
   "id": "container",
   "short": {
-   "en": "The part of Spring that reads your configuration, creates the beans, connects them and keeps them.",
-   "es": "La parte de Spring que lee tu configuración, crea los beans, los conecta y los guarda."
+   "en": "The part of Spring that reads your configuration, creates the beans, connects them and manages them.",
+   "es": "La parte de Spring que lee tu configuración, crea los beans, los conecta y los administra."
   },
   "more": {
    "en": "In your code it is an object of the type `ApplicationContext`. It is not a Docker container: they only share the word.",
@@ -269,8 +269,8 @@ window.SPRING_GLOSSARY = [
  {
   "id": "configuration",
   "short": {
-   "en": "What you write so that the container knows which beans to create and how to connect them. In this lab, a class with one method for each bean.",
-   "es": "Lo que escribís para que el contenedor sepa qué beans crear y cómo conectarlos. En este laboratorio, una clase con un método por bean."
+   "en": "What you write so that the container knows which beans to create and how to connect them. In this lab, a class with one recipe for each bean, written as a method.",
+   "es": "Lo que escribís para que el contenedor sepa qué beans crear y cómo conectarlos. En este laboratorio, una clase con una receta por bean, escrita como un método."
   },
   "more": {
    "en": "Spring also reads it from annotations on your own classes and from XML files.",
@@ -308,12 +308,12 @@ window.SPRING_GLOSSARY = [
  {
   "id": "configuration-class",
   "short": {
-   "en": "The annotation of a class whose methods declare beans. The container reads it as a recipe.",
-   "es": "La anotación de una clase cuyos métodos declaran beans. El contenedor la lee como una receta."
+   "en": "The annotation of a class whose methods declare beans. The container reads each of those methods as the recipe of a bean.",
+   "es": "La anotación de una clase cuyos métodos declaran beans. El contenedor lee cada uno de esos métodos como la receta de un bean."
   },
   "more": {
-   "en": "Spring generates a subclass of it at startup, so that two calls to the same `@Bean` method give the same object. With `proxyBeanMethods = false` it does not generate it, and each call runs the method.",
-   "es": "Spring genera una subclase de ella al arrancar, para que dos llamadas al mismo método `@Bean` den el mismo objeto. Con `proxyBeanMethods = false` no la genera, y cada llamada corre el método."
+   "en": "Spring generates a subclass of it at startup, so that two calls to the same `@Bean` method give the same object, while that bean is one for the whole container. With `proxyBeanMethods = false` it does not generate it, and each call runs the method.",
+   "es": "Spring genera una subclase de ella al arrancar, para que dos llamadas al mismo método `@Bean` den el mismo objeto, mientras ese bean sea uno solo por contenedor. Con `proxyBeanMethods = false` no la genera, y cada llamada corre el método."
   },
   "match": {
    "en": [
@@ -403,8 +403,8 @@ window.SPRING_GLOSSARY = [
    "es": "El método con el que le pedís un bean al contexto: por su tipo, por su nombre o por los dos."
   },
   "more": {
-   "en": "It returns one bean or throws an exception: `NoSuchBeanDefinitionException` when there is none, and `NoUniqueBeanDefinitionException` when several are of that type. It is for whoever is outside, like a test; the classes of an application receive what they need.",
-   "es": "Devuelve un bean o lanza una excepción: `NoSuchBeanDefinitionException` cuando no hay ninguno, y `NoUniqueBeanDefinitionException` cuando varios son de ese tipo. Es para quien está afuera, como un test; las clases de una aplicación reciben lo que necesitan."
+   "en": "It returns one bean or throws an exception: `NoSuchBeanDefinitionException` when there is none, and `NoUniqueBeanDefinitionException` when several are of that type and none is marked as the preferred one. It is for whoever is outside, like a test; the classes of an application receive what they need.",
+   "es": "Devuelve un bean o lanza una excepción: `NoSuchBeanDefinitionException` cuando no hay ninguno, y `NoUniqueBeanDefinitionException` cuando varios son de ese tipo y ninguno está marcado como el preferido. Es para quien está afuera, como un test; las clases de una aplicación reciben lo que necesitan."
   },
   "match": {
    "en": [
@@ -462,8 +462,8 @@ window.SPRING_GLOSSARY = [
    "es": "Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`."
   },
   "more": {
-   "en": "Without `@Scope` it is singleton. `singleton` and `prototype` always exist; `request`, `session` and `application`, only in a web application.",
-   "es": "Sin `@Scope` es singleton. `singleton` y `prototype` existen siempre; `request`, `session` y `application`, solo en una aplicación web."
+   "en": "Without `@Scope` it is singleton. Spring brings six: `singleton` and `prototype` always exist; `request`, `session`, `application` and `websocket`, only in a web application.",
+   "es": "Sin `@Scope` es singleton. Spring trae seis: `singleton` y `prototype` existen siempre; `request`, `session`, `application` y `websocket`, solo en una aplicación web."
   },
   "match": {
    "en": [
@@ -601,8 +601,8 @@ window.SPRING_GLOSSARY = [
    "es": "El objeto del contexto al que se le pide una propiedad por su clave. La busca en sus fuentes, en orden."
   },
   "more": {
-   "en": "The context has it from the beginning, with two sources: the system properties and the environment variables. It answers `null` when no source has the key.",
-   "es": "El contexto lo tiene desde el principio, con dos fuentes: las propiedades del sistema y las variables de entorno. Contesta `null` cuando ninguna fuente tiene la clave."
+   "en": "The context has it from the beginning, with two sources, the system properties and the environment variables; in a web application it has more. It answers `null` when no source has the key.",
+   "es": "El contexto lo tiene desde el principio, con dos fuentes, las propiedades del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave."
   },
   "match": {
    "en": [
@@ -738,8 +738,8 @@ window.SPRING_GLOSSARY = [
    "es": "Un bean que reemplaza cada `${...}` por el valor del `Environment`, y frena el arranque si alguno no tiene valor."
   },
   "more": {
-   "en": "`${...}` also works without it. It is declared to be strict with missing keys, or to change how a placeholder is written. Its `@Bean` method is `static`.",
-   "es": "`${...}` también funciona sin él. Se lo declara para ser estricto con las claves que faltan, o para cambiar cómo se escribe un placeholder. Su método `@Bean` es `static`."
+   "en": "`${...}` also works without it. It is declared to be strict with missing keys, or to change how a placeholder is written. Its `@Bean` method is `static`. Spring Boot already brings one.",
+   "es": "`${...}` también funciona sin él. Se lo declara para ser estricto con las claves que faltan, o para cambiar cómo se escribe un placeholder. Su método `@Bean` es `static`. Spring Boot ya trae uno."
   },
   "match": {
    "en": [
@@ -896,7 +896,7 @@ window.SPRING_GLOSSARY = [
    "es": "Una nota que se escribe sobre una clase, un método o un campo, con una `@` adelante. No hace nada sola: está para quien la lea."
   },
   "more": {
-   "en": "The container reads the ones of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.",
+   "en": "The container reads the annotations of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.",
    "es": "El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`."
   },
   "match": {
@@ -1078,7 +1078,7 @@ window.SPRING_GLOSSARY = [
    "es": "La anotación del bean que se prefiere cuando quedan varios candidatos de un tipo."
   },
   "more": {
-   "en": "It goes on the `@Bean` method or on the class with its stereotype, not on the one who asks. If two candidates have it, the context does not start.",
+   "en": "It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. If two candidates have it, the context does not start.",
    "es": "Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca."
   },
   "match": {
@@ -1263,8 +1263,8 @@ window.SPRING_GLOSSARY = [
    "es": "Un bean que recibe cada bean nuevo, antes y después de su inicialización, y devuelve el objeto que hay que usar en su lugar: el mismo u otro."
   },
   "more": {
-   "en": "Its methods are `postProcessBeforeInitialization` and `postProcessAfterInitialization`. With beans of this kind, Spring fills the `@Autowired` fields and puts its proxies.",
-   "es": "Sus métodos son `postProcessBeforeInitialization` y `postProcessAfterInitialization`. Con beans de esta clase, Spring llena los campos con `@Autowired` y pone sus proxies."
+   "en": "Its methods are `postProcessBeforeInitialization` and `postProcessAfterInitialization`. With post processors like this one, Spring puts its proxies. The one that fills the `@Autowired` and the `@Value` does it earlier, in one more method, `postProcessProperties`.",
+   "es": "Sus métodos son `postProcessBeforeInitialization` y `postProcessAfterInitialization`. Con post processors como este, Spring pone sus proxies. El que llena los `@Autowired` y los `@Value` lo hace antes, en un método más, `postProcessProperties`."
   },
   "match": {
    "en": [
@@ -1321,8 +1321,8 @@ window.SPRING_GLOSSARY = [
  {
   "id": "jdk-proxy",
   "short": {
-   "en": "A proxy that implements the same interfaces as your object. It is what Spring Framework creates when the class has at least one.",
-   "es": "Un proxy que implementa las mismas interfaces que tu objeto. Es lo que crea Spring Framework cuando la clase tiene al menos una."
+   "en": "A proxy that implements the same interfaces as your object. It is what Spring Framework creates by default when the class has at least one.",
+   "es": "Un proxy que implementa las mismas interfaces que tu objeto. Es lo que crea Spring Framework por defecto cuando la clase tiene al menos una."
   },
   "more": {
    "en": "Java itself makes it, with no other library. It is not an object of your class, so it has to be asked for by its interface.",
@@ -1485,10 +1485,12 @@ window.SPRING_GLOSSARY = [
   "match": {
    "en": [
     "circular dependency",
+    "circular dependencies",
     "BeanCurrentlyInCreationException"
    ],
    "es": [
     "dependencia circular",
+    "dependencias circulares",
     "BeanCurrentlyInCreationException"
    ]
   },
@@ -1498,6 +1500,2149 @@ window.SPRING_GLOSSARY = [
   ],
   "scene": 2,
   "slug": "creation-order"
+ },
+ {
+  "id": "cross-cutting-concern",
+  "short": {
+   "en": "Something that many classes need and that is not the job of any of them: writing a log, measuring, checking permissions, opening a transaction.",
+   "es": "Algo que muchas clases necesitan y que no es el trabajo de ninguna: escribir un log, medir, revisar permisos, abrir una transacción."
+  },
+  "more": {
+   "en": "Without AOP, its code ends up repeated in each of those classes, mixed with what each one does.",
+   "es": "Sin AOP, su código termina repetido en cada una de esas clases, mezclado con lo que hace cada una."
+  },
+  "match": {
+   "en": [
+    "cross-cutting concern",
+    "cross-cutting concerns"
+   ],
+   "es": [
+    "cross-cutting concern",
+    "cross-cutting concerns"
+   ]
+  },
+  "see": [
+   "aspect"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Cross-cutting concern",
+   "es": "Cross-cutting concern"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "aspect",
+  "short": {
+   "en": "A class that holds one cross-cutting concern: what has to be done, and where.",
+   "es": "Una clase que reúne un cross-cutting concern: qué hay que hacer, y dónde."
+  },
+  "more": {
+   "en": "The what is its advice and the where is its pointcut. An aspect can have several of each.",
+   "es": "El qué es su advice y el dónde es su pointcut. Un aspect puede tener varios de cada uno."
+  },
+  "match": {
+   "en": [
+    "aspect",
+    "aspects"
+   ],
+   "es": [
+    "aspect",
+    "aspects"
+   ]
+  },
+  "see": [
+   "advice",
+   "pointcut",
+   "weaving"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Aspect",
+   "es": "Aspect"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "join-point",
+  "short": {
+   "en": "A point of the running program where an aspect can step in. In Spring AOP, always the execution of a method of a bean.",
+   "es": "Un punto del programa en marcha donde un aspect puede intervenir. En Spring AOP, siempre la ejecución de un método de un bean."
+  },
+  "more": {
+   "en": "They are all the possible places. The pointcut chooses some of them.",
+   "es": "Son todos los lugares posibles. El pointcut elige algunos."
+  },
+  "match": {
+   "en": [
+    "join point",
+    "join points"
+   ],
+   "es": [
+    "join point",
+    "join points"
+   ]
+  },
+  "see": [
+   "pointcut",
+   "advice"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 118\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"14\" text-anchor=\"start\" class=\"gl-s\">Join points: all the calls</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"47\" y=\"39.6\" text-anchor=\"middle\">pay</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"96\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"135\" y=\"39.6\" text-anchor=\"middle\">book</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"184\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"223\" y=\"39.6\" text-anchor=\"middle\">cancel</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"272\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"311\" y=\"39.6\" text-anchor=\"middle\">read</text></g><g class=\"gl-arrow\"><path d=\"M47 84L47 58\"/><path class=\"gl-head\" d=\"M47 54L44.3 59.9L49.7 59.9Z\"/></g><g class=\"gl-arrow\"><path d=\"M135 84L135 58\"/><path class=\"gl-head\" d=\"M135 54L132.3 59.9L137.7 59.9Z\"/></g><g class=\"gl-arrow\"><path d=\"M223 84L223 58\"/><path class=\"gl-head\" d=\"M223 54L220.3 59.9L225.7 59.9Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"86\" width=\"254\" height=\"26\" rx=\"4\"/><text x=\"135\" y=\"102.6\" text-anchor=\"middle\" class=\"gl-b\">pointcut: these three</text></g></svg>",
+    "es": "<svg viewBox=\"0 0 360 118\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"14\" text-anchor=\"start\" class=\"gl-s\">Join points: todas las llamadas</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"47\" y=\"39.6\" text-anchor=\"middle\">pay</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"96\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"135\" y=\"39.6\" text-anchor=\"middle\">book</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"184\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"223\" y=\"39.6\" text-anchor=\"middle\">cancel</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"272\" y=\"22\" width=\"78\" height=\"28\" rx=\"4\"/><text x=\"311\" y=\"39.6\" text-anchor=\"middle\">read</text></g><g class=\"gl-arrow\"><path d=\"M47 84L47 58\"/><path class=\"gl-head\" d=\"M47 54L44.3 59.9L49.7 59.9Z\"/></g><g class=\"gl-arrow\"><path d=\"M135 84L135 58\"/><path class=\"gl-head\" d=\"M135 54L132.3 59.9L137.7 59.9Z\"/></g><g class=\"gl-arrow\"><path d=\"M223 84L223 58\"/><path class=\"gl-head\" d=\"M223 54L220.3 59.9L225.7 59.9Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"86\" width=\"254\" height=\"26\" rx=\"4\"/><text x=\"135\" y=\"102.6\" text-anchor=\"middle\" class=\"gl-b\">pointcut: estos tres</text></g></svg>"
+   },
+   "caption": {
+    "en": "The four calls are join points. The pointcut chooses three, and only there the advice runs.",
+    "es": "Las cuatro llamadas son join points. El pointcut elige tres, y solo ahí corre el advice."
+   }
+  },
+  "term": {
+   "en": "Join point",
+   "es": "Join point"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "pointcut",
+  "short": {
+   "en": "The rule that chooses at which join points an advice runs.",
+   "es": "La regla que elige en qué join points corre un advice."
+  },
+  "more": {
+   "en": "It is written as an expression. The one of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.",
+   "es": "Se escribe como una expresión. La de este laboratorio, `bean(*Service)`, elige por el nombre del bean; otras eligen por la clase, el método o una anotación."
+  },
+  "match": {
+   "en": [
+    "pointcut",
+    "pointcuts"
+   ],
+   "es": [
+    "pointcut",
+    "pointcuts"
+   ]
+  },
+  "see": [
+   "join-point",
+   "advice"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Pointcut",
+   "es": "Pointcut"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "advice",
+  "short": {
+   "en": "What an aspect does at a join point that its pointcut chose. In the code, a method of the aspect.",
+   "es": "Lo que hace un aspect en un join point que eligió su pointcut. En el código, un método del aspect."
+  },
+  "more": {
+   "en": "You never call it: the proxy runs it, here before the method of your bean.",
+   "es": "Vos nunca lo llamás: lo corre el proxy, acá antes del método de tu bean."
+  },
+  "match": {
+   "en": [
+    "advice"
+   ],
+   "es": [
+    "advice"
+   ]
+  },
+  "see": [
+   "pointcut",
+   "aspect"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Advice",
+   "es": "Advice"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "weaving",
+  "short": {
+   "en": "Joining the aspects with the objects that they reach.",
+   "es": "Unir los aspects con los objetos que alcanzan."
+  },
+  "more": {
+   "en": "Spring AOP does it with the program running, by putting a proxy in front of each bean that a pointcut reaches. AspectJ can also do it when compiling or when loading the classes.",
+   "es": "Spring AOP lo hace con el programa en marcha, poniendo un proxy delante de cada bean que alcanza un pointcut. AspectJ también puede hacerlo al compilar o al cargar las clases."
+  },
+  "match": {
+   "en": [
+    "weaving"
+   ],
+   "es": [
+    "weaving"
+   ]
+  },
+  "see": [
+   "aspect",
+   "proxy"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Weaving",
+   "es": "Weaving"
+  },
+  "slug": "why-aop"
+ },
+ {
+  "id": "enable-aspectj-auto-proxy",
+  "term": {
+   "en": "@EnableAspectJAutoProxy",
+   "es": "@EnableAspectJAutoProxy"
+  },
+  "short": {
+   "en": "The annotation that asks Spring to apply the aspects. It goes on a configuration class.",
+   "es": "La anotación que le pide a Spring que aplique los aspects. Va en una clase de configuración."
+  },
+  "more": {
+   "en": "It registers a post processor that puts a proxy in front of each bean that a pointcut reaches. Without it, an aspect is a bean that nobody calls.",
+   "es": "Registra un post processor que pone un proxy delante de cada bean que alcanza un pointcut. Sin ella, un aspect es un bean al que nadie llama."
+  },
+  "match": {
+   "en": [
+    "@EnableAspectJAutoProxy"
+   ],
+   "es": [
+    "@EnableAspectJAutoProxy"
+   ]
+  },
+  "see": [
+   "aspect",
+   "proxy",
+   "bean-post-processor"
+  ],
+  "scene": 0,
+  "slug": "first-aspect"
+ },
+ {
+  "id": "aspectj",
+  "term": {
+   "en": "AspectJ",
+   "es": "AspectJ"
+  },
+  "short": {
+   "en": "A tool for AOP, separate from Spring. Spring AOP takes from it the annotations, such as `@Aspect`, and the language of the pointcuts.",
+   "es": "Una herramienta de AOP, aparte de Spring. Spring AOP toma de ella las anotaciones, como `@Aspect`, y el lenguaje de los pointcuts."
+  },
+  "more": {
+   "en": "It does not use proxies, so it also reaches internal calls and objects that are not beans. In exchange, it has to be added to how the project is compiled or how its classes are loaded.",
+   "es": "No usa proxies, así que también alcanza las llamadas internas y los objetos que no son beans. A cambio, hay que sumarla a cómo se compila el proyecto o a cómo se cargan sus clases."
+  },
+  "match": {
+   "en": [
+    "AspectJ"
+   ],
+   "es": [
+    "AspectJ"
+   ]
+  },
+  "see": [
+   "weaving",
+   "proxy",
+   "self-invocation"
+  ],
+  "scene": 2,
+  "slug": "first-aspect"
+ },
+ {
+  "id": "pointcut-expression",
+  "short": {
+   "en": "The text that says which methods a pointcut reaches, for example `execution(* pay(..))`. It is written in the language of AspectJ.",
+   "es": "El texto que dice a qué métodos alcanza un pointcut, por ejemplo `execution(* pay(..))`. Se escribe en el lenguaje de AspectJ."
+  },
+  "more": {
+   "en": "Spring compares it with the methods of each bean, and puts a proxy on the beans where it reaches some. With `@Pointcut` it gets a name, and other expressions can use it.",
+   "es": "Spring la compara con los métodos de cada bean, y les pone un proxy a los beans donde alcanza alguno. Con `@Pointcut` recibe un nombre, y otras expresiones la pueden usar."
+  },
+  "match": {
+   "en": [
+    "pointcut expression",
+    "pointcut expressions"
+   ],
+   "es": [
+    "pointcut expression",
+    "pointcut expressions"
+   ]
+  },
+  "see": [
+   "pointcut",
+   "pointcut-designator"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Pointcut expression",
+   "es": "Pointcut expression"
+  },
+  "slug": "pointcuts"
+ },
+ {
+  "id": "pointcut-designator",
+  "term": {
+   "en": "Pointcut designator",
+   "es": "Pointcut designator"
+  },
+  "short": {
+   "en": "The word that an expression starts with, and that says what it looks at: `execution`, the signature; `within`, the class; `@annotation`, an annotation of the method; `bean`, the name of the bean.",
+   "es": "La palabra con la que empieza una expresión, y que dice qué mira: `execution`, la firma; `within`, la clase; `@annotation`, una anotación del método; `bean`, el nombre del bean."
+  },
+  "more": {
+   "en": "Spring AOP also has `this`, `target` and `args`, among others. The ones of AspectJ for other join points, such as `call` or `get`, fail in Spring: it only works with executions of methods.",
+   "es": "Spring AOP tiene además `this`, `target` y `args`, entre otros. Los de AspectJ para otros join points, como `call` o `get`, fallan en Spring: solo trabaja con ejecuciones de métodos."
+  },
+  "match": {
+   "en": [
+    "pointcut designator",
+    "pointcut designators"
+   ],
+   "es": [
+    "pointcut designator",
+    "pointcut designators"
+   ]
+  },
+  "see": [
+   "pointcut-expression",
+   "join-point"
+  ],
+  "scene": 2,
+  "slug": "pointcuts"
+ },
+ {
+  "id": "proceeding-join-point",
+  "short": {
+   "en": "What an `@Around` advice receives: the call, stopped, with `proceed()` to let it go on.",
+   "es": "Lo que recibe un advice `@Around`: la llamada, detenida, con `proceed()` para dejarla seguir."
+  },
+  "more": {
+   "en": "It can be called once, several times or never, and it returns what the method returned. It is also a `JoinPoint`, the type that the other four can ask for to know the method and its arguments.",
+   "es": "Se puede llamar una vez, varias o ninguna, y devuelve lo que devolvió el método. También es un `JoinPoint`, el tipo que los otros cuatro pueden pedir para saber el método y sus argumentos."
+  },
+  "match": {
+   "en": [
+    "ProceedingJoinPoint",
+    "proceed()"
+   ],
+   "es": [
+    "ProceedingJoinPoint",
+    "proceed()"
+   ]
+  },
+  "see": [
+   "around-advice",
+   "join-point",
+   "advice"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "ProceedingJoinPoint",
+   "es": "ProceedingJoinPoint"
+  },
+  "slug": "advice-types"
+ },
+ {
+  "id": "around-advice",
+  "term": {
+   "en": "@Around",
+   "es": "@Around"
+  },
+  "short": {
+   "en": "The advice that wraps the call. It has code before and after, and the call only goes on if it asks for it.",
+   "es": "El advice que envuelve la llamada. Tiene código antes y después, y la llamada solo sigue si él lo pide."
+  },
+  "more": {
+   "en": "It can avoid the method, change what it returns or catch its exception. What it returns is what whoever called receives.",
+   "es": "Puede evitar el método, cambiar lo que devuelve o atrapar su excepción. Lo que devuelve es lo que recibe quien llamó."
+  },
+  "match": {
+   "en": [
+    "@Around"
+   ],
+   "es": [
+    "@Around"
+   ]
+  },
+  "see": [
+   "proceeding-join-point",
+   "advice"
+  ],
+  "scene": 2,
+  "slug": "advice-types"
+ },
+ {
+  "id": "before-advice",
+  "term": {
+   "en": "@Before",
+   "es": "@Before"
+  },
+  "short": {
+   "en": "The advice that runs before the method. When it ends, the call goes on.",
+   "es": "El advice que corre antes del método. Cuando termina, la llamada sigue."
+  },
+  "more": {
+   "en": "It can only keep the method from running by throwing an exception.",
+   "es": "Solo puede impedir que el método corra tirando una excepción."
+  },
+  "match": {
+   "en": [
+    "@Before"
+   ],
+   "es": [
+    "@Before"
+   ]
+  },
+  "see": [
+   "advice",
+   "after-advice"
+  ],
+  "scene": 0,
+  "slug": "advice-types"
+ },
+ {
+  "id": "after-returning-advice",
+  "term": {
+   "en": "@AfterReturning",
+   "es": "@AfterReturning"
+  },
+  "short": {
+   "en": "The advice that runs if the method returned. It can read the result, but not put another one in its place.",
+   "es": "El advice que corre si el método devolvió. Puede leer el resultado, pero no poner otro en su lugar."
+  },
+  "more": {
+   "en": "`returning` says which parameter receives the result. Its type also chooses: with another type, the advice does not run.",
+   "es": "`returning` dice qué parámetro recibe el resultado. Su tipo también elige: con otro tipo, el advice no corre."
+  },
+  "match": {
+   "en": [
+    "@AfterReturning"
+   ],
+   "es": [
+    "@AfterReturning"
+   ]
+  },
+  "see": [
+   "after-throwing-advice",
+   "after-advice"
+  ],
+  "scene": 0,
+  "slug": "advice-types"
+ },
+ {
+  "id": "after-throwing-advice",
+  "term": {
+   "en": "@AfterThrowing",
+   "es": "@AfterThrowing"
+  },
+  "short": {
+   "en": "The advice that runs if the method threw an exception. It can read it, and does not stop it.",
+   "es": "El advice que corre si el método tiró una excepción. La puede leer, y no la frena."
+  },
+  "more": {
+   "en": "`throwing` says which parameter receives the exception, and its type chooses which ones the advice wants.",
+   "es": "`throwing` dice qué parámetro recibe la excepción, y su tipo elige cuáles quiere el advice."
+  },
+  "match": {
+   "en": [
+    "@AfterThrowing"
+   ],
+   "es": [
+    "@AfterThrowing"
+   ]
+  },
+  "see": [
+   "after-returning-advice",
+   "around-advice"
+  ],
+  "scene": 1,
+  "slug": "advice-types"
+ },
+ {
+  "id": "after-advice",
+  "term": {
+   "en": "@After",
+   "es": "@After"
+  },
+  "short": {
+   "en": "The advice that runs when the method ends, whether it returned or threw an exception.",
+   "es": "El advice que corre cuando el método termina, haya devuelto o tirado una excepción."
+  },
+  "more": {
+   "en": "The documentation calls it after finally advice, because it works like a `finally`. It is typical to release resources in it.",
+   "es": "La documentación lo llama after finally advice, porque funciona como un `finally`. Es típico usarlo para liberar recursos."
+  },
+  "match": {
+   "en": [
+    "@After"
+   ],
+   "es": [
+    "@After"
+   ]
+  },
+  "see": [
+   "after-returning-advice",
+   "after-throwing-advice"
+  ],
+  "scene": 1,
+  "slug": "advice-types"
+ },
+ {
+  "id": "test",
+  "short": {
+   "en": "A method that runs a piece of your program and compares what happened with what was expected, written beforehand.",
+   "es": "Un método que corre una parte de tu programa y compara lo que pasó con lo que se esperaba, escrito de antemano."
+  },
+  "more": {
+   "en": "With JUnit 5 it is marked with `@Test`, and it passes if it reaches its end without anything failing. The class that has it is a test class.",
+   "es": "Con JUnit 5 se marca con `@Test`, y pasa si llega al final sin que falle nada. La clase que lo tiene es una clase de test."
+  },
+  "match": {
+   "en": [
+    "test",
+    "tests",
+    "@Test"
+   ],
+   "es": [
+    "Prueba",
+    "test",
+    "tests",
+    "@Test"
+   ]
+  },
+  "skip": {
+   "en": [
+    "to test",
+    "you test",
+    "test it"
+   ],
+   "es": [
+    "Prueba que"
+   ]
+  },
+  "see": [
+   "assertion",
+   "before-each",
+   "experiment"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Test",
+   "es": "Prueba"
+  },
+  "slug": "junit-5"
+ },
+ {
+  "id": "assertion",
+  "short": {
+   "en": "A line of a test that compares a result with the expected one. If they do not match, it throws an error and the test fails there.",
+   "es": "Una línea de un test que compara un resultado con el esperado. Si no coinciden, tira un error y el test falla ahí."
+  },
+  "more": {
+   "en": "The ones of JUnit 5 are static methods of the class `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. In `assertEquals`, the expected value goes first.",
+   "es": "Las de JUnit 5 son métodos estáticos de la clase `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. En `assertEquals`, el valor esperado va primero."
+  },
+  "match": {
+   "en": [
+    "assertion",
+    "assertions"
+   ],
+   "es": [
+    "aserción",
+    "aserciones"
+   ]
+  },
+  "see": [
+   "test"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Assertion",
+   "es": "Aserción"
+  },
+  "slug": "junit-5"
+ },
+ {
+  "id": "before-each",
+  "term": {
+   "en": "@BeforeEach",
+   "es": "@BeforeEach"
+  },
+  "short": {
+   "en": "The annotation of a method that JUnit calls before each test of the class. `@AfterEach` is its pair, for after each one.",
+   "es": "La anotación de un método al que JUnit llama antes de cada test de la clase. `@AfterEach` es su par, para después de cada uno."
+  },
+  "more": {
+   "en": "`@BeforeAll` and `@AfterAll` are of the class: they run once, before the first test and after the last one, and their methods are `static`, unless the class asks for one object for all its tests.",
+   "es": "`@BeforeAll` y `@AfterAll` son de la clase: corren una vez, antes del primer test y después del último, y sus métodos son `static`, salvo que la clase pida un solo objeto para todos sus tests."
+  },
+  "match": {
+   "en": [
+    "@BeforeEach",
+    "@AfterEach",
+    "@BeforeAll",
+    "@AfterAll"
+   ],
+   "es": [
+    "@BeforeEach",
+    "@AfterEach",
+    "@BeforeAll",
+    "@AfterAll"
+   ]
+  },
+  "see": [
+   "test"
+  ],
+  "scene": 1,
+  "slug": "junit-5"
+ },
+ {
+  "id": "extend-with",
+  "term": {
+   "en": "@ExtendWith",
+   "es": "@ExtendWith"
+  },
+  "short": {
+   "en": "The annotation that adds an extension to a test class or method: code of somebody else that JUnit calls around the tests.",
+   "es": "La anotación que le suma una extensión a una clase o a un método de test: código de otro que JUnit llama alrededor de los tests."
+  },
+  "more": {
+   "en": "An extension can act before and after each test, and give the values of its parameters. Spring takes part in the tests with its own, `SpringExtension`.",
+   "es": "Una extensión puede actuar antes y después de cada test, y dar los valores de sus parámetros. Spring participa en los tests con la suya, `SpringExtension`."
+  },
+  "match": {
+   "en": [
+    "@ExtendWith"
+   ],
+   "es": [
+    "@ExtendWith"
+   ]
+  },
+  "see": [
+   "test",
+   "before-each"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 104\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"4\" y=\"14\" width=\"352\" height=\"80\" rx=\"4\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"14\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"52\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">before</text></g><g class=\"gl-arrow\"><path d=\"M90 54L106 54\"/><path class=\"gl-head\" d=\"M110 54L104.1 51.3L104.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"112\" y=\"38\" width=\"136\" height=\"32\" rx=\"4\"/><text x=\"180\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">your test</text></g><g class=\"gl-arrow\"><path d=\"M248 54L264 54\"/><path class=\"gl-head\" d=\"M268 54L262.1 51.3L262.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"270\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"308\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">after</text></g><text x=\"14\" y=\"30\" text-anchor=\"start\" class=\"gl-s gl-m\">@ExtendWith</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 104\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"4\" y=\"14\" width=\"352\" height=\"80\" rx=\"4\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"14\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"52\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">antes</text></g><g class=\"gl-arrow\"><path d=\"M90 54L106 54\"/><path class=\"gl-head\" d=\"M110 54L104.1 51.3L104.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"112\" y=\"38\" width=\"136\" height=\"32\" rx=\"4\"/><text x=\"180\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">tu test</text></g><g class=\"gl-arrow\"><path d=\"M248 54L264 54\"/><path class=\"gl-head\" d=\"M268 54L262.1 51.3L262.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"270\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"308\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">después</text></g><text x=\"14\" y=\"30\" text-anchor=\"start\" class=\"gl-s gl-m\">@ExtendWith</text></svg>"
+   },
+   "caption": {
+    "en": "The two steps at the sides are of the extension; the one in the middle is yours.",
+    "es": "Los dos pasos de los costados son de la extensión; el del medio es tuyo."
+   }
+  },
+  "slug": "junit-5"
+ },
+ {
+  "id": "integration-test",
+  "short": {
+   "en": "A test of several parts connected. With Spring, it starts a context from a configuration and receives its beans.",
+   "es": "Una prueba de varias partes conectadas. Con Spring, arranca un contexto a partir de una configuración y recibe sus beans."
+  },
+  "more": {
+   "en": "It is slower than a unit test, and finds what that one cannot see: a bean that is missing, or one connected to the wrong object.",
+   "es": "Es más lenta que una prueba unitaria, y encuentra lo que esa no puede ver: un bean que falta, o uno conectado al objeto equivocado."
+  },
+  "match": {
+   "en": [
+    "integration test",
+    "integration tests"
+   ],
+   "es": [
+    "prueba de integración",
+    "pruebas de integración"
+   ]
+  },
+  "see": [
+   "unit-test",
+   "spring-junit-config",
+   "context-cache"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Integration test",
+   "es": "Prueba de integración"
+  },
+  "slug": "context-tests"
+ },
+ {
+  "id": "unit-test",
+  "term": {
+   "en": "Unit test",
+   "es": "Prueba unitaria"
+  },
+  "short": {
+   "en": "A test of one class on its own. The test creates it with `new` and gives it what it needs, with no container.",
+   "es": "Una prueba de una clase sola. El test la crea con `new` y le da lo que necesita, sin contenedor."
+  },
+  "more": {
+   "en": "Dependency injection makes it easy: a class that receives what it needs can receive something made for the test.",
+   "es": "La inyección de dependencias la hace fácil: una clase que recibe lo que necesita puede recibir algo hecho para el test."
+  },
+  "match": {
+   "en": [
+    "unit test",
+    "unit tests"
+   ],
+   "es": [
+    "prueba unitaria",
+    "pruebas unitarias"
+   ]
+  },
+  "see": [
+   "integration-test",
+   "dependency-injection"
+  ],
+  "slug": "context-tests"
+ },
+ {
+  "id": "spring-junit-config",
+  "term": {
+   "en": "@SpringJUnitConfig",
+   "es": "@SpringJUnitConfig"
+  },
+  "short": {
+   "en": "An annotation on a test class that joins two: `@ExtendWith(SpringExtension.class)`, which lets Spring take part, and `@ContextConfiguration`, which names the configuration.",
+   "es": "Una anotación en una clase de test que une dos: `@ExtendWith(SpringExtension.class)`, que deja que Spring participe, y `@ContextConfiguration`, que nombra la configuración."
+  },
+  "more": {
+   "en": "If it names no class, it uses the `@Configuration` classes that are static and nested in the test.",
+   "es": "Si no nombra ninguna clase, usa las clases `@Configuration` estáticas que estén anidadas en el test."
+  },
+  "match": {
+   "en": [
+    "@SpringJUnitConfig",
+    "SpringExtension",
+    "@ContextConfiguration"
+   ],
+   "es": [
+    "@SpringJUnitConfig",
+    "SpringExtension",
+    "@ContextConfiguration"
+   ]
+  },
+  "see": [
+   "integration-test",
+   "configuration-class"
+  ],
+  "scene": 0,
+  "slug": "context-tests"
+ },
+ {
+  "id": "context-cache",
+  "short": {
+   "en": "Where Spring keeps the contexts that the tests start, while the run lasts. Its key is what the test configures.",
+   "es": "Donde Spring guarda los contextos que arrancan los tests, mientras dura la corrida. Su clave es lo que el test configura."
+  },
+  "more": {
+   "en": "It is in a static variable, so only tests of the same JVM share it. It keeps 32 at most, unless the property `spring.test.context.cache.maxSize` says otherwise.",
+   "es": "Está en una variable estática, así que lo comparten solo los tests de la misma JVM. Guarda 32 como mucho, salvo que la propiedad `spring.test.context.cache.maxSize` diga otra cosa."
+  },
+  "match": {
+   "en": [
+    "context cache",
+    "cache"
+   ],
+   "es": [
+    "caché de contextos",
+    "caché"
+   ]
+  },
+  "see": [
+   "integration-test",
+   "dirties-context"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Context cache",
+   "es": "Caché de contextos"
+  },
+  "slug": "context-tests"
+ },
+ {
+  "id": "dirties-context",
+  "term": {
+   "en": "@DirtiesContext",
+   "es": "@DirtiesContext"
+  },
+  "short": {
+   "en": "An annotation that says that a test leaves the context changed. Spring takes it out of the cache and closes it, and the next test that asks for it starts another.",
+   "es": "Una anotación que dice que un test deja el contexto cambiado. Spring lo saca del caché y lo cierra, y el próximo test que lo pide arranca otro."
+  },
+  "more": {
+   "en": "It goes on a method or on a class. By default it acts after; `methodMode` and `classMode` can change the moment.",
+   "es": "Va en un método o en una clase. Por defecto actúa después; `methodMode` y `classMode` pueden cambiar el momento."
+  },
+  "match": {
+   "en": [
+    "@DirtiesContext"
+   ],
+   "es": [
+    "@DirtiesContext"
+   ]
+  },
+  "see": [
+   "context-cache",
+   "singleton"
+  ],
+  "scene": 2,
+  "slug": "context-tests"
+ },
+ {
+  "id": "active-profiles",
+  "short": {
+   "en": "The annotation that goes on a test class and says which profiles are active in the context of that test.",
+   "es": "La anotación que va en una clase de test y dice qué perfiles están activos en el contexto de ese test."
+  },
+  "more": {
+   "en": "It accepts one or several: `@ActiveProfiles({\"dev\", \"demo\"})`. A test class also inherits the profiles of its superclass, unless it says `inheritProfiles = false`. It does not replace `@Profile`, which goes on the beans: one chooses, the other one labels.",
+   "es": "Acepta uno o varios: `@ActiveProfiles({\"dev\", \"demo\"})`. Una clase de test hereda además los perfiles de su superclase, salvo que diga `inheritProfiles = false`. No reemplaza a `@Profile`, que va en los beans: una elige, la otra etiqueta."
+  },
+  "match": {
+   "en": [
+    "@ActiveProfiles"
+   ],
+   "es": [
+    "@ActiveProfiles"
+   ]
+  },
+  "see": [
+   "profile",
+   "context-cache",
+   "test-property-source"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@ActiveProfiles",
+   "es": "@ActiveProfiles"
+  },
+  "slug": "test-profiles"
+ },
+ {
+  "id": "test-property-source",
+  "term": {
+   "en": "@TestPropertySource",
+   "es": "@TestPropertySource"
+  },
+  "short": {
+   "en": "The annotation that adds properties to the context of a test, above all those of the application: from files, with `locations`, or written there, with `properties`.",
+   "es": "La anotación que suma propiedades al contexto de un test, arriba de todas las de la aplicación: desde archivos, con `locations`, o escritas ahí mismo, con `properties`."
+  },
+  "more": {
+   "en": "With neither of the two, it looks for a file with the name of the class, in its package: `DevProfileTest.properties`. If it is not there, the test fails.",
+   "es": "Sin ninguna de las dos, busca un archivo con el nombre de la clase, en su paquete: `DevProfileTest.properties`. Si no está, el test falla."
+  },
+  "match": {
+   "en": [
+    "@TestPropertySource"
+   ],
+   "es": [
+    "@TestPropertySource"
+   ]
+  },
+  "see": [
+   "property-source",
+   "environment",
+   "active-profiles"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 146\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">It is looked for from the top</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"24\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"39.6\" text-anchor=\"middle\">properties = &quot;...&quot;</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"52\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"67.6\" text-anchor=\"middle\">locations = &quot;...&quot;</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"84\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"99.6\" text-anchor=\"middle\">system and environment</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"112\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"127.6\" text-anchor=\"middle\">@PropertySource</text></g><g class=\"gl-arrow\"><path d=\"M18 26L18 124\"/><path class=\"gl-head\" d=\"M18 128L20.7 122.1L15.3 122.1Z\"/></g><text x=\"236\" y=\"54\" text-anchor=\"start\" class=\"gl-s\">of the test</text><text x=\"236\" y=\"114\" text-anchor=\"start\" class=\"gl-s\">the usual ones</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 146\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">Se busca desde arriba</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"24\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"39.6\" text-anchor=\"middle\">properties = &quot;...&quot;</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"34\" y=\"52\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"67.6\" text-anchor=\"middle\">locations = &quot;...&quot;</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"84\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"99.6\" text-anchor=\"middle\">sistema y entorno</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"34\" y=\"112\" width=\"190\" height=\"24\" rx=\"4\"/><text x=\"129\" y=\"127.6\" text-anchor=\"middle\">@PropertySource</text></g><g class=\"gl-arrow\"><path d=\"M18 26L18 124\"/><path class=\"gl-head\" d=\"M18 128L20.7 122.1L15.3 122.1Z\"/></g><text x=\"236\" y=\"54\" text-anchor=\"start\" class=\"gl-s\">del test</text><text x=\"236\" y=\"114\" text-anchor=\"start\" class=\"gl-s\">las de siempre</text></svg>"
+   },
+   "caption": {
+    "en": "The test adds its two trays above the ones that were already there.",
+    "es": "El test suma sus dos bandejas arriba de las que ya estaban."
+   }
+  },
+  "slug": "test-profiles"
+ },
+ {
+  "id": "data-source",
+  "short": {
+   "en": "The object that gives connections to a database. It knows the address, the user and the password, so that nobody else has to.",
+   "es": "El objeto que da conexiones a una base de datos. Sabe la dirección, el usuario y la contraseña, así no los tiene que saber nadie más."
+  },
+  "more": {
+   "en": "It is an interface of Java, not of Spring. Some open a new connection each time; the ones for production usually keep several open and lend them: that is a pool.",
+   "es": "Es una interfaz de Java, no de Spring. Algunos abren una conexión nueva cada vez; los de producción suelen tener varias abiertas y prestarlas: eso es un pool."
+  },
+  "match": {
+   "en": [
+    "DataSource"
+   ],
+   "es": [
+    "DataSource"
+   ]
+  },
+  "see": [
+   "jdbc-template"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "DataSource",
+   "es": "DataSource"
+  },
+  "slug": "jdbc-template"
+ },
+ {
+  "id": "jdbc-template",
+  "short": {
+   "en": "The class of Spring that runs your SQL and does everything around it: it takes the connection, goes through the rows, closes and translates the errors.",
+   "es": "La clase de Spring que ejecuta tu SQL y hace todo lo que va alrededor: toma la conexión, recorre las filas, cierra y traduce los errores."
+  },
+  "more": {
+   "en": "Once created, many threads can share the same one. It is usually one more bean, which the repositories receive.",
+   "es": "Una vez creado, muchos hilos pueden compartir el mismo. Suele ser un bean más, que los repositorios reciben."
+  },
+  "match": {
+   "en": [
+    "JdbcTemplate"
+   ],
+   "es": [
+    "JdbcTemplate"
+   ]
+  },
+  "see": [
+   "data-source",
+   "query"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "JdbcTemplate",
+   "es": "JdbcTemplate"
+  },
+  "slug": "jdbc-template"
+ },
+ {
+  "id": "query",
+  "short": {
+   "en": "A question to the database, written in SQL with `SELECT`. It answers with rows, which can be none.",
+   "es": "Una pregunta a la base, escrita en SQL con `SELECT`. Contesta con filas, que pueden ser ninguna."
+  },
+  "more": {
+   "en": "A write (`INSERT`, `UPDATE`, `DELETE`) does not answer with rows, but with how many it touched. That is why the template has other methods for it.",
+   "es": "Una escritura (`INSERT`, `UPDATE`, `DELETE`) no contesta con filas, sino con cuántas tocó. Por eso el template tiene otros métodos para ella."
+  },
+  "match": {
+   "en": [
+    "query",
+    "queries"
+   ],
+   "es": [
+    "consulta",
+    "consultas"
+   ]
+  },
+  "see": [
+   "jdbc-template"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "Query",
+   "es": "Consulta"
+  },
+  "slug": "jdbc-template"
+ },
+ {
+  "id": "callback",
+  "short": {
+   "en": "Code that you write and pass to somebody else, who calls it when the moment comes.",
+   "es": "Código que escribís y le pasás a otro, que lo llama cuando llega el momento."
+  },
+  "more": {
+   "en": "With `JdbcTemplate`, the callback says what to do with the rows, and the template decides when to call it. It can be a class or a lambda.",
+   "es": "Con `JdbcTemplate`, el callback dice qué hacer con las filas, y el template decide cuándo llamarlo. Puede ser una clase o una lambda."
+  },
+  "match": {
+   "en": [
+    "callback",
+    "callbacks"
+   ],
+   "es": [
+    "callback",
+    "callbacks"
+   ]
+  },
+  "see": [
+   "row-mapper",
+   "result-set-extractor",
+   "row-callback-handler",
+   "jdbc-template"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 104\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"12\" width=\"120\" height=\"34\" rx=\"4\"/><text x=\"68\" y=\"32.6\" text-anchor=\"middle\" class=\"gl-b\">your code</text></g><g class=\"gl-arrow\"><path d=\"M128 29L224 29\"/><path class=\"gl-head\" d=\"M228 29L222.1 26.3L222.1 31.7Z\"/></g><text x=\"178\" y=\"23\" text-anchor=\"middle\" class=\"gl-s\">passes it</text><g data-box=\"\" class=\"gl-g\"><rect x=\"230\" y=\"12\" width=\"122\" height=\"34\" rx=\"4\"/><text x=\"291\" y=\"32.6\" text-anchor=\"middle\" class=\"gl-b\">JdbcTemplate</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"62\" width=\"120\" height=\"30\" rx=\"4\"/><text x=\"68\" y=\"80.6\" text-anchor=\"middle\">callback</text></g><g class=\"gl-arrow\"><path d=\"M290 46L290 73\"/><path class=\"gl-head\" d=\"M290 77L292.7 71.1L287.3 71.1Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M290 77L134 77\"/><path class=\"gl-head\" d=\"M130 77L135.9 79.7L135.9 74.3Z\"/></g><text x=\"210\" y=\"71\" text-anchor=\"middle\" class=\"gl-s\">calls it: row 1, row 2...</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 104\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"12\" width=\"120\" height=\"34\" rx=\"4\"/><text x=\"68\" y=\"32.6\" text-anchor=\"middle\" class=\"gl-b\">tu código</text></g><g class=\"gl-arrow\"><path d=\"M128 29L224 29\"/><path class=\"gl-head\" d=\"M228 29L222.1 26.3L222.1 31.7Z\"/></g><text x=\"178\" y=\"23\" text-anchor=\"middle\" class=\"gl-s\">lo pasa</text><g data-box=\"\" class=\"gl-g\"><rect x=\"230\" y=\"12\" width=\"122\" height=\"34\" rx=\"4\"/><text x=\"291\" y=\"32.6\" text-anchor=\"middle\" class=\"gl-b\">JdbcTemplate</text></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"62\" width=\"120\" height=\"30\" rx=\"4\"/><text x=\"68\" y=\"80.6\" text-anchor=\"middle\">callback</text></g><g class=\"gl-arrow\"><path d=\"M290 46L290 73\"/><path class=\"gl-head\" d=\"M290 77L292.7 71.1L287.3 71.1Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M290 77L134 77\"/><path class=\"gl-head\" d=\"M130 77L135.9 79.7L135.9 74.3Z\"/></g><text x=\"210\" y=\"71\" text-anchor=\"middle\" class=\"gl-s\">lo llama: fila 1, fila 2...</text></svg>"
+   },
+   "caption": {
+    "en": "You pass it once; it is called when there is a row to handle.",
+    "es": "Lo pasás una vez; lo llaman cuando hay una fila para tratar."
+   }
+  },
+  "term": {
+   "en": "Callback",
+   "es": "Callback"
+  },
+  "slug": "jdbc-callbacks"
+ },
+ {
+  "id": "row-mapper",
+  "short": {
+   "en": "A callback that receives one row and returns one object. With it, `query` returns a list.",
+   "es": "Un callback que recibe una fila y devuelve un objeto. Con él, `query` devuelve una lista."
+  },
+  "more": {
+   "en": "Its method is `mapRow(rs, rowNum)`, and it does not call `next()`. It usually keeps nothing between two rows, so the same one serves many queries.",
+   "es": "Su método es `mapRow(rs, rowNum)`, y no llama a `next()`. En general no guarda nada entre dos filas, así que el mismo sirve para muchas consultas."
+  },
+  "match": {
+   "en": [
+    "RowMapper"
+   ],
+   "es": [
+    "RowMapper"
+   ]
+  },
+  "see": [
+   "callback",
+   "result-set-extractor"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "RowMapper",
+   "es": "RowMapper"
+  },
+  "slug": "jdbc-callbacks"
+ },
+ {
+  "id": "result-set-extractor",
+  "term": {
+   "en": "ResultSetExtractor",
+   "es": "ResultSetExtractor"
+  },
+  "short": {
+   "en": "A callback that receives the whole result, once, and returns one object made from it.",
+   "es": "Un callback que recibe el resultado entero, una sola vez, y devuelve un objeto armado con él."
+  },
+  "more": {
+   "en": "Its method is `extractData(rs)`. It calls `next()` itself, and does not close the result: `JdbcTemplate` does that.",
+   "es": "Su método es `extractData(rs)`. Él mismo llama a `next()`, y no cierra el resultado: de eso se ocupa `JdbcTemplate`."
+  },
+  "match": {
+   "en": [
+    "ResultSetExtractor"
+   ],
+   "es": [
+    "ResultSetExtractor"
+   ]
+  },
+  "see": [
+   "callback",
+   "row-mapper"
+  ],
+  "scene": 1,
+  "slug": "jdbc-callbacks"
+ },
+ {
+  "id": "row-callback-handler",
+  "term": {
+   "en": "RowCallbackHandler",
+   "es": "RowCallbackHandler"
+  },
+  "short": {
+   "en": "A callback that receives one row, does something with it and returns nothing.",
+   "es": "Un callback que recibe una fila, hace algo con ella y no devuelve nada."
+  },
+  "more": {
+   "en": "Its method is `processRow(rs)`. It is for writing each row somewhere, or for keeping a count inside the callback itself.",
+   "es": "Su método es `processRow(rs)`. Sirve para escribir cada fila en algún lado, o para llevar una cuenta adentro del propio callback."
+  },
+  "match": {
+   "en": [
+    "RowCallbackHandler"
+   ],
+   "es": [
+    "RowCallbackHandler"
+   ]
+  },
+  "see": [
+   "callback",
+   "row-mapper"
+  ],
+  "scene": 2,
+  "slug": "jdbc-callbacks"
+ },
+ {
+  "id": "data-access-exception",
+  "short": {
+   "en": "The root of the exceptions with which Spring reports a problem with the data. It is unchecked, and each child class names one kind of problem.",
+   "es": "La raíz de las excepciones con las que Spring avisa un problema con los datos. Es sin chequear, y cada clase hija nombra un tipo de problema."
+  },
+  "more": {
+   "en": "It does not depend on the database or on the technology used to reach it. With `JdbcTemplate`, the template translates. In other technologies, the documentation recommends marking the class with `@Repository` so that its exceptions are translated.",
+   "es": "No depende de la base ni de la tecnología con la que se llega a ella. Con `JdbcTemplate`, traduce el template. En otras tecnologías, la documentación recomienda marcar la clase con `@Repository` para que sus excepciones se traduzcan."
+  },
+  "match": {
+   "en": [
+    "DataAccessException"
+   ],
+   "es": [
+    "DataAccessException"
+   ]
+  },
+  "see": [
+   "jdbc-template"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "DataAccessException",
+   "es": "DataAccessException"
+  },
+  "slug": "data-access-exceptions"
+ },
+ {
+  "id": "embedded-database",
+  "short": {
+   "en": "A database that runs inside the process of your program, usually in memory. It starts with the context and disappears with it.",
+   "es": "Una base que corre adentro del proceso de tu programa, en general en memoria. Arranca con el contexto y desaparece con él."
+  },
+  "more": {
+   "en": "`EmbeddedDatabaseBuilder` creates it and runs its scripts. Spring supports HSQL, H2 and Derby; if you do not choose one, it takes HSQL.",
+   "es": "`EmbeddedDatabaseBuilder` la crea y corre sus scripts. Spring admite HSQL, H2 y Derby; si no elegís una, toma HSQL."
+  },
+  "match": {
+   "en": [
+    "embedded database",
+    "embedded databases"
+   ],
+   "es": [
+    "base embebida",
+    "bases embebidas"
+   ]
+  },
+  "see": [
+   "data-source",
+   "sql-annotation"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Embedded database",
+   "es": "Base embebida"
+  },
+  "slug": "database-tests"
+ },
+ {
+  "id": "sql-annotation",
+  "term": {
+   "en": "@Sql",
+   "es": "@Sql"
+  },
+  "short": {
+   "en": "It says which SQL scripts run around a test. It goes on a method, or on the class for all its tests.",
+   "es": "Dice qué scripts de SQL corren alrededor de un test. Va en un método, o en la clase para todos sus tests."
+  },
+  "more": {
+   "en": "By default they run before each test, and the one of a method replaces the one of the class. If it names no script, Spring looks for one with the name of the class or of the method, and fails if there is none.",
+   "es": "Por defecto corren antes de cada test, y el de un método reemplaza al de la clase. Si no nombra ningún script, Spring busca uno con el nombre de la clase o del método, y falla si no hay."
+  },
+  "match": {
+   "en": [
+    "@Sql"
+   ],
+   "es": [
+    "@Sql"
+   ]
+  },
+  "see": [
+   "embedded-database",
+   "integration-test"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 92\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"14\" text-anchor=\"start\" class=\"gl-s\">for each test</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"56\" y=\"40.4\" text-anchor=\"middle\" class=\"gl-b\">scripts</text><text x=\"56\" y=\"52.9\" text-anchor=\"middle\">before</text></g><g class=\"gl-arrow\"><path d=\"M104 43L126 43\"/><path class=\"gl-head\" d=\"M130 43L124.1 40.3L124.1 45.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"132\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"180\" y=\"46.6\" text-anchor=\"middle\" class=\"gl-b\">the test</text></g><g class=\"gl-arrow\"><path d=\"M228 43L250 43\"/><path class=\"gl-head\" d=\"M254 43L248.1 40.3L248.1 45.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"256\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"304\" y=\"40.4\" text-anchor=\"middle\" class=\"gl-b\">scripts</text><text x=\"304\" y=\"52.9\" text-anchor=\"middle\">after</text></g><text x=\"56\" y=\"78\" text-anchor=\"middle\" class=\"gl-s\">by default</text><text x=\"290\" y=\"78\" text-anchor=\"middle\" class=\"gl-s gl-m\">AFTER_TEST_METHOD</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 92\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"14\" text-anchor=\"start\" class=\"gl-s\">para cada test</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"56\" y=\"40.4\" text-anchor=\"middle\" class=\"gl-b\">scripts</text><text x=\"56\" y=\"52.9\" text-anchor=\"middle\">antes</text></g><g class=\"gl-arrow\"><path d=\"M104 43L126 43\"/><path class=\"gl-head\" d=\"M130 43L124.1 40.3L124.1 45.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"132\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"180\" y=\"46.6\" text-anchor=\"middle\" class=\"gl-b\">el test</text></g><g class=\"gl-arrow\"><path d=\"M228 43L250 43\"/><path class=\"gl-head\" d=\"M254 43L248.1 40.3L248.1 45.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"256\" y=\"26\" width=\"96\" height=\"34\" rx=\"4\"/><text x=\"304\" y=\"40.4\" text-anchor=\"middle\" class=\"gl-b\">scripts</text><text x=\"304\" y=\"52.9\" text-anchor=\"middle\">después</text></g><text x=\"56\" y=\"78\" text-anchor=\"middle\" class=\"gl-s\">por defecto</text><text x=\"290\" y=\"78\" text-anchor=\"middle\" class=\"gl-s gl-m\">AFTER_TEST_METHOD</text></svg>"
+   },
+   "caption": {
+    "en": "The same three steps are repeated for each test.",
+    "es": "Los mismos tres pasos se repiten para cada test."
+   }
+  },
+  "slug": "database-tests"
+ },
+ {
+  "id": "transaction",
+  "short": {
+   "en": "A group of changes in the database that count all together or not at all.",
+   "es": "Un grupo de cambios en la base que valen todos o ninguno."
+  },
+  "more": {
+   "en": "It opens, the changes are made, and it ends in one of two ways: a commit, which confirms them, or a rollback, which undoes them. In Spring you declare it with `@Transactional`.",
+   "es": "Se abre, se hacen los cambios, y termina de una de dos maneras: un commit, que los confirma, o un rollback, que los deshace. En Spring se declara con `@Transactional`."
+  },
+  "match": {
+   "en": [
+    "transaction",
+    "transactions",
+    "@Transactional"
+   ],
+   "es": [
+    "transacción",
+    "transacciones",
+    "@Transactional"
+   ]
+  },
+  "see": [
+   "transaction-manager",
+   "commit"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Transaction",
+   "es": "Transacción"
+  },
+  "slug": "transactional"
+ },
+ {
+  "id": "transaction-manager",
+  "short": {
+   "en": "The bean that opens, confirms and undoes the transactions. The proxy asks it.",
+   "es": "El bean que abre, confirma y deshace las transacciones. El proxy se lo pide."
+  },
+  "more": {
+   "en": "Its interface is `PlatformTransactionManager`, and each way of getting to the data has its own. For JDBC with one `DataSource` it is `DataSourceTransactionManager`.",
+   "es": "Su interfaz es `PlatformTransactionManager`, y cada manera de llegar a los datos tiene el suyo. Para JDBC con un `DataSource` es `DataSourceTransactionManager`."
+  },
+  "match": {
+   "en": [
+    "transaction manager",
+    "transaction managers",
+    "PlatformTransactionManager",
+    "DataSourceTransactionManager"
+   ],
+   "es": [
+    "transaction manager",
+    "transaction managers",
+    "PlatformTransactionManager",
+    "DataSourceTransactionManager"
+   ]
+  },
+  "see": [
+   "transaction",
+   "proxy"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Transaction manager",
+   "es": "Transaction manager"
+  },
+  "slug": "transactional"
+ },
+ {
+  "id": "commit",
+  "short": {
+   "en": "The end of a transaction that went well: its changes are confirmed all at once, and can no longer be undone.",
+   "es": "El final de una transacción que salió bien: sus cambios se confirman todos a la vez, y ya no se pueden deshacer."
+  },
+  "more": {
+   "en": "With `@Transactional` you do not write it: the proxy asks for it when your method returns.",
+   "es": "Con `@Transactional` no lo escribís: lo pide el proxy cuando tu método vuelve."
+  },
+  "match": {
+   "en": [
+    "commit",
+    "commits"
+   ],
+   "es": [
+    "commit",
+    "commits"
+   ]
+  },
+  "see": [
+   "transaction",
+   "transaction-manager"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Commit",
+   "es": "Commit"
+  },
+  "slug": "transactional"
+ },
+ {
+  "id": "propagation",
+  "short": {
+   "en": "What a transactional method does when it is called: join the transaction that is open, open its own, or work without one.",
+   "es": "Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna."
+  },
+  "more": {
+   "en": "It is written in the annotation, `@Transactional(propagation = ...)`, and it is the choice of the method that is called, not of the one that calls. It has seven values; `REQUIRED` is the default.",
+   "es": "Se escribe en la anotación, `@Transactional(propagation = ...)`, y la elige el método al que llaman, no el que llama. Tiene siete valores; `REQUIRED` es el que vale por defecto."
+  },
+  "match": {
+   "en": [
+    "propagation"
+   ],
+   "es": [
+    "propagación"
+   ]
+  },
+  "see": [
+   "transaction",
+   "self-invocation"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Propagation",
+   "es": "Propagación"
+  },
+  "slug": "propagation"
+ },
+ {
+  "id": "rollback",
+  "short": {
+   "en": "To undo everything that was written in a transaction, so that the database stays as it was before it.",
+   "es": "Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella."
+  },
+  "more": {
+   "en": "With `@Transactional`, the proxy asks for it when a `RuntimeException` or an `Error` leaves the method. `rollbackFor` and `noRollbackFor` change for which exceptions.",
+   "es": "Con `@Transactional`, lo pide el proxy cuando sale del método una `RuntimeException` o un `Error`. `rollbackFor` y `noRollbackFor` cambian por qué excepciones."
+  },
+  "match": {
+   "en": [
+    "rollback",
+    "rollbacks"
+   ],
+   "es": [
+    "rollback",
+    "rollbacks"
+   ]
+  },
+  "see": [
+   "transaction",
+   "commit",
+   "checked-exception"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Rollback",
+   "es": "Rollback"
+  },
+  "slug": "rollback"
+ },
+ {
+  "id": "checked-exception",
+  "term": {
+   "en": "Checked exception",
+   "es": "Excepción chequeada"
+  },
+  "short": {
+   "en": "An exception that the compiler makes you catch or declare with `throws`. The ones that extend `RuntimeException` or `Error` are unchecked: they ask for nothing.",
+   "es": "Una excepción que el compilador te obliga a atrapar o a declarar con `throws`. Las que extienden `RuntimeException` o `Error` son sin chequear: no piden nada."
+  },
+  "more": {
+   "en": "It is a distinction of Java, and Spring uses it to decide what happens with a transaction when nobody gave it another rule.",
+   "es": "Es una distinción de Java, y Spring la usa para decidir qué pasa con una transacción cuando nadie le dio otra regla."
+  },
+  "match": {
+   "en": [
+    "checked exception",
+    "checked exceptions",
+    "unchecked exception",
+    "unchecked exceptions"
+   ],
+   "es": [
+    "excepción chequeada",
+    "excepciones chequeadas",
+    "excepción sin chequear",
+    "excepciones sin chequear"
+   ]
+  },
+  "see": [
+   "rollback"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">checked: in color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">unchecked: the rest</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">chequeadas: en color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">sin chequear: el resto</text></svg>"
+   },
+   "caption": {
+    "en": "Every subclass of `Exception` is checked, except the ones that go through `RuntimeException`.",
+    "es": "Toda subclase de `Exception` es chequeada, salvo las que pasan por `RuntimeException`."
+   }
+  },
+  "slug": "rollback"
+ },
+ {
+  "id": "test-managed-transaction",
+  "term": {
+   "en": "Transaction of the test",
+   "es": "Transacción del test"
+  },
+  "short": {
+   "en": "The one that Spring opens before a test with `@Transactional` and closes after it, with a rollback if nobody asks for something else.",
+   "es": "La que Spring abre antes de un test con `@Transactional` y cierra después, con un rollback si nadie pide otra cosa."
+  },
+  "more": {
+   "en": "The documentation calls it test-managed transaction. On the class, the annotation is valid for each of its tests. The `@BeforeEach` and `@AfterEach` methods run inside it; the `@BeforeAll` and `@AfterAll` ones, outside.",
+   "es": "La documentación la llama test-managed transaction. En la clase, la anotación vale para cada uno de sus tests. Los métodos `@BeforeEach` y `@AfterEach` corren adentro; los `@BeforeAll` y `@AfterAll`, afuera."
+  },
+  "match": {
+   "en": [
+    "transaction of the test",
+    "test-managed transaction"
+   ],
+   "es": [
+    "transacción del test",
+    "test-managed transaction"
+   ]
+  },
+  "see": [
+   "transaction",
+   "test-commit",
+   "test-rollback"
+  ],
+  "scene": 1,
+  "slug": "test-transactions"
+ },
+ {
+  "id": "test-commit",
+  "term": {
+   "en": "@Commit",
+   "es": "@Commit"
+  },
+  "short": {
+   "en": "On a transactional test, it asks for its transaction to be confirmed at the end, so that the data stays.",
+   "es": "En un test transaccional, pide que su transacción se confirme al final, para que los datos queden."
+  },
+  "more": {
+   "en": "It is the same as `@Rollback(false)`. It goes on a method or on the class.",
+   "es": "Es lo mismo que `@Rollback(false)`. Va en un método o en la clase."
+  },
+  "match": {
+   "en": [
+    "@Commit"
+   ],
+   "es": [
+    "@Commit"
+   ]
+  },
+  "see": [
+   "test-managed-transaction",
+   "test-rollback"
+  ],
+  "scene": 2,
+  "slug": "test-transactions"
+ },
+ {
+  "id": "test-rollback",
+  "term": {
+   "en": "@Rollback",
+   "es": "@Rollback"
+  },
+  "short": {
+   "en": "On a transactional test, it says whether its transaction is undone at the end. Its value is `true` if you do not write it.",
+   "es": "En un test transaccional, dice si su transacción se deshace al final. Su valor es `true` si no lo escribís."
+  },
+  "more": {
+   "en": "On a method, it wins over what the class says. It does not open a transaction: that is what `@Transactional` does.",
+   "es": "En un método, le gana a lo que diga la clase. No abre una transacción: eso lo hace `@Transactional`."
+  },
+  "match": {
+   "en": [
+    "@Rollback"
+   ],
+   "es": [
+    "@Rollback"
+   ]
+  },
+  "see": [
+   "test-managed-transaction",
+   "test-commit"
+  ],
+  "scene": 1,
+  "slug": "test-transactions"
+ },
+ {
+  "id": "spring-boot",
+  "short": {
+   "en": "A layer over Spring that takes decisions by default: it looks at your libraries and your properties, and declares the beans that usually go with them.",
+   "es": "Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus propiedades, y declara los beans que suelen ir con ellas."
+  },
+  "more": {
+   "en": "The container is the one of Spring, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.",
+   "es": "El contenedor es el de Spring, y no se genera código. Boot además agrupa las bibliotecas que van juntas, y puede empaquetar la aplicación en un archivo que arranca solo, con su servidor web adentro."
+  },
+  "match": {
+   "en": [
+    "Spring Boot",
+    "Boot"
+   ],
+   "es": [
+    "Spring Boot",
+    "Boot"
+   ]
+  },
+  "see": [
+   "spring-boot-application",
+   "auto-configuration",
+   "starter"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Spring Boot",
+   "es": "Spring Boot"
+  },
+  "slug": "why-boot"
+ },
+ {
+  "id": "spring-boot-application",
+  "term": {
+   "en": "@SpringBootApplication",
+   "es": "@SpringBootApplication"
+  },
+  "short": {
+   "en": "The annotation of the main class. It is three in one: `@SpringBootConfiguration`, `@EnableAutoConfiguration` and `@ComponentScan`.",
+   "es": "La anotación de la clase principal. Son tres en una: `@SpringBootConfiguration`, `@EnableAutoConfiguration` y `@ComponentScan`."
+  },
+  "more": {
+   "en": "The main class goes in the package that is above the others, because its scan starts from there. `scanBasePackages` says another one.",
+   "es": "La clase principal va en el paquete que está arriba de los demás, porque su recorrido sale de ahí. Con `scanBasePackages` se dice otro."
+  },
+  "match": {
+   "en": [
+    "@SpringBootApplication",
+    "@SpringBootConfiguration"
+   ],
+   "es": [
+    "@SpringBootApplication",
+    "@SpringBootConfiguration"
+   ]
+  },
+  "see": [
+   "spring-boot",
+   "component-scanning",
+   "auto-configuration"
+  ],
+  "scene": 2,
+  "slug": "why-boot"
+ },
+ {
+  "id": "starter",
+  "short": {
+   "en": "A library without code: a list of others that go together. You write one line, and all of them come.",
+   "es": "Una biblioteca sin código: una lista de otras que van juntas. Escribís una línea, y vienen todas."
+  },
+  "more": {
+   "en": "Those of Boot are called `spring-boot-starter-` and a subject, such as `json` or `test`. A starter made by others usually puts its own name first.",
+   "es": "Los de Boot se llaman `spring-boot-starter-` y un tema, como `json` o `test`. Un starter hecho por otros suele poner primero su propio nombre."
+  },
+  "match": {
+   "en": [
+    "starter",
+    "starters"
+   ],
+   "es": [
+    "starter",
+    "starters"
+   ]
+  },
+  "see": [
+   "bom",
+   "spring-boot"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Starter",
+   "es": "Starter"
+  },
+  "slug": "dependency-management"
+ },
+ {
+  "id": "bom",
+  "short": {
+   "en": "A `pom.xml` that only has a list of libraries with their versions. The one of Boot is `spring-boot-dependencies`.",
+   "es": "Un `pom.xml` que solo tiene una lista de bibliotecas con sus versiones. El de Boot es `spring-boot-dependencies`."
+  },
+  "more": {
+   "en": "It stands for bill of materials. It adds no library to your project: it says which version comes when you ask for one, or when another one brings it.",
+   "es": "Son las iniciales de bill of materials, lista de materiales. No agrega ninguna biblioteca a tu proyecto: dice qué versión viene cuando pedís una, o cuando la trae otra."
+  },
+  "match": {
+   "en": [
+    "BOM"
+   ],
+   "es": [
+    "BOM"
+   ]
+  },
+  "see": [
+   "starter"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "BOM",
+   "es": "BOM"
+  },
+  "slug": "dependency-management"
+ },
+ {
+  "id": "maven-property",
+  "term": {
+   "en": "Maven property",
+   "es": "Propiedad de Maven"
+  },
+  "short": {
+   "en": "A name with its value, written in the section `properties` of a `pom.xml`. The rest of the file uses it as `${name}`.",
+   "es": "Un nombre con su valor, escrito en la sección `properties` de un `pom.xml`. El resto del archivo lo usa como `${nombre}`."
+  },
+  "more": {
+   "en": "Maven reads it when it builds the project. It is not one of those of `application.properties`, which Spring reads when the application starts.",
+   "es": "Maven la lee cuando construye el proyecto. No es una de las de `application.properties`, que Spring lee cuando arranca la aplicación."
+  },
+  "match": {
+   "en": [
+    "Maven property",
+    "Maven properties"
+   ],
+   "es": [
+    "propiedad de Maven",
+    "propiedades de Maven"
+   ]
+  },
+  "skip": {
+   "en": [
+    "Its property fills it",
+    "nobody reads the property",
+    "the property says 2.1.214",
+    "The one of the property",
+    "their values in properties",
+    "a property of yours",
+    "one more property that nobody reads",
+    "The property is the same",
+    "The property is there, and it changed",
+    "with the properties of the BOM",
+    "versions, properties and plugins",
+    "a property changes a version",
+    "a property of the project",
+    "apart, with its own properties",
+    "a property that nobody reads",
+    "in the dependency wins",
+    "comes from the dependency",
+    "the dependency has no version",
+    "in the dependency or in a list"
+   ],
+   "es": [
+    "Su propiedad lo completa",
+    "la propiedad no la lee nadie",
+    "la propiedad dice 2.1.214",
+    "La de la propiedad",
+    "sus valores en propiedades",
+    "una propiedad tuya",
+    "una propiedad más que no lee nadie",
+    "La propiedad es la misma",
+    "La propiedad está, y no cambió",
+    "con las propiedades del BOM",
+    "versiones, propiedades y plugins",
+    "una propiedad cambia una versión",
+    "una propiedad del proyecto",
+    "una propiedad que nadie lee",
+    "escribís en la dependencia",
+    "sale de la dependencia",
+    "la dependencia no tiene versión",
+    "en la dependencia o en una lista"
+   ]
+  },
+  "see": [
+   "bom",
+   "property"
+  ],
+  "scene": 2,
+  "slug": "dependency-management"
+ },
+ {
+  "id": "configuration-properties",
+  "short": {
+   "en": "The annotation of a class that receives together all the properties of a prefix, each one in its field and with its type.",
+   "es": "La anotación de una clase que recibe juntas todas las propiedades de un prefijo, cada una en su campo y con su tipo."
+  },
+  "more": {
+   "en": "It does not make the class a bean. That is done by `@EnableConfigurationProperties`, which names the class, by `@ConfigurationPropertiesScan`, which looks for them, or by `@Component`.",
+   "es": "No convierte la clase en un bean. Eso lo hace `@EnableConfigurationProperties`, que nombra la clase, `@ConfigurationPropertiesScan`, que las busca, o `@Component`."
+  },
+  "match": {
+   "en": [
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties"
+   ],
+   "es": [
+    "@ConfigurationProperties",
+    "@EnableConfigurationProperties"
+   ]
+  },
+  "see": [
+   "relaxed-binding",
+   "property",
+   "value"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "@ConfigurationProperties",
+   "es": "@ConfigurationProperties"
+  },
+  "slug": "boot-properties"
+ },
+ {
+  "id": "application-properties",
+  "term": {
+   "en": "application.properties",
+   "es": "application.properties"
+  },
+  "short": {
+   "en": "The file of properties that Boot looks for by its name when it starts. It can also be written in YAML, as `application.yml`.",
+   "es": "El archivo de propiedades que Boot busca por su nombre al arrancar. También se puede escribir en YAML, como `application.yml`."
+  },
+  "more": {
+   "en": "For each active profile Boot also looks for `application-{profile}.properties`, and its values win over the ones of the file without a profile.",
+   "es": "Por cada perfil activo Boot busca además `application-{profile}.properties`, y sus valores les ganan a los del archivo sin perfil."
+  },
+  "match": {
+   "en": [
+    "application.properties",
+    "application.yml"
+   ],
+   "es": [
+    "application.properties",
+    "application.yml"
+   ]
+  },
+  "see": [
+   "property-source",
+   "environment",
+   "profile"
+  ],
+  "scene": 0,
+  "slug": "boot-properties"
+ },
+ {
+  "id": "relaxed-binding",
+  "term": {
+   "en": "Relaxed binding",
+   "es": "Relaxed binding"
+  },
+  "short": {
+   "en": "The rule by which Boot accepts several ways to write a key: `fee.due-day`, `fee.dueDay`, `fee.due_day` or `FEE_DUEDAY` reach the same field.",
+   "es": "La regla por la que Boot acepta varias maneras de escribir una clave: `fee.due-day`, `fee.dueDay`, `fee.due_day` o `FEE_DUEDAY` llegan al mismo campo."
+  },
+  "more": {
+   "en": "It holds for `@ConfigurationProperties`. With `@Value` it is limited: it works if the key is asked for in lower case and with hyphens.",
+   "es": "Vale para `@ConfigurationProperties`. Con `@Value` es limitada: funciona si la clave se pide en minúsculas y con guiones."
+  },
+  "match": {
+   "en": [
+    "relaxed binding"
+   ],
+   "es": [
+    "relaxed binding"
+   ]
+  },
+  "see": [
+   "configuration-properties",
+   "value"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 130\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">Four ways, one field</text><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"24\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"38.6\" text-anchor=\"middle\">fee.due-day</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"50\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"64.6\" text-anchor=\"middle\">fee.dueDay</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"76\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"90.6\" text-anchor=\"middle\">fee.due_day</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"102\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"116.6\" text-anchor=\"middle\">FEE_DUEDAY</text></g><g class=\"gl-arrow\"><path d=\"M140 35L242.2 66.8\"/><path class=\"gl-head\" d=\"M246 68L241.1 63.7L239.5 68.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 61L242 71.6\"/><path class=\"gl-head\" d=\"M246 72L240.4 68.8L239.8 74Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 87L242 78.3\"/><path class=\"gl-head\" d=\"M246 78L239.9 75.9L240.3 81.1Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 113L242.2 83.1\"/><path class=\"gl-head\" d=\"M246 82L239.6 81.1L241 86.2Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"248\" y=\"60\" width=\"104\" height=\"30\" rx=\"4\"/><text x=\"300\" y=\"78.6\" text-anchor=\"middle\" class=\"gl-b\">dueDay</text></g></svg>",
+    "es": "<svg viewBox=\"0 0 360 130\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">Cuatro maneras, un campo</text><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"24\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"38.6\" text-anchor=\"middle\">fee.due-day</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"50\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"64.6\" text-anchor=\"middle\">fee.dueDay</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"76\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"90.6\" text-anchor=\"middle\">fee.due_day</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"102\" width=\"130\" height=\"22\" rx=\"4\"/><text x=\"73\" y=\"116.6\" text-anchor=\"middle\">FEE_DUEDAY</text></g><g class=\"gl-arrow\"><path d=\"M140 35L242.2 66.8\"/><path class=\"gl-head\" d=\"M246 68L241.1 63.7L239.5 68.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 61L242 71.6\"/><path class=\"gl-head\" d=\"M246 72L240.4 68.8L239.8 74Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 87L242 78.3\"/><path class=\"gl-head\" d=\"M246 78L239.9 75.9L240.3 81.1Z\"/></g><g class=\"gl-arrow\"><path d=\"M140 113L242.2 83.1\"/><path class=\"gl-head\" d=\"M246 82L239.6 81.1L241 86.2Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"248\" y=\"60\" width=\"104\" height=\"30\" rx=\"4\"/><text x=\"300\" y=\"78.6\" text-anchor=\"middle\" class=\"gl-b\">dueDay</text></g></svg>"
+   },
+   "caption": {
+    "en": "The last one is the way to write it in an environment variable.",
+    "es": "La última es la manera de escribirla en una variable de entorno."
+   }
+  },
+  "slug": "boot-properties"
+ },
+ {
+  "id": "auto-configuration",
+  "short": {
+   "en": "A configuration class that Boot, or a library, offers to every application, and that applies only if its conditions are met.",
+   "es": "Una clase de configuración que Boot, o una biblioteca, le ofrece a toda aplicación, y que se aplica solo si se cumplen sus condiciones."
+  },
+  "more": {
+   "en": "Boot 2.5 finds them by name, in the `META-INF/spring.factories` files, and evaluates them after your own configuration.",
+   "es": "Boot 2.5 las encuentra por su nombre, en los archivos `META-INF/spring.factories`, y las evalúa después de tu propia configuración."
+  },
+  "match": {
+   "en": [
+    "auto-configuration",
+    "auto-configurations"
+   ],
+   "es": [
+    "auto-configuración",
+    "auto-configuraciones"
+   ]
+  },
+  "see": [
+   "condition",
+   "configuration"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Auto-configuration",
+   "es": "Auto-configuración"
+  },
+  "slug": "auto-configuration"
+ },
+ {
+  "id": "condition",
+  "short": {
+   "en": "What a configuration class or a `@Bean` method asks for in order to count: a class, a property, a bean that is there or one that is missing.",
+   "es": "Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una propiedad, un bean que está o uno que falta."
+  },
+  "more": {
+   "en": "It is written with an annotation, such as `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` or `@ConditionalOnMissingBean`. If there are several, all of them have to be met.",
+   "es": "Se escribe con una anotación, como `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` o `@ConditionalOnMissingBean`. Si hay varias, se tienen que cumplir todas."
+  },
+  "match": {
+   "en": [
+    "condition",
+    "conditions"
+   ],
+   "es": [
+    "condición",
+    "condiciones"
+   ]
+  },
+  "see": [
+   "auto-configuration",
+   "conditions-report"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Condition",
+   "es": "Condición"
+  },
+  "slug": "auto-configuration"
+ },
+ {
+  "id": "conditions-report",
+  "term": {
+   "en": "Conditions report",
+   "es": "Informe de condiciones"
+  },
+  "short": {
+   "en": "What Boot wrote down at startup: which conditions it evaluated, which ones were met, and why.",
+   "es": "Lo que Boot anotó al arrancar: qué condiciones evaluó, cuáles se cumplieron, y por qué."
+  },
+  "more": {
+   "en": "It comes out in the log if you start the application with `--debug`. In the code it is a `ConditionEvaluationReport`.",
+   "es": "Sale en el log si arrancás la aplicación con `--debug`. En el código es un `ConditionEvaluationReport`."
+  },
+  "match": {
+   "en": [
+    "conditions report"
+   ],
+   "es": [
+    "informe de condiciones"
+   ]
+  },
+  "see": [
+   "condition"
+  ],
+  "scene": 1,
+  "slug": "auto-configuration"
+ },
+ {
+  "id": "connection-pool",
+  "term": {
+   "en": "Connection pool",
+   "es": "Pool de conexiones"
+  },
+  "short": {
+   "en": "A `DataSource` that keeps connections open and lends them: whoever finishes returns theirs, and it serves the next one.",
+   "es": "Un `DataSource` que tiene conexiones abiertas y las presta: quien termina devuelve la suya, y le sirve al siguiente."
+  },
+  "more": {
+   "en": "Boot 2.5 prefers HikariCP, which comes with the JDBC starter. Its own settings begin with `spring.datasource.hikari`.",
+   "es": "Boot 2.5 prefiere HikariCP, que viene con el starter de JDBC. Sus ajustes propios empiezan con `spring.datasource.hikari`."
+  },
+  "match": {
+   "en": [
+    "pool",
+    "connection pool"
+   ],
+   "es": [
+    "pool",
+    "pool de conexiones"
+   ]
+  },
+  "see": [
+   "data-source",
+   "auto-configuration"
+  ],
+  "scene": 0,
+  "slug": "override-boot"
+ },
+ {
+  "id": "jpa",
+  "short": {
+   "en": "The standard of Java for saving objects in the tables of a database: some annotations and some interfaces.",
+   "es": "El estándar de Java para guardar objetos en las tablas de una base de datos: unas anotaciones y unas interfaces."
+  },
+  "more": {
+   "en": "By itself it does nothing: a library has to implement it. The starter of Boot brings Hibernate.",
+   "es": "Solo no hace nada: lo tiene que implementar una biblioteca. El starter de Boot trae Hibernate."
+  },
+  "match": {
+   "en": [
+    "JPA"
+   ],
+   "es": [
+    "JPA"
+   ]
+  },
+  "see": [
+   "entity",
+   "hibernate"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "JPA",
+   "es": "JPA"
+  },
+  "slug": "jpa-with-boot"
+ },
+ {
+  "id": "hibernate",
+  "term": {
+   "en": "Hibernate",
+   "es": "Hibernate"
+  },
+  "short": {
+   "en": "A library that implements JPA: it reads the annotations of your entities and writes the SQL.",
+   "es": "Una biblioteca que implementa JPA: lee las anotaciones de tus entidades y escribe el SQL."
+  },
+  "more": {
+   "en": "It comes with the starter of JPA. Your classes do not need to name it: they use what the standard says.",
+   "es": "Viene con el starter de JPA. Tus clases no necesitan nombrarla: usan lo que dice el estándar."
+  },
+  "match": {
+   "en": [
+    "Hibernate"
+   ],
+   "es": [
+    "Hibernate"
+   ]
+  },
+  "see": [
+   "jpa"
+  ],
+  "scene": 0,
+  "slug": "jpa-with-boot"
+ },
+ {
+  "id": "entity",
+  "short": {
+   "en": "A class marked with `@Entity`: each one of its objects can be saved as a row of a table.",
+   "es": "Una clase marcada con `@Entity`: cada uno de sus objetos se puede guardar como una fila de una tabla."
+  },
+  "more": {
+   "en": "It has a key, marked with `@Id`, and a constructor without arguments. It is not a bean: your code or JPA creates its objects, not the container.",
+   "es": "Tiene una clave, marcada con `@Id`, y un constructor sin argumentos. No es un bean: a sus objetos los crea tu código o JPA, no el contenedor."
+  },
+  "match": {
+   "en": [
+    "entity",
+    "entities"
+   ],
+   "es": [
+    "entidad",
+    "entidades"
+   ]
+  },
+  "see": [
+   "jpa",
+   "entity-manager"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Entity",
+   "es": "Entidad"
+  },
+  "slug": "jpa-with-boot"
+ },
+ {
+  "id": "entity-manager",
+  "short": {
+   "en": "The interface of JPA that saves, finds and deletes entities. Inside a transaction it manages them: it writes their changes before the commit.",
+   "es": "La interfaz de JPA que guarda, busca y borra entidades. Adentro de una transacción las administra: escribe sus cambios antes del commit."
+  },
+  "more": {
+   "en": "You ask for it with `@PersistenceContext`. What you receive can be shared by all the calls: in each transaction it uses the `EntityManager` of that transaction.",
+   "es": "Lo pedís con `@PersistenceContext`. Lo que recibís lo pueden compartir todas las llamadas: en cada transacción usa el `EntityManager` de esa transacción."
+  },
+  "match": {
+   "en": [
+    "EntityManager"
+   ],
+   "es": [
+    "EntityManager"
+   ]
+  },
+  "see": [
+   "entity",
+   "transaction"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"4\" y=\"32\" width=\"90\" height=\"32\" rx=\"4\"/><text x=\"49\" y=\"51.6\" text-anchor=\"middle\">object</text></g><g class=\"gl-arrow\"><path d=\"M94 42L120 42\"/><path class=\"gl-head\" d=\"M124 42L118.1 39.3L118.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M126 56L100 56\"/><path class=\"gl-head\" d=\"M96 56L101.9 58.7L101.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"126\" y=\"32\" width=\"112\" height=\"32\" rx=\"4\"/><text x=\"182\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-b\">EntityManager</text></g><g class=\"gl-arrow\"><path d=\"M238 42L264 42\"/><path class=\"gl-head\" d=\"M268 42L262.1 39.3L262.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M270 56L244 56\"/><path class=\"gl-head\" d=\"M240 56L245.9 58.7L245.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"270\" y=\"32\" width=\"84\" height=\"32\" rx=\"4\"/><text x=\"312\" y=\"51.6\" text-anchor=\"middle\">row</text></g><text x=\"180\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">persist: from the object to the row</text><text x=\"180\" y=\"86\" text-anchor=\"middle\" class=\"gl-s\">find: from the row to the object</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"4\" y=\"32\" width=\"90\" height=\"32\" rx=\"4\"/><text x=\"49\" y=\"51.6\" text-anchor=\"middle\">objeto</text></g><g class=\"gl-arrow\"><path d=\"M94 42L120 42\"/><path class=\"gl-head\" d=\"M124 42L118.1 39.3L118.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M126 56L100 56\"/><path class=\"gl-head\" d=\"M96 56L101.9 58.7L101.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"126\" y=\"32\" width=\"112\" height=\"32\" rx=\"4\"/><text x=\"182\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-b\">EntityManager</text></g><g class=\"gl-arrow\"><path d=\"M238 42L264 42\"/><path class=\"gl-head\" d=\"M268 42L262.1 39.3L262.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M270 56L244 56\"/><path class=\"gl-head\" d=\"M240 56L245.9 58.7L245.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"270\" y=\"32\" width=\"84\" height=\"32\" rx=\"4\"/><text x=\"312\" y=\"51.6\" text-anchor=\"middle\">fila</text></g><text x=\"180\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">persist: del objeto a la fila</text><text x=\"180\" y=\"86\" text-anchor=\"middle\" class=\"gl-s\">find: de la fila al objeto</text></svg>"
+   },
+   "caption": {
+    "en": "It is in the middle, and it takes the data both ways.",
+    "es": "Está en el medio, y lleva los datos para los dos lados."
+   }
+  },
+  "term": {
+   "en": "EntityManager",
+   "es": "EntityManager"
+  },
+  "slug": "jpa-with-boot"
+ },
+ {
+  "id": "repository",
+  "short": {
+   "en": "The object with which the application saves and finds its entities. With Spring Data you only write its interface.",
+   "es": "El objeto con el que la aplicación guarda y busca sus entidades. Con Spring Data escribís solo su interfaz."
+  },
+  "more": {
+   "en": "The interface extends `Repository` or one of those that extend it: `CrudRepository`, `PagingAndSortingRepository` or `JpaRepository`. The object is a proxy, created at startup.",
+   "es": "La interfaz extiende `Repository` o alguna de las que la extienden: `CrudRepository`, `PagingAndSortingRepository` o `JpaRepository`. El objeto es un proxy, creado al arrancar."
+  },
+  "match": {
+   "en": [
+    "repository",
+    "repositories"
+   ],
+   "es": [
+    "repositorio",
+    "repositorios"
+   ]
+  },
+  "see": [
+   "entity",
+   "proxy",
+   "derived-query"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Repository",
+   "es": "Repositorio"
+  },
+  "slug": "data-repositories"
+ },
+ {
+  "id": "derived-query",
+  "term": {
+   "en": "Derived query",
+   "es": "Consulta derivada"
+  },
+  "short": {
+   "en": "The query that Spring Data makes from the name of a method, such as `findByMemberAndPaidFalse`.",
+   "es": "La consulta que Spring Data arma con el nombre de un método, como `findByMemberAndPaidFalse`."
+  },
+  "more": {
+   "en": "After the first `By` come fields of the entity and keywords: `And`, `Or`, `Between`, `LessThan`, `Like`, `In`, `OrderBy`. It is made at startup.",
+   "es": "Después del primer `By` van campos de la entidad y palabras clave: `And`, `Or`, `Between`, `LessThan`, `Like`, `In`, `OrderBy`. Se arma al arrancar."
+  },
+  "match": {
+   "en": [
+    "derived query",
+    "derived queries"
+   ],
+   "es": [
+    "consulta derivada",
+    "consultas derivadas"
+   ]
+  },
+  "see": [
+   "repository",
+   "query-annotation"
+  ],
+  "scene": 1,
+  "slug": "data-repositories"
+ },
+ {
+  "id": "query-annotation",
+  "term": {
+   "en": "@Query",
+   "es": "@Query"
+  },
+  "short": {
+   "en": "It goes on a method of a repository and has its query written. The name of the method is no longer read.",
+   "es": "Va sobre un método de un repositorio y tiene su consulta escrita. El nombre del método ya no se lee."
+  },
+  "more": {
+   "en": "It is written in JPQL, which names classes and fields; with `nativeQuery = true`, in the SQL of your database.",
+   "es": "Se escribe en JPQL, que nombra clases y campos; con `nativeQuery = true`, en el SQL de tu base."
+  },
+  "match": {
+   "en": [
+    "@Query"
+   ],
+   "es": [
+    "@Query"
+   ]
+  },
+  "see": [
+   "derived-query",
+   "repository"
+  ],
+  "scene": 2,
+  "slug": "data-repositories"
+ },
+ {
+  "id": "enable-jpa-repositories",
+  "term": {
+   "en": "@EnableJpaRepositories",
+   "es": "@EnableJpaRepositories"
+  },
+  "short": {
+   "en": "It goes on a configuration class and tells Spring Data to look for repositories, and in which package.",
+   "es": "Va sobre una clase de configuración y le dice a Spring Data que busque repositorios, y en qué paquete."
+  },
+  "more": {
+   "en": "With Boot you usually do not write it: the auto-configuration already looks for them from the package of the main class down.",
+   "es": "Con Boot casi nunca lo escribís: la auto-configuración ya los busca desde el paquete de la clase principal hacia abajo."
+  },
+  "match": {
+   "en": [
+    "@EnableJpaRepositories"
+   ],
+   "es": [
+    "@EnableJpaRepositories"
+   ]
+  },
+  "see": [
+   "repository",
+   "auto-configuration"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"34\" width=\"122\" height=\"30\" rx=\"4\"/><text x=\"69\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">@EnableJpaRepositories</text></g><g class=\"gl-arrow\"><path d=\"M130 49L160 49\"/><path class=\"gl-head\" d=\"M164 49L158.1 46.3L158.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"166\" y=\"34\" width=\"82\" height=\"30\" rx=\"4\"/><text x=\"207\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-b\">a package</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M248 49L276 49\"/><path class=\"gl-head\" d=\"M280 49L274.1 46.3L274.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"282\" y=\"34\" width=\"70\" height=\"30\" rx=\"4\"/><text x=\"317\" y=\"52.6\" text-anchor=\"middle\">proxies</text></g><text x=\"207\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">interfaces</text><text x=\"317\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">beans</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"34\" width=\"122\" height=\"30\" rx=\"4\"/><text x=\"69\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">@EnableJpaRepositories</text></g><g class=\"gl-arrow\"><path d=\"M130 49L160 49\"/><path class=\"gl-head\" d=\"M164 49L158.1 46.3L158.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"166\" y=\"34\" width=\"82\" height=\"30\" rx=\"4\"/><text x=\"207\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-b\">un paquete</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M248 49L276 49\"/><path class=\"gl-head\" d=\"M280 49L274.1 46.3L274.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"282\" y=\"34\" width=\"70\" height=\"30\" rx=\"4\"/><text x=\"317\" y=\"52.6\" text-anchor=\"middle\">proxies</text></g><text x=\"207\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">interfaces</text><text x=\"317\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">beans</text></svg>"
+   },
+   "caption": {
+    "en": "It goes through the package and makes a bean for each interface of a repository that it finds.",
+    "es": "Recorre el paquete y hace un bean por cada interfaz de un repositorio que encuentra."
+   }
+  },
+  "slug": "data-repositories"
  },
  {
   "id": "embedded-server",
@@ -1562,5 +3707,1566 @@ window.SPRING_GLOSSARY = [
   ],
   "scene": 1,
   "slug": "web-application"
+ },
+ {
+  "id": "dispatcher-servlet",
+  "short": {
+   "en": "The servlet of Spring MVC through which the requests enter. It finds who serves each one, has it called, and answers.",
+   "es": "El servlet de Spring MVC por el que entran los requests. Encuentra quién atiende cada uno, lo hace llamar, y contesta."
+  },
+  "more": {
+   "en": "It does none of those jobs itself: it asks other beans for them, the `HandlerMapping` and the `HandlerAdapter`. Boot declares it and gives it every address.",
+   "es": "No hace ninguno de esos trabajos: se los pide a otros beans, el `HandlerMapping` y el `HandlerAdapter`. Boot lo declara y le da todas las direcciones."
+  },
+  "match": {
+   "en": [
+    "DispatcherServlet"
+   ],
+   "es": [
+    "DispatcherServlet"
+   ]
+  },
+  "see": [
+   "servlet",
+   "handler-mapping"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "DispatcherServlet",
+   "es": "DispatcherServlet"
+  },
+  "slug": "request-path"
+ },
+ {
+  "id": "request",
+  "short": {
+   "en": "What somebody asks a server for over HTTP: a verb, such as GET, an address, some headers and, sometimes, a body.",
+   "es": "Lo que alguien le pide a un servidor por HTTP: un verbo, como GET, una dirección, unas cabeceras y, a veces, un cuerpo."
+  },
+  "more": {
+   "en": "A header is a line with a name and a value. `Accept` says which formats whoever asks can read.",
+   "es": "Una cabecera es una línea con un nombre y un valor. `Accept` dice qué formatos sabe leer quien pide."
+  },
+  "match": {
+   "en": [
+    "request",
+    "requests"
+   ],
+   "es": [
+    "request",
+    "requests"
+   ]
+  },
+  "see": [
+   "response",
+   "dispatcher-servlet"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Request",
+   "es": "Request"
+  },
+  "slug": "request-path"
+ },
+ {
+  "id": "response",
+  "short": {
+   "en": "What the server answers to a request: a number that says how it went, some headers and, almost always, a body.",
+   "es": "Lo que el servidor contesta a un request: un número que dice cómo salió, unas cabeceras y, casi siempre, un cuerpo."
+  },
+  "more": {
+   "en": "The number is the status: 200 is all good, 404 is that the address was not found. The header `Content-Type` says the format of the body.",
+   "es": "El número es el código de estado: 200 es que salió bien, 404 es que no se encontró la dirección. La cabecera `Content-Type` dice el formato del cuerpo."
+  },
+  "match": {
+   "en": [
+    "response",
+    "responses"
+   ],
+   "es": [
+    "response",
+    "responses"
+   ]
+  },
+  "see": [
+   "request",
+   "message-converter"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Response",
+   "es": "Response"
+  },
+  "slug": "request-path"
+ },
+ {
+  "id": "handler-mapping",
+  "short": {
+   "en": "The piece that tells the `DispatcherServlet` who serves a request. The one for the controllers keeps a list of addresses and methods.",
+   "es": "La pieza que le dice al `DispatcherServlet` quién atiende un request. La de los controllers tiene una lista de direcciones y métodos."
+  },
+  "more": {
+   "en": "That one is `RequestMappingHandlerMapping`, and it writes its list at startup, from annotations such as `@GetMapping`. There are others: they are asked in order, until one answers.",
+   "es": "Esa es `RequestMappingHandlerMapping`, y escribe su lista al arrancar, a partir de anotaciones como `@GetMapping`. Hay otras: se les pregunta en orden, hasta que una contesta."
+  },
+  "match": {
+   "en": [
+    "HandlerMapping"
+   ],
+   "es": [
+    "HandlerMapping"
+   ]
+  },
+  "see": [
+   "dispatcher-servlet",
+   "handler-adapter"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "HandlerMapping",
+   "es": "HandlerMapping"
+  },
+  "slug": "request-path"
+ },
+ {
+  "id": "handler-adapter",
+  "term": {
+   "en": "HandlerAdapter",
+   "es": "HandlerAdapter"
+  },
+  "short": {
+   "en": "The piece that calls whoever the `HandlerMapping` chose, so that the `DispatcherServlet` does not need to know how it is done.",
+   "es": "La pieza que llama a quien eligió el `HandlerMapping`, para que el `DispatcherServlet` no tenga que saber cómo se hace."
+  },
+  "more": {
+   "en": "The one for the methods with `@GetMapping` and the like is `RequestMappingHandlerAdapter`. It also has the converters that write what the method returns.",
+   "es": "La de los métodos con `@GetMapping` y parecidas es `RequestMappingHandlerAdapter`. También tiene los conversores que escriben lo que devuelve el método."
+  },
+  "match": {
+   "en": [
+    "HandlerAdapter"
+   ],
+   "es": [
+    "HandlerAdapter"
+   ]
+  },
+  "see": [
+   "handler-mapping",
+   "message-converter"
+  ],
+  "scene": 1,
+  "slug": "request-path"
+ },
+ {
+  "id": "message-converter",
+  "short": {
+   "en": "The piece that writes an object as the body of a response, in one format, or reads it from the body of a request.",
+   "es": "La pieza que escribe un objeto como el cuerpo de una response, en un formato, o lo lee del cuerpo de un request."
+  },
+  "more": {
+   "en": "There are several, and each one says which types and which formats it can handle. If none of them can write the object in a format that `Accept` admits, the response is a 406.",
+   "es": "Hay varias, y cada una dice qué tipos y qué formatos maneja. Si ninguna sabe escribir el objeto en un formato que `Accept` admita, la response es un 406."
+  },
+  "match": {
+   "en": [
+    "HttpMessageConverter",
+    "message converter",
+    "message converters",
+    "converter",
+    "converters"
+   ],
+   "es": [
+    "HttpMessageConverter",
+    "message converter",
+    "message converters",
+    "conversor",
+    "conversores"
+   ]
+  },
+  "see": [
+   "response",
+   "handler-adapter"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "HttpMessageConverter",
+   "es": "HttpMessageConverter"
+  },
+  "slug": "request-path"
+ },
+ {
+  "id": "controller",
+  "short": {
+   "en": "A bean whose methods answer requests. Each one says which path and which verb it answers.",
+   "es": "Un bean cuyos métodos contestan requests. Cada uno dice qué camino y qué verbo contesta."
+  },
+  "more": {
+   "en": "It is marked with `@Controller`, a stereotype, or with `@RestController`, which also sends what each method returns to the body of the response.",
+   "es": "Se marca con `@Controller`, un stereotype, o con `@RestController`, que además manda lo que devuelve cada método al cuerpo de la response."
+  },
+  "match": {
+   "en": [
+    "controller",
+    "controllers",
+    "@Controller",
+    "@RestController"
+   ],
+   "es": [
+    "controller",
+    "controllers",
+    "@Controller",
+    "@RestController"
+   ]
+  },
+  "see": [
+   "stereotype",
+   "path-variable",
+   "request-param"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Controller",
+   "es": "Controller"
+  },
+  "slug": "get-controller"
+ },
+ {
+  "id": "path-variable",
+  "term": {
+   "en": "@PathVariable",
+   "es": "@PathVariable"
+  },
+  "short": {
+   "en": "The annotation of a parameter that takes its value from a piece of the path, the one written between braces.",
+   "es": "La anotación de un parámetro que saca su valor de una pieza del camino, la que está escrita entre llaves."
+  },
+  "more": {
+   "en": "With `/members/{id}`, the address `/members/1` gives a 1 to the parameter `id`.",
+   "es": "Con `/members/{id}`, la dirección `/members/1` le da un 1 al parámetro `id`."
+  },
+  "match": {
+   "en": [
+    "@PathVariable"
+   ],
+   "es": [
+    "@PathVariable"
+   ]
+  },
+  "see": [
+   "request-param",
+   "controller"
+  ],
+  "scene": 0,
+  "slug": "get-controller"
+ },
+ {
+  "id": "request-param",
+  "term": {
+   "en": "@RequestParam",
+   "es": "@RequestParam"
+  },
+  "short": {
+   "en": "The annotation of a parameter that takes its value from the query string, by its name.",
+   "es": "La anotación de un parámetro que saca su valor de la query string, por su nombre."
+  },
+  "more": {
+   "en": "It is required, unless it has a `defaultValue` or says `required = false`. It also reads the data of a form.",
+   "es": "Es obligatorio, salvo que tenga un `defaultValue` o diga `required = false`. También lee los datos de un formulario."
+  },
+  "match": {
+   "en": [
+    "@RequestParam"
+   ],
+   "es": [
+    "@RequestParam"
+   ]
+  },
+  "see": [
+   "query-string",
+   "path-variable"
+  ],
+  "scene": 1,
+  "slug": "get-controller"
+ },
+ {
+  "id": "query-string",
+  "term": {
+   "en": "Query string",
+   "es": "Query string"
+  },
+  "short": {
+   "en": "The part of an address that comes after the `?`: names with their values, joined by `&`.",
+   "es": "La parte de una dirección que viene después del `?`: nombres con su valor, unidos por `&`."
+  },
+  "more": {
+   "en": "It has nothing to do with a query to a database: they only share the word.",
+   "es": "No tiene nada que ver con una consulta a una base de datos: solo comparten la palabra en inglés."
+  },
+  "match": {
+   "en": [
+    "query string"
+   ],
+   "es": [
+    "query string"
+   ]
+  },
+  "see": [
+   "request-param"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 92\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">One address, two parts</text><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"26\" width=\"160\" height=\"28\" rx=\"4\"/><text x=\"88\" y=\"43.6\" text-anchor=\"middle\" class=\"gl-m\">/bookings/search</text></g><text x=\"180\" y=\"45\" text-anchor=\"middle\" class=\"gl-b\">?</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"192\" y=\"26\" width=\"160\" height=\"28\" rx=\"4\"/><text x=\"272\" y=\"43.6\" text-anchor=\"middle\" class=\"gl-b gl-m\">court=2</text></g><text x=\"88\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">the path</text><text x=\"272\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">the query string</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 92\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><text x=\"8\" y=\"16\" text-anchor=\"start\" class=\"gl-s\">Una dirección, dos partes</text><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"26\" width=\"160\" height=\"28\" rx=\"4\"/><text x=\"88\" y=\"43.6\" text-anchor=\"middle\" class=\"gl-m\">/bookings/search</text></g><text x=\"180\" y=\"45\" text-anchor=\"middle\" class=\"gl-b\">?</text><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"192\" y=\"26\" width=\"160\" height=\"28\" rx=\"4\"/><text x=\"272\" y=\"43.6\" text-anchor=\"middle\" class=\"gl-b gl-m\">court=2</text></g><text x=\"88\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">el camino</text><text x=\"272\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">la query string</text></svg>"
+   },
+   "caption": {
+    "en": "The path says what is asked for; the query string adds values to that request.",
+    "es": "El camino dice qué se pide; la query string le suma valores a ese pedido."
+   }
+  },
+  "slug": "get-controller"
+ },
+ {
+  "id": "response-entity",
+  "short": {
+   "en": "An object of Spring that is a whole response: its status, its headers and its body.",
+   "es": "Un objeto de Spring que es una response entera: su código de estado, sus cabeceras y su cuerpo."
+  },
+  "more": {
+   "en": "A method of a controller returns it when it has to choose more than the body. `ResponseEntity.created(...)` puts a 201 and the header `Location`.",
+   "es": "Un método de un controller lo devuelve cuando tiene que elegir algo más que el cuerpo. `ResponseEntity.created(...)` pone un 201 y la cabecera `Location`."
+  },
+  "match": {
+   "en": [
+    "ResponseEntity"
+   ],
+   "es": [
+    "ResponseEntity"
+   ]
+  },
+  "see": [
+   "response",
+   "response-status"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "ResponseEntity",
+   "es": "ResponseEntity"
+  },
+  "slug": "other-verbs"
+ },
+ {
+  "id": "response-status",
+  "term": {
+   "en": "@ResponseStatus",
+   "es": "@ResponseStatus"
+  },
+  "short": {
+   "en": "An annotation that says which status to answer. It goes on a method of a controller, or on the class of an exception.",
+   "es": "Una anotación que dice qué código de estado contestar. Va en un método de un controller, o en la clase de una excepción."
+  },
+  "more": {
+   "en": "On an exception, it chooses the status and nothing else: with Boot, the body is the one that Boot writes for every error.",
+   "es": "En una excepción, elige el código y nada más: con Boot, el cuerpo es el que Boot escribe para todos los errores."
+  },
+  "match": {
+   "en": [
+    "@ResponseStatus"
+   ],
+   "es": [
+    "@ResponseStatus"
+   ]
+  },
+  "see": [
+   "response-entity",
+   "exception-handler"
+  ],
+  "scene": 1,
+  "slug": "other-verbs"
+ },
+ {
+  "id": "exception-handler",
+  "term": {
+   "en": "@ExceptionHandler",
+   "es": "@ExceptionHandler"
+  },
+  "short": {
+   "en": "A method that Spring calls when a controller throws an exception. What it returns is the response.",
+   "es": "Un método que Spring llama cuando un controller tira una excepción. Lo que devuelve es la response."
+  },
+  "more": {
+   "en": "Written in a controller, it attends that controller. In a class with `@RestControllerAdvice`, it attends all of them.",
+   "es": "Escrito en un controller, atiende a ese controller. En una clase con `@RestControllerAdvice`, los atiende a todos."
+  },
+  "match": {
+   "en": [
+    "@ExceptionHandler"
+   ],
+   "es": [
+    "@ExceptionHandler"
+   ]
+  },
+  "see": [
+   "response-status",
+   "response-entity"
+  ],
+  "scene": 2,
+  "slug": "other-verbs"
+ },
+ {
+  "id": "rest-template",
+  "short": {
+   "en": "A client of Spring for HTTP: one method makes the request, waits for the response and converts its body into the class that you ask for.",
+   "es": "Un cliente HTTP de Spring: un método hace el request, espera la response y convierte su cuerpo en la clase que le pidas."
+  },
+  "more": {
+   "en": "Boot does not declare one: it declares a `RestTemplateBuilder`, with which you create yours. Its methods are named after the verb and what they return, and `exchange` is the general one.",
+   "es": "Boot no declara ninguno: declara un `RestTemplateBuilder`, con el que creás el tuyo. Sus métodos llevan el nombre del verbo y de lo que devuelven, y `exchange` es el general."
+  },
+  "match": {
+   "en": [
+    "RestTemplate"
+   ],
+   "es": [
+    "RestTemplate"
+   ]
+  },
+  "see": [
+   "message-converter",
+   "response-entity",
+   "rest-client-exception"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "RestTemplate",
+   "es": "RestTemplate"
+  },
+  "slug": "rest-template"
+ },
+ {
+  "id": "rest-client-exception",
+  "term": {
+   "en": "RestClientException",
+   "es": "RestClientException"
+  },
+  "short": {
+   "en": "The parent of the exceptions that a `RestTemplate` throws. Being unchecked, nobody forces you to catch it.",
+   "es": "La madre de las excepciones que tira un `RestTemplate`. Como es sin chequear, nadie te obliga a atraparla."
+  },
+  "more": {
+   "en": "If the server answered with an error, a daughter with its status comes: `HttpClientErrorException` for the 4xx, `HttpServerErrorException` for the 5xx. If there was no connection, `ResourceAccessException`.",
+   "es": "Si el servidor contestó con un error, viene una hija con su código: `HttpClientErrorException` para los 4xx, `HttpServerErrorException` para los 5xx. Si no hubo conexión, `ResourceAccessException`."
+  },
+  "match": {
+   "en": [
+    "RestClientException"
+   ],
+   "es": [
+    "RestClientException"
+   ]
+  },
+  "see": [
+   "rest-template"
+  ],
+  "scene": 2,
+  "slug": "rest-template"
+ },
+ {
+  "id": "executable-jar",
+  "short": {
+   "en": "A jar that starts with `java -jar`: it has your classes, the libraries that they need and a launcher that can read them.",
+   "es": "Un jar que arranca con `java -jar`: tiene tus clases, las bibliotecas que necesitan y un lanzador que las sabe leer."
+  },
+  "more": {
+   "en": "`spring-boot-maven-plugin` makes it. In a web application one of those libraries is the server, so the machine only needs Java.",
+   "es": "Lo arma `spring-boot-maven-plugin`. En una aplicación web, una de esas bibliotecas es el servidor, así que la máquina solo necesita Java."
+  },
+  "match": {
+   "en": [
+    "executable jar",
+    "executable jars"
+   ],
+   "es": [
+    "jar ejecutable",
+    "jars ejecutables"
+   ]
+  },
+  "see": [
+   "war",
+   "embedded-server"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Executable jar",
+   "es": "Jar ejecutable"
+  },
+  "slug": "package-and-deploy"
+ },
+ {
+  "id": "war",
+  "term": {
+   "en": "War",
+   "es": "War"
+  },
+  "short": {
+   "en": "The file in which a web application is given to a Java server that already exists, such as an installed Tomcat.",
+   "es": "El archivo en el que se le da una aplicación web a un servidor Java que ya existe, como un Tomcat instalado."
+  },
+  "more": {
+   "en": "It has its classes in `WEB-INF/classes` and its libraries in `WEB-INF/lib`. The one that the plugin of Boot makes also starts with `java -jar`.",
+   "es": "Tiene sus clases en `WEB-INF/classes` y sus bibliotecas en `WEB-INF/lib`. El que arma el plugin de Boot arranca también con `java -jar`."
+  },
+  "match": {
+   "en": [
+    "war",
+    "wars"
+   ],
+   "es": [
+    "war",
+    "wars"
+   ]
+  },
+  "see": [
+   "executable-jar",
+   "servlet-initializer"
+  ],
+  "scene": 2,
+  "slug": "package-and-deploy"
+ },
+ {
+  "id": "servlet-initializer",
+  "term": {
+   "en": "SpringBootServletInitializer",
+   "es": "SpringBootServletInitializer"
+  },
+  "short": {
+   "en": "The class of Boot that yours extends so that an installed server can start the application from a war.",
+   "es": "La clase de Boot que extiende la tuya para que un servidor instalado pueda arrancar la aplicación desde un war."
+  },
+  "more": {
+   "en": "Its method `configure` says with which configuration to start. In an application that starts with its `main`, it is not needed.",
+   "es": "Su método `configure` dice con qué configuración arrancar. En una aplicación que arranca con su `main`, no hace falta."
+  },
+  "match": {
+   "en": [
+    "SpringBootServletInitializer"
+   ],
+   "es": [
+    "SpringBootServletInitializer"
+   ]
+  },
+  "see": [
+   "war",
+   "servlet"
+  ],
+  "scene": 2,
+  "slug": "package-and-deploy"
+ },
+ {
+  "id": "spring-boot-test",
+  "short": {
+   "en": "An annotation on a test class that starts the whole application: it finds the main class and creates the context with `SpringApplication`.",
+   "es": "Una anotación en una clase de test que arranca la aplicación entera: encuentra la clase principal y crea el contexto con `SpringApplication`."
+  },
+  "more": {
+   "en": "It already includes `SpringExtension`. With `classes` you say which class to use, and with `properties`, properties for that test. The context is kept in the same cache as any other.",
+   "es": "Ya incluye `SpringExtension`. Con `classes` decís qué clase usar, y con `properties`, propiedades para ese test. El contexto queda en el mismo caché que cualquier otro."
+  },
+  "match": {
+   "en": [
+    "@SpringBootTest"
+   ],
+   "es": [
+    "@SpringBootTest"
+   ]
+  },
+  "see": [
+   "spring-boot-application",
+   "integration-test",
+   "context-cache",
+   "spring-boot-starter-test"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "@SpringBootTest",
+   "es": "@SpringBootTest"
+  },
+  "slug": "spring-boot-test"
+ },
+ {
+  "id": "spring-boot-starter-test",
+  "term": {
+   "en": "spring-boot-starter-test",
+   "es": "spring-boot-starter-test"
+  },
+  "short": {
+   "en": "The starter for tests: one dependency that brings JUnit, the test support of Spring and of Boot, AssertJ, Hamcrest, Mockito, JSONassert and JsonPath.",
+   "es": "El starter de pruebas: una dependencia que trae JUnit, el soporte de pruebas de Spring y de Boot, AssertJ, Hamcrest, Mockito, JSONassert y JsonPath."
+  },
+  "more": {
+   "en": "It goes with `<scope>test</scope>`, so that it does not travel with the application.",
+   "es": "Va con `<scope>test</scope>`, para que no viaje con la aplicación."
+  },
+  "match": {
+   "en": [
+    "spring-boot-starter-test"
+   ],
+   "es": [
+    "spring-boot-starter-test"
+   ]
+  },
+  "see": [
+   "starter",
+   "spring-boot-test"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"48\" width=\"142\" height=\"34\" rx=\"4\"/><text x=\"79\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-b\">spring-boot-starter-test</text></g><g class=\"gl-arrow\"><path d=\"M152 65L182 65\"/><path class=\"gl-head\" d=\"M186 65L180.1 62.3L180.1 67.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"6\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"22.1\" text-anchor=\"middle\">JUnit 5</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"6\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"22.1\" text-anchor=\"middle\">Spring Test</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"37\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"53.1\" text-anchor=\"middle\">Boot Test</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"37\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"53.1\" text-anchor=\"middle\">AssertJ</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"68\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"84.1\" text-anchor=\"middle\">Hamcrest</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"68\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"84.1\" text-anchor=\"middle\">Mockito</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"99\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"115.1\" text-anchor=\"middle\">JsonPath</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"99\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"115.1\" text-anchor=\"middle\">JSONassert</text></g><text x=\"79\" y=\"98\" text-anchor=\"middle\" class=\"gl-s\">one line of pom.xml</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"48\" width=\"142\" height=\"34\" rx=\"4\"/><text x=\"79\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-b\">spring-boot-starter-test</text></g><g class=\"gl-arrow\"><path d=\"M152 65L182 65\"/><path class=\"gl-head\" d=\"M186 65L180.1 62.3L180.1 67.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"6\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"22.1\" text-anchor=\"middle\">JUnit 5</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"6\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"22.1\" text-anchor=\"middle\">Spring Test</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"37\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"53.1\" text-anchor=\"middle\">Boot Test</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"37\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"53.1\" text-anchor=\"middle\">AssertJ</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"68\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"84.1\" text-anchor=\"middle\">Hamcrest</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"68\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"84.1\" text-anchor=\"middle\">Mockito</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"190\" y=\"99\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"229\" y=\"115.1\" text-anchor=\"middle\">JsonPath</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"274\" y=\"99\" width=\"78\" height=\"25\" rx=\"4\"/><text x=\"313\" y=\"115.1\" text-anchor=\"middle\">JSONassert</text></g><text x=\"79\" y=\"98\" text-anchor=\"middle\" class=\"gl-s\">una línea del pom.xml</text></svg>"
+   },
+   "caption": {
+    "en": "You write one dependency, and eight libraries for tests arrive.",
+    "es": "Escribís una dependencia, y llegan ocho bibliotecas para pruebas."
+   }
+  },
+  "slug": "spring-boot-test"
+ },
+ {
+  "id": "test-configuration",
+  "term": {
+   "en": "@TestConfiguration",
+   "es": "@TestConfiguration"
+  },
+  "short": {
+   "en": "A configuration class for tests that adds beans to the ones of the application, and does not take its place.",
+   "es": "Una clase de configuración para tests que agrega beans a los de la aplicación, y no toma su lugar."
+  },
+  "more": {
+   "en": "Nested in the test it is used by itself. In a file of its own, the scan leaves it out, and the test asks for it with `@Import`.",
+   "es": "Anidada en el test se usa sola. En un archivo propio, el recorrido la deja afuera, y el test la pide con `@Import`."
+  },
+  "match": {
+   "en": [
+    "@TestConfiguration"
+   ],
+   "es": [
+    "@TestConfiguration"
+   ]
+  },
+  "see": [
+   "spring-boot-test",
+   "configuration-class",
+   "import"
+  ],
+  "slug": "spring-boot-test"
+ },
+ {
+  "id": "test-rest-template",
+  "short": {
+   "en": "An HTTP client for tests. In a `@SpringBootTest` with a real server, you receive it by injection, and it already knows the port.",
+   "es": "Un cliente HTTP para tests. En un `@SpringBootTest` con un servidor de verdad lo recibís por inyección, y ya conoce el puerto."
+  },
+  "more": {
+   "en": "Its methods are called like those of `RestTemplate`, but it does not throw an exception with a 4xx or 5xx code: the code is in the response.",
+   "es": "Sus métodos se llaman como los de `RestTemplate`, pero no lanza una excepción con un código 4xx o 5xx: el código queda en la response."
+  },
+  "match": {
+   "en": [
+    "TestRestTemplate"
+   ],
+   "es": [
+    "TestRestTemplate"
+   ]
+  },
+  "see": [
+   "rest-template",
+   "web-environment",
+   "local-server-port"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "TestRestTemplate",
+   "es": "TestRestTemplate"
+  },
+  "slug": "boot-integration-tests"
+ },
+ {
+  "id": "web-environment",
+  "term": {
+   "en": "webEnvironment",
+   "es": "webEnvironment"
+  },
+  "short": {
+   "en": "The attribute of `@SpringBootTest` that says what of the web starts: `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` or `NONE`.",
+   "es": "El atributo de `@SpringBootTest` que dice qué arranca de la web: `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` o `NONE`."
+  },
+  "more": {
+   "en": "Only `RANDOM_PORT` and `DEFINED_PORT` start a server. The default is `MOCK`.",
+   "es": "Solo `RANDOM_PORT` y `DEFINED_PORT` arrancan un servidor. El valor por defecto es `MOCK`."
+  },
+  "match": {
+   "en": [
+    "webEnvironment",
+    "RANDOM_PORT",
+    "DEFINED_PORT"
+   ],
+   "es": [
+    "webEnvironment",
+    "RANDOM_PORT",
+    "DEFINED_PORT"
+   ]
+  },
+  "see": [
+   "spring-boot-test",
+   "embedded-server",
+   "context-cache"
+  ],
+  "scene": 2,
+  "slug": "boot-integration-tests"
+ },
+ {
+  "id": "local-server-port",
+  "term": {
+   "en": "@LocalServerPort",
+   "es": "@LocalServerPort"
+  },
+  "short": {
+   "en": "An annotation that puts in a field of the test the port that the server really opened.",
+   "es": "Una anotación que pone en un campo del test el puerto que el servidor abrió de verdad."
+  },
+  "more": {
+   "en": "It is a short way of writing `@Value` with the property `local.server.port`, which exists only once the server has started.",
+   "es": "Es una manera corta de escribir `@Value` con la propiedad `local.server.port`, que existe recién cuando el servidor arrancó."
+  },
+  "match": {
+   "en": [
+    "@LocalServerPort"
+   ],
+   "es": [
+    "@LocalServerPort"
+   ]
+  },
+  "see": [
+   "web-environment",
+   "value"
+  ],
+  "scene": 1,
+  "slug": "boot-integration-tests"
+ },
+ {
+  "id": "mock-mvc",
+  "short": {
+   "en": "The tool of Spring to test the web layer without a server: it hands a request to the `DispatcherServlet` and lets you check the response.",
+   "es": "La herramienta de Spring para probar la capa web sin servidor: le da un request al `DispatcherServlet` y te deja comprobar la response."
+  },
+  "more": {
+   "en": "The request and the response are objects in memory, made for tests; the controllers and the converters are the real ones. In a test with Boot you ask for it with `@AutoConfigureMockMvc`.",
+   "es": "El request y la response son objetos en memoria, hechos para los tests; los controllers y los conversores son los de verdad. En un test con Boot lo pedís con `@AutoConfigureMockMvc`."
+  },
+  "match": {
+   "en": [
+    "MockMvc"
+   ],
+   "es": [
+    "MockMvc"
+   ]
+  },
+  "see": [
+   "dispatcher-servlet",
+   "spring-boot-test"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "MockMvc",
+   "es": "MockMvc"
+  },
+  "slug": "mock-mvc"
+ },
+ {
+  "id": "slice",
+  "short": {
+   "en": "A test that starts only the beans of one layer of the application, with the auto-configuration that this layer needs.",
+   "es": "Un test que arranca solo los beans de una capa de la aplicación, con la auto-configuración que esa capa necesita."
+  },
+  "more": {
+   "en": "Each one has its annotation: `@WebMvcTest`, `@DataJpaTest`, and others for JSON, JDBC or a REST client. A test class carries only one.",
+   "es": "Cada uno tiene su anotación: `@WebMvcTest`, `@DataJpaTest`, y otras para JSON, JDBC o un cliente REST. Una clase de test lleva una sola."
+  },
+  "match": {
+   "en": [
+    "slice",
+    "slices"
+   ],
+   "es": [
+    "slice",
+    "slices"
+   ]
+  },
+  "see": [
+   "web-mvc-test",
+   "data-jpa-test",
+   "spring-boot-test"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Slice",
+   "es": "Slice"
+  },
+  "slug": "test-slices"
+ },
+ {
+  "id": "mock",
+  "short": {
+   "en": "An object that takes the place of another one in a test, with its same type, and answers what the test tells it to.",
+   "es": "Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice."
+  },
+  "more": {
+   "en": "Here Mockito creates it. If it is asked something that nobody told it, it answers something empty: `null`, 0, `false`, an empty list or an empty `Optional`.",
+   "es": "Acá lo crea Mockito. Si le preguntan algo que nadie le dijo, contesta algo vacío: `null`, 0, `false`, una lista vacía o un `Optional` vacío."
+  },
+  "match": {
+   "en": [
+    "mock",
+    "mocks"
+   ],
+   "es": [
+    "mock",
+    "mocks"
+   ]
+  },
+  "see": [
+   "mock-bean",
+   "slice"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Mock",
+   "es": "Mock"
+  },
+  "slug": "test-slices"
+ },
+ {
+  "id": "mock-bean",
+  "term": {
+   "en": "@MockBean",
+   "es": "@MockBean"
+  },
+  "short": {
+   "en": "An annotation of Spring Boot for tests: it creates a mock, puts it in the context as a bean, and leaves it in the field.",
+   "es": "Una anotación de Spring Boot para tests: crea un mock, lo pone en el contexto como un bean, y lo deja en el campo."
+  },
+  "more": {
+   "en": "If there was a bean of that type, it takes its place. `@Mock`, of Mockito, creates the object and does not touch the context.",
+   "es": "Si había un bean de ese tipo, toma su lugar. `@Mock`, de Mockito, crea el objeto y no toca el contexto."
+  },
+  "match": {
+   "en": [
+    "@MockBean"
+   ],
+   "es": [
+    "@MockBean"
+   ]
+  },
+  "see": [
+   "mock",
+   "context-cache"
+  ],
+  "scene": 1,
+  "slug": "test-slices"
+ },
+ {
+  "id": "web-mvc-test",
+  "term": {
+   "en": "@WebMvcTest",
+   "es": "@WebMvcTest"
+  },
+  "short": {
+   "en": "The slice of the web layer: it starts the controllers, what Spring MVC needs, and `MockMvc`.",
+   "es": "El slice de la capa web: arranca los controllers, lo que necesita Spring MVC, y `MockMvc`."
+  },
+  "more": {
+   "en": "With a class between brackets it starts only that controller. The classes with `@Service`, `@Repository` or `@Component` stay out.",
+   "es": "Con una clase entre paréntesis arranca solo ese controller. Las clases con `@Service`, `@Repository` o `@Component` quedan afuera."
+  },
+  "match": {
+   "en": [
+    "@WebMvcTest"
+   ],
+   "es": [
+    "@WebMvcTest"
+   ]
+  },
+  "see": [
+   "slice",
+   "mock-mvc",
+   "mock-bean"
+  ],
+  "scene": 1,
+  "slug": "test-slices"
+ },
+ {
+  "id": "data-jpa-test",
+  "term": {
+   "en": "@DataJpaTest",
+   "es": "@DataJpaTest"
+  },
+  "short": {
+   "en": "The slice of the data layer: it starts the entities, the repositories and what JPA needs, over an embedded database.",
+   "es": "El slice de la capa de datos: arranca las entidades, los repositorios y lo que necesita JPA, sobre una base embebida."
+  },
+  "more": {
+   "en": "It has `@Transactional` inside, so each test ends with a rollback. It also brings a `TestEntityManager`.",
+   "es": "Tiene `@Transactional` adentro, así que cada test termina con un rollback. También trae un `TestEntityManager`."
+  },
+  "match": {
+   "en": [
+    "@DataJpaTest"
+   ],
+   "es": [
+    "@DataJpaTest"
+   ]
+  },
+  "see": [
+   "slice",
+   "test-entity-manager",
+   "test-managed-transaction"
+  ],
+  "scene": 2,
+  "slug": "test-slices"
+ },
+ {
+  "id": "test-entity-manager",
+  "term": {
+   "en": "TestEntityManager",
+   "es": "TestEntityManager"
+  },
+  "short": {
+   "en": "A bean for tests that writes and reads entities, with some of the methods of `EntityManager` and shortcuts such as `persistAndFlush`.",
+   "es": "Un bean para tests que escribe y lee entidades, con algunos de los métodos de `EntityManager` y atajos como `persistAndFlush`."
+  },
+  "more": {
+   "en": "It is used to prepare the rows of a test without going through the repository that is being checked. It needs a transaction, and `@DataJpaTest` gives it one.",
+   "es": "Se usa para preparar las filas de un test sin pasar por el repositorio que se comprueba. Necesita una transacción, y `@DataJpaTest` se la da."
+  },
+  "match": {
+   "en": [
+    "TestEntityManager"
+   ],
+   "es": [
+    "TestEntityManager"
+   ]
+  },
+  "see": [
+   "entity-manager",
+   "data-jpa-test"
+  ],
+  "scene": 2,
+  "slug": "test-slices"
+ },
+ {
+  "id": "authentication",
+  "short": {
+   "en": "To find out who is calling, and check it: for example, with a user and a password.",
+   "es": "Averiguar quién llama, y comprobarlo: por ejemplo, con un usuario y una contraseña."
+  },
+  "more": {
+   "en": "The result is an object of the type `Authentication`. It has the principal, who it is, and the authorities, what was granted to it; a role is an authority that begins with `ROLE_`.",
+   "es": "El resultado es un objeto del tipo `Authentication`. Tiene el principal, quién es, y las authorities, lo que se le concedió; un rol es una authority que empieza con `ROLE_`."
+  },
+  "match": {
+   "en": [
+    "authentication"
+   ],
+   "es": [
+    "autenticación"
+   ]
+  },
+  "see": [
+   "authorization",
+   "security-context"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Authentication",
+   "es": "Autenticación"
+  },
+  "slug": "security-basics"
+ },
+ {
+  "id": "authorization",
+  "short": {
+   "en": "To decide if somebody may do what they ask for. It comes after authentication.",
+   "es": "Decidir si alguien puede hacer lo que pide. Viene después de la autenticación."
+  },
+  "more": {
+   "en": "It does not look at the password: it compares a rule with who is calling. With only the starter there is one rule, that whoever calls is authenticated.",
+   "es": "No mira la contraseña: compara una regla con quién llama. Con solo el starter hay una regla, que quien llama esté autenticado."
+  },
+  "match": {
+   "en": [
+    "authorization"
+   ],
+   "es": [
+    "autorización"
+   ]
+  },
+  "see": [
+   "authentication"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Authorization",
+   "es": "Autorización"
+  },
+  "slug": "security-basics"
+ },
+ {
+  "id": "filter",
+  "short": {
+   "en": "An object that the web server calls before the servlet. It can let the request go on, change it, or answer it itself.",
+   "es": "Un objeto al que el servidor web llama antes que al servlet. Puede dejar seguir el request, cambiarlo, o contestarlo él mismo."
+  },
+  "more": {
+   "en": "Like the servlet, it is a standard of Java. Several filters make a chain, and their order matters: each one sees only what the ones before it let through.",
+   "es": "Como el servlet, es un estándar de Java. Varios filtros forman una cadena, y su orden importa: cada uno ve solo lo que dejaron pasar los anteriores."
+  },
+  "match": {
+   "en": [
+    "filter",
+    "filters"
+   ],
+   "es": [
+    "filtro",
+    "filtros"
+   ]
+  },
+  "see": [
+   "servlet",
+   "security-filter-chain"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Filter",
+   "es": "Filtro"
+  },
+  "slug": "security-basics"
+ },
+ {
+  "id": "security-filter-chain",
+  "term": {
+   "en": "SecurityFilterChain",
+   "es": "SecurityFilterChain"
+  },
+  "short": {
+   "en": "The list, with its order, of the filters of Spring Security that a request goes through.",
+   "es": "La lista, con su orden, de los filtros de Spring Security por los que pasa un request."
+  },
+  "more": {
+   "en": "The server calls a `DelegatingFilterProxy`; this one, the bean `FilterChainProxy`; and that one chooses the chain that corresponds to the request. There can be more than one chain.",
+   "es": "El servidor llama a un `DelegatingFilterProxy`; este, al bean `FilterChainProxy`; y ese elige la cadena que le toca al request. Puede haber más de una cadena."
+  },
+  "match": {
+   "en": [
+    "SecurityFilterChain"
+   ],
+   "es": [
+    "SecurityFilterChain"
+   ]
+  },
+  "see": [
+   "filter"
+  ],
+  "scene": 1,
+  "slug": "security-basics"
+ },
+ {
+  "id": "security-context",
+  "short": {
+   "en": "Where Spring Security leaves who is authenticated while a request is attended. You reach it with `SecurityContextHolder.getContext()`.",
+   "es": "Donde Spring Security deja quién está autenticado mientras se atiende un request. Se llega con `SecurityContextHolder.getContext()`."
+  },
+  "more": {
+   "en": "By default there is one for each thread, and the `FilterChainProxy` empties it when the request ends. It is not the context of the container: they only share the word.",
+   "es": "Por defecto hay uno por hilo, y el `FilterChainProxy` lo vacía cuando termina el request. No es el contexto del contenedor: solo comparten la palabra."
+  },
+  "match": {
+   "en": [
+    "SecurityContext",
+    "security context"
+   ],
+   "es": [
+    "SecurityContext",
+    "contexto de seguridad"
+   ]
+  },
+  "see": [
+   "authentication"
+  ],
+  "scene": 2,
+  "term": {
+   "en": "SecurityContext",
+   "es": "SecurityContext"
+  },
+  "slug": "security-basics"
+ },
+ {
+  "id": "user-details-service",
+  "short": {
+   "en": "The interface that finds a user by name. Its only method, `loadUserByUsername`, returns a `UserDetails`: the name, the stored password and what the user may do.",
+   "es": "La interfaz que busca un usuario por su nombre. Su único método, `loadUserByUsername`, devuelve un `UserDetails`: el nombre, la contraseña guardada y lo que el usuario puede hacer."
+  },
+  "more": {
+   "en": "It compares no password. Spring Security brings one with the users in memory, `InMemoryUserDetailsManager`, and another one that reads them from a database.",
+   "es": "No compara ninguna contraseña. Spring Security trae uno con los usuarios en memoria, `InMemoryUserDetailsManager`, y otro que los lee de una base de datos."
+  },
+  "match": {
+   "en": [
+    "UserDetailsService"
+   ],
+   "es": [
+    "UserDetailsService"
+   ]
+  },
+  "see": [
+   "password-encoder",
+   "authentication"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "UserDetailsService",
+   "es": "UserDetailsService"
+  },
+  "slug": "authentication"
+ },
+ {
+  "id": "password-encoder",
+  "short": {
+   "en": "The interface that turns a password into what is stored, with `encode`, and says whether another one matches it, with `matches`.",
+   "es": "La interfaz que convierte una contraseña en lo que se guarda, con `encode`, y dice si otra coincide, con `matches`."
+  },
+  "more": {
+   "en": "`BCryptPasswordEncoder` calculates a hash. `DelegatingPasswordEncoder` has several and chooses by the prefix, such as `{bcrypt}`: that is how old and new hashes live in the same table.",
+   "es": "`BCryptPasswordEncoder` calcula un hash. `DelegatingPasswordEncoder` tiene varios y elige por el prefijo, como `{bcrypt}`: así conviven en la misma tabla los hashes viejos y los nuevos."
+  },
+  "match": {
+   "en": [
+    "PasswordEncoder"
+   ],
+   "es": [
+    "PasswordEncoder"
+   ]
+  },
+  "see": [
+   "hash",
+   "user-details-service"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "PasswordEncoder",
+   "es": "PasswordEncoder"
+  },
+  "slug": "authentication"
+ },
+ {
+  "id": "hash",
+  "term": {
+   "en": "Hash",
+   "es": "Hash"
+  },
+  "short": {
+   "en": "A text calculated from another one, from which there is no simple way back. It lets you check a password without keeping it.",
+   "es": "Un texto calculado a partir de otro, desde el que no hay una manera simple de volver. Permite comprobar una contraseña sin guardarla."
+  },
+  "more": {
+   "en": "It is not encryption: there is no key that undoes it. For passwords a slow one is used, such as BCrypt, with a salt.",
+   "es": "No es cifrar: no hay una clave que lo deshaga. Para contraseñas se usa uno lento, como BCrypt, con una sal."
+  },
+  "match": {
+   "en": [
+    "hash",
+    "hashes"
+   ],
+   "es": [
+    "hash",
+    "hashes"
+   ]
+  },
+  "see": [
+   "salt",
+   "password-encoder"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 110\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"14\" width=\"84\" height=\"28\" rx=\"4\"/><text x=\"50\" y=\"31.6\" text-anchor=\"middle\">club</text></g><g class=\"gl-arrow\"><path d=\"M92 28L126 28\"/><path class=\"gl-head\" d=\"M130 28L124.1 25.3L124.1 30.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"132\" y=\"14\" width=\"96\" height=\"28\" rx=\"4\"/><text x=\"180\" y=\"31.6\" text-anchor=\"middle\" class=\"gl-b\">BCrypt</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M228 28L258 28\"/><path class=\"gl-head\" d=\"M262 28L256.1 25.3L256.1 30.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"264\" y=\"14\" width=\"88\" height=\"28\" rx=\"4\"/><text x=\"308\" y=\"31.6\" text-anchor=\"middle\">$2a$10$...</text></g><text x=\"180\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">and there is no arrow back</text><text x=\"180\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">to check: calculate again, and compare</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 110\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"8\" y=\"14\" width=\"84\" height=\"28\" rx=\"4\"/><text x=\"50\" y=\"31.6\" text-anchor=\"middle\">club</text></g><g class=\"gl-arrow\"><path d=\"M92 28L126 28\"/><path class=\"gl-head\" d=\"M130 28L124.1 25.3L124.1 30.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"132\" y=\"14\" width=\"96\" height=\"28\" rx=\"4\"/><text x=\"180\" y=\"31.6\" text-anchor=\"middle\" class=\"gl-b\">BCrypt</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M228 28L258 28\"/><path class=\"gl-head\" d=\"M262 28L256.1 25.3L256.1 30.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"264\" y=\"14\" width=\"88\" height=\"28\" rx=\"4\"/><text x=\"308\" y=\"31.6\" text-anchor=\"middle\">$2a$10$...</text></g><text x=\"180\" y=\"74\" text-anchor=\"middle\" class=\"gl-s\">y no hay flecha de vuelta</text><text x=\"180\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">para comprobar: calcular otra vez, y comparar</text></svg>"
+   },
+   "caption": {
+    "en": "The password goes in and a text comes out. To check another password, the same path is walked again.",
+    "es": "Entra la contraseña y sale un texto. Para comprobar otra contraseña, se recorre el mismo camino otra vez."
+   }
+  },
+  "slug": "authentication"
+ },
+ {
+  "id": "salt",
+  "term": {
+   "en": "Salt",
+   "es": "Sal"
+  },
+  "short": {
+   "en": "A random piece that is mixed with the password before calculating its hash, so that the same password does not always give the same one.",
+   "es": "Un pedazo al azar que se mezcla con la contraseña antes de calcular su hash, para que la misma contraseña no dé siempre el mismo."
+  },
+  "more": {
+   "en": "It is not secret: BCrypt writes it in the same text as the hash. It makes useless a table of hashes calculated beforehand.",
+   "es": "No es secreta: BCrypt la escribe en el mismo texto que el hash. Vuelve inútil una tabla de hashes calculados de antemano."
+  },
+  "match": {
+   "en": [
+    "salt"
+   ],
+   "es": [
+    "sal"
+   ]
+  },
+  "see": [
+   "hash"
+  ],
+  "scene": 1,
+  "slug": "authentication"
+ },
+ {
+  "id": "role",
+  "short": {
+   "en": "A name that groups what a user may do, such as `TREASURER`. A rule can ask for it.",
+   "es": "Un nombre que agrupa lo que puede hacer un usuario, como `TREASURER`. Una regla lo puede pedir."
+  },
+  "more": {
+   "en": "For Spring Security it is an authority whose name starts with `ROLE_`. `hasRole` and `hasAnyRole` add that prefix by themselves; `hasAuthority` does not.",
+   "es": "Para Spring Security es una authority cuyo nombre empieza con `ROLE_`. `hasRole` y `hasAnyRole` agregan solos ese prefijo; `hasAuthority`, no."
+  },
+  "match": {
+   "en": [
+    "role",
+    "roles"
+   ],
+   "es": [
+    "rol",
+    "roles"
+   ]
+  },
+  "see": [
+   "authorization",
+   "authentication"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Role",
+   "es": "Rol"
+  },
+  "slug": "authorize-requests"
+ },
+ {
+  "id": "method-security",
+  "short": {
+   "en": "Rules written on the methods of a bean, which say who may call them. A proxy checks them on each call.",
+   "es": "Reglas escritas en los métodos de un bean, que dicen quién los puede llamar. Un proxy las controla en cada llamada."
+  },
+  "more": {
+   "en": "It has to be enabled with `@EnableGlobalMethodSecurity`, family by family. It does not depend on the web: it also holds for a call from another class.",
+   "es": "Hay que habilitarla con `@EnableGlobalMethodSecurity`, familia por familia. No depende de la web: vale también para una llamada desde otra clase."
+  },
+  "match": {
+   "en": [
+    "method security",
+    "@EnableGlobalMethodSecurity"
+   ],
+   "es": [
+    "seguridad en métodos",
+    "seguridad en los métodos",
+    "@EnableGlobalMethodSecurity"
+   ]
+  },
+  "see": [
+   "authorization",
+   "proxy",
+   "role"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Method security",
+   "es": "Seguridad en métodos"
+  },
+  "slug": "method-security"
+ },
+ {
+  "id": "pre-authorize",
+  "term": {
+   "en": "@PreAuthorize",
+   "es": "@PreAuthorize"
+  },
+  "short": {
+   "en": "The annotation with a rule that is checked before the method runs. If the rule rejects, the method does not start.",
+   "es": "La anotación con una regla que se controla antes de que corra el método. Si la regla rechaza, el método no empieza."
+  },
+  "more": {
+   "en": "The rule is a SpEL expression, for example `hasRole('TREASURER')`. It is enabled with `prePostEnabled = true`.",
+   "es": "La regla es una expresión de SpEL, por ejemplo `hasRole('TREASURER')`. Se habilita con `prePostEnabled = true`."
+  },
+  "match": {
+   "en": [
+    "@PreAuthorize"
+   ],
+   "es": [
+    "@PreAuthorize"
+   ]
+  },
+  "see": [
+   "method-security",
+   "post-authorize",
+   "spel"
+  ],
+  "scene": 0,
+  "slug": "method-security"
+ },
+ {
+  "id": "post-authorize",
+  "term": {
+   "en": "@PostAuthorize",
+   "es": "@PostAuthorize"
+  },
+  "short": {
+   "en": "The annotation with a rule that is checked when the method has already returned. If the rule rejects, whoever called does not receive the result.",
+   "es": "La anotación con una regla que se controla cuando el método ya volvió. Si la regla rechaza, quien llamó no recibe el resultado."
+  },
+  "more": {
+   "en": "In the rule, `returnObject` is what the method returned. What the method did in the meantime is done.",
+   "es": "En la regla, `returnObject` es lo que devolvió el método. Lo que el método hizo mientras tanto, hecho está."
+  },
+  "match": {
+   "en": [
+    "@PostAuthorize"
+   ],
+   "es": [
+    "@PostAuthorize"
+   ]
+  },
+  "see": [
+   "method-security",
+   "pre-authorize"
+  ],
+  "scene": 1,
+  "slug": "method-security"
+ },
+ {
+  "id": "actuator",
+  "short": {
+   "en": "The part of Spring Boot that lets you look at an application while it runs, and change a few things in it.",
+   "es": "La parte de Spring Boot que te deja mirar una aplicación mientras corre, y cambiarle algunas cosas."
+  },
+  "more": {
+   "en": "It arrives with a starter, `spring-boot-starter-actuator`, and everything that it offers, it offers through its endpoints.",
+   "es": "Llega con un starter, `spring-boot-starter-actuator`, y todo lo que ofrece lo ofrece por sus endpoints."
+  },
+  "match": {
+   "en": [
+    "Actuator"
+   ],
+   "es": [
+    "Actuator"
+   ]
+  },
+  "see": [
+   "endpoint",
+   "starter"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "Actuator",
+   "es": "Actuator"
+  },
+  "slug": "actuator"
+ },
+ {
+  "id": "endpoint",
+  "short": {
+   "en": "In Actuator, each of the questions that can be asked to a running application: `health`, `beans`, `env`...",
+   "es": "En Actuator, cada una de las preguntas que se le pueden hacer a una aplicación que está corriendo: `health`, `beans`, `env`..."
+  },
+  "more": {
+   "en": "It answers if it is enabled and exposed. Over HTTP it has its address under `/actuator`. Outside Actuator, many people call any address of an API an endpoint.",
+   "es": "Contesta si está habilitado y expuesto. Por HTTP tiene su dirección debajo de `/actuator`. Fuera de Actuator, mucha gente llama endpoint a cualquier dirección de una API."
+  },
+  "match": {
+   "en": [
+    "endpoint",
+    "endpoints"
+   ],
+   "es": [
+    "endpoint",
+    "endpoints"
+   ]
+  },
+  "see": [
+   "actuator"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Endpoint",
+   "es": "Endpoint"
+  },
+  "slug": "actuator"
+ },
+ {
+  "id": "endpoint-request",
+  "term": {
+   "en": "EndpointRequest",
+   "es": "EndpointRequest"
+  },
+  "short": {
+   "en": "The class of Spring Boot that writes, in a list of security rules, \"the requests to these endpoints of Actuator\".",
+   "es": "La clase de Spring Boot que escribe, en una lista de reglas de seguridad, «los requests a estos endpoints de Actuator»."
+  },
+  "more": {
+   "en": "`to(\"health\")` names one or several endpoints, and `toAnyEndpoint()`, all of them, with the page `/actuator` that lists them. It follows the endpoints if their path changes, which a rule with a written path does not do.",
+   "es": "`to(\"health\")` nombra uno o varios endpoints, y `toAnyEndpoint()`, todos, con la página `/actuator` que los lista. Sigue a los endpoints si cambia su camino, cosa que no hace una regla con el camino escrito."
+  },
+  "match": {
+   "en": [
+    "EndpointRequest"
+   ],
+   "es": [
+    "EndpointRequest"
+   ]
+  },
+  "see": [
+   "endpoint",
+   "role",
+   "authorization"
+  ],
+  "scene": 1,
+  "slug": "secure-actuator"
+ },
+ {
+  "id": "metric",
+  "short": {
+   "en": "A number about the application, with a name, that is measured while it runs: how many bookings, how much memory, how long a request takes.",
+   "es": "Un número sobre la aplicación, con un nombre, que se mide mientras corre: cuántas reservas, cuánta memoria, cuánto tarda un request."
+  },
+  "more": {
+   "en": "It can have tags: pairs of a key and a value, such as `court` and `2`, that split it into parts. Actuator measures with Micrometer, a library that knows how to send the metrics to several monitoring systems.",
+   "es": "Puede tener etiquetas: pares de una clave y un valor, como `court` y `2`, que la parten. Actuator mide con Micrometer, una biblioteca que sabe mandar las métricas a varios sistemas de monitoreo."
+  },
+  "match": {
+   "en": [
+    "metric",
+    "metrics"
+   ],
+   "es": [
+    "métrica",
+    "métricas"
+   ]
+  },
+  "see": [
+   "meter-registry",
+   "actuator"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Metric",
+   "es": "Métrica"
+  },
+  "slug": "custom-metrics"
+ },
+ {
+  "id": "meter-registry",
+  "short": {
+   "en": "The object of Micrometer that creates the metrics and keeps them. Boot declares one as a bean, and your classes receive it by injection.",
+   "es": "El objeto de Micrometer que crea las métricas y las guarda. Boot declara uno como bean, y tus clases lo reciben por inyección."
+  },
+  "more": {
+   "en": "If there is no other one, Boot uses `SimpleMeterRegistry`, which keeps everything in memory. The library of a monitoring system brings its own, and your code does not change.",
+   "es": "Si no hay otro, Boot usa `SimpleMeterRegistry`, que guarda todo en memoria. La biblioteca de un sistema de monitoreo trae el suyo, y tu código no cambia."
+  },
+  "match": {
+   "en": [
+    "MeterRegistry"
+   ],
+   "es": [
+    "MeterRegistry"
+   ]
+  },
+  "see": [
+   "metric"
+  ],
+  "scene": 0,
+  "term": {
+   "en": "MeterRegistry",
+   "es": "MeterRegistry"
+  },
+  "slug": "custom-metrics"
+ },
+ {
+  "id": "gauge",
+  "term": {
+   "en": "Gauge",
+   "es": "Medidor"
+  },
+  "short": {
+   "en": "A metric that goes up and down: it looks at a value each time it is read, such as how many bookings there are now.",
+   "es": "Una métrica que sube y baja: mira un valor cada vez que la leen, como cuántas reservas hay ahora."
+  },
+  "more": {
+   "en": "In the code it is a `Gauge`. For what only goes up there is the counter, `Counter`; for how long something takes, the timer, `Timer`.",
+   "es": "En el código es un `Gauge`. Para lo que solo sube está el contador, `Counter`; para cuánto tarda algo, el temporizador, `Timer`."
+  },
+  "match": {
+   "en": [
+    "gauge",
+    "Gauge"
+   ],
+   "es": [
+    "medidor",
+    "Gauge"
+   ]
+  },
+  "see": [
+   "metric",
+   "meter-registry"
+  ],
+  "scene": 2,
+  "slug": "custom-metrics"
+ },
+ {
+  "id": "health-indicator",
+  "short": {
+   "en": "A bean that says how one part of the application is: it returns a status, such as `UP` or `DOWN`, and can add details.",
+   "es": "Un bean que dice cómo está una parte de la aplicación: devuelve un estado, como `UP` o `DOWN`, y puede agregar detalles."
+  },
+  "more": {
+   "en": "The `health` endpoint asks all of them and answers with the most severe status. Boot brings several; yours is a class that implements `HealthIndicator`.",
+   "es": "El endpoint `health` les pregunta a todos y contesta con el estado más grave. Boot trae varios; el tuyo es una clase que implementa `HealthIndicator`."
+  },
+  "match": {
+   "en": [
+    "health indicator",
+    "health indicators",
+    "HealthIndicator"
+   ],
+   "es": [
+    "health indicator",
+    "health indicators",
+    "HealthIndicator"
+   ]
+  },
+  "see": [
+   "actuator",
+   "endpoint"
+  ],
+  "scene": 1,
+  "term": {
+   "en": "Health indicator",
+   "es": "Health indicator"
+  },
+  "slug": "health-indicators"
  }
 ];

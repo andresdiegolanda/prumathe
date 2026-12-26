@@ -5,6 +5,9 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- One context fails on purpose, and two loggers tell it too: the exception already says it. -->
+  <logger name="org.springframework.web.context.support.GenericWebApplicationContext" level="ERROR"/>
+  <logger name="org.springframework.boot.diagnostics.LoggingFailureAnalysisReporter" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

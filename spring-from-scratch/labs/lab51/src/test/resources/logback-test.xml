@@ -5,6 +5,11 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- An application that fails to start on purpose also logs it twice: the exception already says it. -->
+  <logger name="org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext" level="ERROR"/>
+  <logger name="org.springframework.boot.SpringApplication" level="OFF"/>
+  <!-- On a busy computer Tomcat says how long its random numbers took. -->
+  <logger name="org.apache.catalina.util.SessionIdGeneratorBase" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

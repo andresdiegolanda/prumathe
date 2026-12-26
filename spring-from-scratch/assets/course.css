@@ -244,6 +244,7 @@ header {
   border-radius: 5px;
 }
 .sidebar h2 {
+  overflow-wrap: anywhere;
   font-size: 1.25rem;
   letter-spacing: -0.6px;
   line-height: 1.2;
@@ -262,7 +263,8 @@ header {
 }
 .lesson-link {
   display: grid;
-  grid-template-columns: 26px 1fr;
+  grid-template-columns: 26px minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 8px;
   text-decoration: none;
   color: var(--muted);
@@ -499,6 +501,7 @@ svg text {
 }
 /* A control with all its states in view: a row of radio buttons, the current one filled. */
 .diagram-tools .seg {
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -514,6 +517,8 @@ svg text {
   padding: 0;
 }
 .seg-options {
+  min-width: 0;
+  flex-wrap: wrap;
   display: inline-flex;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -2079,6 +2084,7 @@ html[data-theme='projector'] .glossary-art svg {
   }
 }
 .diagram-tools .model-note {
+  flex: 1 1 9rem;
   margin: 0 0 0 auto;
   max-width: 21rem;
   text-align: right;
@@ -2436,11 +2442,16 @@ html[data-theme='dark'] .tip-anim {
   stroke-dasharray: 4 4;
 }
 @media (max-width: 640px) {
-  .tip-pic {
-    overflow-x: auto;
+  /* The whole drawing, as wide as the frame lets it be. */
+  .tip-anim {
+    padding: 0.5rem 0.25rem 0.75rem;
   }
-  .tip-anim svg {
-    min-width: 540px;
+  .tip-say,
+  .tip-row {
+    padding: 0 0.6rem;
+  }
+  .diagram-tools .seg {
+    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

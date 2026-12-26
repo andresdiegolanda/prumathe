@@ -90,9 +90,9 @@ SPRING_LESSON('before-you-start', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     });
     s += k.line(521, 168, 543, 168, C.muted);
     s += k.output('out', 547, 140, 178, t('TERMINAL', 'TERMINAL'), [door === 'ide' ? t('(stopped)', '(frenado)') : 'Total of the month: 75'], { info: t('What the experiment prints. In the IDE it is in the panel of the test.', 'Lo que imprime el experimento. En el IDE está en el panel del test.') });
-    s += k.mono(380, 316, line, 12, C.purple, 'middle', 'font-weight="700"');
-    [['predict', t('Predict', 'Predecí'), t('one line, before', 'una línea, antes'), C.orange], ['run', t('Run', 'Corré'), t('the same method', 'el mismo método'), C.purple], ['explain', t('Explain', 'Explicá'), t('why it happened', 'por qué pasó'), C.green], ['limit', t('Name the limit', 'El límite'), t('what it does not prove', 'qué no prueba'), C.red]].forEach(([id, label, sub, color], i) => {
-      s += k.box(35 + 180 * i, 352, 150, 66, label, sub, color, id, `${label}: ${sub}.`);
+    s += k.mono(290, 440, line, 12, C.purple, 'middle', 'font-weight="700"');
+    [['predict', t('Predict', 'Predecí'), t('one line, before', 'una línea, antes')], ['run', t('Run', 'Corré'), t('the same method', 'el mismo método')], ['explain', t('Explain', 'Explicá'), t('why it happened', 'por qué pasó')], ['limit', t('Name the limit', 'El límite'), t('what it does not prove', 'qué no prueba')]].forEach(([id, label, sub], i) => {
+      s += k.box(35 + 180 * i, 352, 150, 66, label, sub, C.ink, id, `${label}: ${sub}.`);
       if (i < 3) s += k.line(188 + 180 * i, 385, 211 + 180 * i, 385, C.muted);
     });
     k.toggle('door', 'Run it with', 'Correlo con', [['docker', 'Docker', 'Docker'], ['jdk', 'JDK 17', 'JDK 17'], ['ide', 'IDE', 'IDE']], door);
@@ -138,7 +138,7 @@ SPRING_LESSON('before-you-start', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         T('One line, and `OK`.', 'Una línea, y `OK`.', 'Ana pays 30'),
         I('The same line in the panel of the test, and the method marked as passed. The line with `OK` is not there: it is of the launcher, not of the experiment.', 'La misma línea en el panel del test, y el método marcado como aprobado. La línea con `OK` no está: es del lanzador, no del experimento.'),
       ],
-      why: B('Both run the same method of the same class. The launcher only finds the class by you, and leaves out what Maven says about itself.', 'Los dos corren el mismo método de la misma clase. El lanzador solo busca la clase por vos, y deja afuera lo que Maven dice de sí mismo.'),
+      why: B('Both run the same method of the same class. The launcher only finds the class for you, and leaves out what Maven says about itself.', 'Los dos corren el mismo método de la misma clase. El lanzador solo busca la clase por vos, y deja afuera lo que Maven dice de sí mismo.'),
       limit: B('If the IDE uses another JDK, this one passes just the same, because it does not look at the version; the experiment `versions` does.', 'Si el IDE usa otro JDK, este pasa igual, porque no mira la versión; el experimento `versions` sí.'),
     },
     {

@@ -5,6 +5,8 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- The exception that nobody converts, on purpose, is also logged here with its whole stack. -->
+  <logger name="org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

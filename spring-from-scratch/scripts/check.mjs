@@ -78,7 +78,7 @@ function checkSvg(svg, where) {
   }
   const ids = [...svg.matchAll(/data-node="([^"]+)"/g)].map((m) => m[1]);
   for (const id of new Set(ids)) ok(ids.filter((x) => x === id).length === 1, `${where}: two objects are called ${id}`);
-  ok([...svg.matchAll(/data-moment="(start|call)"/g)].length === 1, `${where}: draw k.moment('start') or k.moment('call') once`);
+  ok([...svg.matchAll(/data-moment="(start|call|stop)"/g)].length === 1, `${where}: draw k.moment('start'), k.moment('call') or k.moment('stop') once`);
 }
 
 // ------------------------------------------------------------------ one lesson
@@ -165,7 +165,8 @@ function checkLesson(l) {
       for (const key of ['predict', 'why', 'limit']) ok(s[key], `${where}: a step with an experiment has its ${key}`);
       ok(s.see?.some((o) => o.where === 'terminal' && o.out.length), `${where}: quote in T(...) the lines that the experiment prints`);
     }
-    ok(s.scene === undefined || [0, 1, 2].includes(s.scene), `${where}: scene is 0, 1 or 2, the one to see beside the step`);
+    ok(s.scene === undefined || [0, 1, 2].includes(s.scene), `${where}: scene is 0, 1 or 2, the one that its button plays`);
+    if (s.beside) ok(c.scenes[s.beside.scene ?? 0]?.beats[s.beside.beat ?? 0], `${where}: beside is { scene, beat }, from 0, and that beat does not exist`);
     if (s.app) ok(s.see?.some((o) => o.where === 'browser'), `${where}: a step that starts the application says with W(...) what to open in the browser`);
     if (s.app) ok(lab.main, `${where}: labs/lab${two(l.id)} has no application`);
     for (const name of s.open || []) ok(lab.files[name] && !lab.files[name].twice, `${where}: ${lab.files[name] ? 'two files are' : 'no file is'} called ${name} in labs/lab${two(l.id)}`);

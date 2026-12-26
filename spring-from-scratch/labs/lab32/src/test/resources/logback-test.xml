@@ -5,6 +5,9 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- One application fails on purpose, and both of these tell it at length: the experiment prints the reason. -->
+  <logger name="org.springframework.context.annotation.AnnotationConfigApplicationContext" level="ERROR"/>
+  <logger name="org.springframework.boot.diagnostics.LoggingFailureAnalysisReporter" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

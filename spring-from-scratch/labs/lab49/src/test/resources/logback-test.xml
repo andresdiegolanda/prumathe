@@ -5,6 +5,8 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- Tomcat warns when the first session takes long to get its number. It is not the subject. -->
+  <logger name="org.apache.catalina.util.SessionIdGeneratorBase" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

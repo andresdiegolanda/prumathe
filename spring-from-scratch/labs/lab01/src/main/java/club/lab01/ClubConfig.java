@@ -3,7 +3,7 @@ package club.lab01;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** The recipe: which objects the container creates and how they connect. */
+/** The recipes, one for each bean: how the container creates it and what it asks for. */
 @Configuration
 public class ClubConfig {
 

@@ -165,7 +165,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 2,
       app: true,
       see: [
-        T('The port, when it starts. The second line comes out only with the first request.', 'El puerto, al arrancar. La segunda línea sale recién con el primer request.', "TomcatWebServer: Tomcat started on port(s): 18100 (http) with context path ''", "DispatcherServlet: Initializing Servlet 'dispatcherServlet'"),
+        T('The port, when it starts. The second line comes out only with the first request.', 'El puerto, al arrancar. La segunda línea sale recién con el primer request.', "INFO  TomcatWebServer: Tomcat started on port(s): 18100 (http) with context path ''", "INFO  DispatcherServlet: Initializing Servlet 'dispatcherServlet'"),
         W('The member, written as JSON.', 'El socio, escrito como JSON.', '/members/1', { text: '{"id":1,"name":"Ana"}' }),
       ],
       why: B('The kit starts it with the environment variable `SERVER_PORT=18100`. For Boot it is the same property, `server.port`, and an environment variable wins over the file. You can see it in the model, with the option «also a variable».', 'El kit la arranca con la variable de entorno `SERVER_PORT=18100`. Para Boot es la misma propiedad, `server.port`, y una variable de entorno le gana al archivo. En el modelo lo ves con la opción «también una variable».'),
@@ -345,7 +345,7 @@ window.SPRING_CODE['web-application'] = {
   },
   "application.properties": {
    "file": "lab39/src/main/resources/application.properties",
-   "text": "# The port where the server listens. Without this line it is 8080.\nserver.port=18139\n\n# A short log: who speaks and what it says, without the time.\nlogging.pattern.console=%logger{0}: %msg%n\nspring.main.log-startup-info=false\nspring.main.banner-mode=off\n"
+   "text": "# The port where the server listens. Without this line it is 8080.\nserver.port=18139\n\n# A short log: the level, who speaks and what it says, without the time.\nlogging.pattern.console=%-5level %logger{0}: %msg%n\nspring.main.log-startup-info=false\nspring.main.banner-mode=off\n"
   }
  },
  "main": {

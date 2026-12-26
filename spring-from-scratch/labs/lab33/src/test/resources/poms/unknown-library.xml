@@ -1,0 +1,27 @@
+<!-- It imports the BOM of Boot, and asks for a library that the BOM does not have. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>club</groupId>
+  <artifactId>unknown-library</artifactId>
+  <version>1.0</version>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>2.5.15</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>club</groupId>
+      <artifactId>court-lights</artifactId>
+    </dependency>
+  </dependencies>
+</project>

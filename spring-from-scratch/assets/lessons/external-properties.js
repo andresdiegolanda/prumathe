@@ -32,9 +32,9 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
         M('Each court has a sign, and its recipe asks for `${court.name}`. The search goes through the whole pile and finds nothing, and this time there is no default.', 'Cada cancha tiene un cartel, y su receta pide `${court.name}`. La búsqueda recorre toda la pila y no encuentra nada, y esta vez no hay valor por defecto.', { mark: ['sign:3'], at: 'sign' }),
         M('By itself, Spring does not complain: it leaves the text as it is written. The context starts, and the sign of the court says `${court.name}`.', 'Por su cuenta, Spring no se queja: deja el texto como está escrito. El contexto arranca, y el cartel de la cancha dice `${court.name}`.', { go: ['${court.name}', 'sign:3', 'slot-sign', 'red'], add: [['bean', 'lenient', 440, 134, 245, 'courtSign', '${court.name}']], at: 'lenient' }),
         M('If you want to find out, declare one more bean: a `PropertySourcesPlaceholderConfigurer`. It looks in the same `Environment`, but it requires each key to have a value.', 'Si te querés enterar, declará un bean más: un `PropertySourcesPlaceholderConfigurer`. Busca en el mismo `Environment`, pero exige que cada clave tenga un valor.', { go: ['configurer', 'strict:2', 'slot-strict', 'blue'], mark: ['strict:1', 'strict:2'], at: 'strict' }),
-        M('With it, the same missing key stops the startup, and the message says which one it is.', 'Con él, la misma clave que falta frena el arranque, y el mensaje dice cuál es.', { go: ['court.name', 'slot-strict', 'out', 'red'], add: [['cross', 663, 304, 9]], mark: ['out:1', 'out:2'], at: 'out' }),
+        M('With it, the same missing key stops the startup, and the message says which one it is.', 'Con él, la misma clave que falta frena el arranque, y el mensaje dice cuál es.', { go: ['court.name', 'slot-strict', [560, 404], 'red'], add: [['cross', 663, 304, 9], ['card', 395, 372, 330, 64, 'Could not resolve placeholder', '\'court.name\' in value "${court.name}"', 'red']], at: [560, 404] }),
       ],
-      B('The configurer is not needed for `${...}` to work: without it you already had the 20 of the file. What it adds here is that a missing key is an error.', 'El configurer no hace falta para que `${...}` funcione: sin él ya tenías el 20 del archivo. Lo que agrega acá es que una clave que falta sea un error.'),
+      B('The configurer is not needed for `${...}` to work: without it you already had the 20 of the file. What it adds here is that a missing key is an error. Spring Boot already brings that bean: there, a missing key does stop the startup.', 'El configurer no hace falta para que `${...}` funcione: sin él ya tenías el 20 del archivo. Lo que agrega acá es que una clave que falta sea un error. Spring Boot ya trae ese bean: ahí, una clave que falta sí frena el arranque.'),
     ),
   ],
 
@@ -47,7 +47,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       s += k.container('container', 400, 108, 325, 258);
       s += k.code('config', 35, 96, 330, 'ClubConfig.java', ['@PropertySource("classpath:club.properties")', 'class ClubConfig {', '  @Bean', '  FeeService feeService(', '      @Value("${fee.amount}") int amount,', '      @Value("${fee.currency:EUR}")', '      String currency) { ... }', '}'], {
         size: 11.5,
-        info: t('The recipe, shortened: the lab shows the whole class.', 'La receta, abreviada: el laboratorio muestra la clase entera.'),
+        info: t('The configuration class, shortened: the lab shows it whole.', 'La clase de configuración, abreviada: el laboratorio la muestra entera.'),
         lines: {
           1: t('Which file to add to the Environment. classpath: means among the files of the program.', 'Qué archivo sumar al Environment. classpath: quiere decir entre los archivos del programa.'),
           5: t('The key between ${ and }. The text 20 of the file arrives as an int.', 'La clave entre ${ y }. El texto 20 del archivo llega como un int.'),
@@ -104,11 +104,11 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     s += touched
       ? k.bean('lenient', 440, 134, 245, 'courtSign', given ? 'Court 1' : '${court.name}', { info: given ? t('It received the default.', 'Recibió el valor por defecto.') : t('It received the text of the annotation, unchanged.', 'Recibió el texto de la anotación, sin cambios.') })
       : k.bean('slot-sign', 440, 134, 245, 'courtSign', '', { state: 'ghost', info: t('The place of the sign.', 'El lugar del cartel.') });
-    s += k.container('container2', 395, 254, 330, 98, t('with the configurer', 'con el configurer'), given ? { info: t('The context with the configurer: it started.', 'El contexto con el configurer: arrancó.') } : { state: 'off', info: t('The context with the configurer: it did not start.', 'El contexto con el configurer: no arrancó.') });
+    s += k.container('container2', 395, 254, 330, 98, t('with the configurer', 'con el configurer'), given ? { info: t('The context with the configurer: it started.', 'El contexto con el configurer: arrancó.') } : { state: 'off', info: touched ? t('The context with the configurer: it did not start.', 'El contexto con el configurer: no arrancó.') : t('The context with the configurer: it has not started yet.', 'El contexto con el configurer: todavía no arrancó.') });
     s += given
       ? k.bean('strictSign', 440, 278, 245, 'courtSign', 'Court 1', { info: t('The configurer accepts the default too.', 'El configurer también acepta el valor por defecto.') })
-      : k.bean('slot-strict', 440, 278, 245, 'courtSign', '', { state: touched ? 'gone' : 'ghost', info: t('This bean was not created.', 'Este bean no se llegó a crear.') });
-    if (!given) s += k.output('out', 395, 372, 330, 'TERMINAL', ["Could not resolve placeholder 'court.name'", 'in value "${court.name}"'], { info: t('The message of the startup that failed.', 'El mensaje del arranque que falló.') });
+      : k.bean('slot-strict', 440, 278, 245, 'courtSign', '', { state: touched ? 'gone' : 'ghost', info: touched ? t('This bean was not created.', 'Este bean no se llegó a crear.') : t('The place of the other sign.', 'El lugar del otro cartel.') });
+    if (touched && !given) s += k.output('out', 395, 372, 330, 'TERMINAL', ["Could not resolve placeholder 'court.name'", 'in value "${court.name}"'], { info: t('The message of the startup that failed.', 'El mensaje del arranque que falló.') });
     k.toggle('key', 'The key', 'La clave', [['missing', '${court.name}', '${court.name}'], ['default', '${court.name:Court 1}', '${court.name:Court 1}']], key);
     return s;
   },
@@ -118,7 +118,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
   lab: [
     {
       title: B('A value from a file', 'Un valor desde un archivo'),
-      text: B('Open `ClubConfig` and `club.properties`. The recipe asks for two keys, and the file has only one. The experiment prints what `feeService` received and asks the `Environment` for the other key.', 'Abrí `ClubConfig` y `club.properties`. La receta pide dos claves, y el archivo tiene una sola. El experimento imprime lo que recibió `feeService` y le pide la otra clave al `Environment`.'),
+      text: B('Open `ClubConfig` and `club.properties`. The recipe of `feeService` asks for two keys, and the file has only one. The experiment prints what `feeService` received and asks the `Environment` for the other key.', 'Abrí `ClubConfig` y `club.properties`. La receta de `feeService` pide dos claves, y el archivo tiene una sola. El experimento imprime lo que recibió `feeService` y le pide la otra clave al `Environment`.'),
       open: ['ClubConfig.java', 'club.properties', 'FeeService.java'],
       predict: B('What will the fee say: with which amount, and in which currency?', '¿Qué va a decir la cuota: qué importe, y en qué moneda?'),
       scene: 0,
@@ -140,8 +140,8 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       scene: 1,
       run: 'searchOrder',
       see: [T('Three, and the file is the last one. The two above do not have the key.', 'Tres, y el archivo es la última. Las dos de arriba no tienen la clave.', 'systemProperties: null', 'systemEnvironment: null', 'class path resource [club.properties]: 20')],
-      why: B('Every `Environment` starts with those two sources, the system properties and the environment variables, in that order. What `@PropertySource` adds goes after them.', 'Todo `Environment` empieza con esas dos fuentes, las propiedades del sistema y las variables de entorno, en ese orden. Lo que suma `@PropertySource` va después.'),
-      limit: B('This is the pile of an application like this one. In a web application Spring adds more sources on top.', 'Esta es la pila de una aplicación como esta. En una aplicación web, Spring suma más fuentes arriba.'),
+      why: B('The `Environment` of an application like this one starts with those two sources, the system properties and the environment variables, in that order. What `@PropertySource` adds goes after them.', 'El `Environment` de una aplicación como esta empieza con esas dos fuentes, las propiedades del sistema y las variables de entorno, en ese orden. Lo que suma `@PropertySource` va después.'),
+      limit: B('In a web application the pile does not start there: Spring adds more sources on top of those two.', 'En una aplicación web la pila no empieza ahí: Spring suma más fuentes arriba de esas dos.'),
     },
     {
       title: B('The same key, higher up', 'La misma clave, más arriba'),
@@ -190,7 +190,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       run: 'missingProperty',
       see: [T('The context started, and the sign has the text of the annotation.', 'El contexto arrancó, y el cartel tiene el texto de la anotación.', 'The sign says: ${court.name}')],
       why: B('When nobody declares another thing, Spring resolves `${...}` in a lenient way: if it does not find the key, it leaves the text as it was. For a parameter of type `String`, that text is as good as any other.', 'Cuando nadie declara otra cosa, Spring resuelve `${...}` de manera permisiva: si no encuentra la clave, deja el texto como estaba. Para un parámetro `String`, ese texto es tan bueno como cualquier otro.'),
-      limit: B('It is not that Spring accepts anything: with another type, the same text can make the startup fail for another reason. Try it with the change below.', 'No es que Spring acepte cualquier cosa: con otro tipo, el mismo texto puede hacer fallar el arranque por otra razón. Probalo con el cambio de abajo.'),
+      limit: B('This holds for a context without Spring Boot, like this one. And it is not that Spring accepts anything: with another type, the same text can make the startup fail for another reason. Try it with the change below.', 'Esto vale para un contexto sin Spring Boot, como este. Y no es que Spring acepte cualquier cosa: con otro tipo, el mismo texto puede hacer fallar el arranque por otra razón. Probalo con el cambio de abajo.'),
       change: {
         text: B('In `SignConfig`, ask for `int text` instead of `String text`, and return `new CourtSign("Court " + text)`. Run it again.', 'En `SignConfig`, pedí `int text` en lugar de `String text`, y devolvé `new CourtSign("Court " + text)`. Volvé a correr.'),
         result: B('It ends with `FAILED`: a `NumberFormatException`, because `${court.name}` is not a number. The message talks about converting, not about a missing key.', 'Termina con `FAILED`: una `NumberFormatException`, porque `${court.name}` no es un número. El mensaje habla de convertir, no de una clave que falta.'),
@@ -206,7 +206,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       run: 'strictConfigurer',
       see: [T('The context does not start, and the message names the key.', 'El contexto no arranca, y el mensaje nombra la clave.', 'Could not resolve placeholder \'court.name\' in value "${court.name}"')],
       why: B('A `${...}` in a text is what Spring calls a placeholder. This bean replaces them before the others are created, with the values of the `Environment`, and does not accept one without a value.', 'Un `${...}` en un texto es lo que Spring llama un placeholder. Este bean los reemplaza antes de que se creen los demás, con los valores del `Environment`, y no acepta uno sin valor.'),
-      limit: B('It does its work very early. That is why its method is `static`: the container can call it without creating the configuration class first.', 'Hace su trabajo muy temprano. Por eso su método es `static`: el contenedor lo puede llamar sin crear antes la clase de configuración.'),
+      limit: B('It does its work very early. That is why its method is `static`: the container can call it without creating the configuration class first. In an application with Spring Boot you do not declare it: Boot already brings it, and a missing key stops the startup.', 'Hace su trabajo muy temprano. Por eso su método es `static`: el contenedor lo puede llamar sin crear antes la clase de configuración. En una aplicación con Spring Boot no lo declarás: Boot ya lo trae, y una clave que falta frena el arranque.'),
       change: {
         text: B('In `StrictSignConfig`, give the key a default: `${court.name:Court 1}`. Run it again.', 'En `StrictSignConfig`, dale a la clave un valor por defecto: `${court.name:Court 1}`. Volvé a correr.'),
         result: B('Now the context starts, and the sign would say `Court 1`. The experiment ends with `FAILED` because it expected an error that did not happen.', 'Ahora el contexto arranca, y el cartel diría `Court 1`. El experimento termina con `FAILED` porque esperaba un error que no ocurrió.'),
@@ -234,7 +234,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     {
       id: 'environment',
       short: B('The object of the context that you ask for a property by its key. It looks for it in its sources, in order.', 'El objeto del contexto al que se le pide una propiedad por su clave. La busca en sus fuentes, en orden.'),
-      more: B('The context has it from the beginning, with two sources: the system properties and the environment variables. It answers `null` when no source has the key.', 'El contexto lo tiene desde el principio, con dos fuentes: las propiedades del sistema y las variables de entorno. Contesta `null` cuando ninguna fuente tiene la clave.'),
+      more: B('The context has it from the beginning, with two sources, the system properties and the environment variables; in a web application it has more. It answers `null` when no source has the key.', 'El contexto lo tiene desde el principio, con dos fuentes, las propiedades del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave.'),
       match: { en: ['Environment'], es: ['Environment'] },
       see: ['property-source', 'property', 'application-context'],
       scene: 1,
@@ -272,7 +272,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       id: 'placeholder-configurer',
       term: B('PropertySourcesPlaceholderConfigurer', 'PropertySourcesPlaceholderConfigurer'),
       short: B('A bean that replaces each `${...}` with the value of the `Environment`, and stops the startup if one has no value.', 'Un bean que reemplaza cada `${...}` por el valor del `Environment`, y frena el arranque si alguno no tiene valor.'),
-      more: B('`${...}` also works without it. It is declared to be strict with missing keys, or to change how a placeholder is written. Its `@Bean` method is `static`.', '`${...}` también funciona sin él. Se lo declara para ser estricto con las claves que faltan, o para cambiar cómo se escribe un placeholder. Su método `@Bean` es `static`.'),
+      more: B('`${...}` also works without it. It is declared to be strict with missing keys, or to change how a placeholder is written. Its `@Bean` method is `static`. Spring Boot already brings one.', '`${...}` también funciona sin él. Se lo declara para ser estricto con las claves que faltan, o para cambiar cómo se escribe un placeholder. Su método `@Bean` es `static`. Spring Boot ya trae uno.'),
       match: { en: ['PropertySourcesPlaceholderConfigurer'], es: ['PropertySourcesPlaceholderConfigurer'] },
       see: ['placeholder', 'environment'],
       scene: 2,
@@ -284,14 +284,14 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       B('`club.properties` says `fee.amount=20`, and the program was started with `-Dfee.amount=25`. What does a parameter with `@Value("${fee.amount}")` receive?', '`club.properties` dice `fee.amount=20`, y el programa se arrancó con `-Dfee.amount=25`. ¿Qué recibe un parámetro con `@Value("${fee.amount}")`?'),
       [
         B('25, because that source is looked at first', '25, porque esa fuente se mira primero'),
-        B('20, because the recipe names that file', '20, porque la receta nombra ese archivo'),
+        B('20, because the configuration names that file', '20, porque la configuración nombra ese archivo'),
         B('20, because the file is read later and replaces it', '20, porque el archivo se lee después y la reemplaza'),
       ],
       0,
       B('The `Environment` looks from the top, and the system properties are above the files. The search ends at the first source that has the key.', 'El `Environment` busca desde arriba, y las propiedades del sistema están arriba de los archivos. La búsqueda termina en la primera fuente que tiene la clave.'),
       [
         null,
-        B('The recipe adds the file to the pile, but `@Value` does not say from which source to take the key.', 'La receta suma el archivo a la pila, pero `@Value` no dice de qué fuente sacar la clave.'),
+        B('The configuration class adds the file to the pile, but `@Value` does not say from which source to take the key.', 'La clase de configuración suma el archivo a la pila, pero `@Value` no dice de qué fuente sacar la clave.'),
         B('Nothing is replaced: in `systemPropertyWins` both values were in the pile. What counts is the place, not which one was loaded last.', 'No se reemplaza nada: en `systemPropertyWins` estaban los dos valores en la pila. Cuenta el lugar, no cuál se cargó último.'),
       ],
       tip(
@@ -302,7 +302,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       ),
     ),
     Q(
-      B('A `String` parameter has `@Value("${court.name}")`. No source has that key, and nobody declared a `PropertySourcesPlaceholderConfigurer`. What happens at startup?', 'Un parámetro `String` tiene `@Value("${court.name}")`. Ninguna fuente tiene esa clave, y nadie declaró un `PropertySourcesPlaceholderConfigurer`. ¿Qué pasa al arrancar?'),
+      B('In a context without Spring Boot, a `String` parameter has `@Value("${court.name}")`. No source has that key, and nobody declared a `PropertySourcesPlaceholderConfigurer`. What happens at startup?', 'En un contexto sin Spring Boot, un parámetro `String` tiene `@Value("${court.name}")`. Ninguna fuente tiene esa clave, y nadie declaró un `PropertySourcesPlaceholderConfigurer`. ¿Qué pasa al arrancar?'),
       [
         B('It does not start, and the message names the missing key', 'No arranca, y el mensaje nombra la clave que falta'),
         B('It starts, and the value is the text `${court.name}`', 'Arranca, y el valor es el texto `${court.name}`'),
@@ -311,7 +311,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       1,
       B('Without that bean, Spring is lenient: a `${...}` that it cannot resolve stays as it is written. To make it an error, declare the configurer; to avoid it, write a default.', 'Sin ese bean, Spring es permisivo: un `${...}` que no puede resolver queda como está escrito. Para que sea un error, declará el configurer; para evitarlo, escribí un valor por defecto.'),
       [
-        B('That is what `strictConfigurer` showed, and there the recipe had one bean more. Here nobody declared it.', 'Eso es lo que mostró `strictConfigurer`, y ahí la receta tenía un bean más. Acá nadie lo declaró.'),
+        B('That is what `strictConfigurer` showed, and there the context had one bean more. Here nobody declared it.', 'Eso es lo que mostró `strictConfigurer`, y ahí el contexto tenía un bean más. Acá nadie lo declaró.'),
         null,
         B('`null` is what `getProperty` answers when you ask the `Environment`. `@Value` starts from a text, and that text is not lost.', '`null` es lo que contesta `getProperty` si le preguntás al `Environment`. `@Value` parte de un texto, y ese texto no se pierde.'),
       ],
@@ -417,7 +417,7 @@ window.SPRING_CODE['external-properties'] = {
  "files": {
   "ClubConfig.java": {
    "file": "lab06/src/main/java/club/lab06/ClubConfig.java",
-   "text": "package club.lab06;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.context.annotation.PropertySource;\n\n/** The recipe names two keys. The values come from outside, or from the default after the colon. */\n@Configuration\n@PropertySource(\"classpath:club.properties\")\npublic class ClubConfig {\n\n    @Bean\n    public FeeService feeService(\n            @Value(\"${fee.amount}\") int amount,\n            @Value(\"${fee.currency:EUR}\") String currency) {\n        return new FeeService(amount, currency);\n    }\n}\n"
+   "text": "package club.lab06;\n\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.context.annotation.PropertySource;\n\n/** The recipe of feeService names two keys. The values come from outside, or from the default after the colon. */\n@Configuration\n@PropertySource(\"classpath:club.properties\")\npublic class ClubConfig {\n\n    @Bean\n    public FeeService feeService(\n            @Value(\"${fee.amount}\") int amount,\n            @Value(\"${fee.currency:EUR}\") String currency) {\n        return new FeeService(amount, currency);\n    }\n}\n"
   },
   "club.properties": {
    "file": "lab06/src/main/resources/club.properties",

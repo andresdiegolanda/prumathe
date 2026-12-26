@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
-/** The recipe names two keys. The values come from outside, or from the default after the colon. */
+/** The recipe of feeService names two keys. The values come from outside, or from the default after the colon. */
 @Configuration
 @PropertySource("classpath:club.properties")
 public class ClubConfig {

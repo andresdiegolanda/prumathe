@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.jar.Attributes;
+import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -65,10 +68,17 @@ public class Lab {
             System.out.println("Note: this is JDK " + jdk + ". The course uses JDK " + JDK
                     + ", and some labs can fail with another one.");
         }
-        if (args.length == 2 && args[1].equals("run")) {
+        String what = args.length == 2 ? args[1] : null;
+        if ("run".equals(what)) {
             return application(number, module);
         }
-        return experiments(number, module, args.length == 2 ? args[1] : null);
+        if ("deps".equals(what)) {
+            return dependencies(number, module);
+        }
+        if ("package".equals(what) || "runjar".equals(what)) {
+            return archive(number, module, what.equals("runjar"));
+        }
+        return experiments(number, module, what);
     }
 
     static int experiments(int number, Path module, String name) throws Exception {
@@ -82,8 +92,7 @@ public class Lab {
                     + String.join(", ", found.keySet()));
             return 2;
         }
-        String target = System.getenv("LAB_TARGET");
-        Path reports = (target == null ? module.resolve("target") : Paths.get(target)).resolve("surefire-reports");
+        Path reports = target(module).resolve("surefire-reports");
         deleteReports(reports);
 
         List<String> goals = new ArrayList<>(List.of("test"));
@@ -120,24 +129,135 @@ public class Lab {
     }
 
     static int application(int number, Path module) throws Exception {
-        boolean hasMain = false;
-        for (Path file : javaFiles(module.resolve("src/main/java"))) {
-            hasMain |= Files.readString(file).contains("static void main(");
-        }
-        if (!hasMain) {
-            System.out.println("Lab " + number + " has no application to run, only experiments.");
+        if (!hasApplication(number, module)) {
             return 2;
         }
-        String address = System.getenv().getOrDefault("LAB_ADDRESS", "127.0.0.1");
         System.out.println("Lab " + number + " on http://127.0.0.1:" + PORT + " (stop it with Ctrl+C)");
         List<String> mavenLines = new ArrayList<>();
-        int exit = maven(module, List.of("spring-boot:run"),
-                Map.of("SERVER_ADDRESS", address, "SERVER_PORT", PORT), mavenLines);
+        int exit = maven(module, List.of("spring-boot:run"), webAddress(), mavenLines);
         if (exit != 0) {
             showMavenProblem(mavenLines);
             System.out.println("STOPPED: lab " + number + " run");
         }
         return exit == 0 ? 0 : 1;
+    }
+
+    static boolean hasApplication(int number, Path module) throws IOException {
+        for (Path file : javaFiles(module.resolve("src/main/java"))) {
+            if (Files.readString(file).contains("static void main(")) {
+                return true;
+            }
+        }
+        System.out.println("Lab " + number + " has no application to run, only experiments.");
+        return false;
+    }
+
+    /** Where a web application listens. Spring Boot reads these two environment variables. */
+    static Map<String, String> webAddress() {
+        return Map.of("SERVER_ADDRESS", System.getenv().getOrDefault("LAB_ADDRESS", "127.0.0.1"),
+                "SERVER_PORT", PORT);
+    }
+
+    /** Shows the dependency tree of a lab. */
+    static int dependencies(int number, Path module) throws Exception {
+        Path tree = target(module).resolve("dependencies.txt").toAbsolutePath();
+        Files.deleteIfExists(tree);
+        List<String> mavenLines = new ArrayList<>();
+        int exit = maven(module, List.of("dependency:tree", "-DoutputFile=" + tree), Map.of(), mavenLines);
+        if (exit != 0) {
+            showMavenProblem(mavenLines);
+            System.out.println("NOT RUN: lab " + number + " deps");
+            return 1;
+        }
+        List<String> lines = Files.readAllLines(tree);
+        System.out.println(module); // Maven starts with the lab itself and the version of the kit
+        lines.stream().skip(1).forEach(System.out::println);
+        return 0;
+    }
+
+    /** Builds the jar or the war of a lab, and shows what is inside it or runs it. */
+    static int archive(int number, Path module, boolean run) throws Exception {
+        if (!hasApplication(number, module)) {
+            return 2;
+        }
+        String what = "lab " + number + (run ? " runjar" : " package");
+        for (Path old : archives(module)) {
+            Files.delete(old);
+        }
+        List<String> mavenLines = new ArrayList<>();
+        int exit = maven(module, List.of("package", "-Dmaven.test.skip=true"), Map.of(), mavenLines);
+        List<Path> built = archives(module);
+        if (exit != 0 || built.isEmpty()) {
+            showMavenProblem(mavenLines);
+            System.out.println("NOT RUN: " + what);
+            return 1;
+        }
+        Path file = built.get(0);
+        for (Path other : built) {
+            file = manifest(other).getValue("Start-Class") != null ? other : file;
+        }
+        if (!run) {
+            describe(file);
+            return 0;
+        }
+        System.out.println("java -jar " + file.getFileName() + " on http://127.0.0.1:" + PORT + " (stop it with Ctrl+C)");
+        ProcessBuilder builder = new ProcessBuilder(
+                Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-jar", file.toAbsolutePath().toString());
+        builder.environment().putAll(webAddress());
+        exit = show(builder, null);
+        if (exit != 0) {
+            System.out.println("STOPPED: " + what);
+        }
+        return exit == 0 ? 0 : 1;
+    }
+
+    /** The jar and war files that a lab built. */
+    static List<Path> archives(Path module) throws IOException {
+        if (!Files.isDirectory(target(module))) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(target(module))) {
+            return files.filter(file -> file.toString().matches(".*\\.(jar|war)")).sorted()
+                    .collect(Collectors.toList());
+        }
+    }
+
+    static Attributes manifest(Path file) throws IOException {
+        try (JarFile jar = new JarFile(file.toFile())) {
+            return jar.getManifest().getMainAttributes();
+        }
+    }
+
+    /** The name of the file, how many files each part has, and the two classes of its manifest. */
+    static void describe(Path file) throws IOException {
+        Map<String, Integer> parts = new TreeMap<>();
+        try (JarFile jar = new JarFile(file.toFile())) {
+            jar.stream().filter(entry -> !entry.isDirectory())
+                    .forEach(entry -> parts.merge(part(entry.getName()), 1, Integer::sum));
+        }
+        System.out.println(file.getFileName());
+        parts.forEach((part, files) -> System.out.println("  " + part + (!part.endsWith("/") ? ""
+                : "  " + files + (part.contains("/lib") ? files == 1 ? " library" : " libraries"
+                        : files == 1 ? " file" : " files"))));
+        for (String name : List.of("Main-Class", "Start-Class")) {
+            String value = manifest(file).getValue(name);
+            System.out.println(name + ": " + (value == null ? "(none)" : value));
+        }
+    }
+
+    /** The part of the file that an entry belongs to: one of the folders that matter, or its first folder. */
+    static String part(String entry) {
+        Matcher folder = Pattern.compile(
+                "^(?:(?:BOOT|WEB)-INF/(?:classes|lib|lib-provided)/|(?:BOOT|WEB)-INF/[^/]+$"
+                        + "|org/springframework/boot/loader/|[^/]+/|[^/]+$)").matcher(entry);
+        return folder.find() ? folder.group() : entry;
+    }
+
+    /** The folder where a lab leaves what it builds: in the container, one outside your files. */
+    static Path target(Path module) {
+        String target = System.getenv("LAB_TARGET");
+        return target == null ? module.resolve("target") : Paths.get(target);
     }
 
     /** Runs Maven on one module. Its own lines are kept aside; the others are shown as they come. */
@@ -153,15 +273,20 @@ public class Lab {
         }
         command.addAll(goals);
 
-        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
+        ProcessBuilder builder = new ProcessBuilder(command);
         builder.environment().put("JAVA_HOME", System.getProperty("java.home"));
         builder.environment().putAll(environment);
-        Process process = builder.start();
+        return show(builder, mavenLines);
+    }
+
+    /** Runs a program and shows its lines as they come, except those of Maven, if a list for them is given. */
+    static int show(ProcessBuilder builder, List<String> mavenLines) throws Exception {
+        Process process = builder.redirectErrorStream(true).start();
         process.getOutputStream().close();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> stop(process)));
         try (BufferedReader output = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
             for (String line = output.readLine(); line != null; line = output.readLine()) {
-                if (MAVEN_LINE.matcher(line).matches()) {
+                if (mavenLines != null && MAVEN_LINE.matcher(line).matches()) {
                     mavenLines.add(line);
                 } else if (!line.equals(" @ ")) { // Maven leaves this one behind when it cannot read a pom.xml
                     System.out.println(line);
@@ -270,9 +395,12 @@ public class Lab {
         System.out.println("java Lab.java 15 jdkProxy   runs one experiment of lab 15");
         System.out.println("java Lab.java 15            runs every experiment of lab 15");
         System.out.println("java Lab.java 39 run        starts the application of lab 39 on http://127.0.0.1:" + PORT);
+        System.out.println("java Lab.java 33 deps       shows the dependency tree of lab 33");
+        System.out.println("java Lab.java 44 package    builds the jar or war of lab 44 and shows what is inside");
+        System.out.println("java Lab.java 44 runjar     builds it and runs it with java -jar on http://127.0.0.1:" + PORT);
         System.out.println("java Lab.java help          shows this text");
         System.out.println();
         System.out.println("With Docker, write docker compose run --rm lab instead of java Lab.java, and");
-        System.out.println("docker compose run --rm --service-ports lab 39 run to start an application.");
+        System.out.println("docker compose run --rm --service-ports lab 39 run to start an application (runjar too).");
     }
 }

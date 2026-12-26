@@ -5,6 +5,9 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- portTaken makes an application fail on purpose, and says why in one line. -->
+  <logger name="org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext" level="ERROR"/>
+  <logger name="org.springframework.boot.diagnostics.LoggingFailureAnalysisReporter" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

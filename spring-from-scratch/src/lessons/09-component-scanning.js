@@ -18,17 +18,17 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('Where the scan starts', 'De dónde sale el recorrido'),
       [
-        M('`SetupConfig` also says `@ComponentScan`, but it lives in another drawer, `setup`. With no package written, the scan starts from the package of the class that has the annotation.', '`SetupConfig` también dice `@ComponentScan`, pero vive en otro cajón, `setup`. Si no se escribe ningún paquete, el recorrido sale del paquete de la clase que tiene la anotación.', { mark: ['config:1', 'setup'], at: 'config' }),
-        M('It goes down from there, never up or to the side. `app` is beside it, so nobody opens it. The container is left with one bean of yours: the configuration itself.', 'Desde ahí baja; nunca sube ni va al costado. `app` está al lado, así que nadie lo abre. El contenedor se queda con un solo bean tuyo: la propia configuración.', { go: ['setupConfig', 'config', [474, 142], 'green'], add: [['chip', 426, 131, 'setupConfig']], mark: ['app'], at: 'app' }),
-        M('Now you write the package in `basePackages`. The scan starts from `app`, wherever the configuration class is.', 'Ahora escribís el paquete en `basePackages`. El recorrido sale de `app`, esté donde esté la clase de configuración.', { go: [B('scan', 'recorrido'), 'config', 'app', 'blue'], add: [['pill', 47, 189, 240, 'basePackages = "club.lab09.app"', 'amber'], ['chip', 262, 240, B('starts here', 'sale de acá'), 'sky']], mark: ['app'], at: 'app' }),
-        M('It opens `app` and all the drawers inside it, and each marked class becomes a bean. `clock` is the only one that comes from a method: the next scene tells why.', 'Abre `app` y todos los cajones que tiene adentro, y cada clase marcada pasa a ser un bean. `clock` es el único que viene de un método: la próxima escena cuenta por qué.', { go: [B('7 beans', '7 beans'), 'members', [560, 200], 'green'], add: [['chip', 426, 165, 'inMemoryMemberRepository'], ['chip', 618, 165, 'frontDesk'], ['chip', 426, 199, 'memberService'], ['chip', 542, 199, 'feeService'], ['chip', 426, 233, 'clubConfig'], ['chip', 521, 233, 'clockConfig'], ['chip', 623, 233, 'clock']], mark: ['members', 'bookings', 'fees'], at: 'container' }),
+        M('`SetupConfig` also says `@ComponentScan`, but it lives in another drawer, `setup`. With no package written, the scan starts from the package of the class that has the annotation.', '`SetupConfig` también dice `@ComponentScan`, pero vive en otro cajón, `setup`. Si no se escribe ningún paquete, el recorrido sale del paquete de la clase que tiene la anotación.', { add: [['chip', 238, 97, B('1 · starts here', '1 · sale de acá'), 'sky']], mark: ['config:1', 'setup'], at: 'config' }),
+        M('It goes down from there, never up or to the side. `app` is beside it, so nobody opens it. The container is left with one bean of yours: the configuration itself.', 'Desde ahí baja; nunca sube ni va al costado. `app` está al lado, así que nadie lo abre. El contenedor se queda con un solo bean tuyo: la propia configuración.', { go: ['setupConfig', 'config', [465, 137], 'green'], add: [['chip', 418, 126, 'setupConfig']], mark: ['app'], at: 'app' }),
+        M('Now you write the package in `basePackages` and start another container, the second one. This time the scan starts from `app`, wherever the configuration class is.', 'Ahora escribís el paquete en `basePackages` y arrancás otro contenedor, el segundo. Esta vez el recorrido sale de `app`, esté donde esté la clase de configuración.', { go: [B('scan', 'recorrido'), 'config', 'app', 'blue'], add: [['pill', 47, 189, 264, '2 · basePackages = "club.lab09.app"', 'amber'], ['chip', 238, 240, B('2 · starts here', '2 · sale de acá'), 'sky']], mark: ['app'], at: 'app' }),
+        M('It opens `app` and all the drawers inside it, and each marked class becomes a bean. `clock` is the only one that comes from a method: the next scene tells why.', 'Abre `app` y todos los cajones que tiene adentro, y cada clase marcada pasa a ser un bean. `clock` es el único que viene de un método: la próxima escena cuenta por qué.', { go: [B('7 beans', '7 beans'), 'members', [560, 240], 'green'], add: [['chip', 418, 202, 'inMemoryMemberRepository'], ['chip', 608, 202, 'frontDesk'], ['chip', 418, 230, 'setupConfig'], ['chip', 517, 230, 'memberService'], ['chip', 630, 230, 'feeService'], ['chip', 418, 258, 'clubConfig'], ['chip', 510, 258, 'clockConfig'], ['chip', 609, 258, 'clock']], mark: ['members', 'bookings', 'fees'], at: 'second' }),
       ],
       B('A class that the scan does not reach gives no warning: the bean is simply not there. Before looking for an error in the class, look at where the scan starts.', 'Una clase a la que el recorrido no llega no avisa nada: el bean simplemente no está. Antes de buscar un error en la clase, mirá de dónde sale el recorrido.'),
     ),
     F(
       B('What counts as a mark, and what cannot have one', 'Qué cuenta como marca, y qué no la puede tener'),
       [
-        M('The mark of `FeeService` is not one of Spring. `@ClubService` is an annotation that the club wrote.', 'La marca de `FeeService` no es una de Spring. `@ClubService` es una anotación que escribió el club.', { mark: ['fee:1'], at: 'fee' }),
+        M('The mark on `FeeService` does not come from Spring. `@ClubService` is an annotation that the club wrote.', 'La marca de `FeeService` no es una de Spring. `@ClubService` es una anotación que escribió el club.', { mark: ['fee:1'], at: 'fee' }),
         M('But it has `@Service` written on top, and `@Service` has `@Component`. That is what the container looks for: `@Component`, on the class or on one of its annotations.', 'Pero arriba tiene escrito `@Service`, y `@Service` tiene `@Component`. Eso es lo que busca el contenedor: `@Component`, en la clase o en alguna de sus anotaciones.', { go: ['@Component', 'service:1', 'fee:1', 'blue'], mark: ['own:1', 'service:1'], at: 'own' }),
         M('So `FeeService` goes in, like any class with `@Component`.', 'Entonces `FeeService` entra, como cualquier clase con `@Component`.', { go: ['feeService', 'fee', 'slot-fee', 'green'], add: [['bean', 'bean-fee', 530, 130, 175, 'feeService', 'FeeService']], at: 'bean-fee' }),
         M('`Clock` is a class of Java. You cannot open its code to write a mark on it, so no scan is going to find it.', '`Clock` es una clase de Java. No podés abrir su código para escribirle una marca, así que ningún recorrido la va a encontrar.', { mark: ['clock', 'clock:1'], at: 'clock' }),
@@ -41,16 +41,17 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   model(k) {
     const { step, t, C } = k;
     const title = t('COMPONENT SCANNING', 'COMPONENT SCANNING');
-    // A package is a drawer: blue when the scan opens it.
-    const drawer = (id, x, y, w, h, name, { open = false, base = false, classes = '', info = '' } = {}) => {
+    // A package is a drawer: blue when the scan opens it, dashed when it stays closed. plain: a drawer
+    // before any scan, or with two scans to compare.
+    const drawer = (id, x, y, w, h, name, { open = false, base = false, plain = false, classes = '', info = '' } = {}) => {
       k.details(id, info);
-      const color = open ? C.blue : C.line;
-      return `<g data-box="" class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${open ? C.sky : C.panel}" fill-opacity="${open ? 0.45 : 0.7}" stroke="${color}" stroke-width="${open ? 2 : 1.5}" ${open ? '' : 'stroke-dasharray="5 5"'}/>${k.mono(x + 12, y + 17, name, 11.5, open ? C.blue : C.muted, 'start', 'font-weight="700"')}${classes ? k.mono(x + 12, y + 35, classes, 10.5, C.ink) : ''}</g>${base ? k.chip(x + w - (18 + t('starts here', 'sale de acá').length * 6.9) - 6, y + 5, t('starts here', 'sale de acá'), C.sky) : ''}`;
+      const color = open ? C.blue : plain ? C.muted : C.line;
+      return `<g data-box="" class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${open ? C.sky : C.panel}" fill-opacity="${open ? 0.45 : 0.7}" stroke="${color}" stroke-width="${open ? 2 : 1.5}" ${open || plain ? '' : 'stroke-dasharray="5 5"'}/>${k.mono(x + 12, y + 17, name, 11.5, open ? C.blue : C.muted, 'start', 'font-weight="700"')}${classes ? k.mono(x + 12, y + 35, classes, 10.5, C.ink) : ''}</g>${base ? k.chip(x + w - (18 + t('starts here', 'sale de acá').length * 6.9) - 6, y + 5, t('starts here', 'sale de acá'), C.sky) : ''}`;
     };
 
     if (step === 0) {
       let s = k.heading(title, t('The scan collects the classes that have a mark.', 'El recorrido junta las clases que tienen una marca.')) + k.moment('start');
-      s += drawer('app', 35, 92, 330, 344, 'club.lab09.app', { open: true, base: true, info: t('The package where the scan starts: the one of ClubConfig.', 'El paquete de donde sale el recorrido: el de ClubConfig.') });
+      s += drawer('app', 35, 92, 330, 344, 'club.lab09.app', { open: true, base: true, info: t('The package where the scan starts: the package of ClubConfig.', 'El paquete de donde sale el recorrido: el de ClubConfig.') });
       s += k.code('config', 47, 122, 306, 'ClubConfig', ['@ComponentScan'], { info: t('The configuration class. It declares no bean: it asks to look for them.', 'La clase de configuración. No declara ningún bean: pide que los busquen.') });
       s += drawer('members', 47, 182, 306, 144, 'app.members', { open: true, info: t('A package inside app: the scan goes down to it.', 'Un paquete adentro de app: el recorrido baja hasta él.') });
       s += k.code('repository', 59, 206, 282, 'InMemoryMemberRepository', ['@Repository'], { info: t('A class of yours, with the mark of the classes that reach the data.', 'Una clase tuya, con la marca de las clases que llegan a los datos.') });
@@ -64,30 +65,39 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     }
 
     if (step === 1) {
-      const base = k.value('base', 'setup'), touched = k.state.base !== undefined, app = base === 'app', members = base === 'members';
+      const base = k.value('base', 'both'), touched = k.state.base !== undefined, both = base === 'both', app = base === 'app', members = base === 'members', bare = both || base === 'setup';
       const claims = {
+        both: t('Where it starts decides what it finds.', 'De dónde sale decide qué encuentra.'),
         setup: t('With no package, it starts from its own.', 'Sin un paquete escrito, sale del propio.'),
         app: t('It starts from app, and goes down.', 'Sale de app, y baja.'),
         members: t('It starts from members: the rest stays out.', 'Sale de members: el resto queda afuera.'),
       };
-      let s = k.heading(title, touched ? claims[base] : t('Where it starts decides what it finds.', 'De dónde sale decide qué encuentra.')) + k.moment('start');
-      s += drawer('setup', 35, 92, 330, 132, 'club.lab09.setup', { open: base === 'setup', base: touched && base === 'setup', info: t('The package of SetupConfig. It has no other class.', 'El paquete de SetupConfig. No tiene ninguna otra clase.') });
-      s += k.code('config', 47, 117, 306, 'SetupConfig.java', base === 'setup' ? ['@ComponentScan', 'class SetupConfig { }'] : ['@ComponentScan(basePackages =', `    "club.lab09.app${members ? '.members' : ''}")`, 'class SetupConfig { }'], {
-        mark: base === 'setup' ? [] : [2],
+      let s = k.heading(title, claims[base]) + k.moment('start');
+      s += drawer('setup', 35, 92, 330, 132, 'club.lab09.setup', { open: base === 'setup', base: base === 'setup', plain: both, info: t('The package of SetupConfig. It has no other class.', 'El paquete de SetupConfig. No tiene ninguna otra clase.') });
+      s += k.code('config', 47, 117, 306, 'SetupConfig.java', bare ? ['@ComponentScan', 'class SetupConfig { }'] : ['@ComponentScan(basePackages =', `    "club.lab09.app${members ? '.members' : ''}")`, 'class SetupConfig { }'], {
+        mark: bare ? [] : [2],
         info: t('The configuration class with which this container starts.', 'La clase de configuración con la que arranca este contenedor.'),
-        lines: { 1: base === 'setup' ? t('No package written: the one of this class counts.', 'Ningún paquete escrito: vale el de esta clase.') : t('With the package written, the one of this class does not count.', 'Con el paquete escrito, el de esta clase no cuenta.') },
+        lines: { 1: bare ? t('No package written: the package of this class counts.', 'Ningún paquete escrito: vale el de esta clase.') : t('With the package written, the package of this class does not count.', 'Con el paquete escrito, el de esta clase no cuenta.') },
       });
-      s += drawer('app', 35, 235, 330, 205, 'club.lab09.app', { open: app, base: app, classes: 'ClubConfig  ClockConfig', info: t('The package of the application, with three more inside.', 'El paquete de la aplicación, con tres más adentro.') });
-      s += drawer('members', 47, 280, 306, 46, 'app.members', { open: app || members, base: members, classes: 'InMemoryMemberRepository  MemberService', info: t('Two marked classes, @Repository and @Service.', 'Dos clases marcadas, @Repository y @Service.') });
-      s += drawer('bookings', 47, 332, 306, 46, 'app.bookings', { open: app, classes: 'BookingService  WaitingList', info: t('BookingService has a mark; WaitingList does not.', 'BookingService tiene una marca; WaitingList no.') });
-      s += drawer('fees', 47, 384, 306, 46, 'app.fees', { open: app, classes: 'FeeService', info: t('One marked class.', 'Una clase marcada.') });
-      s += k.container('container', 410, 108, 315, 164, 'ApplicationContext', { info: t('The container, with the names of your beans.', 'El contenedor, con los nombres de tus beans.') });
-      if (touched) {
-        s += k.chip(426, 131, 'setupConfig');
-        if (app || members) s += k.chip(426, 165, 'inMemoryMemberRepository') + k.chip(426, 199, 'memberService');
-        if (app) s += k.chip(618, 165, 'frontDesk') + k.chip(542, 199, 'feeService') + k.chip(426, 233, 'clubConfig') + k.chip(521, 233, 'clockConfig') + k.chip(623, 233, 'clock');
+      s += drawer('app', 35, 235, 330, 205, 'club.lab09.app', { open: app, base: app, plain: both, classes: 'ClubConfig  ClockConfig', info: t('The package of the application, with three more inside.', 'El paquete de la aplicación, con tres más adentro.') });
+      s += drawer('members', 47, 280, 306, 46, 'app.members', { open: app || members, base: members, plain: both, classes: 'InMemoryMemberRepository  MemberService', info: t('Two marked classes, @Repository and @Service.', 'Dos clases marcadas, @Repository y @Service.') });
+      s += drawer('bookings', 47, 332, 306, 46, 'app.bookings', { open: app, plain: both, classes: 'BookingService  WaitingList', info: t('BookingService has a mark; WaitingList does not.', 'BookingService tiene una marca; WaitingList no.') });
+      s += drawer('fees', 47, 384, 306, 46, 'app.fees', { open: app, plain: both, classes: 'FeeService', info: t('One marked class.', 'Una clase marcada.') });
+      // The beans of a container that opened app, with the first row at y: the same places as in the beats.
+      const found = (y, all) => k.chip(418, y, 'inMemoryMemberRepository') + k.chip(418, y + 28, 'setupConfig') + k.chip(517, y + 28, 'memberService')
+        + (all ? k.chip(608, y, 'frontDesk') + k.chip(630, y + 28, 'feeService') + k.chip(418, y + 56, 'clubConfig') + k.chip(510, y + 56, 'clockConfig') + k.chip(609, y + 56, 'clock') : '');
+      if (both) {
+        s += k.container('container', 410, 108, 315, 48, '1 · @ComponentScan', { info: t('The first container: the scan starts from the package of SetupConfig.', 'El primer contenedor: el recorrido sale del paquete de SetupConfig.') });
+        s += k.container('second', 410, 184, 315, 106, '2 · basePackages', { info: t('The second container: the scan starts from the package that you wrote.', 'El segundo contenedor: el recorrido sale del paquete que escribiste.') });
+        if (touched) {
+          s += k.chip(238, 97, t('1 · starts here', '1 · sale de acá'), C.sky) + k.chip(418, 126, 'setupConfig');
+          s += k.pill(47, 189, 264, '2 · basePackages = "club.lab09.app"', C.amber) + k.chip(238, 240, t('2 · starts here', '2 · sale de acá'), C.sky) + found(202, true);
+        }
+      } else {
+        s += k.container('container', 410, 108, 315, app ? 106 : members ? 78 : 48, 'ApplicationContext', { info: t('The container, with the names of your beans.', 'El contenedor, con los nombres de tus beans.') });
+        s += app || members ? found(126, app) : k.chip(418, 126, 'setupConfig');
       }
-      k.toggle('base', 'Base package', 'Paquete base', [['setup', 'None written', 'Ninguno escrito'], ['app', 'club.lab09.app', 'club.lab09.app'], ['members', 'club.lab09.app.members', 'club.lab09.app.members']], base);
+      k.toggle('base', 'Base package', 'Paquete base', [['both', 'Two containers', 'Dos contenedores'], ['setup', 'None written', 'Ninguno escrito'], ['app', 'club.lab09.app', 'club.lab09.app'], ['members', 'club.lab09.app.members', 'club.lab09.app.members']], base);
       return s;
     }
 
@@ -131,12 +141,12 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('What they are called', 'Cómo se llaman'),
-      text: B('There is no method from which to take the name. Compare the annotation of `MemberService` with the one of `BookingService`, which brings a text. The experiment writes each class and the name of its bean.', 'No hay un método del que sacar el nombre. Compará la anotación de `MemberService` con la de `BookingService`, que trae un texto. El experimento escribe cada clase y el nombre de su bean.'),
+      text: B('There is no method to take the name from. Compare the annotation on `MemberService` with the one on `BookingService`, which carries a text. The experiment prints each class and the name of its bean.', 'No hay un método del que sacar el nombre. Compará la anotación de `MemberService` con la de `BookingService`, que trae un texto. El experimento escribe cada clase y el nombre de su bean.'),
       open: ['InMemoryMemberRepository.java', 'MemberService.java', 'BookingService.java'],
-      predict: B('The first class implements `MemberRepository`. Will its bean take the name of the interface or the one of the class?', 'La primera clase implementa `MemberRepository`. ¿Su bean va a tomar el nombre de la interfaz o el de la clase?'),
+      predict: B('The first class implements `MemberRepository`. Will its bean be named after the interface or after the class?', 'La primera clase implementa `MemberRepository`. ¿Su bean va a tomar el nombre de la interfaz o el de la clase?'),
       scene: 0,
       run: 'beanNames',
-      see: [T('The one of the class, with its first letter in lower case. The third one has the name of its annotation.', 'El de la clase, con la primera letra en minúscula. El tercero tiene el nombre de su anotación.', 'InMemoryMemberRepository -> inMemoryMemberRepository', 'MemberService -> memberService', 'BookingService -> frontDesk')],
+      see: [T('After the class, with its first letter in lower case. The third one takes the name written in its annotation.', 'El de la clase, con la primera letra en minúscula. El tercero tiene el nombre de su anotación.', 'InMemoryMemberRepository -> inMemoryMemberRepository', 'MemberService -> memberService', 'BookingService -> frontDesk')],
       why: B('The container builds the name from the class that it found. If the annotation brings one, as in `@Service("frontDesk")`, it uses that one.', 'El contenedor arma el nombre a partir de la clase que encontró. Si la anotación trae uno, como en `@Service("frontDesk")`, usa ese.'),
       limit: B('If the name of the class starts with two capital letters, it stays as it is: the bean of a class `URLReader` is called `URLReader`.', 'Si el nombre de la clase empieza con dos mayúsculas, queda como está: el bean de una clase `URLReader` se llama `URLReader`.'),
     },
@@ -147,7 +157,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('Will it find the classes of `club.lab09.app`? And if it does not, will it fail?', '¿Va a encontrar las clases de `club.lab09.app`? Y si no las encuentra, ¿va a fallar?'),
       scene: 1,
       run: 'scanFromSetup',
-      see: [T('It starts without a complaint, and the only bean of yours is the configuration.', 'Arranca sin quejarse, y el único bean tuyo es la configuración.', '[setupConfig]')],
+      see: [T('It starts without a complaint, and your only bean is the configuration.', 'Arranca sin quejarse, y el único bean tuyo es la configuración.', '[setupConfig]')],
       why: B('With no package written, the scan starts from the package of the class that has `@ComponentScan`, and goes down. `app` is not inside `setup`.', 'Si no se escribe ningún paquete, el recorrido sale del paquete de la clase que tiene `@ComponentScan`, y baja. `app` no está adentro de `setup`.'),
       limit: B('It did not fail because nobody asked for a bean that was missing. In an application, the error appears later and somewhere else, when one is needed.', 'No falló porque nadie pidió un bean de los que faltan. En una aplicación, el error aparece después y en otro lado, cuando alguno hace falta.'),
       change: {
@@ -171,11 +181,11 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       title: B('What is inside a mark', 'Qué hay adentro de una marca'),
       text: B('An annotation is also written in a file, and it can have other annotations on top. The experiment asks four annotations of Spring whether they have `@Component`. In your IDE, open `@Service` with Ctrl or Cmd and a click on it.', 'Una anotación también se escribe en un archivo, y puede tener otras anotaciones arriba. El experimento les pregunta a cuatro anotaciones de Spring si tienen `@Component`. En tu IDE, abrí `@Service` con Ctrl o Cmd y un clic encima.'),
       open: ['ComponentScanningTest.java'],
-      predict: B('Is `@Configuration`, the one of the recipes, in the same family as `@Service`?', '¿`@Configuration`, la de las recetas, es de la misma familia que `@Service`?'),
+      predict: B('Is `@Configuration`, the annotation of the class where the recipes are written, in the same family as `@Service`?', '¿`@Configuration`, la anotación de la clase donde se escriben las recetas, es de la misma familia que `@Service`?'),
       scene: 2,
       run: 'stereotypes',
       see: [
-        T('The four of them have it.', 'Las cuatro lo tienen.', '@Service has @Component? true', '@Repository has @Component? true', '@Controller has @Component? true', '@Configuration has @Component? true'),
+        T('All four have it.', 'Las cuatro lo tienen.', '@Service has @Component? true', '@Repository has @Component? true', '@Controller has @Component? true', '@Configuration has @Component? true'),
         I('Over `public @interface Service` there is a line that says `@Component`.', 'Arriba de `public @interface Service` hay una línea que dice `@Component`.'),
       ],
       why: B('`@Service`, `@Repository` and `@Controller` are `@Component` with the name of a layer: the rules of the club, the data and the web. For the scan they are all the same.', '`@Service`, `@Repository` y `@Controller` son `@Component` con el nombre de una capa: las reglas del club, los datos y la web. Para el recorrido son todas iguales.'),
@@ -219,7 +229,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   changed: {
     since: '6.1',
-    text: B('This matters if an annotation of your own accepts the name of the bean. Since Spring Framework 6.1, its attribute has to say with `@AliasFor` that it is the one of `@Component`. Being called `value` still works, but it is deprecated.', 'Importa si una anotación tuya acepta el nombre del bean. Desde Spring Framework 6.1, su atributo tiene que decir con `@AliasFor` que es el de `@Component`; que se llame `value` todavía funciona, pero está marcado como obsoleto.'),
+    text: B('This matters if an annotation of your own accepts the name of the bean. Since Spring Framework 6.1, its attribute has to say with `@AliasFor` that it stands for the one in `@Component`. An attribute that is only called `value` still works, but that way is deprecated.', 'Importa si una anotación tuya acepta el nombre del bean. Desde Spring Framework 6.1, su atributo tiene que decir con `@AliasFor` que es el de `@Component`; que se llame `value` todavía funciona, pero está marcado como obsoleto.'),
     source: ['Spring Framework 6.1 · Release notes', 'https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.1-Release-Notes'],
   },
 
@@ -243,7 +253,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'annotation',
       short: B('A note that is written on a class, a method or a field, with an `@` in front. It does nothing by itself: it is there for whoever reads it.', 'Una nota que se escribe sobre una clase, un método o un campo, con una `@` adelante. No hace nada sola: está para quien la lea.'),
-      more: B('The container reads the ones of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.', 'El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`.'),
+      more: B('The container reads the annotations of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.', 'El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`.'),
       match: { en: ['annotation', 'annotations'], es: ['anotación', 'anotaciones'] },
       see: ['stereotype', 'component-scanning'],
       scene: 0,
@@ -255,7 +265,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('What does a class of yours need for component scanning to turn it into a bean?', '¿Qué necesita una clase tuya para que component scanning la convierta en un bean?'),
       [
         B('A stereotype, and to be in a package that the scan goes through', 'Un stereotype, y estar en un paquete por el que pasa el recorrido'),
-        B('A stereotype, and it does not matter in which package the class is', 'Un stereotype, y no importa en qué paquete de tu proyecto esté la clase'),
+        B('A stereotype, and it does not matter in which package the class is', 'Un stereotype, y no importa en qué paquete esté la clase'),
         B('To be in a package that the scan goes through, marked or not', 'Estar en un paquete por el que pasa el recorrido, con marca o sin ella'),
       ],
       0,

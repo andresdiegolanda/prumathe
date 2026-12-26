@@ -5,6 +5,10 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- Some experiments make the startup fail on purpose, and print the reason themselves. -->
+  <logger name="org.springframework.context" level="ERROR"/>
+  <logger name="org.springframework.boot.diagnostics" level="OFF"/>
+  <logger name="org.springframework.boot.SpringApplication" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

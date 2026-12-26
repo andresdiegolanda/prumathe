@@ -1,5 +1,6 @@
 /* 01 Who creates the objects: a class that creates what it needs is tied to it; a class that declares
-   it can receive another one. The container creates the objects, connects them and keeps them. */
+   it can receive another one. The container creates the objects and connects them, from a class
+   with one recipe for each bean. */
 SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow, fig }) => ({
   intro: B('Stop creating what you need. Say what it is, and let somebody give it to you.', 'Dejá de crear lo que necesitás. Decí qué es, y que alguien te lo dé.'),
 
@@ -17,21 +18,21 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       B('The container creates and connects', 'El contenedor crea y conecta'),
       [
         M('This other service creates nothing. Its constructor says what it needs: some `MemberRepository`. That is its dependency.', 'Este otro servicio no crea nada. Su constructor dice lo que necesita: algún `MemberRepository`. Esa es su dependencia.', { mark: ['member:2', 'member:3'], at: 'member' }),
-        M('A configuration class is the recipe: it says which objects there are, and what each one asks for.', 'Una clase de configuración es la receta: dice qué objetos hay, y qué pide cada uno.', { mark: ['config'], at: 'config' }),
-        M('At startup, the container reads the recipe and creates the repository, which asks for nothing. It keeps it inside: an object that the container creates and keeps is a bean.', 'Al arrancar, el contenedor lee la receta y crea el repositorio, que no pide nada. Lo guarda adentro: un objeto que el contenedor crea y guarda es un bean.', { go: ['memberRepository', 'config:2', 'slot-repository', 'green'], add: [['bean', 'repository', 450, 140, 230, 'memberRepository', 'InMemoryMemberRepository']], at: 'repository' }),
-        M('Then it creates the service and gives it that same repository through the constructor. That is dependency injection.', 'Después crea el servicio y le da ese mismo repositorio por el constructor. Eso es la inyección de dependencias.', { go: ['memberRepository', 'repository', 'slot-service', 'green'], add: [['bean', 'service', 450, 306, 230, 'memberService', 'MemberService'], ['inject', 565, 199, 565, 303, B('injection', 'inyección')]], at: 'service' }),
+        M('A configuration class holds the recipes, one for each object. Each recipe is a method: it says how to create that object, and what it asks for.', 'Una clase de configuración tiene las recetas, una por objeto. Cada receta es un método: dice cómo crear ese objeto, y qué pide.', { mark: ['config'], at: 'config' }),
+        M('At startup, the container, which in your code is an `ApplicationContext`, reads the recipes and creates the repository, which asks for nothing. An object that the container creates and connects is a bean; this one, besides, it keeps.', 'Al arrancar, el contenedor, que en tu código es un `ApplicationContext`, lee las recetas y crea el repositorio, que no pide nada. Un objeto que el contenedor crea y conecta es un bean; a este, además, lo guarda.', { go: ['memberRepository', 'config:2', 'slot-repository', 'green'], add: [['bean', 'repository', 450, 140, 230, 'memberRepository', 'InMemoryMemberRepository']], at: 'repository' }),
+        M('Then it creates the service and gives it that repository through the constructor. That is dependency injection, or inversion of control: the class no longer decides.', 'Después crea el servicio y le da ese repositorio por el constructor. Eso es la inyección de dependencias, o inversión de control: ya no decide la clase.', { go: ['memberRepository', 'repository', 'slot-service', 'green'], add: [['bean', 'service', 450, 284, 230, 'memberService', 'MemberService'], ['inject', 565, 199, 565, 281, B('injection', 'inyección')]], at: 'service' }),
       ],
       B('The class says what it needs, and somebody else gives it. The container does it for you, but the idea works without it: you can also do it by hand, with two `new`.', 'La clase dice qué necesita, y otro se lo da. El contenedor lo hace por vos, pero la idea funciona sin él: también lo podés hacer a mano, con dos `new`.'),
     ),
     F(
       B('Another repository, the same service', 'Otro repositorio, el mismo servicio'),
       [
-        M('A test brings another recipe. It has the same two beans, but its repository answers Zoe for any number.', 'Un test trae otra receta. Tiene los mismos dos beans, pero su repositorio contesta Zoe para cualquier número.', { mark: ['config:3'], at: 'config' }),
+        M('A test brings another configuration. It has the same two beans, but its recipe for the repository is another one: it answers Zoe for any number.', 'Un test trae otra configuración. Tiene los mismos dos beans, pero su receta del repositorio es otra: contesta Zoe para cualquier número.', { mark: ['config:3'], at: 'config' }),
         M('The container followed that recipe: it created this repository and gave it to the service. `MemberService` is the same class, with not one letter changed.', 'El contenedor siguió esa receta: creó este repositorio y se lo dio al servicio. `MemberService` es la misma clase, sin una letra cambiada.', { go: ['memberRepository', 'config:3', 'repository', 'green'], mark: ['repository', 'member'], at: 'member' }),
         M('The test calls `greet`. The service asks the repository that it was given, and does not know which one it is.', 'El test llama a `greet`. El servicio le pregunta al repositorio que le dieron, y no sabe cuál es.', { go: ['greet(1)', 'test', 'service', 'purple'], mark: ['service'], at: 'service' }),
-        M('The answer is `Hello, Zoe`. With the other recipe it was `Hello, Ana`, and the service did exactly the same.', 'La respuesta es `Hello, Zoe`. Con la otra receta era `Hello, Ana`, y el servicio hizo exactamente lo mismo.', { go: ['Hello, Zoe', 'service', 'out', 'green'], mark: ['out:1'], at: 'out' }),
+        M('The answer is `Hello, Zoe`. With the other recipe it was `Hello, Ana`, and the service did exactly the same.', 'La respuesta es `Hello, Zoe`. Con la otra receta era `Hello, Ana`, y el servicio hizo exactamente lo mismo.', { go: ['Hello, Zoe', 'service', 'out', 'green'], add: [['chip', 41, 411, 'Hello, Zoe', 'mint']], mark: ['out'], at: 'out' }),
       ],
-      B('It can be changed because `MemberService` asks for the interface. If its constructor asked for `InMemoryMemberRepository`, no other class would fit.', 'Se puede cambiar porque `MemberService` pide la interfaz. Si su constructor pidiera `InMemoryMemberRepository`, ninguna otra clase entraría.'),
+      B('It can be changed because `MemberService` asks for the interface. If its constructor asked for `InMemoryMemberRepository`, only that class and its subclasses would fit, and the repository of the test would not.', 'Se puede cambiar porque `MemberService` pide la interfaz. Si su constructor pidiera `InMemoryMemberRepository`, solo entrarían esa clase y sus subclases, y el repositorio del test no.'),
     ),
   ],
 
@@ -40,7 +41,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     const claims = [
       t('The service creates its own repository.', 'El servicio crea su propio repositorio.'),
       t('The service asks; the container gives.', 'El servicio pide; el contenedor da.'),
-      t('The recipe changes; the service does not.', 'Cambia la receta; el servicio no.'),
+      t('One recipe changes; the service does not.', 'Cambia una receta; el servicio no.'),
     ];
     let s = k.heading(t('WHO CREATES THE OBJECTS', 'QUIÉN CREA LOS OBJETOS'), claims[step]) + k.moment(step === 2 ? 'call' : 'start');
 
@@ -58,27 +59,44 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       return s;
     }
 
+    const member = () => k.code('member', 35, 238, 290, 'MemberService.java', ['class MemberService {', '  MemberService(', '      MemberRepository repository) {', '    this.repository = repository;', '  }', '}'], {
+      info: t('A service that declares what it needs in its constructor. There is not one new.', 'Un servicio que declara lo que necesita en su constructor. No hay ni un new.'),
+    });
+    const by = step === 1 ? k.value('by', 'container') : 'container';
+    if (step === 1) k.toggle('by', 'Who gives', 'Quién da', [['container', 'The container', 'El contenedor'], ['hand', 'You, with new', 'Vos, con new']], by);
+    if (by === 'hand') {
+      s = k.heading(t('WHO CREATES THE OBJECTS', 'QUIÉN CREA LOS OBJETOS'), t('The service asks; you give, by hand.', 'El servicio pide; vos le das, a mano.')) + k.moment('start');
+      s += k.code('config', 35, 96, 290, t('Your code', 'Tu código'), ['repository =', '    new InMemoryMemberRepository();', 'service =', '    new MemberService(repository);'], {
+        info: t('Whoever creates the service passes the repository to it: another one fits in the same place.', 'Quien crea el servicio le pasa el repositorio: en el mismo lugar entra otro.'),
+      });
+      s += member();
+      s += k.zone(385, 92, 340, 316, t('NO CONTAINER HERE', 'ACÁ NO HAY CONTENEDOR'));
+      s += k.line(329, 155, 381, 155, C.orange);
+      s += k.object('repository', 450, 140, 230, 'repository', 'InMemoryMemberRepository', { info: t('It goes first, because the service needs it. It is not a bean: your code created it.', 'Va primero, porque el servicio lo necesita. No es un bean: lo creó tu código.') });
+      s += k.object('service', 450, 284, 230, 'service', 'MemberService', { info: t('The same class as with the container. It is not a bean: your code created it.', 'La misma clase que con el contenedor. No es un bean: lo creó tu código.') });
+      s += k.inject(565, 199, 565, 273, { label: t('injection', 'inyección'), color: C.orange });
+      return s;
+    }
+
     const which = step === 2 ? k.value('which', 'zoe') : 'memory';
     const zoe = which === 'zoe';
     s += k.container('container', 385, 108, 340, 300);
     if (step === 1) {
       s += k.code('config', 35, 96, 290, 'ClubConfig.java', ['@Bean', 'MemberRepository memberRepository()', '@Bean', 'MemberService memberService(', '    MemberRepository repository)'], {
-        info: t('The recipe, shortened: two methods, one for each object. The lab shows the whole class.', 'La receta, abreviada: dos métodos, uno por objeto. El laboratorio muestra la clase entera.'),
+        info: t('The configuration, shortened: two methods, the recipe of each object. The lab shows the whole class.', 'La configuración, abreviada: dos métodos, la receta de cada objeto. El laboratorio muestra la clase entera.'),
         lines: { 5: t('What the service asks for: the container looks for a bean of this type and passes it.', 'Lo que pide el servicio: el contenedor busca un bean de este tipo y lo pasa.') },
       });
-      s += k.code('member', 35, 238, 290, 'MemberService.java', ['class MemberService {', '  MemberService(', '      MemberRepository repository) {', '    this.repository = repository;', '  }', '}'], {
-        info: t('A service that declares what it needs in its constructor. There is not one new.', 'Un servicio que declara lo que necesita en su constructor. No hay ni un new.'),
-      });
+      s += member();
       s += k.line(329, 155, 381, 155, C.orange);
       s += k.bean('slot-repository', 450, 140, 230, t('first', 'primero'), '', { state: 'ghost', info: t('The repository goes first, because the service needs it.', 'El repositorio va primero, porque el servicio lo necesita.') });
-      s += k.bean('slot-service', 450, 306, 230, t('then', 'después'), '', { state: 'ghost', info: t('The service is created when what it needs already exists.', 'El servicio se crea cuando ya existe lo que necesita.') });
+      s += k.bean('slot-service', 450, 284, 230, t('then', 'después'), '', { state: 'ghost', info: t('The service is created when what it needs already exists.', 'El servicio se crea cuando ya existe lo que necesita.') });
       return s;
     }
 
     s += k.code('config', 35, 96, 290, zoe ? 'TestClubConfig' : 'ClubConfig.java', ['@Bean', 'MemberRepository memberRepository() {', zoe ? '  return id -> new Member(id, "Zoe");' : '  return new InMemoryMemberRepository();', '}'], {
       size: 11.5,
       mark: [3],
-      info: t('The recipe that this container follows. The method of the service is the same in both.', 'La receta que sigue este contenedor. El método del servicio es igual en las dos.'),
+      info: t('The recipe of the repository in this configuration. The one of the service is the same in both.', 'La receta del repositorio en esta configuración. La del servicio es igual en las dos.'),
     });
     s += k.code('member', 35, 214, 290, 'MemberService.java', ['class MemberService {', t('  // not one letter changed', '  // ni una letra cambiada'), '}'], { info: t('The same class with one recipe and with the other.', 'La misma clase con una receta y con la otra.') });
     s += k.line(329, 155, 381, 155, C.orange);
@@ -87,12 +105,12 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     s += k.inject(565, 199, 565, 303, { label: t('injection', 'inyección') });
     s += k.caller('test', 35, 316, 150, t('a test', 'un test'), 'greet(1)', { info: t('Who calls. It asks the container for the service, and calls it.', 'Quien llama. Le pide el servicio al contenedor, y lo llama.') });
     s += k.call(189, 341, 444, 341);
-    s += k.output('out', 35, 388, 290, 'TERMINAL', [zoe ? 'Hello, Zoe' : 'Hello, Ana'], { info: t('What the test prints.', 'Lo que imprime el test.') });
-    k.toggle('which', 'Recipe', 'Receta', [['memory', 'ClubConfig', 'ClubConfig'], ['zoe', 'TestClubConfig', 'TestClubConfig']], which);
+    s += k.output('out', 35, 388, 290, 'TERMINAL', [k.state.which === undefined ? '' : zoe ? 'Hello, Zoe' : 'Hello, Ana'], { info: t('What the test prints.', 'Lo que imprime el test.') });
+    k.toggle('which', 'Configuration', 'Configuración', [['memory', 'ClubConfig', 'ClubConfig'], ['zoe', 'TestClubConfig', 'TestClubConfig']], which);
     return s;
   },
 
-  experiment: B('In the third scene, change the recipe. Which boxes change, and which one stays the same?', 'En la tercera escena, cambiá la receta. ¿Qué cajas cambian, y cuál queda igual?'),
+  experiment: B('In the second scene, give the repository yourself: the service stays the same. In the third one, change the configuration. Which boxes change, and which one stays the same?', 'En la segunda escena, dale vos el repositorio: el servicio queda igual. En la tercera, cambiá la configuración. ¿Qué cajas cambian, y cuál queda igual?'),
 
   lab: [
     {
@@ -122,7 +140,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       text: B('Now the experiment gives the service a repository of one line, made for the test: whatever number you ask for, it answers Zoe.', 'Ahora el experimento le da al servicio un repositorio de una línea, hecho para el test: le pidas el número que le pidas, contesta Zoe.'),
       open: ['MemberService.java', 'WhoCreatesTest.java'],
       predict: B('What do you have to change in `MemberService` for this to work?', '¿Qué hay que cambiar en `MemberService` para que esto funcione?'),
-      scene: 2,
+      scene: 1,
       run: 'testRepository',
       see: [T('Another name, with the same class.', 'Otro nombre, con la misma clase.', 'Hello, Zoe')],
       why: B('Nothing. `MemberService` asks for a `MemberRepository`, which is an interface, and the one of the test is one too.', 'Nada. `MemberService` pide un `MemberRepository`, que es una interfaz, y el del test también es uno.'),
@@ -130,7 +148,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     },
     {
       title: B('Let the container do it', 'Que lo haga el contenedor'),
-      text: B('`ClubConfig` is the recipe. The experiment starts a container with it and asks for the service and the repository. In your IDE, put a breakpoint on the first `println` of this method, run it with Debug and open `service` and `repository` in the panel of variables.', '`ClubConfig` es la receta. El experimento arranca un contenedor con ella y le pide el servicio y el repositorio. En tu IDE, poné un breakpoint en el primer `println` de este método, correlo con Debug y abrí `service` y `repository` en el panel de variables.'),
+      text: B('`ClubConfig` has the recipes. The experiment starts a container with it and asks for the service and the repository. In your IDE, put a breakpoint on the first `println` of this method, run it with Debug and open `service` and `repository` in the panel of variables.', '`ClubConfig` tiene las recetas. El experimento arranca un contenedor con ella y le pide el servicio y el repositorio. En tu IDE, poné un breakpoint en el primer `println` de este método, correlo con Debug y abrí `service` y `repository` en el panel de variables.'),
       open: ['ClubConfig.java', 'WhoCreatesTest.java'],
       predict: B('Is the repository that the service has inside the same object that the container gives you when you ask for it?', '¿El repositorio que el servicio tiene adentro es el mismo objeto que te da el contenedor cuando se lo pedís?'),
       scene: 1,
@@ -141,28 +159,28 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       ],
       why: B('The container created the repository once, kept it, and passed it to the method that creates the service, because its parameter asks for that type.', 'El contenedor creó el repositorio una vez, lo guardó, y se lo pasó al método que crea el servicio, porque su parámetro pide ese tipo.'),
       limit: B('Here the test asks the container with `getBean` because it is outside. The classes of the club never do it: they receive what they need.', 'Acá el test le pide al contenedor con `getBean` porque está afuera. Las clases del club nunca lo hacen: reciben lo que necesitan.'),
-      change: {
-        text: B('In `ClubConfig`, make `memberRepository` return `id -> new Member(id, "Zoe")` and run it again.', 'En `ClubConfig`, hacé que `memberRepository` devuelva `id -> new Member(id, "Zoe")` y volvé a correr.'),
-        result: B('It greets Zoe, and ends with `FAILED` because the assertion expects Ana. You changed the recipe, and `MemberService` did not notice.', 'Saluda a Zoe, y termina con `FAILED` porque la aserción espera a Ana. Cambiaste la receta, y `MemberService` no se enteró.'),
-        covered: 'testRepositoryInContainer',
-      },
     },
     {
-      title: B('Another recipe, the same service', 'Otra receta, el mismo servicio'),
+      title: B('Another configuration, the same service', 'Otra configuración, el mismo servicio'),
       text: B('The test has its own configuration, `TestClubConfig`, at the end of the class. The container of this experiment starts with that one.', 'El test tiene su propia configuración, `TestClubConfig`, al final de la clase. El contenedor de este experimento arranca con esa.'),
       open: ['WhoCreatesTest.java'],
       predict: B('Who will it greet, and how many lines of the classes of the club did it take?', '¿A quién va a saludar, y cuántas líneas de las clases del club hizo falta tocar?'),
       scene: 2,
       run: 'testRepositoryInContainer',
       see: [T('Zoe, and not one line of the club changed.', 'A Zoe, y no cambió ni una línea del club.', 'Hello, Zoe')],
-      why: B('Each container follows the recipe with which it was started. The service is created in the same way in both; what it receives is different.', 'Cada contenedor sigue la receta con la que lo arrancaron. El servicio se crea igual en los dos; lo que recibe es distinto.'),
-      limit: B('These are two separate containers. In one container with two repositories of the same type, the service would not know which one to receive.', 'Son dos contenedores separados. En un contenedor con dos repositorios del mismo tipo, no se sabría cuál darle al servicio.'),
+      why: B('Each container follows the recipes of the configuration with which it was started. The service is created in the same way in both; what it receives is different.', 'Cada contenedor sigue las recetas de la configuración con la que lo arrancaron. El servicio se crea igual en los dos; lo que recibe es distinto.'),
+      limit: B('These are two separate containers. In one container with two repositories, the type alone would not be enough to know which one to give to the service.', 'Son dos contenedores separados. En un contenedor con dos repositorios, el tipo solo no alcanzaría para saber cuál darle al servicio.'),
+      change: {
+        text: B('Now in the recipe of the club: in `ClubConfig`, make `memberRepository` return `id -> new Member(id, "Zoe")`, and run the experiment of the previous step, `withContainer`.', 'Ahora en la receta del club: en `ClubConfig`, hacé que `memberRepository` devuelva `id -> new Member(id, "Zoe")`, y corré el experimento del paso anterior, `withContainer`.'),
+        result: B('It greets Zoe, and ends with `FAILED` because that assertion expects Ana. You changed one recipe, and `MemberService` did not notice.', 'Saluda a Zoe, y termina con `FAILED` porque esa aserción espera a Ana. Cambiaste una receta, y `MemberService` no se enteró.'),
+        covered: 'testRepositoryInContainer',
+      },
     },
   ],
 
   takeaway: B(
-    'A class that creates what it needs is tied to it. With dependency injection it declares what it needs in its constructor, and somebody else gives it: you, with `new`, or the container, which creates the beans from a configuration, connects them and keeps them.',
-    'Una clase que crea lo que necesita queda atada a eso. Con inyección de dependencias declara en su constructor lo que necesita, y otro se lo da: vos, con `new`, o el contenedor, que crea los beans a partir de una configuración, los conecta y los guarda.',
+    'A class that creates what it needs is tied to it. With dependency injection it declares what it needs in its constructor, and somebody else gives it: you, with `new`, or the container, which creates the beans from a configuration and connects them.',
+    'Una clase que crea lo que necesita queda atada a eso. Con inyección de dependencias declara en su constructor lo que necesita, y otro se lo da: vos, con `new`, o el contenedor, que crea los beans a partir de una configuración y los conecta.',
   ),
 
   source: ['Spring Framework 5.3 · Introduction to the Spring IoC container and beans', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-introduction'],
@@ -170,7 +188,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
   terms: [
     {
       id: 'bean',
-      short: B('An object that the container creates, connects with others and keeps.', 'Un objeto que el contenedor crea, conecta con otros y guarda.'),
+      short: B('An object that the container creates, connects with others and manages.', 'Un objeto que el contenedor crea, conecta con otros y administra.'),
       more: B('What makes it a bean is not its class, but who manages it: another object of the same class, created by your code with `new`, is not one.', 'Lo que lo hace un bean no es su clase, sino quién lo administra: otro objeto de la misma clase, que tu código creó con `new`, no lo es.'),
       match: { en: ['bean', 'beans'], es: ['bean', 'beans'] },
       see: ['container', 'configuration'],
@@ -178,7 +196,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     },
     {
       id: 'container',
-      short: B('The part of Spring that reads your configuration, creates the beans, connects them and keeps them.', 'La parte de Spring que lee tu configuración, crea los beans, los conecta y los guarda.'),
+      short: B('The part of Spring that reads your configuration, creates the beans, connects them and manages them.', 'La parte de Spring que lee tu configuración, crea los beans, los conecta y los administra.'),
       more: B('In your code it is an object of the type `ApplicationContext`. It is not a Docker container: they only share the word.', 'En tu código es un objeto del tipo `ApplicationContext`. No es un contenedor de Docker: solo comparten la palabra.'),
       match: { en: ['container', 'containers'], es: ['contenedor', 'contenedores'] },
       skip: { en: ['new container', 'removes that container', 'container with a JDK 17', 'the container, or your JDK', 'skips the container'], es: ['contenedor nuevo', 'Borra ese contenedor', 'contenedor con un JDK 17', 'el contenedor, o tu JDK', 'se ahorra el contenedor', 'contenedor de Docker'] },
@@ -224,7 +242,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     },
     {
       id: 'configuration',
-      short: B('What you write so that the container knows which beans to create and how to connect them. In this lab, a class with one method for each bean.', 'Lo que escribís para que el contenedor sepa qué beans crear y cómo conectarlos. En este laboratorio, una clase con un método por bean.'),
+      short: B('What you write so that the container knows which beans to create and how to connect them. In this lab, a class with one recipe for each bean, written as a method.', 'Lo que escribís para que el contenedor sepa qué beans crear y cómo conectarlos. En este laboratorio, una clase con una receta por bean, escrita como un método.'),
       more: B('Spring also reads it from annotations on your own classes and from XML files.', 'Spring también la lee de anotaciones en tus propias clases y de archivos XML.'),
       match: { en: ['configuration', 'configuration class'], es: ['configuración', 'clase de configuración'] },
       skip: { en: ['auto-configuration'], es: ['auto-configuración'] },
@@ -284,7 +302,7 @@ SPRING_LESSON('who-creates-objects', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
         B('The bean received its repository in the constructor', 'El bean recibió su repositorio por el constructor'),
       ],
       1,
-      B('A bean is an object that the container creates, connects and keeps. The class is the same, and in this lab it does not even mention Spring.', 'Un bean es un objeto que el contenedor crea, conecta y guarda. La clase es la misma, y en este laboratorio ni siquiera menciona a Spring.'),
+      B('A bean is an object that the container creates, connects and manages. The class is the same, and in this lab it does not even mention Spring.', 'Un bean es un objeto que el contenedor crea, conecta y administra. La clase es la misma, y en este laboratorio ni siquiera menciona a Spring.'),
       [
         B('They are of the same class, so whatever is written on it is on both. And `MemberService` has no annotation.', 'Son de la misma clase, así que lo que tenga escrito lo tienen los dos. Y `MemberService` no tiene ninguna anotación.'),
         null,

@@ -51,7 +51,7 @@ window.SPRING_SOURCE = (() => {
     L(1, 'profiles', 'Profiles', 'Perfiles', ['1.3.2']),
     L(1, 'spel', 'SpEL', 'SpEL', ['1.3.3']),
 
-    L(2, 'component-scanning', 'Component scanning and stereotypes', 'Component scanning y estereotipos', ['1.4.1', '1.4.2', '1.4.4']),
+    L(2, 'component-scanning', 'Component scanning and stereotypes', 'Component scanning y stereotypes', ['1.4.1', '1.4.2', '1.4.4']),
     L(2, 'autowired', '@Autowired', '@Autowired', ['1.4.1', '1.4.2']),
     L(2, 'two-candidates', 'Two candidates for one type', 'Dos candidatos para un tipo', ['1.5.5']),
     L(2, 'lifecycle-callbacks', '@PostConstruct and @PreDestroy', '@PostConstruct y @PreDestroy', ['1.4.3']),
@@ -61,7 +61,7 @@ window.SPRING_SOURCE = (() => {
     L(2, 'creation-order', 'The order in which beans are created', 'El orden en que se crean los beans', ['1.5.4']),
 
     L(3, 'why-aop', 'What AOP solves', 'Qué resuelve AOP', ['1.6.1']),
-    L(3, 'first-aspect', 'An aspect at work', 'Un aspecto andando', ['1.6.2']),
+    L(3, 'first-aspect', 'An aspect at work', 'Un aspect andando', ['1.6.2']),
     L(3, 'pointcuts', 'Pointcut expressions', 'Pointcut expressions', ['1.6.3']),
     L(3, 'advice-types', 'The five types of advice', 'Los cinco tipos de advice', ['1.6.4']),
     L(3, 'junit-5', 'JUnit 5', 'JUnit 5', ['4.1.1']),

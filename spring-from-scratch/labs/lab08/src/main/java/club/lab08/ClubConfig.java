@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
-/** The recipe. The other classes ask for their values with @Value. */
+/** Five recipes, one for each bean. Four of those beans ask for their values with @Value. */
 @Configuration
 @PropertySource("classpath:club.properties")
 public class ClubConfig {

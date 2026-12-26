@@ -73,6 +73,20 @@ The first line is for Docker and the second for a JDK 17. The port is reachable 
 
 La primera línea es para Docker y la segunda para un JDK 17. Al puerto se llega solo desde tu computadora.
 
+## Dependencies and packaging / Dependencias y empaquetado
+
+Three more words go in the place of the name of the experiment / Hay tres palabras más que van en el lugar del nombre del experimento:
+
+| | Docker | JDK 17 |
+|---|---|---|
+| The dependency tree of the lab / El árbol de dependencias del laboratorio | `docker compose run --rm lab 33 deps` | `java Lab.java 33 deps` |
+| Build its jar or war and show what is inside / Armar su jar o war y mostrar qué tiene adentro | `docker compose run --rm lab 44 package` | `java Lab.java 44 package` |
+| Build it and run it with `java -jar` on http://127.0.0.1:18100 / Armarlo y correrlo con `java -jar` en http://127.0.0.1:18100 | `docker compose run --rm --service-ports lab 44 runjar` | `java Lab.java 44 runjar` |
+
+`package` and `runjar` need a lab with an application. With Docker, the file that they build disappears with the container; with a JDK it stays in the `target` folder of the lab.
+
+`package` y `runjar` necesitan un laboratorio con una aplicación. Con Docker, el archivo que arman desaparece con el contenedor; con un JDK queda en la carpeta `target` del laboratorio.
+
 ## What the kit writes / Qué escribe el kit
 
 With Docker, nothing in this folder: the container reads it and cannot change it, what it compiles disappears with it, and the libraries stay in a Docker volume. With a JDK or the IDE, each lab leaves what it compiles in its `target` folder, and Maven keeps the libraries in the `.m2` folder of your user.

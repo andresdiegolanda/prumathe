@@ -12,17 +12,17 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
       F(
         B('First, what it asks for', 'Primero, lo que pide'),
         [
-          M('At startup, the container goes through the recipe to create the singletons. It starts with `bookingService`, which asks for a `CourtList`, and there is none yet.', 'Al arrancar, el contenedor recorre la receta para crear los singletons. Empieza por `bookingService`, que pide un `CourtList`, y todavía no hay ninguno.', { mark: ['config:2', 'config:3'], at: 'config' }),
-          M('So it creates `courtList` first, although it is the last one in the recipe. The number says in which order each bean was created.', 'Entonces crea primero `courtList`, aunque sea el último de la receta. El número dice en qué orden se creó cada bean.', { go: ['courtList', 'config:8', 'slot-list', 'green'], add: [['bean', 'list', 466, 136, 170, 'courtList', 'CourtList'], ...badge(470, 140, '1')], mark: ['config:8'], at: 'list' }),
+          M('At startup, the container goes through the recipes of the configuration class to create the singletons. It starts with `bookingService`, which asks for a `CourtList`, and there is none yet.', 'Al arrancar, el contenedor recorre las recetas de la clase de configuración para crear los singletons. Empieza por `bookingService`, que pide un `CourtList`, y todavía no hay ninguno.', { mark: ['config:2', 'config:3'], at: 'config' }),
+          M('So it creates `courtList` first, although its recipe is written last. The number says in which order each bean was created.', 'Entonces crea primero `courtList`, aunque su receta esté escrita última. El número dice en qué orden se creó cada bean.', { go: ['courtList', 'config:8', 'slot-list', 'green'], add: [['bean', 'list', 466, 136, 170, 'courtList', 'CourtList'], ...badge(470, 140, '1')], mark: ['config:8'], at: 'list' }),
           M('Now it can create `bookingService` and give it the list. When it is created, it counts the courts, and it sees 0.', 'Ahora puede crear `bookingService` y darle la lista. Al crearse, cuenta las canchas, y ve 0.', { go: ['courtList', 'list', 'slot-booking', 'green'], add: [['bean', 'booking', 385, 262, 142, 'bookingService', 'BookingService'], ['inject', 510, 192, 456, 259], ...badge(389, 266, '2'), ['text', 456, 338, B('it sees 0 courts', 've 0 canchas'), 12, 'red']], at: 'booking' }),
           M('`courtLoader` comes third, and puts two courts in the list. It is late: nothing failed, and `bookingService` already counted.', '`courtLoader` llega tercero, y pone dos canchas en la lista. Llega tarde: no falló nada, y `bookingService` ya contó.', { go: ['courtList', 'list', 'slot-loader', 'green'], add: [['bean', 'loader', 575, 262, 142, 'courtLoader', 'CourtLoader'], ['inject', 592, 192, 646, 259], ...badge(579, 266, '3'), ['text', 646, 338, B('it adds 2 courts', 'agrega 2 canchas'), 12, 'green']], at: 'loader' }),
         ],
-        B('What a bean asks for is created before it. Between `bookingService` and `courtLoader` nobody asked for the other one: their order came from how the recipe is written, and moving a method changes it.', 'Lo que un bean pide se crea antes que él. Entre `bookingService` y `courtLoader` ninguno pidió al otro: su orden salió de cómo está escrita la receta, y mover un método lo cambia.'),
+        B('What a bean asks for is created before it. Between `bookingService` and `courtLoader` nobody asked for the other one: their order came from how the configuration class is written, and moving a method changes it.', 'Lo que un bean pide se crea antes que él. Entre `bookingService` y `courtLoader` ninguno pidió al otro: su orden salió de cómo está escrita la clase de configuración, y mover un método lo cambia.'),
       ),
       F(
         B('Say who goes first, and who can wait', 'Decir quién va primero, y quién puede esperar'),
         [
-          M('Now `bookingService` has `@DependsOn` with the name of another bean. It says that `courtLoader` has to be created first, and nothing more: it does not receive it.', 'Ahora `bookingService` tiene `@DependsOn` con el nombre de otro bean. Dice que `courtLoader` se tiene que crear antes, y nada más: no lo recibe.', { mark: ['config:1'], add: [['arrow', 571, 290, 532, 290, 'orange', true], ['text', 551, 358, '@DependsOn', 12, 'orange']], at: 'config' }),
+          M('Now `bookingService` has `@DependsOn` with the name of another bean. It says that `courtLoader` has to be created first, and nothing more: it does not receive it.', 'Ahora `bookingService` tiene `@DependsOn` con el nombre de otro bean. Dice que `courtLoader` se tiene que crear antes, y nada más: no lo recibe.', { mark: ['config:1'], add: [['arrow', 571, 276, 532, 276, 'orange', true], ['text', 551, 250, '@DependsOn', 12, 'orange']], at: 'config' }),
           M('The container starts again with `bookingService`, reads the annotation and goes for `courtLoader`, which asks for the list. The list is still number 1.', 'El contenedor empieza otra vez por `bookingService`, lee la anotación y va a buscar a `courtLoader`, que pide la lista. La lista sigue siendo la número 1.', { go: ['courtList', 'config:6', 'slot-list', 'green'], add: [['bean', 'list', 466, 136, 170, 'courtList', 'CourtList'], ...badge(470, 140, '1')], at: 'list' }),
           M('Then comes `courtLoader`, now number 2, which fills the list. Only after that comes `bookingService`, and it sees 2 courts.', 'Después viene `courtLoader`, ahora el número 2, que llena la lista. Recién entonces viene `bookingService`, y ve 2 canchas.', { go: ['courtLoader', 'slot-loader', 'slot-booking', 'orange'], add: [['bean', 'loader', 575, 262, 142, 'courtLoader', 'CourtLoader'], ['inject', 592, 192, 646, 259], ...badge(579, 266, '2'), ['bean', 'booking', 385, 262, 142, 'bookingService', 'BookingService'], ['inject', 510, 192, 456, 259], ...badge(389, 266, '3'), ['text', 456, 338, B('it sees 2 courts', 've 2 canchas'), 12, 'green'], ['text', 646, 338, B('it adds 2 courts', 'agrega 2 canchas'), 12, 'green']], at: 'booking' }),
           M('The context is ready, and `yearReport` has no number. With `@Lazy`, the container leaves it for when somebody asks for it.', 'El contexto está listo, y `yearReport` no tiene número. Con `@Lazy`, el contenedor lo deja para cuando alguien lo pida.', { mark: ['config:7', 'slot-report'], at: 'config' }),
@@ -32,7 +32,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
       F(
         B('Two that need each other', 'Dos que se necesitan'),
         [
-          M('Another recipe. The container starts with `memberService`, whose constructor asks for a `FeeService`. There is none, so it leaves this one half done and goes for the other.', 'Otra receta. El contenedor empieza por `memberService`, que en su constructor pide un `FeeService`. No hay, así que lo deja por la mitad y va a buscar el otro.', { go: ['FeeService', 'slot-member', 'slot-fee', 'orange'], add: [['arrow', 531, 198, 570, 198, 'orange', true], ['text', 551, 170, B('asks for', 'pide'), 12, 'orange']], mark: ['config:3'], at: 'slot-member' }),
+          M('Another configuration. The container starts with `memberService`, whose constructor asks for a `FeeService`. There is none, so it leaves this one half done and goes for the other.', 'Otra configuración. El contenedor empieza por `memberService`, que en su constructor pide un `FeeService`. No hay, así que lo deja por la mitad y va a buscar el otro.', { go: ['FeeService', 'slot-member', 'slot-fee', 'orange'], add: [['arrow', 531, 198, 570, 198, 'orange', true], ['text', 551, 170, B('asks for', 'pide'), 12, 'orange']], mark: ['config:3'], at: 'slot-member' }),
           M('The constructor of `feeService` asks for a `MemberService`. The only one there could be is half done, waiting for this one.', 'El constructor de `feeService` pide un `MemberService`. El único que podría haber está por la mitad, esperando a este.', { go: ['MemberService', 'slot-fee', 'slot-member', 'orange'], add: [['arrow', 571, 222, 532, 222, 'orange', true], ['text', 551, 260, B('asks for', 'pide'), 12, 'orange']], mark: ['config:6'], at: 'slot-fee' }),
           M('Neither can go first. The container notices, throws `BeanCurrentlyInCreationException`, and the context does not start.', 'Ninguno puede ir primero. El contenedor se da cuenta, tira `BeanCurrentlyInCreationException`, y el contexto no arranca.', { add: [['cross', 516, 182, 9], ['cross', 706, 182, 9]], mark: ['out:1', 'out:2'], at: 'out' }),
         ],
@@ -51,7 +51,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         let s = k.heading(title, lazy ? t('One of them receives a proxy, and both exist.', 'Uno recibe un proxy, y los dos existen.') : t('Neither of the two can go first.', 'Ninguno de los dos puede ir primero.')) + k.moment('start');
         s += k.code('config', 35, 96, 315, 'CycleConfig.java', ['@Bean', 'MemberService memberService(', lazy ? '    @Lazy FeeService fees)' : '    FeeService fees)', '@Bean', 'FeeService feeService(', '    MemberService members)'], {
           mark: lazy ? [3] : [],
-          info: t('The recipe, shortened: each method passes its parameter to the constructor.', 'La receta, abreviada: cada método le pasa su parámetro al constructor.'),
+          info: t('The configuration class, shortened: each method passes its parameter to the constructor.', 'La clase de configuración, abreviada: cada método le pasa su parámetro al constructor.'),
           lines: { 3: lazy ? t('With @Lazy here, the container passes a proxy and does not look for the bean yet.', 'Con @Lazy acá, el contenedor pasa un proxy y todavía no busca el bean.') : t('What memberService needs in order to exist.', 'Lo que memberService necesita para existir.'), 6: t('What feeService needs in order to exist.', 'Lo que feeService necesita para existir.') },
         });
         s += k.container('container', 365, 108, 360, 186, 'ApplicationContext', lazy ? {} : { state: 'off', info: t('This context does not get to start.', 'Este contexto no llega a arrancar.') });
@@ -84,8 +84,8 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
 
       const booking = ['@Bean', 'BookingService bookingService(', '    CourtList courts)'], loader = ['@Bean', 'CourtLoader courtLoader(', '    CourtList courts)'];
       if (second) {
-        s += k.code('config', 35, 96, 315, t('The recipe', 'La receta'), [depends ? '@Bean @DependsOn("courtLoader")' : '@Bean', 'BookingService bookingService(...)', '@Bean', 'CourtLoader courtLoader(...)', '@Bean', 'CourtList courtList()', lazy ? '@Bean @Lazy' : '@Bean', 'YearReport yearReport()'], {
-          info: t('The recipe, shortened, with one more bean. The lab has it in parts.', 'La receta, abreviada, con un bean más. El laboratorio la tiene en partes.'),
+        s += k.code('config', 35, 96, 315, t('The configuration class', 'La clase de configuración'), [depends ? '@Bean @DependsOn("courtLoader")' : '@Bean', 'BookingService bookingService(...)', '@Bean', 'CourtLoader courtLoader(...)', '@Bean', 'CourtList courtList()', lazy ? '@Bean @Lazy' : '@Bean', 'YearReport yearReport()'], {
+          info: t('The configuration class, shortened, with one more bean. The lab has it in parts.', 'La clase de configuración, abreviada, con un bean más. El laboratorio la tiene en partes.'),
           lines: {
             1: depends ? t('The name of the bean that has to be created first.', 'El nombre del bean que se tiene que crear antes.') : t('Nothing says that the loader goes first.', 'Nada dice que courtLoader va primero.'),
             7: lazy ? t('This bean waits until somebody asks for it.', 'Este bean espera a que alguien lo pida.') : t('Without @Lazy, it is created at startup.', 'Sin @Lazy, se crea al arrancar.'),
@@ -93,7 +93,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         });
       } else {
         s += k.code('config', 35, 96, 315, 'ClubConfig.java', [...(first === 'loader' ? [...loader, ...booking] : [...booking, ...loader]), '@Bean', 'CourtList courtList()'], {
-          info: t('The recipe, shortened: three methods, one for each bean.', 'La receta, abreviada: tres métodos, uno por bean.'),
+          info: t('The configuration class, shortened: three methods, one for each bean.', 'La clase de configuración, abreviada: tres métodos, uno por bean.'),
           lines: { 8: t('It asks for nothing, and it is written last.', 'No pide nada, y está escrito último.') },
         });
       }
@@ -106,7 +106,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         s += k.inject(510, 192, 456, 259) + k.inject(592, 192, 646, 259);
         s += k.txt(456, 338, loaderFirst ? t('it sees 2 courts', 've 2 canchas') : t('it sees 0 courts', 've 0 canchas'), 12, loaderFirst ? C.green : C.red, 'middle');
         s += k.txt(646, 338, t('it adds 2 courts', 'agrega 2 canchas'), 12, C.green, 'middle');
-        if (depends) s += k.line(571, 290, 532, 290, C.orange, true) + k.txt(551, 358, '@DependsOn', 12, C.orange, 'middle');
+        if (depends) s += k.line(571, 276, 532, 276, C.orange, true) + k.txt(551, 250, '@DependsOn', 12, C.orange, 'middle');
       } else {
         s += k.bean('slot-list', 466, 136, 170, 'courtList', '', { state: 'ghost', info: later });
         s += k.bean('slot-booking', 385, 262, 142, 'bookingService', '', { state: 'ghost', info: later });
@@ -136,12 +136,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         run: 'startupOrder',
         see: [T('`courtList` is the first one. `bookingService` counts before the loader adds, and all of it happens before the context is ready.', '`courtList` es el primero. `bookingService` cuenta antes de que `courtLoader` agregue, y todo pasa antes de que el contexto esté listo.', 'courtList created: empty', 'bookingService created: it sees 0 courts', 'courtLoader created: it adds 2 courts', 'The context is ready')],
         why: B('The container started with `bookingService`, found that it asks for a `CourtList`, and created that one first. Nobody told it that `bookingService` also needs `courtLoader` to have finished.', 'El contenedor empezó por `bookingService`, vio que pide un `CourtList`, y creó ese primero. Nadie le dijo que `bookingService` también necesita que `courtLoader` haya terminado.'),
-        limit: B('The order says that `courtList` goes before the other two, because they ask for it. That one of those two goes before the other is only a consequence of how this recipe is written.', 'Que `courtList` vaya antes que los otros dos es porque lo piden. Que uno de esos dos vaya antes que el otro es solo consecuencia de cómo está escrita esta receta.'),
-        change: {
-          text: B('In `ClubConfig`, move the whole method `courtLoader` above `bookingService` and run it again.', 'En `ClubConfig`, pasá el método `courtLoader` entero arriba de `bookingService` y volvé a correr.'),
-          result: B('Now `bookingService` sees 2 courts, and it ends with `FAILED` because the assertion expects the other order. It looks fixed, but whoever tidies up the recipe can break it again without noticing.', 'Ahora `bookingService` ve 2 canchas, y termina con `FAILED` porque la aserción espera el otro orden. Parece arreglado, pero quien ordene la receta lo puede volver a romper sin darse cuenta.'),
-          covered: 'loaderWrittenFirst',
-        },
+        limit: B('The order says that `courtList` goes before the other two, because they ask for it. That one of those two goes before the other is only a consequence of how this class is written.', 'Que `courtList` vaya antes que los otros dos es porque lo piden. Que uno de esos dos vaya antes que el otro es solo consecuencia de cómo está escrita esta clase.'),
       },
       {
         title: B('Declare what the code does not show', 'Declarar lo que el código no muestra'),
@@ -154,10 +149,21 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         why: B('Before creating `bookingService`, the container has to create `courtLoader`; and before that one, what it asks for, which is the list.', 'Antes de crear `bookingService`, el contenedor tiene que crear `courtLoader`; y antes que ese, lo que pide, que es la lista.'),
         limit: B('`@DependsOn` only gives an order. `bookingService` does not receive the loader. If it needed to call it, it would ask for it in its constructor, and this annotation would not be needed.', '`@DependsOn` solo da un orden. `bookingService` no recibe a `courtLoader`. Si necesitara llamarlo, lo pediría en su constructor, y esta anotación no haría falta.'),
         change: {
-          text: B('In `OrderedConfig`, write `@DependsOn("loader")`, a name that no bean has, and run it again.', 'En `OrderedConfig`, escribí `@DependsOn("loader")`, un nombre que ningún bean tiene, y volvé a correr.'),
-          result: B('It ends with `FAILED`: the context does not start, and the cause is `NoSuchBeanDefinitionException`. The compiler does not check that name, but the container does.', 'Termina con `FAILED`: el contexto no arranca, y la causa es `NoSuchBeanDefinitionException`. El compilador no revisa ese nombre, pero el contenedor sí.'),
-          covered: 'wrongName',
+          text: B('In `OrderedConfig`, delete the line with `@DependsOn`, move the whole method `courtLoader` above `bookingService`, and run it again.', 'En `OrderedConfig`, borrá la línea con `@DependsOn`, pasá el método `courtLoader` entero arriba de `bookingService`, y volvé a correr.'),
+          result: B('The same four lines come out, and it ends with `OK`. It looks as good as the annotation, but now the order is not written anywhere: whoever tidies up the class can break it without noticing.', 'Salen las mismas cuatro líneas, y termina con `OK`. Parece igual de bueno que la anotación, pero ahora el orden no está escrito en ningún lado: quien ordene la clase lo puede romper sin darse cuenta.'),
+          covered: 'loaderWrittenFirst',
         },
+      },
+      {
+        title: B('A name that no bean has', 'Un nombre que ningún bean tiene'),
+        text: B('`WrongNameConfig`, in the test class, says `@DependsOn("loader")`. The bean is called `courtLoader`, so that name belongs to nobody, and the class compiles all the same.', '`WrongNameConfig`, en la clase de test, dice `@DependsOn("loader")`. El bean se llama `courtLoader`, así que ese nombre no es de nadie, y la clase compila igual.'),
+        open: ['CreationOrderTest.java'],
+        predict: B('Will the container ignore a name that it does not find, or will the context not start?', '¿El contenedor va a pasar por alto un nombre que no encuentra, o el contexto no va a arrancar?'),
+        scene: 1,
+        run: 'wrongName',
+        see: [T('It does not start, and the cause says that there is no such bean.', 'No arranca, y la causa dice que ese bean no existe.', 'Cause: NoSuchBeanDefinitionException')],
+        why: B('To create `bookingService`, the container has to create first the bean that the annotation names. There is no recipe with that name, so it cannot go on.', 'Para crear `bookingService`, el contenedor tiene que crear antes el bean que nombra la anotación. No hay ninguna receta con ese nombre, así que no puede seguir.'),
+        limit: B('The compiler does not check that name: it is only a text. If somebody renames the bean, you find out at the next startup.', 'El compilador no revisa ese nombre: es solo un texto. Si alguien le cambia el nombre al bean, te enterás en el próximo arranque.'),
       },
       {
         title: B('A bean that waits', 'Un bean que espera'),
@@ -188,7 +194,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
       },
       {
         title: B('Two beans that need each other', 'Dos beans que se necesitan uno al otro'),
-        text: B('Open `CycleConfig`: the constructor of `MemberService` asks for a `FeeService`, and the one of `FeeService` asks for a `MemberService`. The experiment tries to start the context and prints the cause of the failure.', 'Abrí `CycleConfig`: el constructor de `MemberService` pide un `FeeService`, y el de `FeeService` pide un `MemberService`. El experimento intenta arrancar el contexto e imprime la causa de la falla.'),
+        text: B('Open `CycleConfig`: the constructor of `MemberService` asks for a `FeeService`, and the constructor of `FeeService` asks for a `MemberService`. The experiment tries to start the context and prints the cause of the failure.', 'Abrí `CycleConfig`: el constructor de `MemberService` pide un `FeeService`, y el de `FeeService` pide un `MemberService`. El experimento intenta arrancar el contexto e imprime la causa de la falla.'),
         open: ['CycleConfig.java', 'MemberService.java', 'FeeService.java'],
         predict: B('Each constructor prints a line. Will either of the two get to print it?', 'Cada constructor imprime una línea. ¿Alguno de los dos va a llegar a imprimirla?'),
         scene: 2,
@@ -203,6 +209,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         open: ['CreationOrderTest.java'],
         predict: B('`memberService` is created first. What did it receive, if there was no `feeService` yet?', '`memberService` se crea primero. ¿Qué recibió, si todavía no había ningún `feeService`?'),
         scene: 2,
+        beside: { scene: 2, beat: 1 },
         run: 'lazyParameter',
         see: [
           T('A proxy. The context starts, and the call works.', 'Un proxy. El contexto arranca, y la llamada funciona.', 'memberService created', 'feeService created', 'Did it receive a proxy? true', 'Ana: up to date'),
@@ -210,6 +217,11 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         ],
         why: B('On a parameter, `@Lazy` makes the container pass a proxy instead of looking for the bean. When `card` calls `status`, the proxy looks for the real `feeService`, which by then exists.', 'En un parámetro, `@Lazy` hace que el contenedor pase un proxy en vez de buscar el bean. Cuando `card` llama a `status`, el proxy busca el `feeService` real, que para entonces ya existe.'),
         limit: B('The proxy is passed even if the bean does not exist: in that case the context starts, and the exception comes with the first call.', 'El proxy se pasa aunque el bean no exista: en ese caso el contexto arranca, y la excepción llega con la primera llamada.'),
+        change: {
+          text: B('In `LazyCycleConfig`, delete the whole method `feeService` and run it again.', 'En `LazyCycleConfig`, borrá el método `feeService` entero y volvé a correr.'),
+          result: B('The context starts, and `Did it receive a proxy? true` comes out again. It fails later, with `FAILED`, when `card` calls the proxy: `No qualifying bean of type`.', 'El contexto arranca, y vuelve a salir `Did it receive a proxy? true`. Falla después, con `FAILED`, cuando `card` llama al proxy: `No qualifying bean of type`.'),
+          covered: 'lazyMissing',
+        },
       },
       {
         title: B('The same, with setters', 'Lo mismo, con setters'),
@@ -232,9 +244,9 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
     source: ['Spring Framework 5.3 · Using depends-on', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-factory-dependson'],
 
     changed: {
-      since: '6.2',
-      text: B('Since Spring Framework 6.2, `@Bean(bootstrap = BACKGROUND)` creates a bean on another thread during startup, if there is an executor called `bootstrapExecutor`. Whoever asks for that bean in the constructor waits for it.', 'Desde Spring Framework 6.2, `@Bean(bootstrap = BACKGROUND)` crea un bean en otro hilo durante el arranque, si hay un executor llamado `bootstrapExecutor`. Quien pide ese bean en el constructor lo espera.'),
-      source: ['Spring Framework · Composing Java-based configurations', 'https://docs.spring.io/spring-framework/reference/core/beans/java/composing-configuration-classes.html'],
+      since: '2.6',
+      text: B('Since Spring Boot 2.6, circular dependencies are forbidden by default: in an application with Boot, two beans that ask for each other with setters do not start either, unless you set `spring.main.allow-circular-references` to `true`.', 'Desde Spring Boot 2.6, las dependencias circulares están prohibidas por defecto: en una aplicación con Boot, dos beans que se piden con setters tampoco arrancan, salvo que pongas `spring.main.allow-circular-references` en `true`.'),
+      source: ['Spring Boot 2.6 · Release notes', 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6-Release-Notes'],
     },
 
     terms: [
@@ -259,7 +271,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         term: B('Circular dependency', 'Dependencia circular'),
         short: B('Two or more beans that need each other. If they ask in the constructor, none can go first, and the context fails with `BeanCurrentlyInCreationException`.', 'Dos o más beans que se necesitan entre sí. Si se piden en el constructor, ninguno puede ir primero, y el contexto falla con `BeanCurrentlyInCreationException`.'),
         more: B('With setters, Spring Framework connects them by giving one of them before it is complete. Its documentation does not recommend it.', 'Con setters, Spring Framework los conecta dando uno de ellos antes de que esté completo. Su documentación no lo recomienda.'),
-        match: { en: ['circular dependency', 'BeanCurrentlyInCreationException'], es: ['dependencia circular', 'BeanCurrentlyInCreationException'] },
+        match: { en: ['circular dependency', 'circular dependencies', 'BeanCurrentlyInCreationException'], es: ['dependencia circular', 'dependencias circulares', 'BeanCurrentlyInCreationException'] },
         see: ['dependency', 'lazy'],
         scene: 2,
       },
@@ -267,17 +279,17 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
 
     quiz: [
       Q(
-        B('A context of singletons has just started, and nobody has asked it for anything yet. Which beans already exist?', 'Un contexto de singletons acaba de arrancar, y todavía nadie le pidió nada. ¿Qué beans ya existen?'),
+        B('In a context of singletons, some beans have `@Lazy`, and other beans ask for some of those in the constructor. The context has just started, and nobody has called `getBean`. Which beans already exist?', 'En un contexto de singletons, algunos beans tienen `@Lazy`, y otros beans piden a algunos de esos en el constructor. El contexto acaba de arrancar, y nadie llamó a `getBean`. ¿Qué beans ya existen?'),
         [
           B('None: each one is created the first time that it is asked for', 'Ninguno: cada uno se crea la primera vez que alguien lo pide'),
           B('All the singletons, except the ones that have `@Lazy`', 'Todos los singletons, menos los que tienen `@Lazy`'),
-          B('The ones without `@Lazy`, and whatever those ask for', 'Los que no tienen `@Lazy`, y lo que esos piden'),
+          B('Those without `@Lazy`, and whatever they ask for', 'Los que no tienen `@Lazy`, y lo que esos piden'),
         ],
         2,
         B('A singleton is created with the context, and before it, what it asks for. If what it asks for has `@Lazy`, it is created anyway: the other one cannot exist without it.', 'Un singleton se crea con el contexto, y antes que él, lo que pide. Si lo que pide tiene `@Lazy`, se crea igual: el otro no puede existir sin eso.'),
         [
           B('That is what `@Lazy` does. In `startupOrder` nobody asked for anything, and the three beans had been created.', 'Eso es lo que hace `@Lazy`. En `startupOrder` nadie pidió nada, y los tres beans ya se habían creado.'),
-          B('Almost. In `lazyButNeeded` the report had `@Lazy`, and it was created before the context was ready.', 'Casi. En `lazyButNeeded` el informe tenía `@Lazy`, y se creó antes de que el contexto estuviera listo.'),
+          B('In `lazyButNeeded` the report had `@Lazy`, and it was created before the context was ready.', 'En `lazyButNeeded` el informe tenía `@Lazy`, y se creó antes de que el contexto estuviera listo.'),
           null,
         ],
         tip(
@@ -305,7 +317,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
           2,
           at('On Saturday there are two jobs in the court, each one on its sheet: Ana paints the lines, and Bruno sweeps.', 'El sábado hay dos trabajos en la cancha, cada uno en su hoja: Ana pinta las líneas, y Bruno barre.', { ana: P.B(70, 60, 200, 60, ['Ana: paint', 'Ana: pintar']), bruno: P.B(370, 60, 200, 60, ['Bruno: sweep', 'Bruno: barrer']) }),
           at('If you paint over the dust, the lines come off. The sheets say nothing about that, and you can add one line to one of them.', 'Si se pinta sobre el polvo, las líneas se salen. Las hojas no dicen nada de eso, y podés agregar una línea en una de ellas.', { n1: P.R(110, 132, '?', 'gold', 120), n2: P.R(410, 132, '?', 'gold', 120), ...P.Q(['On whose sheet, and what does it say?', '¿En la hoja de quién, y qué dice?'], 'hot', 195) }),
-          at('On the one of Ana, who needs the clean floor: after Bruno. She is the bean with the annotation, and the name in it is the one of who goes first.', 'En la de Ana, que necesita el piso limpio: después de Bruno. Ella es el bean con la anotación, y el nombre que lleva es el de quien va primero.', { n1: P.R(110, 132, ['after Bruno', 'después de Bruno'], 'ok', 120), n2: null, ...P.Q(['it is said by the one who needs', 'lo dice quien necesita'], 'ok', 195) }),
+          at('On the sheet of Ana, who needs the clean floor: after Bruno. She is the bean with the annotation, and the name in it says who goes first.', 'En la de Ana, que necesita el piso limpio: después de Bruno. Ella es el bean con la anotación, y el nombre que lleva es el de quien va primero.', { n1: P.R(110, 132, ['after Bruno', 'después de Bruno'], 'ok', 120), n2: null, ...P.Q(['it is said by the one who needs', 'lo dice quien necesita'], 'ok', 195) }),
         ),
       ),
       Q(

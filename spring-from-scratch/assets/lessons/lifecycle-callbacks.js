@@ -9,19 +9,19 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('The constructor is too early', 'En el constructor es demasiado pronto'),
       [
-        M('This board shows the bookings of the day, and asks for the repository in a field. The container calls its constructor: the object exists, and the field is still `null`.', 'Este tablero muestra las reservas del día, y pide el repositorio en un campo. El contenedor llama a su constructor: el objeto ya existe, y el campo todavía es `null`.', { go: ['new', 'code:4', 'slot-board', 'green'], add: [['bean', 'board', 440, 240, 240, 'bookingBoard', 'BookingBoard'], ['pill', 408, 200, 136, 'repository = null', 'fail']], mark: ['code:4', 'created'], at: 'board' }),
-        M('Only then does the container put the repository in the field. If the constructor had tried to use it, there would have been nothing there.', 'Recién después el contenedor pone el repositorio en el campo. Si el constructor lo hubiera querido usar, ahí no había nada.', { go: ['bookingRepository', 'repository', 'board', 'green'], add: [['inject', 560, 190, 560, 237], ['gone', 408, 200, 136, 29]], mark: ['code:2', 'code:3', 'connected'], at: 'board' }),
-        M('Now the board has what it asked for, and the container calls the method marked with `@PostConstruct`. That is the first notice: `load()` reads the two bookings.', 'Ahora el tablero tiene lo que pidió, y el contenedor llama al método marcado con `@PostConstruct`. Ese es el primer aviso: `load()` lee las dos reservas.', { go: ['load()', 'container', 'board', 'blue'], add: [['pill', 584, 200, 124, B('2 bookings', '2 reservas'), 'amber']], mark: ['code:5', 'code:6', 'code:7', 'load'], at: 'code' }),
+        M('This board shows the bookings of the day, and asks for the repository in a field. The container calls its constructor: the object exists, and the field is still `null`.', 'Este tablero muestra las reservas del día, y pide el repositorio en un campo. El contenedor llama a su constructor: el objeto ya existe, y el campo todavía es `null`.', { go: ['new', 'code:4', 'slot-board', 'green'], add: [['bean', 'board', 440, 218, 240, 'bookingBoard', 'BookingBoard'], ['pill', 408, 186, 136, 'repository = null', 'fail']], mark: ['code:4', 'created'], at: 'board' }),
+        M('Only then does the container put the repository in the field. If the constructor had tried to use it, there would have been nothing there.', 'Recién después el contenedor pone el repositorio en el campo. Si el constructor lo hubiera querido usar, ahí no había nada.', { go: ['bookingRepository', 'repository', 'board', 'green'], add: [['inject', 560, 184, 560, 215], ['gone', 408, 186, 136, 29]], mark: ['code:2', 'code:3', 'connected'], at: 'board' }),
+        M('Now the board has what it asked for, and the container calls the method marked with `@PostConstruct`. That is the first notice: `load()` reads the two bookings.', 'Ahora el tablero tiene lo que pidió, y el contenedor llama al método marcado con `@PostConstruct`. Ese es el primer aviso: `load()` lee las dos reservas.', { go: ['load()', 'container', 'board', 'blue'], add: [['pill', 584, 186, 124, B('2 bookings', '2 reservas'), 'amber']], mark: ['code:5', 'code:6', 'code:7', 'load'], at: 'code' }),
       ],
       B('What is late is what arrives in a field or through a setter. What the constructor receives as a parameter is already there, and it can use it.', 'Lo que llega tarde es lo que entra por un campo o por un setter. Lo que el constructor recibe como parámetro ya está, y lo puede usar.'),
     ),
     F(
       B('Before closing, another notice', 'Antes de cerrar, otro aviso'),
       [
-        M('The program uses the board: Carla books a court, and now there are three bookings. The repository still has two.', 'El programa usa el tablero: Carla reserva una cancha, y ahora hay tres reservas. El repositorio sigue teniendo dos.', { go: [B('Carla', 'Carla'), 'app:2', 'board', 'purple'], add: [['pill', 584, 200, 124, B('3 bookings', '3 reservas'), 'amber']], mark: ['app:2', 'use'], at: 'board' }),
+        M('The program uses the board: Carla books a court, and now there are three bookings. The repository still has two.', 'El programa usa el tablero: Carla reserva una cancha, y ahora hay tres reservas. El repositorio sigue teniendo dos.', { go: [B('Carla', 'Carla'), 'app:2', 'board', 'purple'], add: [['pill', 584, 186, 124, B('3 bookings', '3 reservas'), 'amber']], mark: ['app:2', 'use'], at: 'board' }),
         M('The program has finished, and calls `close()` on the context. The container is about to let go of its beans.', 'El programa terminó, y llama a `close()` en el contexto. El contenedor está por soltar sus beans.', { go: ['close()', 'app:3', 'container', 'purple'], mark: ['app:3', 'container'], at: 'app' }),
-        M('But first it calls the method marked with `@PreDestroy`. That is the second notice: `save()` leaves the three bookings in the repository.', 'Pero primero llama al método marcado con `@PreDestroy`. Ese es el segundo aviso: `save()` deja las tres reservas en el repositorio.', { go: ['save()', 'container', 'board', 'blue'], add: [['arrow', 560, 190, 560, 237, 'orange']], mark: ['code:1', 'code:2', 'code:3', 'save'], at: 'code' }),
-        M('Now it does let go of them, and the context is closed. Closing it again does nothing.', 'Ahora sí los suelta, y el contexto queda cerrado. Volver a cerrarlo no hace nada.', { add: [['cross', 664, 148, 7], ['cross', 664, 256, 7]], mark: ['container'], at: 'container' }),
+        M('But first it calls the method marked with `@PreDestroy`. That is the second notice: `save()` leaves the three bookings in the repository.', 'Pero primero llama al método marcado con `@PreDestroy`. Ese es el segundo aviso: `save()` deja las tres reservas en el repositorio.', { go: ['save()', 'container', 'board', 'blue'], add: [['arrow', 560, 217, 560, 185, 'orange']], mark: ['code:1', 'code:2', 'code:3', 'save'], at: 'code' }),
+        M('Now it does let go of them, and the context is closed. Closing it again does nothing.', 'Ahora sí los suelta, y el contexto queda cerrado. Volver a cerrarlo no hace nada.', { add: [['cross', 664, 142, 7], ['cross', 664, 234, 7]], mark: ['container'], at: 'container' }),
       ],
       B('The second notice needs somebody to close the context. If the program ends and nobody closed it, `save()` does not run. `registerShutdownHook()` asks the JVM to close it when the program ends.', 'El segundo aviso necesita que alguien cierre el contexto. Si el programa termina y nadie lo cerró, `save()` no corre. `registerShutdownHook()` le pide a la JVM que lo cierre cuando termine el programa.'),
     ),
@@ -30,7 +30,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         M('Now the recipe of the board says prototype. A test asks for one: the container creates it, connects it, calls `load()` and hands it over.', 'Ahora la receta del tablero dice prototype. Un test pide uno: el contenedor lo crea, lo conecta, llama a `load()` y lo entrega.', { go: ['bookingBoard', 'recipe', 'slot-first', 'green'], add: [['bean', 'first', 50, 226, 145, 'bookingBoard', B('the first', 'el primero')]], mark: ['recipe', 'created', 'connected', 'load'], at: 'first' }),
         M('The test asks for another one. It is another object, and it also receives its first notice.', 'El test pide otro. Es otro objeto, y también recibe su primer aviso.', { go: ['bookingBoard', 'recipe', 'slot-second', 'green'], add: [['bean', 'second', 205, 226, 145, 'bookingBoard', B('the second', 'el segundo')]], mark: ['recipe', 'load'], at: 'second' }),
-        M('The context closes. The container handed over the two boards and kept neither, so it has nobody to give notice to: `save()` does not run in either one.', 'El contexto se cierra. El contenedor entregó los dos tableros y no se guardó ninguno, así que no tiene a quién avisarle: `save()` no corre en ninguno de los dos.', { go: ['close()', 'test', 'container', 'purple'], add: [['cross', 702, 404, 8]], mark: ['save', 'empty'], at: 'empty' }),
+        M('The context closes. The container handed over the two boards and kept neither, so it has nobody to give notice to: `save()` does not run in either one.', 'El contexto se cierra. El contenedor entregó los dos tableros y no se guardó ninguno, así que no tiene a quién avisarle: `save()` no corre en ninguno de los dos.', { go: ['close()', 'test', 'container', 'purple'], add: [['cross', 702, 415, 6]], mark: ['save', 'empty'], at: 'empty' }),
       ],
       B('The scope takes away the second notice, never the first one. With a prototype, whoever asked for the object has to clean up.', 'El scope quita el segundo aviso, nunca el primero. Con un prototype, tiene que limpiar quien pidió el objeto.'),
     ),
@@ -51,14 +51,16 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ];
       return stations.map(([id, name, sub, color, info], i) => {
         const x = 35 + i * 142, c = bad.includes(id) ? C.red : off.includes(id) ? C.line : color;
-        return (i ? k.line(x - 18, 420, x - 3, 420, C.muted) : '') + k.box(x, 396, 122, 48, name, sub, c, id, info) + (bad.includes(id) ? k.cross(x + 109, 405, 6) : '');
+        return (i ? k.line(x - 18, 428, x - 3, 428, C.muted) : '') + k.box(x, 406, 122, 44, name, sub, c, id, info) + (bad.includes(id) ? k.cross(x + 109, 415, 6) : '');
       }).join('');
     };
 
+    // The repository above and the board below it, in the same places in the first two scenes. What is
+    // free under them is for the bubble.
     if (step === 0) {
       const where = k.value('where', 'method'), touched = k.state.where !== undefined, hasty = where === 'constructor';
       let s = k.heading(title, hasty ? t('In the constructor, the field is still null.', 'En el constructor, el campo todavía es null.') : t('First what it asked for, then the notice.', 'Primero lo que pidió, después el aviso.')) + k.moment('start');
-      s += k.container('container', 395, 108, 330, 204, 'ApplicationContext', hasty ? { state: 'off', info: t('The context did not start: one of its beans could not be created.', 'El contexto no arrancó: uno de sus beans no se pudo crear.') } : {});
+      s += k.container('container', 395, 104, 330, 180, 'ApplicationContext', hasty ? { state: 'off', info: t('The context did not start: one of its beans could not be created.', 'El contexto no arrancó: uno de sus beans no se pudo crear.') } : {});
       s += k.code('code', 35, 96, 325, 'BookingBoard.java', hasty
         ? ['class BookingBoard {', '  @Autowired', '  BookingRepository repository;', '  BookingBoard() {', '    today = repository.findToday();', '  }', '}']
         : ['class BookingBoard {', '  @Autowired', '  BookingRepository repository;', '  BookingBoard() { }', '  @PostConstruct', '  void load() {', '    today = repository.findToday();', '  }', '}'], {
@@ -68,17 +70,17 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
           ? { 5: t('It uses the field before anybody has put something in it.', 'Usa el campo antes de que alguien haya puesto algo.') }
           : { 3: t('The container fills it in after the constructor.', 'El contenedor lo completa después del constructor.'), 7: t('Here the repository is already in its field.', 'Acá el repositorio ya está en su campo.') },
       });
-      s += k.bean('repository', 440, 132, 240, 'bookingRepository', 'BookingRepository', { info: t('It has two bookings, the ones of Ana and Bruno.', 'Tiene dos reservas, las de Ana y Bruno.') });
+      s += k.bean('repository', 440, 126, 240, 'bookingRepository', 'BookingRepository', { info: t('It has two bookings: Ana and Bruno have one each.', 'Tiene dos reservas, las de Ana y Bruno.') });
       if (hasty) {
-        s += k.bean('failed', 440, 240, 240, 'bookingBoard', '', { state: 'ghost', info: t('It could not be created.', 'No se pudo crear.') }) + k.cross(664, 256, 7);
-        s += k.pill(408, 200, 136, 'repository = null', C.fail);
+        s += k.bean('failed', 440, 218, 240, 'bookingBoard', '', { state: 'ghost', info: t('It could not be created.', 'No se pudo crear.') }) + k.cross(664, 234, 7);
+        s += k.pill(408, 186, 136, 'repository = null', C.fail);
         s += k.output('out', 35, 262, 325, 'TERMINAL', ['Cause: NullPointerException'], { info: t('Why the startup fails.', 'Por qué falla el arranque.') });
         s += life({ bad: ['created'], off: ['connected', 'load', 'use', 'save'] });
       } else {
         if (touched) {
-          s += k.bean('board', 440, 240, 240, 'bookingBoard', 'BookingBoard', { info: t('It has its repository, and it read the bookings.', 'Tiene su repositorio, y leyó las reservas.') });
-          s += k.inject(560, 190, 560, 237) + k.pill(584, 200, 124, t('2 bookings', '2 reservas'), C.amber);
-        } else s += k.bean('slot-board', 440, 240, 240, t('the board', 'el tablero'), '', { state: 'ghost', info: t('The place of the board.', 'El lugar del tablero.') });
+          s += k.bean('board', 440, 218, 240, 'bookingBoard', 'BookingBoard', { info: t('It has its repository, and it read the bookings.', 'Tiene su repositorio, y leyó las reservas.') });
+          s += k.inject(560, 184, 560, 215) + k.pill(584, 186, 124, t('2 bookings', '2 reservas'), C.amber);
+        } else s += k.bean('slot-board', 440, 218, 240, t('the board', 'el tablero'), '', { state: 'ghost', info: t('The place of the board.', 'El lugar del tablero.') });
         s += life();
       }
       k.toggle('where', 'It reads the bookings', 'Lee las reservas', [['method', 'in @PostConstruct', 'en @PostConstruct'], ['constructor', 'in the constructor', 'en el constructor']], where);
@@ -97,26 +99,26 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         hook: ['var context = new ...(ClubConfig.class);', 'context.registerShutdownHook();', 'board.add(carla);'],
         none: ['var context = new ...(ClubConfig.class);', 'board.add(carla);'],
       };
-      let s = k.heading(title, claims[end]) + k.moment('call');
-      s += k.container('container', 395, 108, 330, 204);
+      let s = k.heading(title, claims[end]) + k.moment(end === 'none' ? 'call' : 'stop');
+      s += k.container('container', 395, 104, 330, 180);
       s += k.code('app', 35, 96, 325, t('Your program', 'Tu programa'), program[end], {
         mark: touched ? { close: [3], hook: [2], none: [] }[end] : [],
         info: t('A program that starts the container, uses the board and ends.', 'Un programa que arranca el contenedor, usa el tablero y termina.'),
         lines: { 1: t('Shortened: in the lab it is new AnnotationConfigApplicationContext(ClubConfig.class).', 'Abreviado: en el laboratorio es new AnnotationConfigApplicationContext(ClubConfig.class).') },
       });
-      s += k.code('code', 35, 198, 325, 'BookingBoard.java', ['@PreDestroy', 'void save() {', '  repository.saveAll(today);', '}'], {
+      s += k.code('code', 35, 190, 325, 'BookingBoard.java', ['@PreDestroy', 'void save() {', '  repository.saveAll(today);', '}'], {
         info: t('The method that the container calls before closing.', 'El método al que llama el contenedor antes de cerrarse.'),
       });
-      s += k.bean('board', 440, 132, 240, 'bookingBoard', 'BookingBoard', { info: t('It has the bookings of the day.', 'Tiene las reservas del día.') });
-      s += k.bean('repository', 440, 240, 240, 'bookingRepository', 'BookingRepository', { info: t('It keeps what the board saves.', 'Guarda lo que le deja el tablero.') });
+      s += k.bean('repository', 440, 126, 240, 'bookingRepository', 'BookingRepository', { info: t('It keeps what the board saves.', 'Guarda lo que le deja el tablero.') });
+      s += k.bean('board', 440, 218, 240, 'bookingBoard', 'BookingBoard', { info: t('It has the bookings of the day.', 'Tiene las reservas del día.') });
       if (touched) {
-        s += k.pill(584, 200, 124, t('3 bookings', '3 reservas'), C.amber);
-        if (end === 'none') s += k.txt(548, 219, t('they are lost', 'se pierden'), 13, C.red, 'end', 'font-weight="650"');
-        else s += k.arrow(560, 190, 560, 237, C.orange);
+        s += k.pill(584, 186, 124, t('3 bookings', '3 reservas'), C.amber);
+        if (end === 'none') s += k.txt(572, 205, t('they are lost', 'se pierden'), 13, C.red, 'end', 'font-weight="650"');
+        else s += k.arrow(560, 217, 560, 185, C.orange);
       }
       if (end !== 'close') {
         s += k.caller('jvm', 95, 324, 205, t('the JVM ends', 'la JVM termina'), '', { h: 40, info: t('The program finished its work, and the JVM ends.', 'El programa terminó su trabajo, y la JVM termina.') });
-        if (end === 'hook') s += k.call(304, 344, 420, 317, { label: 'close()' });
+        if (end === 'hook') s += k.call(304, 340, 430, 289, { label: 'close()' });
       }
       s += life(end === 'none' ? { bad: ['save'] } : {});
       k.toggle('end', 'How it ends', 'Cómo termina', [['close', 'close()', 'close()'], ['hook', 'registerShutdownHook()', 'registerShutdownHook()'], ['none', 'Neither', 'Ninguno']], end);
@@ -124,9 +126,9 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     }
 
     const scope = k.value('scope', 'prototype'), touched = k.state.scope !== undefined, proto = scope === 'prototype';
-    let s = k.heading(title, proto ? t('It hands over a prototype, and does not keep it.', 'Entrega un prototype, y no se lo guarda.') : t('It keeps the singleton, and gives it notice.', 'Se guarda el singleton, y le avisa.')) + k.moment('call');
-    s += k.container('container', 435, 108, 290, 204);
-    s += k.zone(35, 96, 330, 210, t('OUTSIDE THE CONTAINER', 'AFUERA DEL CONTENEDOR'));
+    let s = k.heading(title, proto ? t('It hands over a prototype, and does not keep it.', 'Entrega un prototype, y no se lo guarda.') : t('It keeps the singleton, and gives it notice.', 'Se guarda el singleton, y le avisa.')) + k.moment('stop');
+    s += k.container('container', 435, 108, 290, 186);
+    s += k.zone(35, 96, 330, 198, t('OUTSIDE THE CONTAINER', 'AFUERA DEL CONTENEDOR'));
     s += k.caller('test', 120, 130, 160, t('a test', 'un test'), 'getBean(...)', { info: t('It asks for a board twice, and then closes the context.', 'Pide un tablero dos veces, y después cierra el contexto.') });
     s += k.call(284, 155, 476, 155);
     s += k.recipe('recipe', 480, 134, 200, 'bookingBoard', 'BookingBoard', { scope, info: t('The recipe of the board, with its scope.', 'La receta del tablero, con su scope.') });
@@ -151,7 +153,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   lab: [
     {
       title: B('Null, and then not', 'Null, y después no'),
-      text: B('Open `BookingBoard`: the repository goes in a field with `@Autowired`, and the constructor and `load()` ask whether it is `null`. In your IDE, put a breakpoint on each of those two `println` and run it with Debug. The annotations come from the library `jakarta.annotation-api`, which is in `pom.xml`: since Java 11, the JDK does not bring them.', 'Abrí `BookingBoard`: el repositorio va en un campo con `@Autowired`, y el constructor y `load()` preguntan si es `null`. En tu IDE, poné un breakpoint en cada uno de esos dos `println` y correlo con Debug. Las anotaciones vienen de la biblioteca `jakarta.annotation-api`, que está en `pom.xml`: desde Java 11, el JDK no las trae.'),
+      text: B('Open `BookingBoard`: the repository goes in a field with `@Autowired`, and the constructor and `load()` ask whether it is `null`. In your IDE, put a breakpoint on each of those two `println` and run it with Debug. The annotations come from the library `jakarta.annotation-api`, which is in `pom.xml`: since Java 11, the JDK does not bring them. The library is called jakarta, but in this version the package that you import is still `javax.annotation`.', 'Abrí `BookingBoard`: el repositorio va en un campo con `@Autowired`, y el constructor y `load()` preguntan si es `null`. En tu IDE, poné un breakpoint en cada uno de esos dos `println` y correlo con Debug. Las anotaciones vienen de la biblioteca `jakarta.annotation-api`, que está en `pom.xml`: desde Java 11, el JDK no las trae. La biblioteca se llama jakarta, pero en esta versión el paquete que importás todavía es `javax.annotation`.'),
       open: ['BookingBoard.java', 'ClubConfig.java', 'pom.xml'],
       predict: B('What will each of the two answer?', '¿Qué va a contestar cada uno de los dos?'),
       scene: 0,
@@ -183,7 +185,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'closeContext',
       see: [T('Once, after `Closing`, and with the three bookings.', 'Una, después de `Closing`, y con las tres reservas.', 'constructor: is the repository null? true', 'load(): is the repository null? false', 'Closing', 'save(): 3 bookings saved', 'Times that save() ran: 1')],
       why: B('When it closes, the context calls the method with `@PreDestroy` of each singleton that it keeps. The second `close()` finds it already closed, and does nothing.', 'Al cerrarse, el contexto llama al método con `@PreDestroy` de cada singleton que guarda. El segundo `close()` lo encuentra ya cerrado, y no hace nada.'),
-      limit: B('The other experiments use `try (var context = ...)`, which calls `close()` at the end by itself. A real program does not always have where to write that.', 'Otros experimentos usan `try (var context = ...)`, que al final llama solo a `close()`. Un programa de verdad no siempre tiene dónde escribir eso.'),
+      limit: B('Other experiments use `try (var context = ...)`, which calls `close()` at the end by itself. A real program does not always have where to write that.', 'Otros experimentos usan `try (var context = ...)`, que al final llama solo a `close()`. Un programa de verdad no siempre tiene dónde escribir eso.'),
     },
     {
       title: B('Let the JVM close it', 'Que lo cierre la JVM'),
@@ -194,7 +196,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'programWithHook',
       see: [T('After it: `main` had already finished.', 'Después: `main` ya había terminado.', 'constructor: is the repository null? true', 'load(): is the repository null? false', 'main ends', 'save(): 3 bookings saved')],
       why: B('A shutdown hook is a task that the JVM runs when it is about to end. The one that Spring registers closes the context, if nobody has closed it before.', 'Un shutdown hook es una tarea que la JVM corre cuando está por terminar. El que registra Spring cierra el contexto, si nadie lo cerró antes.'),
-      limit: B('It works when the JVM gets to say goodbye. If the operating system kills the process, for example with `SIGKILL`, there is no guarantee that it runs.', 'Funciona cuando la JVM llega a despedirse. Si el sistema operativo mata el proceso, por ejemplo con `SIGKILL`, no hay garantía de que corra.'),
+      limit: B('It works when the JVM gets to say goodbye. If the operating system kills the process, for example with `SIGKILL`, there is no guarantee that it runs. In an application with Spring Boot you do not write that line: `SpringApplication` registers the hook by default.', 'Funciona cuando la JVM llega a despedirse. Si el sistema operativo mata el proceso, por ejemplo con `SIGKILL`, no hay garantía de que corra. En una aplicación con Spring Boot esa línea no la escribís: `SpringApplication` registra el hook por defecto.'),
       change: {
         text: B('In `ClubApp`, delete the line `context.registerShutdownHook();` and run it again.', 'En `ClubApp`, borrá la línea `context.registerShutdownHook();` y volvé a correr.'),
         result: B('The program ends in `main ends`, and `save()` does not appear: the booking of Carla is lost. The experiment ends with `FAILED`, because it expects that line.', 'El programa termina en `main ends`, y `save()` no aparece: la reserva de Carla se pierde. El experimento termina con `FAILED`, porque espera esa línea.'),
@@ -203,7 +205,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A class that you cannot annotate', 'Una clase que no podés anotar'),
-      text: B('Imagine that `CourtLights` comes in a library: you cannot write annotations in it. The recipe, `LightsConfig`, says the names of its two methods in `initMethod` and `destroyMethod`.', 'Imaginá que `CourtLights` viene en una biblioteca: no le podés escribir anotaciones. La receta, `LightsConfig`, dice los nombres de sus dos métodos en `initMethod` y `destroyMethod`.'),
+      text: B('Imagine that `CourtLights` comes in a library: you cannot write annotations in it. Its recipe, in `LightsConfig`, says the names of its two methods in `initMethod` and `destroyMethod`.', 'Imaginá que `CourtLights` viene en una biblioteca: no le podés escribir anotaciones. Su receta, en `LightsConfig`, dice los nombres de sus dos métodos en `initMethod` y `destroyMethod`.'),
       open: ['CourtLights.java', 'LightsConfig.java'],
       predict: B('Which method will run before `Closing`, and which one after it?', '¿Qué método va a correr antes de `Closing`, y cuál después?'),
       scene: 1,
@@ -219,7 +221,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A method called close()', 'Un método llamado close()'),
-      text: B('`Gate`, in the test class, has a public method `close()`, with no annotation. Its recipe, `GateConfig`, says only `@Bean`.', '`Gate`, en la clase de test, tiene un método público `close()`, sin ninguna anotación. Su receta, `GateConfig`, dice solo `@Bean`.'),
+      text: B('`Gate`, in the test class, has a public method `close()`, with no annotation. Its recipe, in `GateConfig`, says only `@Bean`.', '`Gate`, en la clase de test, tiene un método público `close()`, sin ninguna anotación. Su receta, en `GateConfig`, dice solo `@Bean`.'),
       open: ['LifecycleCallbacksTest.java'],
       predict: B('Nobody named that method. Will it run when the context closes?', 'Nadie nombró ese método. ¿Va a correr cuando se cierre el contexto?'),
       scene: 1,
@@ -333,7 +335,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       tip(
         2,
         at('The shop of the club inflates each ball before selling it. Today Ana and Bruno bought one each, and took it home.', 'La tienda del club infla cada pelota antes de venderla. Hoy Ana y Bruno compraron una cada uno, y se la llevaron.', { shop: P.L(40, 50, 230, 90), sn: P.X(155, 40, ['the shop', 'la tienda'], 'dim'), own: P.R(115, 82, ['its ball', 'la suya'], 'gold', 80), b1: P.R(400, 60, ['of Ana', 'de Ana'], 'ok', 100), b2: P.R(400, 104, ['of Bruno', 'de Bruno'], 'ok', 100), a1: P.A(276, 80, 392, 73), a2: P.A(276, 108, 392, 117) }),
-        at('At the end of the season, the shop deflates the balls that it has and puts them away.', 'Al final de la temporada, la tienda desinfla las pelotas que tiene y las guarda.', { a1: null, a2: null, own: P.R(105, 82, ['deflated', 'desinflada'], 'dim', 100), ...P.Q(['And the ones of Ana and Bruno?', '¿Y las de Ana y Bruno?'], 'hot', 200) }),
+        at('At the end of the season, the shop deflates the balls that it has and puts them away.', 'Al final de la temporada, la tienda desinfla las pelotas que tiene y las guarda.', { a1: null, a2: null, own: P.R(105, 82, ['deflated', 'desinflada'], 'dim', 100), ...P.Q(['And the balls of Ana and Bruno?', '¿Y las de Ana y Bruno?'], 'hot', 200) }),
         at('They stay as they are: the shop does not have them, nor a list of who bought. Inflating is @PostConstruct, deflating is @PreDestroy, and the balls sold are the prototypes.', 'Quedan como están: la tienda no las tiene, ni anotó quién compró. Inflar es @PostConstruct, desinflar es @PreDestroy, y las pelotas vendidas son los prototypes.', { b1: P.R(400, 60, 'prototype', 'hot', 100), b2: P.R(400, 104, 'prototype', 'hot', 100), own: P.R(105, 82, 'singleton', 'ok', 100), ...P.Q(['it only takes care of what it keeps', 'solo se ocupa de lo que se guarda'], 'ok', 200) }),
       ),
     ),

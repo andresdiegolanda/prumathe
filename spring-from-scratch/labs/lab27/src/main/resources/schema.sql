@@ -1,0 +1,6 @@
+-- The table of the club, with no rows.
+CREATE TABLE FEE (
+    ID INT AUTO_INCREMENT PRIMARY KEY,
+    MEMBER VARCHAR(50) NOT NULL,
+    AMOUNT INT NOT NULL
+);

@@ -39,7 +39,7 @@ class WhoCreatesTest {
         assertSame(repository, service.repository());
     }
 
-    /** The container creates both objects from the recipe and connects them. */
+    /** The container creates both objects from their recipes and connects them. */
     @Test
     @Order(3)
     void withContainer() {
@@ -67,7 +67,7 @@ class WhoCreatesTest {
         assertEquals("Hello, Zoe", service.greet(1));
     }
 
-    /** Another repository, in the container: another recipe, the same MemberService. */
+    /** Another repository, in the container: another configuration, the same MemberService. */
     @Test
     @Order(5)
     void testRepositoryInContainer() {

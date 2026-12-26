@@ -1,14 +1,14 @@
-/* 02 One bean per method: a @Configuration class is the recipe, and each @Bean method declares a bean
-   with the name of the method. Calling that method twice gives the same object, because Spring
+/* 02 One bean per method: a @Configuration class holds the recipes: each @Bean method declares a bean,
+   with the name of the method. Calling that method twice gives the same singleton, because Spring
    generates a subclass of the configuration class, which looks in the container first. */
 SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
-  intro: B('Each method of the recipe declares a bean. Call it twice, and look at how many objects there are.', 'Cada método de la receta declara un bean. Llamalo dos veces, y mirá cuántos objetos hay.'),
+  intro: B('Each recipe is a method, and declares a bean. Call it twice, and look at how many objects there are.', 'Cada receta es un método, y declara un bean. Llamalo dos veces, y mirá cuántos objetos hay.'),
 
   scenes: [
     F(
       B('A method, a bean, a name', 'Un método, un bean, un nombre'),
       [
-        M('`@Configuration` says that this class is a recipe for the container. Inside it, each method with `@Bean` declares a bean.', '`@Configuration` dice que esta clase es una receta para el contenedor. Adentro, cada método con `@Bean` declara un bean.', { mark: ['config:1', 'config:3', 'config:7'], at: 'config' }),
+        M('`@Configuration` says that this class holds recipes for the container. Each method with `@Bean` is one of them: it declares a bean.', '`@Configuration` dice que esta clase tiene recetas para el contenedor. Cada método con `@Bean` es una: declara un bean.', { mark: ['config:1', 'config:3', 'config:7'], at: 'config' }),
         M('At startup, the container calls `memberRepository()` and keeps the object that it returns. The bean takes the name of the method.', 'Al arrancar, el contenedor llama a `memberRepository()` y guarda el objeto que devuelve. El bean toma el nombre del método.', { go: ['memberRepository', 'config:4', 'slot-repository', 'green'], add: [['bean', 'repository', 440, 146, 240, 'memberRepository', 'InMemoryMemberRepository']], mark: ['config:4'], at: 'repository' }),
         M('The other annotation brings a name, `greeter`. The bean is called that, and the name of the method is not used.', 'La otra anotación trae un nombre, `greeter`. El bean se llama así, y el nombre del método no se usa.', { go: ['greeter', 'config:7', 'slot-service', 'green'], add: [['bean', 'service', 440, 236, 240, 'greeter', 'MemberService']], mark: ['config:7'], at: 'service' }),
       ],
@@ -22,13 +22,14 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('To create the first service, its method calls `memberRepository()`. The `new` does not run again: the call brings the repository that was already there.', 'Para crear el primer servicio, su método llama a `memberRepository()`. El `new` no vuelve a correr: la llamada trae el repositorio que ya estaba.', { go: ['memberRepository()', 'config:7', 'repository', 'purple'], add: [['bean', 'members', 412, 306, 144, 'memberService', 'MemberService'], ['inject', 510, 192, 484, 303]], mark: ['config:7'], at: 'members' }),
         M('The second service does the same, and receives the same one. There were two calls, and there is one repository.', 'El segundo servicio hace lo mismo, y recibe el mismo. Hubo dos llamadas, y hay un solo repositorio.', { go: ['memberRepository()', 'config:11', 'repository', 'purple'], add: [['bean', 'bookings', 570, 306, 144, 'bookingService', 'BookingService'], ['inject', 616, 192, 642, 303]], mark: ['config:11'], at: 'bookings' }),
       ],
-      B('It happens when the container uses the recipe. If your code does `new ClubConfig()` and calls the method twice, there are two objects: it is a class like any other.', 'Pasa cuando la receta la usa el contenedor. Si tu código hace `new ClubConfig()` y llama dos veces al método, hay dos objetos: es una clase como cualquier otra.'),
+      B('It happens while the bean is one for the whole container, which is what you get if you say nothing else. And it takes a container: if your code does `new ClubConfig()` and calls the method twice, there are two objects.', 'Pasa mientras el bean sea uno solo por contenedor, que es lo que hay si no decís otra cosa. Y hace falta un contenedor: si tu código hace `new ClubConfig()` y llama dos veces al método, hay dos objetos.'),
     ),
     F(
       B('Who answers the second call', 'Quién contesta la segunda llamada'),
       [
         M('At startup, Spring generates a class that extends yours: a subclass. The object `clubConfig` that the container creates is of that subclass.', 'Al arrancar, Spring genera una clase que extiende la tuya: una subclase. El objeto `clubConfig` que crea el contenedor es de esa subclase.', { go: [B('subclass', 'subclase'), 'config', 'sub', 'blue'], add: [['bean', 'club', 440, 132, 240, 'clubConfig', B('of the subclass', 'de la subclase')]], mark: ['sub'], at: 'club' }),
-        M('So when `memberService()` calls `memberRepository()`, the method that answers is the one of the subclass, not yours.', 'Entonces, cuando `memberService()` llama a `memberRepository()`, el método que contesta es el de la subclase, no el tuyo.', { go: ['memberRepository()', 'who', 'sub:1', 'purple'], mark: ['sub:1', 'who'], at: 'sub' }),
+        M('The container calls `memberRepository()` on that object. There is no repository yet, so your method runs, and what it returns stays inside.', 'El contenedor llama al `memberRepository()` de ese objeto. Todavía no hay ningún repositorio, así que corre tu método, y lo que devuelve queda adentro.', { go: ['memberRepository', 'config:4', 'slot-repository', 'green'], add: [['bean', 'repository', 440, 226, 240, 'memberRepository', 'InMemoryMemberRepository']], mark: ['sub:4', 'config:4'], at: 'repository' }),
+        M('Then `memberService()` calls `memberRepository()` too. The method that answers is the one of the subclass, not yours.', 'Después `memberService()` también llama a `memberRepository()`. El método que contesta es el de la subclase, no el tuyo.', { go: ['memberRepository()', 'who', 'sub:1', 'purple'], mark: ['sub:1', 'who'], at: 'sub' }),
         M('That method looks in the container first. The repository is already there, so it returns that one, and yours does not run.', 'Ese método mira primero en el contenedor. El repositorio ya está, así que devuelve ese, y el tuyo no corre.', { go: ['memberRepository', 'repository', [292, 316], 'green'], mark: ['sub:3', 'repository'], at: 'repository' }),
       ],
       B('The subclass has to extend your class and replace its methods. That is why the class cannot be `final`, and its `@Bean` methods cannot be `final` or `private`.', 'La subclase tiene que extender tu clase y reemplazar sus métodos. Por eso la clase no puede ser `final`, y sus métodos `@Bean` no pueden ser `final` ni `private`.'),
@@ -45,7 +46,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.container('container', 395, 108, 330, 220);
       s += k.code('config', 35, 96, 320, 'ClubConfig.java', ['@Configuration', 'class ClubConfig {', '  @Bean', '  MemberRepository memberRepository() {', '    return new InMemoryMemberRepository();', '  }', named ? '  @Bean("greeter")' : '  @Bean', '  MemberService memberService() { ... }', '}'], {
         mark: touched ? [named ? 7 : 8] : [],
-        info: t('The recipe: a class with one method for each bean.', 'La receta: una clase con un método por bean.'),
+        info: t('The configuration: a class with one recipe for each bean. Each recipe is a method.', 'La configuración: una clase con una receta por bean. Cada receta es un método.'),
         lines: {
           4: t('The type says what the bean is; the name of the method, what it is called.', 'El tipo dice qué es el bean; el nombre del método, cómo se llama.'),
           7: named ? t('With a name here, the one of the method is not used.', 'Con un nombre acá, el del método no se usa.') : t('Without a name, the bean takes the one of the method.', 'Sin un nombre, el bean toma el del método.'),
@@ -70,7 +71,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.code('config', 35, 96, 330, 'ClubConfig.java', ['@Bean', 'MemberRepository memberRepository() {', '  return new InMemoryMemberRepository();', '}', '@Bean', 'MemberService memberService() {', '  return new MemberService(memberRepository());', '}', '@Bean', 'BookingService bookingService() {', '  return new BookingService(memberRepository());', '}'], {
         size: 11,
         mark: touched ? [7, 11] : [],
-        info: t('The recipe, with three methods. Two of them call the first one.', 'La receta, con tres métodos. Dos de ellos llaman al primero.'),
+        info: t('Three recipes, in three methods. Two of them call the first one.', 'Tres recetas, en tres métodos. Dos de ellos llaman al primero.'),
         lines: {
           3: t('The only new of the repository.', 'El único new del repositorio.'),
           7: t('One call to the method of the repository.', 'Una llamada al método del repositorio.'),
@@ -94,7 +95,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         s += k.bean('slot-members', 412, 306, 144, t('then', 'después'), '', { state: 'ghost', info: t('The place of the first service.', 'El lugar del primer servicio.') });
         s += k.bean('slot-bookings', 570, 306, 144, t('and then', 'y después'), '', { state: 'ghost', info: t('The place of the second service.', 'El lugar del segundo servicio.') });
       }
-      k.toggle('how', 'Who uses the recipe', 'Quién usa la receta', [['spring', 'The container', 'El contenedor'], ['plain', 'Your code, with new', 'Tu código, con new']], how);
+      k.toggle('how', 'Who uses the class', 'Quién usa la clase', [['spring', 'The container', 'El contenedor'], ['plain', 'Your code, with new', 'Tu código, con new']], how);
       return s;
     }
 
@@ -117,18 +118,20 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         lines: { 3: t('The answer of every call after the first one.', 'La respuesta de todas las llamadas después de la primera.') },
       });
       s += k.line(197, 244, 197, 219, C.blue) + k.txt(209, 236, 'extends', 11.5, C.blue, 'start', 'font-weight="600"');
-      s += k.caller('who', 97, 398, 200, 'memberService()', '', { h: 44, info: t('Another method of the recipe, which needs the repository.', 'Otro método de la receta, que necesita el repositorio.') });
+      s += k.caller('who', 97, 398, 200, 'memberService()', '', { h: 44, info: t('Another recipe of the same class, which needs the repository.', 'Otra receta de la misma clase, que necesita el repositorio.') });
       s += k.call(197, 396, 197, 369);
       s += touched
         ? k.bean('club', 440, 132, 240, 'clubConfig', t('of the subclass', 'de la subclase'), { info: t('The configuration is a bean too, and its class is the subclass.', 'La configuración también es un bean, y su clase es la subclase.') })
-        : k.bean('slot-club', 440, 132, 240, t('your recipe', 'tu receta'), '', { state: 'ghost', info: t('The place of the object of the configuration.', 'El lugar del objeto de la configuración.') });
-      s += k.bean('repository', 440, 226, 240, 'memberRepository', 'InMemoryMemberRepository', { info: t('It is already there: your method ran once.', 'Ya está: tu método corrió una vez.') });
+        : k.bean('slot-club', 440, 132, 240, t('your configuration', 'tu configuración'), '', { state: 'ghost', info: t('The place of the object of the configuration.', 'El lugar del objeto de la configuración.') });
+      s += touched
+        ? k.bean('repository', 440, 226, 240, 'memberRepository', 'InMemoryMemberRepository', { info: t('It is already there: your method ran once.', 'Ya está: tu método corrió una vez.') })
+        : k.bean('slot-repository', 440, 226, 240, t('then', 'después'), '', { state: 'ghost', info: t('The place of the repository: it comes after the configuration, whose method creates it.', 'El lugar del repositorio: viene después de la configuración, que tiene el método que lo crea.') });
     }
     k.toggle('kind', 'Your class', 'Tu clase', [['open', 'class', 'class'], ['final', 'final class', 'final class']], kind);
     return s;
   },
 
-  experiment: B('In the second scene, let your code use the recipe and count the repositories. In the third one, make the class `final`.', 'En la segunda escena, hacé que la receta la use tu código y contá los repositorios. En la tercera, hacé `final` la clase.'),
+  experiment: B('In the second scene, let your code use the class and count the repositories. In the third one, make it `final`.', 'En la segunda escena, hacé que la clase la use tu código y contá los repositorios. En la tercera, hacela `final`.'),
 
   lab: [
     {
@@ -141,11 +144,6 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       see: [T('The method runs at startup, and then come four names: one for each method, and `clubConfig`.', 'El método corre al arrancar, y después vienen cuatro nombres: uno por cada método, y `clubConfig`.', 'memberRepository() runs', 'clubConfig', 'memberRepository', 'memberService', 'bookingService')],
       why: B('Each bean takes the name of its method. The fourth one is the configuration class: the container also creates it and keeps it, because it needs an object on which to call the methods.', 'Cada bean toma el nombre de su método. El cuarto es la clase de configuración: el contenedor también la crea y la guarda, porque necesita un objeto al que llamarle los métodos.'),
       limit: B('These are not all of them. Spring adds beans for its own work, whose names start with `org.springframework`, and the experiment leaves them out.', 'No son todos. Spring agrega beans para su propio trabajo, con nombres que empiezan con `org.springframework`, y el experimento los deja afuera.'),
-      change: {
-        text: B('In `ClubConfig`, write `@Bean("greeter")` over the method `memberService` and run it again.', 'En `ClubConfig`, escribí `@Bean("greeter")` arriba del método `memberService` y volvé a correr.'),
-        result: B('The list says `greeter` where it said `memberService`, and it ends with `FAILED` because the assertion expects the other name.', 'La lista dice `greeter` donde decía `memberService`, y termina con `FAILED` porque la aserción espera el otro nombre.'),
-        covered: 'renamedBean',
-      },
     },
     {
       title: B('A name of your own', 'Un nombre propio'),
@@ -157,6 +155,11 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       see: [T('Only to the one of the annotation.', 'Solo al de la anotación.', 'Is there a greeter? true', 'Is there a memberService? false')],
       why: B('The name of the method is what is used when the annotation brings none. `@Bean("greeter")` is the short form of `@Bean(name = "greeter")`.', 'El nombre del método es el que se usa cuando la anotación no trae ninguno. `@Bean("greeter")` es la forma corta de `@Bean(name = "greeter")`.'),
       limit: B('The method is still called `memberService` in Java: another method of the class calls it by that name. What changed is the name in the container.', 'En Java el método se sigue llamando `memberService`: otro método de la clase lo llama con ese nombre. Lo que cambió es el nombre en el contenedor.'),
+      change: {
+        text: B('Now in the configuration of the club: in `ClubConfig`, write `@Bean("greeter")` over the method `memberService`, and run the experiment of the previous step, `listNames`.', 'Ahora en la configuración del club: en `ClubConfig`, escribí `@Bean("greeter")` arriba del método `memberService`, y corré el experimento del paso anterior, `listNames`.'),
+        result: B('The list says `greeter` where it said `memberService`, and it ends with `FAILED` because that assertion expects the other name.', 'La lista dice `greeter` donde decía `memberService`, y termina con `FAILED` porque esa aserción espera el otro nombre.'),
+        covered: 'renamedBean',
+      },
     },
     {
       title: B('Two calls without a container', 'Dos llamadas sin contenedor'),
@@ -178,7 +181,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'oneRepository',
       see: [T('Once, and both services have the same repository.', 'Una, y los dos servicios tienen el mismo repositorio.', 'memberRepository() runs', 'Same repository? true')],
       why: B('The container created the repository and kept it. The two calls of the services did not reach your method: they received the bean that was already there.', 'El contenedor creó el repositorio y lo guardó. Las dos llamadas de los servicios no llegaron a tu método: recibieron el bean que ya estaba.'),
-      limit: B('This is about calls inside the configuration class. When a `@Bean` method asks for the repository as a parameter, it calls nobody: the container passes the bean to it.', 'Esto vale para las llamadas adentro de la clase de configuración. Cuando un método `@Bean` pide el repositorio como parámetro, no llama a nadie: el contenedor le pasa el bean.'),
+      limit: B('This is about calls inside the configuration class, and about a bean that is one for the whole container. When a `@Bean` method asks for the repository as a parameter, it calls nobody: the container passes the bean to it.', 'Esto vale para las llamadas adentro de la clase de configuración, y para un bean que es uno solo por contenedor. Cuando un método `@Bean` pide el repositorio como parámetro, no llama a nadie: el contenedor le pasa el bean.'),
       change: {
         text: B('In `ClubConfig`, write `@Configuration(proxyBeanMethods = false)`, which asks Spring not to step into those calls, and run it again.', 'En `ClubConfig`, escribí `@Configuration(proxyBeanMethods = false)`, que le pide a Spring que no se meta en esas llamadas, y volvé a correr.'),
         result: B('The line comes out three times, once for the bean and once for each service, and the answer is `false`. It ends with `FAILED`: the services no longer share the repository.', 'La línea sale tres veces, una por el bean y una por cada servicio, y la respuesta es `false`. Termina con `FAILED`: los servicios ya no comparten el repositorio.'),
@@ -208,13 +211,13 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'finalClass',
       see: [T('It does not start. Spring first writes a WARN, and then the experiment prints the reason.', 'No arranca. Primero Spring escribe un WARN, y después el experimento imprime la razón.', "Configuration problem: @Configuration class 'BeanMethodsTest.FinalConfig' may not be final. Remove the final modifier to continue.")],
       why: B('Spring needs to extend the class to keep what `@Configuration` promises. As it cannot, it says so at startup and does not go on.', 'Spring necesita extender la clase para cumplir lo que promete `@Configuration`. Como no puede, lo dice al arrancar y no sigue.'),
-      limit: B('It is a condition of the configuration class, not of your beans: `MemberService` could be `final` and this recipe would not notice.', 'Es una condición de la clase de configuración, no de tus beans: `MemberService` podría ser `final` y esta receta no se enteraría.'),
+      limit: B('It is a condition of the configuration class, not of your beans: `MemberService` could be `final` and this configuration would not notice.', 'Es una condición de la clase de configuración, no de tus beans: `MemberService` podría ser `final` y esta configuración no se enteraría.'),
     },
   ],
 
   takeaway: B(
-    'In a `@Configuration` class, each `@Bean` method declares a bean, with the name of the method or the one that you write in the annotation. Calling that method twice gives the same object, because Spring generates a subclass that looks in the container first. That is why the class cannot be `final`.',
-    'En una clase `@Configuration`, cada método `@Bean` declara un bean, con el nombre del método o el que escribas en la anotación. Llamar dos veces a ese método da el mismo objeto, porque Spring genera una subclase que mira primero en el contenedor. Por eso la clase no puede ser `final`.',
+    'In a `@Configuration` class, each `@Bean` method declares a bean, with the name of the method or the one in the annotation. If the bean is one for the whole container, as it is by default, two calls to the method give the same object: a subclass that Spring generates answers them. That is why the class cannot be `final`.',
+    'En una clase `@Configuration`, cada método `@Bean` declara un bean, con el nombre del método o el que escribas en la anotación. Si el bean es uno solo por contenedor, como pasa por defecto, dos llamadas al método dan el mismo objeto: las contesta una subclase que genera Spring. Por eso la clase no puede ser `final`.',
   ),
 
   source: ['Spring Framework 5.3 · Further information about how Java-based configuration works internally', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-java-further-information-java-config'],
@@ -228,8 +231,8 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'configuration-class',
-      short: B('The annotation of a class whose methods declare beans. The container reads it as a recipe.', 'La anotación de una clase cuyos métodos declaran beans. El contenedor la lee como una receta.'),
-      more: B('Spring generates a subclass of it at startup, so that two calls to the same `@Bean` method give the same object. With `proxyBeanMethods = false` it does not generate it, and each call runs the method.', 'Spring genera una subclase de ella al arrancar, para que dos llamadas al mismo método `@Bean` den el mismo objeto. Con `proxyBeanMethods = false` no la genera, y cada llamada corre el método.'),
+      short: B('The annotation of a class whose methods declare beans. The container reads each of those methods as the recipe of a bean.', 'La anotación de una clase cuyos métodos declaran beans. El contenedor lee cada uno de esos métodos como la receta de un bean.'),
+      more: B('Spring generates a subclass of it at startup, so that two calls to the same `@Bean` method give the same object, while that bean is one for the whole container. With `proxyBeanMethods = false` it does not generate it, and each call runs the method.', 'Spring genera una subclase de ella al arrancar, para que dos llamadas al mismo método `@Bean` den el mismo objeto, mientras ese bean sea uno solo por contenedor. Con `proxyBeanMethods = false` no la genera, y cada llamada corre el método.'),
       match: { en: ['@Configuration'], es: ['@Configuration'] },
       see: ['configuration', 'bean-method'],
       scene: 2,
@@ -261,7 +264,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('A copy of its own, made from the bean of the container', 'Una copia propia, hecha a partir del bean del contenedor'),
       ],
       0,
-      B('The call goes to the subclass that Spring generated, which looks in the container first. If the bean is already there, it returns that one and the `new` does not run again.', 'La llamada va a la subclase que generó Spring, que mira primero en el contenedor. Si el bean ya está, devuelve ese y el `new` no vuelve a correr.'),
+      B('The call goes to the subclass that Spring generated, which looks in the container first. If the bean is already there, it returns that one and the `new` does not run again. It is so because nobody asked for more than one repository.', 'La llamada va a la subclase que generó Spring, que mira primero en el contenedor. Si el bean ya está, devuelve ese y el `new` no vuelve a correr. Es así porque nadie pidió más de un repositorio.'),
       [
         null,
         B('That happens in plain Java, or with `proxyBeanMethods = false`. In the experiment `oneRepository` the method ran only once.', 'Eso pasa en Java común, o con `proxyBeanMethods = false`. En el experimento `oneRepository` el método corrió una sola vez.'),

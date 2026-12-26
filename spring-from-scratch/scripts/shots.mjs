@@ -1,15 +1,17 @@
 /* Looks at a lesson in a real browser, for what a static check cannot measure, and leaves pictures of
    it to look at:
      node scripts/shots.mjs --lesson 15     one lesson
-     node scripts/shots.mjs                 the home page and every written lesson
+     node scripts/shots.mjs                 the home page, every written lesson and the glossary
      --out FOLDER                           where the pictures go (by default .qa/shots)
      --quick                                measures, and takes no pictures
+     --jobs N                               how many pages at once (by default 4)
    In both languages it walks every beat of the three scenes, every state that the controls of a
-   drawing offer, all together, every step of the lab and every tip, and
-   fails when a text leaves its box or its drawing, when two texts are one over the other, when a page
-   is wider than its screen or when the console has an error. It takes the first and the last beat of
-   each scene, each step of the lab and the checkpoint with a tip open, in Classic and Dark, on a
-   desktop (1366 x 768) and on a phone (390 wide).
+   drawing offer, all together, every step of the lab and every tip, and fails when a text leaves its
+   box or its drawing, when two texts are one over the other, when the bubble of a beat covers the
+   object that it talks about, when something is wider than its place or than the screen, or when the
+   console has an error. It takes the first and the last beat of each scene, each step of the lab and
+   the checkpoint with a tip open, in Classic and Dark, on a desktop (1366 x 768) and on a phone (390
+   wide). One lesson takes more than a minute: run it in the background, with its output in a file.
    It needs puppeteer-core, in PRUMATHE_TOOLS or in a folder tmp/herramientas-node above this one, and a
    Chrome or an Edge (CHROME, or the usual places). Build the lesson first. */
 import fs from 'node:fs';
@@ -19,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { root, at, two, loadCourse, askedLesson, pageOf, statesOf } from './lib.mjs';
 
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
-const only = askedLesson(), quick = process.argv.includes('--quick');
+const only = askedLesson(), quick = process.argv.includes('--quick'), width = Math.max(1, Number(option('--jobs')) || 4);
 const out = path.resolve(option('--out') || at('.qa/shots'));
 const folders = [process.env.PRUMATHE_TOOLS];
 for (let d = root; d !== path.dirname(d); d = path.dirname(d)) folders.push(path.join(d, 'tmp', 'herramientas-node'));
@@ -39,7 +41,7 @@ const course = loadCourse({ only });
 const lessons = only === null ? course.written : [course.lessons[only]].filter((l) => l.content);
 const DESK = { width: 1366, height: 768 }, PHONE = { width: 390, height: 844 };
 
-// Runs in the page: every drawing in sight, in its own units.
+// Runs in the page: every drawing in sight, in its own units, and what is wider than its place.
 const measure = () => {
   const cut = (s) => (s.length > 44 ? s.slice(0, 44) + '...' : s).trim();
   const problems = [];
@@ -55,16 +57,24 @@ const measure = () => {
       return { l: a.x, t: a.y, r: b.x, b: b.y };
     };
     const all = [...svg.querySelectorAll('text')].filter((x) => x.textContent.trim() && !x.closest('.anim-token, .gone, marker')).map((el) => ({ el, s: cut(el.textContent), ...boxOf(el) }));
-    // What a beat adds can cover, whole, something of the model: its text is not in sight any more.
-    const covers = [...svg.querySelectorAll('.anim-layer rect, .told rect')].filter((r) => r.getAttribute('fill') !== 'none').map((r) => boxOf(r));
-    for (let i = all.length - 1; i >= 0; i--) if (!all[i].el.closest('.anim-layer, .told') && covers.some((c) => c.l <= all[i].l && c.r >= all[i].r && c.t <= all[i].t && c.b >= all[i].b)) all.splice(i, 1);
+    // Something drawn later can cover a text whole, like the bean that a beat puts over its empty place:
+    // that text is not in sight. It has to be opaque.
+    const covers = [...svg.querySelectorAll('rect')]
+      .filter((r) => { const s = getComputedStyle(r); return s.fill !== 'none' && !/, 0\)$/.test(s.fill) && Number(s.fillOpacity) === 1 && Number(s.opacity) === 1; })
+      .map((el) => ({ el, ...boxOf(el) }));
+    for (let i = all.length - 1; i >= 0; i--) {
+      const x = all[i];
+      if (covers.some((c) => c.l <= x.l + 0.5 && c.r >= x.r - 0.5 && c.t <= x.t + 1 && c.b >= x.b - 1 && x.el.compareDocumentPosition(c.el) & Node.DOCUMENT_POSITION_FOLLOWING)) all.splice(i, 1);
+    }
+    // A pixel and a half, in units of the drawing: on a phone the letters are rounded to whole pixels.
+    const slack = Math.max(1, 1.5 * inverse.a);
     texts += all.length;
     for (const x of all) {
       if (x.l < -1 || x.t < -1 || x.r > frame.width + 1 || x.b > frame.height + 1) problems.push(`"${x.s}" leaves its drawing`);
       const box = x.el.closest('[data-box], .tip-p'), rect = box?.querySelector('rect');
       if (!rect) continue;
       const b = boxOf(rect);
-      if (x.l < b.l - 1 || x.r > b.r + 1 || x.t < b.t - 3 || x.b > b.b + 3) problems.push(`"${x.s}" leaves its box by ${Math.ceil(Math.max(b.l - x.l, x.r - b.r, b.t - x.t, x.b - b.b))}`);
+      if (x.l < b.l - slack || x.r > b.r + slack || x.t < b.t - slack - 2 || x.b > b.b + slack + 2) problems.push(`"${x.s}" leaves its box by ${Math.ceil(Math.max(b.l - x.l, x.r - b.r, b.t - x.t, x.b - b.b))}`);
     }
     // A line of text is taller than its letters: a quarter of it can overlap with the one below.
     for (let i = 0; i < all.length; i++)
@@ -73,9 +83,27 @@ const measure = () => {
         if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > h * 0.4) problems.push(`"${a.s}" and "${b.s}" are one over the other`);
       }
   }
-  for (const el of document.querySelectorAll('.inspector *, .quiz-wrap *, .home *')) {
-    if (el.closest('svg, pre, .sr-only') || !el.clientWidth) continue;
-    if (el.scrollWidth - el.clientWidth > 2 && getComputedStyle(el).overflowX !== 'auto' && getComputedStyle(el).display !== 'inline') problems.push(`"${cut(el.textContent)}" is ${el.scrollWidth - el.clientWidth} px wider than its place`);
+  // The bubble goes beside the object that it talks about. One that takes a third of the drawing, like
+  // the container, has no beside: there it goes inside.
+  const bubble = document.querySelector('.anim-bubble'), area = document.querySelector('#diagram')?.getBoundingClientRect();
+  if (bubble?.dataset.at) {
+    const o = document.querySelector(`#diagram [data-node="${bubble.dataset.at}"]`)?.getBoundingClientRect(), b = bubble.getBoundingClientRect();
+    if (o && o.width * o.height < (area.width * area.height) / 3) {
+      const covered = (Math.max(0, Math.min(o.right, b.right) - Math.max(o.left, b.left)) * Math.max(0, Math.min(o.bottom, b.bottom) - Math.max(o.top, b.top))) / (o.width * o.height);
+      if (covered > 0.08) problems.push(`the bubble covers ${Math.round(covered * 100)} % of ${bubble.dataset.at}, the object it talks about`);
+    }
+  }
+  // Nothing goes out of its column to the right, also when the page cuts it and does not scroll.
+  for (const column of document.querySelectorAll('.sidebar nav, .sidebar h2, .lesson-heading, .inspector, .quiz-wrap, .diagram-tools, .seg-options, .tip-anim, .dialog-body, .home-curriculum, .home-intro')) {
+    const edge = column.getBoundingClientRect();
+    if (!edge.width) continue;
+    for (const el of column.querySelectorAll('*')) {
+      if (el.closest('svg') && el.tagName !== 'svg') continue;
+      if (el.closest('pre, .sr-only, input') || el.tagName === 'OPTION') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.right > edge.right + 1.5) problems.push(`"${cut(el.textContent)}" goes ${Math.ceil(r.right - edge.right)} px out of its place (${column.className || column.tagName.toLowerCase()})`);
+    }
+    if (column.scrollWidth - column.clientWidth > 2) problems.push(`"${cut(column.textContent)}" is ${column.scrollWidth - column.clientWidth} px wider than its place`);
   }
   return { problems: [...new Set(problems)], texts };
 };
@@ -83,112 +111,135 @@ const measure = () => {
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: process.env.CI ? ['--no-sandbox'] : [] });
 const failures = [];
 let states = 0, views = 0, texts = 0, pictures = 0;
-try {
-  const page = await browser.newPage();
-  const errors = [];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A page of its own, with an empty storage. */
+async function session() {
+  const page = await (await browser.createBrowserContext()).newPage(), errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const click = (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel);
-  const look = async (where) => {
-    const found = await page.evaluate(measure);
-    views++;
-    texts += found.texts;
-    for (const p of [...errors.splice(0).map((e) => 'console: ' + e), ...found.problems]) failures.push(`${where}: ${p}`);
+  return {
+    page,
+    click: (sel) => page.evaluate((s) => { const el = document.querySelector(s); if (el) el.click(); return !!el; }, sel),
+    look: async (where) => {
+      const found = await page.evaluate(measure);
+      views++;
+      texts += found.texts;
+      for (const p of [...errors.splice(0).map((e) => 'console: ' + e), ...found.problems]) failures.push(`${where}: ${p}`);
+    },
+    shot: async (folder, name) => {
+      if (quick) return;
+      fs.mkdirSync(path.join(out, folder), { recursive: true });
+      await page.screenshot({ path: path.join(out, folder, name + '.png') });
+      pictures++;
+    },
+    open: (file, lang, theme, view) => page.goto(`${pathToFileURL(at(file)).href}?lang=${lang}&theme=${theme}${view ? `&view=${view}` : ''}`, { waitUntil: 'load' }),
   };
-  const shot = async (folder, name) => {
-    if (quick) return;
-    fs.mkdirSync(path.join(out, folder), { recursive: true });
-    await page.screenshot({ path: path.join(out, folder, name + '.png') });
-    pictures++;
-  };
-  const open = (file, lang, theme, view) => page.goto(`${pathToFileURL(at(file)).href}?lang=${lang}&theme=${theme}${view ? `&view=${view}` : ''}`, { waitUntil: 'load' });
+}
 
-  for (const lang of ['es', 'en'])
-    for (const [theme, screen, size] of [['light', DESK, 'desk'], ['dark', DESK, 'desk'], ['light', PHONE, 'phone'], ['dark', PHONE, 'phone']]) {
-      await page.setViewport(screen);
-      const tag = `${lang}-${theme}-${size}`;
-      if (only === null) {
-        await open('index.html', lang, theme);
-        await look(`home [${tag}]`);
-        await shot('home', tag);
-      }
-      for (const l of lessons) {
-        const folder = `${two(l.id)}-${l.slug}`, where = (x) => `${folder}, ${x} [${tag}]`;
-        for (let f = 0; f < 3; f++) {
-          await open(`${pageOf(l)}`, lang, theme, `learn&step=${f}`);
-          await click('[data-action="animate"]');
-          const beats = l.content.scenes[f].beats.length;
-          for (let b = 0; b < beats; b++) {
-            if (b) await click('[data-anim="next"]');
-            // The token arrives and leaves in under two seconds; a picture waits for it.
-            const taken = !quick && (b === 0 || b === beats - 1);
-            await wait(taken ? 2000 : 60);
-            await look(where(`scene ${f + 1}, beat ${b + 1}`));
-            if (taken) await shot(folder, `scene${f + 1}-beat${b + 1}-${tag}`);
-          }
-          // Every state that the controls offer, moved as a reader would.
-          for (const state of statesOf(course.visuals.render(l.content.model, f, {}, lang, theme).controls).slice(1)) {
-            const missing = await page.evaluate((wanted) => {
-              for (const [key, value] of Object.entries(wanted)) {
-                const radio = [...document.querySelectorAll('[data-seg]')].find((x) => x.dataset.seg === key && x.value === JSON.stringify(value));
-                const input = document.querySelector(`[data-sim="${key}"]`);
-                if (radio) { radio.checked = true; radio.onchange(); }
-                else if (input) { input.value = value; input.oninput(); }
-                else return key;
-              }
-              return null;
-            }, state);
-            const name = Object.entries(state).map((x) => x.join(' = ')).join(', ');
-            if (missing) failures.push(where(`scene ${f + 1}: the page has no control for ${name}`));
-            await look(where(`scene ${f + 1}, with ${name}`));
-            states++;
-          }
-        }
-        await open(pageOf(l), lang, theme, 'lab');
-        for (let i = 0; i < l.content.lab.length; i++) {
-          if (i) await click('.scene-navigation [data-action="next"]');
-          await page.evaluate(() => document.querySelectorAll('.inspector details').forEach((d) => (d.open = true)));
-          await look(where(`step ${i + 1}`));
-          await page.evaluate(() => { document.querySelectorAll('.inspector details').forEach((d) => (d.open = d.matches('.cmd-code'))); });
-          await shot(folder, `lab${i + 1}-${tag}`);
-        }
-        await open(pageOf(l), lang, theme, 'check');
-        for (let q = 0; q < 3; q++) {
-          await click(`[data-answer="${q}:${(l.content.quiz[q].correct + 1) % 3}"]`);
-          await click(`[data-tip="${q}"]`);
-          const steps = l.content.quiz[q].tip.length - 1, cut = l.content.quiz[q].tip[0];
-          for (let k = 0; k < steps; k++) {
-            if (k === cut) await click(`[data-answer="${q}:${l.content.quiz[q].correct}"]`);
-            else if (k) await page.evaluate((n) => document.querySelectorAll('.tip-anim')[n].querySelector('.btn.primary').click(), q);
-            await wait(420);
-            await look(where(`question ${q + 1}, tip step ${k + 1}`));
-            if (k === cut - 1) await shot(folder, `check${q + 1}-${tag}`);
-          }
-        }
-      }
+async function lesson({ page, click, look, shot, open }, l, lang, theme, screen, tag) {
+  const folder = `${two(l.id)}-${l.slug}`, where = (x) => `${folder}, ${x} [${tag}]`;
+  await page.setViewport(screen);
+  for (let f = 0; f < 3; f++) {
+    await open(pageOf(l), lang, theme, `learn&step=${f}`);
+    await click('[data-action="animate"]');
+    const beats = l.content.scenes[f].beats.length;
+    for (let b = 0; b < beats; b++) {
+      if (b) await click('[data-anim="next"]');
+      // The token arrives and leaves in under two seconds; a picture waits for it.
+      const taken = !quick && (b === 0 || b === beats - 1);
+      await wait(taken ? 2000 : 60);
+      await look(where(`scene ${f + 1}, beat ${b + 1}`));
+      if (taken) await shot(folder, `scene${f + 1}-beat${b + 1}-${tag}`);
     }
-  // The glossary: the term of each lesson that shows a drawing of its own.
-  if (only === null) {
-    await page.setViewport(DESK);
-    for (const lang of ['es', 'en']) {
+    // Every state that the controls offer, moved as a reader would.
+    for (const state of statesOf(course.visuals.render(l.content.model, f, {}, lang, theme).controls).slice(1)) {
+      const missing = await page.evaluate((wanted) => {
+        for (const [key, value] of Object.entries(wanted)) {
+          const radio = [...document.querySelectorAll('[data-seg]')].find((x) => x.dataset.seg === key && x.value === JSON.stringify(value));
+          const input = document.querySelector(`[data-sim="${key}"]`);
+          if (radio) { radio.checked = true; radio.onchange(); }
+          else if (input) { input.value = value; input.oninput(); }
+          else return key;
+        }
+        return null;
+      }, state);
+      const name = Object.entries(state).map((x) => x.join(' = ')).join(', ');
+      if (missing) failures.push(where(`scene ${f + 1}: the page has no control for ${name}`));
+      await look(where(`scene ${f + 1}, with ${name}`));
+      states++;
+    }
+  }
+  await open(pageOf(l), lang, theme, 'lab');
+  for (let i = 0; i < l.content.lab.length; i++) {
+    if (i) await click('.scene-navigation [data-action="next"]');
+    await page.evaluate(() => document.querySelectorAll('.inspector details').forEach((d) => (d.open = true)));
+    await look(where(`step ${i + 1}`));
+    await page.evaluate(() => { document.querySelectorAll('.inspector details').forEach((d) => (d.open = d.matches('.cmd-code'))); });
+    await shot(folder, `lab${i + 1}-${tag}`);
+  }
+  await open(pageOf(l), lang, theme, 'check');
+  for (let q = 0; q < 3; q++) {
+    await click(`[data-answer="${q}:${(l.content.quiz[q].correct + 1) % 3}"]`);
+    await click(`[data-tip="${q}"]`);
+    const steps = l.content.quiz[q].tip.length - 1, cut = l.content.quiz[q].tip[0];
+    for (let k = 0; k < steps; k++) {
+      if (k === cut) await click(`[data-answer="${q}:${l.content.quiz[q].correct}"]`);
+      else if (k) await page.evaluate((n) => document.querySelectorAll('.tip-anim')[n].querySelector('.btn.primary').click(), q);
+      await wait(420);
+      await look(where(`question ${q + 1}, tip step ${k + 1}`));
+      if (k === cut - 1) await shot(folder, `check${q + 1}-${tag}`);
+    }
+  }
+}
+
+const jobs = [];
+for (const lang of ['es', 'en'])
+  for (const [theme, screen, size] of [['light', DESK, 'desk'], ['dark', DESK, 'desk'], ['light', PHONE, 'phone'], ['dark', PHONE, 'phone']]) {
+    const tag = `${lang}-${theme}-${size}`;
+    if (only === null)
+      jobs.push(async (s) => {
+        await s.page.setViewport(screen);
+        await s.open('index.html', lang, theme);
+        await s.look(`home [${tag}]`);
+        await s.shot('home', tag);
+      });
+    for (const l of lessons) jobs.push((s) => lesson(s, l, lang, theme, screen, tag));
+  }
+// The glossary: every card, with its figure or the drawing of its lesson.
+if (only === null)
+  for (const lang of ['es', 'en'])
+    jobs.push(async ({ page, click, look, shot, open }) => {
+      await page.setViewport(DESK);
       await open('index.html', lang, 'light');
       await click('[data-action="glossary"]');
       await wait(400);
-      for (let more = true, k = 0; more && k < 300; k++) {
+      for (let more = true, k = 0; more && k < 400; k++) {
         await wait(60);
         await look(`glossary, term ${k + 1} [${lang}]`);
         more = await page.evaluate(() => { const b = document.querySelector('#gloss-next'); if (!b || b.disabled) return false; b.click(); return true; });
       }
       await shot('home', `glossary-${lang}`);
-    }
-  }
+    });
+try {
+  await Promise.all(
+    Array.from({ length: Math.min(width, jobs.length) }, async () => {
+      for (let job; (job = jobs.shift()); ) {
+        const s = await session();
+        await job(s);
+        await s.page.browserContext().close();
+      }
+    }),
+  );
 } finally {
   await browser.close();
 }
 // The same text in the same place is one problem, not one for each skin.
 const once = new Map();
-for (const f of failures) once.set(f.replace(/ \[[^\]]*\]/, '').replace(/, beat \d+/, ''), once.get(f.replace(/ \[[^\]]*\]/, '').replace(/, beat \d+/, '')) || f);
+for (const f of failures.sort()) {
+  const key = f.replace(/ \[[^\]]*\]/, '').replace(/, (?:beat|term|tip step) \d+/, '').replace(/\d+ (px|%)/, '$1');
+  if (!once.has(key)) once.set(key, f);
+}
 if (once.size || !views || !texts) {
   for (const f of once.values()) console.error('FAIL  ' + f);
   console.error(`\n${once.size} problems in ${views} views.`);

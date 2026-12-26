@@ -5,6 +5,8 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- On a busy machine, Tomcat warns that its random numbers took a while. It is not the subject. -->
+  <logger name="org.apache.catalina.util.SessionIdGeneratorBase" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

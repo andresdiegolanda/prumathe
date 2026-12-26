@@ -13,9 +13,10 @@
   <artifactId>lab43</artifactId>
 
   <dependencies>
+    <!-- It brings the server and also RestTemplate, which lives in spring-web. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
+      <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -29,6 +30,10 @@
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- This lab has two applications: the one that starts by itself is the server. -->
+          <mainClass>club.lab43.server.ServerApplication</mainClass>
+        </configuration>
       </plugin>
     </plugins>
   </build>

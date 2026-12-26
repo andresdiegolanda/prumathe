@@ -74,7 +74,7 @@ class BeanMethodsTest {
         }
     }
 
-    /** The same recipe without the subclass: each call runs the method again. */
+    /** The same recipes without the subclass: each call runs the method again. */
     @Test
     @Order(5)
     void withoutSubclass() {

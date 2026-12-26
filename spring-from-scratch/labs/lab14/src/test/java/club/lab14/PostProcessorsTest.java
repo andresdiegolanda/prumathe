@@ -173,7 +173,7 @@ class PostProcessorsTest {
     static class ClubProperties {
     }
 
-    /** A container with the recipe and the post processors of the experiment: each class is a bean. */
+    /** A container with the configuration and the post processors of the experiment: each class is a bean. */
     private static AnnotationConfigApplicationContext start(Class<?>... classes) {
         return new AnnotationConfigApplicationContext(classes);
     }

@@ -52,6 +52,8 @@ node scripts/shots.mjs --lesson 15          # measures it and takes pictures / l
 5. **Questions**, tips, takeaway and terms. / **Preguntas**, pistas, "Para llevarte" y términos.
 6. Run the five lines above and **look at the pictures**, in `.qa/shots/`: a program measures that no text leaves its box; only you can see whether the drawing is understood. / Corré las cinco líneas de arriba y **mirá las capturas**, en `.qa/shots/`: un programa mide que ningún texto salga de su caja; solo vos podés ver si el dibujo se entiende.
 
+`shots.mjs` takes more than a minute for one lesson, and a terminal that cuts a long command cuts it: run it in the background, with its output in a file; `--quick` measures and takes no pictures. / `shots.mjs` tarda más de un minuto por lección, y una terminal que corta los comandos largos lo corta: correlo en segundo plano, con la salida en un archivo; `--quick` mide y no saca capturas.
+
 `shots.mjs` needs `puppeteer-core` and a Chrome or an Edge; its first lines say where it looks for them. / `shots.mjs` necesita `puppeteer-core` y un Chrome o un Edge; sus primeras líneas dicen dónde los busca.
 
 ## The source file / El archivo fuente
@@ -122,6 +124,8 @@ A place is the id of an object of the drawing of that scene, the id of something
 
 Un lugar es el id de un objeto del dibujo de esa escena, el id de algo que agregó un paso anterior, o un punto `[x, y]`. Un color es un nombre de la paleta: `orange`, `green`, `purple`, `blue`, `red`. Las clases de `add` son `bean`, `object`, `recipe`, `ring` (estas cuatro empiezan con su id), `inject`, `call`, `arrow`, `card`, `pill`, `chip`, `text`, `panel`, `gone`, `cross` y `dot`; `beats()` en `assets/visuals.js` tiene sus argumentos. Un bean que agrega un paso va sobre su lugar, dibujado vacío en el modelo (`state: 'ghost'`).
 
+A beat moves, adds and marks; it does not redraw the model. When something of the model has to change in the middle of a scene, there are three ways: draw it from the start in the state `ghost` and let the beat add it on top, in the same place and with the same size, so that it covers it whole; cross out what goes away, with `gone` or `cross`; or cut the scene there, because each scene draws the model again with `step`. A text added over another one, half covered, is a failure of `shots.mjs`. / Un paso mueve, agrega y marca; no redibuja el modelo. Cuando algo del modelo tiene que cambiar en el medio de una escena, hay tres maneras: dibujarlo desde el principio en estado `ghost` y que el paso lo agregue encima, en el mismo lugar y del mismo tamaño, así lo tapa entero; tachar lo que se va, con `gone` o `cross`; o cortar la escena ahí, porque cada escena vuelve a dibujar el modelo con `step`. Un texto agregado encima de otro, tapado a medias, es una falla de `shots.mjs`.
+
 The rule is written in plain words and names the limit: what happens, and until where it holds. / La regla se escribe en lenguaje llano y nombra el límite: qué pasa, y hasta dónde vale.
 
 ## The drawing / El dibujo
@@ -136,7 +140,7 @@ One visual language in the whole course, so that the reader learns to read it on
 | Blue / Azul | What Spring adds and decides: proxies, post processors, auto-configuration, filters, interceptors / Lo que Spring agrega y decide: proxies, post processors, auto-configuración, filtros, interceptores |
 | Red / Rojo | What fails / Lo que falla |
 
-The container goes in the centre or to the right, who calls is outside, and the code that matters is in the drawing. The mark of the moment is in every scene: `start` while the context is built, `call` when a call goes through. / El contenedor va en el centro o a la derecha, quien llama está afuera, y el código que importa está en el dibujo. La marca del momento está en todas las escenas: `start` mientras se arma el contexto, `call` cuando pasa una llamada.
+The container goes in the centre or to the right, who calls is outside, and the code that matters is in the drawing. The mark of the moment is in every scene: `start` while the context is built, `call` when a call goes through, `stop` when the context closes and its beans are destroyed. / El contenedor va en el centro o a la derecha, quien llama está afuera, y el código que importa está en el dibujo. La marca del momento está en todas las escenas: `start` mientras se arma el contexto, `call` cuando pasa una llamada, `stop` cuando el contexto se cierra y sus beans se destruyen.
 
 `model(k)` returns the SVG of a drawing of 760 x 460. `k.step` is the scene, 0, 1 or 2, and `k.t(en, es)` picks a text. The mark of the moment is above and the title takes until y 76: draw between y 92 and y 450, and between x 35 and x 725. / `model(k)` devuelve el SVG de un dibujo de 760 x 460. `k.step` es la escena, 0, 1 o 2, y `k.t(en, es)` elige un texto. La marca del momento está arriba y el título llega hasta y 76: dibujá entre y 92 e y 450, y entre x 35 y x 725.
 
@@ -157,7 +161,7 @@ model(k) {
 | Piece / Pieza | Arguments / Argumentos |
 |---|---|
 | `heading` | `(name in capitals, claim)` |
-| `moment` | `('start' or 'call')`, once in every scene / una vez en cada escena |
+| `moment` | `('start')`, `('call')` or / o `('stop')`, once in every scene / una vez en cada escena. With `stop` the mark starts at x 437: a shorter name in the heading / Con `stop` la marca empieza en x 437: un nombre más corto en el título |
 | `code` | `(id, x, y, w, title, lines, { mark, off, info, lines, size })`. Each line is `id:1`, `id:2`... Its height is `k.codeHeight(n)`, 34 + 17 for each line. A letter is about 7.1 wide / Una letra mide unos 7,1 de ancho |
 | `bean` | `(id, x, y, w, name, type, { scope, info, state })`, 56 high. `state`: `'ghost'`, not there yet / todavía no está; `'gone'`, it left / se fue |
 | `object` | The same, for an object created by your code with `new`: it is not a bean / Igual, para un objeto que creó tu código con `new`: no es un bean |
@@ -174,9 +178,9 @@ model(k) {
 
 - Every object that a beat names has an id, and an `info`: the text of whoever selects it. / Todo objeto que nombra un paso tiene un id, y un `info`: el texto de quien lo selecciona.
 - `check.mjs` and `shots.mjs` draw every state that the controls offer, all together, in both languages: a text has to stay in its box in all of them. / `check.mjs` y `shots.mjs` dibujan cada estado que ofrecen los controles, todos juntos, en los dos idiomas: un texto tiene que quedar en su caja en todos.
-- Beside the lab, the drawing shows the scene of the step (`scene`, or the last one) already told, with everything that its beats add. / Al lado del laboratorio, el dibujo muestra la escena del paso (`scene`, o la última) ya contada, con todo lo que agregan sus pasos.
+- Beside the lab, the drawing is at the first beat of the first scene, so that it does not give away what a step asks to predict; its button plays the `scene` of the step. If another drawing helps and gives nothing away, the step chooses it with `beside: { scene: 1, beat: 2 }`, both from 0. / Al lado del laboratorio, el dibujo está en el primer paso de la primera escena, para no adelantar lo que un paso pide predecir; su botón reproduce la `scene` del paso. Si otro dibujo ayuda y no adelanta nada, el paso lo elige con `beside: { scene: 1, beat: 2 }`, los dos desde 0.
 - A name of code goes as the program writes it, and a text of its own goes through `t`. / Un nombre de código va como lo escribe el programa, y un texto propio pasa por `t`.
-- Leave a free place of about 340 x 90 for the bubble in each scene: it looks for the emptiest one beside its object. / Dejá en cada escena un lugar libre de unos 340 x 90 para la burbuja: busca el más vacío al lado de su objeto.
+- Leave a free place for the bubble in each scene. On a laptop it takes about 420 x 130 units of the drawing, with a beat of two sentences; a short beat takes less. It looks for the emptiest place near its object, and `shots.mjs` fails when it covers the object that it talks about: shorten the beat, move `at` to a smaller object, or leave more room. / Dejá en cada escena un lugar libre para la burbuja. En una laptop ocupa unas 420 x 130 unidades del dibujo, con un paso de dos oraciones; un paso corto ocupa menos. Busca el lugar más vacío cerca de su objeto, y `shots.mjs` falla cuando tapa el objeto del que habla: acortá el paso, llevá `at` a un objeto más chico, o dejá más lugar.
 - `k.toggle(key, en, es, [[value, en, es], ...], current)` gives the reader two or more states of the drawing, with `const current = k.value(key, first)`; `k.range` and `k.field` do the same with a number and a text. Each scene plays over its first state. / `k.toggle(...)` le da a quien lee dos o más estados del dibujo, con `const current = k.value(key, first)`; `k.range` y `k.field` hacen lo mismo con un número y un texto. Cada escena se reproduce sobre su primer estado.
 
 ## The lab / El laboratorio
@@ -214,7 +218,7 @@ void withContainer() {
   text: B('What to do, and where.', 'Qué hacer, y dónde.'),
   open: ['ClubConfig.java', 'WhoCreatesTest.java'],   // files of the lab, by name / archivos del laboratorio, por nombre
   predict: B('A question that can be answered wrong.', 'Una pregunta que se puede contestar mal.'),
-  scene: 1,                                           // the scene to see beside it / la escena que se ve al lado
+  scene: 1,                                           // the scene it is about, from 0 / la escena de la que trata, desde 0
   run: 'withContainer',                               // the experiment / el experimento
   see: [
     T('What it means.', 'Qué significa.', 'Hello, Ana', 'Is its repository the bean? true'),
@@ -317,7 +321,7 @@ Every fact about Spring comes from the official documentation of the pinned vers
 - Spring Boot 2.5: <https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/>, <https://docs.spring.io/spring-boot/docs/2.5.x/api/>
 - Spring Security 5.5: <https://docs.spring.io/spring-security/site/docs/5.5.x/reference/html5/>
 - Spring Data JPA 2.5: <https://docs.spring.io/spring-data/jpa/docs/2.5.x/reference/html/>
-- JUnit 5.7, the one of the kit: <https://docs.junit.org/5.7.2/user-guide/>. The address "current" of JUnit 5 now leads to JUnit 6. / La dirección «current» de JUnit 5 hoy lleva a JUnit 6.
+- JUnit 5.7, the one of the kit: <https://docs.junit.org/5.7.2/user-guide/>. The address "current" of JUnit 5 now leads to JUnit 6. JUnit 5.7.2 has no `assertInstanceOf`: compare the class with `assertEquals`, or use `assertTrue` with `instanceof`. / La dirección «current» de JUnit 5 hoy lleva a JUnit 6. JUnit 5.7.2 no tiene `assertInstanceOf`: compará la clase con `assertEquals`, o usá `assertTrue` con `instanceof`.
 
 **What changed later.** `changed` is one or two sentences, with the version since which the current line does something else and its official source (the release notes and the migration guides of the wikis of [Spring Boot](https://github.com/spring-projects/spring-boot/wiki) and [Spring Framework](https://github.com/spring-projects/spring-framework/wiki)). If nothing that matters changed, the lesson does not have it. / **Qué cambió después.** `changed` es una o dos frases, con la versión desde la que la línea actual hace otra cosa y su fuente oficial. Si no cambió nada que importe, la lección no lo lleva.
 

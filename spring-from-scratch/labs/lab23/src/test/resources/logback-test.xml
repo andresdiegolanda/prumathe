@@ -5,6 +5,8 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- Two experiments start a context that fails on purpose, and print the reason themselves. -->
+  <logger name="org.springframework.context.support.GenericApplicationContext" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

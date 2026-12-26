@@ -19,7 +19,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('When there is no candidate', 'Cuando no hay candidato'),
       [
         M('Now nobody gave this container a repository. `ConstructorService` asks for one, and there is no bean of that type.', 'Ahora nadie le dio un repositorio a este contenedor. `ConstructorService` pide uno, y no hay ningún bean de ese tipo.', { go: ['MemberRepository?', 'need:2', 'missing', 'orange'], mark: ['need:2', 'missing'], at: 'missing' }),
-        M('What is asked for is required, unless you say otherwise. So the context does not start, and the exception names the type that is missing.', 'Lo que se pide es obligatorio, salvo que digas otra cosa. Entonces el contexto no arranca, y la excepción nombra el tipo que falta.', { add: [['cross', 697, 180, 12], ['card', 35, 197, 290, 40, 'NoSuchBeanDefinitionException', '', 'red']], mark: ['missing'], at: 'broken' }),
+        M('A dependency is required, unless you say otherwise. So the context does not start, and the exception names the type that is missing.', 'Lo que se pide es obligatorio, salvo que digas otra cosa. Entonces el contexto no arranca, y la excepción nombra el tipo que falta.', { add: [['cross', 697, 180, 12], ['card', 35, 197, 290, 40, 'NoSuchBeanDefinitionException', '', 'red']], mark: ['missing'], at: 'broken' }),
         M('In another container the receipts are missing, but `PaymentService` said `required = false`. The container does not call the setter, and the field keeps the value that it had.', 'En otro contenedor faltan los recibos, pero `PaymentService` dijo `required = false`. El contenedor no llama al setter, y el campo se queda con el valor que tenía.', { go: ['required = false', 'pay:2', 'slot-pay', 'orange'], add: [['bean', 'payment', 400, 290, 150, 'paymentService', '"no receipt"']], mark: ['pay:1', 'pay:2'], at: 'payment' }),
         M('`DeskService` says it with the type: `Optional`. Its constructor does run, and it receives an empty `Optional`.', '`DeskService` lo dice con el tipo: `Optional`. Su constructor sí corre, y recibe un `Optional` vacío.', { go: ['Optional.empty', 'none', 'slot-desk', 'green'], add: [['bean', 'desk', 562, 290, 150, 'deskService', 'Optional.empty']], mark: ['desk-code:2'], at: 'desk' }),
       ],
@@ -59,7 +59,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       const have = k.value('have', 'no') === 'yes', touched = k.state.have !== undefined;
       let s = k.heading(title, have ? t('With the candidate, all three receive it.', 'Con el candidato, los tres lo reciben.') : t('Required: it fails. Optional: it starts.', 'Obligatoria: falla. Opcional: arranca.')) + k.moment('start');
       s += k.code('need', 35, 120, 290, 'ConstructorService.java', ['ConstructorService(', '  MemberRepository repository) {...}'], { size: 11, info: t('It asks for a repository, and does not say that it can do without it: it is required.', 'Pide un repositorio, y no dice que pueda arreglarse sin él: es obligatorio.') });
-      s += k.container('broken', 385, 124, 340, 100, 'ApplicationContext', touched && !have ? { state: 'off', info: t('The context did not start.', 'El contexto no arrancó.') } : { info: t('A container without a repository in its list of classes.', 'Un contenedor sin un repositorio en su lista de clases.') });
+      s += k.container('broken', 385, 124, 340, 100, 'ApplicationContext', have ? { info: t('The same container, with the repository in its list of classes.', 'El mismo contenedor, con el repositorio en su lista de clases.') } : { state: 'off', info: t('A container without a repository in its list of classes: it does not get to start.', 'Un contenedor sin un repositorio en su lista de clases: no llega a arrancar.') });
       s += k.code('pay', 35, 254, 290, 'PaymentService.java', ['Receipts receipts = m -> "no receipt";', '@Autowired(required = false)', 'void setReceipts(Receipts receipts) {...}'], { size: 11, info: t('Its field has a value from the start. The setter changes it, if somebody calls it.', 'Su campo tiene un valor desde el principio. El setter lo cambia, si alguien lo llama.') });
       s += k.code('desk-code', 35, 353, 290, 'DeskService.java', ['DeskService(', '  Optional<Receipts> receipts) {...}'], { size: 11, info: t('The type of the parameter says that the bean may be missing.', 'El tipo del parámetro dice que el bean puede faltar.') });
       s += k.container('works', 385, 266, 340, 170, 'ApplicationContext', { info: t('Another container. What is missing here is optional, so it starts.', 'Otro contenedor. Lo que falta acá es opcional, así que arranca.') });
@@ -125,7 +125,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'threeDoors',
       see: [
-        T('The three greet Ana.', 'Los tres saludan a Ana.', 'Constructor: Hello, Ana', 'Setter: Hello, Ana', 'Field: Hello, Ana'),
+        T('All three greet Ana.', 'Los tres saludan a Ana.', 'Constructor: Hello, Ana', 'Setter: Hello, Ana', 'Field: Hello, Ana'),
         I('The three fields have the same object: your debugger shows the same identity number.', 'Los tres campos tienen el mismo objeto: tu debugger muestra el mismo número de identidad.'),
       ],
       why: B('In the three cases the container looks for a bean by the type that is asked for. The door changes how it delivers it, not which one it delivers.', 'En los tres casos el contenedor busca un bean por el tipo que se pide. La puerta cambia cómo lo entrega, no cuál entrega.'),
@@ -165,7 +165,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('Which of the three doors lets the context start?', '¿Cuál de las tres puertas deja arrancar el contexto?'),
       scene: 1,
       run: 'noCandidate',
-      see: [T('None. The three fail for the same reason.', 'Ninguna. Las tres fallan por la misma razón.', 'ConstructorService: NoSuchBeanDefinitionException', 'SetterService: NoSuchBeanDefinitionException', 'FieldService: NoSuchBeanDefinitionException')],
+      see: [T('None. All three fail for the same reason.', 'Ninguna. Las tres fallan por la misma razón.', 'ConstructorService: NoSuchBeanDefinitionException', 'SetterService: NoSuchBeanDefinitionException', 'FieldService: NoSuchBeanDefinitionException')],
       why: B('`@Autowired` has an attribute, `required`, which is `true` unless you change it. And the parameters of a constructor are required too. The exception that comes out is `UnsatisfiedDependencyException`; the one printed is its cause.', '`@Autowired` tiene un atributo, `required`, que vale `true` si no lo cambiás. Y los parámetros de un constructor también son obligatorios. La excepción que sale es `UnsatisfiedDependencyException`; la que se imprime es su causa.'),
       limit: B('It fails at startup because these beans are created at startup. A bean that is created later fails later.', 'Falla al arrancar porque estos beans se crean al arrancar. Un bean que se crea más tarde falla más tarde.'),
     },
@@ -268,9 +268,9 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('One service asks for its repository in the constructor, and another one in a private field with `@Autowired`. Both work in the container. What is the difference?', 'Un servicio pide su repositorio en el constructor, y otro en un campo privado con `@Autowired`. Los dos funcionan en el contenedor. ¿Cuál es la diferencia?'),
       [
-        B('The one of the field receives a repository of its own, not the shared bean', 'El del campo recibe un repositorio propio, no el bean compartido'),
-        B('The one of the constructor cannot be created with `new` without passing one', 'El del constructor no se puede crear con `new` sin pasarle uno'),
-        B('The one of the field lets the context start when there is no repository', 'El del campo deja arrancar el contexto cuando no hay un repositorio'),
+        B('The service with the field receives its own repository, not the shared bean', 'El del campo recibe un repositorio propio, no el bean compartido'),
+        B('The service with the constructor cannot be created with `new` without one', 'El del constructor no se puede crear con `new` sin pasarle uno'),
+        B('The service with the field lets the context start without any repository', 'El del campo deja arrancar el contexto cuando no hay un repositorio'),
       ],
       1,
       B('The constructor states what the class needs to anybody who creates it, with Spring or without it. The field asks with an annotation that only the container reads.', 'El constructor le dice lo que necesita la clase a cualquiera que la cree, con Spring o sin él. El campo lo pide con una anotación que solo lee el contenedor.'),

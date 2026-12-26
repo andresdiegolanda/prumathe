@@ -13,13 +13,21 @@
   <artifactId>lab45</artifactId>
 
   <dependencies>
+    <!-- Spring Boot, and the library that writes objects as JSON. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
+      <artifactId>spring-boot-starter-json</artifactId>
     </dependency>
+    <!-- Everything that the tests use, with one dependency. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- What an IDE uses to start JUnit. JUnitRun uses it to run a whole test class. -->
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-launcher</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>

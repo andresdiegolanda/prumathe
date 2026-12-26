@@ -1,0 +1,5 @@
+CREATE TABLE payment (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  member VARCHAR(40) NOT NULL,
+  amount INT NOT NULL
+);

@@ -5,6 +5,8 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- One experiment saves without a table on purpose, and prints the exception itself. -->
+  <logger name="org.hibernate.engine.jdbc.spi.SqlExceptionHelper" level="OFF"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

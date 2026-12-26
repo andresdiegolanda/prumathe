@@ -13,10 +13,12 @@
   <artifactId>lab47</artifactId>
 
   <dependencies>
+    <!-- Spring MVC, JSON and a Tomcat, which the tests of this lab do not start. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
+      <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
+    <!-- It also brings MockMvc and JsonPath. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>

@@ -8,29 +8,29 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('Two that fit, and nobody chooses', 'Dos que sirven, y nadie elige'),
       [
-        M('The club collects its fees by card or in cash. The recipe declares two beans, and both are of the type `PaymentChannel`.', 'El club cobra las cuotas con tarjeta o en efectivo. La receta declara dos beans, y los dos son del tipo `PaymentChannel`.', { go: ['PaymentChannel', 'config', 'slot-card', 'green'], add: [['bean', 'card', 340, 140, 130, 'cardChannel', 'PaymentChannel'], ['bean', 'cash', 340, 262, 130, 'cashChannel', 'PaymentChannel']], mark: ['config:2', 'config:4'], at: 'config' }),
+        M('The club collects its fees by card or in cash. The configuration has two recipes, and both give a bean of the type `PaymentChannel`.', 'El club cobra las cuotas con tarjeta o en efectivo. La configuración tiene dos recetas, y las dos dan un bean del tipo `PaymentChannel`.', { go: ['PaymentChannel', 'config', 'slot-card', 'green'], add: [['bean', 'card', 340, 140, 130, 'cardChannel', 'PaymentChannel'], ['bean', 'cash', 340, 262, 130, 'cashChannel', 'PaymentChannel']], mark: ['config:2', 'config:4'], at: 'config' }),
         M('`FeeService` asks for one `PaymentChannel` in its constructor. It does not say which one.', '`FeeService` pide un `PaymentChannel` en su constructor. No dice cuál.', { go: ['PaymentChannel', 'fee:3', 'slot-fee', 'orange'], mark: ['fee:3'], at: 'slot-fee' }),
         M('The container looks for beans of that type, and finds two. Both fit: they are two candidates for one place.', 'El contenedor busca beans de ese tipo, y encuentra dos. Los dos sirven: son dos candidatos para un lugar.', { add: [['arrow', 473, 168, 521, 214, 'green', true], ['arrow', 473, 290, 521, 244, 'green', true]], mark: ['card', 'cash'], at: 'slot-fee' }),
         M('It does not choose for you. The context does not start, and the error says how many it found and what they are called.', 'No elige por vos. El contexto no arranca, y el error dice cuántos encontró y cómo se llaman.', { add: [['cross', 498, 229, 12]], mark: ['out:1', 'out:2'], at: 'out' }),
       ],
-      B('The problem is not having two beans of a type: it is asking for one without saying which. If nobody asked for a `PaymentChannel`, this recipe would start.', 'El problema no es tener dos beans de un tipo: es pedir uno sin decir cuál. Si nadie pidiera un `PaymentChannel`, esta receta arrancaría.'),
+      B('The problem is not having two beans of a type: it is asking for one without saying which. If nobody asked for a `PaymentChannel`, this configuration would start.', 'El problema no es tener dos beans de un tipo: es pedir uno sin decir cuál. Si nadie pidiera un `PaymentChannel`, esta configuración arrancaría.'),
     ),
     F(
       B('The one who asks says which', 'Lo dice quien pide'),
       [
-        M('The recipe is the same. This other service calls its parameter `cashChannel`, exactly like one of the two beans.', 'La receta es la misma. Este otro servicio llama a su parámetro `cashChannel`, igual que uno de los dos beans.', { mark: ['name:2'], at: 'name' }),
+        M('The configuration is the same. This other service calls its parameter `cashChannel`, exactly like one of the two beans.', 'La configuración es la misma. Este otro servicio llama a su parámetro `cashChannel`, igual que uno de los dos beans.', { mark: ['name:2'], at: 'name' }),
         M('There are two candidates and nothing else to choose with, so the container compares names. This service receives `cashChannel`.', 'Hay dos candidatos y nada más con qué elegir, así que el contenedor compara nombres. Este servicio recibe `cashChannel`.', { go: ['cashChannel', 'name:2', 'cash', 'orange'], add: [['bean', 'by-name', 525, 180, 192, 'feeServiceByName', 'FeeServiceByName'], ['inject', 473, 246, 522, 210]], mark: ['cash'], at: 'by-name' }),
         M('This one says it with an annotation, `@Qualifier`, on the parameter. Of the two candidates, only the one that has that qualifier is left.', 'Este lo dice con una anotación, `@Qualifier`, en el parámetro. De los dos candidatos queda solo el que tiene ese calificador.', { go: ['cashChannel', 'qualifier:2', 'cash', 'orange'], add: [['bean', 'by-qualifier', 525, 264, 192, 'feeServiceByQualifier', 'FeeServiceByQualifier'], ['inject', 473, 266, 522, 290]], mark: ['qualifier:2'], at: 'by-qualifier' }),
       ],
       B('Nobody wrote a qualifier on the bean: without one, it answers to its name. And the name of the parameter is the last thing that is looked at: it only counts when nothing else decided.', 'Nadie escribió un calificador en el bean: sin uno, responde a su nombre. Y el nombre del parámetro es lo último que se mira: solo cuenta cuando ninguna otra cosa decidió.'),
     ),
     F(
-      B('The recipe has a preferred one', 'La receta tiene un preferido'),
+      B('The configuration has a preferred one', 'La configuración tiene un preferido'),
       [
-        M('Now the recipe marks the card with `@Primary`: when several candidates are left, that is the preferred one.', 'Ahora la receta marca la tarjeta con `@Primary`: cuando quedan varios candidatos, ese es el preferido.', { mark: ['config:1', 'card'], at: 'config' }),
-        M('`FeeService`, the one that did not start, now receives the card. Its class did not change.', '`FeeService`, el que no arrancaba, ahora recibe la tarjeta. Su clase no cambió.', { go: ['cardChannel', 'card', 'slot-fee', 'green'], add: [['bean', 'fee', 525, 116, 192, 'feeService', 'channel'], ['inject', 473, 160, 522, 145]], mark: ['order:3'], at: 'fee' }),
-        M('The one that calls its parameter `cashChannel` receives the card too. The preferred one already decided, and the name was not looked at.', 'El que llama a su parámetro `cashChannel` también recibe la tarjeta. Ya decidió el preferido, y el nombre no se miró.', { go: ['cardChannel', 'card', 'slot-name', 'green'], add: [['bean', 'by-name', 525, 188, 192, 'feeServiceByName', 'cashChannel'], ['inject', 473, 178, 522, 214]], mark: ['order:3', 'order:4'], at: 'by-name' }),
-        M('The one with `@Qualifier` receives the cash. The qualifier filters first: the card was already out when it was time to ask which one is preferred.', 'El de `@Qualifier` recibe el efectivo. El calificador filtra primero: la tarjeta ya estaba afuera cuando tocaba preguntar cuál es el preferido.', { go: ['cashChannel', 'cash', 'slot-qualifier', 'green'], add: [['bean', 'by-qualifier', 525, 260, 192, 'feeServiceByQualifier', '@Qualifier("cashChannel")'], ['inject', 473, 292, 522, 292]], mark: ['order:2'], at: 'by-qualifier' }),
+        M('Now the recipe of the card has `@Primary`: when several candidates are left, that is the preferred one.', 'Ahora la receta de la tarjeta lleva `@Primary`: cuando quedan varios candidatos, ese es el preferido.', { mark: ['config:1', 'card'], at: 'config' }),
+        M('`FeeService`, which stopped the startup before, now receives the card. Its class did not change.', '`FeeService`, el que no arrancaba, ahora recibe la tarjeta. Su clase no cambió.', { go: ['cardChannel', 'card', 'slot-fee', 'green'], add: [['bean', 'fee', 525, 116, 192, 'feeService', 'channel'], ['inject', 473, 160, 522, 145]], mark: ['order:3'], at: 'fee' }),
+        M('The service whose parameter is called `cashChannel` receives the card too. The preferred one already decided, and the name was not looked at.', 'El que llama a su parámetro `cashChannel` también recibe la tarjeta. Ya decidió el preferido, y el nombre no se miró.', { go: ['cardChannel', 'card', 'slot-name', 'green'], add: [['bean', 'by-name', 525, 188, 192, 'feeServiceByName', 'cashChannel'], ['inject', 473, 178, 522, 214]], mark: ['order:3', 'order:4'], at: 'by-name' }),
+        M('The service with `@Qualifier` receives the cash. The qualifier filters first: the card was already out when it was time to ask which one is preferred.', 'El de `@Qualifier` recibe el efectivo. El calificador filtra primero: la tarjeta ya estaba afuera cuando tocaba preguntar cuál es el preferido.', { go: ['cashChannel', 'cash', 'slot-qualifier', 'green'], add: [['bean', 'by-qualifier', 525, 260, 192, 'feeServiceByQualifier', '@Qualifier("cashChannel")'], ['inject', 473, 292, 522, 292]], mark: ['order:2'], at: 'by-qualifier' }),
       ],
       B('`@Primary` decides for everybody who did not use a qualifier. It works with one preferred bean: with two, there are again two candidates and the context does not start.', '`@Primary` decide por todos los que no usaron un calificador. Funciona con un solo preferido: con dos, otra vez hay dos candidatos y el contexto no arranca.'),
     ),
@@ -46,10 +46,10 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     if (step === 0) {
       const how = k.value('how', 'two'), touched = k.state.how !== undefined, one = how === 'one';
       let s = k.heading(title, one ? t('With one candidate there is nothing to choose.', 'Con un candidato no hay nada que elegir.') : t('Two beans fit, and Spring does not guess.', 'Dos beans sirven, y Spring no adivina.')) + k.moment('start');
-      s += k.container('container', 325, 108, 400, 236);
+      s += k.container('container', 325, 108, 400, 236, 'ApplicationContext', one ? {} : { state: 'off', info: t('This context does not get to start.', 'Este contexto no llega a arrancar.') });
       s += k.code('config', 35, 96, 265, 'ClubConfig.java', recipe, {
         off: one ? [3, 4] : [],
-        info: t('The recipe: two methods that return the same type.', 'La receta: dos métodos que devuelven el mismo tipo.'),
+        info: t('The two recipes: two methods that return the same type.', 'Las dos recetas: dos métodos que devuelven el mismo tipo.'),
       });
       s += k.code('fee', 35, 214, 265, 'FeeService.java', ['class FeeService {', '  FeeService(', '      PaymentChannel channel) {', '    ...', '}'], {
         info: t('A service that needs one way to collect.', 'Un servicio que necesita una forma de cobrar.'),
@@ -58,7 +58,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.line(303, 147, 322, 147, C.orange);
       if (touched) {
         s += k.bean('card', 340, 140, 130, 'cardChannel', 'PaymentChannel', { info: cardInfo });
-        s += k.bean('cash', 340, 262, 130, 'cashChannel', one ? t('not there', 'no está') : 'PaymentChannel', { state: one ? 'ghost' : '', info: one ? t('Without its method in the recipe, it is not there.', 'Sin su método en la receta, no está.') : cashInfo });
+        s += k.bean('cash', 340, 262, 130, 'cashChannel', one ? t('not there', 'no está') : 'PaymentChannel', { state: one ? 'ghost' : '', info: one ? t('Without its recipe, it is not there.', 'Sin su receta, no está.') : cashInfo });
       } else {
         s += k.bean('slot-card', 340, 140, 130, t('one', 'uno'), '', { state: 'ghost', info: t('The place of the first bean.', 'El lugar del primer bean.') });
         s += k.bean('slot-cash', 340, 262, 130, t('another', 'otro'), '', { state: 'ghost', info: t('The place of the second bean.', 'El lugar del segundo bean.') });
@@ -80,7 +80,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       const card = named === 'cardChannel';
       let s = k.heading(title, t('The parameter says which one it needs.', 'El parámetro dice cuál necesita.')) + k.moment('start');
       s += k.container('container', 325, 108, 400, 228);
-      s += k.code('config', 35, 96, 265, 'ClubConfig.java', recipe, { info: t('The same recipe: two beans of one type, and no preferred one.', 'La misma receta: dos beans de un tipo, y ningún preferido.') });
+      s += k.code('config', 35, 96, 265, 'ClubConfig.java', recipe, { info: t('The same configuration: two beans of one type, and no preferred one.', 'La misma configuración: dos beans de un tipo, y ningún preferido.') });
       s += k.code('name', 35, 212, 265, 'FeeServiceByName.java', ['FeeServiceByName(', `    PaymentChannel ${named})`], {
         mark: touched ? [2] : [],
         info: t('It has no annotation: what counts is how its parameter is called.', 'No tiene ninguna anotación: lo que cuenta es cómo se llama su parámetro.'),
@@ -93,7 +93,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.bean('cash', 340, 228, 130, 'cashChannel', 'PaymentChannel', { info: cashInfo });
       if (touched) {
         s += k.bean('by-name', 525, 180, 192, 'feeServiceByName', 'FeeServiceByName', { info: t('It received the bean that is called like its parameter.', 'Recibió el bean que se llama como su parámetro.') });
-        s += k.bean('by-qualifier', 525, 264, 192, 'feeServiceByQualifier', 'FeeServiceByQualifier', { info: t('It received the one of its qualifier.', 'Recibió el de su calificador.') });
+        s += k.bean('by-qualifier', 525, 264, 192, 'feeServiceByQualifier', 'FeeServiceByQualifier', { info: t('It received the bean that its qualifier names.', 'Recibió el de su calificador.') });
         s += (card ? k.inject(473, 168, 522, 206) : k.inject(473, 246, 522, 210)) + k.inject(473, 266, 522, 290);
       } else {
         s += k.bean('slot-name', 525, 180, 192, t('by name', 'por nombre'), '', { state: 'ghost', info: t('The place of the first service.', 'El lugar del primer servicio.') });
@@ -107,7 +107,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     let s = k.heading(title, primary ? t('First the qualifier, then the preferred one, then the name.', 'Primero el calificador, después el preferido, después el nombre.') : t('Without a preferred one, the name decides again.', 'Sin un preferido, vuelve a decidir el nombre.')) + k.moment('start');
     s += k.container('container', 325, 108, 400, 224);
     s += k.code('config', 35, 96, 265, primary ? 'PrimaryConfig.java' : 'ClubConfig.java', [primary ? '@Bean @Primary' : '@Bean', ...recipe.slice(1)], {
-      info: primary ? t('The same two beans. The card is the preferred one.', 'Los mismos dos beans. La tarjeta es la preferida.') : t('The recipe with no preferred one.', 'La receta sin ningún preferido.'),
+      info: primary ? t('The same two beans. The card is the preferred one.', 'Los mismos dos beans. La tarjeta es la preferida.') : t('The configuration with no preferred one.', 'La configuración sin ningún preferido.'),
     });
     s += k.code('order', 35, 222, 265, t('HOW IT CHOOSES', 'CÓMO ELIGE'), [t('1  the type', '1  el tipo'), '2  @Qualifier', '3  @Primary', t('4  the name of the parameter', '4  el nombre del parámetro')], {
       color: C.blue,
@@ -115,7 +115,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       info: t('What the container looks at, in order. When one candidate is left, it stops.', 'Lo que mira el contenedor, en orden. Cuando queda un solo candidato, se detiene.'),
       lines: {
         1: t('The beans of the type that was asked for: here, two.', 'Los beans del tipo que se pidió: acá, dos.'),
-        2: t('If there is a qualifier, only the ones that have it are left.', 'Si hay un calificador, quedan solo los que lo tienen.'),
+        2: t('If there is a qualifier, only the beans that have it are left.', 'Si hay un calificador, quedan solo los que lo tienen.'),
         3: t('If several are left, the preferred one.', 'Si quedan varios, el preferido.'),
         4: t('If there is no preferred one, the one that is called like the parameter.', 'Si no hay un preferido, el que se llama como el parámetro.'),
       },
@@ -146,18 +146,18 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   lab: [
     {
       title: B('Two beans, and no way to choose', 'Dos beans, y nada con qué elegir'),
-      text: B('Open `ClubConfig`: its two methods return a `PaymentChannel`. The experiment gives the container that recipe and the class `FeeService`, which asks for one.', 'Abrí `ClubConfig`: sus dos métodos devuelven un `PaymentChannel`. El experimento le da al contenedor esa receta y la clase `FeeService`, que pide uno.'),
+      text: B('Open `ClubConfig`: its two methods return a `PaymentChannel`. The experiment gives the container that configuration and the class `FeeService`, which asks for one.', 'Abrí `ClubConfig`: sus dos métodos devuelven un `PaymentChannel`. El experimento le da al contenedor esa configuración y la clase `FeeService`, que pide uno.'),
       open: ['ClubConfig.java', 'FeeService.java'],
-      predict: B('Which channel will it receive: the first one of the recipe, the last one, or neither?', '¿Qué canal va a recibir: el primero de la receta, el último, o ninguno?'),
+      predict: B('Which channel will it receive: the first one declared, the last one, or neither?', '¿Qué canal va a recibir: el primero que se declara, el último, o ninguno?'),
       scene: 0,
       run: 'twoCandidates',
       see: [T('Neither. The context does not start, and the experiment prints the cause.', 'Ninguno. El contexto no arranca, y el experimento imprime la causa.', 'NoUniqueBeanDefinitionException', "No qualifying bean of type 'club.lab11.PaymentChannel' available: expected single matching bean but found 2: cardChannel,cashChannel")],
-      why: B('The container looks by type, and the two fit. The order in which they are declared says nothing about which one you need, so it does not use it: it stops and names them.', 'El contenedor busca por tipo, y los dos sirven. El orden en que están declarados no dice nada sobre cuál necesitás, así que no lo usa: se detiene y los nombra.'),
-      limit: B('It fails because `FeeService` needs one and only one. The recipe by itself is right: the next experiment uses it without touching it.', 'Falla porque `FeeService` necesita uno y solo uno. La receta por sí sola está bien: el próximo experimento la usa sin tocarla.'),
+      why: B('The container looks by type, and both fit. The order in which they are declared says nothing about which one you need, so it does not use it: it stops and names them.', 'El contenedor busca por tipo, y los dos sirven. El orden en que están declarados no dice nada sobre cuál necesitás, así que no lo usa: se detiene y los nombra.'),
+      limit: B('It fails because `FeeService` needs one and only one. The configuration by itself is right: the next experiment uses it without touching it.', 'Falla porque `FeeService` necesita uno y solo uno. La configuración por sí sola está bien: el próximo experimento la usa sin tocarla.'),
     },
     {
       title: B('The name of the parameter', 'El nombre del parámetro'),
-      text: B('`FeeServiceByName` does the same as `FeeService`. Compare the two constructors and look for the only difference that matters. The recipe is still `ClubConfig`.', '`FeeServiceByName` hace lo mismo que `FeeService`. Compará los dos constructores y buscá la única diferencia que importa. La receta sigue siendo `ClubConfig`.'),
+      text: B('`FeeServiceByName` does the same as `FeeService`. Compare the two constructors and look for the only difference that matters. The configuration is still `ClubConfig`.', '`FeeServiceByName` hace lo mismo que `FeeService`. Compará los dos constructores y buscá la única diferencia que importa. La configuración sigue siendo `ClubConfig`.'),
       open: ['FeeServiceByName.java', 'FeeService.java'],
       predict: B('Can the name of a parameter decide which bean arrives?', '¿El nombre de un parámetro puede decidir qué bean llega?'),
       scene: 1,
@@ -173,13 +173,13 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A preferred bean', 'Un bean preferido'),
-      text: B('`PrimaryConfig` has the same two beans, with `@Primary` on `cardChannel`. The experiment uses it with `FeeService`, the one that did not start.', '`PrimaryConfig` tiene los mismos dos beans, con `@Primary` en `cardChannel`. El experimento la usa con `FeeService`, el que no arrancaba.'),
+      text: B('`PrimaryConfig` has the same two beans, with `@Primary` on `cardChannel`. The experiment uses it with `FeeService`, which did not start in the first step.', '`PrimaryConfig` tiene los mismos dos beans, con `@Primary` en `cardChannel`. El experimento la usa con `FeeService`, el que no arrancaba.'),
       open: ['PrimaryConfig.java', 'FeeService.java'],
       predict: B('What has to change in `FeeService` for it to start?', '¿Qué tiene que cambiar en `FeeService` para que arranque?'),
       scene: 2,
       run: 'withPrimary',
       see: [T('Nothing. It starts, and collects by card.', 'Nada. Arranca, y cobra con tarjeta.', 'Ana pays 30 by card')],
-      why: B('`@Primary` goes on the bean, not on the one who asks. Between several candidates, the container gives the preferred one.', '`@Primary` va en el bean, no en quien pide. Entre varios candidatos, el contenedor da el preferido.'),
+      why: B('`@Primary` goes on the bean, not on the class that asks. Between several candidates, the container gives the preferred one.', '`@Primary` va en el bean, no en quien pide. Entre varios candidatos, el contenedor da el preferido.'),
       limit: B('It decides for every class that asks for a `PaymentChannel` and says nothing else, including the ones that somebody writes tomorrow.', 'Decide por todas las clases que piden un `PaymentChannel` y no dicen nada más, incluidas las que alguien escriba mañana.'),
       change: {
         text: B('In `PrimaryConfig`, write `@Primary` also on `cashChannel` and run it again.', 'En `PrimaryConfig`, escribí `@Primary` también en `cashChannel` y volvé a correr.'),
@@ -189,18 +189,18 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('The preferred one against the name', 'El preferido contra el nombre'),
-      text: B('Now the two at once: the recipe is `PrimaryConfig`, which prefers the card, and the service is `FeeServiceByName`, whose parameter is called `cashChannel`.', 'Ahora los dos a la vez: la receta es `PrimaryConfig`, que prefiere la tarjeta, y el servicio es `FeeServiceByName`, con su parámetro llamado `cashChannel`.'),
+      text: B('Now both at once: the configuration is `PrimaryConfig`, which prefers the card, and the service is `FeeServiceByName`, whose parameter is called `cashChannel`.', 'Ahora los dos a la vez: la configuración es `PrimaryConfig`, que prefiere la tarjeta, y el servicio es `FeeServiceByName`, con su parámetro llamado `cashChannel`.'),
       open: ['PrimaryConfig.java', 'FeeServiceByName.java'],
       predict: B('A moment ago this service collected in cash. And now?', 'Hace un momento este servicio cobraba en efectivo. ¿Y ahora?'),
       scene: 2,
       run: 'primaryAndName',
       see: [T('By card, although the parameter says something else.', 'Con tarjeta, aunque el parámetro diga otra cosa.', 'Ana pays 30 by card')],
       why: B('The name is looked at only when there is no preferred bean. Here there is one, so the choice ends before getting to the name.', 'El nombre se mira solo cuando no hay un bean preferido. Acá hay uno, así que la elección termina antes de llegar al nombre.'),
-      limit: B('There is no error and no warning: adding `@Primary` in the recipe changed what this service does, and nobody touched its class.', 'No hay ni un error ni un aviso: agregar `@Primary` en la receta cambió lo que hace este servicio, y nadie tocó su clase.'),
+      limit: B('There is no error and no warning: adding `@Primary` in the configuration changed what this service does, and nobody touched its class.', 'No hay ni un error ni un aviso: agregar `@Primary` en la configuración cambió lo que hace este servicio, y nadie tocó su clase.'),
     },
     {
       title: B('Say it with a qualifier', 'Decirlo con un calificador'),
-      text: B('In `FeeServiceByQualifier`, the parameter is called `channel` and has `@Qualifier("cashChannel")` in front. The recipe is `ClubConfig` again, with no preferred bean.', 'En `FeeServiceByQualifier`, el parámetro se llama `channel` y tiene adelante `@Qualifier("cashChannel")`. La receta es otra vez `ClubConfig`, sin ningún preferido.'),
+      text: B('In `FeeServiceByQualifier`, the parameter is called `channel` and has `@Qualifier("cashChannel")` in front. The configuration is `ClubConfig` again, with no preferred bean.', 'En `FeeServiceByQualifier`, el parámetro se llama `channel` y tiene adelante `@Qualifier("cashChannel")`. La configuración es otra vez `ClubConfig`, sin ningún preferido.'),
       open: ['FeeServiceByQualifier.java', 'ClubConfig.java'],
       predict: B('In `ClubConfig` nobody wrote `@Qualifier`. Will there be a bean that answers to `cashChannel`?', 'En `ClubConfig` nadie escribió `@Qualifier`. ¿Va a haber un bean que responda a `cashChannel`?'),
       scene: 1,
@@ -210,13 +210,13 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       limit: B('The text between quotes is not checked by the compiler. If it is badly written, you find out at startup.', 'El texto entre comillas no lo controla el compilador. Si está mal escrito, te enterás al arrancar.'),
       change: {
         text: B('In `FeeServiceByQualifier`, write `@Qualifier("transferChannel")`, which no bean has, and run it again.', 'En `FeeServiceByQualifier`, escribí `@Qualifier("transferChannel")`, que no tiene ningún bean, y volvé a correr.'),
-        result: B('It ends with `FAILED`, with a `NoSuchBeanDefinitionException`: there were two candidates, and the qualifier left none. A preferred bean would not help either.', 'Termina con `FAILED`, con una `NoSuchBeanDefinitionException`: había dos candidatos, y el calificador no dejó ninguno. Un bean preferido tampoco ayudaría.'),
+        result: B('It ends with `FAILED`, with a `NoSuchBeanDefinitionException`: there were two candidates, and the qualifier left none.', 'Termina con `FAILED`, con una `NoSuchBeanDefinitionException`: había dos candidatos, y el calificador no dejó ninguno.'),
         covered: 'unknownQualifier',
       },
     },
     {
       title: B('The preferred one against the qualifier', 'El preferido contra el calificador'),
-      text: B('The last crossing: the recipe prefers the card, and the service asks for the cash with its qualifier. In your IDE, put a breakpoint on the `println` of this method, run it with Debug and open `service`.', 'El último cruce: la receta prefiere la tarjeta, y el servicio pide el efectivo con su calificador. En tu IDE, poné un breakpoint en el `println` de este método, correlo con Debug y abrí `service`.'),
+      text: B('The last crossing: the configuration prefers the card, and the service asks for the cash with its qualifier. In your IDE, put a breakpoint on the `println` of this method, run it with Debug and open `service`.', 'El último cruce: la configuración prefiere la tarjeta, y el servicio pide el efectivo con su calificador. En tu IDE, poné un breakpoint en el `println` de este método, correlo con Debug y abrí `service`.'),
       open: ['PrimaryConfig.java', 'FeeServiceByQualifier.java', 'TwoCandidatesTest.java'],
       predict: B('`@Primary` won against the name. Will it also win against `@Qualifier`?', '`@Primary` le ganó al nombre. ¿También le va a ganar a `@Qualifier`?'),
       scene: 2,
@@ -226,7 +226,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         I('The field `channel` of `service` is an object of the class `CashChannel`.', 'El campo `channel` de `service` es un objeto de la clase `CashChannel`.'),
       ],
       why: B('The qualifier leaves out the candidates that do not have it. Only one was left, so there was nothing to prefer.', 'El calificador deja afuera a los candidatos que no lo tienen. Quedó uno solo, así que no hubo nada que preferir.'),
-      limit: B('The two work together: a preferred bean for the usual case, and a qualifier in the class that needs the other one.', 'Los dos conviven bien: un bean preferido para el caso habitual, y un calificador en la clase que necesita el otro.'),
+      limit: B('The two work together: a preferred bean for the usual case, and a qualifier in the class that needs the other one. But if no bean has that qualifier, the preferred one does not come to the rescue: the context does not start.', 'Los dos conviven bien: un bean preferido para el caso habitual, y un calificador en la clase que necesita el otro. Pero si ningún bean tiene ese calificador, el preferido no viene al rescate: el contexto no arranca.'),
     },
   ],
 
@@ -239,7 +239,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   changed: {
     since: '6.1',
-    text: B('Since Spring Framework 6.1, choosing by the name of the parameter requires compiling with the option `-parameters`. And 6.2 added `@Fallback`, the opposite of `@Primary`: a bean that is used only when there is no other.', 'Desde Spring Framework 6.1, elegir por el nombre del parámetro requiere compilar con la opción `-parameters`. Y la 6.2 agregó `@Fallback`, lo contrario de `@Primary`: un bean que se usa solo cuando no hay otro.'),
+    text: B('Since Spring Framework 6.1, choosing by the name of the parameter requires compiling with the option `-parameters`.', 'Desde Spring Framework 6.1, elegir por el nombre del parámetro requiere compilar con la opción `-parameters`.'),
     source: ['Spring Framework · Fine-tuning annotation-based autowiring with qualifiers', 'https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired-qualifiers.html'],
   },
 
@@ -255,7 +255,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'primary',
       short: B('The annotation of the bean that is preferred when several candidates of a type are left.', 'La anotación del bean que se prefiere cuando quedan varios candidatos de un tipo.'),
-      more: B('It goes on the `@Bean` method or on the class with its stereotype, not on the one who asks. If two candidates have it, the context does not start.', 'Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca.'),
+      more: B('It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. If two candidates have it, the context does not start.', 'Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca.'),
       match: { en: ['@Primary', 'preferred bean'], es: ['@Primary', 'bean preferido'] },
       see: ['qualifier', 'autowired'],
       scene: 2,
@@ -271,9 +271,9 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('The context starts, and it fails when a fee is collected', 'El contexto arranca, y falla al cobrar una cuota'),
       ],
       1,
-      B('The search is by type, and the two fit. Without a qualifier, a preferred bean or a name that matches, Spring throws a `NoUniqueBeanDefinitionException` at startup.', 'La búsqueda es por tipo, y los dos sirven. Sin un calificador, un bean preferido o un nombre que coincida, Spring tira una `NoUniqueBeanDefinitionException` al arrancar.'),
+      B('The search is by type, and both fit. Without a qualifier, a preferred bean or a name that matches, Spring throws a `NoUniqueBeanDefinitionException` at startup.', 'La búsqueda es por tipo, y los dos sirven. Sin un calificador, un bean preferido o un nombre que coincida, Spring tira una `NoUniqueBeanDefinitionException` al arrancar.'),
       [
-        B('The order of the recipe is not a way of choosing: in the experiment `twoCandidates` the card came first, and it was not given.', 'El orden de la receta no es una manera de elegir: en el experimento `twoCandidates` la tarjeta estaba primera, y no la recibió.'),
+        B('The order of the recipes is not a way of choosing: in the experiment `twoCandidates` the card came first, and it was not given.', 'El orden de las recetas no es una manera de elegir: en el experimento `twoCandidates` la tarjeta estaba primera, y no la recibió.'),
         null,
         B('The service receives its channel when it is created, and that is at startup. It never gets to collect.', 'El servicio recibe su canal cuando se lo crea, y eso es al arrancar. Nunca llega a cobrar.'),
       ],
@@ -317,7 +317,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         null,
         B('That is what happened with `ClubConfig`, where there was no preferred bean. With `PrimaryConfig`, `primaryAndName` printed something else.', 'Eso pasó con `ClubConfig`, donde no había un bean preferido. Con `PrimaryConfig`, `primaryAndName` imprimió otra cosa.'),
-        B('It has it if it uses `@Qualifier`. A parameter needs some name, and Spring does not take it as an order.', 'La tiene si usa `@Qualifier`. Un parámetro necesita algún nombre, y Spring no lo toma como una orden.'),
+        B('Only with `@Qualifier`. Every parameter needs some name, and Spring does not take that name as an order.', 'La tiene si usa `@Qualifier`. Un parámetro necesita algún nombre, y Spring no lo toma como una orden.'),
       ],
       tip(
         2,

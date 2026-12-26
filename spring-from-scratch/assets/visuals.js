@@ -7,7 +7,7 @@
    a bean is a card inside the container, a proxy is a ring around its bean, an injection is an
    arrow, a property source is a tray in a pile, and who calls is outside. Orange is what you write,
    green what the container keeps, purple who calls, blue what Spring adds and decides, red what
-   fails. The mark on top says in which of the two moments the scene happens. */
+   fails. The mark on top says in which moment the scene happens. */
 window.CourseVisuals = (() => {
   const esc = (s) =>
     String(s).replace(
@@ -162,15 +162,19 @@ window.CourseVisuals = (() => {
 
   // ------------------------------------------------------------------ the pieces of Spring
 
-  /* The two moments, on top of every drawing: at startup the context is built; on a call, a call
-     goes through what Spring put in front. now is 'start' or 'call'. */
+  /* The moments, on top of every drawing: at startup the context is built; on a call, a call goes
+     through what Spring put in front. now is 'start', 'call' or 'stop': at shutdown the context closes
+     and gives notice to its beans. The third one is drawn only in a scene that happens then. */
   function moment(now) {
+    const stop = now === 'stop', left = stop ? 437 : 533;
     const seg = (x, w, on, label, color, fill) =>
       `${on ? `<rect x="${x + 2}" y="18" width="${w - 4}" height="22" rx="11" fill="${fill}" stroke="${color}"/>` : ''}${txt(x + w / 2, 33, label, 11, on ? C.ink : C.muted, 'middle', on ? 'font-weight="700"' : '')}`;
-    details.moment = now === 'call'
+    details.moment = stop
+      ? t('At shutdown: the context closes. It gives notice to the beans that asked for it, and lets them go.', 'Al cerrar: el contexto se cierra. Les avisa a los beans que lo pidieron, y los suelta.')
+      : now === 'call'
       ? t('On a call: the context is already built, and a call goes from who calls to the bean.', 'Al llamar: el contexto ya está armado, y una llamada va de quien llama al bean.')
       : t('At startup: the context is being built. It reads your configuration, creates the beans and connects them.', 'Al arrancar: el contexto se arma. Lee tu configuración, crea los beans y los conecta.');
-    return `<g data-box="" data-moment="${now}" class="selectable" tabindex="0" role="button" aria-label="${t('The two moments', 'Los dos momentos')}" data-node="moment"><rect x="533" y="16" width="192" height="26" rx="13" fill="${C.panel}" stroke="${C.line}"/>${seg(533, 96, now === 'start', t('at startup', 'al arrancar'), C.green, C.mint)}${seg(629, 96, now === 'call', t('on a call', 'al llamar'), C.purple, C.lilac)}</g>`;
+    return `<g data-box="" data-moment="${now}" class="selectable" tabindex="0" role="button" aria-label="${t('The moment', 'El momento')}" data-node="moment"><rect x="${left}" y="16" width="${725 - left}" height="26" rx="13" fill="${C.panel}" stroke="${C.line}"/>${seg(left, 96, now === 'start', t('at startup', 'al arrancar'), C.green, C.mint)}${seg(left + 96, 96, now === 'call', t('on a call', 'al llamar'), C.purple, C.lilac)}${stop ? seg(629, 96, true, t('at shutdown', 'al cerrar'), C.muted, C.white) : ''}</g>`;
   }
 
   /* A panel of code, orange because you write it. Each line is an object of its own, id:1, id:2...,

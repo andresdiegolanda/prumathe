@@ -122,8 +122,8 @@ window.SPRING_COURSE = {
     },
     {
      "title": {
-      "en": "Another recipe, the same service",
-      "es": "Otra receta, el mismo servicio"
+      "en": "Another configuration, the same service",
+      "es": "Otra configuración, el mismo servicio"
      }
     }
    ]
@@ -475,7 +475,7 @@ window.SPRING_COURSE = {
    "slug": "component-scanning",
    "title": {
     "en": "Component scanning and stereotypes",
-    "es": "Component scanning y estereotipos"
+    "es": "Component scanning y stereotypes"
    },
    "lab": [
     {
@@ -851,6 +851,12 @@ window.SPRING_COURSE = {
     },
     {
      "title": {
+      "en": "A name that no bean has",
+      "es": "Un nombre que ningún bean tiene"
+     }
+    },
+    {
+     "title": {
       "en": "A bean that waits",
       "es": "Un bean que espera"
      }
@@ -889,7 +895,44 @@ window.SPRING_COURSE = {
     "en": "What AOP solves",
     "es": "Qué resuelve AOP"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Three copies",
+      "es": "Tres copias"
+     }
+    },
+    {
+     "title": {
+      "en": "The copy that is missing",
+      "es": "La copia que falta"
+     }
+    },
+    {
+     "title": {
+      "en": "One aspect",
+      "es": "Un solo aspect"
+     }
+    },
+    {
+     "title": {
+      "en": "Nobody has to remember",
+      "es": "Nadie se tiene que acordar"
+     }
+    },
+    {
+     "title": {
+      "en": "Out of reach of the rule",
+      "es": "Fuera del alcance de la regla"
+     }
+    },
+    {
+     "title": {
+      "en": "When they are joined",
+      "es": "Cuándo se unen"
+     }
+    }
+   ]
   },
   {
    "id": 18,
@@ -897,9 +940,46 @@ window.SPRING_COURSE = {
    "slug": "first-aspect",
    "title": {
     "en": "An aspect at work",
-    "es": "Un aspecto andando"
+    "es": "Un aspect andando"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "An aspect at work",
+      "es": "Un aspect andando"
+     }
+    },
+    {
+     "title": {
+      "en": "Who has a proxy",
+      "es": "Quién tiene un proxy"
+     }
+    },
+    {
+     "title": {
+      "en": "Nobody applies it",
+      "es": "No lo aplica nadie"
+     }
+    },
+    {
+     "title": {
+      "en": "An aspect that nobody found",
+      "es": "Un aspect que nadie encontró"
+     }
+    },
+    {
+     "title": {
+      "en": "An object created with `new`",
+      "es": "Un objeto creado con `new`"
+     }
+    },
+    {
+     "title": {
+      "en": "An internal call",
+      "es": "Una llamada interna"
+     }
+    }
+   ]
   },
   {
    "id": 19,
@@ -909,7 +989,56 @@ window.SPRING_COURSE = {
     "en": "Pointcut expressions",
     "es": "Pointcut expressions"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Only the name",
+      "es": "Solo el nombre"
+     }
+    },
+    {
+     "title": {
+      "en": "Only the return type",
+      "es": "Solo el tipo que devuelve"
+     }
+    },
+    {
+     "title": {
+      "en": "Only the parameters",
+      "es": "Solo los parámetros"
+     }
+    },
+    {
+     "title": {
+      "en": "A whole package",
+      "es": "Un paquete entero"
+     }
+    },
+    {
+     "title": {
+      "en": "By annotation",
+      "es": "Por anotación"
+     }
+    },
+    {
+     "title": {
+      "en": "By the name of the bean",
+      "es": "Por el nombre del bean"
+     }
+    },
+    {
+     "title": {
+      "en": "In an aspect, with names",
+      "es": "En un aspect, con nombres"
+     }
+    },
+    {
+     "title": {
+      "en": "Two mistakes",
+      "es": "Dos errores"
+     }
+    }
+   ]
   },
   {
    "id": 20,
@@ -919,7 +1048,50 @@ window.SPRING_COURSE = {
     "en": "The five types of advice",
     "es": "Los cinco tipos de advice"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The five, when it returns",
+      "es": "Los cinco, cuando devuelve"
+     }
+    },
+    {
+     "title": {
+      "en": "The five, when it throws",
+      "es": "Los cinco, cuando tira una excepción"
+     }
+    },
+    {
+     "title": {
+      "en": "Only some exceptions",
+      "es": "Solo algunas excepciones"
+     }
+    },
+    {
+     "title": {
+      "en": "An `@Around` that does not proceed",
+      "es": "Un `@Around` que no deja seguir"
+     }
+    },
+    {
+     "title": {
+      "en": "An `@Around` that stops the exception",
+      "es": "Un `@Around` que frena la excepción"
+     }
+    },
+    {
+     "title": {
+      "en": "Another result",
+      "es": "Otro resultado"
+     }
+    },
+    {
+     "title": {
+      "en": "The receipt that gets lost",
+      "es": "El recibo que se pierde"
+     }
+    }
+   ]
   },
   {
    "id": 21,
@@ -929,7 +1101,50 @@ window.SPRING_COURSE = {
     "en": "JUnit 5",
     "es": "JUnit 5"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "One test, and everything around it",
+      "es": "Un test, y todo lo que lo rodea"
+     }
+    },
+    {
+     "title": {
+      "en": "The whole class",
+      "es": "La clase entera"
+     }
+    },
+    {
+     "title": {
+      "en": "An assertion that fails",
+      "es": "Una aserción que falla"
+     }
+    },
+    {
+     "title": {
+      "en": "Expect an exception",
+      "es": "Esperar una excepción"
+     }
+    },
+    {
+     "title": {
+      "en": "A test that waits",
+      "es": "Un test que espera"
+     }
+    },
+    {
+     "title": {
+      "en": "A name to be read",
+      "es": "Un nombre para leer"
+     }
+    },
+    {
+     "title": {
+      "en": "Let somebody else take part",
+      "es": "Que participe otro"
+     }
+    }
+   ]
   },
   {
    "id": 22,
@@ -939,7 +1154,44 @@ window.SPRING_COURSE = {
     "en": "A test that starts the context",
     "es": "Un test que levanta el contexto"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "First, without Spring",
+      "es": "Primero, sin Spring"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask Spring for the beans",
+      "es": "Pedirle los beans a Spring"
+     }
+    },
+    {
+     "title": {
+      "en": "The same, in one line",
+      "es": "Lo mismo, en una línea"
+     }
+    },
+    {
+     "title": {
+      "en": "What one test leaves for the next",
+      "es": "Lo que un test le deja al siguiente"
+     }
+    },
+    {
+     "title": {
+      "en": "Throw the dirty context away",
+      "es": "Tirar el contexto sucio"
+     }
+    },
+    {
+     "title": {
+      "en": "All together: count the starts",
+      "es": "Todos juntos: contar los arranques"
+     }
+    }
+   ]
   },
   {
    "id": 23,
@@ -949,7 +1201,50 @@ window.SPRING_COURSE = {
     "en": "Profiles and properties in a test",
     "es": "Perfiles y propiedades en un test"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A test with dev",
+      "es": "Un test con dev"
+     }
+    },
+    {
+     "title": {
+      "en": "The same test with prod",
+      "es": "El mismo test con prod"
+     }
+    },
+    {
+     "title": {
+      "en": "Somebody else activates prod",
+      "es": "Otro activa prod"
+     }
+    },
+    {
+     "title": {
+      "en": "A property for this test",
+      "es": "Una propiedad para este test"
+     }
+    },
+    {
+     "title": {
+      "en": "A file of the test",
+      "es": "Un archivo del test"
+     }
+    },
+    {
+     "title": {
+      "en": "The file and the line, together",
+      "es": "El archivo y la línea, juntos"
+     }
+    },
+    {
+     "title": {
+      "en": "What each difference costs",
+      "es": "Lo que cuesta cada diferencia"
+     }
+    }
+   ]
   },
   {
    "id": 24,
@@ -959,7 +1254,50 @@ window.SPRING_COURSE = {
     "en": "JdbcTemplate",
     "es": "JdbcTemplate"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The same query, twice",
+      "es": "La misma consulta, dos veces"
+     }
+    },
+    {
+     "title": {
+      "en": "One value",
+      "es": "Un valor"
+     }
+    },
+    {
+     "title": {
+      "en": "A row and a list",
+      "es": "Una fila y una lista"
+     }
+    },
+    {
+     "title": {
+      "en": "Write",
+      "es": "Escribir"
+     }
+    },
+    {
+     "title": {
+      "en": "Why the `?`",
+      "es": "Por qué el `?`"
+     }
+    },
+    {
+     "title": {
+      "en": "When it takes the connection",
+      "es": "Cuándo toma la conexión"
+     }
+    },
+    {
+     "title": {
+      "en": "And when the query fails",
+      "es": "Y cuando la consulta falla"
+     }
+    }
+   ]
   },
   {
    "id": 25,
@@ -969,7 +1307,50 @@ window.SPRING_COURSE = {
     "en": "Callbacks",
     "es": "Callbacks"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "From rows to objects",
+      "es": "De filas a objetos"
+     }
+    },
+    {
+     "title": {
+      "en": "The same mapper, for a single fee",
+      "es": "El mismo mapper, para una sola cuota"
+     }
+    },
+    {
+     "title": {
+      "en": "A lambda as a callback",
+      "es": "Una lambda como callback"
+     }
+    },
+    {
+     "title": {
+      "en": "One total for each member",
+      "es": "Un total por socio"
+     }
+    },
+    {
+     "title": {
+      "en": "Write each row, and keep nothing",
+      "es": "Escribir cada fila, y no guardar nada"
+     }
+    },
+    {
+     "title": {
+      "en": "A `next()` too many",
+      "es": "Un `next()` de más"
+     }
+    },
+    {
+     "title": {
+      "en": "Count the calls",
+      "es": "Contar las llamadas"
+     }
+    }
+   ]
   },
   {
    "id": 26,
@@ -979,7 +1360,50 @@ window.SPRING_COURSE = {
     "en": "DataAccessException",
     "es": "DataAccessException"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The error, with JDBC by hand",
+      "es": "El error, con JDBC a mano"
+     }
+    },
+    {
+     "title": {
+      "en": "The same error, translated",
+      "es": "El mismo error, traducido"
+     }
+    },
+    {
+     "title": {
+      "en": "A table that does not exist",
+      "es": "Una tabla que no existe"
+     }
+    },
+    {
+     "title": {
+      "en": "Two rows where you wanted one",
+      "es": "Dos filas donde querías una"
+     }
+    },
+    {
+     "title": {
+      "en": "One class for several problems",
+      "es": "Una clase para varios problemas"
+     }
+    },
+    {
+     "title": {
+      "en": "Catch where there is an answer",
+      "es": "Atrapar donde hay una respuesta"
+     }
+    },
+    {
+     "title": {
+      "en": "Another database, another code",
+      "es": "Otra base, otro código"
+     }
+    }
+   ]
   },
   {
    "id": 27,
@@ -989,7 +1413,44 @@ window.SPRING_COURSE = {
     "en": "Tests with a database",
     "es": "Tests con una base de datos"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Born from its scripts",
+      "es": "Nace de sus scripts"
+     }
+    },
+    {
+     "title": {
+      "en": "The same test, twice",
+      "es": "El mismo test, dos veces"
+     }
+    },
+    {
+     "title": {
+      "en": "Scripts on the class",
+      "es": "Scripts en la clase"
+     }
+    },
+    {
+     "title": {
+      "en": "Scripts on the method",
+      "es": "Scripts en el método"
+     }
+    },
+    {
+     "title": {
+      "en": "A script that runs after",
+      "es": "Un script que corre después"
+     }
+    },
+    {
+     "title": {
+      "en": "Two databases at once",
+      "es": "Dos bases a la vez"
+     }
+    }
+   ]
   },
   {
    "id": 28,
@@ -999,7 +1460,44 @@ window.SPRING_COURSE = {
     "en": "@Transactional",
     "es": "@Transactional"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A payment that stays halfway",
+      "es": "Un cobro que queda por la mitad"
+     }
+    },
+    {
+     "title": {
+      "en": "Open and confirm by hand",
+      "es": "Abrir y confirmar a mano"
+     }
+    },
+    {
+     "title": {
+      "en": "The same failure, with `@Transactional`",
+      "es": "La misma falla, con `@Transactional`"
+     }
+    },
+    {
+     "title": {
+      "en": "Who opens and who closes",
+      "es": "Quién abre y quién cierra"
+     }
+    },
+    {
+     "title": {
+      "en": "On the class, and on the method",
+      "es": "En la clase, y en el método"
+     }
+    },
+    {
+     "title": {
+      "en": "An annotation that nobody reads",
+      "es": "Una anotación que nadie lee"
+     }
+    }
+   ]
   },
   {
    "id": 29,
@@ -1009,7 +1507,50 @@ window.SPRING_COURSE = {
     "en": "Propagation",
     "es": "Propagación"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Two annotations, one transaction",
+      "es": "Dos anotaciones, una transacción"
+     }
+    },
+    {
+     "title": {
+      "en": "The card is declined",
+      "es": "La tarjeta es rechazada"
+     }
+    },
+    {
+     "title": {
+      "en": "A transaction of its own",
+      "es": "Una transacción propia"
+     }
+    },
+    {
+     "title": {
+      "en": "The log fails, and you catch it",
+      "es": "Falla el registro, y la atrapás"
+     }
+    },
+    {
+     "title": {
+      "en": "The same failure, with two transactions",
+      "es": "La misma falla, con dos transacciones"
+     }
+    },
+    {
+     "title": {
+      "en": "In the same class",
+      "es": "En la misma clase"
+     }
+    },
+    {
+     "title": {
+      "en": "The seven values",
+      "es": "Los siete valores"
+     }
+    }
+   ]
   },
   {
    "id": 30,
@@ -1019,7 +1560,44 @@ window.SPRING_COURSE = {
     "en": "Rollback",
     "es": "Rollback"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The bank does not answer",
+      "es": "El banco no contesta"
+     }
+    },
+    {
+     "title": {
+      "en": "The bank rejects the card",
+      "es": "El banco rechaza la tarjeta"
+     }
+    },
+    {
+     "title": {
+      "en": "Undo for a checked exception too",
+      "es": "Deshacer también por una chequeada"
+     }
+    },
+    {
+     "title": {
+      "en": "Do not undo for an unchecked one",
+      "es": "No deshacer por una sin chequear"
+     }
+    },
+    {
+     "title": {
+      "en": "Subclasses, and two rules at once",
+      "es": "Subclases, y dos reglas a la vez"
+     }
+    },
+    {
+     "title": {
+      "en": "Catch it inside",
+      "es": "Atraparla adentro"
+     }
+    }
+   ]
   },
   {
    "id": 31,
@@ -1029,7 +1607,44 @@ window.SPRING_COURSE = {
     "en": "Transactions in a test",
     "es": "Transacciones en un test"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Two rounds with no transaction",
+      "es": "Dos vueltas sin transacción"
+     }
+    },
+    {
+     "title": {
+      "en": "The same test, with `@Transactional`",
+      "es": "El mismo test, con `@Transactional`"
+     }
+    },
+    {
+     "title": {
+      "en": "The service has its own annotation",
+      "es": "El servicio tiene su propia anotación"
+     }
+    },
+    {
+     "title": {
+      "en": "A service that opens another one",
+      "es": "Un servicio que abre otra"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for the commit",
+      "es": "Pedir el commit"
+     }
+    },
+    {
+     "title": {
+      "en": "`@Rollback` alone",
+      "es": "`@Rollback` solo"
+     }
+    }
+   ]
   },
   {
    "id": 32,
@@ -1039,7 +1654,38 @@ window.SPRING_COURSE = {
     "en": "What Spring Boot adds",
     "es": "Qué agrega Spring Boot"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The application, by hand",
+      "es": "La aplicación, a mano"
+     }
+    },
+    {
+     "title": {
+      "en": "The same service, with Boot",
+      "es": "El mismo servicio, con Boot"
+     }
+    },
+    {
+     "title": {
+      "en": "Open the annotation",
+      "es": "Abrir la anotación"
+     }
+    },
+    {
+     "title": {
+      "en": "Take one away",
+      "es": "Sacarle una"
+     }
+    },
+    {
+     "title": {
+      "en": "Move the main class",
+      "es": "Mudar la clase principal"
+     }
+    }
+   ]
   },
   {
    "id": 33,
@@ -1049,7 +1695,50 @@ window.SPRING_COURSE = {
     "en": "Dependency management",
     "es": "Dependency management"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Open the tree of a starter",
+      "es": "Abrí el árbol de un starter"
+     }
+    },
+    {
+     "title": {
+      "en": "A jar without classes",
+      "es": "Un jar sin clases"
+     }
+    },
+    {
+     "title": {
+      "en": "A library without its version",
+      "es": "Una biblioteca sin su versión"
+     }
+    },
+    {
+     "title": {
+      "en": "A library that Boot does not know",
+      "es": "Una biblioteca que Boot no conoce"
+     }
+    },
+    {
+     "title": {
+      "en": "Change a version, with the parent",
+      "es": "Cambiá una versión, con el parent"
+     }
+    },
+    {
+     "title": {
+      "en": "The same change, with the BOM",
+      "es": "El mismo cambio, con el BOM"
+     }
+    },
+    {
+     "title": {
+      "en": "What the parent brings besides",
+      "es": "Lo que el parent trae además"
+     }
+    }
+   ]
   },
   {
    "id": 34,
@@ -1059,7 +1748,50 @@ window.SPRING_COURSE = {
     "en": "Properties in Boot",
     "es": "Propiedades en Boot"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The file that Boot finds",
+      "es": "El archivo que Boot encuentra"
+     }
+    },
+    {
+     "title": {
+      "en": "One file more for a profile",
+      "es": "Un archivo más para un perfil"
+     }
+    },
+    {
+     "title": {
+      "en": "The same key in four places",
+      "es": "La misma clave en cuatro lugares"
+     }
+    },
+    {
+     "title": {
+      "en": "Take away the one on top",
+      "es": "Sacá la de arriba"
+     }
+    },
+    {
+     "title": {
+      "en": "The same in YAML",
+      "es": "Lo mismo en YAML"
+     }
+    },
+    {
+     "title": {
+      "en": "Four keys in one object",
+      "es": "Cuatro claves en un objeto"
+     }
+    },
+    {
+     "title": {
+      "en": "Four ways to write a key",
+      "es": "Cuatro maneras de escribir una clave"
+     }
+    }
+   ]
   },
   {
    "id": 35,
@@ -1069,7 +1801,50 @@ window.SPRING_COURSE = {
     "en": "Auto-configuration",
     "es": "Auto-configuración"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Where the names come from",
+      "es": "De dónde salen los nombres"
+     }
+    },
+    {
+     "title": {
+      "en": "Read the conditions report",
+      "es": "Leer el informe de condiciones"
+     }
+    },
+    {
+     "title": {
+      "en": "Without a database",
+      "es": "Sin una base"
+     }
+    },
+    {
+     "title": {
+      "en": "With H2 in the pom.xml",
+      "es": "Con H2 en el pom.xml"
+     }
+    },
+    {
+     "title": {
+      "en": "An auto-configuration of your own",
+      "es": "Una auto-configuración propia"
+     }
+    },
+    {
+     "title": {
+      "en": "The club brings its own",
+      "es": "El club trae la suya"
+     }
+    },
+    {
+     "title": {
+      "en": "A name that nobody wrote",
+      "es": "Un nombre que nadie escribió"
+     }
+    }
+   ]
   },
   {
    "id": 36,
@@ -1079,7 +1854,44 @@ window.SPRING_COURSE = {
     "en": "Changing what Boot decided",
     "es": "Cambiar lo que Boot decidió"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Boot decides alone",
+      "es": "Boot decide solo"
+     }
+    },
+    {
+     "title": {
+      "en": "First lever: a property",
+      "es": "Primera palanca: una propiedad"
+     }
+    },
+    {
+     "title": {
+      "en": "Second lever: a bean of yours",
+      "es": "Segunda palanca: un bean tuyo"
+     }
+    },
+    {
+     "title": {
+      "en": "Third lever: exclude",
+      "es": "Tercera palanca: excluir"
+     }
+    },
+    {
+     "title": {
+      "en": "The same exclusion, in the code",
+      "es": "La misma exclusión, en el código"
+     }
+    },
+    {
+     "title": {
+      "en": "Fourth lever: a dependency",
+      "es": "Cuarta palanca: una dependencia"
+     }
+    }
+   ]
   },
   {
    "id": 37,
@@ -1089,7 +1901,44 @@ window.SPRING_COURSE = {
     "en": "JPA with Spring Boot",
     "es": "JPA con Spring Boot"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Who declared each piece",
+      "es": "Quién declaró cada pieza"
+     }
+    },
+    {
+     "title": {
+      "en": "Save an object, find a row",
+      "es": "Guardar un objeto, encontrar una fila"
+     }
+    },
+    {
+     "title": {
+      "en": "The way back",
+      "es": "El camino de vuelta"
+     }
+    },
+    {
+     "title": {
+      "en": "The SQL that you did not write",
+      "es": "El SQL que no escribiste"
+     }
+    },
+    {
+     "title": {
+      "en": "Change without saving",
+      "es": "Cambiar sin guardar"
+     }
+    },
+    {
+     "title": {
+      "en": "Which transaction manager is there",
+      "es": "Qué transaction manager hay"
+     }
+    }
+   ]
   },
   {
    "id": 38,
@@ -1099,7 +1948,50 @@ window.SPRING_COURSE = {
     "en": "Spring Data repositories",
     "es": "Repositorios de Spring Data"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Methods that you did not write",
+      "es": "Métodos que no escribiste"
+     }
+    },
+    {
+     "title": {
+      "en": "Who answers",
+      "es": "Quién contesta"
+     }
+    },
+    {
+     "title": {
+      "en": "Three names, three queries",
+      "es": "Tres nombres, tres consultas"
+     }
+    },
+    {
+     "title": {
+      "en": "A query that you write",
+      "es": "Una consulta que escribís vos"
+     }
+    },
+    {
+     "title": {
+      "en": "A name with a mistake",
+      "es": "Un nombre con un error"
+     }
+    },
+    {
+     "title": {
+      "en": "One page, not everything",
+      "es": "Una página, no todo"
+     }
+    },
+    {
+     "title": {
+      "en": "Only what you want to offer",
+      "es": "Solo lo que querés ofrecer"
+     }
+    }
+   ]
   },
   {
    "id": 39,
@@ -1156,7 +2048,38 @@ window.SPRING_COURSE = {
     "en": "The path of a request",
     "es": "El camino de un request"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The list, before any request",
+      "es": "La lista, antes de cualquier request"
+     }
+    },
+    {
+     "title": {
+      "en": "Stop in the controller",
+      "es": "Frená en el controller"
+     }
+    },
+    {
+     "title": {
+      "en": "Who writes the body",
+      "es": "Quién escribe el cuerpo"
+     }
+    },
+    {
+     "title": {
+      "en": "A format that is not there",
+      "es": "Un formato que no hay"
+     }
+    },
+    {
+     "title": {
+      "en": "An address that nobody serves",
+      "es": "Una dirección que nadie atiende"
+     }
+    }
+   ]
   },
   {
    "id": 41,
@@ -1166,7 +2089,56 @@ window.SPRING_COURSE = {
     "en": "A controller that answers GET",
     "es": "Un controller que responde GET"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A piece of the path",
+      "es": "Una pieza del camino"
+     }
+    },
+    {
+     "title": {
+      "en": "A value of the query string",
+      "es": "Un valor de la query string"
+     }
+    },
+    {
+     "title": {
+      "en": "An optional parameter",
+      "es": "Un parámetro opcional"
+     }
+    },
+    {
+     "title": {
+      "en": "The required one is missing",
+      "es": "Falta el obligatorio"
+     }
+    },
+    {
+     "title": {
+      "en": "It came, but it is not a number",
+      "es": "Vino, pero no es un número"
+     }
+    },
+    {
+     "title": {
+      "en": "Two ways of writing it",
+      "es": "Dos maneras de escribirlo"
+     }
+    },
+    {
+     "title": {
+      "en": "And without `@ResponseBody`",
+      "es": "Y sin `@ResponseBody`"
+     }
+    },
+    {
+     "title": {
+      "en": "Play with the address",
+      "es": "Jugá con la dirección"
+     }
+    }
+   ]
   },
   {
    "id": 42,
@@ -1176,7 +2148,50 @@ window.SPRING_COURSE = {
     "en": "The other verbs",
     "es": "Los demás verbos"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Create a booking",
+      "es": "Crear una reserva"
+     }
+    },
+    {
+     "title": {
+      "en": "Change it",
+      "es": "Cambiarla"
+     }
+    },
+    {
+     "title": {
+      "en": "Delete it",
+      "es": "Borrarla"
+     }
+    },
+    {
+     "title": {
+      "en": "The same request, twice",
+      "es": "El mismo request, dos veces"
+     }
+    },
+    {
+     "title": {
+      "en": "An exception that nobody converts",
+      "es": "Una excepción que nadie convierte"
+     }
+    },
+    {
+     "title": {
+      "en": "The status, on the exception",
+      "es": "El código, sobre la excepción"
+     }
+    },
+    {
+     "title": {
+      "en": "A response in your own words",
+      "es": "Una response con tus palabras"
+     }
+    }
+   ]
   },
   {
    "id": 43,
@@ -1186,7 +2201,50 @@ window.SPRING_COURSE = {
     "en": "RestTemplate",
     "es": "RestTemplate"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The same answer, two ways",
+      "es": "La misma respuesta, de dos maneras"
+     }
+    },
+    {
+     "title": {
+      "en": "Ask for the whole response",
+      "es": "Pedí la response entera"
+     }
+    },
+    {
+     "title": {
+      "en": "Create a booking",
+      "es": "Creá una reserva"
+     }
+    },
+    {
+     "title": {
+      "en": "Change one and delete another",
+      "es": "Cambiá una y borrá otra"
+     }
+    },
+    {
+     "title": {
+      "en": "When you need the status",
+      "es": "Cuando necesitás el código de estado"
+     }
+    },
+    {
+     "title": {
+      "en": "A booking that does not exist",
+      "es": "Una reserva que no existe"
+     }
+    },
+    {
+     "title": {
+      "en": "It failed, or there is nobody",
+      "es": "Falló, o no hay nadie"
+     }
+    }
+   ]
   },
   {
    "id": 44,
@@ -1196,7 +2254,44 @@ window.SPRING_COURSE = {
     "en": "Packaging and deploying",
     "es": "Empaquetar y desplegar"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Open the jar",
+      "es": "Abrí el jar"
+     }
+    },
+    {
+     "title": {
+      "en": "The same jar, without the plugin",
+      "es": "El mismo jar, sin el plugin"
+     }
+    },
+    {
+     "title": {
+      "en": "Run it as on another machine",
+      "es": "Correlo como en otra máquina"
+     }
+    },
+    {
+     "title": {
+      "en": "Now, a war",
+      "es": "Ahora, un war"
+     }
+    },
+    {
+     "title": {
+      "en": "A server that was already there",
+      "es": "Un servidor que ya estaba"
+     }
+    },
+    {
+     "title": {
+      "en": "Another server inside",
+      "es": "Otro servidor adentro"
+     }
+    }
+   ]
   },
   {
    "id": 45,
@@ -1206,7 +2301,50 @@ window.SPRING_COURSE = {
     "en": "@SpringBootTest",
     "es": "@SpringBootTest"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Nothing but the annotation",
+      "es": "Nada más que la anotación"
+     }
+    },
+    {
+     "title": {
+      "en": "Compare it with the application",
+      "es": "Compararlo con la aplicación"
+     }
+    },
+    {
+     "title": {
+      "en": "The same class, without Boot in the test",
+      "es": "La misma clase, sin Boot en el test"
+     }
+    },
+    {
+     "title": {
+      "en": "Move the test to another package",
+      "es": "Mudar el test a otro paquete"
+     }
+    },
+    {
+     "title": {
+      "en": "A test with its own recipe",
+      "es": "Un test con su propia receta"
+     }
+    },
+    {
+     "title": {
+      "en": "What the test starter brings",
+      "es": "Lo que trae el starter de pruebas"
+     }
+    },
+    {
+     "title": {
+      "en": "The same court, five libraries",
+      "es": "La misma cancha, cinco bibliotecas"
+     }
+    }
+   ]
   },
   {
    "id": 46,
@@ -1216,7 +2354,50 @@ window.SPRING_COURSE = {
     "en": "Integration tests with Boot",
     "es": "Tests de integración con Boot"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "The default environment",
+      "es": "El entorno por defecto"
+     }
+    },
+    {
+     "title": {
+      "en": "A server on a random port",
+      "es": "Un servidor en un puerto al azar"
+     }
+    },
+    {
+     "title": {
+      "en": "Talk to it over HTTP",
+      "es": "Hablarle por HTTP"
+     }
+    },
+    {
+     "title": {
+      "en": "When it answers 404",
+      "es": "Cuando contesta 404"
+     }
+    },
+    {
+     "title": {
+      "en": "The port of the file",
+      "es": "El puerto del archivo"
+     }
+    },
+    {
+     "title": {
+      "en": "Two for one port",
+      "es": "Dos para un puerto"
+     }
+    },
+    {
+     "title": {
+      "en": "Without the web",
+      "es": "Sin la web"
+     }
+    }
+   ]
   },
   {
    "id": 47,
@@ -1226,7 +2407,44 @@ window.SPRING_COURSE = {
     "en": "MockMvc",
     "es": "MockMvc"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Is there a port?",
+      "es": "¿Hay un puerto?"
+     }
+    },
+    {
+     "title": {
+      "en": "A GET, with its status and its body",
+      "es": "Un GET, con su código y su cuerpo"
+     }
+    },
+    {
+     "title": {
+      "en": "Two expectations that are false",
+      "es": "Dos cosas que no se cumplen"
+     }
+    },
+    {
+     "title": {
+      "en": "A POST, with a body",
+      "es": "Un POST, con cuerpo"
+     }
+    },
+    {
+     "title": {
+      "en": "Print the request and the response",
+      "es": "Imprimir el request y la response"
+     }
+    },
+    {
+     "title": {
+      "en": "What is missing without a server",
+      "es": "Lo que falta sin servidor"
+     }
+    }
+   ]
   },
   {
    "id": 48,
@@ -1236,7 +2454,50 @@ window.SPRING_COURSE = {
     "en": "Slices",
     "es": "Slices"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Three contexts, side by side",
+      "es": "Tres contextos, lado a lado"
+     }
+    },
+    {
+     "title": {
+      "en": "A controller with its service replaced",
+      "es": "Un controller con su servicio reemplazado"
+     }
+    },
+    {
+     "title": {
+      "en": "`@MockBean` and `@Mock`",
+      "es": "`@MockBean` y `@Mock`"
+     }
+    },
+    {
+     "title": {
+      "en": "Where `@Mock` is enough",
+      "es": "Donde alcanza `@Mock`"
+     }
+    },
+    {
+     "title": {
+      "en": "A repository against its database",
+      "es": "Un repositorio contra su base"
+     }
+    },
+    {
+     "title": {
+      "en": "Which database is it",
+      "es": "Qué base es"
+     }
+    },
+    {
+     "title": {
+      "en": "What a test leaves",
+      "es": "Lo que deja un test"
+     }
+    }
+   ]
   },
   {
    "id": 49,
@@ -1246,7 +2507,50 @@ window.SPRING_COURSE = {
     "en": "Who you are and what you may do",
     "es": "Quién sos y qué podés hacer"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Nobody wrote a rule",
+      "es": "Nadie escribió una regla"
+     }
+    },
+    {
+     "title": {
+      "en": "A password that nobody chose",
+      "es": "Una contraseña que no eligió nadie"
+     }
+    },
+    {
+     "title": {
+      "en": "The door, in the browser",
+      "es": "La puerta, en el navegador"
+     }
+    },
+    {
+     "title": {
+      "en": "The whole chain",
+      "es": "La cadena entera"
+     }
+    },
+    {
+     "title": {
+      "en": "The chain, under your breakpoint",
+      "es": "La cadena, debajo de tu breakpoint"
+     }
+    },
+    {
+     "title": {
+      "en": "Two 401 that are not the same",
+      "es": "Dos 401 que no son lo mismo"
+     }
+    },
+    {
+     "title": {
+      "en": "Read who is calling",
+      "es": "Leer quién llama"
+     }
+    }
+   ]
   },
   {
    "id": 50,
@@ -1256,7 +2560,50 @@ window.SPRING_COURSE = {
     "en": "Authenticating",
     "es": "Autenticar"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Three users in memory",
+      "es": "Tres usuarios en memoria"
+     }
+    },
+    {
+     "title": {
+      "en": "The same password, hashed twice",
+      "es": "La misma contraseña, dos veces"
+     }
+    },
+    {
+     "title": {
+      "en": "The prefix decides",
+      "es": "Decide el prefijo"
+     }
+    },
+    {
+     "title": {
+      "en": "A password without a prefix",
+      "es": "Una contraseña sin prefijo"
+     }
+    },
+    {
+     "title": {
+      "en": "How the credentials are asked for",
+      "es": "Cómo se piden las credenciales"
+     }
+    },
+    {
+     "title": {
+      "en": "The form, in the browser",
+      "es": "El formulario, en el navegador"
+     }
+    },
+    {
+     "title": {
+      "en": "The users of the club",
+      "es": "Los usuarios del club"
+     }
+    }
+   ]
   },
   {
    "id": 51,
@@ -1266,7 +2613,44 @@ window.SPRING_COURSE = {
     "en": "Authorizing requests",
     "es": "Autorizar pedidos"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Open, or for whoever signed in",
+      "es": "Abierto, o para quien se autenticó"
+     }
+    },
+    {
+     "title": {
+      "en": "Four callers, the same request",
+      "es": "Cuatro que piden lo mismo"
+     }
+    },
+    {
+     "title": {
+      "en": "One path, two verbs",
+      "es": "Un camino, dos verbos"
+     }
+    },
+    {
+     "title": {
+      "en": "The general rule, first",
+      "es": "La regla general, primero"
+     }
+    },
+    {
+     "title": {
+      "en": "A slash at the end",
+      "es": "Una barra al final"
+     }
+    },
+    {
+     "title": {
+      "en": "A role is an authority with a prefix",
+      "es": "Un rol es una authority con prefijo"
+     }
+    }
+   ]
   },
   {
    "id": 52,
@@ -1276,7 +2660,50 @@ window.SPRING_COURSE = {
     "en": "Security on the methods",
     "es": "Seguridad en los métodos"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "A member wants to collect",
+      "es": "Una socia quiere cobrar"
+     }
+    },
+    {
+     "title": {
+      "en": "Who checks",
+      "es": "Quién controla"
+     }
+    },
+    {
+     "title": {
+      "en": "A call from nobody",
+      "es": "Una llamada de nadie"
+     }
+    },
+    {
+     "title": {
+      "en": "The rule that arrives later",
+      "es": "La regla que llega después"
+     }
+    },
+    {
+     "title": {
+      "en": "Three families",
+      "es": "Tres familias"
+     }
+    },
+    {
+     "title": {
+      "en": "Two families without enabling",
+      "es": "Dos familias sin habilitar"
+     }
+    },
+    {
+     "title": {
+      "en": "From inside, without a rule",
+      "es": "Desde adentro, sin regla"
+     }
+    }
+   ]
   },
   {
    "id": 53,
@@ -1286,7 +2713,50 @@ window.SPRING_COURSE = {
     "en": "Actuator and its endpoints",
     "es": "Actuator y sus endpoints"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Without touching anything",
+      "es": "Sin tocar nada"
+     }
+    },
+    {
+     "title": {
+      "en": "Walk through them in the browser",
+      "es": "Recorrelos en el navegador"
+     }
+    },
+    {
+     "title": {
+      "en": "All of them, except two",
+      "es": "Todos, menos dos"
+     }
+    },
+    {
+     "title": {
+      "en": "Three questions about the inside",
+      "es": "Tres preguntas sobre el adentro"
+     }
+    },
+    {
+     "title": {
+      "en": "Two secrets",
+      "es": "Dos secretos"
+     }
+    },
+    {
+     "title": {
+      "en": "Another log level, without restarting",
+      "es": "Otro nivel de log, sin reiniciar"
+     }
+    },
+    {
+     "title": {
+      "en": "The other way in",
+      "es": "La otra entrada"
+     }
+    }
+   ]
   },
   {
    "id": 54,
@@ -1296,7 +2766,44 @@ window.SPRING_COURSE = {
     "en": "Securing the endpoints",
     "es": "Asegurar los endpoints"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "Only the two starters",
+      "es": "Solo los dos starters"
+     }
+    },
+    {
+     "title": {
+      "en": "Expose one more",
+      "es": "Exponer uno más"
+     }
+    },
+    {
+     "title": {
+      "en": "Your first rule",
+      "es": "Tu primera regla"
+     }
+    },
+    {
+     "title": {
+      "en": "The rules of Actuator, on top",
+      "es": "Las reglas de Actuator, arriba"
+     }
+    },
+    {
+     "title": {
+      "en": "Why not write the path",
+      "es": "Por qué no escribir el camino"
+     }
+    },
+    {
+     "title": {
+      "en": "How much health tells",
+      "es": "Cuánto cuenta health"
+     }
+    }
+   ]
   },
   {
    "id": 55,
@@ -1306,7 +2813,50 @@ window.SPRING_COURSE = {
     "en": "Metrics of your own",
     "es": "Métricas propias"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "One tag, how many counters",
+      "es": "Una etiqueta, cuántos contadores"
+     }
+    },
+    {
+     "title": {
+      "en": "Read it from outside",
+      "es": "Leerla desde afuera"
+     }
+    },
+    {
+     "title": {
+      "en": "Filter by the tag",
+      "es": "Filtrar por la etiqueta"
+     }
+    },
+    {
+     "title": {
+      "en": "One goes up, the other one also goes down",
+      "es": "Uno sube, el otro también baja"
+     }
+    },
+    {
+     "title": {
+      "en": "How long booking takes",
+      "es": "Cuánto tarda reservar"
+     }
+    },
+    {
+     "title": {
+      "en": "The ones that you did not write",
+      "es": "Las que no escribiste"
+     }
+    },
+    {
+     "title": {
+      "en": "Look at them in the browser",
+      "es": "Miralas en el navegador"
+     }
+    }
+   ]
   },
   {
    "id": 56,
@@ -1316,7 +2866,44 @@ window.SPRING_COURSE = {
     "en": "Health indicators of your own",
     "es": "Health indicators propios"
    },
-   "planned": true
+   "lab": [
+    {
+     "title": {
+      "en": "What Boot brings",
+      "es": "Lo que trae Boot"
+     }
+    },
+    {
+     "title": {
+      "en": "The one of the club",
+      "es": "El del club"
+     }
+    },
+    {
+     "title": {
+      "en": "The gateway breaks",
+      "es": "Se rompe la pasarela"
+     }
+    },
+    {
+     "title": {
+      "en": "Four answers, four statuses",
+      "es": "Cuatro respuestas, cuatro estados"
+     }
+    },
+    {
+     "title": {
+      "en": "An `UNKNOWN` among the `UP`",
+      "es": "Un `UNKNOWN` entre los `UP`"
+     }
+    },
+    {
+     "title": {
+      "en": "Another order",
+      "es": "Otro orden"
+     }
+    }
+   ]
   },
   {
    "id": 57,
@@ -1384,7 +2971,7 @@ window.SPRING_COURSE = {
   }
  ],
  "pages": {
-  "about": false,
+  "about": true,
   "picture": false
  }
 };

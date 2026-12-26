@@ -59,7 +59,7 @@ class CreationOrderTest {
 
     /** A lazy bean is not created with the context, but when somebody asks for it. */
     @Test
-    @Order(3)
+    @Order(4)
     void lazyBean() {
         List<String> printed = print(() -> {
             try (var context = new AnnotationConfigApplicationContext(ReportConfig.class)) {
@@ -78,7 +78,7 @@ class CreationOrderTest {
 
     /** The report is still lazy, but a bean that is not lazy asks for it. */
     @Test
-    @Order(4)
+    @Order(5)
     void lazyButNeeded() {
         List<String> printed = print(() -> {
             try (var context = new AnnotationConfigApplicationContext(MeetingConfig.class)) {
@@ -94,7 +94,7 @@ class CreationOrderTest {
 
     /** Two beans that need each other in the constructor: neither of them can go first. */
     @Test
-    @Order(5)
+    @Order(6)
     void cycle() {
         List<String> printed = print(() -> {
             BeanCreationException failure = assertThrows(BeanCreationException.class,
@@ -115,7 +115,7 @@ class CreationOrderTest {
 
     /** The same two classes. One of them receives a proxy, which looks for the bean when it is called. */
     @Test
-    @Order(6)
+    @Order(7)
     void lazyParameter() {
         List<String> printed = print(() -> {
             try (var context = new AnnotationConfigApplicationContext(LazyCycleConfig.class)) {
@@ -137,7 +137,7 @@ class CreationOrderTest {
 
     /** With setters, both objects are created first and connected later. */
     @Test
-    @Order(7)
+    @Order(8)
     void cycleWithSetters() {
         List<String> printed = print(() -> {
             try (var context = new AnnotationConfigApplicationContext(SetterConfig.class)) {
@@ -155,7 +155,7 @@ class CreationOrderTest {
                 "The context is ready"), printed);
     }
 
-    /** The loader is written first in the recipe, and nothing else changes. */
+    /** The loader is written first in the configuration, and nothing else changes. */
     @Test
     void loaderWrittenFirst() {
         List<String> printed = print(() -> {
@@ -173,6 +173,7 @@ class CreationOrderTest {
 
     /** A name in @DependsOn that belongs to no bean. */
     @Test
+    @Order(3)
     void wrongName() {
         BeanCreationException failure = assertThrows(BeanCreationException.class,
                 () -> new AnnotationConfigApplicationContext(WrongNameConfig.class));
@@ -182,6 +183,24 @@ class CreationOrderTest {
 
         assertSame(NoSuchBeanDefinitionException.class, cause.getClass());
         assertEquals("loader", ((NoSuchBeanDefinitionException) cause).getBeanName());
+    }
+
+    /** With @Lazy on the parameter, a bean that does not exist is only missed on the first call. */
+    @Test
+    void lazyMissing() {
+        List<String> printed = print(() -> {
+            try (var context = new AnnotationConfigApplicationContext(LazyMissingConfig.class)) {
+                System.out.println("The context is ready");
+                MemberService members = context.getBean(MemberService.class);
+                RuntimeException failure = assertThrows(NoSuchBeanDefinitionException.class, () -> members.card(1));
+                System.out.println("On the call: " + failure.getClass().getSimpleName());
+            }
+        });
+
+        assertEquals(List.of(
+                "memberService created",
+                "The context is ready",
+                "On the call: NoSuchBeanDefinitionException"), printed);
     }
 
     /** The report without @Lazy: it is created with the context, though nobody asks for it. */
@@ -250,6 +269,16 @@ class CreationOrderTest {
         @Bean
         FeeService feeService(MemberService members) {
             return new FeeService(members);
+        }
+    }
+
+    /** Nobody declares the FeeService that this method asks for. */
+    @Configuration
+    static class LazyMissingConfig {
+
+        @Bean
+        MemberService memberService(@Lazy FeeService fees) {
+            return new MemberService(fees);
         }
     }
 

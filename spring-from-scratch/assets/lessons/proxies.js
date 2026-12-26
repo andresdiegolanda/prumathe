@@ -9,8 +9,8 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       B('Another object in front of yours', 'Otro objeto delante del tuyo'),
       [
         M('A test asked for `feeService`. The container did not give it your object, but the blue ring: a proxy, which a post processor put in its place at startup.', 'Un test pidió `feeService`. El contenedor no le dio tu objeto, sino el anillo azul: un proxy, que un post processor puso en su lugar al arrancar.', { mark: ['ring'], at: 'ring' }),
-        M('The test calls `pay`. The call reaches the proxy first, and the proxy runs what it was told to add: here, writing a line.', 'El test llama a `pay`. La llamada llega primero al proxy, y el proxy corre lo que le dijeron que agregue: acá, escribir una línea.', { go: ['pay', 'test', 'logger', 'purple'], mark: ['code:1', 'out:1'], at: 'logger' }),
-        M('Then the proxy lets the call go on to your object, which does the usual: it collects the fee.', 'Después el proxy deja seguir la llamada hasta tu objeto, que hace lo de siempre: cobra la cuota.', { go: ['pay', 'logger', 'service', 'purple'], mark: ['code:2', 'out:2'], at: 'service' }),
+        M('The test calls `pay`. The call reaches the proxy first, and the proxy runs what it was told to add: here, writing a line.', 'El test llama a `pay`. La llamada llega primero al proxy, y el proxy corre lo que le dijeron que agregue: acá, escribir una línea.', { go: ['pay', 'test', [387, 189], 'purple'], mark: ['code:1', 'out:1'], at: 'logger' }),
+        M('Then the proxy lets the call go on to your object, which does the usual: it collects the fee.', 'Después el proxy deja seguir la llamada hasta tu objeto, que hace lo de siempre: cobra la cuota.', { go: ['pay', 'logger', [587, 189], 'purple'], mark: ['code:2', 'out:2'], at: 'service' }),
         M('Neither end noticed. The test called a `FeeService`, and `ClubFeeService` does not have one line about the proxy.', 'Ninguna de las dos puntas se enteró. El test llamó a un `FeeService`, y `ClubFeeService` no tiene ni una línea sobre el proxy.', { mark: ['test', 'service'], at: 'test' }),
       ],
       B('The proxy does not change your class: it is another object, on the way to yours. A call that takes another way does not see it.', 'El proxy no cambia tu clase: es otro objeto, en el camino hacia el tuyo. Una llamada que va por otro camino no lo ve.'),
@@ -23,13 +23,13 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         M('`BookingDesk` has no interface. There the proxy is a subclass of it, which Spring generates at startup with CGLIB: it is a CGLIB proxy.', '`BookingDesk` no tiene interfaz. Ahí el proxy es una subclase suya, que Spring genera al arrancar con CGLIB: es un CGLIB proxy.', { go: ['BookingDesk', 'desk:1', [403, 291], 'blue'], mark: ['desk:1'], at: 'deskRing' }),
         M('A subclass overrides the methods in order to be in front. Java does not let it override a `final` one, so the proxy never sees the calls to `finalCourt`.', 'Una subclase redefine los métodos para estar delante. Java no la deja redefinir uno `final`, así que el proxy nunca ve las llamadas a `finalCourt`.', { mark: ['desk:3', 'warning'], at: 'warning' }),
       ],
-      B('Each kind has its limit: the JDK one only has the methods of the interfaces; the CGLIB one needs a class and methods that are not `final`. With `proxyTargetClass` you ask for a subclass even if there is an interface.', 'Cada clase de proxy tiene su límite: el de JDK solo tiene los métodos de las interfaces; el de CGLIB necesita una clase y métodos que no sean `final`. Con `proxyTargetClass` pedís una subclase aunque haya interfaz.'),
+      B('Each kind has its limit: the JDK one only has the methods of the interfaces; the CGLIB one needs a class and methods that are not `final`. With `proxyTargetClass` you ask for a subclass even if there is an interface.', 'Cada uno de los dos proxies tiene su límite: el de JDK solo tiene los métodos de las interfaces; el de CGLIB necesita una clase y métodos que no sean `final`. Con `proxyTargetClass` pedís una subclase aunque haya interfaz.'),
     ),
     F(
       B('A call that does not go through the proxy', 'Una llamada que no pasa por el proxy'),
       [
-        M('The test calls `payBoth`, which collects two fees. This call comes from outside: it goes through the proxy, which writes its line.', 'El test llama a `payBoth`, que cobra dos cuotas. Esta llamada viene de afuera: pasa por el proxy, que escribe su línea.', { go: ['payBoth', 'test', 'logger', 'purple'], mark: ['out:1'], at: 'logger' }),
-        M('The proxy passes it on to your object, and now the code that runs is yours, inside the ring.', 'El proxy se la pasa a tu objeto, y ahora el código que corre es el tuyo, adentro del anillo.', { go: ['payBoth', 'logger', 'service', 'purple'], mark: ['code:1'], at: 'service' }),
+        M('The test calls `payBoth`, which collects two fees. This call comes from outside: it goes through the proxy, which writes its line.', 'El test llama a `payBoth`, que cobra dos cuotas. Esta llamada viene de afuera: pasa por el proxy, que escribe su línea.', { go: ['payBoth', 'test', [387, 189], 'purple'], mark: ['out:1'], at: 'logger' }),
+        M('The proxy passes it on to your object, and now the code that runs is yours, inside the ring.', 'El proxy se la pasa a tu objeto, y ahora el código que corre es el tuyo, adentro del anillo.', { go: ['payBoth', 'logger', [587, 189], 'purple'], mark: ['code:1'], at: 'service' }),
         M('Your method calls `this.pay` twice. `this` is your object, not the proxy: the call goes out of the object and back into it without touching the ring.', 'Tu método llama dos veces a `this.pay`. `this` es tu objeto, no el proxy: la llamada sale del objeto y vuelve a él sin tocar el anillo.', { go: ['this.pay', 'service', [585, 270], 'purple'], mark: ['code:2', 'code:3'], at: 'service' }),
         M('Both fees were paid, and the proxy wrote nothing about them. Nothing failed: that is why this is hard to notice.', 'Las dos cuotas se pagaron, y el proxy no escribió nada sobre ellas. No falló nada: por eso cuesta darse cuenta.', { mark: ['out:2', 'out:3'], at: 'out' }),
       ],
@@ -58,7 +58,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         lines: { 3: t('A final method: no subclass can override it.', 'Un método final: ninguna subclase lo puede redefinir.') },
       });
       s += k.code('option', 35, 308, 265, 'ProxyingPostProcessor.java', [`setProxyTargetClass(${kind});`], {
-        info: t('false, the default: with an interface, a JDK proxy. true: always a subclass.', 'false, lo que vale por defecto: con interfaz, un proxy de JDK. true: siempre una subclase.'),
+        info: t('false, the default of Spring Framework: with an interface, a JDK proxy. true: always a subclass.', 'false, lo que vale por defecto en Spring Framework: con interfaz, un proxy de JDK. true: siempre una subclase.'),
       });
       s += k.container('container', 335, 104, 390, 250);
       const row = (id, y, cglib, type, info) => {
@@ -165,7 +165,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       run: 'forcedCglib',
       see: [T('The first and the last one. Now it is also a `ClubFeeService`.', 'La primera y la última. Ahora también es un `ClubFeeService`.', 'Kind: CGLIB proxy', 'Is it a FeeService? true', 'Is it a ClubFeeService? true')],
       why: B('With `proxyTargetClass` in `true` the proxy is made from the class, whether it has interfaces or not. It is still a `FeeService` because the class that it extends is one.', 'Con `proxyTargetClass` en `true` el proxy se hace a partir de la clase, tenga interfaces o no. Sigue siendo un `FeeService` porque la clase que extiende lo es.'),
-      limit: B('It gives you back the class, and also brings the limits of a subclass. The next step shows one of them.', 'Te devuelve la clase, y también te trae los límites de una subclase. El paso que sigue muestra uno.'),
+      limit: B('It gives you back the class, and also the limits of a subclass: the next step shows one. Spring Boot asks for `true` by default, so in an application with Boot a bean with an interface usually gets a CGLIB proxy too.', 'Te devuelve la clase, y también te trae los límites de una subclase: el paso que sigue muestra uno. Spring Boot pide `true` por defecto, así que en una aplicación con Boot un bean con interfaz suele recibir también un CGLIB proxy.'),
     },
     {
       title: B('A `final` method', 'Un método `final`'),
@@ -211,16 +211,16 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
   ],
 
   takeaway: B(
-    'A proxy is another object in front of your bean, and it only sees the calls that reach it. With an interface it is a JDK dynamic proxy; without one, a CGLIB proxy, which is a subclass and cannot override what is `final`. A call to `this` never goes through it.',
-    'Un proxy es otro objeto delante de tu bean, y solo ve las llamadas que le llegan. Con una interfaz es un JDK dynamic proxy; sin ella, un CGLIB proxy, que es una subclase y no puede redefinir lo que es `final`. Una llamada a `this` nunca pasa por él.',
+    'A proxy is another object in front of your bean, and it only sees the calls that reach it. By default, Spring Framework makes a JDK dynamic proxy if there is an interface; if not, a CGLIB proxy, a subclass that cannot override what is `final`. A call to `this` never goes through it.',
+    'Un proxy es otro objeto delante de tu bean, y solo ve las llamadas que le llegan. Por defecto, Spring Framework hace un JDK dynamic proxy si hay una interfaz; si no, un CGLIB proxy, una subclase que no puede redefinir lo que es `final`. Una llamada a `this` nunca pasa por él.',
   ),
 
   source: ['Spring Framework 5.3 · Proxying mechanisms', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#aop-proxying'],
 
   changed: {
-    since: '7.0',
-    text: B('Since Spring Framework 7.0, `@Proxyable` on a bean chooses its kind of proxy, by interfaces or by class, without changing the one of the others. The limits of `final` and of `this` are still the same.', 'Desde Spring Framework 7.0, `@Proxyable` sobre un bean elige su clase de proxy, por interfaces o por clase, sin cambiar la de los demás. Los límites de `final` y de `this` siguen siendo los mismos.'),
-    source: ['Spring Framework · Proxying mechanisms', 'https://docs.spring.io/spring-framework/reference/core/aop/proxying.html'],
+    since: '6.0',
+    text: B('Since Spring Framework 6.0, the class of a CGLIB proxy has another name in the debugger: it carries `$$SpringCGLIB$$` instead of `$$EnhancerBySpringCGLIB$$`.', 'Desde Spring Framework 6.0, la clase de un CGLIB proxy tiene otro nombre en el depurador: lleva `$$SpringCGLIB$$` en lugar de `$$EnhancerBySpringCGLIB$$`.'),
+    source: ['Spring Framework · SpringNamingPolicy', 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/cglib/core/SpringNamingPolicy.html'],
   },
 
   terms: [
@@ -234,7 +234,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'jdk-proxy',
-      short: B('A proxy that implements the same interfaces as your object. It is what Spring Framework creates when the class has at least one.', 'Un proxy que implementa las mismas interfaces que tu objeto. Es lo que crea Spring Framework cuando la clase tiene al menos una.'),
+      short: B('A proxy that implements the same interfaces as your object. It is what Spring Framework creates by default when the class has at least one.', 'Un proxy que implementa las mismas interfaces que tu objeto. Es lo que crea Spring Framework por defecto cuando la clase tiene al menos una.'),
       more: B('Java itself makes it, with no other library. It is not an object of your class, so it has to be asked for by its interface.', 'Lo hace el propio Java, sin otra biblioteca. No es un objeto de tu clase, así que hay que pedirlo por su interfaz.'),
       match: { en: ['JDK dynamic proxy', 'JDK dynamic proxies'], es: ['JDK dynamic proxy', 'JDK dynamic proxies'] },
       see: ['proxy', 'cglib-proxy'],
@@ -291,7 +291,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       2,
       B('Without an interface, the proxy is a subclass generated with CGLIB. It gets in front of a method by overriding it, and Java does not allow that with a `final` one.', 'Sin interfaz, el proxy es una subclase generada con CGLIB. Se pone delante de un método redefiniéndolo, y Java no lo permite con uno `final`.'),
       [
-        B('That kind is made from the interfaces of the class, and this one has none. That limit is the one of `ClubFeeService`.', 'Esa clase de proxy se hace a partir de las interfaces, y esta clase no tiene. Ese límite es el de `ClubFeeService`.'),
+        B('That proxy is made from the interfaces, and `BookingDesk` has none. That limit belongs to the proxy of `ClubFeeService`.', 'Ese proxy se hace a partir de las interfaces, y `BookingDesk` no tiene. Ese límite es el del proxy de `ClubFeeService`.'),
         B('In `cglibProxy` the bean had a proxy: a class can also be extended, not only an interface implemented.', 'En `cglibProxy` el bean tenía un proxy: además de implementar una interfaz, se puede extender una clase.'),
         null,
       ],

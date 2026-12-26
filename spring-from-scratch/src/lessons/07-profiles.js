@@ -20,7 +20,7 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('When nobody chooses', 'Cuando nadie elige'),
       [
         M('Now the application starts and nobody says which profile is active. Neither label matches, so neither class enters.', 'Ahora la aplicación arranca y nadie dice qué perfil está activo. No coincide ninguna etiqueta, así que no entra ninguna de las dos clases.', { add: [['cross', 375, 186, 9], ['cross', 375, 264, 9]], mark: ['active:1', 'dev:1', 'prod:1'], at: 'active' }),
-        M('The repository still enters, because it has no profile, and it asks for a `DataSource` that is not there. The container does not start: `NoSuchBeanDefinitionException`.', 'El repositorio entra igual, porque no tiene perfil, y pide un `DataSource` que no está. El contenedor no arranca: `NoSuchBeanDefinitionException`.', { go: ['DataSource?', 'slot-repository', 'slot-data', 'red'], add: [['cross', 654, 164, 11]], mark: ['slot-repository'], at: 'slot-data' }),
+        M('The repository still enters, because it has no profile, and it asks for a `DataSource` that is not there. The container does not start: it throws an `UnsatisfiedDependencyException`, and its cause is a `NoSuchBeanDefinitionException`.', 'El repositorio entra igual, porque no tiene perfil, y pide un `DataSource` que no está. El contenedor no arranca: lanza una `UnsatisfiedDependencyException`, y su causa es una `NoSuchBeanDefinitionException`.', { go: ['DataSource?', 'slot-repository', 'slot-data', 'red'], add: [['cross', 654, 164, 11]], mark: ['slot-repository'], at: 'slot-data' }),
         M('You can prepare for that case with a third class, labelled `default`. Spring reserves that name: it is the profile that is active when nobody chose any.', 'Para ese caso podés sumar una tercera clase, con la etiqueta `default`. Spring reserva ese nombre: es el perfil que está activo cuando nadie eligió ninguno.', { go: ['default', 'active:1', 'default:1', 'blue'], mark: ['default:1'], at: 'default' }),
         M('With that class, the same startup finds its `DataSource`, and the repository receives it.', 'Con esa clase, el mismo arranque encuentra su `DataSource`, y el repositorio lo recibe.', { go: ['dataSource', 'default:2', 'slot-data', 'green'], add: [['arrow', 359, 376, 391, 312, 'orange'], ['bean', 'data', 440, 136, 240, 'dataSource', 'jdbc:h2:mem:default'], ['bean', 'repository', 440, 252, 240, 'memberRepository', 'MemberRepository'], ['inject', 560, 195, 560, 249]], mark: ['default'], at: 'data' }),
       ],
@@ -100,7 +100,7 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         s += k.bean('slot-repository', 440, 252, 240, 'memberRepository', '', { state: 'ghost', info: t('It has no profile, so the container always tries to create it.', 'No tiene perfil, así que el contenedor siempre intenta crearlo.') });
         if (touched) {
           s += k.cross(654, 164, 11);
-          s += k.output('out', 395, 350, 330, 'TERMINAL', ['NoSuchBeanDefinitionException:', '  javax.sql.DataSource'], { info: t('The reason why it did not start.', 'La razón por la que no arrancó.') });
+          s += k.output('out', 395, 350, 330, t('THE CAUSE', 'LA CAUSA'), ['NoSuchBeanDefinitionException:', '  javax.sql.DataSource'], { info: t('The cause of the UnsatisfiedDependencyException with which the startup failed.', 'La causa de la UnsatisfiedDependencyException con la que falló el arranque.') });
         }
       }
       k.toggle('chosen', 'Active profile', 'Perfil activo', [['none', 'none', 'ninguno'], ['dev', 'dev', 'dev'], ['demo', 'demo', 'demo']], active);
@@ -161,7 +161,7 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       limit: B('It can also be an environment variable, `SPRING_PROFILES_ACTIVE`. But if the code calls `setActiveProfiles`, that call wins and the property is not looked at.', 'También puede ser una variable de entorno, `SPRING_PROFILES_ACTIVE`. Pero si el código llama a `setActiveProfiles`, gana esa llamada y la propiedad no se mira.'),
       change: {
         text: B('In the experiment, change `"prod"` to `"prod,dev"`, which activates both, and run it again.', 'En el experimento, cambiá `"prod"` por `"prod,dev"`, que activa los dos, y volvé a correr.'),
-        result: B('It says the same. Both classes entered, but the two beans are called `dataSource`: the one of the class that `@Import` names last took the place of the other, without a warning.', 'Dice lo mismo. Entraron las dos clases, pero los dos beans se llaman `dataSource`: el de la clase que `@Import` nombra última ocupó el lugar del otro, sin ningún aviso.'),
+        result: B('It says the same. Both classes entered, but the two beans are called `dataSource`: the one of the class that `@Import` names last took the place of the other, without a warning. An application with Spring Boot does not start in this case: by default it does not accept two definitions with the same name.', 'Dice lo mismo. Entraron las dos clases, pero los dos beans se llaman `dataSource`: el de la clase que `@Import` nombra última ocupó el lugar del otro, sin ningún aviso. Una aplicación con Spring Boot no arranca en este caso: por defecto no acepta dos definiciones con el mismo nombre.'),
         covered: 'bothDatabases',
       },
     },
@@ -172,14 +172,9 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('With no active profile, do all the classes enter, or none of the two?', 'Sin ningún perfil activo, ¿entran todas las clases, o ninguna de las dos?'),
       scene: 1,
       run: 'noProfile',
-      see: [T('None of the two: the repository was left without its `DataSource`.', 'Ninguna de las dos: el repositorio se quedó sin su `DataSource`.', 'It did not start. Bean: memberRepository', 'NoSuchBeanDefinitionException: javax.sql.DataSource')],
-      why: B('A label asks for its profile to be active, and there is none. The repository has no label, so the container tries to create it, looks for a `DataSource` and finds zero.', 'Una etiqueta pide que su perfil esté activo, y no hay ninguno. El repositorio no tiene etiqueta, así que el contenedor intenta crearlo, busca un `DataSource` y encuentra cero.'),
+      see: [T('None of the two: the repository was left without its `DataSource`. The second line is the cause of the exception.', 'Ninguna de las dos: el repositorio se quedó sin su `DataSource`. La segunda línea es la causa de la excepción.', 'It did not start. Bean: memberRepository', 'NoSuchBeanDefinitionException: javax.sql.DataSource')],
+      why: B('A label asks for its profile to be active, and there is none. The repository has no label, so the container tries to create it, looks for a `DataSource` and finds zero. It throws an `UnsatisfiedDependencyException`, which carries inside the one that you see.', 'Una etiqueta pide que su perfil esté activo, y no hay ninguno. El repositorio no tiene etiqueta, así que el contenedor intenta crearlo, busca un `DataSource` y encuentra cero. Lanza una `UnsatisfiedDependencyException`, que lleva adentro la que ves.'),
       limit: B('It failed because somebody needed that bean. If nobody asked for a `DataSource`, the context would start without it, and without saying anything.', 'Falló porque alguien necesitaba ese bean. Si nadie pidiera un `DataSource`, el contexto arrancaría sin él, y sin decir nada.'),
-      change: {
-        text: B('In `ClubConfig`, add `DefaultDataConfig.class` to the list of `@Import` and run it again.', 'En `ClubConfig`, agregá `DefaultDataConfig.class` a la lista de `@Import` y volvé a correr.'),
-        result: B('It ends with `FAILED`, and it is good news: the experiment expected an exception and `nothing was thrown`. Now the context starts, with the `DataSource` of `default`.', 'Termina con `FAILED`, y es una buena noticia: el experimento esperaba una excepción y `nothing was thrown`. Ahora el contexto arranca, con el `DataSource` de `default`.'),
-        covered: 'defaultProfile',
-      },
     },
     {
       title: B('The profile default', 'El perfil default'),
@@ -188,9 +183,14 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('With `demo` there is still no `DataSource`. Will the one of `default` cover for it?', 'Con `demo` sigue sin haber un `DataSource`. ¿Lo va a cubrir el de `default`?'),
       scene: 1,
       run: 'defaultProfile',
-      see: [T('The first time, yes. With `demo` it does not start.', 'La primera vez, sí. Con `demo` no arranca.', 'With no profile: jdbc:h2:mem:default', 'With demo: NoSuchBeanDefinitionException')],
+      see: [T('The first time, yes. With `demo` it does not start, and the cause is the same as before.', 'La primera vez, sí. Con `demo` no arranca, y la causa es la misma de antes.', 'With no profile: jdbc:h2:mem:default', 'With demo: NoSuchBeanDefinitionException')],
       why: B('`default` is active only while no other one is. The container does not look at whether `demo` brings a database: somebody chose, and that is enough.', '`default` está activo solo mientras no haya otro. El contenedor no mira si `demo` trae una base: alguien eligió, y con eso alcanza.'),
       limit: B('`default` is only the initial name. It can be another one, with `setDefaultProfiles` or the property `spring.profiles.default`.', '`default` es solo el nombre inicial. Puede ser otro, con `setDefaultProfiles` o la propiedad `spring.profiles.default`.'),
+      change: {
+        text: B('In `DefaultDataConfig`, change the label `default` to `nobody`, and run it again.', 'En `DefaultDataConfig`, cambiá la etiqueta `default` por `nobody`, y volvé a correr.'),
+        result: B('It ends with `FAILED` in the first of the two starts: the repository has no `DataSource`. `nobody` is a name like any other, and nobody activated it; the reserved one is `default`.', 'Termina con `FAILED` en el primero de los dos arranques: el repositorio no tiene `DataSource`. `nobody` es un nombre como cualquier otro, y nadie lo activó; el reservado es `default`.'),
+        covered: 'noProfile',
+      },
     },
     {
       title: B('Two active profiles', 'Dos perfiles activos'),
@@ -227,6 +227,12 @@ SPRING_LESSON('profiles', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   ),
 
   source: ['Spring Framework 5.3 · Bean Definition Profiles', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-definition-profiles'],
+
+  changed: {
+    since: '6.2',
+    text: B('Since Spring Framework 6.2, when a bean takes the place of another one with the same name, as with `prod` and `dev` both active, the container writes it in the log, with the level INFO.', 'Desde Spring Framework 6.2, cuando un bean ocupa el lugar de otro con el mismo nombre, como con `prod` y `dev` activos a la vez, el contenedor lo escribe en el log, con el nivel INFO.'),
+    source: ['Spring Framework 6.2 Release Notes', 'https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.2-Release-Notes'],
+  },
 
   terms: [
     {
