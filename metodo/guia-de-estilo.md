@@ -1,0 +1,90 @@
+# Guía de estilo de un curso
+
+Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuevo nace con todo lo que dice esta guía; uno que ya existe lo toma con una card por curso. Acá está la decisión, en una línea, y quién la tiene escrita entera: el porqué y su origen están en [`aprendizaje/`](aprendizaje/README.md), y el cómo de cada curso, en su `docs/TEACHING.md`. Si esta guía y uno de esos documentos dicen cosas distintas, se corrigen los dos en el mismo cambio.
+
+**De dónde se parte.** El curso de referencia es [Spring desde cero](../spring-from-scratch/): cada lección es un archivo de `src/lessons/`, y el índice, el glosario y las páginas salen de ahí. Se copian su motor (`assets/app.js`, `assets/course.css`, `assets/visuals.js`, `assets/tips.js`) y sus scripts (`build`, `check`, `shots`, `test-labs`). El panorama usa el motor común y no se toca. Kafka tiene además lo que Spring no necesita: el visor en vivo, la evidencia en el disco y las notas de los datos de ejemplo.
+
+## Los textos
+
+- **Primero se presenta, después se usa.** Una palabra técnica no aparece en una escena, un paso o una regla antes del texto que la explica, ni siquiera en un ejemplo.
+- **Se dice el porqué de cada caso.** Si un cambio pasa y otro falla, el texto dice qué lo decide, no solo el resultado.
+- **Cada oración dice quién actúa.** El proceso, la configuración y la tarea son cosas distintas, y cada una tiene un solo nombre en todo el curso. Si dos se confunden, el nombre completo va siempre: "Connect worker", nunca "worker" solo.
+- **Lenguaje llano en lo que se recuerda.** La regla de cada escena y el "Para llevarte" del final se entienden sin jerga y enlazan al glosario.
+- **Una regla lleva el caso en que deja de valer** ([contenido](aprendizaje/contenido.md)).
+- Nada sale de la nada: un script, un archivo o un servicio se nombra por su nombre y se dice qué hace antes de pedir que se use. "El ayudante" no es un nombre.
+- Inglés y español rioplatense con el mismo contenido. Sin guiones largos.
+
+## Los términos y el glosario
+
+- **Los términos que se rinden o se buscan en inglés quedan en inglés en el texto en español.** Su traducción aparece una sola vez, al final de su resumen en el glosario: «En español, «...».» Conservan el género de su español: "la property", "el profile".
+- Las palabras de todos los días del tema quedan en español, en una lista corta y cerrada que está en el `docs/TEACHING.md` del curso; su nota y su ficha muestran el nombre en inglés al lado.
+- Todo término que el curso usa está en el glosario, también los que parecen obvios. Una palabra que no es un término no está.
+- La nota aparece al pasar el puntero o al llegar con Tab en cualquier texto, y la ficha, con un clic ([interfaz](aprendizaje/interfaz.md)).
+- Después de escribir un término se mira cada enlace en su oración: una palabra común puede ser otra cosa.
+
+## Los dibujos
+
+- **Un color, un papel**, igual en todas las lecciones y en el panorama, y la lección 00 lo explica.
+- Lo que está adentro de algo se dibuja adentro. Si una pieza crea a otra, hay una flecha que lo dice.
+- Un dato lleva su tipo escrito en todas sus versiones, no solo en la que cambia.
+- La figura muestra el escenario del texto: la misma cantidad de piezas, los mismos nombres y los mismos valores.
+- Donde se pueda, el modelo deja cambiar un dato y muestra qué pasa. Los dos estados de un control se llaman por lo que hacen, y se ve cuál está puesto. Un cambio de quien lee no se deshace solo al reproducir la escena.
+
+## Las animaciones y su cuadro
+
+- Las mueve siempre quien lee, paso por paso: nada avanza solo.
+- **El cuadro del texto se puede mover.** Se acomoda solo donde menos tapa; se arrastra de su barra, con el mouse o con el dedo, o se mueve con las flechas desde su manija (✥). No sale del dibujo y queda donde se lo dejó por el resto de esa escena. En un teléfono va debajo del dibujo, sin manija.
+- El cuadro se cierra con su botón, y el teclado llega a todo lo que tiene.
+- En el código: `animate`, `moveBubble` y `dragBubble` en `assets/app.js`, y `.anim-bar` en `assets/course.css`.
+
+## El laboratorio
+
+- **Cada paso dice qué hacer, qué predecir, qué mirar, por qué pasó y qué no prueba.** Una observación dice dónde se mira: la terminal, el visor, el navegador o el IDE.
+- **Lo que un paso carga se dice en palabras.** "Escribí tres pedidos en lab19", nunca "cargá la entrada", con una nota que dice qué son y para qué.
+- **El código que corre un comando se ve al lado del comando**, tomado del kit por el build. Un archivo corto se muestra entero, arriba del comando que lo usa. Los comentarios del kit se escriben para quien lo lee.
+- **La evidencia va a pedido, con un clic.** Cuando lo que dice un paso también está en un disco o en un archivo: dónde está, un comando que solo lee y una sola cosa para mirar. El comando corre igual en cualquier máquina.
+- Si un comando no termina, el paso avisa que es así y cómo se corta.
+- Un botón que depende del kit dice qué hacer si el kit no está levantado. Todo mensaje de error lleva rojo y se ve sin desplazar la página.
+- La práctica entera del laboratorio se explica en una frase llana antes de empezar.
+
+## Los controles y las pistas
+
+- **La respuesta correcta no se reconoce desde afuera.** Ni por el lugar, ni por ser la más larga, ni por ser la más corta, ni por ser la única con un "porque". Una opción incorrecta lleva su motivo, como la correcta. El `check.mjs` del curso cuenta las dos cosas y falla si la correcta es la más larga o la más corta en más de cuatro de cada diez.
+- La devolución depende de lo que se eligió: cada opción incorrecta dice por qué lo es, sin nombrar la correcta. No hay una frase fija adelante.
+- **Cada pregunta tiene una pista animada.** Usa otros datos, no nombra ninguna opción y se corta antes de la consecuencia. Con la respuesta correcta, la misma animación sigue hasta el final.
+- Contestar no mueve la página.
+
+## El panorama
+
+- Todo lo que nombra se explica a un paso, con algo que se ve: un dato, una línea de código, una tabla chica.
+- Cómo funciona una pieza por dentro va en una lupa. Si por ahí pasa un recorrido, el recorrido abre la lupa y las dos cuentan lo mismo.
+- **Se abre desde cualquier página del curso.** El botón está en el encabezado, abre otra pestaña y llega al recorrido que explica esa lección, en su primera parada. En una ventana angosta está adentro de "Curso". Ese lugar lo calcula el build con los datos del panorama.
+
+## La navegación
+
+- El logo lleva a la portada de Prumathe y el nombre del curso, a la portada del curso.
+- Un botón que se suma al encabezado se mide en las cuatro apariencias, los dos idiomas y desde 390 hasta 1500 px.
+- El avance que se muestra es el del curso que se está mirando, y se ve si hay una sesión iniciada.
+- La discusión de cada lección es una pestaña más, con una línea que lleva a ella al final del laboratorio y del control.
+
+## Un entrenador de preguntas
+
+Vale para un banco de preguntas de examen, dentro de un curso o aparte.
+
+- Cada respuesta enlaza a la escena del curso que la explica, y el enlace aparece recién después de contestar.
+- Las opciones salen mezcladas siempre, también en los controles cortos.
+- Una pregunta está dominada con dos aciertos seguidos, en dos días distintos y sin pista.
+- Para decir que alguien está listo se mira solo el primer intento de cada examen que no conocía. Repetir un examen mide la memoria.
+- Un número que elige el curso, como una línea de aprobación, se muestra como elección del curso y no como un dato del examen.
+- Una pregunta que pide el primer paso ante un síntoma da los datos para diagnosticar: la causa va antes que el remedio.
+
+## Antes de publicar
+
+| Qué | Cómo |
+|---|---|
+| Los dos idiomas, el largo de las opciones, las pistas, el glosario y las fuentes | `node scripts/check.mjs`, en el curso |
+| Que ningún texto se salga ni se encime, en las cuatro apariencias y en el teléfono | `node scripts/shots.mjs`, en el curso, o `node scripts/test-visual.mjs <curso>`, desde la raíz |
+| Que el cuadro se arrastre, se mueva con las flechas, quede en su lugar y no salga del dibujo | Pasada de navegador |
+| Que el botón del panorama llegue a una parada de esa lección, y que el encabezado no se desborde | Pasada de navegador |
+| Que cada concepto se presente antes de usarse, y que cada oración diga quién actúa | Lectura de principio a fin, por alguien que no la escribió |
+| Los comandos, sus salidas y la evidencia | La suite de los laboratorios |

@@ -152,18 +152,18 @@ SPRING_LESSON('post-processors', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'changeDefinition',
       see: [T('First the change, then the bean, and Ana pays 15.', 'Primero el cambio, después el bean, y Ana paga 15.', 'definition of feeService: amount = 15', 'feeService: created', 'feeService: open()', 'Ana pays 15')],
-      why: B('The definition now has a value for the property `amount`. When the container created the bean, it called `setAmount(15)`, before the initialization.', 'La definición ahora tiene un valor para la propiedad `amount`. Cuando el contenedor creó el bean, llamó a `setAmount(15)`, antes de la inicialización.'),
+      why: B('The definition now has a value for the property `amount`. When the container created the bean, it called `setAmount(15)`, before the initialization.', 'La definición ahora tiene un valor para la property `amount`. Cuando el contenedor creó el bean, llamó a `setAmount(15)`, antes de la inicialización.'),
       limit: B('It worked because the class has that setter. A definition can only give values that the bean has a way to receive.', 'Funcionó porque la clase tiene ese setter. Una definición solo puede dar valores que el bean tenga cómo recibir.'),
     },
     {
       title: B('One that Spring brings', 'Uno que trae Spring'),
-      text: B('`PropertySourcesPlaceholderConfigurer` is also a `BeanFactoryPostProcessor`. The experiment first leaves the text `${fee.amount}` in the definition, and looks at it again when the container has finished starting. The property is in `club.properties`.', '`PropertySourcesPlaceholderConfigurer` también es un `BeanFactoryPostProcessor`. El experimento primero deja el texto `${fee.amount}` en la definición, y la vuelve a mirar cuando el contenedor terminó de arrancar. La propiedad está en `club.properties`.'),
+      text: B('`PropertySourcesPlaceholderConfigurer` is also a `BeanFactoryPostProcessor`. The experiment first leaves the text `${fee.amount}` in the definition, and looks at it again when the container has finished starting. The property is in `club.properties`.', '`PropertySourcesPlaceholderConfigurer` también es un `BeanFactoryPostProcessor`. El experimento primero deja el texto `${fee.amount}` en la definición, y la vuelve a mirar cuando el contenedor terminó de arrancar. La property está en `club.properties`.'),
       open: ['PostProcessorsTest.java', 'club.properties'],
       predict: B('What will the definition say at the end: the placeholder or the value?', '¿Qué va a decir la definición al final: el placeholder o el valor?'),
       scene: 0,
       run: 'placeholder',
       see: [T('The value: the definition itself changed. The two lines in the middle are the bean, which was created during the startup.', 'El valor: cambió la definición misma. Las dos líneas del medio son del bean, que se creó durante el arranque.', 'definition at first: amount = ${fee.amount}', 'feeService: created', 'feeService: open()', 'definition at the end: amount = 15')],
-      why: B('It does the same as `AmountChanger`, but for all of them: it goes through the definitions, and where it finds a placeholder it writes the value of the property.', 'Hace lo mismo que `AmountChanger`, pero para todas: recorre las definiciones, y donde encuentra un placeholder escribe el valor de la propiedad.'),
+      why: B('It does the same as `AmountChanger`, but for all of them: it goes through the definitions, and where it finds a placeholder it writes the value of the property.', 'Hace lo mismo que `AmountChanger`, pero para todas: recorre las definiciones, y donde encuentra un placeholder escribe el valor de la property.'),
       limit: B('A `@Value` is not written in the definition: it is on a field of your class. Another post processor takes care of it, and you will meet it in the last step.', 'Un `@Value` no está escrito en la definición: está en un campo de tu clase. De él se ocupa otro post processor, que vas a conocer en el último paso.'),
     },
     {
@@ -276,7 +276,7 @@ SPRING_LESSON('post-processors', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('Your object, because it is the one that the `@Bean` method returned', 'Tu objeto, porque es el que devolvió el método `@Bean`'),
         B('The other object, because it is the one that the container kept', 'El otro objeto, porque es el que guardó el contenedor'),
-        B('None: with two objects of the same type, the startup fails', 'Ninguno: con dos objetos del mismo tipo, el arranque falla'),
+        B('None: with two objects, the startup fails', 'Ninguno: con dos objetos, no arranca'),
       ],
       1,
       B('The bean is what the method returned. The container gives that object to everybody: to whoever asks for it with `getBean` and to whoever receives it by injection.', 'El bean es lo que devolvió el método. El contenedor le da ese objeto a todos: a quien lo pide con `getBean` y a quien lo recibe por inyección.'),
@@ -293,7 +293,7 @@ SPRING_LESSON('post-processors', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('A configuration class declares a `BeanFactoryPostProcessor` with a `@Bean` method that is not `static`. Its field with `@Value` is `null`, although the property exists. Why?', 'Una clase de configuración declara un `BeanFactoryPostProcessor` con un método `@Bean` que no es `static`. Su campo con `@Value` es `null`, aunque la propiedad existe. ¿Por qué?'),
+      B('A configuration class declares a `BeanFactoryPostProcessor` with a `@Bean` method that is not `static`. Its field with `@Value` is `null`, although the property exists. Why?', 'Una clase de configuración declara un `BeanFactoryPostProcessor` con un método `@Bean` que no es `static`. Su campo con `@Value` es `null`, aunque la property existe. ¿Por qué?'),
       [
         B('Because the post processor removed that value from the definition of the class', 'Porque el post processor sacó ese valor de la definición de la clase'),
         B('Because the class was created before the one that fills the `@Value` was there', 'Porque la clase se creó antes de que estuviera el que llena los `@Value`'),

@@ -9,7 +9,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     F(
       B('The code has the key; the file, the value', 'El código tiene la clave; el archivo, el valor'),
       [
-        M('The monthly fee changes, and the code should not change with it. The recipe has only the key, `fee.amount`; the number is in a file, `club.properties`. A key with its value is a property.', 'La cuota mensual cambia, y el código no debería cambiar con ella. En la receta está solo la clave, `fee.amount`; el número está en un archivo, `club.properties`. Una clave con su valor es una propiedad.', { mark: ['config:5', 'file:1'], at: 'file' }),
+        M('The monthly fee changes, and the code should not change with it. The recipe has only the key, `fee.amount`; the number is in a file, `club.properties`. A key with its value is a property.', 'La cuota mensual cambia, y el código no debería cambiar con ella. En la receta está solo la clave, `fee.amount`; el número está en un archivo, `club.properties`. Una clave con su valor es una property.', { mark: ['config:5', 'file:1'], at: 'file' }),
         M('`@PropertySource` names the file. At startup, Spring puts it in the `Environment`, the object of the context that you ask for a value by its key.', '`@PropertySource` nombra el archivo. Al arrancar, Spring lo pone en el `Environment`, el objeto del contexto al que se le pide un valor por su clave.', { go: ['club.properties', 'file', 'slot-file', 'orange'], add: [['card', 440, 154, 245, 54, 'club.properties', 'fee.amount=20', 'orange']], mark: ['config:1'], at: 'slot-file' }),
         M('To create `feeService` the container needs an amount. `@Value` says which key to look for, and the `Environment` answers 20.', 'Para crear `feeService`, el contenedor necesita un importe. `@Value` dice qué clave buscar, y el `Environment` contesta 20.', { go: ['20', 'slot-file', 'slot-fee', 'green'], add: [['inject', 562, 224, 562, 287, '20']], mark: ['config:5'], at: 'slot-fee' }),
         M('Nobody defined `fee.currency`. Its key brings a default after the colon, `EUR`, and that is what the bean receives.', 'Nadie definió `fee.currency`. Su clave trae un valor por defecto después de los dos puntos, `EUR`, y eso es lo que recibe el bean.', { go: ['EUR', 'config:6', 'slot-fee', 'orange'], add: [['bean', 'fee', 440, 290, 245, 'feeService', '20 EUR']], mark: ['config:6'], at: 'fee' }),
@@ -19,8 +19,8 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     F(
       B('A pile that is read from the top', 'Una pila que se lee desde arriba'),
       [
-        M('The file is not alone. The `Environment` keeps its sources in a pile, and two are always there: the system properties of Java and the environment variables of the machine. The file goes below them.', 'El archivo no está solo. El `Environment` guarda sus fuentes en una pila, y dos están siempre: las propiedades del sistema de Java y las variables de entorno de la máquina. El archivo va debajo de ellas.', { mark: ['sys', 'env', 'file'], at: 'env' }),
-        M('This time somebody starts the program with `-Dfee.amount=25`. That creates a system property, so the same key is now in two trays.', 'Esta vez alguien arranca el programa con `-Dfee.amount=25`. Eso crea una propiedad del sistema, así que ahora la misma clave está en dos bandejas.', { go: ['fee.amount=25', 'start:1', 'sys:1', 'orange'], mark: ['start:1', 'sys:1', 'file:1'], at: 'sys' }),
+        M('The file is not alone. The `Environment` keeps its sources in a pile, and two are always there: the system properties of Java and the environment variables of the machine. The file goes below them.', 'El archivo no está solo. El `Environment` guarda sus fuentes en una pila, y dos están siempre: las properties del sistema de Java y las variables de entorno de la máquina. El archivo va debajo de ellas.', { mark: ['sys', 'env', 'file'], at: 'env' }),
+        M('This time somebody starts the program with `-Dfee.amount=25`. That creates a system property, so the same key is now in two trays.', 'Esta vez alguien arranca el programa con `-Dfee.amount=25`. Eso crea una property del sistema, así que ahora la misma clave está en dos bandejas.', { go: ['fee.amount=25', 'start:1', 'sys:1', 'orange'], mark: ['start:1', 'sys:1', 'file:1'], at: 'sys' }),
         M('The container needs `fee.amount`. The `Environment` begins at the top, finds it in the first tray and stops looking.', 'El contenedor necesita `fee.amount`. El `Environment` empieza por arriba, la encuentra en la primera bandeja y deja de buscar.', { go: ['fee.amount', 'slot-fee', 'sys:1', 'blue'], mark: ['sys:1'], at: 'sys' }),
         M('The bean receives 25. The file still says 20: nobody changed it, and nobody read that line.', 'El bean recibe 25. El archivo sigue diciendo 20: nadie lo cambió, y nadie leyó esa línea.', { go: ['25', 'sys:1', 'slot-fee', 'green'], add: [['bean', 'fee', 437, 360, 220, 'feeService', '25 EUR'], ['inject', 547, 308, 547, 357, '25']], mark: ['sys:1'], at: 'fee' }),
       ],
@@ -40,7 +40,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
 
   model(k) {
     const { step, t, C } = k;
-    const title = t('EXTERNAL PROPERTIES', 'PROPIEDADES EXTERNAS');
+    const title = t('EXTERNAL PROPERTIES', 'PROPERTIES EXTERNAS');
 
     if (step === 0) {
       let s = k.heading(title, t('The key is in the code; the value, outside.', 'La clave está en el código; el valor, afuera.')) + k.moment('start');
@@ -73,7 +73,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       s += k.container('container', 365, 108, 360, 322);
       s += k.zone(375, 124, 340, 182, 'ENVIRONMENT', C.blue);
       s += k.sources(400, 149, 303, [
-        { id: 'sys', name: 'systemProperties', rows: where === 'system' ? [['fee.amount', '25']] : none, mark: touched && where === 'system' ? 1 : 0, info: t('The system properties of Java: what is given with -D when starting the program. They are looked at first.', 'Las propiedades del sistema de Java: lo que se pasa con -D al arrancar el programa. Se miran primero.') },
+        { id: 'sys', name: 'systemProperties', rows: where === 'system' ? [['fee.amount', '25']] : none, mark: touched && where === 'system' ? 1 : 0, info: t('The system properties of Java: what is given with -D when starting the program. They are looked at first.', 'Las properties del sistema de Java: lo que se pasa con -D al arrancar el programa. Se miran primero.') },
         { id: 'env', name: 'systemEnvironment', rows: where === 'env' ? [['FEE_AMOUNT', '30']] : none, mark: touched && where === 'env' ? 1 : 0, info: t('The environment variables. The key fee.amount is also looked for as FEE_AMOUNT.', 'Las variables de entorno. La clave fee.amount se busca también como FEE_AMOUNT.') },
         { id: 'file', name: 'club.properties', rows: [['fee.amount', '20']], mark: touched && where === 'file' ? 1 : 0, info: t('The file of the annotation. It is looked at when the two above do not have the key.', 'El archivo de la anotación. Se mira cuando las dos de arriba no tienen la clave.') },
       ]);
@@ -84,7 +84,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       } else {
         s += k.bean('slot-fee', 437, 360, 220, 'feeService', '', { state: 'ghost', info: t('The place of the bean, which is waiting for its value.', 'El lugar del bean, que espera su valor.') });
       }
-      k.toggle('where', 'Who else has the key', 'Quién más tiene la clave', [['system', 'A system property', 'Una propiedad del sistema'], ['env', 'An environment variable', 'Una variable de entorno'], ['file', 'Only the file', 'Solo el archivo']], where);
+      k.toggle('where', 'Who else has the key', 'Quién más tiene la clave', [['system', 'A system property', 'Una property del sistema'], ['env', 'An environment variable', 'Una variable de entorno'], ['file', 'Only the file', 'Solo el archivo']], where);
       return s;
     }
 
@@ -124,7 +124,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       scene: 0,
       run: 'fromFile',
       see: [T('The 20 of the file and the `EUR` of the default. The `Environment` does not have the currency, and there is no `PropertySourcesPlaceholderConfigurer`.', 'El 20 del archivo y el `EUR` del valor por defecto. El `Environment` no tiene la moneda, y no hay ningún `PropertySourcesPlaceholderConfigurer`.', 'Monthly fee: 20 EUR', 'fee.currency in the Environment: null', 'Configurers in the context: 0')],
-      why: B('`@PropertySource` added the file to the `Environment`, and the container looked there for each `${...}`. The default is written in the annotation: it is not one more property.', '`@PropertySource` sumó el archivo al `Environment`, y el contenedor buscó ahí cada `${...}`. El valor por defecto está escrito en la anotación: no es una propiedad más.'),
+      why: B('`@PropertySource` added the file to the `Environment`, and the container looked there for each `${...}`. The default is written in the annotation: it is not one more property.', '`@PropertySource` sumó el archivo al `Environment`, y el contenedor buscó ahí cada `${...}`. El valor por defecto está escrito en la anotación: no es una property más.'),
       limit: B('In the file, 20 is a text. It arrived as an `int` because the parameter asks for one and Spring knows how to convert it.', 'En el archivo, 20 es un texto. Llegó como un `int` porque el parámetro pide uno y Spring sabe convertirlo.'),
       change: {
         text: B('In `ClubConfig`, write the name of the file wrong: `classpath:clubs.properties`. Run it again.', 'En `ClubConfig`, escribí mal el nombre del archivo: `classpath:clubs.properties`. Volvé a correr.'),
@@ -140,19 +140,19 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       scene: 1,
       run: 'searchOrder',
       see: [T('Three, and the file is the last one. The two above do not have the key.', 'Tres, y el archivo es la última. Las dos de arriba no tienen la clave.', 'systemProperties: null', 'systemEnvironment: null', 'class path resource [club.properties]: 20')],
-      why: B('The `Environment` of an application like this one starts with those two sources, the system properties and the environment variables, in that order. What `@PropertySource` adds goes after them.', 'El `Environment` de una aplicación como esta empieza con esas dos fuentes, las propiedades del sistema y las variables de entorno, en ese orden. Lo que suma `@PropertySource` va después.'),
+      why: B('The `Environment` of an application like this one starts with those two sources, the system properties and the environment variables, in that order. What `@PropertySource` adds goes after them.', 'El `Environment` de una aplicación como esta empieza con esas dos fuentes, las properties del sistema y las variables de entorno, en ese orden. Lo que suma `@PropertySource` va después.'),
       limit: B('In a web application the pile does not start there: Spring adds more sources on top of those two.', 'En una aplicación web la pila no empieza ahí: Spring suma más fuentes arriba de esas dos.'),
     },
     {
       title: B('The same key, higher up', 'La misma clave, más arriba'),
-      text: B('Before starting the context, the experiment sets a system property. It has the effect of starting the program with `-Dfee.amount=25`. The file is not touched.', 'Antes de arrancar el contexto, el experimento define una propiedad del sistema. Tiene el efecto de arrancar el programa con `-Dfee.amount=25`. El archivo no se toca.'),
+      text: B('Before starting the context, the experiment sets a system property. It has the effect of starting the program with `-Dfee.amount=25`. The file is not touched.', 'Antes de arrancar el contexto, el experimento define una property del sistema. Tiene el efecto de arrancar el programa con `-Dfee.amount=25`. El archivo no se toca.'),
       open: ['ExternalPropertiesTest.java', 'club.properties'],
       predict: B('Two sources have the key. Which value will the bean receive?', 'Dos fuentes tienen la clave. ¿Qué valor va a recibir el bean?'),
       scene: 1,
       run: 'systemPropertyWins',
       see: [T('The two values are in the pile, and the bean received the one on top.', 'Los dos valores están en la pila, y el bean recibió el de arriba.', 'systemProperties: 25', 'systemEnvironment: null', 'class path resource [club.properties]: 20', 'Monthly fee: 25 EUR')],
       why: B('The search goes from top to bottom and ends at the first source that has the key. That is how you change a value for one run, without opening the file.', 'La búsqueda va de arriba hacia abajo y termina en la primera fuente que tiene la clave. Así se cambia un valor para una sola corrida, sin abrir el archivo.'),
-      limit: B('A system property belongs to the whole program, not to one context. That is why the test class removes it after each experiment.', 'Una propiedad del sistema es de todo el programa, no de un contexto. Por eso la clase de test la borra después de cada experimento.'),
+      limit: B('A system property belongs to the whole program, not to one context. That is why the test class removes it after each experiment.', 'Una property del sistema es de todo el programa, no de un contexto. Por eso la clase de test la borra después de cada experimento.'),
       change: {
         text: B('In this experiment, move the line of `System.setProperty` to the first line inside the `try`, when the context has already started. Run it again.', 'En este experimento, mové la línea de `System.setProperty` a la primera línea adentro del `try`, cuando el contexto ya arrancó. Volvé a correr.'),
         result: B('The pile already says 25, but the fee is still 20, and it ends with `FAILED`. The bean received its value when it was created, and nobody gives it another one.', 'La pila ya dice 25, pero la cuota sigue en 20, y termina con `FAILED`. El bean recibió su valor cuando se creó, y nadie le da otro.'),
@@ -217,7 +217,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
 
   takeaway: B(
     'The code has the key and the value lives outside. The `Environment` looks for it in a pile of sources, from the top: system properties, environment variables and then your files. The first one that has it wins. `@Value` passes it to the bean when it is created, and a default covers the key that nobody has.',
-    'El código tiene la clave y el valor vive afuera. El `Environment` lo busca en una pila de fuentes, desde arriba: propiedades del sistema, variables de entorno y después tus archivos. Gana la primera que lo tiene. `@Value` se lo pasa al bean cuando se crea, y un valor por defecto cubre lo que falta.',
+    'El código tiene la clave y el valor vive afuera. El `Environment` lo busca en una pila de fuentes, desde arriba: properties del sistema, variables de entorno y después tus archivos. Gana la primera que lo tiene. `@Value` se lo pasa al bean cuando se crea, y un valor por defecto cubre lo que falta.',
   ),
 
   source: ['Spring Framework 5.3 · PropertySource Abstraction', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#beans-property-source-abstraction'],
@@ -225,25 +225,25 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
   terms: [
     {
       id: 'property',
-      short: B('A key with its value, both written as text and outside the code: `fee.amount=20`.', 'Una clave con su valor, los dos escritos como texto y afuera del código: `fee.amount=20`.'),
-      more: B('A system property is one that the Java program receives when it starts, with `-D`, or that the code sets with `System.setProperty`.', 'Una propiedad del sistema es la que el programa Java recibe al arrancar, con `-D`, o la que define el código con `System.setProperty`.'),
-      match: { en: ['property', 'properties', 'system property', 'system properties'], es: ['propiedad', 'propiedades', 'propiedad del sistema', 'propiedades del sistema'] },
+      short: B('A key with its value, both written as text and outside the code: `fee.amount=20`.', 'Una clave con su valor, los dos escritos como texto y afuera del código: `fee.amount=20`. En español, «propiedad».'),
+      more: B('A system property is one that the Java program receives when it starts, with `-D`, or that the code sets with `System.setProperty`.', 'Una property del sistema es la que el programa Java recibe al arrancar, con `-D`, o la que define el código con `System.setProperty`.'),
+      match: { en: ['property', 'properties', 'system property', 'system properties'], es: ['property', 'properties', 'property del sistema', 'properties del sistema'] },
       see: ['property-source', 'environment', 'value'],
       scene: 0,
     },
     {
       id: 'environment',
-      short: B('The object of the context that you ask for a property by its key. It looks for it in its sources, in order.', 'El objeto del contexto al que se le pide una propiedad por su clave. La busca en sus fuentes, en orden.'),
-      more: B('The context has it from the beginning, with two sources, the system properties and the environment variables; in a web application it has more. It answers `null` when no source has the key.', 'El contexto lo tiene desde el principio, con dos fuentes, las propiedades del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave.'),
+      short: B('The object of the context that you ask for a property by its key. It looks for it in its sources, in order.', 'El objeto del contexto al que se le pide una property por su clave. La busca en sus fuentes, en orden.'),
+      more: B('The context has it from the beginning, with two sources, the system properties and the environment variables; in a web application it has more. It answers `null` when no source has the key.', 'El contexto lo tiene desde el principio, con dos fuentes, las properties del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave.'),
       match: { en: ['Environment'], es: ['Environment'] },
       see: ['property-source', 'property', 'application-context'],
       scene: 1,
     },
     {
       id: 'property-source',
-      short: B('A place from which the `Environment` takes properties: a file, the system properties or the environment variables.', 'Un lugar del que el `Environment` saca propiedades: un archivo, las propiedades del sistema o las variables de entorno.'),
+      short: B('A place from which the `Environment` takes properties: a file, the system properties or the environment variables.', 'Un lugar del que el `Environment` saca properties: un archivo, las properties del sistema o las variables de entorno. En español, «fuente de propiedades».'),
       more: B('The annotation `@PropertySource` adds a file as one more source, below those of the system. With two files, the last one that is declared goes above the other.', 'La anotación `@PropertySource` suma un archivo como una fuente más, debajo de las del sistema. Con dos archivos, el último que se declara va arriba del otro.'),
-      match: { en: ['property source', 'property sources', '@PropertySource'], es: ['fuente de propiedades', 'fuentes de propiedades', '@PropertySource'] },
+      match: { en: ['property source', 'property sources', '@PropertySource'], es: ['property source', 'property sources', '@PropertySource'] },
       see: ['environment', 'property'],
       figure: fig((t) => svg(360, 124,
         label(8, 16, t('It is looked for from the top', 'Se busca desde arriba'), 'gl-s') +
@@ -253,7 +253,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     },
     {
       id: 'value',
-      short: B('The annotation that says which value a parameter or a field receives. With `${fee.amount}`, the one of that property.', 'La anotación que dice qué valor recibe un parámetro o un campo. Con `${fee.amount}`, el de esa propiedad.'),
+      short: B('The annotation that says which value a parameter or a field receives. With `${fee.amount}`, the one of that property.', 'La anotación que dice qué valor recibe un parámetro o un campo. Con `${fee.amount}`, el de esa property.'),
       more: B('The value arrives when the bean is created, converted to the type that was asked for. After a colon goes a default: `${fee.currency:EUR}`.', 'El valor llega cuando se crea el bean, convertido al tipo que se pidió. Después de dos puntos va un valor por defecto: `${fee.currency:EUR}`.'),
       match: { en: ['@Value'], es: ['@Value'] },
       see: ['property', 'environment', 'placeholder'],
@@ -262,7 +262,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
     {
       id: 'placeholder',
       term: B('Placeholder', 'Placeholder'),
-      short: B('A `${key}` inside a text, which Spring replaces with the value of that property.', 'Un `${clave}` adentro de un texto, que Spring reemplaza por el valor de esa propiedad.'),
+      short: B('A `${key}` inside a text, which Spring replaces with the value of that property.', 'Un `${clave}` adentro de un texto, que Spring reemplaza por el valor de esa property. En español, «marcador de posición».'),
       more: B('If no source has the key and there is no default, the text stays as it is, unless the context has a `PropertySourcesPlaceholderConfigurer`: then the startup fails.', 'Si ninguna fuente tiene la clave y no hay valor por defecto, el texto queda como está, salvo que el contexto tenga un `PropertySourcesPlaceholderConfigurer`: ahí falla el arranque.'),
       match: { en: ['placeholder', 'placeholders'], es: ['placeholder', 'placeholders'] },
       see: ['value', 'placeholder-configurer'],
@@ -285,10 +285,10 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       [
         B('25, because that source is looked at first', '25, porque esa fuente se mira primero'),
         B('20, because the configuration names that file', '20, porque la configuración nombra ese archivo'),
-        B('20, because the file is read later and replaces it', '20, porque el archivo se lee después y la reemplaza'),
+        B('20, because the file is read later', '20, porque se lee después'),
       ],
       0,
-      B('The `Environment` looks from the top, and the system properties are above the files. The search ends at the first source that has the key.', 'El `Environment` busca desde arriba, y las propiedades del sistema están arriba de los archivos. La búsqueda termina en la primera fuente que tiene la clave.'),
+      B('The `Environment` looks from the top, and the system properties are above the files. The search ends at the first source that has the key.', 'El `Environment` busca desde arriba, y las properties del sistema están arriba de los archivos. La búsqueda termina en la primera fuente que tiene la clave.'),
       [
         null,
         B('The configuration class adds the file to the pile, but `@Value` does not say from which source to take the key.', 'La clase de configuración suma el archivo a la pila, pero `@Value` no dice de qué fuente sacar la clave.'),
@@ -298,7 +298,7 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
         2,
         at('In the office of the club there is a pile of papers. Whoever answers the phone reads it from the top.', 'En la secretaría del club hay una pila de papeles. Quien atiende el teléfono la lee desde arriba.', { s1: P.B(190, 14, 260, 44, ['Note of today', 'Nota de hoy'], '', ['the pool closes at 18', 'la pileta cierra a las 18']), s2: P.B(190, 64, 260, 44, ['Notice of the bar', 'Aviso de la cantina'], '', ['nothing about the pool', 'nada de la pileta']), s3: P.B(190, 114, 260, 44, ['Rules of the club', 'Reglamento del club'], '', ['the pool closes at 22', 'la pileta cierra a las 22']) }),
         at('A member calls and asks at what time the pool closes. Two of the papers say it, and they do not agree.', 'Llama un socio y pregunta a qué hora cierra la pileta. Dos de los papeles lo dicen, y no coinciden.', { a: P.A(150, 20, 150, 152, 'hot'), ...P.Q(['What does the member hear?', '¿Qué le contestan al socio?'], 'hot', 200) }),
-        at('At 18. The rules still say 22, but nobody got that far. The note is the system property, and the rules are the file.', 'A las 18. El reglamento sigue diciendo 22, pero nadie llegó hasta ahí. La nota es la propiedad del sistema, y el reglamento es el archivo.', { a: P.A(150, 20, 150, 50, 'ok'), s1: P.B(190, 14, 260, 44, ['Note of today', 'Nota de hoy'], 'ok', ['the pool closes at 18', 'la pileta cierra a las 18']), s2: P.B(190, 64, 260, 44, ['Notice of the bar', 'Aviso de la cantina'], 'dim', ['nothing about the pool', 'nada de la pileta']), s3: P.B(190, 114, 260, 44, ['Rules of the club', 'Reglamento del club'], 'dim', ['the pool closes at 22', 'la pileta cierra a las 22']), ...P.Q(['the first one that says it', 'el primero que lo dice'], 'ok', 200) }),
+        at('At 18. The rules still say 22, but nobody got that far. The note is the system property, and the rules are the file.', 'A las 18. El reglamento sigue diciendo 22, pero nadie llegó hasta ahí. La nota es la property del sistema, y el reglamento es el archivo.', { a: P.A(150, 20, 150, 50, 'ok'), s1: P.B(190, 14, 260, 44, ['Note of today', 'Nota de hoy'], 'ok', ['the pool closes at 18', 'la pileta cierra a las 18']), s2: P.B(190, 64, 260, 44, ['Notice of the bar', 'Aviso de la cantina'], 'dim', ['nothing about the pool', 'nada de la pileta']), s3: P.B(190, 114, 260, 44, ['Rules of the club', 'Reglamento del club'], 'dim', ['the pool closes at 22', 'la pileta cierra a las 22']), ...P.Q(['the first one that says it', 'el primero que lo dice'], 'ok', 200) }),
       ),
     ),
     Q(
@@ -323,9 +323,9 @@ SPRING_LESSON('external-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, 
       ),
     ),
     Q(
-      B('The context started and `feeService` received 20 through `@Value`. Later, the program itself sets the system property `fee.amount` to 25. Which amount does `feeService` have now?', 'El contexto arrancó y `feeService` recibió 20 por `@Value`. Más tarde, el mismo programa pone la propiedad del sistema `fee.amount` en 25. ¿Qué importe tiene ahora `feeService`?'),
+      B('The context started and `feeService` received 20 through `@Value`. Later, the program itself sets the system property `fee.amount` to 25. Which amount does `feeService` have now?', 'El contexto arrancó y `feeService` recibió 20 por `@Value`. Más tarde, el mismo programa pone la property del sistema `fee.amount` en 25. ¿Qué importe tiene ahora `feeService`?'),
       [
-        B('25, because it asks the `Environment` each time', '25, porque le pregunta al `Environment` cada vez'),
+        B('25, because it asks again each time', '25, porque pregunta cada vez'),
         B('25, because the `Environment` tells it about the change', '25, porque el `Environment` le avisa del cambio'),
         B('20, the one that it received when it was created', '20, el que recibió cuando se creó'),
       ],
@@ -443,7 +443,7 @@ window.SPRING_CODE['external-properties'] = {
  "names": {
   "property": {
    "en": "Property",
-   "es": "Propiedad"
+   "es": "Property"
   },
   "environment": {
    "en": "Environment",
@@ -451,7 +451,7 @@ window.SPRING_CODE['external-properties'] = {
   },
   "property-source": {
    "en": "Property source",
-   "es": "Fuente de propiedades"
+   "es": "Property source"
   },
   "value": {
    "en": "@Value",

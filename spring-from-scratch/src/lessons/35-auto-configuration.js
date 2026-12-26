@@ -10,7 +10,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         M('Boot brings a file with a list: the names of 131 configuration classes. `@EnableAutoConfiguration`, which comes inside `@SpringBootApplication`, makes it read that list at startup.', 'Boot trae un archivo con una lista: los nombres de 131 clases de configuración. `@EnableAutoConfiguration`, que viene adentro de `@SpringBootApplication`, hace que lea esa lista al arrancar.', { go: [B('read it', 'leela'), 'app:1', 'list', 'blue'], mark: ['app:1', 'list'], at: 'list' }),
         M('They are candidates, and nothing more. Each one is a common configuration class, like yours. Almost all of them have something added: a condition that says what they need to apply.', 'Son candidatas, y nada más. Cada una es una clase de configuración común, como las tuyas. Casi todas llevan un agregado: una condición que dice qué necesitan para aplicarse.', { go: [B('names', 'nombres'), 'list', 'aop', 'blue'], mark: ['aop:1', 'servlet:1', 'ds:1', 'jdbc:1'], at: 'servlet' }),
-        M('The first one looks at a property. Nobody wrote `spring.aop.auto=false`, so yes. The second one looks for a class, `DispatcherServlet`: this club has no web libraries, so no.', 'La primera mira una propiedad. Nadie escribió `spring.aop.auto=false`, así que sí. La segunda busca una clase, `DispatcherServlet`: este club no tiene bibliotecas web, así que no.', { add: [['chip', 682, 93, B('yes', 'sí'), 'mint'], ['chip', 682, 150, 'no', 'fail']], mark: ['aop:1', 'servlet:1'], at: 'aop' }),
+        M('The first one looks at a property. Nobody wrote `spring.aop.auto=false`, so yes. The second one looks for a class, `DispatcherServlet`: this club has no web libraries, so no.', 'La primera mira una property. Nadie escribió `spring.aop.auto=false`, así que sí. La segunda busca una clase, `DispatcherServlet`: este club no tiene bibliotecas web, así que no.', { add: [['chip', 682, 93, B('yes', 'sí'), 'mint'], ['chip', 682, 150, 'no', 'fail']], mark: ['aop:1', 'servlet:1'], at: 'aop' }),
         M('There is `spring-jdbc`, but no database. `EmbeddedDatabaseConfiguration`, a class inside `DataSourceAutoConfiguration`, does not apply: no `DataSource`. The last one asks for that bean: no again.', 'Está `spring-jdbc`, pero ninguna base. `EmbeddedDatabaseConfiguration`, una clase de adentro de `DataSourceAutoConfiguration`, no se aplica: no hay `DataSource`. La última pide ese bean: otra vez no.', { go: [B('a database?', '¿una base?'), 'ds:1', 'pom', 'blue'], add: [['chip', 682, 207, 'no', 'fail'], ['chip', 682, 264, 'no', 'fail']], mark: ['slot-ds', 'slot-jdbc'], at: 'jdbc' }),
       ],
       B('A condition that is not met is not an error: the application starts, and says nothing about it. You find out when something asks for the bean that is missing.', 'Una condición que no se cumple no es un error: la aplicación arranca, y no dice nada. Te enterás cuando algo pide el bean que falta.'),
@@ -29,8 +29,8 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('One of your own', 'Una propia'),
       [
         M('Several clubs share a library that prints receipts. It brings a list too, with one name, and Boot joins it to its own: 131 and one more.', 'Varios clubes comparten una biblioteca que imprime recibos. También trae una lista, con un solo nombre, y Boot la junta con la suya: 131 y una más.', { go: [B('one more', 'una más'), 'factories:2', 'auto:2', 'orange'], mark: ['factories:2'], at: 'factories' }),
-        M('Its first condition is a property, to switch it off: `club.receipts.enabled=false`. Nobody wrote it, and here a property that is missing counts as a yes.', 'Su primera condición es una propiedad, para apagarla: `club.receipts.enabled=false`. Nadie la escribió, y acá una propiedad que falta cuenta como un sí.', { mark: ['auto:1'], at: 'auto' }),
-        M('Boot leaves the auto-configurations for the end: first it registers everything that the club declared. Is there a `ReceiptPrinter` there? No.', 'Boot deja las auto-configuraciones para el final: primero registra todo lo que declaró el club. ¿Hay ahí un `ReceiptPrinter`? No.', { go: [B('is there one?', '¿hay uno?'), 'auto:4', 'slot-own', 'blue'], mark: ['auto:4', 'slot-own'], at: 'slot-own' }),
+        M('Its first condition is a property, to switch it off: `club.receipts.enabled=false`. Nobody wrote it, and here a property that is missing counts as a yes.', 'Su primera condición es una property, para apagarla: `club.receipts.enabled=false`. Nadie la escribió, y acá una property que falta cuenta como un sí.', { mark: ['auto:1'], at: 'auto' }),
+        M('Boot leaves the auto-configurations for the end: first it registers everything that the club declared. Is there a `ReceiptPrinter` there? No.', 'Boot deja las auto-configurations para el final: primero registra todo lo que declaró el club. ¿Hay ahí un `ReceiptPrinter`? No.', { go: [B('is there one?', '¿hay uno?'), 'auto:4', 'slot-own', 'blue'], mark: ['auto:4', 'slot-own'], at: 'slot-own' }),
         M('That is what `@ConditionalOnMissingBean` asks for: no bean of that type yet. The method counts, and the bean goes in. The club only added the library.', 'Eso es lo que pide `@ConditionalOnMissingBean`: que falte. El método vale, y el bean entra. El club solo agregó la biblioteca.', { go: ['receiptPrinter', 'auto:5', 'slot-lib', 'orange'], add: [['bean', 'printer', 410, 282, 290, 'receiptPrinter', 'ReceiptPrinter']], at: 'printer' }),
       ],
       B('It works because Boot evaluates it at the end. In a common configuration class of yours, `@ConditionalOnMissingBean` answers with what was registered up to that moment, and that depends on the order.', 'Funciona porque Boot la evalúa al final. En una clase de configuración común, tuya, `@ConditionalOnMissingBean` contesta con lo que se registró hasta ese momento, y eso depende del orden.'),
@@ -44,7 +44,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       t('The same questions, with one more library.', 'Las mismas preguntas, con una biblioteca más.'),
       t('The library offers; your bean goes first.', 'La biblioteca ofrece; tu bean va primero.'),
     ];
-    let s = k.heading(t('AUTO-CONFIGURATION', 'AUTO-CONFIGURACIÓN'), claims[step]) + k.moment('start');
+    let s = k.heading(t('AUTO-CONFIGURATION', 'AUTO-CONFIGURATION'), claims[step]) + k.moment('start');
 
     // One entry of the conditions report: the class, by its short name, and the condition that this lesson
     // looks at. Three of them live inside an auto-configuration, and their info says inside which one.
@@ -66,7 +66,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         color: C.blue,
         info: t('The list, shortened: it comes inside the jar of Boot, with the full name of each class.', 'La lista, abreviada: viene adentro del jar de Boot, con el nombre completo de cada clase.'),
       });
-      s += row(0, 'aop', 'AopAutoConfiguration', '@ConditionalOnProperty("spring.aop.auto")', t('It looks at a property. If it is not written, it counts as true.', 'Mira una propiedad. Si no está escrita, cuenta como true.'));
+      s += row(0, 'aop', 'AopAutoConfiguration', '@ConditionalOnProperty("spring.aop.auto")', t('It looks at a property. If it is not written, it counts as true.', 'Mira una property. Si no está escrita, cuenta como true.'));
       s += row(1, 'servlet', 'DispatcherServletAutoConfiguration', '@ConditionalOnClass(DispatcherServlet.class)', t('It looks for a class among the libraries of the application.', 'Busca una clase entre las bibliotecas de la aplicación.'));
       s += row(2, 'ds', 'EmbeddedDatabaseConfiguration', embedded, about.ds);
       s += row(3, 'jdbc', 'JdbcTemplateAutoConfiguration', '@ConditionalOnSingleCandidate(DataSource.class)', about.jdbc);
@@ -114,7 +114,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     s += k.container('container', 385, 108, 340, 286);
     s += k.txt(410, 154, t('First, the beans of the club', 'Primero, los beans del club'), 13, C.orange, 'start', 'font-weight="650"');
     s += k.bean('slot-own', 410, 166, 290, own ? 'clubPrinter' : t('no ReceiptPrinter', 'ningún ReceiptPrinter'), '', { state: 'ghost', info: t('The place of a printer declared by the club.', 'El lugar de una impresora declarada por el club.') });
-    s += k.txt(410, 270, t('Then, the auto-configurations', 'Después, las auto-configuraciones'), 13, C.blue, 'start', 'font-weight="650"');
+    s += k.txt(410, 270, t('Then, the auto-configurations', 'Después, las auto-configurations'), 13, C.blue, 'start', 'font-weight="650"');
     s += k.bean('slot-lib', 410, 282, 290, 'receiptPrinter', '', { state: 'ghost', info: t('The place of the printer of the library.', 'El lugar de la impresora de la biblioteca.') });
     if (own)
       k.story([
@@ -151,8 +151,8 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         T('Each entry says whether everything was met and, below, what each condition found.', 'Cada entrada dice si se cumplió todo y, abajo, qué encontró cada condición.', 'DispatcherServletAutoConfiguration: false', "  @ConditionalOnClass did not find required class 'DispatcherServlet'", 'AopAutoConfiguration: true', '  @ConditionalOnProperty (spring.aop.auto=true) matched', 'EnableTransactionManagementConfiguration: true', "  @ConditionalOnBean (types: TransactionManager; SearchStrategy: all) found bean 'transactionManager'", '  @ConditionalOnMissingBean (types: AbstractTransactionManagementConfiguration; SearchStrategy: all) did not find any beans'),
         I('Among the lines of the log there is a long block, `CONDITIONS EVALUATION REPORT`, with two big parts: `Positive matches` and `Negative matches`.', 'Entre las líneas del log hay un bloque largo, `CONDITIONS EVALUATION REPORT`, con dos partes grandes: `Positive matches` y `Negative matches`.'),
       ],
-      why: B('They are four kinds of condition: a class, a property, a bean that is there and a bean that is missing. For the last one, «did not find any beans» is good news.', 'Son cuatro clases de condición: una clase, una propiedad, un bean que está y un bean que falta. Para la última, «did not find any beans» es una buena noticia.'),
-      limit: B('The report says what Boot decided in this startup. With other libraries or other properties, it is another report. And a `true` speaks only for that class: the classes inside it have their own entries.', 'El informe cuenta lo que Boot decidió en este arranque. Con otras bibliotecas u otras propiedades, es otro informe. Y un `true` habla solo de esa clase: las clases de adentro tienen sus propias entradas.'),
+      why: B('They are four kinds of condition: a class, a property, a bean that is there and a bean that is missing. For the last one, «did not find any beans» is good news.', 'Son cuatro clases de condición: una clase, una property, un bean que está y un bean que falta. Para la última, «did not find any beans» es una buena noticia.'),
+      limit: B('The report says what Boot decided in this startup. With other libraries or other properties, it is another report. And a `true` speaks only for that class: the classes inside it have their own entries.', 'El informe cuenta lo que Boot decidió en este arranque. Con otras bibliotecas u otras properties, es otro informe. Y un `true` habla solo de esa clase: las clases de adentro tienen sus propias entradas.'),
     },
     {
       title: B('Without a database', 'Sin una base'),
@@ -173,7 +173,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 1,
       run: 'withDatabase',
       see: [T('The three are there, declared by classes of Boot, and the database answers.', 'Están los tres, declarados por clases de Boot, y la base contesta.', 'DataSourceAutoConfiguration: true', 'EmbeddedDatabaseConfiguration: true', '  EmbeddedDataSource found embedded database H2', 'dataSource: EmbeddedDataSourceConfiguration', 'jdbcTemplate: JdbcTemplateConfiguration', 'transactionManager: DataSourceTransactionManagerAutoConfiguration', 'Three fees of 20: 60')],
-      why: B('None. The condition found H2, and from there the answers followed one another. Two of these names do not end in `AutoConfiguration` because they are classes that an auto-configuration imports. With a connection pool among the libraries, another class would declare the `dataSource`.', 'Ninguna. La condición encontró a H2, y de ahí en más las respuestas se encadenaron. Dos de estos nombres no terminan en `AutoConfiguration` porque son clases que importa una auto-configuración. Con un pool de conexiones entre las bibliotecas, el `dataSource` lo declararía otra clase.'),
+      why: B('None. The condition found H2, and from there the answers followed one another. Two of these names do not end in `AutoConfiguration` because they are classes that an auto-configuration imports. With a connection pool among the libraries, another class would declare the `dataSource`.', 'Ninguna. La condición encontró a H2, y de ahí en más las respuestas se encadenaron. Dos de estos nombres no terminan en `AutoConfiguration` porque son clases que importa una auto-configuration. Con un pool de conexiones entre las bibliotecas, el `dataSource` lo declararía otra clase.'),
       limit: B('This database lives in memory and starts empty: it is good for learning and testing. For a real database, you have to tell Boot where it is.', 'Esta base vive en memoria y arranca vacía: sirve para aprender y para probar. Para una de verdad, hay que decirle a Boot dónde está.'),
       change: {
         text: B('In `pom.xml`, delete the whole `<dependency>` of `h2` and run it again. In an IDE, reload the Maven project first.', 'En `pom.xml`, borrá la `<dependency>` de `h2` entera y volvé a correr. En un IDE, recargá antes el proyecto Maven.'),
@@ -182,7 +182,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       },
     },
     {
-      title: B('An auto-configuration of your own', 'Una auto-configuración propia'),
+      title: B('An auto-configuration of your own', 'Una auto-configuration propia'),
       text: B('`ReceiptAutoConfiguration` is a configuration class with two conditions, and its name is in `spring.factories`. It lives in another package, `receipts`, so the component scanning of the club, which starts from `app`, does not reach it.', '`ReceiptAutoConfiguration` es una clase de configuración con dos condiciones, y su nombre está en `spring.factories`. Vive en otro paquete, `receipts`, así que el component scanning del club, que sale de `app`, no llega hasta ella.'),
       open: ['ReceiptAutoConfiguration.java', 'spring.factories', 'ReceiptPrinter.java', 'ClubApplication.java'],
       predict: B('The club never names `ReceiptPrinter`. Will the context have one?', 'El club nunca nombra a `ReceiptPrinter`. ¿El contexto va a tener uno?'),
@@ -228,7 +228,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   takeaway: B(
     'An auto-configuration is a common configuration class, almost always with conditions. Boot reads its name from a list, and at startup, after registering your beans, evaluates what it asks for: a class, a property, a bean that is there or one that is missing. The conditions report says what each one answered.',
-    'Una auto-configuración es una clase de configuración común, casi siempre con condiciones. Boot lee su nombre de una lista y, al arrancar, después de registrar tus beans, evalúa lo que pide: una clase, una propiedad, un bean que está o uno que falta. El informe de condiciones dice qué contestó cada una.',
+    'Una auto-configuration es una clase de configuración común, casi siempre con condiciones. Boot lee su nombre de una lista y, al arrancar, después de registrar tus beans, evalúa lo que pide: una clase, una property, un bean que está o uno que falta. El informe de condiciones dice qué contestó cada una.',
   ),
 
   source: ['Spring Boot 2.5 · Creating Your Own Auto-configuration', 'https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/features.html#features.developing-auto-configuration'],
@@ -237,7 +237,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     since: '2.7',
     text: B(
       'Since Spring Boot 2.7, the list goes in another file, `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, with one name on each line. Since 3.0 it is the only one: an auto-configuration that is only in `spring.factories` is no longer found. Since 4.0, as its migration guide says, the auto-configurations come in separate modules, such as `spring-boot-jdbc`: where the library alone was enough, you may also need its starter or its module.',
-      'Desde Spring Boot 2.7, la lista va en otro archivo, `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, con un nombre por línea. Desde 3.0 es el único: una auto-configuración que está solo en `spring.factories` ya no se encuentra. Desde 4.0, como dice su guía de migración, las auto-configuraciones vienen en módulos separados, como `spring-boot-jdbc`: donde alcanzaba con la biblioteca, puede hacer falta además su starter o su módulo.',
+      'Desde Spring Boot 2.7, la lista va en otro archivo, `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, con un nombre por línea. Desde 3.0 es el único: una auto-configuration que está solo en `spring.factories` ya no se encuentra. Desde 4.0, como dice su guía de migración, las auto-configurations vienen en módulos separados, como `spring-boot-jdbc`: donde alcanzaba con la biblioteca, puede hacer falta además su starter o su módulo.',
     ),
     source: ['Spring Boot 3.0 Migration Guide · Auto-configuration Files', 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide#auto-configuration-files'],
   },
@@ -245,15 +245,15 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'auto-configuration',
-      short: B('A configuration class that Boot, or a library, offers to every application, and that applies only if its conditions are met.', 'Una clase de configuración que Boot, o una biblioteca, le ofrece a toda aplicación, y que se aplica solo si se cumplen sus condiciones.'),
+      short: B('A configuration class that Boot, or a library, offers to every application, and that applies only if its conditions are met.', 'Una clase de configuración que Boot, o una biblioteca, le ofrece a toda aplicación, y que se aplica solo si se cumplen sus condiciones. En español, «auto-configuración».'),
       more: B('Boot 2.5 finds them by name, in the `META-INF/spring.factories` files, and evaluates them after your own configuration.', 'Boot 2.5 las encuentra por su nombre, en los archivos `META-INF/spring.factories`, y las evalúa después de tu propia configuración.'),
-      match: { en: ['auto-configuration', 'auto-configurations'], es: ['auto-configuración', 'auto-configuraciones'] },
+      match: { en: ['auto-configuration', 'auto-configurations'], es: ['auto-configuration', 'auto-configurations'] },
       see: ['condition', 'configuration'],
       scene: 0,
     },
     {
       id: 'condition',
-      short: B('What a configuration class or a `@Bean` method asks for in order to count: a class, a property, a bean that is there or one that is missing.', 'Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una propiedad, un bean que está o uno que falta.'),
+      short: B('What a configuration class or a `@Bean` method asks for in order to count: a class, a property, a bean that is there or one that is missing.', 'Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una property, un bean que está o uno que falta.'),
       more: B('It is written with an annotation, such as `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` or `@ConditionalOnMissingBean`. `@ConditionalOnSingleCandidate` asks for a bean that is the only one of its type, or the preferred one. If there are several conditions, all of them have to be met.', 'Se escribe con una anotación, como `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` o `@ConditionalOnMissingBean`. `@ConditionalOnSingleCandidate` pide un bean que sea el único de su tipo, o el preferido. Si hay varias condiciones, se tienen que cumplir todas.'),
       match: { en: ['condition', 'conditions'], es: ['condición', 'condiciones'] },
       see: ['auto-configuration', 'conditions-report'],
@@ -272,7 +272,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   quiz: [
     Q(
-      B('What is an auto-configuration of Spring Boot?', '¿Qué es una auto-configuración de Spring Boot?'),
+      B('What is an auto-configuration of Spring Boot?', '¿Qué es una auto-configuration de Spring Boot?'),
       [
         B('Code that Boot generates at startup for each library that it finds', 'Código que Boot genera al arrancar para cada biblioteca que encuentra'),
         B('A configuration class that applies only if its conditions are met', 'Una clase de configuración que se aplica solo si se cumplen sus condiciones'),
@@ -283,24 +283,24 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('Nothing is generated: you opened one, `ReceiptAutoConfiguration`, and it was already written. At startup Boot only decides whether it counts.', 'No se genera nada: abriste una, `ReceiptAutoConfiguration`, y ya estaba escrita. Al arrancar, Boot solo decide si vale.'),
         null,
-        B('Your file is not touched. A property can switch an auto-configuration on or off, but what it brings are beans.', 'Tu archivo no se toca. Una propiedad puede prender o apagar una auto-configuración, pero lo que trae son beans.'),
+        B('Your file is not touched. A property can switch an auto-configuration on or off, but what it brings are beans.', 'Tu archivo no se toca. Una property puede prender o apagar una auto-configuration, pero lo que trae son beans.'),
       ],
       tip(
         2,
         at('On the door of a wardrobe there is a list for any trip. Somebody wrote it years ago, and next to each thing it says when.', 'En la puerta de un ropero hay una lista para cualquier viaje. Alguien la escribió hace años, y al lado de cada cosa dice cuándo.', { a: P.B(40, 30, 250, 40, ['sunscreen: if there is a beach', 'protector: si hay playa']), b: P.B(40, 80, 250, 40, ['chains: if there is snow', 'cadenas: si hay nieve']), c: P.B(40, 130, 250, 40, ['a tent: if there is no hotel', 'carpa: si no hay hotel']) }),
         at('This trip is to the beach, with the hotel booked. You read the list from top to bottom, with the suitcase open.', 'Este viaje es a la playa, con el hotel reservado. Leés la lista de arriba abajo, con la valija abierta.', { trip: P.R(390, 34, ['beach, with a hotel', 'playa, con hotel'], 'gold', 180), bag: P.L(370, 80, 220, 90), ...P.Q(['How much of the list goes into the suitcase?', '¿Cuánto de la lista va a la valija?'], 'hot', 204) }),
-        at('Only the sunscreen. The list was written before and did not change; the trip answered. Each line is an auto-configuration, and its «if» is the condition.', 'Solo el protector. La lista estaba escrita de antes y no cambió; contestó el viaje. Cada línea es una auto-configuración, y su «si» es la condición.', { a: P.B(40, 30, 250, 40, ['sunscreen: if there is a beach', 'protector: si hay playa'], 'ok'), b: P.B(40, 80, 250, 40, ['chains: if there is snow', 'cadenas: si hay nieve'], 'dim'), c: P.B(40, 130, 250, 40, ['a tent: if there is no hotel', 'carpa: si no hay hotel'], 'dim'), sun: P.R(420, 112, ['sunscreen', 'protector'], 'ok', 120), ...P.Q(['written before, decided today', 'escrita antes, decidida hoy'], 'ok', 204) }),
+        at('Only the sunscreen. The list was written before and did not change; the trip answered. Each line is an auto-configuration, and its «if» is the condition.', 'Solo el protector. La lista estaba escrita de antes y no cambió; contestó el viaje. Cada línea es una auto-configuration, y su «si» es la condición.', { a: P.B(40, 30, 250, 40, ['sunscreen: if there is a beach', 'protector: si hay playa'], 'ok'), b: P.B(40, 80, 250, 40, ['chains: if there is snow', 'cadenas: si hay nieve'], 'dim'), c: P.B(40, 130, 250, 40, ['a tent: if there is no hotel', 'carpa: si no hay hotel'], 'dim'), sun: P.R(420, 112, ['sunscreen', 'protector'], 'ok', 120), ...P.Q(['written before, decided today', 'escrita antes, decidida hoy'], 'ok', 204) }),
       ),
     ),
     Q(
       B('The club has `spring-jdbc` alone, without a connection pool, and H2 in its `pom.xml`. It declares nothing about databases. Somebody takes out H2, and nobody was using those beans. What happens at the next startup?', 'El club tiene `spring-jdbc` solo, sin un pool de conexiones, y H2 en su `pom.xml`. No declara nada sobre bases de datos. Alguien saca H2, y nadie usaba esos beans. ¿Qué pasa en el próximo arranque?'),
       [
-        B('It fails, because an auto-configuration of Boot does not find its database', 'Falla, porque una auto-configuración de Boot no encuentra su base'),
+        B('It fails, because a database is missing', 'Falla, porque le falta una base'),
         B('It starts without `dataSource`, and `jdbcTemplate` stays because its class is there', 'Arranca sin `dataSource`, y `jdbcTemplate` queda porque su clase está'),
         B('It starts, and neither `dataSource` nor `jdbcTemplate` is in the context', 'Arranca, y en el contexto no hay ni `dataSource` ni `jdbcTemplate`'),
       ],
       2,
-      B('Without an embedded database there is no `DataSource`, and the auto-configuration of the `JdbcTemplate` asks for a bean of that type. A condition that is not met leaves its class out, without an error.', 'Sin una base embebida no hay `DataSource`, y la auto-configuración del `JdbcTemplate` pide un bean de ese tipo. Una condición que no se cumple deja afuera a su clase, sin ningún error.'),
+      B('Without an embedded database there is no `DataSource`, and the auto-configuration of the `JdbcTemplate` asks for a bean of that type. A condition that is not met leaves its class out, without an error.', 'Sin una base embebida no hay `DataSource`, y la auto-configuration del `JdbcTemplate` pide un bean de ese tipo. Una condición que no se cumple deja afuera a su clase, sin ningún error.'),
       [
         B('Without a pool, not finding it is an answer, not a failure: look at `withoutDatabase`. With a pool among the libraries it would fail, because Boot would try to create it.', 'Sin un pool, no encontrarla es una respuesta, no una falla: mirá `withoutDatabase`. Con un pool entre las bibliotecas sí fallaría, porque Boot intentaría crearlo.'),
         B('Its class is one condition, but it has another one: a `DataSource` in the container. The two have to be met.', 'Su clase es una condición, pero tiene otra: un `DataSource` en el contenedor. Se tienen que cumplir las dos.'),
@@ -314,7 +314,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('You write an auto-configuration in a library, with Boot 2.5. Its conditions would be met, but the bean does not appear, and the conditions report does not name the class. What is missing?', 'Escribís una auto-configuración en una biblioteca, con Boot 2.5. Sus condiciones se cumplirían, pero el bean no aparece, y el informe de condiciones no nombra la clase. ¿Qué falta?'),
+      B('You write an auto-configuration in a library, with Boot 2.5. Its conditions would be met, but the bean does not appear, and the conditions report does not name the class. What is missing?', 'Escribís una auto-configuration en una biblioteca, con Boot 2.5. Sus condiciones se cumplirían, pero el bean no aparece, y el informe de condiciones no nombra la clase. ¿Qué falta?'),
       [
         B('A `@Component` on the class, so that component scanning finds it', 'Un `@Component` en la clase, para que la encuentre el component scanning'),
         B('Its name in the `META-INF/spring.factories` of the library', 'Su nombre en el `META-INF/spring.factories` de la biblioteca'),
@@ -323,7 +323,7 @@ SPRING_LESSON('auto-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       1,
       B('Boot evaluates only the names that it reads there, under the key `EnableAutoConfiguration`. If the class were in the list and a condition failed, the report would name it, with the reason.', 'Boot evalúa solo los nombres que lee ahí, bajo la clave `EnableAutoConfiguration`. Si la clase estuviera en la lista y fallara una condición, el informe la nombraría, con el motivo.'),
       [
-        B('The scan of the application starts from its own package and does not reach the library. And the documentation says that an auto-configuration must never be found that way.', 'El recorrido de la aplicación sale de su paquete y no llega a la biblioteca. Y la documentación pide que a una auto-configuración nunca se la encuentre así.'),
+        B('The scan of the application starts from its own package and does not reach the library. And the documentation says that an auto-configuration must never be found that way.', 'El recorrido de la aplicación sale de su paquete y no llega a la biblioteca. Y la documentación pide que a una auto-configuration nunca se la encuentre así.'),
         null,
         B('That would only make the startup fail, with a bean that is missing. Asking for a bean does not make Boot look for who declares it.', 'Eso solo haría fallar el arranque, por un bean que falta. Pedir un bean no hace que Boot busque quién lo declara.'),
       ],

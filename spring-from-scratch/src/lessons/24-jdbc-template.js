@@ -278,7 +278,7 @@ SPRING_LESSON('jdbc-template', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('There is no member 99. What does `queryForObject("SELECT name FROM member WHERE id = ?", String.class, 99)` do?', 'No hay ningún socio 99. ¿Qué hace `queryForObject("SELECT name FROM member WHERE id = ?", String.class, 99)`?'),
       [
-        B('It returns `null`, because there is no name to convert', 'Devuelve `null`, porque no hay ningún nombre para convertir'),
+        B('It returns `null`, for lack of a name', 'Devuelve `null`, por falta de nombre'),
         B('It returns an empty text, because it was asked for a `String`', 'Devuelve un texto vacío, porque le pidieron un `String`'),
         B('It throws an exception, because it expects one row', 'Lanza una excepción, porque espera una fila'),
       ],

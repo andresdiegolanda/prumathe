@@ -267,7 +267,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
   terms: [
     {
       id: 'controller',
-      short: B('A bean whose methods answer requests. Each one says which path and which verb it answers.', 'Un bean cuyos métodos contestan requests. Cada uno dice qué camino y qué verbo contesta.'),
+      short: B('A bean whose methods answer requests. Each one says which path and which verb it answers.', 'Un bean cuyos métodos contestan requests. Cada uno dice qué camino y qué verbo contesta. En español, «controlador».'),
       more: B('It is marked with `@Controller`, a stereotype, or with `@RestController`, which also sends what each method returns to the body of the response.', 'Se marca con `@Controller`, un stereotype, o con `@RestController`, que además manda lo que devuelve cada método al cuerpo de la response.'),
       match: { en: ['controller', 'controllers', '@Controller', '@RestController'], es: ['controller', 'controllers', '@Controller', '@RestController'] },
       see: ['stereotype', 'path-variable', 'request-param'],
@@ -331,7 +331,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
     Q(
       B('A method receives `@RequestParam int court`, and a request arrives with `?court=two`. What happens?', 'Un método recibe `@RequestParam int court`, y llega un request con `?court=two`. ¿Qué pasa?'),
       [
-        B('Spring calls the method with a 0, the value of an empty `int`', 'Spring llama al método con un 0, el valor de un `int` vacío'),
+        B('Spring calls the method with a 0', 'Spring llama al método con un 0'),
         B('Spring answers 400, because the value is not a number', 'Spring contesta 400, porque el valor no es un número'),
         B('Spring answers 404, because no method accepts that address', 'Spring contesta 404, porque ningún método acepta esa dirección'),
       ],

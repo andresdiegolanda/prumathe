@@ -283,7 +283,7 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('`collect` has `@PreAuthorize("hasRole(\'TREASURER\')")`, and its family is enabled. Ana, who is a member, calls it on the bean. What happens?', '`collect` tiene `@PreAuthorize("hasRole(\'TREASURER\')")`, y su familia está habilitada. Ana, que es socia, lo llama sobre el bean. ¿Qué pasa?'),
       [
         B('The proxy rejects the call, and `collect` does not start', 'El proxy rechaza la llamada, y `collect` no empieza'),
-        B('`collect` starts, and its first line throws the exception', '`collect` empieza, y su primera línea lanza la excepción'),
+        B('`collect` starts, and then throws', '`collect` empieza, y después lanza'),
         B('`collect` runs, and the proxy keeps the result from Ana', '`collect` corre, y el proxy no le entrega el resultado a Ana'),
       ],
       0,

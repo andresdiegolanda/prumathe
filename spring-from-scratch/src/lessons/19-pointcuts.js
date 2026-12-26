@@ -296,7 +296,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('What does `execution(* pay(..))` reach?', '¿Qué alcanza `execution(* pay(..))`?'),
       [
         B('The methods called `pay` that have two parameters, one for each dot', 'Los métodos llamados `pay` que tienen dos parámetros, uno por cada punto'),
-        B('The methods called `pay` of the classes in the package of the aspect', 'Los métodos llamados `pay` de las clases del paquete del aspect'),
+        B('The methods called `pay` of that package', 'Los métodos llamados `pay` de ese paquete'),
         B('The methods called `pay` of any class, whatever they receive', 'Los métodos llamados `pay` de cualquier clase, reciban lo que reciban'),
       ],
       2,
@@ -338,7 +338,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('An aspect of the package `club.lab19` has `@Before("execution(* FeeService.*(..))")`. The class `FeeService` is in `club.lab19.fees`. What happens?', 'Un aspect del paquete `club.lab19` tiene `@Before("execution(* FeeService.*(..))")`. La clase `FeeService` está en `club.lab19.fees`. ¿Qué pasa?'),
       [
         B('The advice runs on every class called `FeeService`, in any package', 'El advice corre en toda clase llamada `FeeService`, en cualquier paquete'),
-        B('The context starts, and the advice never runs on any method', 'El contexto arranca, y el advice no corre nunca en ningún método'),
+        B('The context starts, and nothing runs', 'El contexto arranca, y no corre nada'),
         B('The context does not start, because that class is not found', 'El contexto no arranca, porque esa clase no se encuentra'),
       ],
       2,

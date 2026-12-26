@@ -261,7 +261,7 @@ SPRING_LESSON('bean-methods', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('The same object, the one that the container keeps', 'El mismo objeto, el que guarda el contenedor'),
         B('A different object, because each call does its `new`', 'Un objeto distinto, porque cada llamada hace su `new`'),
-        B('A copy of its own, made from the bean of the container', 'Una copia propia, hecha a partir del bean del contenedor'),
+        B('A copy of that bean, made for it', 'Una copia de ese bean, para él'),
       ],
       0,
       B('The call goes to the subclass that Spring generated, which looks in the container first. If the bean is already there, it returns that one and the `new` does not run again. It is so because nobody asked for more than one repository.', 'La llamada va a la subclase que generó Spring, que mira primero en el contenedor. Si el bean ya está, devuelve ese y el `new` no vuelve a correr. Es así porque nadie pidió más de un repositorio.'),

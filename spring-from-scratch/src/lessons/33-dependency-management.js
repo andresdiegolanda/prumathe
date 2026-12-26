@@ -28,9 +28,9 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('Another version, in two ways', 'Otra versión, de dos maneras'),
       [
-        M('The club needs another version of H2, 2.1.214. In the list of Boot that number has a name, `h2.version`, so two of its projects write that Maven property.', 'El club necesita otro H2, el 2.1.214. En la lista de Boot ese número tiene un nombre, `h2.version`, así que dos de sus proyectos escriben esa propiedad de Maven.', { mark: ['left:3', 'right:3'], at: 'left' }),
-        M('The first project has `spring-boot-starter-parent` as its parent, and inherits the list as it is written, with the name still in it. Its property fills it, and H2 2.1.214 arrives.', 'El primer proyecto tiene de parent a `spring-boot-starter-parent`, y hereda la lista como está escrita, todavía con el nombre. Su propiedad lo completa, y llega H2 2.1.214.', { go: ['2.1.214', 'left:3', 'listl:1', 'orange'], mark: ['listl:1', 'jarl'], at: 'jarl' }),
-        M('The second one has another parent, so it imports the BOM. That list arrives with its numbers already in place: nobody reads the property, and H2 is still 1.4.200.', 'El segundo tiene otro parent, así que importa el BOM. Esa lista llega con los números ya puestos: la propiedad no la lee nadie, y H2 sigue en 1.4.200.', { go: ['2.1.214', 'right:3', [560, 198], 'red'], add: [['cross', 560, 200, 7]], mark: ['listr:1', 'jarr'], at: 'jarr' }),
+        M('The club needs another version of H2, 2.1.214. In the list of Boot that number has a name, `h2.version`, so two of its projects write that Maven property.', 'El club necesita otro H2, el 2.1.214. En la lista de Boot ese número tiene un nombre, `h2.version`, así que dos de sus proyectos escriben esa property de Maven.', { mark: ['left:3', 'right:3'], at: 'left' }),
+        M('The first project has `spring-boot-starter-parent` as its parent, and inherits the list as it is written, with the name still in it. Its property fills it, and H2 2.1.214 arrives.', 'El primer proyecto tiene de parent a `spring-boot-starter-parent`, y hereda la lista como está escrita, todavía con el nombre. Su property lo completa, y llega H2 2.1.214.', { go: ['2.1.214', 'left:3', 'listl:1', 'orange'], mark: ['listl:1', 'jarl'], at: 'jarl' }),
+        M('The second one has another parent, so it imports the BOM. That list arrives with its numbers already in place: nobody reads the property, and H2 is still 1.4.200.', 'El segundo tiene otro parent, así que importa el BOM. Esa lista llega con los números ya puestos: la property no la lee nadie, y H2 sigue en 1.4.200.', { go: ['2.1.214', 'right:3', [560, 198], 'red'], add: [['cross', 560, 200, 7]], mark: ['listr:1', 'jarr'], at: 'jarr' }),
         M('The parent also brings what is not a version: the level of Java, and `spring-boot-maven-plugin` ready to pack an executable jar. A BOM cannot give that.', 'El parent trae además lo que no es una versión: el nivel de Java, y el `spring-boot-maven-plugin` listo para armar un jar ejecutable. Eso un BOM no lo puede dar.', { add: [['pill', 35, 322, 100, 'Java 1.8', 'sky'], ['pill', 145, 322, 220, B('plugin ready', 'plugin listo'), 'sky']], mark: ['left:2'], at: [200, 337] }),
       ],
       B('With the BOM a version can be changed too: with an entry of your own, written before the entry of the BOM. Either way, Boot did not test that combination: testing it is up to you.', 'Con el BOM también se puede cambiar una versión: con una entrada tuya, escrita antes que la de Boot. De las dos maneras, esa combinación ya no es la que probó Boot: probarla te toca a vos.'),
@@ -88,7 +88,7 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     s += k.txt(395, 98, t('Another one: it imports the BOM', 'Otro: importa el BOM'), 13.5, C.ink, 'start', 'font-weight="650"');
     s += k.code('left', 35, 106, 330, 'pom.xml', ['<parent>', '  spring-boot-starter-parent', '<h2.version>2.1.214</h2.version>'], {
       info: t('A project that inherits from spring-boot-starter-parent.', 'Un proyecto que hereda de spring-boot-starter-parent.'),
-      lines: { 3: t('A Maven property, in the section properties. It has the name that Boot uses.', 'Una propiedad de Maven, en la sección properties. Se llama igual que la de Boot.') },
+      lines: { 3: t('A Maven property, in the section properties. It has the name that Boot uses.', 'Una property de Maven, en la sección properties. Se llama igual que la de Boot.') },
     });
     s += k.code('right', 395, 106, 330, 'pom.xml', entry
       ? [t('h2  2.1.214                 // first', 'h2  2.1.214                // primero'), 'spring-boot-dependencies', '  <scope>import</scope>']
@@ -100,20 +100,20 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     if (!entry) s += k.line(560, 194, 560, 207, C.line, true);
     s += k.code('listl', 35, 210, 330, t('the list, inherited', 'la lista, heredada'), ['h2  ${h2.version}'], {
       color: C.blue,
-      info: t('It arrives with the name of the property, and Maven fills it with the value of your project.', 'Llega con el nombre de la propiedad, y Maven lo completa con el valor de tu proyecto.'),
+      info: t('It arrives with the name of the property, and Maven fills it with the value of your project.', 'Llega con el nombre de la property, y Maven lo completa con el valor de tu proyecto.'),
     });
     s += k.code('listr', 395, 210, 330, t('the list, imported', 'la lista, importada'), ['h2  1.4.200'], {
       color: C.blue,
       off: entry ? [1] : [],
-      info: t('Maven worked out this list apart, with the properties of Boot, and brings the result.', 'Maven resolvió esta lista aparte, con las propiedades de Boot, y trae el resultado.'),
+      info: t('Maven worked out this list apart, with the properties of Boot, and brings the result.', 'Maven resolvió esta lista aparte, con las properties de Boot, y trae el resultado.'),
     });
     s += k.line(200, 264, 200, 276, C.blue);
     s += k.line(560, 264, 560, 276, C.blue);
-    s += k.box(75, 279, 250, 34, 'h2-2.1.214.jar', '', C.blue, 'jarl', t('The version of the property.', 'La versión de la propiedad.'));
+    s += k.box(75, 279, 250, 34, 'h2-2.1.214.jar', '', C.blue, 'jarl', t('The version of the property.', 'La versión de la property.'));
     s += k.box(435, 279, 250, 34, entry ? 'h2-2.1.214.jar' : 'h2-1.4.200.jar', '', C.blue, 'jarr', entry
       ? t('The entry of the project goes before the list, and it rules.', 'La entrada del proyecto va antes que la lista, y manda.')
-      : t('The version of the list: the property changed nothing.', 'La versión de la lista: la propiedad no cambió nada.'));
-    k.toggle('way', 'With the BOM, change it with', 'Con el BOM, cambiala con', [['property', 'a property', 'una propiedad'], ['entry', 'an entry before it', 'una entrada antes']], way);
+      : t('The version of the list: the property changed nothing.', 'La versión de la lista: la property no cambió nada.'));
+    k.toggle('way', 'With the BOM, change it with', 'Con el BOM, cambiala con', [['property', 'a property', 'una property'], ['entry', 'an entry before it', 'una entrada antes']], way);
     return s;
   },
 
@@ -173,24 +173,24 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('Change a version, with the parent', 'Cambiá una versión, con el parent'),
-      text: B('`with-parent.xml` inherits from `spring-boot-starter-parent`. Look for its Maven property `h2.version`, and check that the dependency has no version.', '`with-parent.xml` hereda de `spring-boot-starter-parent`. Buscá su propiedad de Maven `h2.version`, y fijate que la dependencia no tiene versión.'),
+      text: B('`with-parent.xml` inherits from `spring-boot-starter-parent`. Look for its Maven property `h2.version`, and check that the dependency has no version.', '`with-parent.xml` hereda de `spring-boot-starter-parent`. Buscá su property de Maven `h2.version`, y fijate que la dependencia no tiene versión.'),
       open: ['with-parent.xml'],
-      predict: B('Boot says 1.4.200 and the property says 2.1.214. Which one stays?', 'Boot dice 1.4.200 y la propiedad dice 2.1.214. ¿Cuál queda?'),
+      predict: B('Boot says 1.4.200 and the property says 2.1.214. Which one stays?', 'Boot dice 1.4.200 y la property dice 2.1.214. ¿Cuál queda?'),
       scene: 2,
       run: 'propertyWithParent',
-      see: [T('The value of the property.', 'La de la propiedad.', 'h2.version: 2.1.214', 'The version of h2: 2.1.214')],
-      why: B('The parent has the list written with names, such as `h2.version`, and their values in properties. Your project inherits both things, and a property of yours replaces the same one in the parent.', 'El parent tiene la lista escrita con nombres, como `h2.version`, y sus valores en propiedades. Tu proyecto hereda las dos cosas, y una propiedad tuya reemplaza a la del parent.'),
-      limit: B('The name has to be exactly the one that Boot uses; its documentation has the list of names. With another name, it is one more property that nobody reads.', 'El nombre tiene que ser exactamente el que usa Boot; su documentación tiene la lista de nombres. Con otro nombre, es una propiedad más que no lee nadie.'),
+      see: [T('The value of the property.', 'La de la property.', 'h2.version: 2.1.214', 'The version of h2: 2.1.214')],
+      why: B('The parent has the list written with names, such as `h2.version`, and their values in properties. Your project inherits both things, and a property of yours replaces the same one in the parent.', 'El parent tiene la lista escrita con nombres, como `h2.version`, y sus valores en properties. Tu proyecto hereda las dos cosas, y una property tuya reemplaza a la del parent.'),
+      limit: B('The name has to be exactly the one that Boot uses; its documentation has the list of names. With another name, it is one more property that nobody reads.', 'El nombre tiene que ser exactamente el que usa Boot; su documentación tiene la lista de nombres. Con otro nombre, es una property más que no lee nadie.'),
     },
     {
       title: B('The same change, with the BOM', 'El mismo cambio, con el BOM'),
-      text: B('`with-bom.xml` writes the same Maven property, but it has no parent: it imports `spring-boot-dependencies` with `<scope>import</scope>`, as the kit does.', '`with-bom.xml` escribe la misma propiedad de Maven, pero no tiene parent: importa `spring-boot-dependencies` con `<scope>import</scope>`, como hace el kit.'),
+      text: B('`with-bom.xml` writes the same Maven property, but it has no parent: it imports `spring-boot-dependencies` with `<scope>import</scope>`, as the kit does.', '`with-bom.xml` escribe la misma property de Maven, pero no tiene parent: importa `spring-boot-dependencies` con `<scope>import</scope>`, como hace el kit.'),
       open: ['with-bom.xml', 'with-bom-and-entry.xml'],
-      predict: B('The property is the same. Is the version of H2 the same too?', 'La propiedad es la misma. ¿La versión de H2 también?'),
+      predict: B('The property is the same. Is the version of H2 the same too?', 'La property es la misma. ¿La versión de H2 también?'),
       scene: 2,
       run: 'propertyWithBom',
-      see: [T('The property is there, and it changed nothing.', 'La propiedad está, y no cambió nada.', 'h2.version: 2.1.214', 'The version of h2: 1.4.200')],
-      why: B('Importing is not inheriting. Maven works out the BOM apart, with the properties of the BOM, and copies into your project the list with its numbers already in place.', 'Importar no es heredar. Maven resuelve el BOM aparte, con las propiedades del BOM, y copia en tu proyecto la lista con los números ya puestos.'),
+      see: [T('The property is there, and it changed nothing.', 'La property está, y no cambió nada.', 'h2.version: 2.1.214', 'The version of h2: 1.4.200')],
+      why: B('Importing is not inheriting. Maven works out the BOM apart, with the properties of the BOM, and copies into your project the list with its numbers already in place.', 'Importar no es heredar. Maven resuelve el BOM aparte, con las properties del BOM, y copia en tu proyecto la lista con los números ya puestos.'),
       limit: B('There was no error and no warning. If you change a version in this way, check which one arrived.', 'No hubo error ni aviso. Si cambiás una versión de esta manera, fijate cuál llegó.'),
       change: {
         text: B('Copy the H2 entry from `with-bom-and-entry.xml`, paste it into `with-bom.xml` before the entry of `spring-boot-dependencies`, and run it again.', 'Copiá la entrada de H2 de `with-bom-and-entry.xml`, pegala en `with-bom.xml` antes de la de `spring-boot-dependencies`, y volvé a correr.'),
@@ -206,14 +206,14 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 2,
       run: 'whatTheParentAdds',
       see: [T('Only in the one that inherits. The level of Java, too.', 'Solo en el que hereda. El nivel de Java, también.', 'With the parent: java.version=1.8, repackage ready? true', 'With the BOM: java.version=null, repackage ready? false')],
-      why: B('From a parent you inherit everything: versions, properties and plugins with their settings. From a BOM only the list of versions is copied, and what is missing you write yourself.', 'De un parent se hereda todo: versiones, propiedades y plugins con sus ajustes. De un BOM se copia solo la lista de versiones, y lo que falta lo escribís vos.'),
+      why: B('From a parent you inherit everything: versions, properties and plugins with their settings. From a BOM only the list of versions is copied, and what is missing you write yourself.', 'De un parent se hereda todo: versiones, properties y plugins con sus ajustes. De un BOM se copia solo la lista de versiones, y lo que falta lo escribís vos.'),
       limit: B('A project has only one parent. If yours already has one, as in many companies, the BOM is the way out. The kit does that, and its `pom.xml` writes by hand the version of each plugin, `repackage` and Java 17.', 'Un proyecto tiene un solo parent. Si el tuyo ya tiene uno, como en muchas empresas, la salida es el BOM. El kit hace eso, y su `pom.xml` escribe a mano la versión de cada plugin, `repackage` y Java 17.'),
     },
   ],
 
   takeaway: B(
     'A starter says which libraries come, and the BOM of Boot, `spring-boot-dependencies`, says which version of each one. If you inherit from `spring-boot-starter-parent`, a property changes a version, and you also get the settings of the plugins. If you import the BOM, you change it with an entry of your own, before it.',
-    'Un starter dice qué bibliotecas vienen, y el BOM de Boot, `spring-boot-dependencies`, dice qué versión de cada una. Si heredás de `spring-boot-starter-parent`, una propiedad cambia una versión, y tenés además los ajustes de los plugins. Si importás el BOM, la cambiás con una entrada tuya, antes que él.',
+    'Un starter dice qué bibliotecas vienen, y el BOM de Boot, `spring-boot-dependencies`, dice qué versión de cada una. Si heredás de `spring-boot-starter-parent`, una property cambia una versión, y tenés además los ajustes de los plugins. Si importás el BOM, la cambiás con una entrada tuya, antes que él.',
   ),
 
   source: ['Spring Boot 2.5 Maven Plugin · Using the Plugin', 'https://docs.spring.io/spring-boot/docs/2.5.x/maven-plugin/reference/htmlsingle/#using'],
@@ -243,12 +243,12 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'maven-property',
-      term: B('Maven property', 'Propiedad de Maven'),
+      term: B('Maven property', 'Property de Maven'),
       short: B('A name with its value, written in the section `properties` of a `pom.xml`. The rest of the file uses it as `${name}`.', 'Un nombre con su valor, escrito en la sección `properties` de un `pom.xml`. El resto del archivo lo usa como `${nombre}`.'),
       more: B('Maven reads it when it builds the project. It is not like the ones in `application.properties`, which Spring reads when the application starts.', 'Maven la lee cuando construye el proyecto. No es una de las de `application.properties`, que Spring lee cuando arranca la aplicación.'),
-      match: { en: ['Maven property', 'Maven properties'], es: ['propiedad de Maven', 'propiedades de Maven'] },
+      match: { en: ['Maven property', 'Maven properties'], es: ['property de Maven', 'properties de Maven'] },
       // Here these two words are the ones of Maven, not the ones of Spring that the glossary explains.
-      skip: { en: ['Its property fills it', 'nobody reads the property', 'the property says 2.1.214', 'The value of the property', 'their values in properties', 'a property of yours', 'one more property that nobody reads', 'The property is the same', 'The property is there, and it changed', 'with the properties of the BOM', 'versions, properties and plugins', 'a property changes a version', 'a property of the project', 'apart, with its own properties', 'a property that nobody reads', 'in the dependency wins', 'comes from the dependency', 'the dependency has no version', 'in the dependency or in a list'], es: ['Su propiedad lo completa', 'la propiedad no la lee nadie', 'la propiedad dice 2.1.214', 'La de la propiedad', 'sus valores en propiedades', 'una propiedad tuya', 'una propiedad más que no lee nadie', 'La propiedad es la misma', 'La propiedad está, y no cambió', 'con las propiedades del BOM', 'versiones, propiedades y plugins', 'una propiedad cambia una versión', 'una propiedad del proyecto', 'una propiedad que nadie lee', 'escribís en la dependencia', 'sale de la dependencia', 'la dependencia no tiene versión', 'en la dependencia o en una lista'] },
+      skip: { en: ['Its property fills it', 'nobody reads the property', 'the property says 2.1.214', 'The value of the property', 'their values in properties', 'a property of yours', 'one more property that nobody reads', 'The property is the same', 'The property is there, and it changed', 'with the properties of the BOM', 'versions, properties and plugins', 'a property changes a version', 'a property of the project', 'apart, with its own properties', 'a property that nobody reads', 'in the dependency wins', 'comes from the dependency', 'the dependency has no version', 'in the dependency or in a list'], es: ['Su property lo completa', 'la property no la lee nadie', 'la property dice 2.1.214', 'La de la property', 'sus valores en properties', 'una property tuya', 'una property más que no lee nadie', 'La property es la misma', 'La property está, y no cambió', 'con las properties del BOM', 'versiones, properties y plugins', 'una property cambia una versión', 'una property del proyecto', 'una property que nadie lee', 'escribís en la dependencia', 'sale de la dependencia', 'la dependencia no tiene versión', 'en la dependencia o en una lista'] },
       see: ['bom', 'property'],
       scene: 2,
     },
@@ -277,18 +277,18 @@ SPRING_LESSON('dependency-management', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('A project imports `spring-boot-dependencies` 2.5.15, which has H2 1.4.200, and writes the Maven property `h2.version` with 2.1.214. Nothing else. Which H2 arrives?', 'Un proyecto importa `spring-boot-dependencies` 2.5.15, que tiene H2 1.4.200, y escribe la propiedad de Maven `h2.version` con 2.1.214. Nada más. ¿Qué H2 llega?'),
+      B('A project imports `spring-boot-dependencies` 2.5.15, which has H2 1.4.200, and writes the Maven property `h2.version` with 2.1.214. Nothing else. Which H2 arrives?', 'Un proyecto importa `spring-boot-dependencies` 2.5.15, que tiene H2 1.4.200, y escribe la property de Maven `h2.version` con 2.1.214. Nada más. ¿Qué H2 llega?'),
       [
         B('The 1.4.200, because the imported list already has its numbers in place', 'El 1.4.200, porque la lista importada ya trae los números puestos'),
-        B('The 2.1.214, because a property of the project wins over those of Boot', 'El 2.1.214, porque una propiedad del proyecto les gana a las de Boot'),
+        B('The 2.1.214, because a property of the project wins over those of Boot', 'El 2.1.214, porque una property del proyecto les gana a las de Boot'),
         B('None, because with two versions for one library Maven stops the build', 'Ninguno, porque con dos versiones para una biblioteca Maven se frena'),
       ],
       0,
-      B('Maven works out an imported BOM apart, with its own properties. For the change to work, the project needs an entry for H2 before the BOM, or the parent of Boot instead of the import.', 'Maven resuelve aparte un BOM importado, con las propiedades del BOM. Para que el cambio funcione, el proyecto necesita una entrada de H2 antes del BOM, o el parent de Boot en lugar de importar.'),
+      B('Maven works out an imported BOM apart, with its own properties. For the change to work, the project needs an entry for H2 before the BOM, or the parent of Boot instead of the import.', 'Maven resuelve aparte un BOM importado, con las properties del BOM. Para que el cambio funcione, el proyecto necesita una entrada de H2 antes del BOM, o el parent de Boot en lugar de importar.'),
       [
         null,
         B('That happens when the project inherits from `spring-boot-starter-parent`. This one does not inherit: it imports.', 'Eso pasa cuando el proyecto hereda de `spring-boot-starter-parent`. Este no hereda: importa.'),
-        B('The experiment `propertyWithBom` was in this same case, and there was no error: a property that nobody reads does not bother.', 'El experimento `propertyWithBom` estaba en este mismo caso, y no hubo error: una propiedad que nadie lee no molesta.'),
+        B('The experiment `propertyWithBom` was in this same case, and there was no error: a property that nobody reads does not bother.', 'El experimento `propertyWithBom` estaba en este mismo caso, y no hubo error: una property que nadie lee no molesta.'),
       ],
       tip(
         2,

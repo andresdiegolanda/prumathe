@@ -9,7 +9,7 @@ SPRING_LESSON('capstone', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     F(
       B('What shows at startup', 'Lo que se ve al arrancar'),
       [
-        M('At startup, Spring reads what you write, once: classes, configuration and properties. Boot adds its own, and all of it ends in definitions.', 'Al arrancar, Spring lee lo que escribís, una sola vez: clases, configuración y propiedades. Boot suma lo suyo, y todo termina en definiciones.', { go: [B('recipes', 'recetas'), 'classes', 'defs', 'orange'], mark: ['classes', 'config', 'props'], at: 'defs' }),
+        M('At startup, Spring reads what you write, once: classes, configuration and properties. Boot adds its own, and all of it ends in definitions.', 'Al arrancar, Spring lee lo que escribís, una sola vez: clases, configuración y properties. Boot suma lo suyo, y todo termina en definiciones.', { go: [B('recipes', 'recetas'), 'classes', 'defs', 'orange'], mark: ['classes', 'config', 'props'], at: 'defs' }),
         M('From them, the container creates the beans one by one, and gives each one what it asks for.', 'A partir de ellas, el contenedor crea los beans de a uno, y a cada uno le da lo que pide.', { go: ['1', 'defs', 'b1', 'green'], add: [['bean', 'done', 345, 130, 200, B('a bean', 'un bean'), B('created', 'creado')]], at: 'done' }),
         M('If it cannot give it to one of them, it stops there. The application does not start, and the message names the bean that could not be created, and says why.', 'Si a uno no se lo puede dar, se detiene ahí. La aplicación no arranca, y el mensaje nombra el bean que quedó sin crear, y dice por qué.', { go: ['2', 'defs', 'b2', 'red'], add: [['cross', 527, 242, 8], ['output', 'out', 49, 330, 400, 'TERMINAL', ['APPLICATION FAILED TO START', 'Description: ...']]], mark: ['b2'], at: 'out' }),
         M('Then there is no server that answers, no Actuator, and no request to try. That is why a failure at startup is repaired first: it hides all the others.', 'Entonces no hay servidor que conteste, ni Actuator, ni request que probar. Por eso una falla del arranque se arregla primero: tapa a todas las demás.', { add: [['cross', 700, 423, 9]], mark: ['server'], at: 'server' }),
@@ -50,12 +50,12 @@ SPRING_LESSON('capstone', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       k.zone(35, 92, 138, 200, t('What you write', 'Lo que escribís'), C.orange) +
       card('classes', 43, 122, 122, 46, t('Your classes', 'Tus clases'), '@Service, @Entity', C.orange, t('The members, the fees, the payments and the bookings: entities, repositories, services and controllers.', 'Los socios, las cuotas, los pagos y las reservas: entidades, repositorios, servicios y controllers.')) +
       card('config', 43, 176, 122, 46, t('Configuration', 'Configuración'), '@Configuration', C.orange, t('The users and the security rules.', 'Los usuarios y las reglas de seguridad.')) +
-      card('props', 43, 230, 122, 46, t('Properties', 'Propiedades'), 'application.properties', C.orange, t('The values that Boot reads: the database, Actuator, the log.', 'Los valores que lee Boot: la base, Actuator, el log.'));
+      card('props', 43, 230, 122, 46, t('Properties', 'Properties'), 'application.properties', C.orange, t('The values that Boot reads: the database, Actuator, the log.', 'Los valores que lee Boot: la base, Actuator, el log.'));
     const startup = () =>
       k.zone(181, 92, 138, 200, t('The startup', 'El arranque'), C.blue) +
-      card('autoconf', 189, 122, 122, 46, t('Auto-configuration', 'Auto-configuración'), t('what Boot adds', 'lo que suma Boot'), C.blue, t('The server, the DataSource, the EntityManager, the transaction manager, the filters: you wrote none of them.', 'El servidor, el DataSource, el EntityManager, el transaction manager, los filtros: no escribiste ninguno.'), { size: 11.5 }) +
+      card('autoconf', 189, 122, 122, 46, t('Auto-configuration', 'Auto-configuration'), t('what Boot adds', 'lo que suma Boot'), C.blue, t('The server, the DataSource, the EntityManager, the transaction manager, the filters: you wrote none of them.', 'El servidor, el DataSource, el EntityManager, el transaction manager, los filtros: no escribiste ninguno.'), { size: 11.5 }) +
       card('defs', 189, 176, 122, 46, t('Definitions', 'Definiciones'), t('one recipe per bean', 'una receta por bean'), C.blue, t('How to create each bean, and what it asks for.', 'Cómo crear cada bean, y qué pide.')) +
-      card('env', 189, 230, 122, 46, 'Environment', t('the values', 'los valores'), C.blue, t('Where each property is looked for.', 'Donde se busca cada propiedad.'));
+      card('env', 189, 230, 122, 46, 'Environment', t('the values', 'los valores'), C.blue, t('Where each property is looked for.', 'Donde se busca cada property.'));
     const data = () =>
       k.zone(571, 92, 154, 200, t('The data', 'Los datos')) +
       card('repo', 579, 122, 138, 40, t('Repository', 'Repositorio'), '', C.orange, t('An interface of yours that Spring Data implements.', 'Una interfaz tuya que implementa Spring Data.')) +
@@ -219,8 +219,8 @@ SPRING_LESSON('capstone', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         B('One name is in the first list, and no rule names it in the second. A request that nobody names ends in the last rule, which asks only to sign in.', 'Un nombre está en la primera lista, y en la segunda ninguna regla lo nombra. Un request que nadie nombra termina en la última regla, que solo pide autenticarse.'),
       ],
       see: [T('Ana finds nothing. `health` is still open, and the administrator still has what she needs.', 'Ana no encuentra nada. `health` sigue abierto, y la administradora conserva lo que necesita.', 'Does ana find where the bank charges? false', 'What ana opens, besides health: []', 'nobody GET /actuator/health: 200', 'carla GET /actuator/beans: 200')],
-      why: B('`env` shows the properties, and somebody had added it to the exposed ones. The rules of Actuator name `health`, `beans`, `mappings` and the page that lists them, so `env` fell into `anyRequest().authenticated()`. If nobody needs it, it is not exposed.', '`env` muestra las propiedades, y alguien lo había sumado a los expuestos. Las reglas de Actuator nombran `health`, `beans`, `mappings` y la página que los lista, así que `env` caía en `anyRequest().authenticated()`. Si nadie lo necesita, no se expone.'),
-      limit: B('The next endpoint that somebody exposes will fall into the same place. With `EndpointRequest.toAnyEndpoint()` instead of naming them one by one, the rule covers the ones to come too; the experiment also accepts that repair. A rule for the path `/actuator/env` alone is not enough: each property has its own address below it.', 'El próximo endpoint que alguien exponga va a caer en el mismo lugar. Con `EndpointRequest.toAnyEndpoint()` en vez de nombrarlos uno por uno, la regla cubre también los que vengan; el experimento acepta también ese arreglo. Una regla solo para el camino `/actuator/env` no alcanza: cada propiedad tiene su propia dirección debajo.'),
+      why: B('`env` shows the properties, and somebody had added it to the exposed ones. The rules of Actuator name `health`, `beans`, `mappings` and the page that lists them, so `env` fell into `anyRequest().authenticated()`. If nobody needs it, it is not exposed.', '`env` muestra las properties, y alguien lo había sumado a los expuestos. Las reglas de Actuator nombran `health`, `beans`, `mappings` y la página que los lista, así que `env` caía en `anyRequest().authenticated()`. Si nadie lo necesita, no se expone.'),
+      limit: B('The next endpoint that somebody exposes will fall into the same place. With `EndpointRequest.toAnyEndpoint()` instead of naming them one by one, the rule covers the ones to come too; the experiment also accepts that repair. A rule for the path `/actuator/env` alone is not enough: each property has its own address below it.', 'El próximo endpoint que alguien exponga va a caer en el mismo lugar. Con `EndpointRequest.toAnyEndpoint()` en vez de nombrarlos uno por uno, la regla cubre también los que vengan; el experimento acepta también ese arreglo. Una regla solo para el camino `/actuator/env` no alcanza: cada property tiene su propia dirección debajo.'),
     },
     {
       title: B('Close the five cases', 'Cerrá los cinco casos'),
@@ -250,7 +250,7 @@ SPRING_LESSON('capstone', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       B('The application starts without a warning. Bruno, the treasurer, signs in with the right password, asks for `/fees` and receives a 403. Which cause explains both things?', 'La aplicación arranca sin un aviso. Bruno, el tesorero, se autentica con la contraseña correcta, pide `/fees` y recibe un 403. ¿Qué causa explica las dos cosas?'),
       [
         B('The rule of `/fees` asks for a role that no user has', 'La regla de `/fees` pide un rol que no tiene ningún usuario'),
-        B('The controller of the fees could not receive its repository', 'El controller de las cuotas no pudo recibir su repositorio'),
+        B('The controller has no repository', 'El controller no tiene repositorio'),
         B('No method of the controllers answers the address `/fees`', 'Ningún método de los controllers atiende la dirección `/fees`'),
       ],
       0,
@@ -293,7 +293,7 @@ SPRING_LESSON('capstone', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         B('`metrics` is not among the endpoints exposed over HTTP', '`metrics` no está entre los endpoints expuestos por HTTP'),
         B('A rule placed above that one asks for a role that she lacks', 'Una regla puesta arriba de esa pide un rol que a ella le falta'),
-        B('`metrics` is exposed, but nobody has measured anything yet', '`metrics` está expuesto, pero todavía nadie midió nada'),
+        B('`metrics` has measured nothing yet', '`metrics` todavía no midió nada'),
       ],
       0,
       B('A 404 says that nothing answers at that address. The rules let her go on; it is the list of exposed endpoints that leaves `metrics` out.', 'Un 404 dice que en esa dirección no contesta nada. Las reglas la dejaron seguir; es la lista de endpoints expuestos la que deja afuera a `metrics`.'),

@@ -237,7 +237,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'component-scanning',
-      short: B('The container goes through packages, looks for the classes that have a mark, and creates a bean for each one.', 'El contenedor recorre paquetes, busca las clases que tienen una marca, y crea un bean por cada una.'),
+      short: B('The container goes through packages, looks for the classes that have a mark, and creates a bean for each one.', 'El contenedor recorre paquetes, busca las clases que tienen una marca, y crea un bean por cada una. En español, «búsqueda de componentes».'),
       more: B('You ask for it with `@ComponentScan`. It starts from the packages of `basePackages` or, if there are none, from the package of the class that has the annotation, and goes down from there.', 'Se pide con `@ComponentScan`. Sale de los paquetes de `basePackages` o, si no hay ninguno, del paquete de la clase que tiene la anotación, y desde ahí baja.'),
       match: { en: ['component scanning', '@ComponentScan'], es: ['component scanning', '@ComponentScan'] },
       see: ['stereotype', 'bean', 'bean-method'],
@@ -245,7 +245,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'stereotype',
-      short: B('An annotation that says what role a class has, and that makes component scanning find it: `@Component`, `@Service`, `@Repository`, `@Controller`.', 'Una anotación que dice qué papel cumple una clase, y que hace que component scanning la encuentre: `@Component`, `@Service`, `@Repository`, `@Controller`.'),
+      short: B('An annotation that says what role a class has, and that makes component scanning find it: `@Component`, `@Service`, `@Repository`, `@Controller`.', 'Una anotación que dice qué papel cumple una clase, y que hace que component scanning la encuentre: `@Component`, `@Service`, `@Repository`, `@Controller`. En español, «estereotipo».'),
       more: B('`@Component` is the general one. The others have it on top and name a layer: the services, the access to data and the web. You can make one of your own in the same way.', '`@Component` es el general. Los demás lo tienen arriba y nombran una capa: los servicios, el acceso a datos y la web. De la misma manera podés hacer uno propio.'),
       match: { en: ['stereotype', 'stereotypes', '@Component', '@Service', '@Repository'], es: ['stereotype', 'stereotypes', '@Component', '@Service', '@Repository'] },
       see: ['component-scanning', 'annotation'],
@@ -309,7 +309,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('Add the package of the library to `basePackages`, so that the scan finds it', 'Agregás el paquete de la biblioteca a `basePackages`, para que el recorrido la encuentre'),
         B('Write a `@Bean` method that creates the object and returns it', 'Escribís un método `@Bean` que crea el objeto y lo devuelve'),
-        B('Write `@Component` over the field of your class that is going to use it', 'Escribís `@Component` arriba del campo de tu clase que la va a usar'),
+        B('Write `@Component` over your field', 'Escribís `@Component` en tu campo'),
       ],
       1,
       B('The method is yours, so the annotation goes on the method and the class is not touched. That is what `ClockConfig` does with the `Clock` of Java.', 'El método es tuyo, así que la anotación va en el método y la clase no se toca. Eso hace `ClockConfig` con el `Clock` de Java.'),

@@ -104,8 +104,10 @@
   function homeLink() {
     return `${prefix}index.html?lang=${lang}&theme=${theme}`;
   }
+  // The big picture; from a lesson, on the journey that explains it (`picture`, in assets/curriculum.js).
   function pictureLink() {
-    return `${prefix}big-picture.html?lang=${lang}&theme=${theme}`;
+    const at = lesson?.picture;
+    return `${prefix}big-picture.html?lang=${lang}&theme=${theme}${at ? `&j=${at[0]}&s=${at[1]}` : ''}`;
   }
   function aboutLink() {
     return `${prefix}what-spring-is.html?lang=${lang}&theme=${theme}`;
@@ -127,8 +129,10 @@
   function score() {
     return written.filter((l) => progress[l.slug]?.quiz && progress[l.slug]?.lab).length;
   }
+  // It opens in a tab of its own, so that the step of the lab stays where it was.
+  const pictureButton = (cls) => `<a class="${cls}" href="${pictureLink()}" target="_blank" rel="noopener">${t('Big picture', 'Panorama')} <span aria-hidden="true">↗</span></a>`;
   function header() {
-    return `<header><span class="brand"><a class="brand-site" href="https://prumathe.com/" aria-label="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}" title="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}">${icon}</a><a class="brand-course" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}"><span><strong>Spring from scratch</strong><small>${t('A visual field guide', 'Una guía visual de campo')}</small></span></a></span><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / SPRING BOOT ${course.boot}</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button><button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/spring-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
+    return `<header><span class="brand"><a class="brand-site" href="https://prumathe.com/" aria-label="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}" title="${t('Prumathe: all courses', 'Prumathe: todos los cursos')}">${icon}</a><a class="brand-course" href="${homeLink()}" aria-label="${t('Course home', 'Inicio del curso')}"><span><strong>Spring from scratch</strong><small>${t('A visual field guide', 'Una guía visual de campo')}</small></span></a></span><span class="header-meta">${course.lessons.length} ${t('LESSONS', 'LECCIONES')} / SPRING BOOT ${course.boot}</span><div class="header-actions"><button class="btn drawer-only" data-action="map">${t('Course', 'Curso')}</button>${home || !course.pages.picture ? '' : pictureButton('btn extra picture-btn')}<button class="btn extra" data-action="faq">${t('FAQ', 'Preguntas')}</button><button class="btn extra" data-action="glossary">${t('Glossary', 'Glosario')} <span aria-hidden="true">↗</span></button><a class="btn extra" href="${prefix}downloads/spring-labs.zip" download>${t('Download labs', 'Descargar labs')} ↓</a><label class="theme-pick"><span class="sr-only">${t('Skin', 'Apariencia')}</span><select data-theme-pick aria-label="${t('Skin', 'Apariencia')}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${themeName(x)}</option>`).join('')}</select></label><div class="language" role="group" aria-label="${t('Language', 'Idioma')}"><button data-lang="en" aria-pressed="${lang === 'en'}" lang="en">EN</button><button data-lang="es" aria-pressed="${lang === 'es'}" lang="es-AR" title="Español rioplatense">ES</button></div><button class="btn extra" data-action="help" aria-label="${t('Help and keyboard shortcuts', 'Ayuda y atajos de teclado')}">?</button></div></header>`;
   }
   // The published version, when the site build wrote it into the page: date and commit,
   // shown on the course home in place of the motto.
@@ -753,6 +757,8 @@
     animate($('#diagram'), beat);
   }
   function animate(area, start = 0) {
+    // A bubble the reader moved stays where they left it for the rest of that scene.
+    const moved = anim && anim.scene === frame ? anim.moved : null;
     stopAnimation();
     const svg = area && area.querySelector('svg');
     const moments = svg ? sceneMoments() : [];
@@ -766,8 +772,46 @@
     const bubble = document.createElement('div');
     bubble.className = 'anim-bubble';
     area.appendChild(bubble);
-    anim = { moments, layer, bubble, svg, area };
+    anim = { moments, layer, bubble, svg, area, scene: frame, moved };
+    dragBubble(anim);
     moment(Math.max(0, Math.min(moments.length - 1, start)));
+  }
+  // Puts the bubble at a point of the model, never outside it, and keeps it there.
+  function moveBubble(a, left, top) {
+    const box = a.area.getBoundingClientRect(), b = a.bubble;
+    a.moved = [Math.max(0, Math.min(left, box.width - b.offsetWidth)), Math.max(0, Math.min(top, box.height - b.offsetHeight))];
+    b.style.left = a.moved[0] + 'px';
+    b.style.top = a.moved[1] + 'px';
+  }
+  // The bar of the bubble moves it, with the mouse, a finger or a pen; its handle, with the arrow keys.
+  function dragBubble(a) {
+    const b = a.bubble;
+    b.addEventListener('pointerdown', (ev) => {
+      const handle = ev.target.closest('[data-anim="move"]');
+      if (a.area.classList.contains('docked') || !ev.target.closest('.anim-bar') || (ev.target.closest('button') && !handle)) return;
+      ev.preventDefault();
+      handle?.focus();
+      const dx = ev.clientX - b.offsetLeft, dy = ev.clientY - b.offsetTop;
+      b.setPointerCapture(ev.pointerId);
+      b.classList.add('moving');
+      const go = (m) => moveBubble(a, m.clientX - dx, m.clientY - dy);
+      const end = () => {
+        b.classList.remove('moving');
+        b.removeEventListener('pointermove', go);
+        b.removeEventListener('pointerup', end);
+        b.removeEventListener('pointercancel', end);
+      };
+      b.addEventListener('pointermove', go);
+      b.addEventListener('pointerup', end);
+      b.addEventListener('pointercancel', end);
+    });
+    b.addEventListener('keydown', (ev) => {
+      const by = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[ev.key];
+      if (!by || !ev.target.closest('[data-anim="move"]')) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      moveBubble(a, b.offsetLeft + by[0], b.offsetTop + by[1]);
+    });
   }
   // Closed beside the lab, the model goes back to where the step has it.
   function closeStory() {
@@ -811,7 +855,7 @@
         if (m.add) a.fade = setTimeout(() => g.classList.add('arrived'), 1400);
       }
     }
-    a.bubble.innerHTML = `<p>${gloss(m.text)}</p><div class="anim-bar"><span>${i + 1} / ${total}</span><button type="button" data-anim="prev" aria-label="${t('Previous moment', 'Momento anterior')}" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-anim="next" aria-label="${i === total - 1 ? t('Play it again', 'Verla de nuevo') : t('Next moment', 'Momento siguiente')}">${i === total - 1 ? '↺' : '›'}</button><button type="button" data-anim="close" aria-label="${t('Close the animation', 'Cerrá la animación')}">×</button></div>`;
+    a.bubble.innerHTML = `<p>${gloss(m.text)}</p><div class="anim-bar"><button type="button" data-anim="move" title="${t('Drag to move', 'Arrastrá para mover')}" aria-label="${t('Move this box with the arrow keys', 'Mové este cuadro con las flechas')}">✥</button><span>${i + 1} / ${total}</span><button type="button" data-anim="prev" aria-label="${t('Previous moment', 'Momento anterior')}" ${i === 0 ? 'disabled' : ''}>‹</button><button type="button" data-anim="next" aria-label="${i === total - 1 ? t('Play it again', 'Verla de nuevo') : t('Next moment', 'Momento siguiente')}">${i === total - 1 ? '↺' : '›'}</button><button type="button" data-anim="close" aria-label="${t('Close the animation', 'Cerrá la animación')}">×</button></div>`;
     a.bubble.querySelector('[data-anim="prev"]').onclick = () => moment(i - 1);
     a.bubble.querySelector('[data-anim="next"]').onclick = () => moment(i === total - 1 ? 0 : i + 1);
     a.bubble.querySelector('[data-anim="close"]').onclick = closeStory;
@@ -903,6 +947,7 @@
       a.bubble.style.width = best.width;
       a.bubble.style.left = best.p[0] + 'px';
       a.bubble.style.top = best.p[1] + 'px';
+      if (a.moved) moveBubble(a, ...a.moved);
     }
     // The bubble stays in sight, also below a header that sticks to the top of the page.
     const head = document.querySelector('header');
@@ -1237,7 +1282,7 @@
   function openMap() {
     dialog(
       t('Your learning path', 'Tu recorrido'),
-      `<div class="map-units" role="group" aria-label="${t('Units', 'Unidades')}">${course.units.map((u, i) => `<button class="btn ${i === mapUnit ? 'active' : ''}" data-unit="${i}" aria-label="${e(L(u))}">${i}</button>`).join('')}</div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${mapUnit}</span><h3 class="glossary-term">${e(L(course.units[mapUnit]))}</h3><nav>${lessonLinks(mapUnit)}</nav><p>${score()} / ${written.length} ${t('lessons complete. Progress is stored on this browser only.', 'lecciones completas. El avance queda solo en este navegador.')}</p>`,
+      `<div class="map-units" role="group" aria-label="${t('Units', 'Unidades')}">${course.units.map((u, i) => `<button class="btn ${i === mapUnit ? 'active' : ''}" data-unit="${i}" aria-label="${e(L(u))}">${i}</button>`).join('')}</div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${mapUnit}</span><h3 class="glossary-term">${e(L(course.units[mapUnit]))}</h3><nav>${lessonLinks(mapUnit)}</nav>${home || !course.pages.picture ? '' : `<p>${pictureButton('btn')}</p>`}<p>${score()} / ${written.length} ${t('lessons complete. Progress is stored on this browser only.', 'lecciones completas. El avance queda solo en este navegador.')}</p>`,
     );
     document.querySelectorAll('[data-unit]').forEach(
       (el) =>

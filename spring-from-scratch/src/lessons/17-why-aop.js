@@ -195,7 +195,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
   terms: [
     {
       id: 'cross-cutting-concern',
-      short: B('Something that many classes need and that is not the job of any of them: writing a log, measuring, checking permissions, opening a transaction.', 'Algo que muchas clases necesitan y que no es el trabajo de ninguna: escribir un log, medir, revisar permisos, abrir una transacción.'),
+      short: B('Something that many classes need and that is not the job of any of them: writing a log, measuring, checking permissions, opening a transaction.', 'Algo que muchas clases necesitan y que no es el trabajo de ninguna: escribir un log, medir, revisar permisos, abrir una transacción. En español, «responsabilidad transversal».'),
       more: B('Without AOP, its code ends up repeated in each of those classes, mixed with what each one does.', 'Sin AOP, su código termina repetido en cada una de esas clases, mezclado con lo que hace cada una.'),
       match: { en: ['cross-cutting concern', 'cross-cutting concerns'], es: ['cross-cutting concern', 'cross-cutting concerns'] },
       see: ['aspect'],
@@ -203,7 +203,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'aspect',
-      short: B('A class that holds one cross-cutting concern: what has to be done, and where.', 'Una clase que reúne un cross-cutting concern: qué hay que hacer, y dónde.'),
+      short: B('A class that holds one cross-cutting concern: what has to be done, and where.', 'Una clase que reúne un cross-cutting concern: qué hay que hacer, y dónde. En español, «aspecto».'),
       more: B('The what is its advice and the where is its pointcut. An aspect can have several of each.', 'El qué es su advice y el dónde es su pointcut. Un aspect puede tener varios de cada uno.'),
       match: { en: ['aspect', 'aspects'], es: ['aspect', 'aspects'] },
       see: ['advice', 'pointcut', 'weaving'],
@@ -211,7 +211,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'join-point',
-      short: B('A point of the running program where an aspect can step in. In Spring AOP, always the execution of a method of a bean.', 'Un punto del programa en marcha donde un aspect puede intervenir. En Spring AOP, siempre la ejecución de un método de un bean.'),
+      short: B('A point of the running program where an aspect can step in. In Spring AOP, always the execution of a method of a bean.', 'Un punto del programa en marcha donde un aspect puede intervenir. En Spring AOP, siempre la ejecución de un método de un bean. En español, «punto de unión».'),
       more: B('They are all the possible places. The pointcut chooses some of them.', 'Son todos los lugares posibles. El pointcut elige algunos.'),
       match: { en: ['join point', 'join points'], es: ['join point', 'join points'] },
       see: ['pointcut', 'advice'],
@@ -224,7 +224,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'pointcut',
-      short: B('The rule that chooses at which join points an advice runs.', 'La regla que elige en qué join points corre un advice.'),
+      short: B('The rule that chooses at which join points an advice runs.', 'La regla que elige en qué join points corre un advice. En español, «punto de corte».'),
       more: B('It is written as an expression. The expression of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.', 'Se escribe como una expresión. La de este laboratorio, `bean(*Service)`, elige por el nombre del bean; otras eligen por la clase, el método o una anotación.'),
       match: { en: ['pointcut', 'pointcuts'], es: ['pointcut', 'pointcuts'] },
       see: ['join-point', 'advice'],
@@ -232,7 +232,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'advice',
-      short: B('What an aspect does at a join point that its pointcut chose. In the code, a method of the aspect.', 'Lo que hace un aspect en un join point que eligió su pointcut. En el código, un método del aspect.'),
+      short: B('What an aspect does at a join point that its pointcut chose. In the code, a method of the aspect.', 'Lo que hace un aspect en un join point que eligió su pointcut. En el código, un método del aspect. En español, «consejo».'),
       more: B('You never call it: the proxy runs it, here before the method of your bean.', 'Vos nunca lo llamás: lo corre el proxy, acá antes del método de tu bean.'),
       match: { en: ['advice'], es: ['advice'] },
       see: ['pointcut', 'aspect'],
@@ -240,7 +240,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'weaving',
-      short: B('Joining the aspects with the objects that they reach.', 'Unir los aspects con los objetos que alcanzan.'),
+      short: B('Joining the aspects with the objects that they reach.', 'Unir los aspects con los objetos que alcanzan. En español, «entretejido».'),
       more: B('Spring AOP does it with the program running, by putting a proxy in front of each bean that a pointcut reaches. AspectJ can also do it when compiling or when loading the classes.', 'Spring AOP lo hace con el programa en marcha, poniendo un proxy delante de cada bean que alcanza un pointcut. AspectJ también puede hacerlo al compilar o al cargar las clases.'),
       match: { en: ['weaving'], es: ['weaving'] },
       see: ['aspect', 'proxy'],
@@ -275,7 +275,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       [
         B('The pointcut, at which calls; the advice, what is done there', 'El pointcut, en qué llamadas; el advice, qué se hace ahí'),
         B('The pointcut, what is done; the advice, at which calls it is done', 'El pointcut, qué se hace; el advice, en qué llamadas se hace'),
-        B('The pointcut, which bean is created; the advice, with which proxy', 'El pointcut, qué bean se crea; el advice, con qué proxy'),
+        B('The pointcut, which bean; the advice, which proxy', 'El pointcut, qué bean; el advice, qué proxy'),
       ],
       0,
       B('They are where and what. In `CallLog`, `bean(*Service)` chooses the calls, and the method `write` writes the line.', 'Son el dónde y el qué. En `CallLog`, `bean(*Service)` elige las llamadas, y el método `write` escribe la línea.'),

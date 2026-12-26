@@ -131,7 +131,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'threeContexts',
       see: [T('The layers of each context, and how many beans it has in total.', 'Las capas de cada contexto, y cuántos beans tiene en total.', '@SpringBootTest: [controller, service, repository]', '@WebMvcTest: [controller, a mock of the service]', '@DataJpaTest: [repository]', 'Beans: 197, 108 and 71')],
-      why: B('Each slice limits two things: which of your classes are looked for, and which auto-configurations are applied. That is why the beans of Boot also go down, and not only yours.', 'Cada slice limita dos cosas: qué clases tuyas se buscan, y qué auto-configuraciones se aplican. Por eso bajan también los beans de Boot, y no solo los tuyos.'),
+      why: B('Each slice limits two things: which of your classes are looked for, and which auto-configurations are applied. That is why the beans of Boot also go down, and not only yours.', 'Cada slice limita dos cosas: qué clases tuyas se buscan, y qué auto-configurations se aplican. Por eso bajan también los beans de Boot, y no solo los tuyos.'),
       limit: B('The three numbers belong to this kit: another version or another library gives others. What matters is the difference. And fewer beans does not say how much faster it is: that would have to be measured.', 'Los tres números son de este kit: con otra versión u otra biblioteca son otros. Lo que importa es la diferencia. Y tener menos beans no dice cuánto más rápido es: eso habría que medirlo.'),
     },
     {
@@ -190,14 +190,14 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('Which database is it', 'Qué base es'),
-      text: B('Look for `spring.datasource.url` in `application.properties`: it is the database of the application. The experiment reads that property, asks the `DataSource` of the slice for a connection, and compares the two addresses.', 'Buscá `spring.datasource.url` en `application.properties`: es la base de la aplicación. El experimento lee esa propiedad, le pide una conexión al `DataSource` del slice, y compara las dos direcciones.'),
+      text: B('Look for `spring.datasource.url` in `application.properties`: it is the database of the application. The experiment reads that property, asks the `DataSource` of the slice for a connection, and compares the two addresses.', 'Buscá `spring.datasource.url` en `application.properties`: es la base de la aplicación. El experimento lee esa property, le pide una conexión al `DataSource` del slice, y compara las dos direcciones.'),
       open: ['application.properties', 'DataSliceTest.java'],
       predict: B('The slice also reads `application.properties`. Will it connect where the file says?', 'El slice también lee `application.properties`. ¿Se va a conectar adonde dice el archivo?'),
       scene: 2,
       beside: { scene: 2 },
       run: 'anotherDatabase',
       see: [T('No: it is another H2, also in memory.', 'No: es otro H2, también en memoria.', 'The file says: jdbc:h2:mem:club', 'Does the test use that one? false', 'Is it an H2 in memory? true')],
-      why: B('The property is there, but `@DataJpaTest` replaces the `DataSource` with an embedded one. That way, a test does not write by mistake in the database that the file names.', 'La propiedad está, pero `@DataJpaTest` reemplaza el `DataSource` por uno embebido. Así, un test no escribe por error en la base que nombra el archivo.'),
+      why: B('The property is there, but `@DataJpaTest` replaces the `DataSource` with an embedded one. That way, a test does not write by mistake in the database that the file names.', 'La property está, pero `@DataJpaTest` reemplaza el `DataSource` por uno embebido. Así, un test no escribe por error en la base que nombra el archivo.'),
       limit: B('For that it needs an embedded database among the libraries; here it is H2. With `@SpringBootTest` nothing is replaced: that test uses the database of the file.', 'Para eso necesita una base embebida entre las bibliotecas; acá es H2. La de `@SpringBootTest` no se reemplaza: ese test usa la del archivo.'),
     },
     {
@@ -235,7 +235,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'slice',
-      short: B('A test that starts only the beans of one layer of the application, with the auto-configuration that this layer needs.', 'Un test que arranca solo los beans de una capa de la aplicación, con la auto-configuración que esa capa necesita.'),
+      short: B('A test that starts only the beans of one layer of the application, with the auto-configuration that this layer needs.', 'Un test que arranca solo los beans de una capa de la aplicación, con la auto-configuration que esa capa necesita. En español, «porción».'),
       more: B('Each one has its annotation: `@WebMvcTest`, `@DataJpaTest`, and others for JSON, JDBC or a REST client. A test class carries only one.', 'Cada uno tiene su anotación: `@WebMvcTest`, `@DataJpaTest`, y otras para JSON, JDBC o un cliente REST. Una clase de test lleva una sola.'),
       match: { en: ['slice', 'slices'], es: ['slice', 'slices'] },
       see: ['web-mvc-test', 'data-jpa-test', 'spring-boot-test'],
@@ -243,7 +243,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'mock',
-      short: B('An object that takes the place of another one in a test, with the same type, and answers what the test tells it to.', 'Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice.'),
+      short: B('An object that takes the place of another one in a test, with the same type, and answers what the test tells it to.', 'Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice. En español, «objeto simulado».'),
       more: B('Here Mockito creates it. If nobody told it what to answer, it answers something empty: `null`, 0, `false`, an empty list or an empty `Optional`.', 'Acá lo crea Mockito. Si le preguntan algo que nadie le dijo, contesta algo vacío: `null`, 0, `false`, una lista vacía o un `Optional` vacío.'),
       match: { en: ['mock', 'mocks'], es: ['mock', 'mocks'] },
       see: ['mock-bean', 'slice'],
@@ -296,7 +296,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('A smaller context, with the beans of only one layer', 'Un contexto más chico, con los beans de una sola capa'),
       ],
       2,
-      B('It is a context like any other, with fewer things: the classes of that layer and the auto-configurations that it needs. In `threeContexts` it had little more than half the beans of the whole application.', 'Es un contexto como cualquier otro, con menos cosas: las clases de esa capa y las auto-configuraciones que necesita. En `threeContexts` tenía poco más de la mitad de los beans de la aplicación entera.'),
+      B('It is a context like any other, with fewer things: the classes of that layer and the auto-configurations that it needs. In `threeContexts` it had little more than half the beans of the whole application.', 'Es un contexto como cualquier otro, con menos cosas: las clases de esa capa y las auto-configurations que necesita. En `threeContexts` tenía poco más de la mitad de los beans de la aplicación entera.'),
       [
         B('The slice does not create any mock: it was the test that asked for the mock of the service. And the repository was not even there.', 'El slice no crea ningún mock: el del servicio lo pidió el test. Y el repositorio ni siquiera estaba.'),
         B('That is what `withoutSpring` does. In `WebSliceTest` there was a container, and it created the controller.', 'Eso hace `withoutSpring`. En `WebSliceTest` había un contenedor, y fue el que creó el controller.'),
@@ -314,7 +314,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('It does not start: there is no `BookingService` in the context', 'No arranca: no hay ningún `BookingService` en el contexto'),
         B('It works: Spring takes the mock of the field for the controller', 'Funciona: Spring toma el mock del campo para el controller'),
-        B('It starts, and the controller is left with a `null` service', 'Arranca, y el controller se queda con un servicio en `null`'),
+        B('It starts, and the service is `null`', 'Arranca, y el servicio es `null`'),
       ],
       0,
       B('The slice leaves out the classes with `@Service`, and `@Mock` does not touch the context. The controller asks for a service in its constructor and nobody gives it one, as in `onlyMock`.', 'El slice deja afuera las clases con `@Service`, y `@Mock` no toca el contexto. El controller pide un servicio en su constructor y nadie se lo da, como en `onlyMock`.'),
@@ -334,7 +334,7 @@ SPRING_LESSON('test-slices', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A class with `@DataJpaTest`, and no other annotation, has a test that saves a booking. The next test of the class counts them. What does it find?', 'Una clase con `@DataJpaTest`, y ninguna otra anotación, tiene un test que guarda una reserva. El test siguiente de la clase las cuenta. ¿Qué encuentra?'),
       [
         B('That booking, because `save` does its own commit when it ends', 'Esa reserva, porque `save` hace su propio commit al terminar'),
-        B('That booking, because the two tests share the same database', 'Esa reserva, porque los dos tests comparten la misma base'),
+        B('That booking: the database is the same', 'Esa reserva: la base es la misma'),
         B('The same as before: the first test ended with a rollback', 'Lo mismo que antes: el primer test terminó con un rollback'),
       ],
       2,

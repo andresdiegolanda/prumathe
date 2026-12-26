@@ -227,7 +227,7 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
   terms: [
     {
       id: 'callback',
-      short: B('Code that you write and pass to somebody else, who calls it when the moment comes.', 'Código que escribís y le pasás a otro, que lo llama cuando llega el momento.'),
+      short: B('Code that you write and pass to somebody else, who calls it when the moment comes.', 'Código que escribís y le pasás a otro, que lo llama cuando llega el momento. En español, «devolución de llamada».'),
       more: B('With `JdbcTemplate`, the callback says what to do with the rows, and the template decides when to call it. It can be a class or a lambda.', 'Con `JdbcTemplate`, el callback dice qué hacer con las filas, y el template decide cuándo llamarlo. Puede ser una clase o una lambda.'),
       match: { en: ['callback', 'callbacks'], es: ['callback', 'callbacks'] },
       see: ['row-mapper', 'result-set-extractor', 'row-callback-handler', 'jdbc-template'],
@@ -289,7 +289,7 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
     Q(
       B('A query brings several bookings for each court. You want `query` to return a single `Map`, with the bookings of each court. What do you pass to it?', 'Una consulta trae varias reservas de cada cancha. Querés que `query` devuelva un solo `Map`, con las reservas de cada cancha. ¿Qué le pasás?'),
       [
-        B('A `RowMapper` that returns a `Map`, because `query` joins them all into one', 'Un `RowMapper` que devuelve un `Map`, porque `query` los junta a todos en uno'),
+        B('A `RowMapper` that returns a `Map` for each row', 'Un `RowMapper` que devuelve un `Map` por fila'),
         B('A `RowCallbackHandler`, because `query` returns what it kept from each row', 'Un `RowCallbackHandler`, porque `query` devuelve lo que guardó de cada fila'),
         B('A `ResultSetExtractor`, which fills the `Map` as it goes through the rows', 'Un `ResultSetExtractor`, que llena el `Map` mientras recorre las filas'),
       ],

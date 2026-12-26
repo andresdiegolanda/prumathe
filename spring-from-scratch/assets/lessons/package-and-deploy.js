@@ -285,7 +285,7 @@ SPRING_LESSON('package-and-deploy', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       [
         B('The server calls the `main` of `ClubApplication`, as `java -jar` does', 'El servidor llama al `main` de `ClubApplication`, como hace `java -jar`'),
         B('Through `SpringBootServletInitializer`, and without calling `main`', 'Por `SpringBootServletInitializer`, y sin llamar a `main`'),
-        B('The Tomcat of the war starts it, inside the one that is installed', 'La arranca el Tomcat del war, adentro del que está instalado'),
+        B('The Tomcat that the war brings starts it', 'La arranca el Tomcat que trae el war'),
       ],
       1,
       B('The server that opens the war is already running, so nobody has to start another one. Spring finds the class that extends `SpringBootServletInitializer`, and its `configure` says what to start.', 'El servidor que abre el war ya está andando, así que nadie tiene que arrancar otro. Spring encuentra la clase que extiende `SpringBootServletInitializer`, y su `configure` dice qué arrancar.'),

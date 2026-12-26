@@ -11,7 +11,7 @@ Este archivo es el único punto de entrada: las instrucciones que una sesión re
 3. Las entradas recientes de [`CHANGELOG.md`](../CHANGELOG.md).
 4. Del curso en el que se trabaja: su `README.md`, `docs/TEACHING.md` (cómo se enseña y cómo se edita), `docs/VALIDATION.md` (qué se ejecutó y qué no) y `labs/README.md`.
 5. Si hay una revisión por aplicar, la de [`reviews/`](../reviews/).
-6. Antes de proponer un curso nuevo o una función nueva de un curso, [`aprendizaje/`](aprendizaje/README.md): lo que ya se aprendió haciendo cursos.
+6. Antes de proponer un curso nuevo, de escribir una lección o de sumar una función, [`guia-de-estilo.md`](guia-de-estilo.md): cómo se ve, cómo habla y cómo se comporta un curso. Después, [`aprendizaje/`](aprendizaje/README.md): lo que ya se aprendió haciendo cursos.
 
 ## Cómo empieza y termina una tarea
 
@@ -41,6 +41,7 @@ Es la regla 7 del README, bajada a una tabla. Los demás documentos enlazan al d
 | El estado de un pendiente | Su card en `tablero.md` |
 | Qué cambió y cuándo | `CHANGELOG.md` |
 | Cómo se trabaja | Este archivo |
+| Cómo se ve, cómo habla y cómo se comporta un curso | [`guia-de-estilo.md`](guia-de-estilo.md) |
 | Lo aprendido haciendo cursos | [`aprendizaje/`](aprendizaje/README.md) |
 
 `CHANGELOG.md`, la columna "Hecho" del tablero y [`reviews/`](../reviews/) son historia: cuentan lo que pasó con los datos de su momento y no se corrigen cuando el dato cambia. Por eso el `README.md` de la raíz dice qué es cada curso y dónde mirar, sin versiones ni conteos, y las cards abiertas del tablero tampoco nombran versiones. El control de raíz ([`scripts/check.mjs`](../scripts/check.mjs)) falla si aparece una, compara con cada curso lo que la portada repite de él (lecciones y pasos) y avisa, sin fallar, cuando una versión o un conteo aparece en más de un documento vigente.
@@ -56,7 +57,7 @@ Es la regla 7 del README, bajada a una tabla. Los demás documentos enlazan al d
 - Commits: antes, `git fetch` y `git pull --ff-only`; si el remoto divergió, se para. `git add` con rutas explícitas, nunca `git add -A` ni `git commit -a`. Mensaje en español y sin tildes, como el historial, escrito en un archivo de `tmp/` y pasado con `git commit -F`. Sin líneas de atribución.
 - Nunca entran al repositorio: `tmp/` (salvo `tmp/README.md`), `.qa/`, `labs/runs/`, `labs/kubeconfig`, `dist/`, `release/`, `site/dist/`, `.wrangler/` y el `downloads/` de cada curso, que son los apuntes y el ZIP del kit que genera su build: se publican con el sitio.
 - Del repositorio no se borra nada: lo que sobra va a `tmp/_obsoleto/`.
-- Cuando un trabajo deja algo sobre cómo hacer cursos que habría convenido saber antes, se agrega en [`aprendizaje/`](aprendizaje/README.md) en la misma sesión, con el formato de su README.
+- Cuando un trabajo deja algo sobre cómo hacer cursos que habría convenido saber antes, se agrega en [`aprendizaje/`](aprendizaje/README.md) en la misma sesión, con el formato de su README; si es una decisión que vale para todos los cursos, además va en [`guia-de-estilo.md`](guia-de-estilo.md).
 
 ## Lo temporal
 

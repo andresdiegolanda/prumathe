@@ -48,7 +48,7 @@ SPRING_LESSON('rest-template', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     if (step === 0) {
       s += k.code('recipe', 35, 92, 330, 'ClientApplication.java', ['@Bean', 'RestTemplate restTemplate(', '    RestTemplateBuilder builder, ...) {', '  return builder.rootUri(url).build();', '}'], {
         info: t('The recipe of the RestTemplate, shortened. Boot gives the builder, already configured; the RestTemplate is declared by you.', 'La receta del RestTemplate, abreviada. Boot da el builder, ya configurado; el RestTemplate lo declarás vos.'),
-        lines: { 4: t('url is a property with the address of the server. From here on, an address that starts with / is of that server.', 'url es una propiedad con la dirección del servidor. De acá en adelante, una dirección que empieza con / es de ese servidor.') },
+        lines: { 4: t('url is a property with the address of the server. From here on, an address that starts with / is of that server.', 'url es una property con la dirección del servidor. De acá en adelante, una dirección que empieza con / es de ese servidor.') },
       });
       s += k.code('line', 395, 92, 330, t('your line', 'tu línea'), ['Booking booking =', '    template.getForObject("/bookings/{id}",', '        Booking.class, 1);'], {
         size: 11.5,
@@ -291,7 +291,7 @@ SPRING_LESSON('rest-template', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('`getForEntity`, which returns the response with its parts', 'A `getForEntity`, que devuelve la response con sus partes'),
         B('`getForObject`, and then you ask the template for the header', 'A `getForObject`, y después le pedís la cabecera al template'),
-        B('`postForLocation`, which is the method that returns headers', 'A `postForLocation`, que es el método que devuelve cabeceras'),
+        B('`postForLocation`, which returns headers', 'A `postForLocation`, que devuelve cabeceras'),
       ],
       0,
       B('`getForEntity` returns a `ResponseEntity`: the status, the headers, and the body already converted. `exchange` would also do, with the verb `GET`.', '`getForEntity` devuelve un `ResponseEntity`: el código de estado, las cabeceras, y el cuerpo ya convertido. También serviría `exchange`, con el verbo `GET`.'),

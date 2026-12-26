@@ -249,7 +249,7 @@ SPRING_LESSON('database-tests', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
     Q(
       B('Two tests of a class share the same context, with an embedded database and no `@Sql`. The first one adds a member and ends. What does the second one find?', 'Dos tests de una clase comparten el mismo contexto, con una base embebida y sin `@Sql`. El primero agrega un socio y termina. ¿Qué encuentra el segundo?'),
       [
-        B('The empty table, because each test receives a new database', 'La tabla vacía, porque cada test recibe una base nueva'),
+        B('The empty table, in a new database', 'La tabla vacía, en una base nueva'),
         B('The table with that member, because the database is the same', 'La tabla con ese socio, porque la base es la misma'),
         B('No table at all, because the database ended with the first one', 'Ninguna tabla, porque la base terminó con el primero'),
       ],

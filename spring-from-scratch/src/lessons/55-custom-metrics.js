@@ -182,7 +182,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       beside: { scene: 1 },
       run: 'comesWithBoot',
       see: [T('Four are there from the start. The metric of the requests appears the second time.', 'Cuatro están desde el arranque. La de los requests aparece la segunda vez.', 'jvm.memory.used: true', 'process.uptime: true', 'system.cpu.count: true', 'logback.events: true', 'http.server.requests: false', 'http.server.requests, asking again: true')],
-      why: B('Boot declares them with its auto-configuration. `http.server.requests` is a timer that is created when a request ends, and the first request was the one that asked for the list.', 'Las declara Boot con su auto-configuración. `http.server.requests` es un temporizador que se crea cuando termina un request, y el primer request fue el que pidió la lista.'),
+      why: B('Boot declares them with its auto-configuration. `http.server.requests` is a timer that is created when a request ends, and the first request was the one that asked for the list.', 'Las declara Boot con su auto-configuration. `http.server.requests` es un temporizador que se crea cuando termina un request, y el primer request fue el que pidió la lista.'),
       limit: B('Which ones there are depends on what the application has: with a database there would be some about its connections. None of them knows what a booking is.', 'Cuáles hay depende de lo que tenga la aplicación: con una base de datos habría algunas sobre sus conexiones. Ninguna sabe qué es una reserva.'),
     },
     {
@@ -294,7 +294,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         B('Because a counter that has a tag can only be read with `?tag=`', 'Porque un contador que tiene etiqueta solo se lee con `?tag=`'),
         B('Because that counter is created when somebody books', 'Porque ese contador se crea cuando alguien reserva'),
-        B('Because each metric has to be exposed with its own property', 'Porque cada métrica se expone con su propia propiedad'),
+        B('Because it has to be exposed apart', 'Porque se expone aparte'),
       ],
       1,
       B('The line that asks the registry for the counter is inside `book`, and nobody booked yet. The gauge is registered in the constructor, so it is there from the startup.', 'La línea que le pide el contador al registry está adentro de `book`, y todavía no reservó nadie. El medidor se registra en el constructor, así que está desde el arranque.'),

@@ -281,7 +281,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
       Q(
         B('In a context of singletons, some beans have `@Lazy`, and other beans ask for some of those in the constructor. The context has just started, and nobody has called `getBean`. Which beans already exist?', 'En un contexto de singletons, algunos beans tienen `@Lazy`, y otros beans piden a algunos de esos en el constructor. El contexto acaba de arrancar, y nadie llamó a `getBean`. ¿Qué beans ya existen?'),
         [
-          B('None: each one is created the first time that it is asked for', 'Ninguno: cada uno se crea la primera vez que alguien lo pide'),
+          B('None: each one waits to be asked for', 'Ninguno: cada uno espera que lo pidan'),
           B('All the singletons, except the ones that have `@Lazy`', 'Todos los singletons, menos los que tienen `@Lazy`'),
           B('Those without `@Lazy`, and whatever they ask for', 'Los que no tienen `@Lazy`, y lo que esos piden'),
         ],
@@ -323,7 +323,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
       Q(
         B('`A` asks for `B` in its constructor, and `B` asks for `A` in its own. Neither uses `@Lazy`. What does Spring Framework do at startup?', '`A` pide `B` en su constructor, y `B` pide `A` en el suyo. Ninguno usa `@Lazy`. ¿Qué hace Spring Framework al arrancar?'),
         [
-          B('It creates `A` with a `null`, and gives it `B` afterwards', 'Crea `A` con un `null`, y le da `B` más tarde'),
+          B('It creates `A` with a `null` inside', 'Crea `A` con un `null` adentro'),
           B('It fails, because neither can be created first', 'Falla, porque ninguno se puede crear primero'),
           B('It starts, and fails on the first call to `A` or to `B`', 'Arranca, y falla en la primera llamada a `A` o a `B`'),
         ],

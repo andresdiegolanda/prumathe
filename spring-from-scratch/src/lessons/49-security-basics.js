@@ -121,7 +121,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
   lab: [
     {
       title: B('Nobody wrote a rule', 'Nadie escribió una regla'),
-      text: B('In `pom.xml` look for the security starter, and check that `MemberController` asks nothing about who calls. The user of this lab comes from three properties, `spring.security.user.*`, at the top of the test: `ana`, with the password `club` and the role `MEMBER`. The experiment asks for `/members/1`, and for `/nothing`, an address that no controller answers.', 'En `pom.xml` buscá el starter de seguridad, y fijate que `MemberController` no pregunta nada sobre quién llama. El usuario de este laboratorio sale de tres propiedades, `spring.security.user.*`, arriba de todo en el test: `ana`, con la contraseña `club` y el rol `MEMBER`. El experimento pide `/members/1`, y también `/nothing`, una dirección que no atiende ningún controller.'),
+      text: B('In `pom.xml` look for the security starter, and check that `MemberController` asks nothing about who calls. The user of this lab comes from three properties, `spring.security.user.*`, at the top of the test: `ana`, with the password `club` and the role `MEMBER`. The experiment asks for `/members/1`, and for `/nothing`, an address that no controller answers.', 'En `pom.xml` buscá el starter de seguridad, y fijate que `MemberController` no pregunta nada sobre quién llama. El usuario de este laboratorio sale de tres properties, `spring.security.user.*`, arriba de todo en el test: `ana`, con la contraseña `club` y el rol `MEMBER`. El experimento pide `/members/1`, y también `/nothing`, una dirección que no atiende ningún controller.'),
       open: ['pom.xml', 'MemberController.java', 'SecurityBasicsTest.java'],
       predict: B('Without credentials, will `/nothing` answer 404, which is “it is not here”?', 'Sin credenciales, ¿`/nothing` va a contestar 404, que es «acá no está»?'),
       scene: 0,
@@ -132,7 +132,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     },
     {
       title: B('A password that nobody chose', 'Una contraseña que no eligió nadie'),
-      text: B('This experiment starts the application twice, without the three properties: nobody said which users there are. Look in the output for the two lines that begin with `Using generated security password`.', 'Este experimento arranca la aplicación dos veces, sin las tres propiedades: nadie dijo qué usuarios hay. Buscá en la salida las dos líneas que empiezan con `Using generated security password`.'),
+      text: B('This experiment starts the application twice, without the three properties: nobody said which users there are. Look in the output for the two lines that begin with `Using generated security password`.', 'Este experimento arranca la aplicación dos veces, sin las tres properties: nadie dijo qué usuarios hay. Buscá en la salida las dos líneas que empiezan con `Using generated security password`.'),
       open: ['SecurityBasicsTest.java'],
       predict: B('Will the password be the same in both startups?', '¿La contraseña va a ser la misma en los dos arranques?'),
       scene: 0,
@@ -143,7 +143,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     },
     {
       title: B('The door, in the browser', 'La puerta, en el navegador'),
-      text: B('Now the application stays running, also without the properties. Copy the password from the terminal, open `http://127.0.0.1:18100/me` in your browser and enter with the user `user`. Stop it with Ctrl+C when you finish.', 'Ahora la aplicación queda andando, también sin las propiedades. Copiá la contraseña de la terminal, abrí `http://127.0.0.1:18100/me` en tu navegador y entrá con el usuario `user`. Cuando termines, frenala con Ctrl+C.'),
+      text: B('Now the application stays running, also without the properties. Copy the password from the terminal, open `http://127.0.0.1:18100/me` in your browser and enter with the user `user`. Stop it with Ctrl+C when you finish.', 'Ahora la aplicación queda andando, también sin las properties. Copiá la contraseña de la terminal, abrí `http://127.0.0.1:18100/me` en tu navegador y entrá con el usuario `user`. Cuando termines, frenala con Ctrl+C.'),
       open: ['ClubApplication.java', 'WhoController.java'],
       predict: B('The experiment got a 401. What will your browser show?', 'El experimento recibió un 401. ¿Qué va a mostrar tu navegador?'),
       scene: 0,
@@ -221,7 +221,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       why: B('By default the holder keeps one context for each thread. The filters filled the one for the thread that handled the request, which is a thread of the server.', 'Por defecto, el holder guarda un contexto por hilo. Los filtros llenaron el del hilo que atendió el request, que es un hilo del servidor.'),
       limit: B('The authority says that Ana is a member, and here nobody looks at it: the rule of Boot only asks for somebody authenticated.', 'La authority dice que Ana es socia, y acá no la mira nadie: la regla de Boot solo pide alguien autenticado.'),
       change: {
-        text: B('In `SecurityBasicsTest`, in the properties of `ANA`, change the role to `TREASURER` and run it again.', 'En `SecurityBasicsTest`, en las propiedades de `ANA`, cambiá el rol a `TREASURER` y volvé a correr.'),
+        text: B('In `SecurityBasicsTest`, in the properties of `ANA`, change the role to `TREASURER` and run it again.', 'En `SecurityBasicsTest`, en las properties de `ANA`, cambiá el rol a `TREASURER` y volvé a correr.'),
         result: B('It prints `ROLE_TREASURER`, and ends with `FAILED` because the assertion expects `ROLE_MEMBER`. `WhoController` did not change: it reads what the filter left.', 'Imprime `ROLE_TREASURER`, y termina con `FAILED` porque la aserción espera `ROLE_MEMBER`. `WhoController` no cambió: lee lo que dejó el filtro.'),
         covered: 'anotherUser',
       },
@@ -290,7 +290,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       B('Bruno sends his user and his correct password, and asks for something that only an administrator may do. The answer is no. Which step said it?', 'Bruno manda su usuario y su contraseña correcta, y pide algo que solo puede hacer un administrador. La respuesta es no. ¿Qué paso lo dijo?'),
       [
         B('Authentication, because his password is not enough for that', 'La autenticación, porque su contraseña no alcanza para eso'),
-        B('Authentication, because for that address Bruno is anonymous', 'La autenticación, porque para esa dirección Bruno es anónimo'),
+        B('Authentication, because he is anonymous', 'La autenticación, porque es anónimo'),
         B('Authorization, because it knows who he is and he may not', 'La autorización, porque sabe quién es y él no puede'),
       ],
       2,
@@ -310,7 +310,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     Q(
       B('An application has the security starter and no configuration. A program asks for `/members/1` without credentials and gets a 401. What did `MemberController` do?', 'Una aplicación tiene el starter de seguridad y ninguna configuración. Un programa pide `/members/1` sin credenciales y recibe un 401. ¿Qué hizo `MemberController`?'),
       [
-        B('It looked for the member, and a filter then threw away the answer', 'Buscó al socio, y después un filtro descartó la response'),
+        B('It answered, and a filter changed it', 'Contestó, y un filtro lo cambió'),
         B('Nothing, because a filter answered before it was called', 'Nada, porque un filtro contestó antes de que lo llamaran'),
         B('It saw that the security context was empty, and returned the 401', 'Vio que el contexto de seguridad estaba vacío, y devolvió el 401'),
       ],

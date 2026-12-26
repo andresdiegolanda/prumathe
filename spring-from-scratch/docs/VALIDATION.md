@@ -2,6 +2,27 @@
 
 What was run, on what, and what was not. A drawing is illustrative: what a lab claims is proved by its experiment. / Qué se corrió, sobre qué, y qué no. Un dibujo es ilustrativo: lo que afirma un laboratorio lo prueba su experimento.
 
+## 1.1.0, 26 December 2026 / 26 de diciembre de 2026
+
+The box of the animations moves, the big picture opens from every lesson, and four terms go back to English in the Spanish text: property, profile, propagation and auto-configuration, with their Spanish in the glossary. In 67 questions one wrong option is shorter. The kit does not change. / El cuadro de las animaciones se mueve, el panorama se abre desde cada lección, y cuatro términos vuelven al inglés en el texto en español: property, profile, propagation y auto-configuration, con su español en el glosario. En 67 preguntas una opción incorrecta es más corta. El kit no cambia.
+
+**Platform / Plataforma.** The one of 1.0.0. / La de la 1.0.0.
+
+**Run / Ejecutado**
+
+- `npm run build` and `npm run check`, whole. The check counts now how often the right option is the longest one and how often the shortest one: 15 and 55 of 174 in English, 18 and 52 in Spanish. In 1.0.0 it was the shortest one in 108 and 104. / Enteros. El control cuenta ahora cuántas veces la opción correcta es la más larga y cuántas la más corta: 15 y 55 de 174 en inglés, 18 y 52 en español. En la 1.0.0 era la más corta en 108 y 104.
+- In a browser, one lesson: the box is dragged by its bar, moves with the arrow keys from its handle without changing the scene, stays there in the next beats, never leaves the drawing, and goes by itself again in another scene. On a phone it is below the drawing, with no handle. / En un navegador, una lección: el cuadro se arrastra de su barra, se mueve con las flechas desde su manija sin cambiar de escena, queda ahí en los pasos siguientes, nunca sale del dibujo, y en otra escena vuelve a ubicarse solo. En un teléfono está debajo del dibujo, sin manija.
+- The button of the big picture: in 41 lessons it opens a journey on a stop of that lesson, compared one by one with the data; the other 17 have no stop and open the whole scene. The header, in the four skins, the two languages and eleven widths from 390 to 1500 px: the button makes none of them wider. / El botón del panorama: en 41 lecciones abre un recorrido en una parada de esa lección, comparado uno por uno con los datos; las otras 17 no tienen paradas y abren la escena entera. El encabezado, en las cuatro apariencias, los dos idiomas y once anchos de 390 a 1500 px: el botón no ensancha ninguno.
+- `node scripts/shots.mjs --quick`, the whole course with the new words: 18,076 views, 2,824 of them states of a control, and 399,918 texts measured, with no problem. / El curso entero con las palabras nuevas: 18.076 vistas, 2.824 de ellas estados de un control, y 399.918 textos medidos, sin problemas.
+- From the root of the repository, `node scripts/test-visual.mjs spring-from-scratch`. / Desde la raíz del repositorio.
+
+**Not run / No ejecutado**
+
+- The labs: neither the kit nor a command changed. / Los laboratorios: no cambiaron ni el kit ni un comando.
+- The changed sentences, read one by one in each lesson: they were changed by a program, and a sample was read. / Las oraciones que cambiaron, leídas una por una en cada lección: las cambió un programa, y se leyó una muestra.
+- The header between 760 and 900 px, which overflowed before this version and still does; its card is on the board of the repository. / El encabezado entre 760 y 900 px, que se desbordaba antes de esta versión y sigue igual; su card está en el tablero del repositorio.
+- The published site. / El sitio publicado.
+
 ## 1.0.0, 26 December 2026 / 26 de diciembre de 2026
 
 The 58 lessons, the big picture and the page "What Spring is". The review of this version, with what was corrected and what was not, is in [`reviews/`](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md). / Las 58 lecciones, el panorama y la página «Qué es Spring». La revisión de esta versión, con lo que se corrigió y lo que no, está en [`reviews/`](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md).

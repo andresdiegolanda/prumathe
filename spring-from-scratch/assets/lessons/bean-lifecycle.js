@@ -268,7 +268,7 @@ SPRING_LESSON('bean-lifecycle', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('At startup, the init method of a singleton throws an exception. What happens?', 'Al arrancar, el método de inicialización de un singleton lanza una excepción. ¿Qué pasa?'),
       [
-        B('The context starts with the other beans, and leaves that one out', 'El contexto arranca con los demás beans, y deja afuera a ese'),
+        B('The context starts without that bean', 'El contexto arranca sin ese bean'),
         B('The bean is not finished, and the context does not start', 'El bean no se termina, y el contexto no arranca'),
         B('The context starts, and the first call to that bean is the one that fails', 'El contexto arranca, y la que falla es la primera llamada a ese bean'),
       ],

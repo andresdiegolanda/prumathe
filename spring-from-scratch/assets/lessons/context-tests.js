@@ -269,7 +269,7 @@ SPRING_LESSON('context-tests', ({ B, M, F, Q, T, I, tip, at, P }) => {
       {
         id: 'context-cache',
         short: B('Where Spring keeps the contexts that the tests start, while the run lasts. Its key is what the test configures.', 'Donde Spring guarda los contextos que arrancan los tests, mientras dura la corrida. Su clave es lo que el test configura.'),
-        more: B('It is in a static variable, so only tests of the same JVM share it. It keeps 32 at most, unless the property `spring.test.context.cache.maxSize` says otherwise.', 'Está en una variable estática, así que lo comparten solo los tests de la misma JVM. Guarda 32 como mucho, salvo que la propiedad `spring.test.context.cache.maxSize` diga otra cosa.'),
+        more: B('It is in a static variable, so only tests of the same JVM share it. It keeps 32 at most, unless the property `spring.test.context.cache.maxSize` says otherwise.', 'Está en una variable estática, así que lo comparten solo los tests de la misma JVM. Guarda 32 como mucho, salvo que la property `spring.test.context.cache.maxSize` diga otra cosa.'),
         match: { en: ['context cache', 'cache'], es: ['caché de contextos', 'caché'] },
         see: ['integration-test', 'dirties-context'],
         scene: 1,
@@ -290,7 +290,7 @@ SPRING_LESSON('context-tests', ({ B, M, F, Q, T, I, tip, at, P }) => {
         B('Two test classes have `@SpringJUnitConfig(ClubConfig.class)`, and nothing else that has to do with Spring. They run together, in the same JVM. How many contexts start?', 'Dos clases de test tienen `@SpringJUnitConfig(ClubConfig.class)`, y nada más que tenga que ver con Spring. Corren juntas, en la misma JVM. ¿Cuántos contextos arrancan?'),
         [
           B('One for each class, closed when that class ends', 'Uno por clase, que se cierra cuando esa clase termina'),
-          B('One for each method, so that all of them begin clean', 'Uno por método, para que todos empiecen limpios'),
+          B('One for each method, all clean', 'Uno por método, todos limpios'),
           B('Only one, which the two classes share', 'Uno solo, que comparten las dos clases'),
         ],
         2,
@@ -333,7 +333,7 @@ SPRING_LESSON('context-tests', ({ B, M, F, Q, T, I, tip, at, P }) => {
         [
           B('To create the two objects with `new`, by itself', 'Crear los dos objetos con `new`, por su cuenta'),
           B('To name `ClubConfig` with `@SpringJUnitConfig`, on the class', 'Nombrar `ClubConfig` con `@SpringJUnitConfig`, en la clase'),
-          B('To ask for the `FeeReport` in a field with `@Autowired`', 'Pedir el `FeeReport` en un campo con `@Autowired`'),
+          B('To ask for the `FeeReport` in a field', 'Pedir el `FeeReport` en un campo'),
         ],
         0,
         B('It is one class with one dependency: two `new`, and no context to start. That is a unit test.', 'Es una clase con una dependencia: dos `new`, y ningún contexto que arrancar. Eso es una prueba unitaria.'),

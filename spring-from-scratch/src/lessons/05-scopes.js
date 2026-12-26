@@ -228,7 +228,7 @@ SPRING_LESSON('scopes', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'scope',
-      short: B('What says how many objects come out of the definition of a bean, and for whom each one is. It is written with `@Scope`.', 'Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`.'),
+      short: B('What says how many objects come out of the definition of a bean, and for whom each one is. It is written with `@Scope`.', 'Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`. En español, «ámbito».'),
       more: B('Without `@Scope` it is singleton. Spring brings six: `singleton` and `prototype` always exist; `request`, `session`, `application` and `websocket`, only in a web application.', 'Sin `@Scope` es singleton. Spring trae seis: `singleton` y `prototype` existen siempre; `request`, `session`, `application` y `websocket`, solo en una aplicación web.'),
       match: { en: ['scope', 'scopes', '@Scope'], es: ['scope', 'scopes', '@Scope'] },
       see: ['singleton', 'prototype'],
@@ -236,7 +236,7 @@ SPRING_LESSON('scopes', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'singleton',
-      short: B('The scope of a bean that says no other: one object for each definition, in each container.', 'El scope de un bean que no dice otro: un objeto por cada definición, en cada contenedor.'),
+      short: B('The scope of a bean that says no other: one object for each definition, in each container.', 'El scope de un bean que no dice otro: un objeto por cada definición, en cada contenedor. En español, «instancia única».'),
       more: B('As everybody shares it, it suits objects that do not keep data of whoever uses them. It is not the Singleton pattern: the class can have more objects.', 'Como lo comparten todos, sirve para objetos que no guardan datos de quien los usa. No es el patrón Singleton: la clase puede tener más objetos.'),
       match: { en: ['singleton', 'singletons'], es: ['singleton', 'singletons'] },
       skip: { en: ['Singleton pattern'], es: ['patrón Singleton'] },
@@ -245,7 +245,7 @@ SPRING_LESSON('scopes', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'prototype',
-      short: B('The scope with which the container creates a new object each time that somebody asks for the bean, and does not keep it.', 'El scope con el que el contenedor crea un objeto nuevo cada vez que alguien pide el bean, y no se lo queda.'),
+      short: B('The scope with which the container creates a new object each time that somebody asks for the bean, and does not keep it.', 'El scope con el que el contenedor crea un objeto nuevo cada vez que alguien pide el bean, y no se lo queda. En español, «prototipo».'),
       more: B('It suits objects that keep data of one use. Injected into a singleton it is asked for only once: the singleton stays with that object.', 'Sirve para objetos que guardan datos de un uso. Inyectado en un singleton se pide una sola vez: el singleton se queda con ese objeto.'),
       match: { en: ['prototype', 'prototypes'], es: ['prototype', 'prototypes'] },
       see: ['scope', 'singleton'],
@@ -279,7 +279,7 @@ SPRING_LESSON('scopes', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A singleton receives a prototype in its constructor and keeps it in a field. The singleton is called a hundred times. How many objects of the prototype did it use?', 'Un singleton recibe un prototype en su constructor y lo guarda en un campo. Al singleton lo llaman cien veces. ¿Cuántos objetos del prototype usó?'),
       [
         B('One, the one that it received when it was created', 'Uno, el que recibió cuando lo crearon'),
-        B('A hundred, because the prototype is renewed in each call', 'Cien, porque el prototype se renueva en cada llamada'),
+        B('A hundred, one in each call', 'Cien, uno en cada llamada'),
         B('None, because the container does not allow that injection', 'Ninguno, porque el contenedor no permite esa inyección'),
       ],
       0,

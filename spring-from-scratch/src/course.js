@@ -17,7 +17,7 @@ window.SPRING_SOURCE = (() => {
 
   const versions = {
     // The course, and its lab kit: the kit rises only when something under labs/ changes.
-    version: '1.0.0',
+    version: '1.1.0',
     kit: '0.1.0',
     date: '2026-12-26',
     // What the kit pins. boot is declared in labs/pom.xml; framework is the one that it manages.
@@ -47,8 +47,8 @@ window.SPRING_SOURCE = (() => {
     L(1, 'get-bean', 'Asking the context for a bean', 'Pedirle un bean al contexto', ['1.2.2']),
     L(1, 'import-configuration', 'Several configuration classes', 'Varias clases de configuración', ['1.2.3', '1.2.4']),
     L(1, 'scopes', 'How many instances', 'Cuántas instancias', ['1.2.5']),
-    L(1, 'external-properties', 'External properties', 'Propiedades externas', ['1.3.1']),
-    L(1, 'profiles', 'Profiles', 'Perfiles', ['1.3.2']),
+    L(1, 'external-properties', 'External properties', 'Properties externas', ['1.3.1']),
+    L(1, 'profiles', 'Profiles', 'Profiles', ['1.3.2']),
     L(1, 'spel', 'SpEL', 'SpEL', ['1.3.3']),
 
     L(2, 'component-scanning', 'Component scanning and stereotypes', 'Component scanning y stereotypes', ['1.4.1', '1.4.2', '1.4.4']),
@@ -66,21 +66,21 @@ window.SPRING_SOURCE = (() => {
     L(3, 'advice-types', 'The five types of advice', 'Los cinco tipos de advice', ['1.6.4']),
     L(3, 'junit-5', 'JUnit 5', 'JUnit 5', ['4.1.1']),
     L(3, 'context-tests', 'A test that starts the context', 'Un test que levanta el contexto', ['4.1.2']),
-    L(3, 'test-profiles', 'Profiles and properties in a test', 'Perfiles y propiedades en un test', ['4.1.3']),
+    L(3, 'test-profiles', 'Profiles and properties in a test', 'Profiles y properties en un test', ['4.1.3']),
 
     L(4, 'jdbc-template', 'JdbcTemplate', 'JdbcTemplate', ['2.1.1']),
     L(4, 'jdbc-callbacks', 'Callbacks', 'Callbacks', ['2.1.2']),
     L(4, 'data-access-exceptions', 'DataAccessException', 'DataAccessException', ['2.1.3']),
     L(4, 'database-tests', 'Tests with a database', 'Pruebas con una base de datos', ['4.1.4']),
     L(4, 'transactional', '@Transactional', '@Transactional', ['2.2.1']),
-    L(4, 'propagation', 'Propagation', 'Propagación', ['2.2.2']),
+    L(4, 'propagation', 'Propagation', 'Propagation', ['2.2.2']),
     L(4, 'rollback', 'Rollback', 'Rollback', ['2.2.3']),
     L(4, 'test-transactions', 'Transactions in a test', 'Transacciones en un test', ['2.2.4']),
 
     L(5, 'why-boot', 'What Spring Boot adds', 'Qué agrega Spring Boot', ['6.1.1']),
     L(5, 'dependency-management', 'Dependency management', 'Dependency management', ['6.1.2']),
-    L(5, 'boot-properties', 'Properties in Boot', 'Propiedades en Boot', ['6.2.1']),
-    L(5, 'auto-configuration', 'Auto-configuration', 'Auto-configuración', ['6.2.2']),
+    L(5, 'boot-properties', 'Properties in Boot', 'Properties en Boot', ['6.2.1']),
+    L(5, 'auto-configuration', 'Auto-configuration', 'Auto-configuration', ['6.2.2']),
     L(5, 'override-boot', 'Changing what Boot decided', 'Cambiar lo que Boot decidió', ['6.2.3']),
     L(5, 'jpa-with-boot', 'JPA with Spring Boot', 'JPA con Spring Boot', ['2.3.1']),
     L(5, 'data-repositories', 'Spring Data repositories', 'Repositorios de Spring Data', ['2.3.2']),

@@ -9,7 +9,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       B('A dependency, and windows', 'Una dependencia, y ventanas'),
       [
         M('Which beans does the application of the club have, right now, while it runs? From outside it cannot be seen. To be able to ask, the club adds the Actuator starter to its `pom.xml` and starts it again.', '¿Qué beans tiene la aplicación del club, ahora mismo, mientras corre? Desde afuera no se ve. Para poder preguntarle, el club agrega el starter de Actuator a su `pom.xml` y la vuelve a arrancar.', { mark: ['pom:2'], at: 'pom' }),
-        M('With it come the endpoints: each one answers a question about the application itself. `beans` looks at the container, `env` at the properties and `loggers` at the levels of the log.', 'Con él vienen los endpoints: cada uno contesta una pregunta sobre la aplicación misma. `beans` mira el contenedor, `env` las propiedades y `loggers` los niveles del log.', { go: ['endpoints', 'pom:2', 'w-info', 'blue'], mark: ['w-beans', 'w-env', 'w-loggers'], at: 'w-beans' }),
+        M('With it come the endpoints: each one answers a question about the application itself. `beans` looks at the container, `env` at the properties and `loggers` at the levels of the log.', 'Con él vienen los endpoints: cada uno contesta una pregunta sobre la aplicación misma. `beans` mira el contenedor, `env` las properties y `loggers` los niveles del log.', { go: ['endpoints', 'pom:2', 'w-info', 'blue'], mark: ['w-beans', 'w-env', 'w-loggers'], at: 'w-beans' }),
         M('Over HTTP they all go under `/actuator`. The browser asks for `health`, which says whether the application is well, and gets an answer.', 'Por HTTP van todos debajo de `/actuator`. El navegador pide `health`, que dice si la aplicación está bien, y recibe una response.', { go: ['UP', 'w-health', 'browser', 'green'], add: [['text', 35, 396, '/actuator/health: 200', 12.5, 'green', 'start'], ['dot', 496, 135, 6, 'green']], mark: ['w-health'], at: 'browser' }),
         M('Then it asks for `beans`, and gets a 404, as if it did not exist. It is enabled, but over HTTP that window is closed: at the start, only `health` is open.', 'Después pide `beans`, y recibe un 404, como si no existiera. Está habilitado, pero por HTTP esa ventana está cerrada: de entrada, la única abierta es `health`.', { go: ['beans?', 'browser', 'w-beans', 'purple'], add: [['text', 35, 418, '/actuator/beans: 404', 12.5, 'red', 'start'], ['cross', 496, 197, 6]], mark: ['w-beans'], at: 'w-beans' }),
       ],
@@ -18,9 +18,9 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
     F(
       B('You say which ones open', 'Vos decís cuáles se abren'),
       [
-        M('The club writes in a property the list of endpoints that it wants over HTTP. That list replaces the default list of Boot, which only said `health`: that is why `health` is written again.', 'El club escribe en una propiedad la lista de los que quiere por HTTP. Esa lista reemplaza a la de Boot, que solo decía `health`: por eso `health` está escrito otra vez.', { mark: ['file:1', 'file:2'], at: 'file' }),
+        M('The club writes in a property the list of endpoints that it wants over HTTP. That list replaces the default list of Boot, which only said `health`: that is why `health` is written again.', 'El club escribe en una property la lista de los que quiere por HTTP. Esa lista reemplaza a la de Boot, que solo decía `health`: por eso `health` está escrito otra vez.', { mark: ['file:1', 'file:2'], at: 'file' }),
         M('At startup, Boot reads it and opens those four. That is exposing an endpoint: letting it be reached from outside.', 'Al arrancar, Boot la lee y abre esas cuatro. Eso es exponer un endpoint: dejar que se llegue a él desde afuera.', { go: [B('open', 'abrir'), 'file:2', 'w-env', 'orange'], mark: ['w-health', 'w-beans', 'w-env', 'w-loggers'], at: 'w-env' }),
-        M('Now `env` shows the properties to whoever reaches the port, and not only to you. Opening a window does not say who can look through it.', 'Ahora `env` le muestra las propiedades a cualquiera que llegue al puerto, y no solo a vos. Abrir una ventana no dice quién puede mirar por ella.', { go: ['server.port', 'props', 'w-env', 'green'], mark: ['w-env', 'props'], at: 'props' }),
+        M('Now `env` shows the properties to whoever reaches the port, and not only to you. Opening a window does not say who can look through it.', 'Ahora `env` le muestra las properties a cualquiera que llegue al puerto, y no solo a vos. Abrir una ventana no dice quién puede mirar por ella.', { go: ['server.port', 'props', 'w-env', 'green'], mark: ['w-env', 'props'], at: 'props' }),
         M('The last one is different. `shutdown` turns the application off, and it comes disabled: even if the list named it, it would not open. An endpoint answers when it is enabled and exposed.', 'La última es distinta. `shutdown` apaga la aplicación, y viene deshabilitado: aunque la lista lo nombrara, no se abriría. Un endpoint contesta cuando está habilitado y expuesto.', { mark: ['w-shutdown'], at: 'w-shutdown' }),
       ],
       B('This list is only for HTTP. JMX, the standard way in Java to manage a program from outside, has its own list, and there they are all exposed. But in Boot JMX comes switched off.', 'Esta lista vale solo para HTTP. JMX, la manera estándar de Java de administrar un programa desde afuera, tiene su propia lista, y ahí están todos expuestos. Pero en Boot JMX viene apagado.'),
@@ -50,9 +50,9 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       health: t('health: whether the application is well.', 'health: si la aplicación está bien.'),
       info: t('info: what you want to tell about the application. It starts empty.', 'info: lo que quieras contar de la aplicación. Arranca vacío.'),
       beans: t('beans: every bean of the container, with its class and its scope.', 'beans: todos los beans del contenedor, con su clase y su scope.'),
-      conditions: t('conditions: the conditions report of the auto-configuration.', 'conditions: el informe de condiciones de la auto-configuración.'),
+      conditions: t('conditions: the conditions report of the auto-configuration.', 'conditions: el informe de condiciones de la auto-configuration.'),
       mappings: t('mappings: which method answers each address.', 'mappings: qué método contesta cada dirección.'),
-      env: t('env: the properties, and which source each one comes from.', 'env: las propiedades, y de qué fuente sale cada una.'),
+      env: t('env: the properties, and which source each one comes from.', 'env: las properties, y de qué fuente sale cada una.'),
       loggers: t('loggers: the level of each logger. With a POST, it changes it.', 'loggers: el nivel de cada logger. Con un POST, lo cambia.'),
       metrics: t('metrics: what the application measures about itself.', 'metrics: lo que la aplicación mide de sí misma.'),
       shutdown: t('shutdown: turns the application off. It is the only one that comes disabled.', 'shutdown: apaga la aplicación. Es el único que viene deshabilitado.'),
@@ -73,7 +73,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
     s += k.zone(350, 92, 375, 320, step === 1 ? t('THE APPLICATION', 'LA APLICACIÓN') : t('THE APPLICATION, RUNNING', 'LA APLICACIÓN, CORRIENDO'));
     s += k.container('container', 530, 132, 182, 170);
     s += k.bean('bean', 541, 156, 160, 'memberController', 'MemberController', { info: t('A bean of the club: it answers the members.', 'Un bean del club: contesta los socios.') });
-    s += k.sources(541, 236, 160, [{ id: 'props', name: t('properties', 'propiedades'), rows: [['server.port', '8080']], info: t('The properties of the application. The endpoint env shows all of them.', 'Las propiedades de la aplicación. El endpoint env las muestra todas.') }]);
+    s += k.sources(541, 236, 160, [{ id: 'props', name: t('properties', 'properties'), rows: [['server.port', '8080']], info: t('The properties of the application. The endpoint env shows all of them.', 'Las properties de la aplicación. El endpoint env las muestra todas.') }]);
     s += k.box(530, 326, 182, 64, 'club.lab53', ' ', C.ink, 'logger', t('The logger of the package of the club, with its level. It belongs to the logging library, not to the container.', 'El logger del paquete del club, con su nivel. Es de la biblioteca de logs, no del contenedor.'));
     s += k.chip(541, 360, 'WARN', C.amber);
     ids.forEach((id, i) => {
@@ -101,21 +101,21 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
     if (step === 1) {
       const lines = {
         list: ['management.endpoints.web.exposure.include=\\', '  health,beans,env,loggers'],
-        none: [t('# nobody wrote the property', '# nadie escribió la propiedad')],
+        none: [t('# nobody wrote the property', '# nadie escribió la property')],
         all: ['management.endpoints.web.exposure.include=*', 'management.endpoints.web.exposure.exclude=\\', '  env,beans'],
       }[mode];
       s += k.code('file', 35, 96, 300, 'application.properties', lines, {
         size: 10.5,
-        info: t('The property that says which endpoints are exposed over HTTP. The backslash only continues the line below.', 'La propiedad que dice qué endpoints se exponen por HTTP. La barra invertida solo sigue en la línea de abajo.'),
+        info: t('The property that says which endpoints are exposed over HTTP. The backslash only continues the line below.', 'La property que dice qué endpoints se exponen por HTTP. La barra invertida solo sigue en la línea de abajo.'),
       });
       if (mode === 'none')
         k.story([
-          M('Nobody wrote the property, so the value of Boot rules: `health`, and nothing else.', 'Nadie escribió la propiedad, así que manda el valor de Boot: `health`, y nada más.', { mark: ['file:1', 'w-health'], at: 'w-health' }),
+          M('Nobody wrote the property, so the value of Boot rules: `health`, and nothing else.', 'Nadie escribió la property, así que manda el valor de Boot: `health`, y nada más.', { mark: ['file:1', 'w-health'], at: 'w-health' }),
           M('The rest is still enabled, but over HTTP nobody can reach it.', 'Lo demás sigue habilitado, pero por HTTP nadie puede llegar.', { mark: ['w-info', 'w-beans', 'w-env', 'w-loggers'], at: 'w-env' }),
         ]);
       if (mode === 'all')
         k.story([
-          M('The asterisk means all of them, and the second property takes two out. When both name the same one, `exclude` wins.', 'El asterisco quiere decir todos, y la segunda propiedad saca dos. Cuando las dos nombran al mismo, gana `exclude`.', { go: [B('close', 'cerrar'), 'file:3', 'w-env', 'orange'], mark: ['file:1', 'file:3', 'w-env', 'w-beans'], at: 'w-env' }),
+          M('The asterisk means all of them, and the second property takes two out. When both name the same one, `exclude` wins.', 'El asterisco quiere decir todos, y la segunda property saca dos. Cuando las dos nombran al mismo, gana `exclude`.', { go: [B('close', 'cerrar'), 'file:3', 'w-env', 'orange'], mark: ['file:1', 'file:3', 'w-env', 'w-beans'], at: 'w-env' }),
           M('And `shutdown` stays shut, even with the asterisk: it is not enabled, and the list does not enable anything.', 'Y `shutdown` sigue sin abrirse, incluso con el asterisco: no está habilitado, y la lista no habilita nada.', { mark: ['w-shutdown'], at: 'w-shutdown' }),
         ]);
       k.toggle('open', 'What the file says', 'Qué dice el archivo', [['list', 'a list', 'una lista'], ['none', 'nothing', 'nada'], ['all', 'all but two', 'todos menos dos']], mode);
@@ -146,7 +146,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
     },
     {
       title: B('Walk through them in the browser', 'Recorrelos en el navegador'),
-      text: B('Open `application.properties`: its first property names eight endpoints. This line starts the application and leaves it running. Open `http://127.0.0.1:18100/actuator` in your browser and visit the addresses that it lists. When you finish, stop it with Ctrl+C.', 'Abrí `application.properties`: su primera propiedad nombra ocho endpoints. Esta línea arranca la aplicación y la deja andando. Abrí `http://127.0.0.1:18100/actuator` en tu navegador y visitá las direcciones que lista. Cuando termines, frenala con Ctrl+C.'),
+      text: B('Open `application.properties`: its first property names eight endpoints. This line starts the application and leaves it running. Open `http://127.0.0.1:18100/actuator` in your browser and visit the addresses that it lists. When you finish, stop it with Ctrl+C.', 'Abrí `application.properties`: su primera property nombra ocho endpoints. Esta línea arranca la aplicación y la deja andando. Abrí `http://127.0.0.1:18100/actuator` en tu navegador y visitá las direcciones que lista. Cuando termines, frenala con Ctrl+C.'),
       open: ['application.properties', 'MemberController.java'],
       predict: B('`threaddump`, which shows what each thread is doing, is not in the list. What will the browser get?', '`threaddump`, que muestra qué está haciendo cada hilo, no está en la lista. ¿Qué va a recibir el navegador?'),
       scene: 1,
@@ -159,7 +159,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
         W('The level of the club: nobody set it, so it takes the general one.', 'El nivel del club: nadie se lo fijó, así que toma el general.', '/actuator/loggers/club.lab53', { text: '{"configuredLevel":null,"effectiveLevel":"INFO"}' }),
         W('The one that is not in the list.', 'El que no está en la lista.', '/actuator/threaddump', { status: 404 }),
       ],
-      why: B('The property `management.endpoints.web.exposure.include` replaces the list of Boot. What it names is exposed, and what it does not name answers 404, although it is enabled.', 'La propiedad `management.endpoints.web.exposure.include` reemplaza la lista de Boot. Lo que nombra queda expuesto, y lo que no nombra contesta 404, aunque esté habilitado.'),
+      why: B('The property `management.endpoints.web.exposure.include` replaces the list of Boot. What it names is exposed, and what it does not name answers 404, although it is enabled.', 'La property `management.endpoints.web.exposure.include` reemplaza la lista de Boot. Lo que nombra queda expuesto, y lo que no nombra contesta 404, aunque esté habilitado.'),
       limit: B('In the kit you can open eight because the port only listens on your machine. In an application that others reach, each name on that list is information that you hand over.', 'En el kit podés abrir ocho porque el puerto solo escucha en tu máquina. En una aplicación a la que llegan otros, cada nombre de esa lista es información que entregás.'),
     },
     {
@@ -186,7 +186,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       scene: 1,
       run: 'lookInside',
       see: [T('What is there, why Boot put it there, and who answers.', 'Qué hay, por qué lo puso Boot, y quién contesta.', 'beans: memberController, singleton, club.lab53.MemberController', "conditions: @ConditionalOnClass found required class 'org.springframework.web.servlet.DispatcherServlet'", 'mappings: GET /members/{id} -> club.lab53.MemberController#byId(int)')],
-      why: B('`mappings` has the table of addresses and methods. `beans` lists the container, and `conditions` is the conditions report of the auto-configuration, here the entry of `DispatcherServletAutoConfiguration`.', '`mappings` tiene la tabla de direcciones y métodos. `beans` lista el contenedor, y `conditions` es el informe de condiciones de la auto-configuración, acá la entrada de `DispatcherServletAutoConfiguration`.'),
+      why: B('`mappings` has the table of addresses and methods. `beans` lists the container, and `conditions` is the conditions report of the auto-configuration, here the entry of `DispatcherServletAutoConfiguration`.', '`mappings` tiene la tabla de direcciones y métodos. `beans` lista el contenedor, y `conditions` es el informe de condiciones de la auto-configuration, acá la entrada de `DispatcherServletAutoConfiguration`.'),
       limit: B('They tell how the application was put together. That `mappings` shows an address does not mean that it answers well.', 'Cuentan cómo quedó armada la aplicación. Que `mappings` muestre una dirección no quiere decir que conteste bien.'),
     },
     {
@@ -197,8 +197,8 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       scene: 1,
       run: 'twoSecrets',
       see: [T('One is covered and the other one is in full view.', 'Uno está tapado y el otro quedó a la vista.', 'club.door-password: ******', 'club.door-code: 1234')],
-      why: B('In this version `env` decides by the name of the property: it covers the ones that end in `password`, `secret`, `key` or `token`, and a few more. `code` is not one of those words.', 'En esta versión `env` decide por el nombre de la propiedad: tapa las que terminan en `password`, `secret`, `key` o `token`, y algunas más. `code` no es una de esas palabras.'),
-      limit: B('It is a help, not a guarantee. The names of your properties are visible in any case, and also every value whose name gives nothing away.', 'Es una ayuda, no una garantía. Los nombres de tus propiedades se ven igual, y también todo valor cuyo nombre no lo delate.'),
+      why: B('In this version `env` decides by the name of the property: it covers the ones that end in `password`, `secret`, `key` or `token`, and a few more. `code` is not one of those words.', 'En esta versión `env` decide por el nombre de la property: tapa las que terminan en `password`, `secret`, `key` o `token`, y algunas más. `code` no es una de esas palabras.'),
+      limit: B('It is a help, not a guarantee. The names of your properties are visible in any case, and also every value whose name gives nothing away.', 'Es una ayuda, no una garantía. Los nombres de tus properties se ven igual, y también todo valor cuyo nombre no lo delate.'),
     },
     {
       title: B('Another log level, without restarting', 'Otro nivel de log, sin reiniciar'),
@@ -219,7 +219,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       scene: 1,
       run: 'overJmx',
       see: [T('One over HTTP and twelve over JMX, in the same application.', 'Uno por HTTP y doce por JMX, en la misma aplicación.', 'Over HTTP: [health]', 'Over JMX: [Beans, Caches, Conditions, Configprops, Env, Health, Info, Loggers, Mappings, Metrics, Scheduledtasks, Threaddump]')],
-      why: B('They are two lists, with two properties: the HTTP list starts with `health`, and the JMX list, `management.endpoints.jmx.exposure.include`, starts with the asterisk.', 'Son dos listas, con dos propiedades: la de HTTP arranca con `health`, y la de JMX, `management.endpoints.jmx.exposure.include`, arranca con el asterisco.'),
+      why: B('They are two lists, with two properties: the HTTP list starts with `health`, and the JMX list, `management.endpoints.jmx.exposure.include`, starts with the asterisk.', 'Son dos listas, con dos properties: la de HTTP arranca con `health`, y la de JMX, `management.endpoints.jmx.exposure.include`, arranca con el asterisco.'),
       limit: B('The experiment looks from inside the same process. For another machine to reach the application over JMX, Java itself has to be started with that option.', 'El experimento mira desde adentro del mismo proceso. Para que otra máquina llegue a la aplicación por JMX, hay que arrancar Java mismo con esa opción.'),
     },
   ],
@@ -233,7 +233,7 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
 
   changed: {
     since: '3.0',
-    text: B('Over HTTP it is still only `health`. Since Spring Boot 3.0, over JMX it is also only `health`, and `env` covers all the values, whatever the property is called, unless you ask it to show them. Since 3.4, `management.endpoint.shutdown.enabled=true` is deprecated: you write `management.endpoint.shutdown.access=unrestricted`. And since 3.5, `heapdump` comes disabled too, like `shutdown`.', 'Por HTTP sigue siendo solo `health`. Desde Spring Boot 3.0, por JMX también es solo `health`, y `env` tapa todos los valores, se llame como se llame la propiedad, salvo que le pidas que los muestre. Desde la 3.4, `management.endpoint.shutdown.enabled=true` está deprecada: se escribe `management.endpoint.shutdown.access=unrestricted`. Y desde la 3.5, `heapdump` también viene deshabilitado, como `shutdown`.'),
+    text: B('Over HTTP it is still only `health`. Since Spring Boot 3.0, over JMX it is also only `health`, and `env` covers all the values, whatever the property is called, unless you ask it to show them. Since 3.4, `management.endpoint.shutdown.enabled=true` is deprecated: you write `management.endpoint.shutdown.access=unrestricted`. And since 3.5, `heapdump` comes disabled too, like `shutdown`.', 'Por HTTP sigue siendo solo `health`. Desde Spring Boot 3.0, por JMX también es solo `health`, y `env` tapa todos los valores, se llame como se llame la property, salvo que le pidas que los muestre. Desde la 3.4, `management.endpoint.shutdown.enabled=true` está deprecada: se escribe `management.endpoint.shutdown.access=unrestricted`. Y desde la 3.5, `heapdump` también viene deshabilitado, como `shutdown`.'),
     source: ['Spring Boot 3.0 Migration Guide', 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide'],
   },
 
@@ -262,14 +262,14 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       [
         B('Only `health`, although almost all the others are enabled', 'Solo `health`, aunque casi todos los demás están habilitados'),
         B('All of them, except `shutdown`, which comes disabled', 'Todos, menos `shutdown`, que viene deshabilitado'),
-        B('None, until a property gives the list of the exposed ones', 'Ninguno, hasta que una propiedad dé la lista de los expuestos'),
+        B('None, until a property gives the list of the exposed ones', 'Ninguno, hasta que una property dé la lista de los expuestos'),
       ],
       0,
       B('Enabled and exposed are two different things. Over HTTP, the list of the exposed ones starts with `health` alone; almost all the rest is enabled, and waits for you to name it.', 'Habilitado y expuesto son dos cosas distintas. Por HTTP, la lista de los expuestos arranca con `health` solo; casi todo lo demás está habilitado, y espera que lo nombres.'),
       [
         null,
         B('That describes which ones are enabled. In `untouched`, `beans` is enabled and even so it answered 404.', 'Eso describe cuáles están habilitados. En `untouched`, `beans` está habilitado y sin embargo contestó 404.'),
-        B('That property exists, but it has a starting value: without writing it, there was one link in `/actuator`.', 'Esa propiedad existe, pero tiene un valor de partida: sin escribirla, había un enlace en `/actuator`.'),
+        B('That property exists, but it has a starting value: without writing it, there was one link in `/actuator`.', 'Esa property existe, pero tiene un valor de partida: sin escribirla, había un enlace en `/actuator`.'),
       ],
       tip(
         2,
@@ -282,14 +282,14 @@ SPRING_LESSON('actuator', ({ B, M, F, Q, T, W, tip, at, P }) => ({
       B('With `management.endpoints.web.exposure.include=*`, `/actuator/shutdown` still answers 404. Why?', 'Con `management.endpoints.web.exposure.include=*`, `/actuator/shutdown` sigue contestando 404. ¿Por qué?'),
       [
         B('Because the asterisk only covers the endpoints that just read data', 'Porque el asterisco abarca solo a los endpoints que leen datos'),
-        B('Because `shutdown` exists only over JMX, and never over HTTP', 'Porque `shutdown` existe solo por JMX, y nunca por HTTP'),
+        B('Because it exists only over JMX', 'Porque existe solo por JMX'),
         B('Because it is not enabled, and exposing it does not enable it', 'Porque no está habilitado, y exponerlo no lo habilita'),
       ],
       2,
       B('It is the only one that comes disabled. With `management.endpoint.shutdown.enabled=true`, the same asterisk exposes it, as `shutdownEnabled` shows.', 'Es el único que viene deshabilitado. Con `management.endpoint.shutdown.enabled=true`, el mismo asterisco lo expone, como muestra `shutdownEnabled`.'),
       [
         B('The asterisk covers all of them: it also opens `loggers`, which changes levels with a `POST`.', 'El asterisco abarca a todos: también abre `loggers`, que cambia niveles con un `POST`.'),
-        B('It can be exposed over HTTP: with one more property, it appeared in the list of `/actuator`.', 'Se puede exponer por HTTP: con una propiedad más, apareció en la lista de `/actuator`.'),
+        B('It can be exposed over HTTP: with one more property, it appeared in the list of `/actuator`.', 'Se puede exponer por HTTP: con una property más, apareció en la lista de `/actuator`.'),
         null,
       ],
       tip(

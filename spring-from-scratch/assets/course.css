@@ -1008,6 +1008,16 @@ dd code,
   font: 0.625rem var(--mono);
   color: var(--muted);
 }
+/* Its bar moves it, and its handle too, with the arrow keys. */
+.anim-bar {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.anim-bubble.moving,
+.anim-bubble.moving .anim-bar {
+  cursor: grabbing;
+}
 .anim-bar span {
   margin-right: auto;
 }
@@ -1030,6 +1040,13 @@ dd code,
   right: 8px;
   bottom: 8px;
   width: auto;
+}
+.diagram.docked .anim-bar {
+  cursor: auto;
+  touch-action: auto;
+}
+.diagram.docked [data-anim='move'] {
+  display: none;
 }
 .diagram.docked > svg {
   height: auto;
@@ -1816,6 +1833,16 @@ html[data-theme='projector'] .glossary-art svg {
     gap: 10px;
   }
   .header-actions .download-label {
+    display: none;
+  }
+  /* It stays inside Course, where the narrow header has no room for it. */
+  .header-actions .picture-btn {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  html[data-theme='projector'] .header-actions .picture-btn,
+  html[data-theme='reading'] .header-actions .picture-btn {
     display: none;
   }
 }

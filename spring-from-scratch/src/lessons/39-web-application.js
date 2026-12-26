@@ -22,12 +22,12 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         M('The second one is the `DispatcherServlet`. A servlet is an object that a Java server calls when a request arrives; this one receives all of them and looks for who answers.', 'El segundo es el `DispatcherServlet`. Un servlet es un objeto que un servidor Java llama cuando llega un request; este los recibe todos y busca quién contesta.', { go: ['servlet', 'auto:2', 'slot-servlet', 'blue'], add: [['bean', 'servlet', 403, 272, 310, 'dispatcherServlet', 'DispatcherServlet']], at: 'servlet' }),
         M('The third one turns objects into JSON, the text format in which the response travels, and JSON into objects.', 'El tercero convierte objetos en JSON, el formato de texto en el que viaja la response, y JSON en objetos.', { go: ['JSON', 'auto:3', 'slot-json', 'blue'], add: [['bean', 'json', 403, 344, 310, 'mappingJackson2HttpMessageConverter', B('object to JSON, and back', 'de objeto a JSON, y al revés')]], at: 'json' }),
       ],
-      B('They are common beans, declared by an auto-configuration whose condition was met. They are not all that Boot put in: they are the three that a first request needs.', 'Son beans comunes, que declaró una auto-configuración porque se cumplió su condición. No son todo lo que puso Boot: son los tres que hacen falta para un primer request.'),
+      B('They are common beans, declared by an auto-configuration whose condition was met. They are not all that Boot put in: they are the three that a first request needs.', 'Son beans comunes, que declaró una auto-configuration porque se cumplió su condición. No son todo lo que puso Boot: son los tres que hacen falta para un primer request.'),
     ),
     F(
       B('A port, and a first request', 'Un puerto, y un primer request'),
       [
-        M('Which port? The one that the property `server.port` says. Here only the file says it, so Tomcat listens on 18139.', '¿Qué puerto? El que diga la propiedad `server.port`. Acá solo la dice el archivo, así que Tomcat escucha en el 18139.', { go: ['18139', 'file:1', 'server', 'orange'], mark: ['file:1'], at: 'server' }),
+        M('Which port? The one that the property `server.port` says. Here only the file says it, so Tomcat listens on 18139.', '¿Qué puerto? El que diga la property `server.port`. Acá solo la dice el archivo, así que Tomcat escucha en el 18139.', { go: ['18139', 'file:1', 'server', 'orange'], mark: ['file:1'], at: 'server' }),
         M('The browser asks for `/members/1` on that port. Tomcat receives it and hands it to the `DispatcherServlet`.', 'El navegador pide `/members/1` en ese puerto. Tomcat lo recibe y se lo pasa al `DispatcherServlet`.', { go: ['GET /members/1', 'browser', 'servlet', 'purple'], mark: ['server', 'servlet'], at: 'servlet' }),
         M('The `DispatcherServlet` finds that `memberController` handles that address, and calls it. It gets back an object of the club, a `Member`.', 'El `DispatcherServlet` encuentra que `memberController` atiende esa dirección, y lo llama. Recibe un objeto del club, un `Member`.', { go: ['Member(1, Ana)', 'controller', 'servlet', 'green'], mark: ['controller'], at: 'controller' }),
         M('The converter writes it as JSON, and that is what travels to the browser. The club said which address it answers, and returned an object; the rest was not its work.', 'El conversor lo escribe como JSON, y eso es lo que viaja al navegador. El club dijo qué dirección contesta, y devolvió un objeto; lo demás no fue trabajo suyo.', { go: ['{"id":1,"name":"Ana"}', 'json', 'browser', 'green'], add: [['text', 35, 306, '{"id":1,"name":"Ana"}', 12.5, 'green', 'start']], mark: ['json'], at: 'json' }),
@@ -41,7 +41,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     const claims = [
       t('The server is inside the application.', 'El servidor está adentro de la aplicación.'),
       t('One bean is yours; Boot declared the other three.', 'Un bean es tuyo; los otros tres los declaró Boot.'),
-      t('A property opens the port; a request comes in.', 'Una propiedad abre el puerto; entra un request.'),
+      t('A property opens the port; a request comes in.', 'Una property abre el puerto; entra un request.'),
     ];
     let s = k.heading(t('A WEB APPLICATION', 'UNA APLICACIÓN WEB'), claims[step]) + k.moment(step === 2 ? 'call' : 'start');
     const process = t('ONE PROCESS: YOUR APPLICATION', 'UN PROCESO: TU APLICACIÓN');
@@ -65,7 +65,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       s += k.code('app', 35, 96, 300, t('what the club wrote', 'lo que escribió el club'), ['@SpringBootApplication', 'class ClubApplication { ... }', 'class MemberController { ... }'], {
         info: t('The two classes of the club that Spring uses. None of them names a server, a servlet or JSON.', 'Las dos clases del club que usa Spring. Ninguna nombra un servidor, un servlet ni JSON.'),
       });
-      s += k.code('auto', 35, 204, 300, t('auto-configurations of Boot', 'auto-configuraciones de Boot'), ['ServletWebServerFactoryConfiguration', 'DispatcherServletAutoConfiguration', 'JacksonHttpMessageConvertersConfiguration'], {
+      s += k.code('auto', 35, 204, 300, t('auto-configurations of Boot', 'auto-configurations de Boot'), ['ServletWebServerFactoryConfiguration', 'DispatcherServletAutoConfiguration', 'JacksonHttpMessageConvertersConfiguration'], {
         size: 11,
         color: C.blue,
         info: t('The classes of Boot that declare these three beans. The lab prints their names.', 'Las clases de Boot que declaran estos tres beans. El laboratorio imprime sus nombres.'),
@@ -129,7 +129,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 1,
       run: 'whoDeclaredIt',
       see: [T('Each bean, and the class that declared it.', 'Cada bean, y la clase que lo declaró.', 'tomcatServletWebServerFactory: ServletWebServerFactoryConfiguration', 'dispatcherServlet: DispatcherServletAutoConfiguration', 'mappingJackson2HttpMessageConverter: JacksonHttpMessageConvertersConfiguration')],
-      why: B('Each subject has its own auto-configuration, with its own condition: the server, Spring MVC, JSON. Two of these names do not say `Auto` because they are classes that an auto-configuration imports.', 'Cada tema tiene su auto-configuración, con su condición: el servidor, Spring MVC, el JSON. Dos de estos nombres no dicen `Auto` porque son clases que importa una auto-configuración.'),
+      why: B('Each subject has its own auto-configuration, with its own condition: the server, Spring MVC, JSON. Two of these names do not say `Auto` because they are classes that an auto-configuration imports.', 'Cada tema tiene su auto-configuration, con su condición: el servidor, Spring MVC, el JSON. Dos de estos nombres no dicen `Auto` porque son clases que importa una auto-configuration.'),
       limit: B('The experiment names three beans because it looks for those three. The context has many more that Boot declared.', 'El experimento nombra tres beans porque busca esos tres. El contexto tiene muchos más que declaró Boot.'),
     },
     {
@@ -151,7 +151,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 2,
       run: 'portFromFile',
       see: [T('The port that the file says.', 'El puerto que dice el archivo.', 'Port: 18139')],
-      why: B('Nothing. The server is configured with properties, and `server.port` is one of them. If nobody says it, the port is 8080.', 'Nada. El servidor se configura con propiedades, y `server.port` es una de ellas. Si nadie la dice, el puerto es el 8080.'),
+      why: B('Nothing. The server is configured with properties, and `server.port` is one of them. If nobody says it, the port is 8080.', 'Nada. El servidor se configura con properties, y `server.port` es una de ellas. Si nadie la dice, el puerto es el 8080.'),
       limit: B('It works if the port is free. If another program has it, the startup fails and this experiment ends with `FAILED`.', 'Funciona si el puerto está libre. Si lo tiene otro programa, el arranque falla y este experimento termina con `FAILED`.'),
       change: {
         text: B('In `application.properties`, write `server.port=18140` and run it again.', 'En `application.properties`, escribí `server.port=18140` y volvé a correr.'),
@@ -170,18 +170,18 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         T('The port, when it starts. The second line comes out only with the first request.', 'El puerto, al arrancar. La segunda línea sale recién con el primer request.', "INFO  TomcatWebServer: Tomcat started on port(s): 18100 (http) with context path ''", "INFO  DispatcherServlet: Initializing Servlet 'dispatcherServlet'"),
         W('The member, written as JSON.', 'El socio, escrito como JSON.', '/members/1', { text: '{"id":1,"name":"Ana"}' }),
       ],
-      why: B('The kit starts it with the environment variable `SERVER_PORT=18100`. For Boot it is the same property, `server.port`, and an environment variable wins over the file. You can see it in the third scene of the model, with the option «also a variable».', 'El kit la arranca con la variable de entorno `SERVER_PORT=18100`. Para Boot es la misma propiedad, `server.port`, y una variable de entorno le gana al archivo. Lo ves en la tercera escena del modelo, con la opción «también una variable».'),
+      why: B('The kit starts it with the environment variable `SERVER_PORT=18100`. For Boot it is the same property, `server.port`, and an environment variable wins over the file. You can see it in the third scene of the model, with the option «also a variable».', 'El kit la arranca con la variable de entorno `SERVER_PORT=18100`. Para Boot es la misma property, `server.port`, y una variable de entorno le gana al archivo. Lo ves en la tercera escena del modelo, con la opción «también una variable».'),
       limit: B('If you run the class `ClubApplication` from your IDE, that variable is not there and the file rules: ask on the port 18139.', 'Si corrés la clase `ClubApplication` desde tu IDE, esa variable no está y manda el archivo: pedí en el puerto 18139.'),
     },
     {
       title: B('The same application, without a server', 'La misma aplicación, sin servidor'),
-      text: B('The experiment starts the application with the property `spring.main.web-application-type=none`, which asks Boot not to make it a web one. The code and the libraries are the same.', 'El experimento arranca la aplicación con la propiedad `spring.main.web-application-type=none`, que le pide a Boot que no la haga web. El código y las bibliotecas son los mismos.'),
+      text: B('The experiment starts the application with the property `spring.main.web-application-type=none`, which asks Boot not to make it a web one. The code and the libraries are the same.', 'El experimento arranca la aplicación con la property `spring.main.web-application-type=none`, que le pide a Boot que no la haga web. El código y las bibliotecas son los mismos.'),
       open: ['WebApplicationTest.java', 'MemberController.java'],
       predict: B('Of the server, the `dispatcherServlet` and the `memberController`, which one is still there?', 'Del servidor, el `dispatcherServlet` y el `memberController`, ¿cuál sigue estando?'),
       scene: 1,
       run: 'withoutServer',
       see: [T('Only the bean of the club is left.', 'Queda solo el bean del club.', 'Is there a server? false', 'Is there a dispatcherServlet? false', 'Is there a memberController? true')],
-      why: B('The auto-configurations of the web ask for a web application, and this one is not. `MemberController` was found by component scanning, which does not look at that.', 'Las auto-configuraciones de la web piden una aplicación web, y esta no lo es. A `MemberController` lo encontró el component scanning, que no mira eso.'),
+      why: B('The auto-configurations of the web ask for a web application, and this one is not. `MemberController` was found by component scanning, which does not look at that.', 'Las auto-configurations de la web piden una aplicación web, y esta no lo es. A `MemberController` lo encontró el component scanning, que no mira eso.'),
       limit: B('The controller is a bean, but nobody can reach it over HTTP. That a bean exists does not mean that a request arrives at it.', 'El controller es un bean, pero nadie le puede llegar por HTTP. Que un bean exista no quiere decir que le llegue un request.'),
     },
   ],
@@ -246,20 +246,20 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         B('On 9000, because the file is part of the application', 'En el 9000, porque el archivo es parte de la aplicación'),
         B('On 9100, because the variable wins over the file', 'En el 9100, porque la variable le gana al archivo'),
-        B('On 9000 and on 9100, because each source opens its port', 'En el 9000 y en el 9100, porque cada fuente abre su puerto'),
+        B('On both: each source opens its port', 'En los dos: cada fuente abre el suyo'),
       ],
       1,
-      B('They are two sources of one property, and an environment variable is looked at before the file. It is what happened when you started the lab: the file said 18139 and it listened on 18100.', 'Son dos fuentes de una sola propiedad, y una variable de entorno se mira antes que el archivo. Es lo que pasó cuando levantaste el laboratorio: el archivo decía 18139 y escuchó en el 18100.'),
+      B('They are two sources of one property, and an environment variable is looked at before the file. It is what happened when you started the lab: the file said 18139 and it listened on 18100.', 'Son dos fuentes de una sola property, y una variable de entorno se mira antes que el archivo. Es lo que pasó cuando levantaste el laboratorio: el archivo decía 18139 y escuchó en el 18100.'),
       [
         B('The file that travels inside gives the starting value. What is said from outside, for this startup, is looked at first.', 'El archivo que viaja adentro da el valor de partida. Lo que se dice desde afuera, para este arranque, se mira primero.'),
         null,
-        B('`SERVER_PORT` and `server.port` are the same property written in two ways, and a property has one value.', '`SERVER_PORT` y `server.port` son la misma propiedad escrita de dos maneras, y una propiedad tiene un solo valor.'),
+        B('`SERVER_PORT` and `server.port` are the same property written in two ways, and a property has one value.', '`SERVER_PORT` y `server.port` son la misma property escrita de dos maneras, y una property tiene un solo valor.'),
       ],
       tip(
         2,
         at('On the board of the club there is a printed sheet: training, at 9. It is the same one all year.', 'En la cartelera del club hay una hoja impresa: entrenamiento, a las 9. Es la misma todo el año.', { board: P.L(170, 40, 300, 120), sheet: P.B(200, 104, 240, 48, ['training: 9:00', 'entrenamiento: 9:00'], '', ['printed', 'impresa']) }),
         at('Today somebody pinned a note above it: training, at 10.', 'Hoy alguien pinchó una nota más arriba: entrenamiento, a las 10.', { note: P.B(200, 48, 240, 48, ['training: 10:00', 'entrenamiento: 10:00'], 'hot', ['only for today', 'solo por hoy']), ...P.Q(['At what time do you come?', '¿A qué hora venís?'], 'hot', 200) }),
-        at('You look from the top, and stop at the first one. The sheet is the file, and the note is the variable of this startup.', 'Mirás desde arriba, y te quedás con la primera. La hoja es el archivo, y la nota es la variable de este arranque.', { sheet: P.B(200, 104, 240, 48, '9000', 'dim', ['the file', 'el archivo']), note: P.B(200, 48, 240, 48, '9100', 'ok', ['the variable', 'la variable']), ...P.Q(['one property, one value', 'una propiedad, un valor'], 'ok', 200) }),
+        at('You look from the top, and stop at the first one. The sheet is the file, and the note is the variable of this startup.', 'Mirás desde arriba, y te quedás con la primera. La hoja es el archivo, y la nota es la variable de este arranque.', { sheet: P.B(200, 104, 240, 48, '9000', 'dim', ['the file', 'el archivo']), note: P.B(200, 48, 240, 48, '9100', 'ok', ['the variable', 'la variable']), ...P.Q(['one property, one value', 'una property, un valor'], 'ok', 200) }),
       ),
     ),
     Q(
@@ -267,7 +267,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         B('Tomcat, which creates it when the first request arrives', 'Tomcat, que lo crea cuando llega el primer request'),
         B('Component scanning, which found it in the packages of Spring', 'El component scanning, que lo encontró en los paquetes de Spring'),
-        B('An auto-configuration, which Boot applied at startup', 'Una auto-configuración, que Boot aplicó al arrancar'),
+        B('An auto-configuration, which Boot applied at startup', 'Una auto-configuration, que Boot aplicó al arrancar'),
       ],
       2,
       B('`DispatcherServletAutoConfiguration` declares it, because this is a web application and Spring MVC is there. In the experiment `withoutServer` the first condition was missing, and there was no `dispatcherServlet`.', 'Lo declara `DispatcherServletAutoConfiguration`, porque esta es una aplicación web y está Spring MVC. En el experimento `withoutServer` faltaba la primera condición, y no hubo `dispatcherServlet`.'),

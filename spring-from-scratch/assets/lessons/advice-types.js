@@ -302,7 +302,7 @@ SPRING_LESSON('advice-types', ({ B, M, F, Q, T, I, tip, at, P }) => {
         B('On holidays, `pay` has to answer `closed today` without running. Which advice can do it?', 'Los feriados, `pay` tiene que contestar `closed today` sin correr. ¿Qué advice lo puede hacer?'),
         [
           B('`@Around`, which decides whether to call `proceed()`', '`@Around`, que decide si llama a `proceed()`'),
-          B('`@Before`, which returns the answer before the method starts', '`@Before`, que devuelve la respuesta antes de que el método empiece'),
+          B('`@Before`, which runs before the method', '`@Before`, que corre antes del método'),
           B('`@AfterReturning`, which replaces what the method returned', '`@AfterReturning`, que reemplaza lo que el método devolvió'),
         ],
         0,
@@ -345,7 +345,7 @@ SPRING_LESSON('advice-types', ({ B, M, F, Q, T, I, tip, at, P }) => {
         [
           B('The receipt, because `proceed()` already returned it', 'El recibo, porque `proceed()` ya lo devolvió'),
           B('`null`, although `pay` ran and the fee was paid', '`null`, aunque `pay` corrió y la cuota se pagó'),
-          B('An exception, because `void` does not match the receipt', 'Una excepción, porque `void` no coincide con el recibo'),
+          B('An exception, because of the `void`', 'Una excepción, por el `void`'),
         ],
         1,
         B('What whoever called receives is what the advice returns. `proceed()` gave the receipt to the advice, and there it stayed: a `void` method hands over nothing.', 'Lo que recibe quien llamó es lo que devuelve el advice. `proceed()` le dio el recibo al advice, y ahí quedó: un método `void` no entrega nada.'),

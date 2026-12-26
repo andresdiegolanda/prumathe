@@ -160,7 +160,7 @@ SPRING_LESSON('transactional', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'byHand',
       see: [T('Not until the commit. From inside, it does look paid.', 'No, hasta el commit. Desde adentro sí se ve paga.', 'inside the transaction: paid = true, payments = 1', 'another connection, before the commit: paid = false', 'another connection, after the commit: paid = true')],
       why: B('`getTransaction` opened the transaction and kept its connection for this thread, and `JdbcTemplate` used that same one. `commit` confirmed the two writes at once.', '`getTransaction` abrió la transacción y guardó su conexión para este hilo, y `JdbcTemplate` usó esa misma. `commit` confirmó las dos escrituras a la vez.'),
-      limit: B('What another connection sees before the commit depends on the isolation level, one more setting of a transaction. Here nobody changed it.', 'Lo que ve otra conexión antes del commit depende del nivel de aislamiento, otro ajuste de una transacción. Acá nadie lo cambió.'),
+      limit: B('What another connection sees before the commit depends on the isolation level, one more setting of a transaction. Here nobody changed it.', 'Lo que ve otra conexión antes del commit depende del isolation level, otro ajuste de una transacción. Acá nadie lo cambió.'),
     },
     {
       title: B('The same failure, with `@Transactional`', 'La misma falla, con `@Transactional`'),
@@ -250,7 +250,7 @@ SPRING_LESSON('transactional', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'transaction-manager',
-      short: B('The bean that opens, confirms and undoes the transactions, when the proxy asks for it.', 'El bean que abre, confirma y deshace las transacciones, cuando el proxy se lo pide.'),
+      short: B('The bean that opens, confirms and undoes the transactions, when the proxy asks for it.', 'El bean que abre, confirma y deshace las transacciones, cuando el proxy se lo pide. En español, «gestor de transacciones».'),
       more: B('Its interface is `PlatformTransactionManager`, and each way of getting to the data has its own. For JDBC with one `DataSource` it is `DataSourceTransactionManager`.', 'Su interfaz es `PlatformTransactionManager`, y cada manera de llegar a los datos tiene el suyo. Para JDBC con un `DataSource` es `DataSourceTransactionManager`.'),
       match: { en: ['transaction manager', 'transaction managers', 'PlatformTransactionManager', 'DataSourceTransactionManager'], es: ['transaction manager', 'transaction managers', 'PlatformTransactionManager', 'DataSourceTransactionManager'] },
       see: ['transaction', 'proxy'],
@@ -258,7 +258,7 @@ SPRING_LESSON('transactional', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'commit',
-      short: B('The end of a transaction that went well: its changes are confirmed all at once, and can no longer be undone.', 'El final de una transacción que salió bien: sus cambios se confirman todos a la vez, y ya no se pueden deshacer.'),
+      short: B('The end of a transaction that went well: its changes are confirmed all at once, and can no longer be undone.', 'El final de una transacción que salió bien: sus cambios se confirman todos a la vez, y ya no se pueden deshacer. En español, «confirmación».'),
       more: B('With `@Transactional` you do not write it: the proxy asks for it when your method returns.', 'Con `@Transactional` no lo escribís: lo pide el proxy cuando tu método vuelve.'),
       match: { en: ['commit', 'commits'], es: ['commit', 'commits'] },
       see: ['transaction', 'transaction-manager'],
@@ -272,7 +272,7 @@ SPRING_LESSON('transactional', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('Both writes are confirmed together, or neither one stays', 'Las dos escrituras se confirman juntas, o no queda ninguna'),
         B('If the second write fails, it is tried again until it goes in', 'Si la segunda escritura falla, se reintenta hasta que entre'),
-        B('If the second write fails, whoever called receives no exception', 'Si la segunda escritura falla, quien llamó no recibe la excepción'),
+        B('The caller receives no exception if one fails', 'Quien llama no recibe la excepción si una falla'),
       ],
       0,
       B('The two writes go in one transaction. The proxy confirms it if the method ends well, and undoes it whole if an unchecked exception comes out.', 'Las dos escrituras van en una transacción. El proxy la confirma si el método termina bien, y la deshace entera si sale una excepción sin chequear.'),

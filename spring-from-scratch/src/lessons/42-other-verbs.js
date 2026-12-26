@@ -210,7 +210,7 @@ SPRING_LESSON('other-verbs', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A response in your own words', 'Una response con tus palabras'),
-      text: B('Open `BookingErrors`: its method has `@ExceptionHandler`, and its parameter says which exception it handles. The class only enters the context with the profile `own-errors`, and the experiment activates it. The controller and the exception did not change.', 'Abrí `BookingErrors`: su método tiene `@ExceptionHandler`, y su parámetro dice qué excepción atiende. La clase entra al contexto solo con el perfil `own-errors`, y el experimento lo activa. El controller y la excepción no cambiaron.'),
+      text: B('Open `BookingErrors`: its method has `@ExceptionHandler`, and its parameter says which exception it handles. The class only enters the context with the profile `own-errors`, and the experiment activates it. The controller and the exception did not change.', 'Abrí `BookingErrors`: su método tiene `@ExceptionHandler`, y su parámetro dice qué excepción atiende. La clase entra al contexto solo con el profile `own-errors`, y el experimento lo activa. El controller y la excepción no cambiaron.'),
       open: ['BookingErrors.java', 'BookingNotFoundException.java'],
       predict: B('The exception still has its `@ResponseStatus`. Which of the two writes the response?', 'La excepción sigue teniendo su `@ResponseStatus`. ¿Cuál de los dos escribe la response?'),
       scene: 2,
@@ -270,7 +270,7 @@ SPRING_LESSON('other-verbs', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('It reads the header `Location`, which came with the 201', 'Lee la cabecera `Location`, que vino con el 201'),
         B('It is the address of the `POST`, which is now that booking', 'Es la dirección del `POST`, que ahora es esa reserva'),
-        B('It asks for the list, and keeps the booking that is last', 'Pide la lista, y se queda con la reserva que está última'),
+        B('It asks for the list, and keeps the last', 'Pide la lista, y se queda con la última'),
       ],
       0,
       B('The number was given by the server, so the server has to say it. That is what `ResponseEntity.created(...)` is for: 201, something was created, and `Location`, it is here.', 'El número lo puso el servidor, así que lo tiene que decir el servidor. Para eso está `ResponseEntity.created(...)`: 201, se creó algo, y `Location`, está acá.'),

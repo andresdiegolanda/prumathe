@@ -243,7 +243,7 @@ SPRING_LESSON('rollback', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'rollback',
-      short: B('To undo everything that was written in a transaction. The database stays as it was before.', 'Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella.'),
+      short: B('To undo everything that was written in a transaction. The database stays as it was before.', 'Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella. En español, «reversión».'),
       more: B('With `@Transactional`, the proxy asks for it when a `RuntimeException` or an `Error` leaves the method. `rollbackFor` and `noRollbackFor` change for which exceptions.', 'Con `@Transactional`, lo pide el proxy cuando sale del método una `RuntimeException` o un `Error`. `rollbackFor` y `noRollbackFor` cambian por qué excepciones.'),
       match: { en: ['rollback', 'rollbacks'], es: ['rollback', 'rollbacks'] },
       see: ['transaction', 'commit', 'checked-exception'],
@@ -256,7 +256,7 @@ SPRING_LESSON('rollback', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A method with `@Transactional`, and nothing more, inserts two rows and then throws a checked exception. What is left in the database?', 'Un método con `@Transactional`, y nada más, inserta dos filas y después lanza una excepción chequeada. ¿Qué queda en la base?'),
       [
         B('The two rows, even if the caller receives the exception', 'Las dos filas, aunque quien llama reciba la excepción'),
-        B('Nothing, because any exception that leaves the method undoes', 'Nada, porque deshace cualquier excepción que salga del método'),
+        B('Nothing, because any exception undoes', 'Nada, porque cualquier excepción deshace'),
         B('Nothing, unless whoever calls the method catches the exception', 'Nada, salvo que quien llama al método atrape la excepción'),
       ],
       0,

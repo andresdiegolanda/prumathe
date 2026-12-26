@@ -10,7 +10,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
       B('The rules that Boot brings', 'Las reglas que trae Boot'),
       [
         M('The club adds two starters, Actuator and security, and writes no rule. Boot puts its own list. The first rule opens `health`: a request without credentials gets the status.', 'El club suma dos starters, el de Actuator y el de seguridad, y no escribe ninguna regla. Boot pone su propia lista. La primera regla abre `health`: un request sin credenciales recibe el estado.', { go: ['health', 'nobody', 'health', 'purple'], add: [['call', 498, 166, 546, 158], ['chip', 35, 165, 'health 200', 'mint']], mark: ['rules:1', 'rules:2'], at: 'rules' }),
-        M('The same visitor asks for `env`, which shows the properties of the application. The first rule does not name it. The second one covers all the rest, and asks for an authenticated user: 401.', 'El mismo visitante pide `env`, que muestra las propiedades de la aplicación. La primera regla no lo nombra. La segunda cubre todo el resto, y pide un usuario autenticado: 401.', { go: ['env', 'nobody', 'rules:3', 'red'], add: [['chip', 126, 165, 'env 401', 'fail']], mark: ['rules:3', 'rules:4'], at: 'rules:3' }),
+        M('The same visitor asks for `env`, which shows the properties of the application. The first rule does not name it. The second one covers all the rest, and asks for an authenticated user: 401.', 'El mismo visitante pide `env`, que muestra las properties de la aplicación. La primera regla no lo nombra. La segunda cubre todo el resto, y pide un usuario autenticado: 401.', { go: ['env', 'nobody', 'rules:3', 'red'], add: [['chip', 126, 165, 'env 401', 'fail']], mark: ['rules:3', 'rules:4'], at: 'rules:3' }),
         M('Ana sends her credentials, and the list lets her through. She still gets a 404: the file exposes only `health`, so there is nothing at that address.', 'Ana manda sus credenciales, y la lista la deja pasar. Igual recibe un 404: el archivo expone solo `health`, así que en esa dirección no hay nada.', { go: ['env', 'ana', 'env', 'purple'], add: [['call', 498, 210, 546, 232], ['chip', 35, 275, 'env 404', 'fail'], ['text', 630, 279, B('not exposed', 'sin exponer'), 12, 'muted']], mark: ['file:1'], at: 'file' }),
       ],
       B('They are two different things: the file says which endpoints answer over HTTP, and the list says who gets to them. With the list of Boot, an exposed endpoint is open to any authenticated user, whatever their role. And the 401 is for a program: a browser gets a 302 to the login form.', 'Son dos cosas distintas: el archivo dice qué endpoints contestan por HTTP, y la lista dice quién llega. Con la lista de Boot, un endpoint expuesto queda abierto para cualquier usuario autenticado, tenga el rol que tenga. Y el 401 es para un programa: un navegador recibe un 302 al formulario de login.'),
@@ -32,7 +32,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
         M('Ana is authenticated, but she does not have the role that the file names. She receives the same as a request without credentials: no error, and no clue that there is more.', 'Ana está autenticada, pero no tiene el rol que nombra el archivo. Recibe lo mismo que un request sin credenciales: ni un error ni una pista de que hay más.', { go: ['UP', 'health', 'out-ana', 'green'], add: [['card', 470, 188, 255, 54, 'UP', B('only the status', 'solo el estado'), 'green']], mark: ['file:2', 'ana'], at: 'out-ana' }),
         M('Carla is `ADMIN`. The address is the same, and her answer also brings the components: each thing that `health` checks, such as the disk.', 'Carla es `ADMIN`. La dirección es la misma, y su response trae además los componentes: cada cosa que revisa `health`, como el disco.', { go: ['UP', 'health', 'out-carla', 'green'], add: [['card', 470, 268, 255, 54, 'UP', B('and the components: diskSpace, ping', 'y los componentes: diskSpace, ping'), 'green']], mark: ['file:2', 'carla'], at: 'out-carla' }),
       ],
-      B('The list decides whether the request arrives; these two properties, how much `health` tells. They do not replace a rule: they only count for `health`.', 'La lista decide si el request llega; estas dos propiedades, cuánto cuenta `health`. No reemplazan a una regla: valen solo para `health`.'),
+      B('The list decides whether the request arrives; these two properties, how much `health` tells. They do not replace a rule: they only count for `health`.', 'La lista decide si el request llega; estas dos properties, cuánto cuenta `health`. No reemplazan a una regla: valen solo para `health`.'),
     ),
   ],
 
@@ -49,7 +49,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
     const application = (env) => {
       let s = k.container('container', 535, 108, 190, 252);
       s += k.box(550, 130, 160, 56, 'health', '/actuator/health', C.blue, 'health', t('An endpoint of Actuator: it says whether the application is well.', 'Un endpoint de Actuator: dice si la aplicación está bien.'));
-      s += k.box(550, 208, 160, 56, 'env', '/actuator/env', env ? C.blue : C.muted, 'env', env ? t('An endpoint of Actuator: it shows the properties, such as the address of the payments.', 'Un endpoint de Actuator: muestra las propiedades, como la dirección de los pagos.') : t('It is not exposed: over HTTP this address does not exist.', 'No está expuesto: por HTTP esta dirección no existe.'));
+      s += k.box(550, 208, 160, 56, 'env', '/actuator/env', env ? C.blue : C.muted, 'env', env ? t('An endpoint of Actuator: it shows the properties, such as the address of the payments.', 'Un endpoint de Actuator: muestra las properties, como la dirección de los pagos.') : t('It is not exposed: over HTTP this address does not exist.', 'No está expuesto: por HTTP esta dirección no existe.'));
       s += k.bean('bookings', 550, 286, 160, 'bookingController', '/bookings', { info: t('The code of the club. It is not of Actuator.', 'El código del club. No es de Actuator.') });
       return s;
     };
@@ -133,7 +133,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
     },
     {
       title: B('Expose one more', 'Exponer uno más'),
-      text: B('Open `application.properties`: the first line exposes `health` and `env`. The club still has no rule of its own. The experiment asks for `env` again, and then for one property.', 'Abrí `application.properties`: la primera línea expone `health` y `env`. El club sigue sin una regla propia. El experimento vuelve a pedir `env`, y después una sola propiedad.'),
+      text: B('Open `application.properties`: the first line exposes `health` and `env`. The club still has no rule of its own. The experiment asks for `env` again, and then for one property.', 'Abrí `application.properties`: la primera línea expone `health` y `env`. El club sigue sin una regla propia. El experimento vuelve a pedir `env`, y después una sola property.'),
       open: ['application.properties', 'SecureActuatorTest.java'],
       predict: B('Ana is only a member. Will she be able to read where the club charges its fees?', 'Ana es solo una socia. ¿Va a poder leer dónde cobra el club las cuotas?'),
       scene: 0,
@@ -251,7 +251,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
       B('A list with `httpBasic()` has, in this order: `toAnyEndpoint()` with `hasRole("ADMIN")`, `to("health")` with `permitAll()`, and `anyRequest()` with `authenticated()`. Somebody asks for `health` without credentials. What do they receive?', 'Una lista con `httpBasic()` tiene, en este orden: `toAnyEndpoint()` con `hasRole("ADMIN")`, `to("health")` con `permitAll()`, y `anyRequest()` con `authenticated()`. Alguien pide `health` sin credenciales. ¿Qué recibe?'),
       [
         B('200, because there is a more precise rule for `health`', '200, porque hay una regla más precisa para `health`'),
-        B('200, because one rule that opens is enough to let them in', '200, porque con una regla que abra alcanza para entrar'),
+        B('200, because one open rule is enough', '200, porque alcanza una que abra'),
         B('401, because the first rule also covers `health`', '401, porque la primera regla también cubre `health`'),
       ],
       2,
@@ -278,7 +278,7 @@ SPRING_LESSON('secure-actuator', ({ B, M, F, Q, T, tip, at, P }) => ({
       1,
       B('The rule lets her in, and that is why it is 200. The role of the file decides only how much the answer tells: she gets the same as a request without credentials.', 'La regla la deja entrar, y por eso es 200. El rol del archivo decide solo cuánto cuenta la response: recibe lo mismo que un request sin credenciales.'),
       [
-        B('The list says who gets in, and there `health` is open. This property does not close anything.', 'Quién entra lo dice la lista, y ahí `health` está abierto. Esta propiedad no cierra nada.'),
+        B('The list says who gets in, and there `health` is open. This property does not close anything.', 'Quién entra lo dice la lista, y ahí `health` está abierto. Esta property no cierra nada.'),
         null,
         B('That would happen without the line of `roles`, as in the experiment `detailsWithoutRoles`. Here there is one.', 'Eso pasaría sin la línea de `roles`, como en el experimento `detailsWithoutRoles`. Acá está escrita.'),
       ],

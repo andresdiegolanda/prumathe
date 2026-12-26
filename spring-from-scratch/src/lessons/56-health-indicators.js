@@ -29,9 +29,9 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('Another day the gateway answers something that our indicator does not understand. It cannot say that it is well, nor that it is broken: it returns `UNKNOWN`.', 'Otro día la pasarela contesta algo que nuestro indicador no entiende. No puede decir que está bien, ni que está rota: devuelve `UNKNOWN`.', { mark: ['ours'], at: 'ours' }),
         M('Which is the most severe? `health` has a list, and goes down it from the top. Is there any `DOWN`? Any `OUT_OF_SERVICE`? Any `UP`? Yes, and it stops there: the total is `UP`.', '¿Cuál es el más grave? `health` tiene una lista, y la baja desde arriba. ¿Hay algún `DOWN`? ¿Algún `OUT_OF_SERVICE`? ¿Algún `UP`? Sí, y ahí se queda: el total es `UP`.', { go: [B('any?', '¿hay?'), 'row1', 'row3', 'blue'], add: [['card', 301, 150, 155, 28, 'DOWN', '', 'red'], ['card', 301, 184, 155, 28, 'OUT_OF_SERVICE', '', 'red'], ['card', 301, 218, 155, 28, 'UP', '', 'green'], ['card', 301, 252, 155, 28, 'UNKNOWN', '', 'muted']], mark: ['row3'], at: [456, 232] }),
         M('The HTTP code comes from the total. `DOWN` and `OUT_OF_SERVICE` answer 503; `UP` and `UNKNOWN`, 200.', 'El código HTTP sale del total. `DOWN` y `OUT_OF_SERVICE` contestan 503; `UP` y `UNKNOWN`, 200.', { go: ['UP', 'row3', 'total', 'green'], add: [['text', 482, 169, '503', 13, 'red'], ['text', 482, 203, '503', 13, 'red'], ['text', 482, 237, '200', 13, 'green'], ['text', 482, 271, '200', 13, 'muted'], ['card', 590, 170, 135, 60, 'UP', 'HTTP 200', 'green']], at: 'total' }),
-        M('If you do not want an `UNKNOWN` to get lost among the `UP`, this property writes another list, with `UNKNOWN` before `UP`. Now the total is `UNKNOWN`.', 'Si no querés que un `UNKNOWN` se pierda entre los `UP`, esta propiedad escribe otra lista, con `UNKNOWN` antes que `UP`. Ahora el total es `UNKNOWN`.', { add: [['card', 301, 218, 155, 28, 'UNKNOWN', '', 'muted'], ['card', 301, 252, 155, 28, 'UP', '', 'green'], ['card', 590, 170, 135, 60, 'UNKNOWN', 'HTTP 200', 'muted'], ['panel', 40, 356, 320, 36], ['text', 48, 370, 'management.endpoint.health.status.order=\\', 11.5, 'orange', 'start'], ['text', 66, 386, 'down,out-of-service,unknown,up', 11.5, 'orange', 'start']], mark: ['file'], at: 'file' }),
+        M('If you do not want an `UNKNOWN` to get lost among the `UP`, this property writes another list, with `UNKNOWN` before `UP`. Now the total is `UNKNOWN`.', 'Si no querés que un `UNKNOWN` se pierda entre los `UP`, esta property escribe otra lista, con `UNKNOWN` antes que `UP`. Ahora el total es `UNKNOWN`.', { add: [['card', 301, 218, 155, 28, 'UNKNOWN', '', 'muted'], ['card', 301, 252, 155, 28, 'UP', '', 'green'], ['card', 590, 170, 135, 60, 'UNKNOWN', 'HTTP 200', 'muted'], ['panel', 40, 356, 320, 36], ['text', 48, 370, 'management.endpoint.health.status.order=\\', 11.5, 'orange', 'start'], ['text', 66, 386, 'down,out-of-service,unknown,up', 11.5, 'orange', 'start']], mark: ['file'], at: 'file' }),
       ],
-      B('The order chooses the total, not the HTTP code: with `UNKNOWN` as the total, the code is still 200. The codes are changed with other properties, those of `management.endpoint.health.status.http-mapping`.', 'El orden elige el total, no el código HTTP: con `UNKNOWN` de total, el código sigue siendo 200. Los códigos se cambian con otras propiedades, las de `management.endpoint.health.status.http-mapping`.'),
+      B('The order chooses the total, not the HTTP code: with `UNKNOWN` as the total, the code is still 200. The codes are changed with other properties, those of `management.endpoint.health.status.http-mapping`.', 'El orden elige el total, no el código HTTP: con `UNKNOWN` de total, el código sigue siendo 200. Los códigos se cambian con otras properties, las de `management.endpoint.health.status.http-mapping`.'),
     ),
   ],
 
@@ -117,8 +117,8 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.box(590, 170, 135, 60, total, 'HTTP 200', color[total]);
       k.story([
         club
-          ? M('The property writes the list of the club: now `UNKNOWN` goes before `UP`.', 'La propiedad escribe la lista del club: ahora `UNKNOWN` va antes que `UP`.', { go: ['unknown,up', 'file:2', 'row3', 'orange'], mark: ['file:1', 'file:2'], at: 'file' })
-          : M('Without the property, the list of Boot holds: `UP` goes before `UNKNOWN`.', 'Sin la propiedad, vale la lista de Boot: `UP` va antes que `UNKNOWN`.', { mark: ['file:1', 'file:2'], at: 'file' }),
+          ? M('The property writes the list of the club: now `UNKNOWN` goes before `UP`.', 'La property escribe la lista del club: ahora `UNKNOWN` va antes que `UP`.', { go: ['unknown,up', 'file:2', 'row3', 'orange'], mark: ['file:1', 'file:2'], at: 'file' })
+          : M('Without the property, the list of Boot holds: `UP` goes before `UNKNOWN`.', 'Sin la property, vale la lista de Boot: `UP` va antes que `UNKNOWN`.', { mark: ['file:1', 'file:2'], at: 'file' }),
         M(`Going down from the top, the first status that some component has is \`${total}\`. The code is 200.`, `Bajando desde arriba, el primer estado que tiene algún componente es \`${total}\`. El código es 200.`, { go: [total, row, 'total', 'blue'], mark: [row], at: 'total' }),
       ]);
     }
@@ -137,7 +137,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'onlyBoot',
       see: [T('Two. Both are well, so the total is `UP`.', 'Dos, y con los dos bien el total es `UP`.', 'Components: [diskSpace, ping]', 'Total: UP')],
-      why: B('Actuator comes with its own indicators, and an auto-configuration declares each one when it applies. Here there is a disk to look at; there is no database, so there is no `db`.', 'Actuator viene con sus propios indicadores, y una auto-configuración declara cada uno cuando corresponde. Acá hay un disco para mirar; no hay una base de datos, así que no hay `db`.'),
+      why: B('Actuator comes with its own indicators, and an auto-configuration declares each one when it applies. Here there is a disk to look at; there is no database, so there is no `db`.', 'Actuator viene con sus propios indicadores, y una auto-configuration declara cada uno cuando corresponde. Acá hay un disco para mirar; no hay una base de datos, así que no hay `db`.'),
       limit: B('This `UP` says that there is free space on the disk and that the application answers. Whether the club can charge a fee, nobody asked.', 'Este `UP` dice que hay espacio libre en el disco y que la aplicación contesta. Si el club puede cobrar una cuota, no lo preguntó nadie.'),
     },
     {
@@ -197,14 +197,14 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('Another order', 'Otro orden'),
-      text: B('The experiment starts the application with one more property, `management.endpoint.health.status.order`, set to `down,out-of-service,unknown,up`. The gateway answers `blah` again.', 'El experimento arranca la aplicación con una propiedad más, `management.endpoint.health.status.order`, que vale `down,out-of-service,unknown,up`. La pasarela vuelve a contestar `blah`.'),
+      text: B('The experiment starts the application with one more property, `management.endpoint.health.status.order`, set to `down,out-of-service,unknown,up`. The gateway answers `blah` again.', 'El experimento arranca la aplicación con una property más, `management.endpoint.health.status.order`, que vale `down,out-of-service,unknown,up`. La pasarela vuelve a contestar `blah`.'),
       open: ['HealthIndicatorsTest.java', 'application.properties'],
       predict: B('The total is going to change. And the HTTP code?', 'El total va a cambiar. ¿Y el código HTTP?'),
       scene: 2,
       beside: { scene: 2, beat: 0 },
       run: 'anotherOrder',
       see: [T('The total is another one; the code, the same.', 'El total es otro; el código, el mismo.', 'Order: [DOWN, OUT_OF_SERVICE, UNKNOWN, UP]', 'Total: UNKNOWN, HTTP 200')],
-      why: B('The property replaces the list, and now `UNKNOWN` is found before `UP`. The code comes from another table, where `UNKNOWN` has none of its own. The documentation also shows a list with `unknown` before `up`: it is an example of this property, not the list that Boot brings.', 'La propiedad reemplaza la lista, y ahora `UNKNOWN` se encuentra antes que `UP`. El código sale de otra tabla, donde `UNKNOWN` no tiene uno propio. La documentación también muestra una lista con `unknown` antes que `up`: es un ejemplo de esta propiedad, no la lista que trae Boot.'),
+      why: B('The property replaces the list, and now `UNKNOWN` is found before `UP`. The code comes from another table, where `UNKNOWN` has none of its own. The documentation also shows a list with `unknown` before `up`: it is an example of this property, not the list that Boot brings.', 'La property reemplaza la lista, y ahora `UNKNOWN` se encuentra antes que `UP`. El código sale de otra tabla, donde `UNKNOWN` no tiene uno propio. La documentación también muestra una lista con `unknown` antes que `up`: es un ejemplo de esta property, no la lista que trae Boot.'),
       limit: B('For `UNKNOWN` to answer 503 you have to give it a code with `management.endpoint.health.status.http-mapping`. Careful: writing one code there turns off the two that came by default, and you have to write them too.', 'Para que `UNKNOWN` conteste 503 hay que darle un código con `management.endpoint.health.status.http-mapping`. Ojo: escribir un código ahí apaga los dos que venían por defecto, y hay que escribirlos también.'),
       change: {
         text: B('Leave it written in the file: add `management.endpoint.health.status.order=down,out-of-service,unknown,up` at the end of `application.properties`, and run the experiment of the previous step, `unknownAndUp`.', 'Dejalo escrito en el archivo: agregá `management.endpoint.health.status.order=down,out-of-service,unknown,up` al final de `application.properties`, y corré el experimento del paso anterior, `unknownAndUp`.'),
@@ -230,7 +230,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'health-indicator',
-      short: B('A bean that says how one part of the application is: it returns a status, such as `UP` or `DOWN`, and can add details.', 'Un bean que dice cómo está una parte de la aplicación: devuelve un estado, como `UP` o `DOWN`, y puede agregar detalles.'),
+      short: B('A bean that says how one part of the application is: it returns a status, such as `UP` or `DOWN`, and can add details.', 'Un bean que dice cómo está una parte de la aplicación: devuelve un estado, como `UP` o `DOWN`, y puede agregar detalles. En español, «indicador de salud».'),
       more: B('The `health` endpoint asks all of them and answers with the most severe status. Boot brings several; yours is a class that implements `HealthIndicator`.', 'El endpoint `health` les pregunta a todos y contesta con el estado más grave. Boot trae varios; el tuyo es una clase que implementa `HealthIndicator`.'),
       match: { en: ['health indicator', 'health indicators', 'HealthIndicator'], es: ['health indicator', 'health indicators', 'HealthIndicator'] },
       see: ['actuator', 'endpoint'],
@@ -265,7 +265,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('A bean that implements `HealthIndicator` and returns a `Health`', 'Un bean que implementa `HealthIndicator` y devuelve un `Health`'),
         B('A controller that handles `GET /actuator/health/paymentGateway`', 'Un controller que atiende `GET /actuator/health/paymentGateway`'),
-        B('A property that adds `paymentGateway` to the exposed endpoints', 'Una propiedad que suma `paymentGateway` a los endpoints expuestos'),
+        B('A property that adds `paymentGateway` to the exposed endpoints', 'Una property que suma `paymentGateway` a los endpoints expuestos'),
       ],
       0,
       B('Actuator looks for the beans of that type and makes a component with each one. In the lab the class was enough: no line registers it.', 'Actuator busca los beans de ese tipo y arma un componente con cada uno. En el laboratorio alcanzó con la clase: ninguna línea la registra.'),

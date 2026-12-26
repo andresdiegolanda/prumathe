@@ -84,7 +84,7 @@ function checkSvg(svg, where, { moment = true } = {}) {
 // ------------------------------------------------------------------ one lesson
 
 const count = { states: 0, scenes: 0, beats: 0, steps: 0, experiments: 0, questions: 0, terms: 0 };
-const longest = { en: 0, es: 0 };
+const longest = { en: 0, es: 0 }, shortest = { en: 0, es: 0 };
 function checkLesson(l) {
   const c = l.content, me = `${two(l.id)} ${l.slug}`, lab = labOf(l.id);
   for (const key of ['intro', 'experiment', 'takeaway']) bilingual(c[key], `${me}, ${key}`);
@@ -247,6 +247,7 @@ function checkLesson(l) {
       ok(new Set(q.options.map((o) => o[lang])).size === 3, `${where}: two equal options`);
       ok(right <= other * 1.3, `${where} (${lang}): the right option is far longer than the others`);
       if (right >= other) mine[lang]++;
+      if (q.options.every((o, k) => k === q.correct || o[lang].length > right)) shortest[lang]++;
     }
     q.why.forEach((w, k) => {
       if (k === q.correct) return ok(w === null, `${where}: the right option has null in why; its text is the explanation`);
@@ -465,6 +466,8 @@ if (only !== null) {
   checkAbout();
   pictureDone = checkPicture();
   written.forEach(checkLesson);
+  // Somebody who does not know could pick by length: neither the longest option nor the shortest one is the right one too often.
+  for (const lang of LANGS) for (const [name, n] of [['longest', longest[lang]], ['shortest', shortest[lang]]]) ok(n <= count.questions * 0.4, `the right option is the ${name} in ${n} of the ${count.questions} questions (${lang}); four in ten at most`);
   const ids = written.flatMap((l) => termsOf(course, l).map((g) => g.id));
   for (const id of new Set(ids)) ok(ids.filter((x) => x === id).length === 1, `two lessons explain the term ${id}`);
 

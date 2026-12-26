@@ -196,7 +196,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
     },
     {
       title: B('The users of the club', 'Los usuarios del club'),
-      text: B('`AccountUserDetailsService` implements the interface `UserDetailsService`: it looks for the name in `Accounts` and gives back a `UserDetails` with what it found. The experiment turns on the profile `accounts`, which uses this one instead of the one in memory.', '`AccountUserDetailsService` implementa la interfaz `UserDetailsService`: busca el nombre en `Accounts` y devuelve un `UserDetails` con lo que encontró. El experimento activa el perfil `accounts`, que hace entrar a este y deja afuera al de memoria.'),
+      text: B('`AccountUserDetailsService` implements the interface `UserDetailsService`: it looks for the name in `Accounts` and gives back a `UserDetails` with what it found. The experiment turns on the profile `accounts`, which uses this one instead of the one in memory.', '`AccountUserDetailsService` implementa la interfaz `UserDetailsService`: busca el nombre en `Accounts` y devuelve un `UserDetails` con lo que encontró. El experimento activa el profile `accounts`, que hace entrar a este y deja afuera al de memoria.'),
       open: ['AccountUserDetailsService.java', 'Accounts.java', 'SecurityConfig.java'],
       predict: B('Ana is stored with a hash and Bruno with `{noop}`. Can both get in, in the same application?', 'Ana está guardada con un hash y Bruno con `{noop}`. ¿Pueden entrar los dos, en la misma aplicación?'),
       scene: 0,
@@ -312,7 +312,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
     Q(
       B('The users were in memory, and now they are in a table of your own. The passwords already have their hash with its prefix. What do you have to write?', 'Los usuarios estaban en memoria, y ahora están en una tabla tuya. Las contraseñas ya tienen su hash con su prefijo. ¿Qué tenés que escribir?'),
       [
-        B('A `PasswordEncoder` that reads the hash of the user from the table', 'Un `PasswordEncoder` que lea de la tabla el hash del usuario'),
+        B('A `PasswordEncoder` that reads the table', 'Un `PasswordEncoder` que lea la tabla'),
         B('A filter that looks for the user in the table before the controller', 'Un filtro que busque al usuario en la tabla antes del controller'),
         B('A `UserDetailsService` that looks for the user in the table', 'Un `UserDetailsService` que busque al usuario en la tabla'),
       ],

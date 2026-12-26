@@ -8,10 +8,10 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('Everything written by hand', 'Todo escrito a mano'),
       [
-        M('`FeeService` counts the unpaid fees and collects them. That is the club\'s work. To do it, it needs a `JdbcTemplate`, a property and transactions.', '`FeeService` cuenta las cuotas impagas y las cobra. Ese es el trabajo del club. Para hacerlo necesita un `JdbcTemplate`, una propiedad y transacciones.', { mark: ['fee:3', 'fee:4', 'fee:5'], at: 'fee' }),
+        M('`FeeService` counts the unpaid fees and collects them. That is the club\'s work. To do it, it needs a `JdbcTemplate`, a property and transactions.', '`FeeService` cuenta las cuotas impagas y las cobra. Ese es el trabajo del club. Para hacerlo necesita un `JdbcTemplate`, una property y transacciones.', { mark: ['fee:3', 'fee:4', 'fee:5'], at: 'fee' }),
         M('None of that appears by itself. `HandMadeConfig` declares a `DataSource`, which gives the connections to the database, and a template that uses it.', 'Nada de eso aparece solo. `HandMadeConfig` declara un `DataSource`, que da las conexiones a la base de datos, y un template que lo usa.', { go: ['dataSource', 'hand:6', 'slot-ds', 'green'], add: [['bean', 'ds', 332, 146, 185, 'dataSource', 'DataSource', B('by hand', 'a mano')], ['bean', 'jdbc', 332, 238, 185, 'jdbcTemplate', 'JdbcTemplate', B('by hand', 'a mano')], ['inject', 424, 204, 424, 235]], mark: ['hand:6', 'hand:7'], at: 'jdbc' }),
         M('Transactions take two more lines: the transaction manager, and the annotation that turns them on.', 'Las transacciones llevan dos líneas más: el transaction manager, y la anotación que las habilita.', { go: ['transactionManager', 'hand:8', 'slot-tx', 'green'], add: [['bean', 'tx', 526, 146, 185, 'transactionManager', 'PlatformTransactionManager', B('by hand', 'a mano')]], mark: ['hand:4', 'hand:8'], at: 'tx' }),
-        M('The scan on the second line finds the service. It receives its template, and a property from the file named on the third line. Its proxy stands in front of it.', 'El recorrido de la segunda línea encuentra el servicio. Recibe su template y la propiedad del archivo que nombra la tercera línea, y queda detrás de su proxy.', { go: ['feeService', 'fee:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359]], mark: ['hand:2', 'hand:3'], at: 'service' }),
+        M('The scan on the second line finds the service. It receives its template, and a property from the file named on the third line. Its proxy stands in front of it.', 'El recorrido de la segunda línea encuentra el servicio. Recibe su template y la property del archivo que nombra la tercera línea, y queda detrás de su proxy.', { go: ['feeService', 'fee:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359]], mark: ['hand:2', 'hand:3'], at: 'service' }),
       ],
       B('Nothing here is wrong, and everything is in view. But almost none of it is about the club: another application with a database would write the same lines again.', 'Acá no hay nada mal, y está todo a la vista. Pero casi nada habla del club: otra aplicación con una base de datos volvería a escribir las mismas líneas.'),
     ),
@@ -174,7 +174,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         I('Over `public @interface SpringBootApplication` you see the three, and four of Java, which say how the annotation is used.', 'Arriba de `public @interface SpringBootApplication` ves las tres, y cuatro de Java, que dicen cómo se usa la anotación.'),
       ],
       why: B('`@SpringBootConfiguration` marks the class as a configuration, `@EnableAutoConfiguration` brings what Boot decides, and `@ComponentScan` finds your classes. They go together so often that Boot gave them one name.', '`@SpringBootConfiguration` marca la clase como configuración, `@EnableAutoConfiguration` trae lo que decide Boot, y `@ComponentScan` encuentra tus clases. Van juntas tan seguido que Boot les puso un solo nombre.'),
-      limit: B('Knowing the three names does not say yet how Boot chooses what to declare. That is the subject of auto-configuration.', 'Saber los tres nombres todavía no dice cómo elige Boot lo que declara. Ese es el tema de la auto-configuración.'),
+      limit: B('Knowing the three names does not say yet how Boot chooses what to declare. That is the subject of auto-configuration.', 'Saber los tres nombres todavía no dice cómo elige Boot lo que declara. Ese es el tema de la auto-configuration.'),
     },
     {
       title: B('Take one away', 'Sacarle una'),
@@ -212,7 +212,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   takeaway: B(
     'Spring Boot is not another framework: it takes default decisions on top of the Spring container, and declares the beans that you did not write. `@SpringBootApplication` is a configuration, the auto-configuration and a scan, and that scan starts from the package of the main class.',
-    'Spring Boot no es otro framework: decide por defecto sobre el contenedor de Spring, y declara los beans que no escribiste. `@SpringBootApplication` es una configuración, la auto-configuración y un recorrido, y ese recorrido sale del paquete de la clase principal.',
+    'Spring Boot no es otro framework: decide por defecto sobre el contenedor de Spring, y declara los beans que no escribiste. `@SpringBootApplication` es una configuración, la auto-configuration y un recorrido, y ese recorrido sale del paquete de la clase principal.',
   ),
 
   source: ['Spring Boot 2.5 · Using the @SpringBootApplication annotation', 'https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/using.html#using.using-the-springbootapplication-annotation'],
@@ -220,7 +220,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'spring-boot',
-      short: B('A layer over Spring that takes decisions by default: it looks at your libraries and your properties, and declares the beans that usually go with them.', 'Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus propiedades, y declara los beans que suelen ir con ellas.'),
+      short: B('A layer over Spring that takes decisions by default: it looks at your libraries and your properties, and declares the beans that usually go with them.', 'Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus properties, y declara los beans que suelen ir con ellas.'),
       more: B('The container is still the Spring one, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.', 'El contenedor es el de Spring, y no se genera código. Boot además agrupa las bibliotecas que van juntas, y puede empaquetar la aplicación en un archivo que arranca solo, con su servidor web adentro.'),
       match: { en: ['Spring Boot', 'Boot'], es: ['Spring Boot', 'Boot'] },
       see: ['spring-boot-application', 'auto-configuration', 'starter'],
@@ -263,7 +263,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('You move the class with `@SpringBootApplication` to a package beside the package of your services. The application starts, but your services are not there. Why?', 'Mudás la clase con `@SpringBootApplication` a un paquete al lado del de tus servicios. La aplicación arranca, pero tus servicios no están. ¿Por qué?'),
       [
         B('The scan starts from the package of that class, and only goes down', 'El recorrido sale del paquete de esa clase, y solo va para abajo'),
-        B('Auto-configuration was turned off when the package changed', 'La auto-configuración se apagó al cambiar de paquete'),
+        B('Auto-configuration was turned off when the package changed', 'La auto-configuration se apagó al cambiar de paquete'),
         B('With Boot, your services are declared with a method in that class', 'Con Boot, tus servicios se declaran con un método en esa clase'),
       ],
       0,
@@ -284,11 +284,11 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A main class has `@SpringBootConfiguration` and `@ComponentScan`, but not `@EnableAutoConfiguration`. Its scan finds a service that asks for a `JdbcTemplate`, and nobody declares one. What happens?', 'Una clase principal tiene `@SpringBootConfiguration` y `@ComponentScan`, pero no `@EnableAutoConfiguration`. Su recorrido encuentra un servicio que pide un `JdbcTemplate`, y nadie declara uno. ¿Qué pasa?'),
       [
         B('It starts: the template comes from the JDBC library that is in the project', 'Arranca: el template sale de la biblioteca de JDBC que está en el proyecto'),
-        B('It starts, and the service receives `null` until somebody uses the template', 'Arranca, y el servicio recibe `null` hasta que alguien use el template'),
+        B('It starts, and the service receives `null`', 'Arranca, y el servicio recibe `null`'),
         B('It does not start: a bean that the service needs is missing', 'No arranca: falta un bean que el servicio necesita'),
       ],
       2,
-      B('Without auto-configuration, only what you declare is there. The container cannot create the service, and says so at startup with `NoSuchBeanDefinitionException`.', 'Sin la auto-configuración, está solo lo que declarás vos. El contenedor no puede crear el servicio, y lo dice al arrancar con `NoSuchBeanDefinitionException`.'),
+      B('Without auto-configuration, only what you declare is there. The container cannot create the service, and says so at startup with `NoSuchBeanDefinitionException`.', 'Sin la auto-configuration, está solo lo que declarás vos. El contenedor no puede crear el servicio, y lo dice al arrancar con `NoSuchBeanDefinitionException`.'),
       [
         B('The library has the class, but a class is not a bean. Somebody has to declare it, and that was the job of the annotation that is missing.', 'La biblioteca tiene la clase, pero una clase no es un bean. Alguien la tiene que declarar, y ese era el trabajo de la anotación que falta.'),
         B('The container does not pass `null` in the place of a dependency that it did not find: it stops the startup.', 'El contenedor no pasa `null` en el lugar de una dependencia que no encontró: corta el arranque.'),
@@ -298,7 +298,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         2,
         at('The scoreboard of the club says on its label: 2 AA batteries. The usual shop puts them in the box.', 'El tablero de puntos del club dice en su etiqueta: 2 pilas AA. El negocio de siempre las pone en la caja.', { l1: P.L(40, 50, 260, 100), n1: P.X(170, 40, ['the usual shop', 'el negocio de siempre'], 'dim'), s1: P.R(55, 87, ['board, 2 AA', 'tablero, 2 AA'], 'gold', 115), b1: P.R(185, 87, '2 AA', 'ok', 95) }),
         at('This year you buy the same scoreboard in another shop, which only sells what you order. In the same shop there is a shelf full of batteries.', 'Este año comprás el mismo tablero en otro negocio, que vende solo lo que pedís. En ese negocio hay un estante lleno de pilas.', { l2: P.L(340, 50, 260, 100), n2: P.X(470, 40, ['another shop', 'otro negocio'], 'dim'), s2: P.R(355, 87, ['board, 2 AA', 'tablero, 2 AA'], 'gold', 115), b2: P.R(485, 87, ['no batteries', 'sin pilas'], 'dim', 100), ...P.Q(['You press the button. What happens?', 'Apretás el botón. ¿Qué pasa?'], 'hot', 190) }),
-        at('It does not turn on. The batteries of the shelf are of no use if nobody put them in the box. The shelf is the library, the batteries are the template, and the usual shop is the auto-configuration.', 'No prende. Las pilas del estante no sirven si nadie las puso en la caja. El estante es la biblioteca, las pilas son el template, y el negocio de siempre es la auto-configuración.', { b2: P.R(485, 87, ['no batteries', 'sin pilas'], 'bad', 100), ...P.Q(['on the shelf is not in the box', 'en el estante no es en la caja'], 'ok', 190) }),
+        at('It does not turn on. The batteries of the shelf are of no use if nobody put them in the box. The shelf is the library, the batteries are the template, and the usual shop is the auto-configuration.', 'No prende. Las pilas del estante no sirven si nadie las puso en la caja. El estante es la biblioteca, las pilas son el template, y el negocio de siempre es la auto-configuration.', { b2: P.R(485, 87, ['no batteries', 'sin pilas'], 'bad', 100), ...P.Q(['on the shelf is not in the box', 'en el estante no es en la caja'], 'ok', 190) }),
       ),
     ),
   ],

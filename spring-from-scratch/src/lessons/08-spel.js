@@ -9,7 +9,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('Look up or evaluate', 'Buscar o evaluar'),
       [
         M('Two fields ask for their value with `@Value`. One uses `$` and the other one `#`. It looks like a detail, and it changes who answers.', 'Dos campos piden su valor con `@Value`. Uno usa `$` y el otro `#`. Parece un detalle, y cambia quién contesta.', { mark: ['fee:1', 'fee:4'], at: 'fee' }),
-        M('`${...}` looks up a property. It finds the key in the file and brings its text as it is: `20 * 12`. Nobody does the calculation.', '`${...}` busca una propiedad. Encuentra la clave en el archivo y trae su texto tal cual: `20 * 12`. Nadie hace la cuenta.', { go: ['20 * 12', 'props:1', 'slot-found', 'orange'], add: [['card', 410, 226, 140, 60, '20 * 12', 'found', 'orange']], mark: ['fee:1', 'props:1'], at: 'slot-found' }),
+        M('`${...}` looks up a property. It finds the key in the file and brings its text as it is: `20 * 12`. Nobody does the calculation.', '`${...}` busca una property. Encuentra la clave en el archivo y trae su texto tal cual: `20 * 12`. Nadie hace la cuenta.', { go: ['20 * 12', 'props:1', 'slot-found', 'orange'], add: [['card', 410, 226, 140, 60, '20 * 12', 'found', 'orange']], mark: ['fee:1', 'props:1'], at: 'slot-found' }),
         M('`#{...}` holds an expression: something that has to be evaluated. Spring gives it to SpEL, its expression language.', '`#{...}` tiene adentro una expresión: algo que hay que evaluar. Spring se la da a SpEL, su lenguaje de expresiones.', { go: ['20 * 12', 'fee:4', 'spel', 'blue'], mark: ['fee:4', 'spel'], at: 'spel' }),
         M('SpEL does the calculation, and what reaches the field is the result: `240`.', 'SpEL hace la cuenta, y al campo le llega el resultado: `240`.', { go: ['240', 'spel', 'slot-evaluated', 'blue'], add: [['card', 560, 226, 140, 60, '240', 'evaluated', 'blue']], at: 'slot-evaluated' }),
       ],
@@ -26,7 +26,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('The expression finds the bean by its name, not by its class. If no bean has that name, the container does not start.', 'La expresión encuentra el bean por su nombre, no por su clase. Si ningún bean se llama así, el contenedor no arranca.'),
     ),
     F(
-      B('A property inside an expression', 'Una propiedad adentro de una expresión'),
+      B('A property inside an expression', 'Una property adentro de una expresión'),
       [
         M('The club has 3 courts and is building another one. The number is in the file, and the sum needs SpEL: the two signs go together.', 'El club tiene 3 canchas y está haciendo otra. El número está en el archivo, y la cuenta necesita a SpEL: van los dos signos juntos.', { mark: ['courts:1', 'props:1'], at: 'courts' }),
         M('`${...}` goes first. It brings the `3` from the file and writes it in its place, so the expression becomes `#{3 + 1}`.', 'Primero va `${...}`. Trae el `3` del archivo y lo escribe en su lugar, así que la expresión queda `#{3 + 1}`.', { go: ['3', 'props:1', 'first', 'orange'], add: [['card', 35, 326, 155, 48, '#{3 + 1}', '', 'orange']], mark: ['first', 'props:1'], at: 'first' }),
@@ -49,7 +49,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.code('fee', 35, 96, 300, 'YearlyFee.java', ['@Value("${club.fee.yearly}")', 'String found;', '', '@Value("#{20 * 12}")', 'String evaluated;'], {
         info: t('Two fields of a bean, each one with its @Value.', 'Dos campos de un bean, cada uno con su @Value.'),
         lines: {
-          1: t('$ and a key: look up that property.', '$ y una clave: buscar esa propiedad.'),
+          1: t('$ and a key: look up that property.', '$ y una clave: buscar esa property.'),
           4: t('# and an expression: evaluate it.', '# y una expresión: evaluarla.'),
         },
       });
@@ -57,7 +57,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.box(35, 306, 300, 56, 'SpEL', t('evaluates expressions', 'evalúa expresiones'), C.blue, 'spel', t('The expression language of Spring: it receives what is inside #{ } and returns a result.', 'El lenguaje de expresiones de Spring: recibe lo que hay adentro de #{ } y devuelve un resultado.'));
       s += k.bean('bean', 440, 138, 230, 'yearlyFee', 'YearlyFee', { info: t('The bean that asks for the two values.', 'El bean que pide los dos valores.') });
       if (touched) {
-        s += k.box(410, 226, 140, 60, text, 'found', C.orange, 'slot-found', t('The text of the property, as it is in the file.', 'El texto de la propiedad, como está en el archivo.'));
+        s += k.box(410, 226, 140, 60, text, 'found', C.orange, 'slot-found', t('The text of the property, as it is in the file.', 'El texto de la property, como está en el archivo.'));
         s += k.box(560, 226, 140, 60, '240', 'evaluated', C.blue, 'slot-evaluated', t('The result of the expression. The file does not change it.', 'El resultado de la expresión. El archivo no lo cambia.'));
       } else {
         s += k.bean('slot-found', 410, 226, 140, 'found', '', { state: 'ghost', h: 60, info: t('The first field, still without its value.', 'El primer campo, todavía sin su valor.') });
@@ -78,10 +78,10 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       });
       s += k.zone(35, 188, 330, 160, 'SpEL', C.blue);
       if (ready) {
-        s += k.box(47, 220, 148, 50, 'systemProperties', '', C.blue, 'part1', t('A name that Spring brings ready: the system properties of Java.', 'Un nombre que Spring trae listo: las propiedades del sistema de Java.'));
+        s += k.box(47, 220, 148, 50, 'systemProperties', '', C.blue, 'part1', t('A name that Spring brings ready: the system properties of Java.', 'Un nombre que Spring trae listo: las properties del sistema de Java.'));
         s += k.box(205, 220, 148, 50, "['club.season']", '', C.blue, 'part2', t('The key goes in brackets and with quotes, because it has a dot.', 'La clave va entre corchetes y con comillas, porque tiene un punto.'));
         s += k.box(47, 288, 148, 50, t('a map', 'un mapa'), '', C.green) + k.box(205, 288, 148, 50, 'winter', '', C.green);
-        s += k.bean('table', 450, 146, 225, 'systemProperties', 'Map<String, Object>', { info: t('The map of the system properties, with its name.', 'El mapa de las propiedades del sistema, con su nombre.') });
+        s += k.bean('table', 450, 146, 225, 'systemProperties', 'Map<String, Object>', { info: t('The map of the system properties, with its name.', 'El mapa de las properties del sistema, con su nombre.') });
         s += k.bean('slot-notice', 450, 292, 225, 'season', 'season = winter', { info: t('The bean that asked for the value.', 'El bean que pidió el valor.') });
       } else {
         const part = (id, x, label, color, info) => k.box(x, 220, 96, 50, label, '', color, id, info);
@@ -109,10 +109,10 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     s += k.container('container', 400, 108, 325, 160);
     s += k.code('courts', 35, 96, 330, 'Courts.java', [env ? '@Value("#{environment[\'club.courts\'] + 1}")' : '@Value("#{${club.courts} + 1}")', env ? 'String withText;' : 'String withNumber;'], {
       size: 11.5,
-      info: t('A property and a sum in the same @Value.', 'Una propiedad y una cuenta en el mismo @Value.'),
+      info: t('A property and a sum in the same @Value.', 'Una property y una cuenta en el mismo @Value.'),
     });
     s += k.sources(35, 182, 330, [{ id: 'props', name: 'club.properties', rows: [['club.courts', '3']], info: t('The file with the number of courts.', 'El archivo con la cantidad de canchas.') }]);
-    s += k.box(35, 252, 155, 60, '1. ${ }', env ? t('there is none', 'no hay ninguno') : t('writes the text', 'escribe el texto'), env ? C.muted : C.orange, 'first', t('The first turn: each ${ } is replaced by the text of its property.', 'El primer turno: cada ${ } se reemplaza por el texto de su propiedad.'));
+    s += k.box(35, 252, 155, 60, '1. ${ }', env ? t('there is none', 'no hay ninguno') : t('writes the text', 'escribe el texto'), env ? C.muted : C.orange, 'first', t('The first turn: each ${ } is replaced by the text of its property.', 'El primer turno: cada ${ } se reemplaza por el texto de su property.'));
     s += k.box(210, 252, 155, 60, '2. #{ }', t('SpEL evaluates', 'SpEL evalúa'), C.blue, 'second', t('The second turn: SpEL evaluates what was left.', 'El segundo turno: SpEL evalúa lo que quedó.'));
     s += k.line(191, 282, 207, 282, C.muted);
     if (touched) {
@@ -130,7 +130,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   lab: [
     {
       title: B('The same characters, two signs', 'Los mismos caracteres, dos signos'),
-      text: B('In `club.properties`, the yearly fee is written `20 * 12`. `YearlyFee` asks for that property with `$`, and writes the same calculation inside `#{...}`.', 'En `club.properties`, la cuota anual está escrita `20 * 12`. `YearlyFee` pide esa propiedad con `$`, y escribe la misma cuenta adentro de `#{...}`.'),
+      text: B('In `club.properties`, the yearly fee is written `20 * 12`. `YearlyFee` asks for that property with `$`, and writes the same calculation inside `#{...}`.', 'En `club.properties`, la cuota anual está escrita `20 * 12`. `YearlyFee` pide esa property con `$`, y escribe la misma cuenta adentro de `#{...}`.'),
       open: ['club.properties', 'YearlyFee.java'],
       predict: B('What will each field have: the calculation as it is written, or its result?', '¿Qué va a tener cada campo: la cuenta como está escrita, o su resultado?'),
       scene: 0,
@@ -171,31 +171,31 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('The names that Spring brings', 'Los nombres que trae Spring'),
-      text: B('Nobody declares `systemProperties`, `systemEnvironment` or `environment` in `ClubConfig`, and `Season` uses the three. Before starting, the experiment sets the system property `club.season`. In the model, choose `systemProperties[...]`.', 'Nadie declara `systemProperties`, `systemEnvironment` ni `environment` en `ClubConfig`, y `Season` usa los tres. Antes de arrancar, el experimento define la propiedad del sistema `club.season`. En el modelo, elegí `systemProperties[...]`.'),
+      text: B('Nobody declares `systemProperties`, `systemEnvironment` or `environment` in `ClubConfig`, and `Season` uses the three. Before starting, the experiment sets the system property `club.season`. In the model, choose `systemProperties[...]`.', 'Nadie declara `systemProperties`, `systemEnvironment` ni `environment` en `ClubConfig`, y `Season` usa los tres. Antes de arrancar, el experimento define la property del sistema `club.season`. En el modelo, elegí `systemProperties[...]`.'),
       open: ['Season.java', 'club.properties'],
       predict: B('The key `club.courts` is in the file. Which of the names will find it?', 'La clave `club.courts` está en el archivo. ¿Cuál de los nombres la va a encontrar?'),
       scene: 1,
       run: 'readyNames',
       see: [T('`environment` finds it. `systemProperties` does not, and gives `null` with no error.', 'La encuentra `environment`. `systemProperties` no, y da `null` sin ningún error.', 'Season, in systemProperties: winter', 'Courts, in systemProperties: null', 'Courts, in environment: 3', 'City, in systemEnvironment: no city')],
-      why: B('`systemProperties` has the system properties of Java, and `systemEnvironment` the environment variables. `environment` is the `Environment`, which looks in all its sources, the file included.', '`systemProperties` tiene las propiedades del sistema de Java, y `systemEnvironment` las variables de entorno. `environment` es el `Environment`, que busca en todas sus fuentes, el archivo incluido.'),
+      why: B('`systemProperties` has the system properties of Java, and `systemEnvironment` the environment variables. `environment` is the `Environment`, which looks in all its sources, the file included.', '`systemProperties` tiene las properties del sistema de Java, y `systemEnvironment` las variables de entorno. `environment` es el `Environment`, que busca en todas sus fuentes, el archivo incluido.'),
       limit: B('The city came out like that because nobody defined `CLUB_CITY`. What goes after `?:` is used when what comes before is `null`; without it, the field would be `null` and nobody would warn you.', 'La ciudad salió así porque nadie definió `CLUB_CITY`. Lo que va después de `?:` se usa cuando lo de antes es `null`; sin eso, el campo quedaría en `null` y nadie te avisaría.'),
     },
     {
       title: B('The two signs together', 'Los dos signos juntos'),
       text: B('Go back to `YearlyFee` and look at the third field: `#{${club.fee.yearly}}`. The key is the one of the first field, and now it is inside an expression.', 'Volvé a `YearlyFee` y mirá el tercer campo: `#{${club.fee.yearly}}`. La clave es la del primer campo, y ahora está adentro de una expresión.'),
       open: ['YearlyFee.java', 'club.properties'],
-      predict: B('The property is the text `20 * 12`. Will it arrive as a text, or will somebody do the calculation?', 'La propiedad es el texto `20 * 12`. ¿Va a llegar como texto, o alguien va a hacer la cuenta?'),
+      predict: B('The property is the text `20 * 12`. Will it arrive as a text, or will somebody do the calculation?', 'La property es el texto `20 * 12`. ¿Va a llegar como texto, o alguien va a hacer la cuenta?'),
       scene: 2,
       run: 'propertyInside',
       see: [T('Alone, it is the text. Inside `#{...}`, it is the result.', 'Sola, es el texto. Adentro de `#{...}`, es el resultado.', 'With $: 20 * 12', 'With $ inside #: 240')],
-      why: B('There are two turns. First `${...}` is replaced by the text of the property, and `#{20 * 12}` is left. Then SpEL evaluates that. If the order were the other one, there would be no calculation to do.', 'Hay dos turnos. Primero `${...}` se reemplaza por el texto de la propiedad, y queda `#{20 * 12}`. Después SpEL evalúa eso. Si el orden fuera al revés, no habría ninguna cuenta para hacer.'),
-      limit: B('This also means that whoever writes the file writes part of the expression. Put a property there only if you control where it comes from.', 'Esto también quiere decir que quien escribe el archivo escribe parte de la expresión. Poné ahí una propiedad solo si controlás de dónde viene.'),
+      why: B('There are two turns. First `${...}` is replaced by the text of the property, and `#{20 * 12}` is left. Then SpEL evaluates that. If the order were the other one, there would be no calculation to do.', 'Hay dos turnos. Primero `${...}` se reemplaza por el texto de la property, y queda `#{20 * 12}`. Después SpEL evalúa eso. Si el orden fuera al revés, no habría ninguna cuenta para hacer.'),
+      limit: B('This also means that whoever writes the file writes part of the expression. Put a property there only if you control where it comes from.', 'Esto también quiere decir que quien escribe el archivo escribe parte de la expresión. Poné ahí una property solo si controlás de dónde viene.'),
     },
     {
       title: B('Three courts plus one', 'Tres canchas más una'),
       text: B('`Courts` reads `club.courts`, which is `3`, in two ways, and adds 1 in both.', '`Courts` lee `club.courts`, que vale `3`, de dos maneras, y en las dos le suma 1.'),
       open: ['Courts.java', 'club.properties'],
-      predict: B('It is the same property and the same `+ 1`. Will the two results be equal?', 'Es la misma propiedad y el mismo `+ 1`. ¿Los dos resultados van a ser iguales?'),
+      predict: B('It is the same property and the same `+ 1`. Will the two results be equal?', 'Es la misma property y el mismo `+ 1`. ¿Los dos resultados van a ser iguales?'),
       scene: 2,
       run: 'textOrNumber',
       see: [T('No: one joined, and the other one added.', 'No: uno pegó, y el otro sumó.', 'With environment: 31', 'With $ inside #: 4')],
@@ -217,7 +217,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   takeaway: B(
     '`${...}` looks up a property and brings its text. `#{...}` evaluates a SpEL expression, which can calculate, read other beans by their name, and use `systemProperties`, `systemEnvironment` and `environment`. Together, `${...}` goes first, and what it writes becomes part of the expression.',
-    '`${...}` busca una propiedad y trae su texto. `#{...}` evalúa una expresión SpEL, que puede hacer cuentas, leer otros beans por su nombre, y usar `systemProperties`, `systemEnvironment` y `environment`. Juntos, primero va `${...}`, y lo que escribe pasa a ser parte de la expresión.',
+    '`${...}` busca una property y trae su texto. `#{...}` evalúa una expresión SpEL, que puede hacer cuentas, leer otros beans por su nombre, y usar `systemProperties`, `systemEnvironment` y `environment`. Juntos, primero va `${...}`, y lo que escribe pasa a ser parte de la expresión.',
   ),
 
   source: ['Spring Framework 5.3 · Expressions in Bean Definitions', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/core.html#expressions-beandef'],
@@ -238,8 +238,8 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('Inside `@Value`, what is the difference between `${...}` and `#{...}`?', 'Adentro de `@Value`, ¿cuál es la diferencia entre `${...}` y `#{...}`?'),
       [
         B('`${...}` is for fields with a text, and `#{...}` for fields with a number', '`${...}` es para campos con un texto, y `#{...}` para campos con un número'),
-        B('`${...}` looks up a property, and `#{...}` evaluates an expression', '`${...}` busca una propiedad, y `#{...}` evalúa una expresión'),
-        B('`${...}` reads your files, and `#{...}` reads the system properties', '`${...}` lee tus archivos, y `#{...}` lee las propiedades del sistema'),
+        B('`${...}` looks up a property, and `#{...}` evaluates an expression', '`${...}` busca una property, y `#{...}` evalúa una expresión'),
+        B('`${...}` reads your files, and `#{...}` reads the system properties', '`${...}` lee tus archivos, y `#{...}` lee las properties del sistema'),
       ],
       1,
       B('With `$` you give a key, and the text that it has arrives. With `#` you give something to work out, and the result arrives.', 'Con `$` das una clave, y llega el texto que tiene. Con `#` das algo para calcular, y llega el resultado.'),
@@ -260,7 +260,7 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('The startup fails, because no bean has that name', 'El arranque falla, porque ningún bean tiene ese nombre'),
         B('It works the same, because the class of the bean did not change', 'Funciona igual, porque la clase del bean no cambió'),
-        B('It starts, and the field is left with the value `null`', 'Arranca, y el campo queda con el valor `null`'),
+        B('It starts, and the field is `null`', 'Arranca, y el campo es `null`'),
       ],
       0,
       B('The bean is now called `prices`, and the expression still says `feeTable`. SpEL looks by name, finds nothing and the bean that asked for the value cannot be created.', 'Ahora el bean se llama `prices`, y la expresión sigue diciendo `feeTable`. SpEL busca por nombre, no encuentra nada, y el bean que pidió el valor no se puede crear.'),
@@ -280,8 +280,8 @@ SPRING_LESSON('spel', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('The file says `club.courts=3`. What do `#{${club.courts} + 1}` and `#{environment[\'club.courts\'] + 1}` give, in that order?', 'El archivo dice `club.courts=3`. ¿Qué dan `#{${club.courts} + 1}` y `#{environment[\'club.courts\'] + 1}`, en ese orden?'),
       [
         B('`4` and `31`, because only the second one receives a text', '`4` y `31`, porque solo la segunda recibe un texto'),
-        B('`4` and `4`, because the two read the same property', '`4` y `4`, porque las dos leen la misma propiedad'),
-        B('`31` and `31`, because a property is always a text', '`31` y `31`, porque una propiedad siempre es un texto'),
+        B('`4` and `4`, because the two read the same property', '`4` y `4`, porque las dos leen la misma property'),
+        B('`31` and `31`, because a property is always a text', '`31` y `31`, porque una property siempre es un texto'),
       ],
       0,
       B('In the first one, `${...}` writes the 3 before SpEL starts, and `#{3 + 1}` adds two numbers. In the second one, SpEL receives the text `3`, and `+` joins it with the 1.', 'En la primera, `${...}` escribe el 3 antes de que SpEL empiece, y `#{3 + 1}` suma dos números. En la segunda, SpEL recibe el texto `3`, y el `+` lo pega con el 1.'),

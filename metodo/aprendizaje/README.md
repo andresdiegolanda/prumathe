@@ -1,6 +1,6 @@
 # Aprendizaje
 
-Lo que el proyecto aprendió haciendo cursos y vale para el próximo. No trata de Kafka, de Docker ni de Git, sino de cómo se arma, se valida y se publica un curso de Prumathe. Cada entrada es una regla, con el hecho que la originó y cómo se controla.
+Lo que el proyecto aprendió haciendo cursos y vale para el próximo. No trata de Kafka, de Docker ni de Git, sino de cómo se arma, se valida y se publica un curso de Prumathe. Cada entrada es una regla, con el hecho que la originó y cómo se controla. Lo que de acá sale como decisión para todos los cursos está junto, en pocas líneas, en la [guía de estilo](../guia-de-estilo.md).
 
 ## Cuándo se lee
 

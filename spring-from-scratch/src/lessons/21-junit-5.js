@@ -341,7 +341,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       B('A test calls `treasury.collect(...)` inside `assertThrows(IllegalArgumentException.class, ...)`. The treasury accepts the fee and throws nothing. How does the test end?', 'Un test llama a `treasury.collect(...)` adentro de `assertThrows(IllegalArgumentException.class, ...)`. La tesorería acepta la cuota y no lanza nada. ¿Cómo termina el test?'),
       [
         B('It passes, because no exception came to stop it', 'Pasa, porque no llegó ninguna excepción a frenarlo'),
-        B('It is skipped, because there was nothing to check', 'Se saltea, porque no hubo nada para comprobar'),
+        B('It is skipped, with nothing to check', 'Se saltea, sin nada para comprobar'),
         B('It fails, because the exception did not come', 'Falla, porque no llegó la excepción esperada'),
       ],
       2,

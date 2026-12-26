@@ -225,7 +225,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
   terms: [
     {
       id: 'proxy',
-      short: B('An object that stands in front of another one, receives the calls in its place, adds something and passes them on.', 'Un objeto que está delante de otro, recibe las llamadas en su lugar, agrega algo y las deja seguir.'),
+      short: B('An object that stands in front of another one, receives the calls in its place, adds something and passes them on.', 'Un objeto que está delante de otro, recibe las llamadas en su lugar, agrega algo y las deja seguir. En español, «intermediario».'),
       more: B('When a bean has a proxy, the container keeps the proxy and gives it to whoever asks for the bean. Your object is behind, and does not know it.', 'Cuando un bean tiene un proxy, el contenedor guarda el proxy y se lo da a quien pide el bean. Tu objeto está detrás, y no lo sabe.'),
       match: { en: ['proxy', 'proxies'], es: ['proxy', 'proxies'] },
       see: ['jdk-proxy', 'cglib-proxy', 'self-invocation'],
@@ -263,7 +263,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       B('A bean of yours has a proxy. When you ask the container for it, what does it give you?', 'Un bean tuyo tiene un proxy. Cuando se lo pedís al contenedor, ¿qué te da?'),
       [
         B('Your object, with the code of the proxy added to its methods', 'Tu objeto, con el código del proxy agregado a sus métodos'),
-        B('Your object, and it calls the proxy before each method', 'Tu objeto, que llama al proxy antes de cada método'),
+        B('Your object, and it calls the proxy', 'Tu objeto, que llama al proxy'),
         B('Another object, which passes the calls on to yours', 'Otro objeto, que le pasa las llamadas al tuyo'),
       ],
       2,
@@ -305,7 +305,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       B('A proxy writes a line for each call that goes through it. `payYear` calls `this.pay` twelve times, and a test calls `payYear` once on the bean. How many lines does the proxy write?', 'Un proxy escribe una línea por cada llamada que pasa por él. `payYear` llama doce veces a `this.pay`, y un test llama una vez a `payYear` sobre el bean. ¿Cuántas líneas escribe el proxy?'),
       [
         B('Thirteen: one for `payYear` and one for each `pay`', 'Trece: una por `payYear` y una por cada `pay`'),
-        B('Twelve: one for each `pay`, which is what gets paid', 'Doce: una por cada `pay`, que es lo que se paga'),
+        B('Twelve: one for each `pay`', 'Doce: una por cada `pay`'),
         B('One: only `payYear` came from outside the object', 'Una: solo `payYear` vino de afuera del objeto'),
       ],
       2,

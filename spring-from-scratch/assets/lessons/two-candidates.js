@@ -265,7 +265,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('There are two beans of the type `PaymentChannel`, and `FeeService` asks for one in its constructor. Nothing says which one. What happens?', 'Hay dos beans del tipo `PaymentChannel`, y `FeeService` pide uno en su constructor. Nada dice cuál. ¿Qué pasa?'),
       [
-        B('It receives the first one that the configuration declares', 'Recibe el primero que declara la configuración'),
+        B('It receives the first one declared', 'Recibe el primero declarado'),
         B('The context does not start, and the error names both', 'El contexto no arranca, y el error nombra a los dos'),
         B('The context starts, and it fails when a fee is collected', 'El contexto arranca, y falla al cobrar una cuota'),
       ],
@@ -309,7 +309,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('The card, because the name is looked at last', 'La tarjeta, porque el nombre se mira al final'),
         B('The cash, because the parameter has the name of that bean', 'El efectivo, porque el parámetro se llama como ese bean'),
-        B('The cash, because the one who asks always has the last word', 'El efectivo, porque quien pide siempre tiene la última palabra'),
+        B('The cash, because the one who asks decides', 'El efectivo, porque decide quien pide'),
       ],
       0,
       B('There are two candidates and one is preferred: the choice ends there. The name of the parameter only counts when there is no preferred bean.', 'Hay dos candidatos y uno es el preferido: la elección termina ahí. El nombre del parámetro solo cuenta cuando no hay un bean preferido.'),

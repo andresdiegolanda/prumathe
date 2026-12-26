@@ -192,7 +192,7 @@ SPRING_LESSON('boot-integration-tests', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 2,
       run: 'withoutWeb',
       see: [T('The `dispatcherServlet`. The controller of the club is still there.', 'El `dispatcherServlet`. El controller del club sigue estando.', 'Is there a dispatcherServlet? false', 'Is there a bookingController? true', 'Is there a TestRestTemplate? false', 'Is a server listening? false')],
-      why: B('With `NONE` the application does not start as a web application, so the web auto-configurations do not apply. The controller was found by component scanning, which does not look at that.', 'Con `NONE` la aplicación no arranca como web, así que las auto-configuraciones de la web no se aplican. Al controller lo encontró el component scanning, que no mira eso.'),
+      why: B('With `NONE` the application does not start as a web application, so the web auto-configurations do not apply. The controller was found by component scanning, which does not look at that.', 'Con `NONE` la aplicación no arranca como web, así que las auto-configurations de la web no se aplican. Al controller lo encontró el component scanning, que no mira eso.'),
       limit: B('It is good for testing what does not depend on the web, such as a service or a repository. A controller here is an ordinary object: nobody brings it requests.', 'Sirve para probar lo que no depende de la web, como un servicio o un repositorio. Un controller acá es un objeto común: nadie le trae requests.'),
       change: {
         text: B('In `NoWebTest`, write `MOCK` instead of `NONE` and run it again.', 'En `NoWebTest`, escribí `MOCK` en lugar de `NONE` y volvé a correr.'),
@@ -237,7 +237,7 @@ SPRING_LESSON('boot-integration-tests', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       id: 'local-server-port',
       term: B('@LocalServerPort', '@LocalServerPort'),
       short: B('An annotation that puts in a field of the test the port that the server really opened.', 'Una anotación que pone en un campo del test el puerto que el servidor abrió de verdad.'),
-      more: B('It is a short way of writing `@Value` with the property `local.server.port`, which exists only once the server has started.', 'Es una manera corta de escribir `@Value` con la propiedad `local.server.port`, que existe recién cuando el servidor arrancó.'),
+      more: B('It is a short way of writing `@Value` with the property `local.server.port`, which exists only once the server has started.', 'Es una manera corta de escribir `@Value` con la property `local.server.port`, que existe recién cuando el servidor arrancó.'),
       match: { en: ['@LocalServerPort'], es: ['@LocalServerPort'] },
       see: ['web-environment', 'value'],
       scene: 1,
@@ -269,14 +269,14 @@ SPRING_LESSON('boot-integration-tests', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('A test uses `RANDOM_PORT` and calls the application with an HTTP client of its own. Where does it get the port from?', 'Un test usa `RANDOM_PORT` y llama a la aplicación con un cliente HTTP propio. ¿De dónde saca el puerto?'),
       [
-        B('From the property `server.port`, read with `@Value` in the test', 'De la propiedad `server.port`, leída con `@Value` en el test'),
+        B('From the property `server.port` of the test', 'De la property `server.port` del test'),
         B('From a field of the test annotated with `@LocalServerPort`', 'De un campo del test anotado con `@LocalServerPort`'),
         B('From `application.properties`, where Boot writes it down at startup', 'De `application.properties`, donde Boot lo anota al arrancar'),
       ],
       1,
       B('The number exists only once the server has opened its port, and `@LocalServerPort` brings that one. With `TestRestTemplate` it is not even needed.', 'El número existe recién cuando el servidor abrió su puerto, y `@LocalServerPort` trae ese. Con `TestRestTemplate` ni siquiera hace falta.'),
       [
-        B('That property says what was asked for, not what came out. With `RANDOM_PORT` it is 0: any one that is free.', 'Esa propiedad dice qué se pidió, no qué salió. Con `RANDOM_PORT` vale 0: cualquiera que esté libre.'),
+        B('That property says what was asked for, not what came out. With `RANDOM_PORT` it is 0: any one that is free.', 'Esa property dice qué se pidió, no qué salió. Con `RANDOM_PORT` vale 0: cualquiera que esté libre.'),
         null,
         B('Boot reads that file and does not write in it. It said 18110 during the whole experiment, and nobody was there.', 'Boot lee ese archivo y no lo escribe. Decía 18110 durante todo el experimento, y ahí no había nadie.'),
       ],

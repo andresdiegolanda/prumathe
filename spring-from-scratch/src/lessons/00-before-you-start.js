@@ -68,7 +68,7 @@ SPRING_LESSON('before-you-start', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         ['red', t('It fails', 'Falla'), t('red', 'rojo'), C.red],
       ];
       legend.forEach(([id, label, sub, color], i) => (s += k.box(35 + 140 * i, 372, 130, 54, label, sub, color, id, {
-        you: t('Orange: what you write. Classes, configuration, properties.', 'Naranja: lo que escribís. Clases, configuración, propiedades.'),
+        you: t('Orange: what you write. Classes, configuration, properties.', 'Naranja: lo que escribís. Clases, configuración, properties.'),
         keeps: t('Green: what the container keeps. The objects that it created.', 'Verde: lo que guarda el contenedor. Los objetos que creó.'),
         adds: t('Blue: what Spring adds and decides by itself.', 'Azul: lo que Spring agrega y decide por su cuenta.'),
         calls: t('Purple: who calls. It is always outside.', 'Violeta: quien llama. Siempre está afuera.'),
@@ -186,7 +186,7 @@ SPRING_LESSON('before-you-start', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'breakpoint',
-      short: B('A mark on a line of code. The program stops there before that line runs, and the IDE shows the value of every variable.', 'Una marca en una línea de código. El programa frena ahí antes de que corra esa línea, y el IDE muestra el valor de cada variable.'),
+      short: B('A mark on a line of code. The program stops there before that line runs, and the IDE shows the value of every variable.', 'Una marca en una línea de código. El programa frena ahí antes de que corra esa línea, y el IDE muestra el valor de cada variable. En español, «punto de interrupción».'),
       more: B('It only stops when you run with Debug. From a terminal, the same method goes straight to the end.', 'Solo frena si corrés con Debug. Desde una terminal, el mismo método sigue de largo hasta el final.'),
       match: { en: ['breakpoint', 'breakpoints'], es: ['breakpoint', 'breakpoints'] },
       see: ['experiment'],
@@ -220,7 +220,7 @@ SPRING_LESSON('before-you-start', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('The mark on top of a drawing says “at startup”. What are you looking at?', 'La marca de arriba de un dibujo dice «al arrancar». ¿Qué estás mirando?'),
       [
         B('The first call that reaches an object of the program', 'La primera llamada que llega a un objeto del programa'),
-        B('The moment when your classes are compiled by Maven', 'El momento en que Maven compila las clases que escribiste'),
+        B('The moment when Maven compiles', 'El momento en que Maven compila'),
         B('The container being built, with its objects', 'El contenedor armándose, con sus objetos'),
       ],
       2,

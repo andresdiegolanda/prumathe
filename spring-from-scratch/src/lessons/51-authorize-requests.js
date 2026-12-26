@@ -226,7 +226,7 @@ SPRING_LESSON('authorize-requests', ({ B, M, F, Q, T, tip, at, P }) => ({
       B('Two rules of the list match the same request. Which one decides?', 'Dos reglas de la lista coinciden con el mismo request. ¿Cuál decide?'),
       [
         B('The strictest of the two, so that nothing is left open', 'La más estricta de las dos, para que nada quede abierto'),
-        B('The one with the most exact path, wherever it is on the list', 'La del camino más exacto, esté escrita donde esté'),
+        B('The one with the most exact path', 'La del camino más exacto'),
         B('The one that is written first, and the other is not read', 'La que está escrita primero, y la otra no se lee'),
       ],
       2,
@@ -269,7 +269,7 @@ SPRING_LESSON('authorize-requests', ({ B, M, F, Q, T, tip, at, P }) => ({
       [
         B('403: the first rule also matches the path with the slash', '403: la primera regla coincide también con la barra al final'),
         B('200: the last rule decides, and the controller answers', '200: decide la última regla, y el controller contesta'),
-        B('404: the controller has no method for a path with a slash', '404: el controller no tiene un método para el camino con barra'),
+        B('404: that path has no method', '404: ese camino no tiene método'),
       ],
       1,
       B('For `antMatchers` that path is another one, and the request goes down to `authenticated()`. For Spring MVC it is the same method. With `mvcMatchers` the two compare in the same way, and Ana stays out.', 'Para `antMatchers` ese camino es otro, y el request baja hasta `authenticated()`. Para Spring MVC es el mismo método. Con `mvcMatchers` los dos comparan igual, y Ana queda afuera.'),

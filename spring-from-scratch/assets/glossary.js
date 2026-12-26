@@ -34,7 +34,7 @@ window.SPRING_GLOSSARY = [
   "id": "breakpoint",
   "short": {
    "en": "A mark on a line of code. The program stops there before that line runs, and the IDE shows the value of every variable.",
-   "es": "Una marca en una línea de código. El programa frena ahí antes de que corra esa línea, y el IDE muestra el valor de cada variable."
+   "es": "Una marca en una línea de código. El programa frena ahí antes de que corra esa línea, y el IDE muestra el valor de cada variable. En español, «punto de interrupción»."
   },
   "more": {
    "en": "It only stops when you run with Debug. From a terminal, the same method goes straight to the end.",
@@ -291,7 +291,7 @@ window.SPRING_GLOSSARY = [
     "auto-configuration"
    ],
    "es": [
-    "auto-configuración"
+    "auto-configuration"
    ]
   },
   "see": [
@@ -459,7 +459,7 @@ window.SPRING_GLOSSARY = [
   "id": "scope",
   "short": {
    "en": "What says how many objects come out of the definition of a bean, and for whom each one is. It is written with `@Scope`.",
-   "es": "Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`."
+   "es": "Lo que dice cuántos objetos salen de la definición de un bean, y para quién es cada uno. Se escribe con `@Scope`. En español, «ámbito»."
   },
   "more": {
    "en": "Without `@Scope` it is singleton. Spring brings six: `singleton` and `prototype` always exist; `request`, `session`, `application` and `websocket`, only in a web application.",
@@ -492,7 +492,7 @@ window.SPRING_GLOSSARY = [
   "id": "singleton",
   "short": {
    "en": "The scope of a bean that says no other: one object for each definition, in each container.",
-   "es": "El scope de un bean que no dice otro: un objeto por cada definición, en cada contenedor."
+   "es": "El scope de un bean que no dice otro: un objeto por cada definición, en cada contenedor. En español, «instancia única»."
   },
   "more": {
    "en": "As everybody shares it, it suits objects that do not keep data of whoever uses them. It is not the Singleton pattern: the class can have more objects.",
@@ -531,7 +531,7 @@ window.SPRING_GLOSSARY = [
   "id": "prototype",
   "short": {
    "en": "The scope with which the container creates a new object each time that somebody asks for the bean, and does not keep it.",
-   "es": "El scope con el que el contenedor crea un objeto nuevo cada vez que alguien pide el bean, y no se lo queda."
+   "es": "El scope con el que el contenedor crea un objeto nuevo cada vez que alguien pide el bean, y no se lo queda. En español, «prototipo»."
   },
   "more": {
    "en": "It suits objects that keep data of one use. Injected into a singleton it is asked for only once: the singleton stays with that object.",
@@ -562,11 +562,11 @@ window.SPRING_GLOSSARY = [
   "id": "property",
   "short": {
    "en": "A key with its value, both written as text and outside the code: `fee.amount=20`.",
-   "es": "Una clave con su valor, los dos escritos como texto y afuera del código: `fee.amount=20`."
+   "es": "Una clave con su valor, los dos escritos como texto y afuera del código: `fee.amount=20`. En español, «propiedad»."
   },
   "more": {
    "en": "A system property is one that the Java program receives when it starts, with `-D`, or that the code sets with `System.setProperty`.",
-   "es": "Una propiedad del sistema es la que el programa Java recibe al arrancar, con `-D`, o la que define el código con `System.setProperty`."
+   "es": "Una property del sistema es la que el programa Java recibe al arrancar, con `-D`, o la que define el código con `System.setProperty`."
   },
   "match": {
    "en": [
@@ -576,10 +576,10 @@ window.SPRING_GLOSSARY = [
     "system properties"
    ],
    "es": [
-    "propiedad",
-    "propiedades",
-    "propiedad del sistema",
-    "propiedades del sistema"
+    "property",
+    "properties",
+    "property del sistema",
+    "properties del sistema"
    ]
   },
   "see": [
@@ -590,7 +590,7 @@ window.SPRING_GLOSSARY = [
   "scene": 0,
   "term": {
    "en": "Property",
-   "es": "Propiedad"
+   "es": "Property"
   },
   "slug": "external-properties"
  },
@@ -598,11 +598,11 @@ window.SPRING_GLOSSARY = [
   "id": "environment",
   "short": {
    "en": "The object of the context that you ask for a property by its key. It looks for it in its sources, in order.",
-   "es": "El objeto del contexto al que se le pide una propiedad por su clave. La busca en sus fuentes, en orden."
+   "es": "El objeto del contexto al que se le pide una property por su clave. La busca en sus fuentes, en orden."
   },
   "more": {
    "en": "The context has it from the beginning, with two sources, the system properties and the environment variables; in a web application it has more. It answers `null` when no source has the key.",
-   "es": "El contexto lo tiene desde el principio, con dos fuentes, las propiedades del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave."
+   "es": "El contexto lo tiene desde el principio, con dos fuentes, las properties del sistema y las variables de entorno; en una aplicación web tiene más. Contesta `null` cuando ninguna fuente tiene la clave."
   },
   "match": {
    "en": [
@@ -628,7 +628,7 @@ window.SPRING_GLOSSARY = [
   "id": "property-source",
   "short": {
    "en": "A place from which the `Environment` takes properties: a file, the system properties or the environment variables.",
-   "es": "Un lugar del que el `Environment` saca propiedades: un archivo, las propiedades del sistema o las variables de entorno."
+   "es": "Un lugar del que el `Environment` saca properties: un archivo, las properties del sistema o las variables de entorno. En español, «fuente de propiedades»."
   },
   "more": {
    "en": "The annotation `@PropertySource` adds a file as one more source, below those of the system. With two files, the last one that is declared goes above the other.",
@@ -641,8 +641,8 @@ window.SPRING_GLOSSARY = [
     "@PropertySource"
    ],
    "es": [
-    "fuente de propiedades",
-    "fuentes de propiedades",
+    "property source",
+    "property sources",
     "@PropertySource"
    ]
   },
@@ -662,7 +662,7 @@ window.SPRING_GLOSSARY = [
   },
   "term": {
    "en": "Property source",
-   "es": "Fuente de propiedades"
+   "es": "Property source"
   },
   "slug": "external-properties"
  },
@@ -670,7 +670,7 @@ window.SPRING_GLOSSARY = [
   "id": "value",
   "short": {
    "en": "The annotation that says which value a parameter or a field receives. With `${fee.amount}`, the one of that property.",
-   "es": "La anotación que dice qué valor recibe un parámetro o un campo. Con `${fee.amount}`, el de esa propiedad."
+   "es": "La anotación que dice qué valor recibe un parámetro o un campo. Con `${fee.amount}`, el de esa property."
   },
   "more": {
    "en": "The value arrives when the bean is created, converted to the type that was asked for. After a colon goes a default: `${fee.currency:EUR}`.",
@@ -704,7 +704,7 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "A `${key}` inside a text, which Spring replaces with the value of that property.",
-   "es": "Un `${clave}` adentro de un texto, que Spring reemplaza por el valor de esa propiedad."
+   "es": "Un `${clave}` adentro de un texto, que Spring reemplaza por el valor de esa property. En español, «marcador de posición»."
   },
   "more": {
    "en": "If no source has the key and there is no default, the text stays as it is, unless the context has a `PropertySourcesPlaceholderConfigurer`: then the startup fails.",
@@ -760,7 +760,7 @@ window.SPRING_GLOSSARY = [
   "id": "profile",
   "short": {
    "en": "A name for a group of beans. They enter the container only if that profile is active when it starts.",
-   "es": "Un nombre para un grupo de beans. Entran al contenedor solo si ese perfil está activo cuando arranca."
+   "es": "Un nombre para un grupo de beans. Entran al contenedor solo si ese profile está activo cuando arranca. En español, «perfil»."
   },
   "more": {
    "en": "`@Profile` goes on a class or on a `@Bean` method, and accepts `!` for \"not\", `&` for \"and\", and `|` for \"or\"; to mix the last two you need parentheses. The active ones are said with `spring.profiles.active` or with `setActiveProfiles`. If nobody says any, `default` is active.",
@@ -773,8 +773,8 @@ window.SPRING_GLOSSARY = [
     "@Profile"
    ],
    "es": [
-    "perfil",
-    "perfiles",
+    "profile",
+    "profiles",
     "@Profile"
    ]
   },
@@ -786,7 +786,7 @@ window.SPRING_GLOSSARY = [
   "scene": 0,
   "term": {
    "en": "Profile",
-   "es": "Perfil"
+   "es": "Profile"
   },
   "slug": "profiles"
  },
@@ -824,7 +824,7 @@ window.SPRING_GLOSSARY = [
   "id": "component-scanning",
   "short": {
    "en": "The container goes through packages, looks for the classes that have a mark, and creates a bean for each one.",
-   "es": "El contenedor recorre paquetes, busca las clases que tienen una marca, y crea un bean por cada una."
+   "es": "El contenedor recorre paquetes, busca las clases que tienen una marca, y crea un bean por cada una. En español, «búsqueda de componentes»."
   },
   "more": {
    "en": "You ask for it with `@ComponentScan`. It starts from the packages of `basePackages` or, if there are none, from the package of the class that has the annotation, and goes down from there.",
@@ -856,7 +856,7 @@ window.SPRING_GLOSSARY = [
   "id": "stereotype",
   "short": {
    "en": "An annotation that says what role a class has, and that makes component scanning find it: `@Component`, `@Service`, `@Repository`, `@Controller`.",
-   "es": "Una anotación que dice qué papel cumple una clase, y que hace que component scanning la encuentre: `@Component`, `@Service`, `@Repository`, `@Controller`."
+   "es": "Una anotación que dice qué papel cumple una clase, y que hace que component scanning la encuentre: `@Component`, `@Service`, `@Repository`, `@Controller`. En español, «estereotipo»."
   },
   "more": {
    "en": "`@Component` is the general one. The others have it on top and name a layer: the services, the access to data and the web. You can make one of your own in the same way.",
@@ -1290,7 +1290,7 @@ window.SPRING_GLOSSARY = [
   "id": "proxy",
   "short": {
    "en": "An object that stands in front of another one, receives the calls in its place, adds something and passes them on.",
-   "es": "Un objeto que está delante de otro, recibe las llamadas en su lugar, agrega algo y las deja seguir."
+   "es": "Un objeto que está delante de otro, recibe las llamadas en su lugar, agrega algo y las deja seguir. En español, «intermediario»."
   },
   "more": {
    "en": "When a bean has a proxy, the container keeps the proxy and gives it to whoever asks for the bean. Your object is behind, and does not know it.",
@@ -1505,7 +1505,7 @@ window.SPRING_GLOSSARY = [
   "id": "cross-cutting-concern",
   "short": {
    "en": "Something that many classes need and that is not the job of any of them: writing a log, measuring, checking permissions, opening a transaction.",
-   "es": "Algo que muchas clases necesitan y que no es el trabajo de ninguna: escribir un log, medir, revisar permisos, abrir una transacción."
+   "es": "Algo que muchas clases necesitan y que no es el trabajo de ninguna: escribir un log, medir, revisar permisos, abrir una transacción. En español, «responsabilidad transversal»."
   },
   "more": {
    "en": "Without AOP, its code ends up repeated in each of those classes, mixed with what each one does.",
@@ -1535,7 +1535,7 @@ window.SPRING_GLOSSARY = [
   "id": "aspect",
   "short": {
    "en": "A class that holds one cross-cutting concern: what has to be done, and where.",
-   "es": "Una clase que reúne un cross-cutting concern: qué hay que hacer, y dónde."
+   "es": "Una clase que reúne un cross-cutting concern: qué hay que hacer, y dónde. En español, «aspecto»."
   },
   "more": {
    "en": "The what is its advice and the where is its pointcut. An aspect can have several of each.",
@@ -1567,7 +1567,7 @@ window.SPRING_GLOSSARY = [
   "id": "join-point",
   "short": {
    "en": "A point of the running program where an aspect can step in. In Spring AOP, always the execution of a method of a bean.",
-   "es": "Un punto del programa en marcha donde un aspect puede intervenir. En Spring AOP, siempre la ejecución de un método de un bean."
+   "es": "Un punto del programa en marcha donde un aspect puede intervenir. En Spring AOP, siempre la ejecución de un método de un bean. En español, «punto de unión»."
   },
   "more": {
    "en": "They are all the possible places. The pointcut chooses some of them.",
@@ -1607,7 +1607,7 @@ window.SPRING_GLOSSARY = [
   "id": "pointcut",
   "short": {
    "en": "The rule that chooses at which join points an advice runs.",
-   "es": "La regla que elige en qué join points corre un advice."
+   "es": "La regla que elige en qué join points corre un advice. En español, «punto de corte»."
   },
   "more": {
    "en": "It is written as an expression. The expression of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.",
@@ -1638,7 +1638,7 @@ window.SPRING_GLOSSARY = [
   "id": "advice",
   "short": {
    "en": "What an aspect does at a join point that its pointcut chose. In the code, a method of the aspect.",
-   "es": "Lo que hace un aspect en un join point que eligió su pointcut. En el código, un método del aspect."
+   "es": "Lo que hace un aspect en un join point que eligió su pointcut. En el código, un método del aspect. En español, «consejo»."
   },
   "more": {
    "en": "You never call it: the proxy runs it, here before the method of your bean.",
@@ -1667,7 +1667,7 @@ window.SPRING_GLOSSARY = [
   "id": "weaving",
   "short": {
    "en": "Joining the aspects with the objects that they reach.",
-   "es": "Unir los aspects con los objetos que alcanzan."
+   "es": "Unir los aspects con los objetos que alcanzan. En español, «entretejido»."
   },
   "more": {
    "en": "Spring AOP does it with the program running, by putting a proxy in front of each bean that a pointcut reaches. AspectJ can also do it when compiling or when loading the classes.",
@@ -2241,7 +2241,7 @@ window.SPRING_GLOSSARY = [
   },
   "more": {
    "en": "It is in a static variable, so only tests of the same JVM share it. It keeps 32 at most, unless the property `spring.test.context.cache.maxSize` says otherwise.",
-   "es": "Está en una variable estática, así que lo comparten solo los tests de la misma JVM. Guarda 32 como mucho, salvo que la propiedad `spring.test.context.cache.maxSize` diga otra cosa."
+   "es": "Está en una variable estática, así que lo comparten solo los tests de la misma JVM. Guarda 32 como mucho, salvo que la property `spring.test.context.cache.maxSize` diga otra cosa."
   },
   "match": {
    "en": [
@@ -2297,11 +2297,11 @@ window.SPRING_GLOSSARY = [
   "id": "active-profiles",
   "short": {
    "en": "The annotation that goes on a test class and says which profiles are active in the context of that test.",
-   "es": "La anotación que va en una clase de test y dice qué perfiles están activos en el contexto de ese test."
+   "es": "La anotación que va en una clase de test y dice qué profiles están activos en el contexto de ese test."
   },
   "more": {
    "en": "It accepts one or several: `@ActiveProfiles({\"dev\", \"demo\"})`. A test class also inherits the profiles of its superclass, unless it says `inheritProfiles = false`. It does not replace `@Profile`, which goes on the beans: one chooses, the other one labels.",
-   "es": "Acepta uno o varios: `@ActiveProfiles({\"dev\", \"demo\"})`. Una clase de test hereda además los perfiles de su superclase, salvo que diga `inheritProfiles = false`. No reemplaza a `@Profile`, que va en los beans: una elige, la otra etiqueta."
+   "es": "Acepta uno o varios: `@ActiveProfiles({\"dev\", \"demo\"})`. Una clase de test hereda además los profiles de su superclase, salvo que diga `inheritProfiles = false`. No reemplaza a `@Profile`, que va en los beans: una elige, la otra etiqueta."
   },
   "match": {
    "en": [
@@ -2331,7 +2331,7 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "The annotation that adds properties to the context of a test, above all those of the application: from files, with `locations`, or written there, with `properties`.",
-   "es": "La anotación que suma propiedades al contexto de un test, arriba de todas las de la aplicación: desde archivos, con `locations`, o escritas ahí mismo, con `properties`."
+   "es": "La anotación que suma properties al contexto de un test, arriba de todas las de la aplicación: desde archivos, con `locations`, o escritas ahí mismo, con `properties`."
   },
   "more": {
    "en": "With neither of the two, it looks for a file with the name of the class, in its package: `DevProfileTest.properties`. If it is not there, the test fails.",
@@ -2453,7 +2453,7 @@ window.SPRING_GLOSSARY = [
   "id": "callback",
   "short": {
    "en": "Code that you write and pass to somebody else, who calls it when the moment comes.",
-   "es": "Código que escribís y le pasás a otro, que lo llama cuando llega el momento."
+   "es": "Código que escribís y le pasás a otro, que lo llama cuando llega el momento. En español, «devolución de llamada»."
   },
   "more": {
    "en": "With `JdbcTemplate`, the callback says what to do with the rows, and the template decides when to call it. It can be a class or a lambda.",
@@ -2756,7 +2756,7 @@ window.SPRING_GLOSSARY = [
   "id": "transaction-manager",
   "short": {
    "en": "The bean that opens, confirms and undoes the transactions, when the proxy asks for it.",
-   "es": "El bean que abre, confirma y deshace las transacciones, cuando el proxy se lo pide."
+   "es": "El bean que abre, confirma y deshace las transacciones, cuando el proxy se lo pide. En español, «gestor de transacciones»."
   },
   "more": {
    "en": "Its interface is `PlatformTransactionManager`, and each way of getting to the data has its own. For JDBC with one `DataSource` it is `DataSourceTransactionManager`.",
@@ -2791,7 +2791,7 @@ window.SPRING_GLOSSARY = [
   "id": "commit",
   "short": {
    "en": "The end of a transaction that went well: its changes are confirmed all at once, and can no longer be undone.",
-   "es": "El final de una transacción que salió bien: sus cambios se confirman todos a la vez, y ya no se pueden deshacer."
+   "es": "El final de una transacción que salió bien: sus cambios se confirman todos a la vez, y ya no se pueden deshacer. En español, «confirmación»."
   },
   "more": {
    "en": "With `@Transactional` you do not write it: the proxy asks for it when your method returns.",
@@ -2822,7 +2822,7 @@ window.SPRING_GLOSSARY = [
   "id": "propagation",
   "short": {
    "en": "What a transactional method does when it is called: join the transaction that is open, open its own, or work without one.",
-   "es": "Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna."
+   "es": "Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna. En español, «propagación»."
   },
   "more": {
    "en": "It is written in the annotation, `@Transactional(propagation = ...)`, and the method that is called chooses it, not its caller. It has seven values; `REQUIRED` is the default.",
@@ -2833,7 +2833,7 @@ window.SPRING_GLOSSARY = [
     "propagation"
    ],
    "es": [
-    "propagación"
+    "propagation"
    ]
   },
   "see": [
@@ -2843,7 +2843,7 @@ window.SPRING_GLOSSARY = [
   "scene": 1,
   "term": {
    "en": "Propagation",
-   "es": "Propagación"
+   "es": "Propagation"
   },
   "slug": "propagation"
  },
@@ -2851,7 +2851,7 @@ window.SPRING_GLOSSARY = [
   "id": "rollback",
   "short": {
    "en": "To undo everything that was written in a transaction. The database stays as it was before.",
-   "es": "Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella."
+   "es": "Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella. En español, «reversión»."
   },
   "more": {
    "en": "With `@Transactional`, the proxy asks for it when a `RuntimeException` or an `Error` leaves the method. `rollbackFor` and `noRollbackFor` change for which exceptions.",
@@ -2973,7 +2973,7 @@ window.SPRING_GLOSSARY = [
   "id": "spring-boot",
   "short": {
    "en": "A layer over Spring that takes decisions by default: it looks at your libraries and your properties, and declares the beans that usually go with them.",
-   "es": "Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus propiedades, y declara los beans que suelen ir con ellas."
+   "es": "Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus properties, y declara los beans que suelen ir con ellas."
   },
   "more": {
    "en": "The container is still the Spring one, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.",
@@ -3096,7 +3096,7 @@ window.SPRING_GLOSSARY = [
   "id": "maven-property",
   "term": {
    "en": "Maven property",
-   "es": "Propiedad de Maven"
+   "es": "Property de Maven"
   },
   "short": {
    "en": "A name with its value, written in the section `properties` of a `pom.xml`. The rest of the file uses it as `${name}`.",
@@ -3112,8 +3112,8 @@ window.SPRING_GLOSSARY = [
     "Maven properties"
    ],
    "es": [
-    "propiedad de Maven",
-    "propiedades de Maven"
+    "property de Maven",
+    "properties de Maven"
    ]
   },
   "skip": {
@@ -3139,20 +3139,20 @@ window.SPRING_GLOSSARY = [
     "in the dependency or in a list"
    ],
    "es": [
-    "Su propiedad lo completa",
-    "la propiedad no la lee nadie",
-    "la propiedad dice 2.1.214",
-    "La de la propiedad",
-    "sus valores en propiedades",
-    "una propiedad tuya",
-    "una propiedad más que no lee nadie",
-    "La propiedad es la misma",
-    "La propiedad está, y no cambió",
-    "con las propiedades del BOM",
-    "versiones, propiedades y plugins",
-    "una propiedad cambia una versión",
-    "una propiedad del proyecto",
-    "una propiedad que nadie lee",
+    "Su property lo completa",
+    "la property no la lee nadie",
+    "la property dice 2.1.214",
+    "La de la property",
+    "sus valores en properties",
+    "una property tuya",
+    "una property más que no lee nadie",
+    "La property es la misma",
+    "La property está, y no cambió",
+    "con las properties del BOM",
+    "versiones, properties y plugins",
+    "una property cambia una versión",
+    "una property del proyecto",
+    "una property que nadie lee",
     "escribís en la dependencia",
     "sale de la dependencia",
     "la dependencia no tiene versión",
@@ -3170,7 +3170,7 @@ window.SPRING_GLOSSARY = [
   "id": "configuration-properties",
   "short": {
    "en": "The annotation of a class that receives together all the properties of a prefix, each one in its field and with its type.",
-   "es": "La anotación de una clase que recibe juntas todas las propiedades de un prefijo, cada una en su campo y con su tipo."
+   "es": "La anotación de una clase que recibe juntas todas las properties de un prefijo, cada una en su campo y con su tipo."
   },
   "more": {
    "en": "It does not make the class a bean. That is done by `@EnableConfigurationProperties`, which names the class, by `@ConfigurationPropertiesScan`, which looks for them, or by `@Component`.",
@@ -3206,11 +3206,11 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "The file of properties that Boot looks for by its name when it starts. It can also be written in YAML, as `application.yml`.",
-   "es": "El archivo de propiedades que Boot busca por su nombre al arrancar. También se puede escribir en YAML, como `application.yml`."
+   "es": "El archivo de properties que Boot busca por su nombre al arrancar. También se puede escribir en YAML, como `application.yml`."
   },
   "more": {
    "en": "For each active profile Boot also looks for `application-{profile}.properties`. In the same place, its values win over the file without a profile. But an `application.properties` outside the jar wins over both files inside it.",
-   "es": "Por cada perfil activo Boot busca además `application-{profile}.properties`. En el mismo lugar, sus valores le ganan al archivo sin perfil. Pero un `application.properties` de afuera del jar les gana a los dos de adentro."
+   "es": "Por cada profile activo Boot busca además `application-{profile}.properties`. En el mismo lugar, sus valores le ganan al archivo sin profile. Pero un `application.properties` de afuera del jar les gana a los dos de adentro."
   },
   "match": {
    "en": [
@@ -3272,7 +3272,7 @@ window.SPRING_GLOSSARY = [
   "id": "auto-configuration",
   "short": {
    "en": "A configuration class that Boot, or a library, offers to every application, and that applies only if its conditions are met.",
-   "es": "Una clase de configuración que Boot, o una biblioteca, le ofrece a toda aplicación, y que se aplica solo si se cumplen sus condiciones."
+   "es": "Una clase de configuración que Boot, o una biblioteca, le ofrece a toda aplicación, y que se aplica solo si se cumplen sus condiciones. En español, «auto-configuración»."
   },
   "more": {
    "en": "Boot 2.5 finds them by name, in the `META-INF/spring.factories` files, and evaluates them after your own configuration.",
@@ -3284,8 +3284,8 @@ window.SPRING_GLOSSARY = [
     "auto-configurations"
    ],
    "es": [
-    "auto-configuración",
-    "auto-configuraciones"
+    "auto-configuration",
+    "auto-configurations"
    ]
   },
   "see": [
@@ -3295,7 +3295,7 @@ window.SPRING_GLOSSARY = [
   "scene": 0,
   "term": {
    "en": "Auto-configuration",
-   "es": "Auto-configuración"
+   "es": "Auto-configuration"
   },
   "slug": "auto-configuration"
  },
@@ -3303,7 +3303,7 @@ window.SPRING_GLOSSARY = [
   "id": "condition",
   "short": {
    "en": "What a configuration class or a `@Bean` method asks for in order to count: a class, a property, a bean that is there or one that is missing.",
-   "es": "Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una propiedad, un bean que está o uno que falta."
+   "es": "Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una property, un bean que está o uno que falta."
   },
   "more": {
    "en": "It is written with an annotation, such as `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` or `@ConditionalOnMissingBean`. `@ConditionalOnSingleCandidate` asks for a bean that is the only one of its type, or the preferred one. If there are several conditions, all of them have to be met.",
@@ -3657,7 +3657,7 @@ window.SPRING_GLOSSARY = [
   },
   "more": {
    "en": "With Boot you usually do not write it: the auto-configuration already looks for them from the package of the main class down.",
-   "es": "Con Boot casi nunca lo escribís: la auto-configuración ya los busca desde el paquete de la clase principal hacia abajo."
+   "es": "Con Boot casi nunca lo escribís: la auto-configuration ya los busca desde el paquete de la clase principal hacia abajo."
   },
   "match": {
    "en": [
@@ -3780,7 +3780,7 @@ window.SPRING_GLOSSARY = [
   "id": "request",
   "short": {
    "en": "What somebody asks a server for over HTTP: a verb, such as GET, an address, some headers and, sometimes, a body.",
-   "es": "Lo que alguien le pide a un servidor por HTTP: un verbo, como GET, una dirección, unas cabeceras y, a veces, un cuerpo."
+   "es": "Lo que alguien le pide a un servidor por HTTP: un verbo, como GET, una dirección, unas cabeceras y, a veces, un cuerpo. En español, «petición»."
   },
   "more": {
    "en": "A header is a line with a name and a value. `Accept` says which formats whoever asks can read.",
@@ -3811,7 +3811,7 @@ window.SPRING_GLOSSARY = [
   "id": "response",
   "short": {
    "en": "What the server answers to a request: a number that says how it went, some headers and, almost always, a body.",
-   "es": "Lo que el servidor contesta a un request: un número que dice cómo salió, unas cabeceras y, casi siempre, un cuerpo."
+   "es": "Lo que el servidor contesta a un request: un número que dice cómo salió, unas cabeceras y, casi siempre, un cuerpo. En español, «respuesta»."
   },
   "more": {
    "en": "The number is the status: 200 is all good, 404 is that the address was not found. The header `Content-Type` says the format of the body.",
@@ -3937,7 +3937,7 @@ window.SPRING_GLOSSARY = [
   "id": "controller",
   "short": {
    "en": "A bean whose methods answer requests. Each one says which path and which verb it answers.",
-   "es": "Un bean cuyos métodos contestan requests. Cada uno dice qué camino y qué verbo contesta."
+   "es": "Un bean cuyos métodos contestan requests. Cada uno dice qué camino y qué verbo contesta. En español, «controlador»."
   },
   "more": {
    "en": "It is marked with `@Controller`, a stereotype, or with `@RestController`, which also sends what each method returns to the body of the response.",
@@ -4308,7 +4308,7 @@ window.SPRING_GLOSSARY = [
   },
   "more": {
    "en": "It already includes `SpringExtension`. With `classes` you say which class to use, and with `properties`, properties for that test. The context is kept in the same cache as any other.",
-   "es": "Ya incluye `SpringExtension`. Con `classes` decís qué clase usar, y con `properties`, propiedades para ese test. El contexto queda en el mismo caché que cualquier otro."
+   "es": "Ya incluye `SpringExtension`. Con `classes` decís qué clase usar, y con `properties`, properties para ese test. El contexto queda en el mismo caché que cualquier otro."
   },
   "match": {
    "en": [
@@ -4474,7 +4474,7 @@ window.SPRING_GLOSSARY = [
   },
   "more": {
    "en": "It is a short way of writing `@Value` with the property `local.server.port`, which exists only once the server has started.",
-   "es": "Es una manera corta de escribir `@Value` con la propiedad `local.server.port`, que existe recién cuando el servidor arrancó."
+   "es": "Es una manera corta de escribir `@Value` con la property `local.server.port`, que existe recién cuando el servidor arrancó."
   },
   "match": {
    "en": [
@@ -4524,7 +4524,7 @@ window.SPRING_GLOSSARY = [
   "id": "slice",
   "short": {
    "en": "A test that starts only the beans of one layer of the application, with the auto-configuration that this layer needs.",
-   "es": "Un test que arranca solo los beans de una capa de la aplicación, con la auto-configuración que esa capa necesita."
+   "es": "Un test que arranca solo los beans de una capa de la aplicación, con la auto-configuration que esa capa necesita. En español, «porción»."
   },
   "more": {
    "en": "Each one has its annotation: `@WebMvcTest`, `@DataJpaTest`, and others for JSON, JDBC or a REST client. A test class carries only one.",
@@ -4556,7 +4556,7 @@ window.SPRING_GLOSSARY = [
   "id": "mock",
   "short": {
    "en": "An object that takes the place of another one in a test, with the same type, and answers what the test tells it to.",
-   "es": "Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice."
+   "es": "Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice. En español, «objeto simulado»."
   },
   "more": {
    "en": "Here Mockito creates it. If nobody told it what to answer, it answers something empty: `null`, 0, `false`, an empty list or an empty `Optional`.",
@@ -5307,7 +5307,7 @@ window.SPRING_GLOSSARY = [
   "id": "health-indicator",
   "short": {
    "en": "A bean that says how one part of the application is: it returns a status, such as `UP` or `DOWN`, and can add details.",
-   "es": "Un bean que dice cómo está una parte de la aplicación: devuelve un estado, como `UP` o `DOWN`, y puede agregar detalles."
+   "es": "Un bean que dice cómo está una parte de la aplicación: devuelve un estado, como `UP` o `DOWN`, y puede agregar detalles. En español, «indicador de salud»."
   },
   "more": {
    "en": "The `health` endpoint asks all of them and answers with the most severe status. Boot brings several; yours is a class that implements `HealthIndicator`.",

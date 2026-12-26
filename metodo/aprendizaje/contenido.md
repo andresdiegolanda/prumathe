@@ -208,6 +208,20 @@ La opción correcta no puede reconocerse sin leer: ni por su posición, que se r
 Origen: Kafka 2.8.0, haciendo los laboratorios: la correcta era la primera opción en 83 de las 108 preguntas y la más larga en 81 ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
 Control: `check.mjs` de Kafka falla si una posición tiene menos de un cuarto de las preguntas, si la correcta es la más larga en más de la mitad o si mide más de 1,3 veces la más larga de las otras.
 
+### La opción correcta tampoco es siempre la más corta
+
+Cuando se corrige que la correcta sea la más larga, se cae fácil en el otro patrón: la correcta queda en lo justo y las incorrectas llevan todas su motivo. Quien elige siempre la más corta gana lo mismo que antes ganaba con la más larga. Se miden las dos cosas, y alcanza con acortar una incorrecta en parte de las preguntas.
+
+Origen: Spring desde cero 1.0.0. La correcta era la más larga en 12 de 174 preguntas y la más corta en 108, en inglés; en la 1.1.0, en 15 y en 55 ([VALIDATION](../../spring-from-scratch/docs/VALIDATION.md)).
+Control: el `check.mjs` de Spring falla si la correcta es la más larga o la más corta en más de cuatro de cada diez, en cada idioma.
+
+### Un término que se rinde en inglés queda en inglés, con su español una sola vez
+
+Si el examen o la documentación del tema están solo en inglés, traducir un término obliga a aprenderlo dos veces, y el nombre que hay que reconocer es el que el curso esconde. Queda en inglés en los textos, los dibujos y las pistas, y su resumen en el glosario termina con su español. La lista se decide antes de escribir: cambiarla después toca todas las lecciones.
+
+Origen: Kafka 2.18.0, y Spring desde cero 1.1.0, que traducía property, profile, propagation y auto-configuration en más de cuatrocientos lugares ([CHANGELOG](../../CHANGELOG.md), 2026-12-26).
+Control: la lista del `docs/TEACHING.md` del curso; en Spring, los nombres salen de `src/vocabulary.js`, y una palabra que no enlaza al glosario se ve en la lectura.
+
 ### El lugar de la correcta se reparte también adentro de cada lección
 
 Un reparto parejo en el total puede dejar una lección con las tres correctas en el mismo lugar, y quien cursa lo descubre en la segunda pregunta. Se controlan el total y cada lección, y el reparto se decide antes de escribir: cambiarlo después toca la fuente, las devoluciones y el control a la vez.

@@ -313,7 +313,7 @@ SPRING_LESSON('data-access-exceptions', ({ B, M, F, Q, T, I, tip, at, P, svg, bo
       B('A `catch` names `DataIntegrityViolationException`. Three calls fail: one repeats a number, another leaves the name out, and the last one asks for a table that does not exist. Which ones does it stop?', 'Un `catch` nombra a `DataIntegrityViolationException`. Fallan tres llamadas: una repite un número, otra no pone el nombre, y la última pide una tabla que no existe. ¿Cuáles frena?'),
       [
         B('Only the missing name, the one that has exactly that class', 'Solo el nombre que falta, el que tiene justo esa clase'),
-        B('All three, because they are all errors of the database', 'Las tres, porque las tres son errores de la base de datos'),
+        B('All three, which come from the database', 'Las tres, que vienen de la base'),
         B('The repeated number and the missing name, not the table', 'El número repetido y el nombre que falta, no la tabla'),
       ],
       2,

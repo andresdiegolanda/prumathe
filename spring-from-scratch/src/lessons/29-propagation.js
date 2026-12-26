@@ -9,7 +9,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         M('The test charges Bruno. `charge` asks for a transaction and there is none, so its proxy opens one: the blue band. Everything written inside it has the same ending.', 'El test le cobra a Bruno. `charge` pide una transacción y no hay ninguna, así que su proxy abre una: la franja azul. Todo lo que se escribe adentro tiene el mismo final.', { go: ['charge', 'test', 'band', 'purple'], mark: ['fee:1', 'band'], at: 'band' }),
         M('The payment is written inside the band. It is yellow: it is not confirmed yet.', 'Se escribe el pago, adentro de la franja. Está en amarillo: todavía sin confirmar.', { go: ['INSERT', 'fee:3', 'payment', 'orange'], add: [['pill', 215, 284, 72, B('payment', 'pago'), 'amber']], mark: ['fee:3'], at: 'payment' }),
-        M('Then `charge` calls `record`, which is in another bean and also asks for a transaction. How it asks is its propagation. This one is `REQUIRED`: there is one open, so it joins it.', 'Después `charge` llama a `record`, que está en otro bean y también pide una transacción. Cómo la pide es su propagación. Esta es `REQUIRED`: ya hay una abierta, así que se suma a ella.', { go: ['record', 'fee:4', 'audit', 'purple'], add: [['pill', 370, 284, 90, B('audit', 'auditoría'), 'amber']], mark: ['log:1'], at: 'audit' }),
+        M('Then `charge` calls `record`, which is in another bean and also asks for a transaction. How it asks is its propagation. This one is `REQUIRED`: there is one open, so it joins it.', 'Después `charge` llama a `record`, que está en otro bean y también pide una transacción. Cómo la pide es su propagation. Esta es `REQUIRED`: ya hay una abierta, así que se suma a ella.', { go: ['record', 'fee:4', 'audit', 'purple'], add: [['pill', 370, 284, 90, B('audit', 'auditoría'), 'amber']], mark: ['log:1'], at: 'audit' }),
         M('The card is declined, and the exception leaves `charge`. The proxy does a rollback: it undoes the whole band, and the audit row that you wanted to keep goes away too.', 'La tarjeta es rechazada, y la excepción sale de `charge`. El proxy hace un rollback: deshace la franja entera, y también se va la fila de auditoría que querías conservar.', { go: ['exception', 'card', 'end', 'red'], add: [['cross', 661, 298, 5], ['pill', 635, 248, 78, 'rollback', 'fail'], ['gone', 221, 296, 60, 5], ['gone', 376, 296, 78, 5], ['text', 578, 388, 'IllegalStateException', 11.5, 'red', 'start'], ['text', 578, 406, 'payments: 0, audit: 0', 11.5, 'ink', 'start']], mark: ['card', 'end', 'payment', 'audit', 'out'], at: 'payment' }),
       ],
       B('`REQUIRED` is the default: join the transaction that is open, or open one if there is none. Whoever joins shares the ending, and that goes both ways: a failure in `record` also condemns the payment.', '`REQUIRED` es lo que vale por defecto: sumarse a la transacción abierta, o abrir una si no hay. Quien se suma comparte el final, y vale para los dos lados: una falla en `record` también condena al pago.'),
@@ -25,14 +25,14 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('Two transactions, two endings. But the exceptions still travel: if `record` fails and `charge` does not catch it, the exception goes through both. And while the first one waits, two connections to the database are in use.', 'Dos transacciones, dos finales. Pero las excepciones siguen viajando: si `record` falla y `charge` no la atrapa, la excepción atraviesa los dos. Y mientras la primera espera, hay dos conexiones a la base en uso.'),
     ),
     F(
-      B('The propagation that nobody read', 'La propagación que nadie leyó'),
+      B('The propagation that nobody read', 'La propagation que nadie leyó'),
       [
         M('Somebody put both methods in one class, `FeeDesk`. `record` still asks for `REQUIRES_NEW`, on its line.', 'Alguien juntó los dos métodos en una clase, `FeeDesk`. `record` sigue pidiendo `REQUIRES_NEW`, en su línea.', { mark: ['fee:7', 'fee:8'], at: 'fee' }),
         M('The test calls `charge` through the proxy, which opens the transaction, and the payment is written.', 'El test llama a `charge` a través del proxy, que abre la transacción, y se escribe el pago.', { go: ['charge', 'test', 'desk', 'purple'], add: [['pill', 215, 318, 72, B('payment', 'pago'), 'amber']], mark: ['ring', 'band'], at: 'ring' }),
         M('But `charge` calls `this.record`. That call stays inside the object, and only the proxy reads the annotation. The second transaction is never opened.', 'Pero `charge` llama a `this.record`. Esa llamada queda adentro del objeto, y el que lee la anotación es el proxy. La segunda transacción no se abre nunca.', { go: ['this.record', 'desk', [630, 210], 'purple'], mark: ['fee:4', 'band2'], at: 'band2' }),
         M('So the audit row is written in the only band there is. The card is declined, and the row is lost with the payment.', 'Entonces la fila de auditoría se escribe en la única franja que hay. La tarjeta es rechazada, y la fila se pierde con el pago.', { go: ['exception', 'card', 'end', 'red'], add: [['pill', 370, 318, 90, B('audit', 'auditoría'), 'amber'], ['cross', 661, 332, 5], ['pill', 635, 282, 78, 'rollback', 'fail'], ['gone', 221, 330, 60, 5], ['gone', 376, 330, 78, 5], ['text', 578, 410, 'IllegalStateException', 11.5, 'red', 'start'], ['text', 578, 428, 'payments: 0, audit: 0', 11.5, 'ink', 'start']], mark: ['end', 'payment', 'audit', 'out'], at: 'payment' }),
       ],
-      B('The propagation is an instruction for the proxy. In a call within the same class there is no proxy, so there is no error either: the annotation is there and does nothing. If `record` needs its own transaction, put it in another bean.', 'La propagación es una instrucción para el proxy. En una llamada dentro de la misma clase no hay proxy, y tampoco hay error: la anotación está y no hace nada. Si `record` necesita su propia transacción, ponelo en otro bean.'),
+      B('The propagation is an instruction for the proxy. In a call within the same class there is no proxy, so there is no error either: the annotation is there and does nothing. If `record` needs its own transaction, put it in another bean.', 'La propagation es una instrucción para el proxy. En una llamada dentro de la misma clase no hay proxy, y tampoco hay error: la anotación está y no hace nada. Si `record` necesita su propia transacción, ponelo en otro bean.'),
     ),
   ],
 
@@ -56,7 +56,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
           ? (fails === 'none' ? t('One transaction: both rows stay.', 'Una transacción: quedan las dos filas.') : t('One transaction: no row stays.', 'Una transacción: no queda ninguna fila.'))
           : fails === 'none' ? t('Two transactions: both rows stay.', 'Dos transacciones: quedan las dos filas.')
             : logFails ? t('Two transactions: the payment stays.', 'Dos transacciones: queda el pago.') : t('Two transactions: the audit row stays.', 'Dos transacciones: queda la auditoría.');
-    let s = k.heading(t('PROPAGATION', 'PROPAGACIÓN'), claim) + k.moment('call');
+    let s = k.heading(t('PROPAGATION', 'PROPAGATION'), claim) + k.moment('call');
     const names = { charge: t('Where charge asks for its transaction.', 'Donde charge pide su transacción.'), record: t('Where record says how it asks for its transaction.', 'Donde record dice cómo pide su transacción.') };
 
     // ---- the code
@@ -177,7 +177,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'joins',
       see: [T('Both lines say `charge`, and the two rows are there.', 'El de `charge`, en las dos líneas. Y están las dos filas.', 'charge runs in: FeeService.charge', 'record runs in: FeeService.charge', 'payments: 1, audit: 1')],
-      why: B('`@Transactional` with nothing in brackets has the propagation `REQUIRED`. The proxy of `record` found a transaction open and joined it, so there was only one commit, at the end of `charge`.', '`@Transactional` sin nada entre paréntesis tiene la propagación `REQUIRED`. El proxy de `record` encontró una transacción abierta y se sumó a ella, así que hubo un solo commit, al final de `charge`.'),
+      why: B('`@Transactional` with nothing in brackets has the propagation `REQUIRED`. The proxy of `record` found a transaction open and joined it, so there was only one commit, at the end of `charge`.', '`@Transactional` sin nada entre paréntesis tiene la propagation `REQUIRED`. El proxy de `record` encontró una transacción abierta y se sumó a ella, así que hubo un solo commit, al final de `charge`.'),
       limit: B('When everything goes well, one transaction or two leave the same rows. The difference appears with a failure.', 'Cuando todo sale bien, una transacción o dos dejan las mismas filas. La diferencia aparece con una falla.'),
     },
     {
@@ -202,7 +202,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       why: B('The transaction of `record` ended with its commit before the card was declined. The rollback of `charge` only undoes what was written in its own transaction.', 'La transacción de `record` terminó con su commit antes de que rechazaran la tarjeta. El rollback de `charge` solo deshace lo que se escribió en su propia transacción.'),
       limit: B('It has a price: while `charge` waits it keeps its connection, and `record` takes another one. With many calls at once, a small pool of connections can run out, with everybody waiting for the second one.', 'Tiene un precio: mientras `charge` espera conserva su conexión, y `record` toma otra. Con muchas llamadas a la vez, un pool de conexiones chico se puede agotar, con todos esperando la segunda.'),
       change: {
-        text: B('In `SeparateAuditLog`, leave `@Transactional` alone, without its propagation, and run it again.', 'En `SeparateAuditLog`, dejá `@Transactional` solo, sin su propagación, y volvé a correr.'),
+        text: B('In `SeparateAuditLog`, leave `@Transactional` alone, without its propagation, and run it again.', 'En `SeparateAuditLog`, dejá `@Transactional` solo, sin su propagation, y volvé a correr.'),
         result: B('The second line says `FeeService.charge` and the last one, `payments: 0, audit: 0`: there is one transaction again. It ends with `FAILED`, because the assertion expected the audit row.', 'La segunda línea dice `FeeService.charge` y la última, `payments: 0, audit: 0`: vuelve a haber una sola transacción. Termina con `FAILED`, porque la aserción esperaba la fila de auditoría.'),
         covered: 'joinedCardFails',
       },
@@ -245,7 +245,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         T('No. `record` runs in the transaction of `charge`.', 'No. `record` corre en la transacción de `charge`.', 'charge runs in: FeeDesk.charge', 'record runs in: FeeDesk.charge', 'the test receives: IllegalStateException', 'payments: 0, audit: 0'),
         I('In the stack, right below `record` is `charge`: there is nothing of Spring between them that could open a transaction.', 'En la pila, justo debajo de `record` está `charge`: entre los dos no hay nada de Spring que pueda abrir una transacción.'),
       ],
-      why: B('The call goes to `this`, not to the proxy, and only the proxy reads the propagation. `record` ran as one more piece of `charge`.', 'La llamada va a `this`, no al proxy, y el proxy es el que lee la propagación. `record` corrió como un pedazo más de `charge`.'),
+      why: B('The call goes to `this`, not to the proxy, and only the proxy reads the propagation. `record` ran as one more piece of `charge`.', 'La llamada va a `this`, no al proxy, y el proxy es el que lee la propagation. `record` corrió como un pedazo más de `charge`.'),
       limit: B('It did not join, as `REQUIRED` does: nobody read its annotation. The rows are the same here, but the next change shows the difference.', 'No es que se haya sumado, como hace `REQUIRED`: nadie leyó su anotación. Acá las filas son las mismas, pero el cambio que sigue muestra la diferencia.'),
       change: {
         text: B('In `FeeDesk`, delete the `@Transactional` of `charge`, but not the one on `record`. Run it again.', 'En `FeeDesk`, borrá el `@Transactional` de `charge` y dejá el de `record`. Volvé a correr.'),
@@ -268,7 +268,7 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   takeaway: B(
     'Propagation says what a transactional method does with the transaction that is already open. With `REQUIRED`, the default, it joins it, and everything has one ending. With `REQUIRES_NEW` it suspends it and opens its own, with its own commit. The proxy reads it, so a call to `this` opens nothing.',
-    'La propagación dice qué hace un método transaccional con la transacción que ya está abierta. Con `REQUIRED`, lo que vale por defecto, se suma, y todo tiene un solo final. Con `REQUIRES_NEW` la suspende y abre la suya, con su propio commit. La lee el proxy: una llamada a `this` no abre nada.',
+    'La propagation dice qué hace un método transaccional con la transacción que ya está abierta. Con `REQUIRED`, lo que vale por defecto, se suma, y todo tiene un solo final. Con `REQUIRES_NEW` la suspende y abre la suya, con su propio commit. La lee el proxy: una llamada a `this` no abre nada.',
   ),
 
   source: ['Spring Framework 5.3 · Transaction Propagation', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/data-access.html#tx-propagation'],
@@ -276,9 +276,9 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   terms: [
     {
       id: 'propagation',
-      short: B('What a transactional method does when it is called: join the transaction that is open, open its own, or work without one.', 'Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna.'),
+      short: B('What a transactional method does when it is called: join the transaction that is open, open its own, or work without one.', 'Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna. En español, «propagación».'),
       more: B('It is written in the annotation, `@Transactional(propagation = ...)`, and the method that is called chooses it, not its caller. It has seven values; `REQUIRED` is the default.', 'Se escribe en la anotación, `@Transactional(propagation = ...)`, y la elige el método al que llaman, no el que llama. Tiene siete valores; `REQUIRED` es el que vale por defecto.'),
-      match: { en: ['propagation'], es: ['propagación'] },
+      match: { en: ['propagation'], es: ['propagation'] },
       see: ['transaction', 'self-invocation'],
       scene: 1,
     },
@@ -286,11 +286,11 @@ SPRING_LESSON('propagation', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   quiz: [
     Q(
-      B('A method with the propagation `REQUIRED` is called from another bean, which already has a transaction open. What does it do?', 'A un método con la propagación `REQUIRED` lo llaman desde otro bean, que ya tiene una transacción abierta. ¿Qué hace?'),
+      B('A method with the propagation `REQUIRED` is called from another bean, which already has a transaction open. What does it do?', 'A un método con la propagation `REQUIRED` lo llaman desde otro bean, que ya tiene una transacción abierta. ¿Qué hace?'),
       [
         B('It suspends the open one, and works in another until it returns', 'Suspende la que está abierta, y trabaja en otra hasta que vuelve'),
         B('It works in the open one, and both share the same ending', 'Trabaja en la que está abierta, y los dos comparten el final'),
-        B('It opens one inside the other, which can be undone separately', 'Abre una adentro de la otra, que se puede deshacer por separado'),
+        B('It opens one inside the other', 'Abre una adentro de la otra'),
       ],
       1,
       B('`REQUIRED` asks for a transaction, not for a new one. If there is one, it joins it: there is a single commit or a single rollback, for everything that both methods wrote.', '`REQUIRED` pide una transacción, no una nueva. Si hay una, se suma: hay un solo commit o un solo rollback, para todo lo que escribieron los dos métodos.'),

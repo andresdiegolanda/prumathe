@@ -252,7 +252,7 @@ SPRING_LESSON('get-bean', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('A recipe says `@Bean PaymentMethod card()`, and its method returns a `CardPayment`. In your code, which type does `context.getBean("card")` have?', 'Una receta dice `@Bean PaymentMethod card()`, y su método devuelve un `CardPayment`. En tu código, ¿de qué tipo es `context.getBean("card")`?'),
       [
-        B('`CardPayment`, the class of the object that the context keeps', '`CardPayment`, la clase del objeto que guarda el contexto'),
+        B('`CardPayment`, the class of the object', '`CardPayment`, la clase del objeto'),
         B('`Object`, and you have to cast it before you use it', '`Object`, y tenés que hacer un cast antes de usarlo'),
         B('`PaymentMethod`, the type that the recipe of the bean declares', '`PaymentMethod`, el tipo que declara la receta del bean'),
       ],

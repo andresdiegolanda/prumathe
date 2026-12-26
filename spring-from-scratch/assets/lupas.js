@@ -73,11 +73,11 @@ window.SPRING_LUPAS = (() => {
 
   /* The pile of the Environment, from the top, with the values that fee.amount has in each source. */
   const pile = (s, en, es) => fig((t) => {
-    const names = [t('command line', 'línea de comandos'), t('system properties', 'propiedades del sistema'), t('environment variables', 'variables de entorno'), 'application-summer.properties', 'application.properties'];
+    const names = [t('command line', 'línea de comandos'), t('system properties', 'properties del sistema'), t('environment variables', 'variables de entorno'), 'application-summer.properties', 'application.properties'];
     let out = label(12, 16, 'fee.amount', 'gl-m gl-b');
     names.forEach((name, i) => {
       const v = s.values[i], there = v !== null, hit = i === s.hit, y = 24 + i * 28;
-      out += box(12, y, 236, 24, [], !there ? 'gl-next' : hit ? on(i > 2 ? W : A, true) : OFF) + label(20, y + 16, name, 'gl-s' + (i > 2 ? ' gl-m' : '')) + label(238, y + 16, there ? v || t('it is not here', 'no está') : t('no profile', 'sin perfil'), 'gl-s gl-m', 'end');
+      out += box(12, y, 236, 24, [], !there ? 'gl-next' : hit ? on(i > 2 ? W : A, true) : OFF) + label(20, y + 16, name, 'gl-s' + (i > 2 ? ' gl-m' : '')) + label(238, y + 16, there ? v || t('it is not here', 'no está') : t('no profile', 'sin profile'), 'gl-s gl-m', 'end');
       const next = s.values.findIndex((x, k) => k > i && x !== null);
       if (there && i < s.hit) out += arrow(262, y + 8, 262, 24 + next * 28 + 6, 'gl-plain');
     });
@@ -217,8 +217,8 @@ window.SPRING_LUPAS = (() => {
       steps: [
         pile({ values: ['', '', '', null, '20'], hit: 4, note: ['Each source answers whether it has the key.', 'Cada fuente contesta si tiene la clave.'] },
           'Somebody asks for fee.amount. The search starts at the top and goes down. Only the file has it: 20.', 'Alguien pide fee.amount. La búsqueda empieza por arriba y baja. Solo la tiene el archivo: 20.'),
-        pile({ values: ['', '', '', '15', '20'], hit: 3, note: ['The file of the profile does not replace the other: both are in the pile.', 'El archivo del perfil no reemplaza al otro: los dos están en la pila.'] },
-          'With the profile summer there is one more file, above the first one. The search finds the key there, 15, and does not go on.', 'Con el perfil summer hay un archivo más, arriba del primero. La búsqueda encuentra ahí la clave, 15, y no sigue.'),
+        pile({ values: ['', '', '', '15', '20'], hit: 3, note: ['The file of the profile does not replace the other: both are in the pile.', 'El archivo del profile no reemplaza al otro: los dos están en la pila.'] },
+          'With the profile summer there is one more file, above the first one. The search finds the key there, 15, and does not go on.', 'Con el profile summer hay un archivo más, arriba del primero. La búsqueda encuentra ahí la clave, 15, y no sigue.'),
         pile({ values: ['35', '', '30', '15', '20'], hit: 0, note: ['The place in the pile decides, not how important a file seems.', 'Decide el lugar en la pila, no lo importante que parezca un archivo.'] },
           'Now the program starts with --fee.amount=35, and the machine has a variable with 30. The highest one answers: 35.', 'Ahora el programa arranca con --fee.amount=35, y la máquina tiene una variable con 30. Contesta la de más arriba: 35.'),
         pile({ values: ['35', '', '30', '15', '20'], hit: 0, bean: true, note: ['@Value and @ConfigurationProperties ask the same pile.', '@Value y @ConfigurationProperties le preguntan a la misma pila.'] },
@@ -226,7 +226,7 @@ window.SPRING_LUPAS = (() => {
       ],
     },
     'auto-configuration': {
-      node: 'autoconf', title: B('An auto-configuration and its conditions', 'Una auto-configuración y sus condiciones'),
+      node: 'autoconf', title: B('An auto-configuration and its conditions', 'Una auto-configuration y sus condiciones'),
       steps: [
         conditions({ pom: (t) => t('pom.xml: spring-jdbc, no database', 'pom.xml: spring-jdbc, sin base'), yours: (t) => t('your configuration: no DataSource', 'tu configuración: sin DataSource'), rows: [no(DS), no(TPL), no(TXM)], note: ['There is no connection pool here: with the JDBC starter, this startup fails.', 'Acá no hay un pool de conexiones: con el starter de JDBC, este arranque falla.'] },
           'Three decisions of Boot. Without a database among the libraries, nobody declares the DataSource, and the other two need one. It is not an error: Boot says nothing.', 'Tres decisiones de Boot. Sin una base entre las bibliotecas, nadie declara el DataSource, y las otras dos necesitan uno. No es un error: Boot no dice nada.'),

@@ -267,7 +267,7 @@ SPRING_LESSON('data-repositories', ({ B, M, F, Q, T, I, tip, at, P, svg, box, la
       id: 'enable-jpa-repositories',
       term: B('@EnableJpaRepositories', '@EnableJpaRepositories'),
       short: B('It goes on a configuration class and tells Spring Data to look for repositories, and in which package.', 'Va sobre una clase de configuración y le dice a Spring Data que busque repositorios, y en qué paquete.'),
-      more: B('With Boot you usually do not write it: the auto-configuration already looks for them from the package of the main class down.', 'Con Boot casi nunca lo escribís: la auto-configuración ya los busca desde el paquete de la clase principal hacia abajo.'),
+      more: B('With Boot you usually do not write it: the auto-configuration already looks for them from the package of the main class down.', 'Con Boot casi nunca lo escribís: la auto-configuration ya los busca desde el paquete de la clase principal hacia abajo.'),
       match: { en: ['@EnableJpaRepositories'], es: ['@EnableJpaRepositories'] },
       see: ['repository', 'auto-configuration'],
       figure: fig((t) => svg(360, 96,

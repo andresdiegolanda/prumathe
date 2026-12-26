@@ -10,7 +10,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
       [
         M('This test names no configuration. Its only annotation, `@SpringBootTest`, asks `SpringApplication` for a context: the same class that your `main` uses.', 'Este test no nombra ninguna configuración. Su única anotación, `@SpringBootTest`, le pide un contexto a `SpringApplication`: la misma clase que usa tu `main`.', { go: ['@SpringBootTest', 'test:1', 'boot', 'blue'], mark: ['test:1'], at: 'boot' }),
         M('The context starts from the main class. That is a bean too, and its annotation sets the rest in motion.', 'El contexto arranca con la clase principal. También es un bean, y su anotación pone en marcha todo lo demás.', { go: ['ClubApplication', 'app:1', 'slot-main', 'green'], add: [['bean', 'main-bean', 400, 144, 300, 'clubApplication', 'ClubApplication']], mark: ['app:1'], at: 'main-bean' }),
-        M('Auto-configuration works as always: Boot sees Jackson, the library that writes JSON, and declares its `ObjectMapper`.', 'La auto-configuración trabaja como siempre: Boot ve a Jackson, la biblioteca que escribe JSON, y declara su `ObjectMapper`.', { go: ['jacksonObjectMapper', 'boot', 'slot-boot', 'blue'], add: [['bean', 'boot-bean', 400, 230, 300, 'jacksonObjectMapper', 'ObjectMapper', 'Boot']], mark: ['app:1'], at: 'boot-bean' }),
+        M('Auto-configuration works as always: Boot sees Jackson, the library that writes JSON, and declares its `ObjectMapper`.', 'La auto-configuration trabaja como siempre: Boot ve a Jackson, la biblioteca que escribe JSON, y declara su `ObjectMapper`.', { go: ['jacksonObjectMapper', 'boot', 'slot-boot', 'blue'], add: [['bean', 'boot-bean', 400, 230, 300, 'jacksonObjectMapper', 'ObjectMapper', 'Boot']], mark: ['app:1'], at: 'boot-bean' }),
         M('The scan finds `BookingService`. It receives the mapper, and the name of the club from `application.properties`.', 'El recorrido encuentra a `BookingService`. Recibe el mapper, y el nombre del club desde `application.properties`.', { go: ['club.name', 'file:1', 'slot-service', 'orange'], add: [['bean', 'service', 400, 324, 300, 'bookingService', 'BookingService'], ['inject', 550, 289, 550, 321], ['inject', 339, 420, 397, 366]], mark: ['file:1'], at: 'service' }),
         M('Last, the field of the test receives its bean. Nobody wrote recipes for the test: it uses the application as it is.', 'Por último, el campo del test recibe su bean. Nadie escribió recetas para el test: usa la aplicación como está.', { go: ['bookingService', 'service', 'test:3', 'green'], add: [['inject', 396, 340, 341, 166]], mark: ['test:3'], at: 'test' }),
       ],
@@ -78,12 +78,12 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
       s += k.container('container', 375, 118, 350, 326);
       if (touched) {
         s += k.bean('main-bean', 400, 144, 300, 'clubApplication', 'ClubApplication', { info: t('The main class is a bean too.', 'La clase principal también es un bean.') });
-        s += k.bean('boot-bean', 400, 230, 300, 'jacksonObjectMapper', 'ObjectMapper', { scope: 'Boot', info: t('Declared by auto-configuration.', 'Lo declaró la auto-configuración.') });
+        s += k.bean('boot-bean', 400, 230, 300, 'jacksonObjectMapper', 'ObjectMapper', { scope: 'Boot', info: t('Declared by auto-configuration.', 'Lo declaró la auto-configuration.') });
         s += k.bean('service', 400, 324, 300, 'bookingService', 'BookingService', { info: t('Found by the scan of the main class.', 'Lo encontró el recorrido de la clase principal.') });
         s += k.inject(550, 289, 550, 321) + k.inject(339, 420, 397, 366) + k.inject(396, 340, 341, 166);
       } else {
         s += k.bean('slot-main', 400, 144, 300, t('the main class', 'la clase principal'), '', { state: 'ghost', info: t('Where the context starts from.', 'De donde arranca el contexto.') });
-        s += k.bean('slot-boot', 400, 230, 300, t('what Boot decides', 'lo que decide Boot'), '', { state: 'ghost', info: t('What auto-configuration declares.', 'Lo que declara la auto-configuración.') });
+        s += k.bean('slot-boot', 400, 230, 300, t('what Boot decides', 'lo que decide Boot'), '', { state: 'ghost', info: t('What auto-configuration declares.', 'Lo que declara la auto-configuration.') });
         s += k.bean('slot-service', 400, 324, 300, t('what you write', 'lo que escribís'), '', { state: 'ghost', info: t('What the scan finds.', 'Lo que encuentra el recorrido.') });
       }
       return s;
@@ -135,7 +135,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
   lab: [
     {
       title: B('Nothing but the annotation', 'Nada más que la anotación'),
-      text: B('Open `BookingService`: it asks for an `ObjectMapper` and for the property `club.name`. Then open the test: it says `@SpringBootTest` and nothing else. In your IDE, put a breakpoint on the first `println` and run it with Debug.', 'Abrí `BookingService`: pide un `ObjectMapper` y la propiedad `club.name`. Después abrí el test: dice `@SpringBootTest` y nada más. En tu IDE, poné un breakpoint en el primer `println` y correlo con Debug.'),
+      text: B('Open `BookingService`: it asks for an `ObjectMapper` and for the property `club.name`. Then open the test: it says `@SpringBootTest` and nothing else. In your IDE, put a breakpoint on the first `println` and run it with Debug.', 'Abrí `BookingService`: pide un `ObjectMapper` y la property `club.name`. Después abrí el test: dice `@SpringBootTest` y nada más. En tu IDE, poné un breakpoint en el primer `println` y correlo con Debug.'),
       open: ['BookingService.java', 'BookingServiceTest.java', 'application.properties'],
       predict: B('The test names neither a class nor a file. Will the report say `Club Norte`, or `(no name)`, the default value?', 'El test no nombra ninguna clase ni ningún archivo. ¿El informe va a decir `Club Norte`, o `(no name)`, que es el valor por defecto?'),
       scene: 0,
@@ -144,19 +144,19 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
         T('The name from the file, the service of the club and the mapper that Boot declared.', 'El nombre que está en el archivo, el servicio del club y el mapper que declaró Boot.', 'Club Norte, bookings: 2', '{"id":1,"memberId":1,"court":2}', 'Main class: clubApplication', 'jacksonObjectMapper, declared by: Spring Boot'),
         I('With the program stopped there, `service` already has its object, and the field `club` inside it says `Club Norte`.', 'Con el programa frenado ahí, `service` ya tiene su objeto, y el campo `club` que tiene adentro dice `Club Norte`.'),
       ],
-      why: B('The annotation found `ClubApplication` by itself and started the context with `SpringApplication`. That is why there is a scan, auto-configuration and a properties file, as in the application.', 'La anotación encontró sola a `ClubApplication` y arrancó el contexto con `SpringApplication`. Por eso hay recorrido, auto-configuración y archivo de propiedades, como en la aplicación.'),
+      why: B('The annotation found `ClubApplication` by itself and started the context with `SpringApplication`. That is why there is a scan, auto-configuration and a properties file, as in the application.', 'La anotación encontró sola a `ClubApplication` y arrancó el contexto con `SpringApplication`. Por eso hay recorrido, auto-configuration y archivo de properties, como en la aplicación.'),
       limit: B('This application is not a web one. If it were, by default no server would start: that is decided by an attribute of the annotation, `webEnvironment`.', 'Esta aplicación no es web. Si lo fuera, por defecto no arrancaría ningún servidor: eso lo decide un atributo de la anotación, `webEnvironment`.'),
     },
     {
       title: B('Compare it with the application', 'Compararlo con la aplicación'),
-      text: B('The experiment starts the application beside the test, with `SpringApplication.run(ClubApplication.class)`, and compares the names of the beans. Look also at the `main` of `ClubApplication`: it adds the profile `summer`.', 'El experimento arranca la aplicación al lado del test, con `SpringApplication.run(ClubApplication.class)`, y compara los nombres de los beans. Mirá también el `main` de `ClubApplication`: agrega el perfil `summer`.'),
+      text: B('The experiment starts the application beside the test, with `SpringApplication.run(ClubApplication.class)`, and compares the names of the beans. Look also at the `main` of `ClubApplication`: it adds the profile `summer`.', 'El experimento arranca la aplicación al lado del test, con `SpringApplication.run(ClubApplication.class)`, y compara los nombres de los beans. Mirá también el `main` de `ClubApplication`: agrega el profile `summer`.'),
       open: ['ClubApplication.java', 'BookingServiceTest.java'],
-      predict: B('Will any bean of the application be missing from the test? And will the profile `summer` be active in it?', '¿Al test le va a faltar algún bean de la aplicación? ¿Y va a tener activo el perfil `summer`?'),
+      predict: B('Will any bean of the application be missing from the test? And will the profile `summer` be active in it?', '¿Al test le va a faltar algún bean de la aplicación? ¿Y va a tener activo el profile `summer`?'),
       scene: 0,
       run: 'sameBeans',
-      see: [T('None is missing, there are two more, and no profile is active.', 'No falta ninguno, hay dos de más, y no hay ningún perfil activo.', 'Beans of the application that the test does not have: 0', 'Beans that only the test has: 2', '  MockitoPostProcessor', '  MockitoPostProcessor$SpyPostProcessor', 'Active profiles in the test: 0')],
-      why: B('The context starts from the same class, so it has the same beans. The two extra ones come from Boot, for tests that replace a bean. The profile is missing because it is written in `main`, and the test uses the class but does not call that method.', 'El contexto arranca de la misma clase, así que tiene los mismos beans. Los dos de más son de Boot, para los tests que reemplazan un bean. El perfil falta porque está escrito en `main`, y el test usa la clase pero no llama a ese método.'),
-      limit: B('The same names do not promise the same values: a test can have other properties or other profiles. If you need one everywhere, write it in `application.properties` and not in `main`.', 'Los mismos nombres no prometen los mismos valores: un test puede tener otras propiedades u otros perfiles. Si necesitás uno en todos lados, escribilo en `application.properties` y no en `main`.'),
+      see: [T('None is missing, there are two more, and no profile is active.', 'No falta ninguno, hay dos de más, y no hay ningún profile activo.', 'Beans of the application that the test does not have: 0', 'Beans that only the test has: 2', '  MockitoPostProcessor', '  MockitoPostProcessor$SpyPostProcessor', 'Active profiles in the test: 0')],
+      why: B('The context starts from the same class, so it has the same beans. The two extra ones come from Boot, for tests that replace a bean. The profile is missing because it is written in `main`, and the test uses the class but does not call that method.', 'El contexto arranca de la misma clase, así que tiene los mismos beans. Los dos de más son de Boot, para los tests que reemplazan un bean. El profile falta porque está escrito en `main`, y el test usa la clase pero no llama a ese método.'),
+      limit: B('The same names do not promise the same values: a test can have other properties or other profiles. If you need one everywhere, write it in `application.properties` and not in `main`.', 'Los mismos nombres no prometen los mismos valores: un test puede tener otras properties u otros profiles. Si necesitás uno en todos lados, escribilo en `application.properties` y no en `main`.'),
     },
     {
       title: B('The same class, without Boot in the test', 'La misma clase, sin Boot en el test'),
@@ -166,7 +166,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
       scene: 0,
       run: 'withoutBootTest',
       see: [T('The name. The service is there, and it writes JSON.', 'El nombre. El servicio está, y escribe JSON.', '(no name), bookings: 2', '{"id":1,"memberId":1,"court":2}')],
-      why: B('The scan and auto-configuration come with the annotation of `ClubApplication`, so they are there in both cases. `SpringApplication` is what reads `application.properties`, and here nobody used it.', 'El recorrido y la auto-configuración vienen en la anotación de `ClubApplication`, así que están en los dos casos. El que lee `application.properties` es `SpringApplication`, y acá nadie lo usó.'),
+      why: B('The scan and auto-configuration come with the annotation of `ClubApplication`, so they are there in both cases. `SpringApplication` is what reads `application.properties`, and here nobody used it.', 'El recorrido y la auto-configuration vienen en la anotación de `ClubApplication`, así que están en los dos casos. El que lee `application.properties` es `SpringApplication`, y acá nadie lo usó.'),
       limit: B('You noticed because of the name. With a default value that looked right, the test would have passed, with a configuration that the application does not have.', 'Te diste cuenta por el nombre. Con un valor por defecto que pareciera correcto, el test habría pasado con una configuración que no es la de la aplicación.'),
       change: {
         text: B('In `PlainContextTest`, write `@org.springframework.boot.test.context.SpringBootTest` in place of `@SpringJUnitConfig(ClubApplication.class)` and run it again.', 'En `PlainContextTest`, escribí `@org.springframework.boot.test.context.SpringBootTest` en lugar de `@SpringJUnitConfig(ClubApplication.class)` y volvé a correr.'),
@@ -198,7 +198,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
       scene: 1,
       run: 'ownRecipe',
       see: [T('It starts, with its own bean and without the beans of the application.', 'Arranca, con su bean y sin los de la aplicación.', 'The booking of the recipe, court: 9', 'Is there a BookingService? false', 'Is there an ObjectMapper? false', 'club.name: Club Norte')],
-      why: B('A nested `@Configuration` takes the place of the main class, so there was no search. Without `@SpringBootApplication` there is no scan and no auto-configuration, but `SpringApplication` read the file all the same.', 'Una `@Configuration` anidada toma el lugar de la clase principal, así que no hubo búsqueda. Sin `@SpringBootApplication` no hay recorrido ni auto-configuración, pero `SpringApplication` leyó el archivo igual.'),
+      why: B('A nested `@Configuration` takes the place of the main class, so there was no search. Without `@SpringBootApplication` there is no scan and no auto-configuration, but `SpringApplication` read the file all the same.', 'Una `@Configuration` anidada toma el lugar de la clase principal, así que no hubo búsqueda. Sin `@SpringBootApplication` no hay recorrido ni auto-configuration, pero `SpringApplication` leyó el archivo igual.'),
       limit: B('It is a common surprise: you nest a configuration to add a bean, and the application disappears. To add and not replace, Boot has `@TestConfiguration`.', 'Es una sorpresa común: anidás una configuración para agregar un bean, y desaparece la aplicación. Para agregar sin reemplazar, Boot tiene `@TestConfiguration`.'),
     },
     {
@@ -227,7 +227,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
 
   takeaway: B(
     '`@SpringBootTest` starts the whole application for a test: `SpringApplication` creates the context, with its scan, its auto-configuration and its properties. The main class is found by going up from the package of the test. If it is not on that path, name it with `classes`.',
-    '`@SpringBootTest` arranca la aplicación entera para un test: `SpringApplication` crea el contexto, con su recorrido, su auto-configuración y sus propiedades. La clase principal la encuentra subiendo desde el paquete del test. Si no está en ese camino, nombrala con `classes`.',
+    '`@SpringBootTest` arranca la aplicación entera para un test: `SpringApplication` crea el contexto, con su recorrido, su auto-configuration y sus properties. La clase principal la encuentra subiendo desde el paquete del test. Si no está en ese camino, nombrala con `classes`.',
   ),
 
   source: ['Spring Boot 2.5 · Testing Spring Boot applications', 'https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/features.html#features.testing.spring-boot-applications'],
@@ -242,7 +242,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
     {
       id: 'spring-boot-test',
       short: B('An annotation on a test class that starts the whole application: it finds the main class and creates the context with `SpringApplication`.', 'Una anotación en una clase de test que arranca la aplicación entera: encuentra la clase principal y crea el contexto con `SpringApplication`.'),
-      more: B('It already includes `SpringExtension`. With `classes` you say which class to use, and with `properties`, properties for that test. The context is kept in the same cache as any other.', 'Ya incluye `SpringExtension`. Con `classes` decís qué clase usar, y con `properties`, propiedades para ese test. El contexto queda en el mismo caché que cualquier otro.'),
+      more: B('It already includes `SpringExtension`. With `classes` you say which class to use, and with `properties`, properties for that test. The context is kept in the same cache as any other.', 'Ya incluye `SpringExtension`. Con `classes` decís qué clase usar, y con `properties`, properties para ese test. El contexto queda en el mismo caché que cualquier otro.'),
       match: { en: ['@SpringBootTest'], es: ['@SpringBootTest'] },
       see: ['spring-boot-application', 'integration-test', 'context-cache', 'spring-boot-starter-test'],
       scene: 0,
@@ -275,11 +275,11 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
       B('A test class has `@SpringBootTest` and nothing else, and is in the package of your services. What does its context have?', 'Una clase de test tiene `@SpringBootTest` y nada más, y está en el paquete de tus servicios. ¿Qué tiene su contexto?'),
       [
         B('Only the beans that the test asks for in its fields with `@Autowired`', 'Solo los beans que el test pide en sus campos con `@Autowired`'),
-        B('Only the classes of its package, without the beans of Boot', 'Solo las clases de su paquete, sin los beans de Boot'),
+        B('Only the classes of its package', 'Solo las clases de su paquete'),
         B('The whole application, from the main class that it found', 'La aplicación entera, desde la clase principal que encontró'),
       ],
       2,
-      B('It goes up through the packages until the main class, and starts the context from it: your beans, the beans of Boot and the properties of the application.', 'Sube por los paquetes hasta la clase principal, y arranca el contexto a partir de ella: tus beans, los de Boot y las propiedades de la aplicación.'),
+      B('It goes up through the packages until the main class, and starts the context from it: your beans, the beans of Boot and the properties of the application.', 'Sube por los paquetes hasta la clase principal, y arranca el contexto a partir de ella: tus beans, los de Boot y las properties de la aplicación.'),
       [
         B('The fields receive beans; they do not decide which ones there are. In `sameBeans` no bean of the application was missing.', 'Los campos reciben beans; no deciden cuáles hay. En `sameBeans` no faltaba ninguno de la aplicación.'),
         B('The package of the test is only where the search begins. In `onlyTheAnnotation` there was a mapper declared by Boot.', 'El paquete del test es solo donde empieza la búsqueda. En `onlyTheAnnotation` había un mapper declarado por Boot.'),
@@ -316,7 +316,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
     Q(
       B('You change `@SpringBootTest` for `@SpringJUnitConfig(ClubApplication.class)`. Your service is still there, but a value of `application.properties` is missing. Why?', 'Cambiás `@SpringBootTest` por `@SpringJUnitConfig(ClubApplication.class)`. Tu servicio sigue estando, pero falta un valor de `application.properties`. ¿Por qué?'),
       [
-        B('Auto-configuration is off, and that is what reads the file', 'La auto-configuración está apagada, y es la que lee el archivo'),
+        B('Auto-configuration is off, and that is what reads the file', 'La auto-configuration está apagada, y es la que lee el archivo'),
         B('`@Value` only works in tests that have an annotation of Boot', '`@Value` solo funciona en tests que tienen una anotación de Boot'),
         B('The file is read by `SpringApplication`, and nobody used it here', 'El que lee el archivo es `SpringApplication`, que no se usó'),
       ],
@@ -331,7 +331,7 @@ SPRING_LESSON('spring-boot-test', ({ B, M, F, Q, T, I, tip, at, P, svg, box, lab
         2,
         at('Bruno opens the club every day. He reads the notice of the day at the door, and then sets up what the plan says.', 'Bruno abre el club todos los días. Lee el aviso del día en la puerta, y después arma lo que dice el plano.', { b: P.B(30, 60, 130, 54, 'Bruno', 'hot'), a1: P.A(165, 87, 215, 87), n: P.B(220, 60, 170, 54, ['Notice', 'Aviso'], 'gold', ['court 2 is closed', 'cancha 2 cerrada']), a2: P.A(395, 87, 445, 87), p: P.B(450, 60, 160, 54, ['Plan', 'Plano'], 'ok', ['nets and lights', 'redes y luces']) }),
         at('Today Carla opens. She was given the same plan, and goes straight to set it up.', 'Hoy abre Carla. Le dieron el mismo plano, y va directo a armarlo.', { b: P.B(30, 60, 130, 54, 'Carla', 'hot'), a1: null, a2: null, a3: P.A(95, 118, 440, 118), n: P.B(220, 50, 170, 54, ['Notice', 'Aviso'], 'dim', ['court 2 is closed', 'cancha 2 cerrada']), ...P.Q(['What is the same, and what is missing?', '¿Qué está igual, y qué falta?'], 'hot', 185) }),
-        at('The nets and the lights are the same, but nobody read the notice. Bruno is SpringApplication, the plan is the main class, and the notice is the properties file.', 'Las redes y las luces están igual, pero nadie leyó el aviso. Bruno es SpringApplication, el plano es la clase principal, y el aviso es el archivo de propiedades.', { n: P.B(220, 50, 170, 54, ['Notice', 'Aviso'], 'bad', ['nobody read it', 'nadie lo leyó']), ...P.Q(['the plan does not read the notice', 'el plano no lee el aviso'], 'ok', 185) }),
+        at('The nets and the lights are the same, but nobody read the notice. Bruno is SpringApplication, the plan is the main class, and the notice is the properties file.', 'Las redes y las luces están igual, pero nadie leyó el aviso. Bruno es SpringApplication, el plano es la clase principal, y el aviso es el archivo de properties.', { n: P.B(220, 50, 170, 54, ['Notice', 'Aviso'], 'bad', ['nobody read it', 'nadie lo leyó']), ...P.Q(['the plan does not read the notice', 'el plano no lee el aviso'], 'ok', 185) }),
       ),
     ),
   ],

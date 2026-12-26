@@ -290,7 +290,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('A setter has `@Autowired(required = false)`, and the container has no bean of the type that it asks for. What happens at startup?', 'Un setter tiene `@Autowired(required = false)`, y el contenedor no tiene ningún bean del tipo que pide. ¿Qué pasa al arrancar?'),
       [
-        B('The container calls the setter with `null`, and the field is left empty', 'El contenedor llama al setter con `null`, y el campo queda vacío'),
+        B('The container calls the setter with `null`', 'El contenedor llama al setter con `null`'),
         B('The container creates an object of that type and passes it to the setter', 'El contenedor crea un objeto de ese tipo y se lo pasa al setter'),
         B('The container skips the setter, and the field keeps what it had', 'El contenedor saltea el setter, y el campo conserva lo que tenía'),
       ],
@@ -312,7 +312,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A class with `@Service` has a single constructor, which receives a `MemberRepository`, and nowhere does it say `@Autowired`. The container has one repository. What happens?', 'Una clase con `@Service` tiene un solo constructor, que recibe un `MemberRepository`, y no dice `@Autowired` en ningún lado. El contenedor tiene un repositorio. ¿Qué pasa?'),
       [
         B('The context does not start, because the constructor is not marked', 'El contexto no arranca, porque el constructor no está marcado'),
-        B('The bean is created, but its repository is left as `null`', 'El bean se crea, pero su repositorio queda en `null`'),
+        B('The bean is created, with a `null` inside', 'El bean se crea, con un `null`'),
         B('The bean is created, and it receives the repository', 'El bean se crea, y recibe el repositorio'),
       ],
       2,

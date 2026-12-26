@@ -235,7 +235,7 @@ SPRING_LESSON('import-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('Somebody deletes `@Import(StorageConfig.class)` from `ClubConfig`, the only class given to the container. What happens?', 'Alguien borra `@Import(StorageConfig.class)` de `ClubConfig`, la única clase que se le da al contenedor. ¿Qué pasa?'),
       [
-        B('It starts, and `memberService` has a `null` repository inside', 'Arranca, y `memberService` tiene adentro un repositorio `null`'),
+        B('It starts, and that repository is `null`', 'Arranca, y ese repositorio es `null`'),
         B('It does not start: a bean of the type `MemberRepository` is missing', 'No arranca: falta un bean del tipo `MemberRepository`'),
         B('It starts as before, because both classes are in the same package', 'Arranca como antes, porque las dos clases están en el mismo paquete'),
       ],
@@ -257,7 +257,7 @@ SPRING_LESSON('import-configuration', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('`ClubConfig` and `BookingConfig` both import `StorageConfig`. A third class imports the two of them, and the container starts with it. How many repositories are there?', '`ClubConfig` y `BookingConfig` importan las dos a `StorageConfig`. Una tercera clase importa a esas dos, y el contenedor arranca con ella. ¿Cuántos repositorios hay?'),
       [
         B('Two: each class that imports it receives its own repository', 'Dos: cada clase que la importa recibe su propio repositorio'),
-        B('None: it does not start, because the bean is declared twice', 'Ninguno: no arranca, porque el bean está declarado dos veces'),
+        B('None: the bean is declared twice', 'Ninguno: el bean está declarado dos veces'),
         B('One: the class is part of the configuration only once', 'Uno: la clase forma parte de la configuración una sola vez'),
       ],
       2,

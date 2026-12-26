@@ -159,7 +159,7 @@ SPRING_LESSON('test-transactions', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('The service has its own annotation', 'El servicio tiene su propia anotación'),
-      text: B('Now the test does not write by itself: it calls `pay`, of `FeeService`, which is `@Transactional` with the default propagation.', 'Ahora el test no escribe él mismo: llama a `pay`, de `FeeService`, que es `@Transactional` con la propagación por defecto.'),
+      text: B('Now the test does not write by itself: it calls `pay`, of `FeeService`, which is `@Transactional` with the default propagation.', 'Ahora el test no escribe él mismo: llama a `pay`, de `FeeService`, que es `@Transactional` con la propagation por defecto.'),
       open: ['FeeService.java', 'TestTransactionsTest.java'],
       predict: B('`pay` ends well, and a transactional method that ends well is confirmed. Does the payment of Carla stay?', '`pay` termina bien, y un método transaccional que termina bien se confirma. ¿El pago de Carla queda?'),
       scene: 1,
@@ -179,7 +179,7 @@ SPRING_LESSON('test-transactions', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       why: B('`payApart` suspended the transaction of the test, wrote in its own and confirmed it on returning. When the rollback of the test arrived, that payment was already outside.', '`payApart` suspendió la transacción del test, escribió en la suya y la confirmó al volver. Cuando llegó el rollback del test, ese pago ya estaba afuera.'),
       limit: B('The test does not warn you: it is transactional and it passes. What it leaves is only noticed by the next one.', 'El test no te avisa: es transaccional y pasa. Lo que deja solo lo nota el que sigue.'),
       change: {
-        text: B('In `FeeService`, leave `payApart` with `@Transactional` alone, without its propagation. Run it again.', 'En `FeeService`, dejá `payApart` con `@Transactional` solo, sin su propagación. Volvé a correr.'),
+        text: B('In `FeeService`, leave `payApart` with `@Transactional` alone, without its propagation. Run it again.', 'En `FeeService`, dejá `payApart` con `@Transactional` solo, sin su propagation. Volvé a correr.'),
         result: B('The second run finds 0: the payment went back to being inside the transaction of the test. It ends with `FAILED`, because the assertion expected to find 1.', 'La segunda vuelta encuentra 0: el pago volvió a quedar adentro de la transacción del test. Termina con `FAILED`, porque la aserción esperaba encontrar 1.'),
         covered: 'serviceJoins',
       },
@@ -276,7 +276,7 @@ SPRING_LESSON('test-transactions', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('A test with `@Transactional` calls a service that writes a payment, and its method has `REQUIRES_NEW`. How is the database after the test?', 'Un test con `@Transactional` llama a un servicio que escribe un pago, y su método tiene `REQUIRES_NEW`. ¿Cómo queda la base después del test?'),
       [
         B('With the payment: another transaction already confirmed it', 'Con el pago: ya lo confirmó otra transacción'),
-        B('Without the payment: the test undoes all that it called', 'Sin el pago: el test deshace todo lo que llamó'),
+        B('Without the payment: the test undoes it', 'Sin el pago: el test lo deshace'),
         B('Without the payment: the service could not open a second one', 'Sin el pago: el servicio no pudo abrir una segunda transacción'),
       ],
       0,

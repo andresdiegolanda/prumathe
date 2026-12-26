@@ -301,7 +301,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('The `main` of a program creates an `AnnotationConfigApplicationContext`, uses its beans and ends. It never calls `close()` or `registerShutdownHook()`. What happens with the `@PreDestroy` method of a singleton?', 'El `main` de un programa crea un `AnnotationConfigApplicationContext`, usa sus beans y termina. Nunca llama a `close()` ni a `registerShutdownHook()`. ¿Qué pasa con el método `@PreDestroy` de un singleton?'),
       [
-        B('It runs at the end of `main`, because the variable of the context goes away', 'Corre al final de `main`, porque desaparece la variable del contexto'),
+        B('It runs at the end of `main`, on its own', 'Corre al final de `main`, por su cuenta'),
         B('It does not run, because nobody closed the context that had to call it', 'No corre, porque nadie cerró el contexto que lo tenía que llamar'),
         B('It runs when the JVM ends, because Spring always watches for that moment', 'Corre cuando termina la JVM, porque Spring siempre vigila ese momento'),
       ],

@@ -133,7 +133,7 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'listAtStartup',
       see: [T('The servlet takes `/`, which is everything. The three addresses are on the list, each one with its method.', 'El servlet recibe `/`, que es todo. Las tres direcciones están en la lista, cada una con su método.', 'DispatcherServlet takes: [/]', 'GET /greeting -> greeting()', 'GET /members -> all()', 'GET /members/1 -> first()')],
       why: B('For Tomcat there is one servlet, and one rule. Which method serves each address is up to Spring, and it was already written when the startup ended.', 'Para Tomcat hay un servlet, y una regla. Qué método atiende cada dirección es asunto de Spring, y ya estaba escrito cuando terminó el arranque.'),
-      limit: B('The experiment shows only the lines of the club: Boot adds others of its own, for the errors. And `/` is the default value of the property `spring.mvc.servlet.path`: it can be changed.', 'El experimento muestra solo los renglones del club: Boot agrega otros suyos, para los errores. Y `/` es el valor por defecto de la propiedad `spring.mvc.servlet.path`: se puede cambiar.'),
+      limit: B('The experiment shows only the lines of the club: Boot adds others of its own, for the errors. And `/` is the default value of the property `spring.mvc.servlet.path`: it can be changed.', 'El experimento muestra solo los renglones del club: Boot agrega otros suyos, para los errores. Y `/` es el valor por defecto de la property `spring.mvc.servlet.path`: se puede cambiar.'),
     },
     {
       title: B('Stop in the controller', 'Frená en el controller'),
@@ -217,7 +217,7 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'request',
-      short: B('What somebody asks a server for over HTTP: a verb, such as GET, an address, some headers and, sometimes, a body.', 'Lo que alguien le pide a un servidor por HTTP: un verbo, como GET, una dirección, unas cabeceras y, a veces, un cuerpo.'),
+      short: B('What somebody asks a server for over HTTP: a verb, such as GET, an address, some headers and, sometimes, a body.', 'Lo que alguien le pide a un servidor por HTTP: un verbo, como GET, una dirección, unas cabeceras y, a veces, un cuerpo. En español, «petición».'),
       more: B('A header is a line with a name and a value. `Accept` says which formats whoever asks can read.', 'Una cabecera es una línea con un nombre y un valor. `Accept` dice qué formatos sabe leer quien pide.'),
       match: { en: ['request', 'requests'], es: ['request', 'requests'] },
       see: ['response', 'dispatcher-servlet'],
@@ -225,7 +225,7 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       id: 'response',
-      short: B('What the server answers to a request: a number that says how it went, some headers and, almost always, a body.', 'Lo que el servidor contesta a un request: un número que dice cómo salió, unas cabeceras y, casi siempre, un cuerpo.'),
+      short: B('What the server answers to a request: a number that says how it went, some headers and, almost always, a body.', 'Lo que el servidor contesta a un request: un número que dice cómo salió, unas cabeceras y, casi siempre, un cuerpo. En español, «respuesta».'),
       more: B('The number is the status: 200 is all good, 404 is that the address was not found. The header `Content-Type` says the format of the body.', 'El número es el código de estado: 200 es que salió bien, 404 es que no se encontró la dirección. La cabecera `Content-Type` dice el formato del cuerpo.'),
       match: { en: ['response', 'responses'], es: ['response', 'responses'] },
       see: ['request', 'message-converter'],
@@ -306,7 +306,7 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         B('Because it works only at startup, and no request goes through it', 'Porque trabaja solo al arrancar, y ningún request pasa por él'),
         B('Because it already answered, and its call ended before this one', 'Porque ya contestó, y su llamada terminó antes de esta'),
-        B('Because its turn comes later, when the method returns its object', 'Porque le toca más tarde, cuando el método devuelve su objeto'),
+        B('Because its turn comes after this one', 'Porque le toca después de esta'),
       ],
       1,
       B('The stack has the calls that did not finish yet. The call to the `HandlerMapping` finished when it said which method it was; the servlet and the adapter are still waiting for yours.', 'La pila tiene las llamadas que todavía no terminaron. La del `HandlerMapping` terminó cuando dijo qué método era; el servlet y el adapter siguen esperando al tuyo.'),

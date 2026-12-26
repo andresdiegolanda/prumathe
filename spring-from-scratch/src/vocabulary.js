@@ -7,9 +7,10 @@
    check fails when a written lesson leaves out a term that it owns, and when two lessons explain
    the same one. A lesson can add a term that is not here: it says its names in its own entry.
 
-   In Spanish, the terms that a Spring developer says in English stay in English (bean, scope,
-   proxy, aspect, advice, commit...), and so does every name of an annotation, a class, a method or a
-   property. The rest is in Spanish, and the glossary shows its English name beside it. */
+   In Spanish, the terms of the documentation of Spring stay in English (bean, scope, proxy,
+   property, profile, propagation, auto-configuration, advice, commit...), and so does every name of an
+   annotation, a class, a method or a property. The summary of each one ends with its Spanish. The rest
+   is in Spanish, and the glossary shows its English name beside it. */
 window.SPRING_VOCABULARY = (() => {
   const V = (id, slug, en, es = en) => ({ id, slug, term: { en, es } });
   return [
@@ -32,13 +33,13 @@ window.SPRING_VOCABULARY = (() => {
     V('scope', 'scopes', 'Scope'),
     V('singleton', 'scopes', 'Singleton'),
     V('prototype', 'scopes', 'Prototype'),
-    V('property', 'external-properties', 'Property', 'Propiedad'),
+    V('property', 'external-properties', 'Property'),
     V('environment', 'external-properties', 'Environment'),
-    V('property-source', 'external-properties', 'Property source', 'Fuente de propiedades'),
+    V('property-source', 'external-properties', 'Property source'),
     V('value', 'external-properties', '@Value'),
     V('placeholder', 'external-properties', 'Placeholder'),
     V('placeholder-configurer', 'external-properties', 'PropertySourcesPlaceholderConfigurer'),
-    V('profile', 'profiles', 'Profile', 'Perfil'),
+    V('profile', 'profiles', 'Profile'),
     V('spel', 'spel', 'SpEL'),
 
     V('component-scanning', 'component-scanning', 'Component scanning'),
@@ -88,14 +89,14 @@ window.SPRING_VOCABULARY = (() => {
     V('transaction', 'transactional', 'Transaction', 'Transacción'),
     V('transaction-manager', 'transactional', 'Transaction manager'),
     V('commit', 'transactional', 'Commit'),
-    V('propagation', 'propagation', 'Propagation', 'Propagación'),
+    V('propagation', 'propagation', 'Propagation'),
     V('rollback', 'rollback', 'Rollback'),
 
     V('spring-boot', 'why-boot', 'Spring Boot'),
     V('starter', 'dependency-management', 'Starter'),
     V('bom', 'dependency-management', 'BOM'),
     V('configuration-properties', 'boot-properties', '@ConfigurationProperties'),
-    V('auto-configuration', 'auto-configuration', 'Auto-configuration', 'Auto-configuración'),
+    V('auto-configuration', 'auto-configuration', 'Auto-configuration'),
     V('condition', 'auto-configuration', 'Condition', 'Condición'),
     V('jpa', 'jpa-with-boot', 'JPA'),
     V('entity', 'jpa-with-boot', 'Entity', 'Entidad'),
