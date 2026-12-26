@@ -8,10 +8,10 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
     F(
       B('One object for each row', 'Un objeto por cada fila'),
       [
-        M('The repository wants the fees as `Fee` objects. It passes `query` the SELECT and a piece of code of its own: a callback, code that you write and that somebody else calls.', 'El repositorio quiere las cuotas como objetos `Fee`. Le pasa a `query` el SELECT y un pedazo de código propio: un callback, código que escribís vos y que llama otro.', { go: ['query', 'code:1', 'jdbc', 'orange'], mark: ['code:1'], at: 'jdbc' }),
-        M('`JdbcTemplate` runs the SELECT, stands on the first row and calls the callback with it. This one is a `RowMapper`: it reads one row and returns one object.', '`JdbcTemplate` corre el SELECT, se para en la primera fila y llama al callback con ella. Este es un `RowMapper`: lee una fila y devuelve un objeto.', { go: ['1 | Ana | 30', 'row1', 'callback', 'purple'], mark: ['row1', 'code:2', 'code:3', 'code:4'], at: 'callback' }),
-        M('`JdbcTemplate` keeps that object in a list. The list is its job, not yours.', '`JdbcTemplate` guarda ese objeto en una lista. La lista es trabajo suyo, no tuyo.', { go: ['Fee', 'callback', 'slot1', 'orange'], add: [['pill', 510, 290, 200, 'Fee(1, Ana, 30)', 'amber']], mark: ['slot1'], at: 'slot1' }),
-        M('It does the same with the other two rows: three rows, three calls, three objects. `query` returns the whole list.', 'Hace lo mismo con las otras dos filas: tres filas, tres llamadas, tres objetos. `query` devuelve la lista entera.', { add: [['pill', 510, 326, 200, 'Fee(2, Ana, 20)', 'amber'], ['pill', 510, 362, 200, 'Fee(3, Bruno, 30)', 'amber']], mark: ['row2', 'row3'], at: 'slot3' }),
+        M('The repository wants the fees as `Fee` objects. It gives `query` the SELECT and a callback: a piece of code that you write and that somebody else calls.', 'El repositorio quiere las cuotas como objetos `Fee`. Le da a `query` el SELECT y un callback: un pedazo de código que escribís vos y que llama otro.', { go: ['query', 'code:1', 'jdbc', 'orange'], mark: ['code:1'], at: 'jdbc' }),
+        M('`JdbcTemplate` runs the SELECT, stands on the first row and calls the callback with it. This one is a `RowMapper`: it reads one row and returns one object.', '`JdbcTemplate` corre el SELECT, se para en la primera fila y llama al callback con ella. Este es un `RowMapper`: lee una fila y devuelve un objeto.', { go: ['1 | Ana | 50', 'row1', 'callback', 'purple'], mark: ['row1', 'code:2', 'code:3', 'code:4'], at: 'callback' }),
+        M('`JdbcTemplate` keeps that object in a list. The list is its job, not yours.', '`JdbcTemplate` guarda ese objeto en una lista. La lista es trabajo suyo, no tuyo.', { go: ['Fee', 'callback', 'slot1', 'orange'], add: [['pill', 510, 290, 200, 'Fee(1, Ana, 50)', 'amber']], mark: ['slot1'], at: 'slot1' }),
+        M('It does the same with the other two rows: three rows, three calls, three objects. `query` returns the whole list.', 'Hace lo mismo con las otras dos filas: tres filas, tres llamadas, tres objetos. `query` devuelve la lista entera.', { add: [['pill', 510, 326, 200, 'Fee(2, Ana, 30)', 'amber'], ['pill', 510, 362, 200, 'Fee(3, Bruno, 50)', 'amber'], ['text', 397, 247, B('3 calls', '3 llamadas'), 11.5, 'purple', 'start']], mark: ['row2', 'row3'], at: 'slot3' }),
       ],
       B('A `RowMapper` works on the row that it is given: `JdbcTemplate` calls `next()`, not you. To put several rows together in one object, it is not enough.', 'Un `RowMapper` trabaja con la fila que le dan: a `next()` lo llama `JdbcTemplate`, no vos. Para juntar varias filas en un objeto, no alcanza.'),
     ),
@@ -20,8 +20,8 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       [
         M('The treasurer asks how much each member has to pay. Ana has two fees: two rows have to end up in one number.', 'El tesorero pregunta cuánto tiene que pagar cada socio. Ana tiene dos cuotas: dos filas tienen que terminar en un solo número.', { mark: ['row1', 'row2'], at: 'row2' }),
         M('This callback is a `ResultSetExtractor`. `JdbcTemplate` calls it only once, and gives it the whole result, a `ResultSet`, standing before the first row.', 'Este callback es un `ResultSetExtractor`. `JdbcTemplate` lo llama una sola vez, y le da el resultado entero, un `ResultSet`, parado antes de la primera fila.', { go: ['ResultSet', 'jdbc', 'callback', 'purple'], mark: ['code:1'], at: 'callback' }),
-        M('So the loop is yours. Each `rs.next()` moves to the next row; with the first one, Ana has 30.', 'Entonces el recorrido es tuyo. Cada `rs.next()` pasa a la fila siguiente; con la primera, Ana tiene 30.', { go: ['1 | Ana | 30', 'row1', 'callback', 'purple'], add: [['pill', 520, 303, 84, 'Ana: 30', 'amber']], mark: ['code:3', 'next'], at: 'next' }),
-        M('The second row adds to what was already there, and the third one is from Bruno. What the callback returns, the `Map`, is what `query` returns.', 'La segunda fila se suma a lo que ya había, y la tercera es de Bruno. Lo que devuelve el callback, el `Map`, es lo que devuelve `query`.', { go: ['Map', 'callback', 'map', 'orange'], add: [['pill', 608, 303, 92, '+ 20 = 50', 'amber'], ['pill', 520, 347, 84, 'Bruno: 30', 'amber']], mark: ['row2', 'row3', 'code:6'], at: 'callback' }),
+        M('So the loop is yours. Each `rs.next()` moves to the next row; with the first one, Ana has 50.', 'Entonces el recorrido es tuyo. Cada `rs.next()` pasa a la fila siguiente; con la primera, Ana tiene 50.', { go: ['1 | Ana | 50', 'row1', 'callback', 'purple'], add: [['pill', 520, 303, 84, 'Ana: 50', 'amber']], mark: ['code:3', 'next'], at: 'next' }),
+        M('The second row adds to what was already there, and the third one is from Bruno. What the callback returns, the `Map`, is what `query` returns.', 'La segunda fila se suma a lo que ya había, y la tercera es de Bruno. Lo que devuelve el callback, el `Map`, es lo que devuelve `query`.', { go: ['Map', 'callback', 'map', 'orange'], add: [['pill', 608, 303, 92, '+ 30 = 80', 'amber'], ['pill', 520, 347, 84, 'Bruno: 50', 'amber']], mark: ['row2', 'row3', 'code:6'], at: 'callback' }),
       ],
       B('You control the loop, and nothing else: `JdbcTemplate` still opens and closes. If each row gives one object, a `RowMapper` is simpler.', 'Controlás el recorrido, y nada más: abrir y cerrar sigue siendo de `JdbcTemplate`. Si cada fila da un objeto, un `RowMapper` es más simple.'),
     ),
@@ -29,8 +29,8 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       B('Something with each row, and nothing back', 'Algo con cada fila, y nada de vuelta'),
       [
         M('Now the club wants to print the fees, one for each line. Nobody needs the objects afterwards, so this callback returns nothing: it is a `RowCallbackHandler`.', 'Ahora el club quiere imprimir las cuotas, una por línea. Nadie necesita los objetos después, así que este callback no devuelve nada: es un `RowCallbackHandler`.', { go: ['query', 'code:1', 'jdbc', 'orange'], mark: ['code:1', 'callback'], at: 'callback' }),
-        M('`JdbcTemplate` stands on the first row and calls it. The callback writes its line and ends.', '`JdbcTemplate` se para en la primera fila y lo llama. El callback escribe su línea y termina.', { go: ['1 | Ana | 30', 'row1', 'callback', 'purple'], mark: ['row1', 'code:2', 'out:1'], at: 'out' }),
-        M('Two more rows, two more calls, two more lines. As with the `RowMapper`, `JdbcTemplate` is the one that moves on.', 'Dos filas más, dos llamadas más, dos líneas más. Como con el `RowMapper`, el que avanza es `JdbcTemplate`.', { mark: ['row2', 'row3', 'out:2', 'out:3'], at: 'jdbc' }),
+        M('`JdbcTemplate` stands on the first row and calls it. The callback writes its line and ends.', '`JdbcTemplate` se para en la primera fila y lo llama. El callback escribe su línea y termina.', { go: ['1 | Ana | 50', 'row1', 'callback', 'purple'], add: [['chip', 502, 286, '1;Ana;50', 'mint']], mark: ['row1', 'code:2', 'out'], at: 'out' }),
+        M('Two more rows, two more calls, two more lines. As with the `RowMapper`, `JdbcTemplate` is the one that moves on.', 'Dos filas más, dos llamadas más, dos líneas más. Como con el `RowMapper`, el que avanza es `JdbcTemplate`.', { add: [['chip', 502, 310, '2;Ana;30', 'mint'], ['chip', 502, 334, '3;Bruno;50', 'mint'], ['text', 397, 247, B('3 calls', '3 llamadas'), 11.5, 'purple', 'start']], mark: ['row2', 'row3', 'out'], at: 'jdbc' }),
         M('And `query` returns nothing: that method is `void`. What is left is what the callback did, here three lines.', 'Y `query` no devuelve nada: ese método es `void`. Lo que queda es lo que hizo el callback, acá tres líneas.', { mark: ['back'], at: 'back' }),
       ],
       B('If you need something later, this callback has to keep it itself. And if it calls `rs.next()`, it skips the row that it was given.', 'Si después necesitás algo, este callback se lo tiene que guardar él mismo. Y si llama a `rs.next()`, se saltea la fila que le dieron.'),
@@ -40,7 +40,8 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
   model(k) {
     const { step, t, C } = k;
     const kind = step === 0 ? 'mapper' : step === 1 ? 'extractor' : k.value('callback', 'handler');
-    const told = step === 2;
+    // Until its beats run, or the reader chooses a callback, the drawing does not count the calls or show what comes out.
+    const told = step === 2, touched = k.state.callback !== undefined, quiet = step === 0 || (told && !touched);
     const KINDS = {
       mapper: {
         claim: t('Three rows, three calls, a list of three.', 'Tres filas, tres llamadas, una lista de tres.'),
@@ -68,7 +69,7 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       },
     };
     const now = KINDS[kind], lost = kind === 'next', yours = kind === 'extractor' || lost;
-    let s = k.heading('CALLBACKS', now.claim) + k.moment('call');
+    let s = k.heading('CALLBACKS', !quiet ? now.claim : step === 0 ? t('A row goes in, an object comes out.', 'Entra una fila, sale un objeto.') : t('Something with each row, and nothing back.', 'Algo con cada fila, y nada de vuelta.')) + k.moment('call');
 
     s += k.code('code', 35, 92, 300, 'FeeRepository.java', now.lines, { info: t('What you write: the call to query, with the callback inside.', 'Lo que escribís: la llamada a query, con el callback adentro.'), mark: lost ? [2] : [] });
 
@@ -80,7 +81,7 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
 
     // The result: the same three rows in every scene.
     s += k.zone(35, 262, 235, 140, 'id | member | amount');
-    ['1 | Ana | 30', '2 | Ana | 20', '3 | Bruno | 30'].forEach((r, i) => {
+    ['1 | Ana | 50', '2 | Ana | 30', '3 | Bruno | 50'].forEach((r, i) => {
       const bad = lost && i === 0;
       s += k.box(50, 288 + i * 36, 205, 32, r, '', bad ? C.red : C.ink, 'row' + (i + 1), bad ? t('Nobody read this row.', 'Esta fila no la leyó nadie.') : t('A row of the result.', 'Una fila del resultado.'));
       if (bad) s += k.cross(240, 304, 6);
@@ -88,24 +89,24 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
     s += k.txt(152, 420, t('what the SELECT brings', 'lo que trae el SELECT'), 12, C.muted, 'middle');
 
     s += k.object('callback', 300, 306, 165, now.name, now.method, { tag: 'callback', info: now.info });
-    s += k.call(385, 192, 385, 294, { label: now.calls === 1 ? t('1 call', '1 llamada') : t('3 calls', '3 llamadas') });
+    s += k.call(385, 192, 385, 294, { label: quiet ? '' : now.calls === 1 ? t('1 call', '1 llamada') : t('3 calls', '3 llamadas') });
     s += k.line(273, 334, 296, 334, C.ink);
     s += k.line(469, 334, 491, 334, C.orange);
     if (yours) s += k.box(310, 376, 145, 28, '', '', lost ? C.red : C.orange, 'next', t('Your code moves to the next row.', 'Tu código pasa a la fila siguiente.')) + k.mono(382, 394, 'rs.next()', 12, lost ? C.red : C.orange, 'middle', 'font-weight="700"');
 
     // What comes out.
     if (kind === 'handler' || lost) {
-      s += k.output('out', 495, 262, 230, 'TERMINAL', lost ? ['2;Ana;20', '3;Bruno;30'] : ['1;Ana;30', '2;Ana;20', '3;Bruno;30'], { info: t('What the callback writes.', 'Lo que escribe el callback.') });
-      s += k.box(495, 362, 230, 40, t('query returns nothing', 'query no devuelve nada'), '', C.muted, 'back', t('This query is a void method.', 'Este query es un método void.'));
+      s += k.output('out', 495, 262, 230, 'TERMINAL', lost ? ['2;Ana;30', '3;Bruno;50'] : touched ? ['1;Ana;50', '2;Ana;30', '3;Bruno;50'] : ['', '', '', ''], { info: t('What the callback writes.', 'Lo que escribe el callback.') });
+      s += k.box(495, kind === 'handler' && !touched ? 370 : 362, 230, 36, t('query returns nothing', 'query no devuelve nada'), '', C.muted, 'back', t('This query is a void method.', 'Este query es un método void.'));
       s += k.txt(610, 420, t('what is left', 'lo que queda'), 12, C.muted, 'middle');
     } else {
       s += k.zone(495, 262, 230, 140, kind === 'mapper' ? 'List<Fee>' : 'Map<String, Integer>');
       if (kind === 'mapper') {
-        ['Fee(1, Ana, 30)', 'Fee(2, Ana, 20)', 'Fee(3, Bruno, 30)'].forEach((f, i) => {
+        ['Fee(1, Ana, 50)', 'Fee(2, Ana, 30)', 'Fee(3, Bruno, 50)'].forEach((f, i) => {
           s += k.object('slot' + (i + 1), 510, 288 + i * 36, 200, told ? f : 'Fee', '', { state: told ? '' : 'ghost', h: 32, tag: '', info: t('The object of this row.', 'El objeto de esta fila.') });
         });
       } else {
-        s += k.box(510, 290, 200, 100, told ? 'Ana: 50, Bruno: 30' : '', '', C.orange, 'map', t('One object, with a number for each member.', 'Un solo objeto, con un número por socio.'));
+        s += k.box(510, 290, 200, 100, told ? 'Ana: 80, Bruno: 50' : '', '', C.orange, 'map', t('One object, with a number for each member.', 'Un solo objeto, con un número por socio.'));
       }
       s += k.txt(610, 420, t('what query returns', 'lo que devuelve query'), 12, C.muted, 'middle');
     }
@@ -124,13 +125,13 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
   lab: [
     {
       title: B('From rows to objects', 'De filas a objetos'),
-      text: B('`findAll` passes a `FeeRowMapper` to `query`. In your IDE, put a breakpoint inside `mapRow` and run it with Debug: count how many times it stops.', '`findAll` le pasa un `FeeRowMapper` a `query`. En tu IDE, poné un breakpoint adentro de `mapRow` y correlo con Debug: contá cuántas veces se detiene.'),
-      open: ['FeeRowMapper.java', 'FeeRepository.java', 'data.sql'],
+      text: B('The tables are the ones that you already know. A fee has the number of its member, so the SELECT also takes the name from `member`. `findAll` passes a `FeeRowMapper` to `query`. In your IDE, put a breakpoint inside `mapRow` and run it with Debug: count how many times it stops.', 'Las tablas son las que ya conocés. Una cuota tiene el número de su socio, así que el SELECT trae además el nombre, de `member`. `findAll` le pasa un `FeeRowMapper` a `query`. En tu IDE, poné un breakpoint adentro de `mapRow` y correlo con Debug: contá cuántas veces se detiene.'),
+      open: ['FeeRepository.java', 'FeeRowMapper.java', 'schema.sql', 'data.sql'],
       predict: B('`FeeRowMapper` has no loop and no list. Where will the list of three come from?', '`FeeRowMapper` no tiene ningún recorrido ni ninguna lista. ¿De dónde va a salir la lista de tres?'),
       scene: 0,
       run: 'oneObjectPerRow',
       see: [
-        T('One `Fee` for each row, in the order of the SELECT.', 'Un `Fee` por cada fila, en el orden del SELECT.', 'Fee[id=1, member=Ana, amount=30]', 'Fee[id=2, member=Ana, amount=20]', 'Fee[id=3, member=Bruno, amount=30]', 'Objects: 3'),
+        T('One `Fee` for each row, in the order of the SELECT.', 'Una `Fee` por cada fila, en el orden del SELECT.', 'Fee[id=1, member=Ana, amount=50]', 'Fee[id=2, member=Ana, amount=30]', 'Fee[id=3, member=Bruno, amount=50]', 'Objects: 3'),
         I('It stops three times in `mapRow`, once for each row.', 'Se detiene tres veces en `mapRow`, una por cada fila.'),
       ],
       why: B('`JdbcTemplate` goes through the result, calls `mapRow` on each row and puts what it returns in a list. You wrote only what is particular to `Fee`.', '`JdbcTemplate` recorre el resultado, llama a `mapRow` en cada fila y pone lo que devuelve en una lista. Vos escribiste solo lo que es propio de `Fee`.'),
@@ -143,8 +144,8 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       predict: B('Will you get a list with one fee, or the fee?', '¿Te va a dar una lista con una cuota, o la cuota?'),
       scene: 0,
       run: 'sameMapperOneRow',
-      see: [T('The fee, with no list around it.', 'La cuota, sin una lista alrededor.', 'Fee[id=3, member=Bruno, amount=30]')],
-      why: B('The mapper turns a row into a `Fee`, and does not know how many rows there are. The method that you call decides whether you get a list or an object.', 'El mapper convierte una fila en un `Fee`, y no sabe cuántas filas hay. El método que llamás decide si te da una lista o un objeto.'),
+      see: [T('The fee, with no list around it.', 'La cuota, sin una lista alrededor.', 'Fee[id=3, member=Bruno, amount=50]')],
+      why: B('The mapper turns a row into a `Fee`, and does not know how many rows there are. The method that you call decides whether you get a list or an object.', 'El mapper convierte una fila en una `Fee`, y no sabe cuántas filas hay. El método que llamás decide si te da una lista o un objeto.'),
       limit: B('`queryForObject` expects exactly one row. For a search that can bring none or several, use `query`.', '`queryForObject` espera exactamente una fila. Para una búsqueda que puede traer ninguna o varias, usá `query`.'),
     },
     {
@@ -165,12 +166,12 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       predict: B('Three rows come in. What will come out, and how many objects will it be?', 'Entran tres filas. ¿Qué va a salir, y cuántos objetos van a ser?'),
       scene: 1,
       run: 'oneForTheWholeResult',
-      see: [T('One `Map`, with the two fees of Ana added up.', 'Un solo `Map`, con las dos cuotas de Ana sumadas.', '{Ana=50, Bruno=30}')],
+      see: [T('One `Map`, with the two fees of Ana added up.', 'Un solo `Map`, con las dos cuotas de Ana sumadas.', '{Ana=80, Bruno=50}')],
       why: B('The callback received the whole `ResultSet`, so it could remember what it read in one row when it reached the next one. `query` returned what `extractData` returned.', 'El callback recibió el `ResultSet` entero, así que pudo acordarse de lo que leyó en una fila al llegar a la siguiente. `query` devolvió lo que devolvió `extractData`.'),
-      limit: B('For a sum, the database can also do it, with `group by`. The extractor is worth it when the object is one that SQL cannot give you, such as a member with the list of their fees inside.', 'Una suma también la puede hacer la base, con `group by`. El extractor vale la pena cuando el objeto es uno que SQL no te puede dar, como un socio con la lista de sus cuotas adentro.'),
+      limit: B('For a sum, the database can also do it, with `group by`. The extractor is worth it when SQL cannot give you the object that you want, such as a member with the list of their fees inside.', 'Una suma también la puede hacer la base, con `group by`. El extractor vale la pena cuando el objeto es uno que SQL no te puede dar, como un socio con la lista de sus cuotas adentro.'),
       change: {
-        text: B('In `TotalByMember`, write `if` in the place of `while` and run it again.', 'En `TotalByMember`, escribí `if` en lugar de `while` y volvé a correr.'),
-        result: B('It prints `{Ana=30}` and ends with `FAILED`. Your code moved to the first row and stopped there: in an extractor, nobody moves on for you.', 'Imprime `{Ana=30}` y termina con `FAILED`. Tu código pasó a la primera fila y se quedó ahí: en un extractor, nadie avanza por vos.'),
+        text: B('In `TotalByMember`, write `if` instead of `while` and run it again.', 'En `TotalByMember`, escribí `if` en lugar de `while` y volvé a correr.'),
+        result: B('It prints `{Ana=50}` and ends with `FAILED`. Your code moved to the first row and stopped there: in an extractor, nobody moves on for you.', 'Imprime `{Ana=50}` y termina con `FAILED`. Tu código pasó a la primera fila y se quedó ahí: en un extractor, nadie avanza por vos.'),
         covered: 'ifInsteadOfWhile',
       },
     },
@@ -181,19 +182,20 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
       predict: B('`export` does not store the result of `query` in any variable. Could it?', '`export` no guarda en ninguna variable el resultado de `query`. ¿Podría?'),
       scene: 2,
       run: 'nothingComesBack',
-      see: [T('A line for each row, written by the callback.', 'Una línea por fila, escrita por el callback.', '1;Ana;30', '2;Ana;20', '3;Bruno;30')],
+      see: [T('A line for each row, written by the callback.', 'Una línea por fila, escrita por el callback.', '1;Ana;50', '2;Ana;30', '3;Bruno;50')],
       why: B('It could not: with this callback, `query` is `void`. Everything useful happens inside the callback, while its row is there.', 'No podría: con este callback, `query` es `void`. Todo lo útil pasa adentro del callback, mientras tiene su fila.'),
       limit: B('The braces matter. A lambda of one line without them, such as `rs -> list.add(1)`, could be an extractor or a handler, and the compiler answers `reference to query is ambiguous`.', 'Las llaves importan. Una lambda de una línea sin ellas, como `rs -> list.add(1)`, podría ser un extractor o un handler, y el compilador contesta `reference to query is ambiguous`.'),
     },
     {
       title: B('A `next()` too many', 'Un `next()` de más'),
-      text: B('Somebody copied the loop of the extractor into a `RowCallbackHandler`. The callback keeps the `id` of each fee that it reads. In the drawing, choose the same case.', 'Alguien copió el recorrido del extractor en un `RowCallbackHandler`. El callback guarda el `id` de cada cuota que lee. En el dibujo, elegí el mismo caso.'),
+      text: B('Somebody copied the loop of the extractor into a `RowCallbackHandler`. The callback keeps the `id` of each fee that it reads.', 'Alguien copió el recorrido del extractor en un `RowCallbackHandler`. El callback guarda el `id` de cada cuota que lee.'),
       open: ['CallbacksTest.java'],
       predict: B('Will it read each fee once, several times, or will one be missing?', '¿Va a leer cada cuota una vez, varias veces, o va a faltar alguna?'),
+      beside: { scene: 2, beat: 0 },
       scene: 2,
       run: 'extraNext',
       see: [T('Fee 1 is missing, and nothing failed.', 'Falta la cuota 1, y no falló nada.', 'Fees seen: [2, 3]')],
-      why: B('`JdbcTemplate` had already called `next()` and was standing on fee 1. The first thing that the callback did was move to fee 2.', '`JdbcTemplate` ya había llamado a `next()` y estaba parado en la cuota 1. Lo primero que hizo el callback fue pasar a la cuota 2.'),
+      why: B('`JdbcTemplate` had already called `next()` and was standing on fee 1. The first thing that the callback did was move to fee 2. To see it in the drawing beside, choose "the same, with rs.next()".', '`JdbcTemplate` ya había llamado a `next()` y estaba parado en la cuota 1. Lo primero que hizo el callback fue pasar a la cuota 2. Para verlo en el dibujo de al lado, elegí «el mismo, con rs.next()».'),
       limit: B('The loop is right, but in the other callback. The rule: whoever receives one row does not move; whoever receives the whole result does.', 'El recorrido está bien, pero en el otro callback. La regla: el que recibe una fila no avanza; el que recibe el resultado entero, sí.'),
     },
     {
@@ -287,16 +289,16 @@ SPRING_LESSON('jdbc-callbacks', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label
     Q(
       B('A query brings several bookings for each court. You want `query` to return a single `Map`, with the bookings of each court. What do you pass to it?', 'Una consulta trae varias reservas de cada cancha. Querés que `query` devuelva un solo `Map`, con las reservas de cada cancha. ¿Qué le pasás?'),
       [
-        B('A `ResultSetExtractor`, which fills the `Map` as it goes through the rows', 'Un `ResultSetExtractor`, que llena el `Map` mientras recorre las filas'),
         B('A `RowMapper` that returns a `Map`, because `query` joins them all into one', 'Un `RowMapper` que devuelve un `Map`, porque `query` los junta a todos en uno'),
         B('A `RowCallbackHandler`, because `query` returns what it kept from each row', 'Un `RowCallbackHandler`, porque `query` devuelve lo que guardó de cada fila'),
+        B('A `ResultSetExtractor`, which fills the `Map` as it goes through the rows', 'Un `ResultSetExtractor`, que llena el `Map` mientras recorre las filas'),
       ],
-      0,
+      2,
       B('One object made from many rows is the job of the extractor: it sees them all in the same call, and `query` returns that object.', 'Un objeto armado con muchas filas es trabajo del extractor: las ve todas en la misma llamada, y `query` devuelve ese objeto.'),
       [
-        null,
         B('`query` puts them in a list, one for each row, and joins nothing: you would get as many small `Map` objects as bookings.', '`query` los pone en una lista, uno por fila, y no junta nada: te quedarían tantos `Map` chiquitos como reservas.'),
         B('It could fill a `Map` of yours, but you would have to look for it there: with that callback, `query` is `void`.', 'Podría llenar un `Map` tuyo, pero lo tendrías que ir a buscar ahí: con ese callback, `query` es `void`.'),
+        null,
       ],
       tip(
         2,
@@ -334,13 +336,13 @@ window.SPRING_CODE['jdbc-callbacks'] = {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
    "from": 27,
    "to": 37,
-   "text": "/** RowMapper: three rows, a list of three objects. */\n@Test\n@Order(1)\nvoid oneObjectPerRow() {\n    List<Fee> all = fees.findAll();\n\n    all.forEach(System.out::println);\n    System.out.println(\"Objects: \" + all.size());\n\n    assertEquals(List.of(new Fee(1, \"Ana\", 30), new Fee(2, \"Ana\", 20), new Fee(3, \"Bruno\", 30)), all);\n}"
+   "text": "/** RowMapper: three rows, a list of three objects. */\n@Test\n@Order(1)\nvoid oneObjectPerRow() {\n    List<Fee> all = fees.findAll();\n\n    all.forEach(System.out::println);\n    System.out.println(\"Objects: \" + all.size());\n\n    assertEquals(List.of(new Fee(1, \"Ana\", 50), new Fee(2, \"Ana\", 30), new Fee(3, \"Bruno\", 50)), all);\n}"
   },
   "sameMapperOneRow": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
    "from": 39,
    "to": 48,
-   "text": "/** The same RowMapper, for a query that brings only one row. */\n@Test\n@Order(2)\nvoid sameMapperOneRow() {\n    Fee fee = jdbc.queryForObject(\"select id, member, amount from FEE where id = ?\", new FeeRowMapper(), 3);\n\n    System.out.println(fee);\n\n    assertEquals(new Fee(3, \"Bruno\", 30), fee);\n}"
+   "text": "/** The same RowMapper, for a query that brings only one row. */\n@Test\n@Order(2)\nvoid sameMapperOneRow() {\n    Fee fee = jdbc.queryForObject(FeeRepository.FEES + \" WHERE fee.id = ?\", new FeeRowMapper(), 3);\n\n    System.out.println(fee);\n\n    assertEquals(new Fee(3, \"Bruno\", 50), fee);\n}"
   },
   "lambdaMapper": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
@@ -352,19 +354,19 @@ window.SPRING_CODE['jdbc-callbacks'] = {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
    "from": 62,
    "to": 71,
-   "text": "/** ResultSetExtractor: three rows, one object. */\n@Test\n@Order(4)\nvoid oneForTheWholeResult() {\n    Map<String, Integer> total = fees.totalByMember();\n\n    System.out.println(total);\n\n    assertEquals(Map.of(\"Ana\", 50, \"Bruno\", 30), total);\n}"
+   "text": "/** ResultSetExtractor: three rows, one object. */\n@Test\n@Order(4)\nvoid oneForTheWholeResult() {\n    Map<String, Integer> total = fees.totalByMember();\n\n    System.out.println(total);\n\n    assertEquals(Map.of(\"Ana\", 80, \"Bruno\", 50), total);\n}"
   },
   "ifInsteadOfWhile": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
    "from": 125,
    "to": 138,
-   "text": "/** An extractor that moves to the next row only once. */\n@Test\nvoid ifInsteadOfWhile() {\n    Map<String, Integer> total = jdbc.query(FeeRepository.ALL, rs -> {\n        if (rs.next()) {\n            return Map.of(rs.getString(\"member\"), rs.getInt(\"amount\"));\n        }\n        return Map.of();\n    });\n\n    System.out.println(total);\n\n    assertEquals(Map.of(\"Ana\", 30), total);\n}"
+   "text": "/** An extractor that moves to the next row only once. */\n@Test\nvoid ifInsteadOfWhile() {\n    Map<String, Integer> total = jdbc.query(FeeRepository.ALL, rs -> {\n        if (rs.next()) {\n            return Map.of(rs.getString(\"member\"), rs.getInt(\"amount\"));\n        }\n        return Map.of();\n    });\n\n    System.out.println(total);\n\n    assertEquals(Map.of(\"Ana\", 50), total);\n}"
   },
   "nothingComesBack": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
    "from": 73,
    "to": 82,
-   "text": "/** RowCallbackHandler: each row is written, and query returns nothing. */\n@Test\n@Order(5)\nvoid nothingComesBack() {\n    fees.export(System.out);\n\n    ByteArrayOutputStream copy = new ByteArrayOutputStream();\n    fees.export(new PrintStream(copy));\n    assertEquals(List.of(\"1;Ana;30\", \"2;Ana;20\", \"3;Bruno;30\"), copy.toString().lines().toList());\n}"
+   "text": "/** RowCallbackHandler: each row is written, and query returns nothing. */\n@Test\n@Order(5)\nvoid nothingComesBack() {\n    fees.export(System.out);\n\n    ByteArrayOutputStream copy = new ByteArrayOutputStream();\n    fees.export(new PrintStream(copy));\n    assertEquals(List.of(\"1;Ana;50\", \"2;Ana;30\", \"3;Bruno;50\"), copy.toString().lines().toList());\n}"
   },
   "extraNext": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
@@ -380,21 +382,25 @@ window.SPRING_CODE['jdbc-callbacks'] = {
   }
  },
  "files": {
+  "FeeRepository.java": {
+   "file": "lab25/src/main/java/club/lab25/FeeRepository.java",
+   "text": "package club.lab25;\n\nimport java.io.PrintStream;\nimport java.util.List;\nimport java.util.Map;\nimport org.springframework.jdbc.core.JdbcTemplate;\n\n/** The same SELECT, with three callbacks. */\npublic class FeeRepository {\n\n    /** Each fee, with the name of its member: the column is called \"member\" in the result. */\n    static final String FEES = \"SELECT fee.id, member.name AS member, fee.amount\"\n            + \" FROM fee JOIN member ON member.id = fee.member_id\";\n\n    static final String ALL = FEES + \" ORDER BY fee.id\";\n\n    private final JdbcTemplate jdbc;\n\n    public FeeRepository(JdbcTemplate jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    /** RowMapper: a list with one object for each row. */\n    public List<Fee> findAll() {\n        return jdbc.query(ALL, new FeeRowMapper());\n    }\n\n    /** ResultSetExtractor: one object for the whole result. */\n    public Map<String, Integer> totalByMember() {\n        return jdbc.query(ALL, new TotalByMember());\n    }\n\n    /** RowCallbackHandler: something is done with each row, and nothing comes back. */\n    public void export(PrintStream out) {\n        jdbc.query(ALL, rs -> {\n            out.println(rs.getInt(\"id\") + \";\" + rs.getString(\"member\") + \";\" + rs.getInt(\"amount\"));\n        });\n    }\n}\n"
+  },
   "FeeRowMapper.java": {
    "file": "lab25/src/main/java/club/lab25/FeeRowMapper.java",
    "text": "package club.lab25;\n\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport org.springframework.jdbc.core.RowMapper;\n\n/** One row in, one Fee out. JdbcTemplate calls it once for each row. */\npublic class FeeRowMapper implements RowMapper<Fee> {\n\n    @Override\n    public Fee mapRow(ResultSet rs, int rowNum) throws SQLException {\n        return new Fee(rs.getInt(\"id\"), rs.getString(\"member\"), rs.getInt(\"amount\"));\n    }\n}\n"
   },
-  "FeeRepository.java": {
-   "file": "lab25/src/main/java/club/lab25/FeeRepository.java",
-   "text": "package club.lab25;\n\nimport java.io.PrintStream;\nimport java.util.List;\nimport java.util.Map;\nimport org.springframework.jdbc.core.JdbcTemplate;\n\n/** The same SELECT, with three callbacks. */\npublic class FeeRepository {\n\n    static final String ALL = \"select id, member, amount from FEE order by id\";\n\n    private final JdbcTemplate jdbc;\n\n    public FeeRepository(JdbcTemplate jdbc) {\n        this.jdbc = jdbc;\n    }\n\n    /** RowMapper: a list with one object for each row. */\n    public List<Fee> findAll() {\n        return jdbc.query(ALL, new FeeRowMapper());\n    }\n\n    /** ResultSetExtractor: one object for the whole result. */\n    public Map<String, Integer> totalByMember() {\n        return jdbc.query(ALL, new TotalByMember());\n    }\n\n    /** RowCallbackHandler: something is done with each row, and nothing comes back. */\n    public void export(PrintStream out) {\n        jdbc.query(ALL, rs -> {\n            out.println(rs.getInt(\"id\") + \";\" + rs.getString(\"member\") + \";\" + rs.getInt(\"amount\"));\n        });\n    }\n}\n"
+  "schema.sql": {
+   "file": "lab25/src/main/resources/schema.sql",
+   "text": "-- The tables of the club.\nCREATE TABLE member (\n    id   INT PRIMARY KEY,\n    name VARCHAR(50) NOT NULL\n);\n\nCREATE TABLE fee (\n    id        INT PRIMARY KEY,\n    member_id INT NOT NULL REFERENCES member (id),\n    amount    INT NOT NULL,\n    paid      BOOLEAN DEFAULT FALSE NOT NULL\n);\n\nCREATE TABLE payment (\n    id     INT PRIMARY KEY,\n    fee_id INT NOT NULL REFERENCES fee (id),\n    amount INT NOT NULL\n);\n\nCREATE TABLE booking (\n    id        INT PRIMARY KEY,\n    member_id INT NOT NULL REFERENCES member (id),\n    court     INT NOT NULL\n);\n"
   },
   "data.sql": {
    "file": "lab25/src/main/resources/data.sql",
-   "text": "insert into FEE (id, member, amount) values (1, 'Ana', 30);\ninsert into FEE (id, member, amount) values (2, 'Ana', 20);\ninsert into FEE (id, member, amount) values (3, 'Bruno', 30);\n"
+   "text": "-- Three members. Ana owes two fees and Bruno one; Carla owes nothing. Nobody paid yet.\nINSERT INTO member (id, name) VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Carla');\n\nINSERT INTO fee (id, member_id, amount) VALUES (1, 1, 50), (2, 1, 30), (3, 2, 50);\n\nINSERT INTO booking (id, member_id, court) VALUES (1, 1, 2), (2, 3, 1);\n"
   },
   "CallbacksTest.java": {
    "file": "lab25/src/test/java/club/lab25/CallbacksTest.java",
-   "text": "package club.lab25;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport java.io.ByteArrayOutputStream;\nimport java.io.PrintStream;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.jdbc.core.RowMapper;\nimport org.springframework.test.context.junit.jupiter.SpringJUnitConfig;\n\n@SpringJUnitConfig(ClubConfig.class)\nclass CallbacksTest {\n\n    @Autowired\n    FeeRepository fees;\n\n    @Autowired\n    JdbcTemplate jdbc;\n\n    /** RowMapper: three rows, a list of three objects. */\n    @Test\n    @Order(1)\n    void oneObjectPerRow() {\n        List<Fee> all = fees.findAll();\n\n        all.forEach(System.out::println);\n        System.out.println(\"Objects: \" + all.size());\n\n        assertEquals(List.of(new Fee(1, \"Ana\", 30), new Fee(2, \"Ana\", 20), new Fee(3, \"Bruno\", 30)), all);\n    }\n\n    /** The same RowMapper, for a query that brings only one row. */\n    @Test\n    @Order(2)\n    void sameMapperOneRow() {\n        Fee fee = jdbc.queryForObject(\"select id, member, amount from FEE where id = ?\", new FeeRowMapper(), 3);\n\n        System.out.println(fee);\n\n        assertEquals(new Fee(3, \"Bruno\", 30), fee);\n    }\n\n    /** A RowMapper written as a lambda. Its second parameter is the number of the row. */\n    @Test\n    @Order(3)\n    void lambdaMapper() {\n        List<String> lines = jdbc.query(FeeRepository.ALL,\n                (rs, rowNum) -> \"row \" + rowNum + \": \" + rs.getString(\"member\"));\n\n        lines.forEach(System.out::println);\n\n        assertEquals(List.of(\"row 0: Ana\", \"row 1: Ana\", \"row 2: Bruno\"), lines);\n    }\n\n    /** ResultSetExtractor: three rows, one object. */\n    @Test\n    @Order(4)\n    void oneForTheWholeResult() {\n        Map<String, Integer> total = fees.totalByMember();\n\n        System.out.println(total);\n\n        assertEquals(Map.of(\"Ana\", 50, \"Bruno\", 30), total);\n    }\n\n    /** RowCallbackHandler: each row is written, and query returns nothing. */\n    @Test\n    @Order(5)\n    void nothingComesBack() {\n        fees.export(System.out);\n\n        ByteArrayOutputStream copy = new ByteArrayOutputStream();\n        fees.export(new PrintStream(copy));\n        assertEquals(List.of(\"1;Ana;30\", \"2;Ana;20\", \"3;Bruno;30\"), copy.toString().lines().toList());\n    }\n\n    /** A RowCallbackHandler that calls next(), which is not its job. */\n    @Test\n    @Order(6)\n    void extraNext() {\n        List<Integer> seen = new ArrayList<>();\n        jdbc.query(FeeRepository.ALL, rs -> {\n            while (rs.next()) {\n                seen.add(rs.getInt(\"id\"));\n            }\n        });\n\n        System.out.println(\"Fees seen: \" + seen);\n\n        assertEquals(List.of(2, 3), seen);\n    }\n\n    /** The same SELECT, and how many times JdbcTemplate calls each callback. */\n    @Test\n    @Order(7)\n    void howManyCalls() {\n        AtomicInteger mapper = new AtomicInteger();\n        AtomicInteger extractor = new AtomicInteger();\n        AtomicInteger handler = new AtomicInteger();\n\n        jdbc.query(FeeRepository.ALL, (rs, rowNum) -> mapper.incrementAndGet());\n        jdbc.query(FeeRepository.ALL, rs -> {\n            return extractor.incrementAndGet();\n        });\n        jdbc.query(FeeRepository.ALL, rs -> {\n            handler.incrementAndGet();\n        });\n\n        System.out.println(\"RowMapper: \" + mapper);\n        System.out.println(\"ResultSetExtractor: \" + extractor);\n        System.out.println(\"RowCallbackHandler: \" + handler);\n\n        assertEquals(3, mapper.get());\n        assertEquals(1, extractor.get());\n        assertEquals(3, handler.get());\n    }\n\n    /** An extractor that moves to the next row only once. */\n    @Test\n    void ifInsteadOfWhile() {\n        Map<String, Integer> total = jdbc.query(FeeRepository.ALL, rs -> {\n            if (rs.next()) {\n                return Map.of(rs.getString(\"member\"), rs.getInt(\"amount\"));\n            }\n            return Map.of();\n        });\n\n        System.out.println(total);\n\n        assertEquals(Map.of(\"Ana\", 30), total);\n    }\n}\n"
+   "text": "package club.lab25;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\n\nimport java.io.ByteArrayOutputStream;\nimport java.io.PrintStream;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.jdbc.core.JdbcTemplate;\nimport org.springframework.jdbc.core.RowMapper;\nimport org.springframework.test.context.junit.jupiter.SpringJUnitConfig;\n\n@SpringJUnitConfig(ClubConfig.class)\nclass CallbacksTest {\n\n    @Autowired\n    FeeRepository fees;\n\n    @Autowired\n    JdbcTemplate jdbc;\n\n    /** RowMapper: three rows, a list of three objects. */\n    @Test\n    @Order(1)\n    void oneObjectPerRow() {\n        List<Fee> all = fees.findAll();\n\n        all.forEach(System.out::println);\n        System.out.println(\"Objects: \" + all.size());\n\n        assertEquals(List.of(new Fee(1, \"Ana\", 50), new Fee(2, \"Ana\", 30), new Fee(3, \"Bruno\", 50)), all);\n    }\n\n    /** The same RowMapper, for a query that brings only one row. */\n    @Test\n    @Order(2)\n    void sameMapperOneRow() {\n        Fee fee = jdbc.queryForObject(FeeRepository.FEES + \" WHERE fee.id = ?\", new FeeRowMapper(), 3);\n\n        System.out.println(fee);\n\n        assertEquals(new Fee(3, \"Bruno\", 50), fee);\n    }\n\n    /** A RowMapper written as a lambda. Its second parameter is the number of the row. */\n    @Test\n    @Order(3)\n    void lambdaMapper() {\n        List<String> lines = jdbc.query(FeeRepository.ALL,\n                (rs, rowNum) -> \"row \" + rowNum + \": \" + rs.getString(\"member\"));\n\n        lines.forEach(System.out::println);\n\n        assertEquals(List.of(\"row 0: Ana\", \"row 1: Ana\", \"row 2: Bruno\"), lines);\n    }\n\n    /** ResultSetExtractor: three rows, one object. */\n    @Test\n    @Order(4)\n    void oneForTheWholeResult() {\n        Map<String, Integer> total = fees.totalByMember();\n\n        System.out.println(total);\n\n        assertEquals(Map.of(\"Ana\", 80, \"Bruno\", 50), total);\n    }\n\n    /** RowCallbackHandler: each row is written, and query returns nothing. */\n    @Test\n    @Order(5)\n    void nothingComesBack() {\n        fees.export(System.out);\n\n        ByteArrayOutputStream copy = new ByteArrayOutputStream();\n        fees.export(new PrintStream(copy));\n        assertEquals(List.of(\"1;Ana;50\", \"2;Ana;30\", \"3;Bruno;50\"), copy.toString().lines().toList());\n    }\n\n    /** A RowCallbackHandler that calls next(), which is not its job. */\n    @Test\n    @Order(6)\n    void extraNext() {\n        List<Integer> seen = new ArrayList<>();\n        jdbc.query(FeeRepository.ALL, rs -> {\n            while (rs.next()) {\n                seen.add(rs.getInt(\"id\"));\n            }\n        });\n\n        System.out.println(\"Fees seen: \" + seen);\n\n        assertEquals(List.of(2, 3), seen);\n    }\n\n    /** The same SELECT, and how many times JdbcTemplate calls each callback. */\n    @Test\n    @Order(7)\n    void howManyCalls() {\n        AtomicInteger mapper = new AtomicInteger();\n        AtomicInteger extractor = new AtomicInteger();\n        AtomicInteger handler = new AtomicInteger();\n\n        jdbc.query(FeeRepository.ALL, (rs, rowNum) -> mapper.incrementAndGet());\n        jdbc.query(FeeRepository.ALL, rs -> {\n            return extractor.incrementAndGet();\n        });\n        jdbc.query(FeeRepository.ALL, rs -> {\n            handler.incrementAndGet();\n        });\n\n        System.out.println(\"RowMapper: \" + mapper);\n        System.out.println(\"ResultSetExtractor: \" + extractor);\n        System.out.println(\"RowCallbackHandler: \" + handler);\n\n        assertEquals(3, mapper.get());\n        assertEquals(1, extractor.get());\n        assertEquals(3, handler.get());\n    }\n\n    /** An extractor that moves to the next row only once. */\n    @Test\n    void ifInsteadOfWhile() {\n        Map<String, Integer> total = jdbc.query(FeeRepository.ALL, rs -> {\n            if (rs.next()) {\n                return Map.of(rs.getString(\"member\"), rs.getInt(\"amount\"));\n            }\n            return Map.of();\n        });\n\n        System.out.println(total);\n\n        assertEquals(Map.of(\"Ana\", 50), total);\n    }\n}\n"
   },
   "TotalByMember.java": {
    "file": "lab25/src/main/java/club/lab25/TotalByMember.java",

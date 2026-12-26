@@ -83,12 +83,18 @@ class AutoConfigurationTest {
     void withoutDatabase() {
         var resources = new DefaultResourceLoader(new FilteredClassLoader("org.h2"));
         try (var context = new SpringApplication(resources, ClubApplication.class).run()) {
-            String reason = entry(ConditionEvaluationReport.get(context.getBeanFactory()), EMBEDDED).get(1).strip();
+            var report = ConditionEvaluationReport.get(context.getBeanFactory());
+            String whole = entry(report, DataSourceAutoConfiguration.class.getName()).get(0);
+            List<String> inside = entry(report, EMBEDDED);
 
-            System.out.println(reason);
+            System.out.println(whole);
+            System.out.println(inside.get(0));
+            System.out.println(inside.get(1));
             DATABASE_BEANS.forEach(bean -> System.out.println(bean + ": " + declaredBy(context, bean)));
 
-            assertEquals("EmbeddedDataSource did not find embedded database", reason);
+            assertEquals("DataSourceAutoConfiguration: true", whole);
+            assertEquals("EmbeddedDatabaseConfiguration: false", inside.get(0));
+            assertEquals("  EmbeddedDataSource did not find embedded database", inside.get(1));
             DATABASE_BEANS.forEach(bean -> assertFalse(context.containsBean(bean)));
         }
     }
@@ -98,12 +104,18 @@ class AutoConfigurationTest {
     @Order(4)
     void withDatabase() {
         try (var context = SpringApplication.run(ClubApplication.class)) {
-            String reason = entry(ConditionEvaluationReport.get(context.getBeanFactory()), EMBEDDED).get(1).strip();
+            var report = ConditionEvaluationReport.get(context.getBeanFactory());
+            String whole = entry(report, DataSourceAutoConfiguration.class.getName()).get(0);
+            List<String> inside = entry(report, EMBEDDED);
 
-            System.out.println(reason);
+            System.out.println(whole);
+            System.out.println(inside.get(0));
+            System.out.println(inside.get(1));
             DATABASE_BEANS.forEach(bean -> System.out.println(bean + ": " + declaredBy(context, bean)));
 
-            assertEquals("EmbeddedDataSource found embedded database H2", reason);
+            assertEquals("DataSourceAutoConfiguration: true", whole);
+            assertEquals("EmbeddedDatabaseConfiguration: true", inside.get(0));
+            assertEquals("  EmbeddedDataSource found embedded database H2", inside.get(1));
             assertEquals("EmbeddedDataSourceConfiguration", declaredBy(context, "dataSource"));
             assertEquals("JdbcTemplateConfiguration", declaredBy(context, "jdbcTemplate"));
             assertEquals("DataSourceTransactionManagerAutoConfiguration", declaredBy(context, "transactionManager"));

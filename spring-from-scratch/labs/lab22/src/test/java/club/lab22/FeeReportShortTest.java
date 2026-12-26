@@ -12,7 +12,7 @@ class FeeReportShortTest {
     @Autowired
     FeeReport report;
 
-    /** The same request in one line: the extension and the recipe together. */
+    /** The same request in one line: the extension and the configuration together. */
     @Test
     void shortForm() {
         System.out.println("Owed: " + report.owed());

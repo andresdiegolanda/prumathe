@@ -20,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class BookingController {
 
     private final BookingRepository bookings;
+    private final CallLog calls;
 
-    public BookingController(BookingRepository bookings) {
+    public BookingController(BookingRepository bookings, CallLog calls) {
         this.bookings = bookings;
+        this.calls = calls;
     }
 
     @GetMapping
@@ -33,6 +35,7 @@ public class BookingController {
     /** 200 with the booking, or 404 if it is not there. */
     @GetMapping("/{id}")
     public ResponseEntity<Booking> one(@PathVariable int id) {
+        calls.record();
         return ResponseEntity.of(bookings.findById(id));
     }
 

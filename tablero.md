@@ -11,8 +11,6 @@ Las columnas:
 
 ## En curso
 
-- [ ] **Curso nuevo: Spring desde cero, la base de conceptos que cubre la guía del examen Spring Professional Develop (2V0-72.22)**: Tamaño grande, con commit y push autorizados al terminar cada parte. La propuesta está aprobada: el índice, con el formato del curso de Kafka, en la carpeta `spring-from-scratch/`; un kit Maven que se abre en un IDE y fija la versión de Spring que nombra la guía del examen; sin ficha del examen ni exámenes de práctica adentro del curso. Se construye entero sin paradas de aprobación y se publica unidad por unidad: primero la base, que es el kit, el motor y las lecciones de muestra. Qué lleva un cambio de ese tamaño está en [`metodo/arranque.md`](metodo/arranque.md). **Andrés**
-
 ## Para empezar
 
 - [ ] **Java SE 21 Developer: en Lectura y en Proyector, en una ventana chica, la lupa del panorama tapa su pieza**: a 1024 por 768, de 199 paradas, pasa en Proyector en 45 en español y en 13 en inglés, y en Lectura en 8 y en 6; antes eran 160, 110, 41 y 40. Abierta a mano queda un solo paso, en Lectura en español, el primero de la lupa del programa entero, y ningún globo tapa ya su pieza. En las que quedan, el dibujo con su letra más chica a 9 px y la pieza no entran juntos en la escena: en Proyector en español el encabezado ocupa tres renglones y le deja 482 px de alto. Queda abierta porque lo que falta pide cambiar el motor que comparten los cursos, el alto de ese encabezado o la cámara, y medirlo en todos ([`metodo/aprendizaje/interfaz.md`](metodo/aprendizaje/interfaz.md)). **Andrés**
@@ -76,6 +74,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Curso nuevo: Spring desde cero (26/12)**: publicado como 1.0.0, con el kit 0.1.0. Cambio grande, con commit y push. Son 58 lecciones con su laboratorio, el panorama y la página "Qué es Spring", y cada uno de los 53 puntos de la guía del examen Spring Professional Develop (2V0-72.22) tiene su lección. La [revisión](reviews/2026-12-26-spring-from-scratch-v1.0.0.md) dice qué se corrigió y qué no se verificó, y [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md), qué se corrió. **Andrés**
 - [x] **Kafka: schemas y Connect en lenguaje claro, y el panorama desde cada lección (26/12)**: Kafka 2.19.0, kit sin cambios. Cambio mediano; el commit y el push van aparte. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: los términos del examen en inglés, la evidencia en el disco y los datos de ejemplo (25/12)**: Kafka 2.18.0, kit sin cambios. Cambio mediano; el commit y el push van aparte. El español del curso deja en inglés los términos del examen, 22 pasos de los laboratorios tienen "Ver la evidencia" y los 30 pasos con `seed` dicen qué escriben. Los textos del visor y dos títulos tienen su propia card. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: una pista en cada pregunta de los controles (25/12)**: Kafka 2.17.0, kit sin cambios. Cambio mediano; el commit y el push van aparte. 103 animaciones para las 108 preguntas: muestran el mecanismo, se cortan antes de la respuesta y siguen hasta el final al acertar. Los otros cursos no tienen pistas. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**

@@ -137,10 +137,13 @@ window.CourseVisuals = (() => {
   function pill(x, y, w, label, color = C.mint) {
     return `<g data-box=""><rect x="${x}" y="${y}" width="${w}" height="29" rx="14" fill="${color}"/>${txt(x + w / 2, y + 19, label, 12, C.ink, 'middle')}</g>`;
   }
-  // A short tag, as wide as its text.
+  // About how wide a text is in the letter of the page, with a little to spare: an i is not an m.
+  const widthOf = (s, size) =>
+    Math.ceil([...String(s)].reduce((n, c) => n + (/[iljtfrI.,:;'|!()[\] ]/.test(c) ? 0.37 : /[mwMW@%]/.test(c) ? 0.94 : /[A-Z]/.test(c) ? 0.71 : 0.6), 0) * size);
+  // A short tag, as wide as its text, with the edge of its color.
   function chip(x, y, label, color = C.mint, ink = C.ink) {
-    const w = 18 + String(label).length * 6.9;
-    return `<g data-box=""><rect x="${x}" y="${y}" width="${w}" height="22" rx="11" fill="${color}"/>${txt(x + w / 2, y + 15, label, 11, ink, 'middle')}</g>`;
+    const w = 18 + widthOf(label, 11), edge = { [C.mint]: C.green, [C.amber]: C.orange, [C.lilac]: C.purple, [C.sky]: C.blue, [C.fail]: C.red, [C.ghost]: C.red }[color] || C.line;
+    return `<g data-box=""><rect x="${x}" y="${y}" width="${w}" height="22" rx="11" fill="${color}" stroke="${edge}"/>${txt(x + w / 2, y + 15, label, 11, ink, 'middle')}</g>`;
   }
   function zone(x, y, w, h, title, color = C.line) {
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${C.panel}" fill-opacity="0.55" stroke="${color}" stroke-dasharray="6 6"/>${title ? txt(x + 14, y + 20, title, 11, C.muted, 'start', 'letter-spacing="1.2" font-weight="700"') : ''}`;
@@ -164,8 +167,15 @@ window.CourseVisuals = (() => {
 
   /* The moments, on top of every drawing: at startup the context is built; on a call, a call goes
      through what Spring put in front. now is 'start', 'call' or 'stop': at shutdown the context closes
-     and gives notice to its beans. The third one is drawn only in a scene that happens then. */
-  function moment(now) {
+     and gives notice to its beans. The third one is drawn only in a scene that happens then. A scene
+     outside of the life of the container, as when the project is built, says its own moment: any
+     other text, short, alone in the mark; about is what whoever selects it reads. */
+  function moment(now, about = '') {
+    if (!['start', 'call', 'stop'].includes(now)) {
+      const w = 30 + widthOf(now, 12);
+      details.moment = about || now;
+      return `<g data-box="" data-moment="own" class="selectable" tabindex="0" role="button" aria-label="${t('The moment', 'El momento')}" data-node="moment"><rect x="${725 - w}" y="16" width="${w}" height="26" rx="13" fill="${C.panel}" stroke="${C.line}"/><rect x="${727 - w}" y="18" width="${w - 4}" height="22" rx="11" fill="${C.amber}" stroke="${C.orange}"/>${txt(725 - w / 2, 33, now, 11, C.ink, 'middle', 'font-weight="700"')}</g>`;
+    }
     const stop = now === 'stop', left = stop ? 437 : 533;
     const seg = (x, w, on, label, color, fill) =>
       `${on ? `<rect x="${x + 2}" y="18" width="${w - 4}" height="22" rx="11" fill="${fill}" stroke="${color}"/>` : ''}${txt(x + w / 2, 33, label, 11, on ? C.ink : C.muted, 'middle', on ? 'font-weight="700"' : '')}`;
@@ -230,9 +240,10 @@ window.CourseVisuals = (() => {
   }
   /* The container: the place where the beans live. What goes inside is drawn after it. */
   function container(id, x, y, w, h, label = 'ApplicationContext', { info = '', state = '' } = {}) {
-    details[id] = info || t('The container: it creates the beans, connects them and keeps them.', 'El contenedor: crea los beans, los conecta y los guarda.');
+    details[id] = info || t('The container: it creates the beans and connects them. It keeps the singletons; a prototype, it creates and hands over.', 'El contenedor: crea los beans y los conecta. Guarda los singletons; un prototype lo crea y lo entrega.');
     const off = state === 'off', color = off ? C.line : C.green, w2 = 26 + label.length * 7.2;
-    return `<g class="selectable" tabindex="0" role="button" aria-label="${esc(label)}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="${C.glass}" stroke="${color}" stroke-width="2.5" ${off ? 'stroke-dasharray="7 7"' : ''}/></g><g data-box=""><rect x="${x + 18}" y="${y - 12}" width="${w2}" height="24" rx="12" fill="${off ? C.white : color}" stroke="${color}"/>${mono(x + 18 + w2 / 2, y + 4, label, 11.5, off ? C.muted : C.white, 'middle', 'font-weight="700"')}</g>`;
+    // data-holds: the bubble of a beat can go over its empty part.
+    return `<g data-holds="" class="selectable" tabindex="0" role="button" aria-label="${esc(label)}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="${C.glass}" stroke="${color}" stroke-width="2.5" ${off ? 'stroke-dasharray="7 7"' : ''}/></g><g data-box=""><rect x="${x + 18}" y="${y - 12}" width="${w2}" height="24" rx="12" fill="${off ? C.white : color}" stroke="${color}"/>${mono(x + 18 + w2 / 2, y + 4, label, 11.5, off ? C.muted : C.white, 'middle', 'font-weight="700"')}</g>`;
   }
   /* A proxy: the ring that Spring puts around a bean, with the name of its class on its edge. The
      bean goes inside, drawn after it: at least 16 from each side and 24 from the top. hollow: only the
@@ -346,8 +357,9 @@ window.CourseVisuals = (() => {
      the model. A beat is { en, es, go, add, mark, at }: go is a token [label, from, to, color]; add is
      a list of drawings [kind, ...arguments]; mark lists objects of the model; at is the place the
      bubble talks about. A place is an object of the model, one that a beat added with an id, or a
-     point of the 760 x 460 drawing; a label is a string or { en, es }; a color is a name of the palette. */
-  const DRAWINGS = ['card', 'gone', 'cross', 'panel', 'text', 'pill', 'chip', 'arrow', 'dot', 'bean', 'object', 'recipe', 'inject', 'call', 'ring'];
+     point of the 760 x 460 drawing; a label is a string or { en, es }; a color is a name of the palette.
+     draw() has the arguments of each kind of drawing. */
+  const DRAWINGS = ['card', 'gone', 'cross', 'panel', 'text', 'pill', 'chip', 'arrow', 'dot', 'bean', 'object', 'recipe', 'inject', 'call', 'ring', 'output'];
   function beats(list, lang, theme) {
     language = lang;
     C = palette(theme || currentTheme());
@@ -370,6 +382,8 @@ window.CourseVisuals = (() => {
       if (kind === 'inject') return inject(a[0], a[1], a[2], a[3], { label: L(a[4]) });
       if (kind === 'call') return call(a[0], a[1], a[2], a[3], { label: L(a[4]), back: !!a[5] });
       if (kind === 'ring') return ring(a[0], a[1], a[2], a[3], a[4], L(a[5]), { hollow: true });
+      // What a terminal shows: id, x, y, w, title and the list of its lines, which are id:1, id:2...
+      if (kind === 'output') return output(a[0], a[1], a[2], a[3], L(a[4]), a[5].map(L));
       return '';
     };
     return list.map((b) => ({

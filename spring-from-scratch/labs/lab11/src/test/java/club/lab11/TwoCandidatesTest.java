@@ -46,16 +46,19 @@ class TwoCandidatesTest {
         }
     }
 
-    /** The configuration marks one of the two, and FeeService stays as it was. */
+    /** The configuration marks one of the two. FeeService stays as it was, and getBean follows the mark too. */
     @Test
     @Order(3)
     void withPrimary() {
         try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeService.class)) {
             String line = context.getBean(FeeService.class).charge(FEE);
+            PaymentChannel channel = context.getBean(PaymentChannel.class);
 
             System.out.println(line);
+            System.out.println("getBean gives: " + channel.getClass().getSimpleName());
 
             assertEquals("Ana pays 30 by card", line);
+            assertEquals(CardChannel.class, channel.getClass());
         }
     }
 

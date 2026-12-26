@@ -165,9 +165,9 @@ class WhyBootTest {
         FeeService service = context.getBean(FeeService.class);
         assertEquals(AnnotationConfigApplicationContext.class, context.getClass());
         assertTrue(AopUtils.isAopProxy(service));
-        assertEquals("Club Norte, unpaid fees: 2", service.report());
+        assertEquals("Club Norte, unpaid fees: 3", service.report());
         service.pay(1);
-        assertEquals("Club Norte, unpaid fees: 1", service.report());
+        assertEquals("Club Norte, unpaid fees: 2", service.report());
     }
 
     static boolean hasOnTop(Class<?> annotation, Class<? extends Annotation> other) {

@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.PropertySource;
 
-/** The recipe of the application. No test of this lab changes it. */
+/** The configuration of the application. No test of this lab changes it. */
 @Configuration
 @PropertySource("classpath:club.properties")
 public class ClubConfig {

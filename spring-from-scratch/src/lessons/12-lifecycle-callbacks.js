@@ -8,8 +8,9 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('The constructor is too early', 'En el constructor es demasiado pronto'),
       [
-        M('This board shows the bookings of the day, and asks for the repository in a field. The container calls its constructor: the object exists, and the field is still `null`.', 'Este tablero muestra las reservas del día, y pide el repositorio en un campo. El contenedor llama a su constructor: el objeto ya existe, y el campo todavía es `null`.', { go: ['new', 'code:4', 'slot-board', 'green'], add: [['bean', 'board', 440, 218, 240, 'bookingBoard', 'BookingBoard'], ['pill', 408, 186, 136, 'repository = null', 'fail']], mark: ['code:4', 'created'], at: 'board' }),
-        M('Only then does the container put the repository in the field. If the constructor had tried to use it, there would have been nothing there.', 'Recién después el contenedor pone el repositorio en el campo. Si el constructor lo hubiera querido usar, ahí no había nada.', { go: ['bookingRepository', 'repository', 'board', 'green'], add: [['inject', 560, 184, 560, 215], ['gone', 408, 186, 136, 29]], mark: ['code:2', 'code:3', 'connected'], at: 'board' }),
+        M('This board shows the bookings of the day, and asks for the repository in a field. The container calls its constructor, and the object exists.', 'Este tablero muestra las reservas del día, y pide el repositorio en un campo. El contenedor llama a su constructor, y el objeto ya existe.', { go: ['new', 'code:4', 'slot-board', 'green'], add: [['bean', 'board', 440, 218, 240, 'bookingBoard', 'BookingBoard']], mark: ['code:4', 'created'], at: 'board' }),
+        M('But the field is still `null`. If the constructor tried to use the repository, it would find nothing there.', 'Pero el campo todavía es `null`. Si el constructor quisiera usar el repositorio, ahí no encontraría nada.', { add: [['pill', 408, 186, 136, 'repository = null', 'fail']], mark: ['code:3', 'code:4'], at: 'board' }),
+        M('Only then does the container put the repository in the field.', 'Recién después el contenedor pone el repositorio en el campo.', { go: ['bookingRepository', 'repository', 'board', 'green'], add: [['inject', 560, 184, 560, 215], ['gone', 408, 186, 136, 29]], mark: ['code:2', 'code:3', 'connected'], at: 'board' }),
         M('Now the board has what it asked for, and the container calls the method marked with `@PostConstruct`. That is the first notice: `load()` reads the two bookings.', 'Ahora el tablero tiene lo que pidió, y el contenedor llama al método marcado con `@PostConstruct`. Ese es el primer aviso: `load()` lee las dos reservas.', { go: ['load()', 'container', 'board', 'blue'], add: [['pill', 584, 186, 124, B('2 bookings', '2 reservas'), 'amber']], mark: ['code:5', 'code:6', 'code:7', 'load'], at: 'code' }),
       ],
       B('What is late is what arrives in a field or through a setter. What the constructor receives as a parameter is already there, and it can use it.', 'Lo que llega tarde es lo que entra por un campo o por un setter. Lo que el constructor recibe como parámetro ya está, y lo puede usar.'),
@@ -29,7 +30,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         M('Now the recipe of the board says prototype. A test asks for one: the container creates it, connects it, calls `load()` and hands it over.', 'Ahora la receta del tablero dice prototype. Un test pide uno: el contenedor lo crea, lo conecta, llama a `load()` y lo entrega.', { go: ['bookingBoard', 'recipe', 'slot-first', 'green'], add: [['bean', 'first', 50, 226, 145, 'bookingBoard', B('the first', 'el primero')]], mark: ['recipe', 'created', 'connected', 'load'], at: 'first' }),
         M('The test asks for another one. It is another object, and it also receives its first notice.', 'El test pide otro. Es otro objeto, y también recibe su primer aviso.', { go: ['bookingBoard', 'recipe', 'slot-second', 'green'], add: [['bean', 'second', 205, 226, 145, 'bookingBoard', B('the second', 'el segundo')]], mark: ['recipe', 'load'], at: 'second' }),
-        M('The context closes. The container handed over the two boards and kept neither, so it has nobody to give notice to: `save()` does not run in either one.', 'El contexto se cierra. El contenedor entregó los dos tableros y no se guardó ninguno, así que no tiene a quién avisarle: `save()` no corre en ninguno de los dos.', { go: ['close()', 'test', 'container', 'purple'], add: [['cross', 702, 415, 6]], mark: ['save', 'empty'], at: 'empty' }),
+        M('The context closes. The container handed over the two boards and kept neither, so it has nobody to notify: `save()` does not run in either one.', 'El contexto se cierra. El contenedor entregó los dos tableros y no se guardó ninguno, así que no tiene a quién avisarle: `save()` no corre en ninguno de los dos.', { go: ['close()', 'test', 'container', 'purple'], add: [['cross', 702, 415, 6]], mark: ['save', 'empty'], at: 'empty' }),
       ],
       B('The scope takes away the second notice, never the first one. With a prototype, whoever asked for the object has to clean up.', 'El scope quita el segundo aviso, nunca el primero. Con un prototype, tiene que limpiar quien pidió el objeto.'),
     ),
@@ -125,7 +126,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     }
 
     const scope = k.value('scope', 'prototype'), touched = k.state.scope !== undefined, proto = scope === 'prototype';
-    let s = k.heading(title, proto ? t('It hands over a prototype, and does not keep it.', 'Entrega un prototype, y no se lo guarda.') : t('It keeps the singleton, and gives it notice.', 'Se guarda el singleton, y le avisa.')) + k.moment('stop');
+    let s = k.heading(title, proto ? t('It hands over a prototype, and does not keep it.', 'Entrega un prototype, y no se lo guarda.') : t('It keeps the singleton, and notifies it.', 'Se guarda el singleton, y le avisa.')) + k.moment('stop');
     s += k.container('container', 435, 108, 290, 186);
     s += k.zone(35, 96, 330, 198, t('OUTSIDE THE CONTAINER', 'AFUERA DEL CONTENEDOR'));
     s += k.caller('test', 120, 130, 160, t('a test', 'un test'), 'getBean(...)', { info: t('It asks for a board twice, and then closes the context.', 'Pide un tablero dos veces, y después cierra el contexto.') });
@@ -139,7 +140,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
           : k.bean('slot-' + id, x, 226, 145, t(en, es), '', { state: 'ghost', info: t('The place of an object that the test will ask for.', 'El lugar de un objeto que el test va a pedir.') });
       s += life(touched ? { bad: ['save'] } : {});
     } else {
-      s += k.bean('kept', 480, 226, 200, 'bookingBoard', t('the only one', 'el único'), { info: t('The two requests receive this one. The container has it, so it can give it notice.', 'Los dos pedidos reciben este. El contenedor lo tiene, así que le puede avisar.') });
+      s += k.bean('kept', 480, 226, 200, 'bookingBoard', t('the only one', 'el único'), { info: t('The two requests receive this one. The container has it, so it can notify it.', 'Los dos pedidos reciben este. El contenedor lo tiene, así que le puede avisar.') });
       s += k.txt(200, 262, t('The two requests give the same board.', 'Los dos pedidos dan el mismo tablero.'), 13, C.muted, 'middle');
       s += life();
     }
@@ -151,8 +152,8 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   lab: [
     {
-      title: B('Null, and then not', 'Null, y después no'),
-      text: B('Open `BookingBoard`: the repository goes in a field with `@Autowired`, and the constructor and `load()` ask whether it is `null`. In your IDE, put a breakpoint on each of those two `println` and run it with Debug. The annotations come from the library `jakarta.annotation-api`, which is in `pom.xml`: since Java 11, the JDK does not bring them. The library is called jakarta, but in this version the package that you import is still `javax.annotation`.', 'Abrí `BookingBoard`: el repositorio va en un campo con `@Autowired`, y el constructor y `load()` preguntan si es `null`. En tu IDE, poné un breakpoint en cada uno de esos dos `println` y correlo con Debug. Las anotaciones vienen de la biblioteca `jakarta.annotation-api`, que está en `pom.xml`: desde Java 11, el JDK no las trae. La biblioteca se llama jakarta, pero en esta versión el paquete que importás todavía es `javax.annotation`.'),
+      title: B('One field, at two moments', 'Un campo, en dos momentos'),
+      text: B('Open `BookingBoard`: the repository goes in a field with `@Autowired`, and the constructor and `load()` ask whether it is `null`. In your IDE, put a breakpoint on each of those two `println` and run it with Debug. The annotations come from the library `jakarta.annotation-api`, which is in `pom.xml`: since Java 11, the JDK does not include them. The library is called jakarta, but in this version the package that you import is still `javax.annotation`.', 'Abrí `BookingBoard`: el repositorio va en un campo con `@Autowired`, y el constructor y `load()` preguntan si es `null`. En tu IDE, poné un breakpoint en cada uno de esos dos `println` y correlo con Debug. Las anotaciones vienen de la biblioteca `jakarta.annotation-api`, que está en `pom.xml`: desde Java 11, el JDK no las trae. La biblioteca se llama jakarta, pero en esta versión el paquete que importás todavía es `javax.annotation`.'),
       open: ['BookingBoard.java', 'ClubConfig.java', 'pom.xml'],
       predict: B('What will each of the two answer?', '¿Qué va a contestar cada uno de los dos?'),
       scene: 0,
@@ -230,7 +231,7 @@ SPRING_LESSON('lifecycle-callbacks', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       limit: B('It only looks for those two names: that is why `turnOff` had to be written. And if you do not want that call, `@Bean(destroyMethod = "")` turns off the search.', 'Busca solo esos dos nombres: por eso `turnOff` hubo que escribirlo. Y si no querés esa llamada, `@Bean(destroyMethod = "")` apaga la búsqueda.'),
     },
     {
-      title: B('Two prototypes, and nobody saves', 'Dos prototypes, y nadie guarda'),
+      title: B('Two prototypes, and a context that closes', 'Dos prototypes, y un contexto que se cierra'),
       text: B('`PrototypeConfig`, at the end of the test class, declares the same board with `@Scope("prototype")`. The experiment asks for two, closes the context and adds up how many times `save()` ran.', '`PrototypeConfig`, al final de la clase de test, declara el mismo tablero con `@Scope("prototype")`. El experimento pide dos, cierra el contexto y suma cuántas veces corrió `save()`.'),
       open: ['LifecycleCallbacksTest.java'],
       predict: B('How many times will `load()` run, and how many times `save()`?', '¿Cuántas veces va a correr `load()`, y cuántas `save()`?'),

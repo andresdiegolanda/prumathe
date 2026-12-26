@@ -71,13 +71,29 @@ class RestTemplateTest {
             RestTemplate template = client.getBean(RestTemplate.class);
 
             URI location = template.postForLocation("/bookings", new Booking(0, 2, 3));
-            Booking created = template.getForObject(location.toString(), Booking.class);
+            Booking created = template.getForObject(location.toString(), Booking.class); // as text, the builder adds the server
 
             System.out.println("Location: " + location);
             System.out.println("Created: " + created);
 
             assertEquals(URI.create("/bookings/3"), location);
             assertEquals(new Booking(3, 2, 3), created);
+        }
+    }
+
+    /** The same address, passed as a URI: nobody adds the server to it, and the request does not leave. */
+    @Test
+    @Order(3)
+    void locationAsUri() {
+        try (var server = startServer(); var client = startClient(server)) {
+            RestTemplate template = client.getBean(RestTemplate.class);
+
+            URI location = template.postForLocation("/bookings", new Booking(0, 2, 3));
+            var error = assertThrows(IllegalArgumentException.class, () -> template.getForObject(location, Booking.class));
+
+            System.out.println(error.getMessage());
+
+            assertEquals("URI is not absolute", error.getMessage());
         }
     }
 

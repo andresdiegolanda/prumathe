@@ -15,7 +15,8 @@ public class DataConfig {
     public DataSource dataSource() {
         return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
-                .addScripts("schema.sql", "data.sql")
+                .generateUniqueName(true)
+                .addScripts("schema.sql", "data.sql", "receipts.sql")
                 .build();
     }
 

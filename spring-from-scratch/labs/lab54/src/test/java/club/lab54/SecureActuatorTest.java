@@ -31,6 +31,13 @@ class SecureActuatorTest {
             check(club, "/actuator/health", null, 200);
             check(club, "/actuator/env", null, 401);
             check(club, "/actuator/env", "ana", 404);
+
+            // A browser says that it wants a page, and Boot sends it to the login form.
+            HttpResponse<String> browser = get(club, "/actuator/env", null, "text/html");
+            String form = URI.create(browser.headers().firstValue("Location").orElse("")).getPath();
+            System.out.println("/actuator/env, nobody, in a browser: " + browser.statusCode() + " to " + form);
+            assertEquals(302, browser.statusCode());
+            assertEquals("/login", form);
         }
     }
 
@@ -59,7 +66,7 @@ class SecureActuatorTest {
         }
     }
 
-    /** The rules of SecurityConfig: the ones of Actuator go above the one of the club. */
+    /** The rules of SecurityConfig: the Actuator rules go above the rule of the club. */
     @Test
     @Order(4)
     void actuatorRulesFirst() throws Exception {
@@ -69,10 +76,13 @@ class SecureActuatorTest {
             check(club, "/actuator/env", "ana", 403);
             check(club, "/actuator/env", "carla", 200);
             check(club, "/bookings", "ana", 200);
+
+            // SecurityConfig has no login form: a browser gets the same 401 as a program.
+            assertEquals(401, get(club, "/actuator/env", null, "text/html").statusCode());
         }
     }
 
-    /** The same rules with the wide one on top: the one of health is never reached. */
+    /** The same rules with the wide one on top: the rule of health is never reached. */
     @Test
     @Order(4)
     void wideRuleFirst() throws Exception {
@@ -113,7 +123,7 @@ class SecureActuatorTest {
         }
     }
 
-    /** Without management.endpoint.health.roles, whoever logged in is authorized. */
+    /** Without management.endpoint.health.roles, any authenticated user is authorized. */
     @Test
     @Order(6)
     void detailsWithoutRoles() throws Exception {
@@ -190,10 +200,16 @@ class SecureActuatorTest {
         assertEquals(List.of(expected), fields);
     }
 
-    /** A GET. With a user, it sends the name and the password as HTTP Basic does. */
+    /** A GET, as a program makes it: it asks for JSON. */
     static HttpResponse<String> get(ServletWebServerApplicationContext club, String path, String user) throws Exception {
+        return get(club, path, user, "application/json");
+    }
+
+    /** With a user, it sends the name and the password as HTTP Basic does. It does not follow a redirect. */
+    static HttpResponse<String> get(ServletWebServerApplicationContext club, String path, String user, String accept)
+            throws Exception {
         URI address = URI.create("http://127.0.0.1:" + club.getWebServer().getPort() + path);
-        HttpRequest.Builder request = HttpRequest.newBuilder(address).header("Accept", "application/json");
+        HttpRequest.Builder request = HttpRequest.newBuilder(address).header("Accept", accept);
         if (user != null) {
             String credentials = Base64.getEncoder().encodeToString((user + ":club").getBytes());
             request.header("Authorization", "Basic " + credentials);

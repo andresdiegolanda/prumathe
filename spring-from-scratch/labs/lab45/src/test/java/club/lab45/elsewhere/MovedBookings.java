@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 /**
- * A test like the one of the application, in a package that is not under it. It fails on purpose, so only
- * SearchTest starts it: that is why its name does not end in Test, and its annotation has the full name.
+ * A test like BookingServiceTest, outside the package of the application. It fails on purpose, so
+ * only SearchTest starts it: that is why its name does not end in Test, and its annotation has the full name.
  */
 @SpringBootTest
 class MovedBookings {

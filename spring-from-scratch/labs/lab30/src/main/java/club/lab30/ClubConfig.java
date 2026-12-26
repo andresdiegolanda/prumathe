@@ -20,7 +20,7 @@ public class ClubConfig {
         return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .generateUniqueName(true)
-                .addScript("club.sql")
+                .addScripts("schema.sql", "data.sql", "more-fees.sql")
                 .build();
     }
 

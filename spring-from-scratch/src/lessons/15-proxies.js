@@ -32,7 +32,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         M('Your method calls `this.pay` twice. `this` is your object, not the proxy: the call goes out of the object and back into it without touching the ring.', 'Tu método llama dos veces a `this.pay`. `this` es tu objeto, no el proxy: la llamada sale del objeto y vuelve a él sin tocar el anillo.', { go: ['this.pay', 'service', [585, 270], 'purple'], mark: ['code:2', 'code:3'], at: 'service' }),
         M('Both fees were paid, and the proxy wrote nothing about them. Nothing failed: that is why this is hard to notice.', 'Las dos cuotas se pagaron, y el proxy no escribió nada sobre ellas. No falló nada: por eso cuesta darse cuenta.', { mark: ['out:2', 'out:3'], at: 'out' }),
       ],
-      B('The proxy sees the calls that reach it, not the ones an object makes to itself. If each `pay` has to go through it, another bean has to call it.', 'El proxy ve las llamadas que le llegan, no las que un objeto se hace a sí mismo. Si cada `pay` tiene que pasar por él, lo tiene que llamar otro bean.'),
+      B('The proxy sees the calls that reach it, not the ones an object makes to itself. If each `pay` has to go through it, the simplest thing is that another bean calls it.', 'El proxy ve las llamadas que le llegan, no las que un objeto se hace a sí mismo. Si cada `pay` tiene que pasar por él, lo más simple es que lo llame otro bean.'),
     ),
   ],
 
@@ -218,7 +218,7 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
 
   changed: {
     since: '6.0',
-    text: B('Since Spring Framework 6.0, the class of a CGLIB proxy has another name in the debugger: it carries `$$SpringCGLIB$$` instead of `$$EnhancerBySpringCGLIB$$`.', 'Desde Spring Framework 6.0, la clase de un CGLIB proxy tiene otro nombre en el depurador: lleva `$$SpringCGLIB$$` en lugar de `$$EnhancerBySpringCGLIB$$`.'),
+    text: B('Since Spring Framework 6.0, the class of a CGLIB proxy has another name in the debugger: it carries `$$SpringCGLIB$$` instead of `$$EnhancerBySpringCGLIB$$`.', 'Desde Spring Framework 6.0, la clase de un CGLIB proxy tiene otro nombre en el debugger: lleva `$$SpringCGLIB$$` en lugar de `$$EnhancerBySpringCGLIB$$`.'),
     source: ['Spring Framework · SpringNamingPolicy', 'https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/cglib/core/SpringNamingPolicy.html'],
   },
 
@@ -284,15 +284,15 @@ SPRING_LESSON('proxies', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       B('`BookingDesk` implements no interface. Which proxy does Spring create for it, and what is its limit?', '`BookingDesk` no implementa ninguna interfaz. ¿Qué proxy le crea Spring, y cuál es su límite?'),
       [
         B('A JDK dynamic proxy, which cannot be converted to `BookingDesk`', 'Un JDK dynamic proxy, que no se puede convertir a `BookingDesk`'),
-        B('None, because without an interface there is nothing to implement', 'Ninguno, porque sin una interfaz no hay nada que implementar'),
         B('A CGLIB proxy, which does not see the calls to `final` methods', 'Un CGLIB proxy, que no ve las llamadas a los métodos `final`'),
+        B('None, because without an interface there is nothing to implement', 'Ninguno, porque sin una interfaz no hay nada que implementar'),
       ],
-      2,
+      1,
       B('Without an interface, the proxy is a subclass generated with CGLIB. It gets in front of a method by overriding it, and Java does not allow that with a `final` one.', 'Sin interfaz, el proxy es una subclase generada con CGLIB. Se pone delante de un método redefiniéndolo, y Java no lo permite con uno `final`.'),
       [
         B('That proxy is made from the interfaces, and `BookingDesk` has none. That limit belongs to the proxy of `ClubFeeService`.', 'Ese proxy se hace a partir de las interfaces, y `BookingDesk` no tiene. Ese límite es el del proxy de `ClubFeeService`.'),
-        B('In `cglibProxy` the bean had a proxy: a class can also be extended, not only an interface implemented.', 'En `cglibProxy` el bean tenía un proxy: además de implementar una interfaz, se puede extender una clase.'),
         null,
+        B('In `cglibProxy` the bean had a proxy: a class can also be extended, not only an interface implemented.', 'En `cglibProxy` el bean tenía un proxy: además de implementar una interfaz, se puede extender una clase.'),
       ],
       tip(
         2,

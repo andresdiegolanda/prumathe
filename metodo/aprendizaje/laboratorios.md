@@ -322,3 +322,10 @@ Sin red de salida y sin dirección de la máquina en su red, con lo montado solo
 
 Origen: la revisión del visor de Java SE 21 Developer 0.27.0: una red `internal` de Docker igual le da a la máquina una dirección en ella, y un proceso nieto seguía corriendo después de la grabación ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
 Control: `scripts/test-visor.mjs`.
+
+### Lo que el kit calla o cambia del resultado, el paso lo dice
+
+Un kit que recorta el log, fija un orden o protege una página cambia lo que ve quien cursa, y la salida citada puede ser exacta y enseñar algo falso. Cuando un resultado no sale de lo que la lección explica, sino del kit o de otra pieza, el paso dice de dónde sale.
+
+Origen: Spring desde cero 1.0.0. El kit muestra el log desde WARN, y la lección 14 decía que un error pasa inadvertido cuando Spring lo avisa en INFO. En la 51, un rechazo con 403 llegaba como 401 porque la página de error también pedía un usuario, y el paso daba el 401 sin decir por qué. La suite pasaba en los dos casos ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: ninguno automático. En la revisión, el experimento de cada resultado que sorprende se corre otra vez con el log en INFO y sin el ajuste del kit.

@@ -36,13 +36,13 @@ class DataRepositoriesTest {
         try (var context = start(ClubApplication.class)) {
             FeeRepository fees = context.getBean(FeeRepository.class);
 
-            Fee saved = fees.save(new Fee("Ana", 30, false));
+            Fee saved = fees.save(new Fee(1, 50, false));
             System.out.println("Saved with id: " + saved.getId());
             System.out.println("Found: " + fees.findById(1L).orElseThrow());
             System.out.println("How many: " + fees.count());
 
             assertEquals(1L, saved.getId());
-            assertEquals("Ana 30", fees.findById(1L).orElseThrow().toString());
+            assertEquals("fee 1: 50", fees.findById(1L).orElseThrow().toString());
             assertEquals(1, fees.count());
 
             fees.deleteById(1L);
@@ -72,47 +72,47 @@ class DataRepositoriesTest {
         }
     }
 
-    /** Three names, the condition that comes out of each one, and what it finds. */
+    /** Three names, the where that comes out of each one, and what it finds. */
     @Test
     @Order(3)
     void byName() {
         try (var context = start(ClubApplication.class)) {
             FeeRepository fees = withFourFees(context);
 
-            List<Fee> ofAna = fees.findByMember("Ana");
-            show("findByMember", ofAna);
-            assertEquals("[Ana 30, Ana 25]", ofAna.toString());
-            assertEquals("where fee0_.member=?", SqlLog.lastWhere());
+            List<Fee> ofAna = fees.findByMemberId(1);
+            show("findByMemberId", ofAna);
+            assertEquals("[fee 1: 50, fee 2: 30]", ofAna.toString());
+            assertEquals("where fee0_.member_id=?", SqlLog.lastWhere());
 
-            List<Fee> unpaid = fees.findByMemberAndPaidFalse("Bruno");
-            show("findByMemberAndPaidFalse", unpaid);
-            assertEquals("[Bruno 40]", unpaid.toString());
-            assertEquals("where fee0_.member=? and fee0_.paid=0", SqlLog.lastWhere());
+            List<Fee> unpaid = fees.findByMemberIdAndPaidFalse(2);
+            show("findByMemberIdAndPaidFalse", unpaid);
+            assertEquals("[fee 3: 50]", unpaid.toString());
+            assertEquals("where fee0_.member_id=? and fee0_.paid=0", SqlLog.lastWhere());
 
-            List<Fee> over28 = fees.findByAmountGreaterThanOrderByAmountDesc(28);
-            show("findByAmountGreaterThanOrderByAmountDesc", over28);
-            assertEquals("[Bruno 60, Bruno 40, Ana 30]", over28.toString());
-            assertEquals("where fee0_.amount>? order by fee0_.amount desc", SqlLog.lastWhere());
+            List<Fee> under50 = fees.findByAmountLessThanOrderByAmountDesc(50);
+            show("findByAmountLessThanOrderByAmountDesc", under50);
+            assertEquals("[fee 4: 40, fee 2: 30]", under50.toString());
+            assertEquals("where fee0_.amount<? order by fee0_.amount desc", SqlLog.lastWhere());
         }
     }
 
-    /** The query is the one of the annotation; the name of the method is not read. */
+    /** The query comes from the annotation; the name of the method is not read. */
     @Test
     @Order(4)
     void written() {
         try (var context = start(ClubApplication.class)) {
             FeeRepository fees = withFourFees(context);
 
-            List<String> debtors = fees.debtorsOver(50);
+            List<Long> debtors = fees.debtorsOver(50);
 
             show("debtorsOver", debtors);
 
-            assertEquals(List.of("Ana"), debtors);
-            assertEquals("where fee0_.paid=0 group by fee0_.member having sum(fee0_.amount)>?", SqlLog.lastWhere());
+            assertEquals(List.of(1L), debtors);
+            assertEquals("where fee0_.paid=0 group by fee0_.member_id having sum(fee0_.amount)>?", SqlLog.lastWhere());
         }
     }
 
-    /** Fee has no "membre": the context does not start, and nobody has called the method yet. */
+    /** Fee has no "membreId": the context does not start, and nobody has called the method yet. */
     @Test
     @Order(5)
     void wrongName() {
@@ -120,7 +120,7 @@ class DataRepositoriesTest {
 
         System.out.println("Cause: " + cause);
 
-        assertEquals("No property membre found for type Fee! Did you mean 'member'?", cause);
+        assertEquals("No property membreId found for type Fee! Did you mean 'memberId'?", cause);
     }
 
     /** The same mistake inside a query that you wrote: the context does not start either. */
@@ -131,7 +131,7 @@ class DataRepositoriesTest {
 
         System.out.println("Cause: " + cause);
 
-        assertTrue(cause.startsWith("could not resolve property: membre of: club.lab38.Fee"), cause);
+        assertTrue(cause.startsWith("could not resolve property: membreId of: club.lab38.Fee"), cause);
     }
 
     /** Two fees at a time, from the cheapest one. The page also knows how many there are in total. */
@@ -147,7 +147,7 @@ class DataRepositoriesTest {
             System.out.println("Fees in total: " + first.getTotalElements());
             System.out.println("Pages: " + first.getTotalPages());
 
-            assertEquals("[Ana 25, Ana 30]", first.getContent().toString());
+            assertEquals("[fee 2: 30, fee 4: 40]", first.getContent().toString());
             assertEquals(4, first.getTotalElements());
             assertEquals(2, first.getTotalPages());
         }
@@ -167,7 +167,7 @@ class DataRepositoriesTest {
             System.out.println("Does FeeReader have save? " + hasSave(FeeReader.class));
             System.out.println("Does FeeRepository have save? " + hasSave(FeeRepository.class));
 
-            assertEquals("[Ana 30, Ana 25, Bruno 60, Bruno 40]", all.toString());
+            assertEquals("[fee 1: 50, fee 2: 30, fee 3: 50, fee 4: 40]", all.toString());
             assertEquals(1, FeeReader.class.getMethods().length);
             assertFalse(hasSave(FeeReader.class));
             assertTrue(hasSave(FeeRepository.class));
@@ -176,13 +176,13 @@ class DataRepositoriesTest {
 
     interface WrongNameRepository extends Repository<Fee, Long> {
 
-        List<Fee> findByMembre(String member);
+        List<Fee> findByMembreId(long memberId);
     }
 
     interface WrongQueryRepository extends Repository<Fee, Long> {
 
-        @Query("select f from Fee f where f.membre = ?1")
-        List<Fee> feesOf(String member);
+        @Query("select f from Fee f where f.membreId = ?1")
+        List<Fee> feesOf(long memberId);
     }
 
     /** A club whose only repository is the one with the wrong name. */
@@ -211,17 +211,18 @@ class DataRepositoriesTest {
         return NestedExceptionUtils.getMostSpecificCause(failure).getMessage();
     }
 
+    /** The three fees of the club, not paid yet, and one more that this lab adds: Bruno already paid it. */
     private static FeeRepository withFourFees(ConfigurableApplicationContext context) {
         FeeRepository fees = context.getBean(FeeRepository.class);
         fees.saveAll(List.of(
-                new Fee("Ana", 30, false),
-                new Fee("Ana", 25, false),
-                new Fee("Bruno", 60, true),
-                new Fee("Bruno", 40, false)));
+                new Fee(1, 50, false),
+                new Fee(1, 30, false),
+                new Fee(2, 50, false),
+                new Fee(2, 40, true)));
         return fees;
     }
 
-    /** What a method found, and the condition of the SQL that it ran. */
+    /** What a method found, and the where of the SQL that it ran. */
     private static void show(String method, List<?> found) {
         System.out.println(method + ": " + found);
         System.out.println("  " + SqlLog.lastWhere());

@@ -207,3 +207,31 @@ La opción correcta no puede reconocerse sin leer: ni por su posición, que se r
 
 Origen: Kafka 2.8.0, haciendo los laboratorios: la correcta era la primera opción en 83 de las 108 preguntas y la más larga en 81 ([CHANGELOG](../../CHANGELOG.md), 2026-12-08).
 Control: `check.mjs` de Kafka falla si una posición tiene menos de un cuarto de las preguntas, si la correcta es la más larga en más de la mitad o si mide más de 1,3 veces la más larga de las otras.
+
+### El lugar de la correcta se reparte también adentro de cada lección
+
+Un reparto parejo en el total puede dejar una lección con las tres correctas en el mismo lugar, y quien cursa lo descubre en la segunda pregunta. Se controlan el total y cada lección, y el reparto se decide antes de escribir: cambiarlo después toca la fuente, las devoluciones y el control a la vez.
+
+Origen: Spring desde cero 1.0.0. El total daba 58, 58 y 58, y seis lecciones tenían las tres iguales ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: `rightPlaces`, en [`scripts/lib.mjs`](../../spring-from-scratch/scripts/lib.mjs) del curso, nunca da tres lugares iguales a una lección, y su `check.mjs` falla si la fuente pone otro; el reparto por unidad se mira a mano.
+
+### Una regla se escribe con el caso en que deja de valer
+
+Antes de cerrar una regla se busca qué la rompe y se prueba: otra configuración, otro tipo y, sobre todo, la capa de arriba que usa todo el mundo. Lo que un framework hace solo puede ser lo contrario de lo que hace con su herramienta de arranque encima, y quien cursa va a encontrarse con la segunda.
+
+Origen: Spring desde cero 1.0.0. Fue el patrón más repetido de sus hallazgos graves: una clave sin definir no frena el arranque, salvo con Spring Boot; un bean con interfaz recibe un proxy del JDK, salvo con Spring Boot; sin la base de datos la aplicación arranca igual, salvo que haya un pool de conexiones ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: revisión, con una prueba propia por cada regla de "Para llevarte".
+
+### Nada de lo que está al lado de una predicción la contesta
+
+Lo que un paso produce no está en el dibujo antes de ese paso: ni la fila escrita, ni el mensaje de error, ni el final. Al lado de un paso del laboratorio se mira además todo lo que se ve junto a su pregunta: el dibujo, el título de la escena y el del propio paso.
+
+Origen: Spring desde cero 1.0.0. En la lección 29, el paso preguntaba si la fila iba a seguir estando, y el dibujo de al lado ya la mostraba tachada. Pasaba también en la 25, la 30 y la 54, y varias escenas más empezaban terminadas ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: revisión de la captura de cada paso del laboratorio, leyendo primero su pregunta.
+
+### Un cambio que se invita a hacer va en el paso que lo cubre
+
+Una invitación a cambiar una línea muestra un resultado. Si un paso posterior pide predecir ese resultado, quien hizo el cambio ya lo sabe, y el paso repite la demostración. La invitación va en ese paso, después de su predicción, o se cambia por otra.
+
+Origen: Spring desde cero 1.0.0. Pasaba en cinco de las nueve primeras lecciones, y al corregir otras unidades apareció en la 11, la 13, la 16, la 18, la 21, la 29, la 30 y la 36 ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: revisión: por cada cambio propuesto, se leen las predicciones de los pasos que siguen.

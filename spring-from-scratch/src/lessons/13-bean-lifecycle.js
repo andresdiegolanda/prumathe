@@ -157,7 +157,7 @@ SPRING_LESSON('bean-lifecycle', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A bean that is not finished', 'Un bean que no se termina'),
-      text: B('`NoMembersConfig`, in the test class, has the same two beans, but its club has no members. `prepare` throws an exception in that case. The experiment tries to start the context and catches what comes out.', '`NoMembersConfig`, en la clase de test, tiene los mismos dos beans, pero su club no tiene socios. En ese caso `prepare` tira una excepción. El experimento intenta arrancar el contexto y atrapa lo que sale.'),
+      text: B('`NoMembersConfig`, in the test class, has the same two beans, but its club has no members. `prepare` throws an exception in that case. The experiment tries to start the context and catches what comes out.', '`NoMembersConfig`, en la clase de test, tiene los mismos dos beans, pero su club no tiene socios. En ese caso `prepare` lanza una excepción. El experimento intenta arrancar el contexto y atrapa lo que sale.'),
       open: ['FeeService.java', 'BeanLifecycleTest.java'],
       predict: B('Will the context start without `feeService`, or will it not start? And will `finish` run?', '¿Va a arrancar el contexto sin `feeService`, o no va a arrancar? ¿Y va a correr `finish`?'),
       scene: 1,
@@ -265,7 +265,7 @@ SPRING_LESSON('bean-lifecycle', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('At startup, the init method of a singleton throws an exception. What happens?', 'Al arrancar, el método de inicialización de un singleton tira una excepción. ¿Qué pasa?'),
+      B('At startup, the init method of a singleton throws an exception. What happens?', 'Al arrancar, el método de inicialización de un singleton lanza una excepción. ¿Qué pasa?'),
       [
         B('The context starts with the other beans, and leaves that one out', 'El contexto arranca con los demás beans, y deja afuera a ese'),
         B('The bean is not finished, and the context does not start', 'El bean no se termina, y el contexto no arranca'),

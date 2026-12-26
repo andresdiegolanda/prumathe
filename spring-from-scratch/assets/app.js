@@ -71,7 +71,9 @@
         (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
       ),
     // What a text writes between backticks is code; r() is for the texts that link no term.
-    inline = (html) => html.replace(/`([^`]+)`/g, '<code>$1</code>'),
+    inline = (html) => html.replace(/`([^`]+)`/g, (_, c) => `<code>${options(c)}</code>`),
+    // An option of a command, like --debug, goes whole to the next line: a browser would cut it after its dashes.
+    options = (html) => html.replace(/(^|\s)(-[^\s<]{1,36})(?=[\s<]|$)/g, '$1<span class="nb">$2</span>'),
     r = (s) => inline(e(s)),
     bare = (s) => String(s ?? '').replaceAll('`', '');
   /* The Prumathe mark: an Etruscan-style open P drawn as one stroke, with a flame on the stem, in
@@ -144,11 +146,13 @@
     return `<aside class="sidebar"><span class="eyebrow">${t('Your learning path', 'Tu recorrido')}</span><label class="sr-only" for="unit-select">${t('Select unit', 'Elegí una unidad')}</label><select id="unit-select" class="unit-select">${course.units.map((u, i) => `<option value="${i}" ${i === unit ? 'selected' : ''}>${String(i).padStart(2, '0')} / ${e(L(u))}</option>`).join('')}</select><h2>${e(L(course.units[unit]))}</h2><nav aria-label="${t('Lessons in this unit', 'Lecciones de esta unidad')}">${lessonLinks(unit)}</nav><div class="sidebar-bottom"><span>${score()} / ${written.length} ${t('completed', 'completadas')}</span><div class="progress-track"><span style="width:${(score() / written.length) * 100}%"></span></div>${t('A lesson is complete after its checkpoint and hands-on lab. Progress stays on this browser.', 'Una lección se completa con su control y laboratorio. El avance queda en este navegador.')}<button class="btn" data-action="map">${t('Explore all ' + course.units.length + ' units', 'Explorá las ' + course.units.length + ' unidades')} ↗</button></div></aside>`;
   }
   function lessonLinks(unit) {
+    // A long name of a class can be cut between two of its words, before anywhere else.
+    const name = (l) => e(L(l.title)).replace(/[A-Za-z]{17,}/g, (w) => w.replace(/([a-z])(?=[A-Z])/g, '$1<wbr>'));
     return course.lessons
       .filter((l) => l.unit === unit)
       .map(
-        (l) => !ready(l) ? `<span class="lesson-link planned"><span>${String(l.id).padStart(2, '0')}</span><span>${e(L(l.title))}<small>${t('coming soon', 'próximamente')}</small></span></span>` :
-          `<a class="lesson-link ${lesson?.id === l.id ? 'current' : ''} ${progress[l.slug]?.quiz && progress[l.slug]?.lab ? 'completed' : ''}" ${lesson?.id === l.id ? 'aria-current="page"' : ''} href="${link(l)}"><span>${progress[l.slug]?.quiz && progress[l.slug]?.lab ? '✓' : String(l.id).padStart(2, '0')}</span><span>${e(L(l.title))}</span></a>`,
+        (l) => !ready(l) ? `<span class="lesson-link planned"><span>${String(l.id).padStart(2, '0')}</span><span>${name(l)}<small>${t('coming soon', 'próximamente')}</small></span></span>` :
+          `<a class="lesson-link ${lesson?.id === l.id ? 'current' : ''} ${progress[l.slug]?.quiz && progress[l.slug]?.lab ? 'completed' : ''}" ${lesson?.id === l.id ? 'aria-current="page"' : ''} href="${link(l)}"><span>${progress[l.slug]?.quiz && progress[l.slug]?.lab ? '✓' : String(l.id).padStart(2, '0')}</span><span>${name(l)}</span></a>`,
       )
       .join('');
   }
@@ -236,19 +240,28 @@
       )}</nav><div id="lesson-panel" class="${['learn', 'lab'].includes(currentTab) ? 'content-grid ' + (currentTab === 'lab' ? 'lab-grid' : '') : currentTab === 'check' ? 'quiz-wrap' : 'reference-wrap'}" role="tabpanel" aria-labelledby="tab-${currentTab}" data-surface="${surface}">${panelContent()}</div></main></div>`;
   }
   // Beside the lab, the drawing has what the beats add until the one that is shown. A model that the
-  // reader changed is drawn as it is.
+  // reader changed is drawn as it is, and so is one that the step shows in another state of a control,
+  // unless it also says the beat: the beats are told over the first state.
   function drawing(data) {
-    const changed = Object.keys(sim).some((k) => sim[k] !== V.render(lesson.model, frame, {}, lang, theme).values[k]);
-    if (currentTab !== 'lab' || reading() || changed || frame !== beside().scene) return data.svg;
-    const told = V.beats(lesson.scenes[frame].beats, lang, theme).slice(0, beside().beat + 1).map((b) => b.add).join('');
-    return told ? data.svg.replace(/<\/svg>$/, () => `<g class="told">${told}</g></svg>`) : data.svg;
+    if (currentTab !== 'lab' || reading() || touched() || frame !== beside().scene) return data.svg;
+    if (Object.keys(beside().state).length && lesson.lab[labStep].beside.beat === undefined) return data.svg;
+    return withBeats(data.svg, storyOf(frame).slice(0, beside().beat + 1));
+  }
+  function withBeats(svg, beats) {
+    const told = V.beats(beats, lang, theme).map((b) => b.add).join('');
+    return told ? svg.replace(/<\/svg>$/, () => `<g class="told">${told}</g></svg>`) : svg;
+  }
+  // Did the reader move a control away from where the scene, or the step of the lab, has it?
+  function touched() {
+    const first = V.render(lesson.model, frame, stepState(), lang, theme).values;
+    return Object.keys(sim).some((k) => sim[k] !== first[k]);
   }
   function panelContent() {
     if (currentTab === 'check') return quizView();
     if (currentTab === 'sources') return sourcesView();
     if (currentTab === 'forum') return forumView();
     const data = V.render(lesson.model, frame, sim, lang, theme);
-    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${drawing(data)}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/spring-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Lab', 'Laboratorio') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
+    return `<div class="mobile-surface"><button data-surface="visual" class="${surface === 'visual' ? 'active' : ''}">${t('Visual model', 'Modelo visual')}</button><button data-surface="notes" class="${surface === 'notes' ? 'active' : ''}">${currentTab === 'lab' ? t('Lab steps', 'Pasos del lab') : t('Explanation', 'Explicación')}</button></div><section class="scene-column" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${drawing(data)}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢<span class="only-narrow"> ${t('Read it larger', 'Leelo más grande')}</span></button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div>${currentTab === 'lab' ? `<div class="lab-context">${labContext()} <a href="${prefix}downloads/spring-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>` : ''}</section><section class="inspector" aria-label="${currentTab === 'lab' ? t('Lab', 'Laboratorio') : t('Explanation', 'Explicación')}">${currentTab === 'lab' ? labView() : frameView()}</section>`;
   }
   function controlsHTML(controls) {
     return controls
@@ -307,7 +320,19 @@
     const change = s.change
       ? `<details class="lab-change"><summary>${t('Change it and run it again', 'Cambialo y volvé a correr')}</summary><p>${gloss(L(s.change.text))}</p><p><strong>${t('What happens:', 'Qué pasa:')}</strong> ${gloss(L(s.change.result))} ${t('The experiment', 'El experimento')} <code>${e(s.change.covered)}</code> ${t('checks the same.', 'comprueba lo mismo.')}</p></details>`
       : '';
+    if (s.case) return caseBody(s, p);
     return `<p>${gloss(L(s.text))}</p>${filesBlock(s)}${s.predict ? `<div class="lab-predict">${p(t('Predict first', 'Primero predecí'), s.predict)}</div>` : ''}${commandBlock(s)}${observeBlock(s)}${s.why ? `<div class="lab-why">${p(t('Why', 'Por qué'), s.why)}${s.limit ? `<p class="lab-limit"><strong>${t('The limit:', 'El límite:')}</strong> ${gloss(L(s.limit))}</p>` : ''}</div>` : ''}${change}${commandParts(s)}`;
+  }
+  /* A case, in a practice without a guide: what somebody noticed, the line of the experiment that checks
+     it, what it prints before and after the repair, and three hints that open one at a time. The solution
+     waits, closed, below them: the change of the kit, why it works and its limit. */
+  const hintsShown = {};
+  function caseBody(s, p) {
+    const i = lesson.lab.indexOf(s), shown = hintsShown[i] || 0, total = s.hints.length;
+    const before = `<div class="expected case-before"><strong>${s.after ? t(`Before the repair, with the first ${s.after === 1 ? 'one' : s.after} done`, `Antes del arreglo, con ${s.after === 1 ? 'el primero ya hecho' : `los primeros ${s.after} ya hechos`}`) : t('With the code as it comes', 'Con el código como viene')}</strong><pre class="observe-out"><code>${e(s.fails.join('\n'))}</code></pre></div>`;
+    const hints = `<div class="lab-hints"><strong>${t('Hints', 'Pistas')}</strong>${shown ? `<ol>${s.hints.slice(0, shown).map((h) => `<li>${gloss(L(h))}</li>`).join('')}</ol>` : ''}${shown < total ? `<button type="button" class="btn" data-hint="${i}">${shown ? t('Another hint', 'Otra pista') : t('Give me a hint', 'Dame una pista')} (${shown + 1} ${t('of', 'de')} ${total})</button>` : ''}</div>`;
+    const solution = `<details class="lab-change case-solution"><summary>${t('See the solution', 'Mirá la solución')}</summary><p>${t('Yours can be another one: what counts is that the experiment passes.', 'La tuya puede ser otra: lo que cuenta es que el experimento pase.')}</p><div class="cmd-code-body"><pre tabindex="0"><code>${CODE.solutions[s.case].split('\n').map((x) => (x[0] === '+' || /^-(?!-- )/.test(x) ? `<span class="${x[0] === '+' ? 'comes' : 'goes'}">${e(x)}</span>` : /^(@@|--- )/.test(x) ? `<span class="cc">${e(x)}</span>` : e(x))).join('\n')}</code></pre></div><div class="lab-why">${p(t('Why', 'Por qué'), s.why)}<p class="lab-limit"><strong>${t('The limit:', 'El límite:')}</strong> ${gloss(L(s.limit))}</p></div></details>`;
+    return `<p class="case-report">${gloss(L(s.text))}</p>${s.predict ? `<div class="lab-predict">${p(t('Write down first', 'Primero anotá'), s.predict)}</div>` : ''}${commandBlock(s)}${before}${hints}${observeBlock(s, t('Once it is repaired', 'Cuando está arreglado'))}${solution}${commandParts(s)}`;
   }
   // The files that a step asks to open, read from the kit, to look at them here too.
   function filesBlock(s) {
@@ -322,15 +347,15 @@
     const line = lineOf(s), index = lesson.lab.indexOf(s);
     const both = line && CMD.line(s, lesson.id, 'docker') !== CMD.line(s, lesson.id, 'jdk');
     const pick = both ? `<span class="runner" role="group" aria-label="${t('How to run it', 'Cómo correrlo')}">${[['docker', 'Docker'], ['jdk', 'JDK 17']].map(([k, name]) => `<button type="button" data-runner="${k}" aria-pressed="${k === runner}">${name}</button>`).join('')}</span>` : '<span>TERMINAL</span>';
-    const x = s.run ? CODE.experiments[s.run] : s.app ? CODE.main : null;
+    const x = s.run || s.case ? CODE.experiments[s.run || s.case] : s.app ? CODE.main : null;
     const cls = (f) => `<code>${e(f.file.split('/').pop().replace('.java', ''))}</code>`;
     const ide = s.ide
       ? gloss(L(s.ide))
       : s.all ? t('Run the tests of the module', 'Corré los tests del módulo') + ` <code>lab${String(lesson.id).padStart(2, '0')}</code>.`
       : s.app ? `${t('Run the class', 'Corré la clase')} ${cls(x)}; ${t('it listens on the port 18100 when the environment variable SERVER_PORT says so.', 'escucha en el puerto 18100 cuando lo dice la variable de entorno SERVER_PORT.')}`
-      : x ? `${t('Open the class', 'Abrí la clase')} ${cls(x)} ${t('and run the method', 'y corré el método')} <code>${e(s.run)}</code>.` : '';
+      : x ? `${t('Open the class', 'Abrí la clase')} ${cls(x)} ${t('and run the method', 'y corré el método')} <code>${e(s.run || s.case)}</code>.` : '';
     if (!line && !ide) return '';
-    return `<div class="lab-command">${line ? `<div class="command-title">${pick}<button data-copy="${index}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(line)}</code></pre>` : ''}${ide ? `<p class="ide-line"><b>IDE</b><span>${ide}</span></p>` : ''}</div>`;
+    return `<div class="lab-command">${line ? `<div class="command-title">${pick}<button data-copy="${index}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${options(e(line))}</code></pre>` : ''}${ide ? `<p class="ide-line"><b>IDE</b><span>${ide}</span></p>` : ''}</div>`;
   }
   // The lesson in plain words, closing its lab.
   const takeaway = () => `<div class="principle takeaway"><span class="eyebrow">${t('THE WHOLE LESSON, IN PLAIN WORDS', 'PARA LLEVARTE')}</span>${gloss(L(lesson.takeaway))}</div>${lesson.changed ? `<div class="principle changed"><span class="eyebrow">${t('WHAT CHANGED LATER', 'QUÉ CAMBIÓ DESPUÉS')}</span>${gloss(L(lesson.changed.text))} <a href="${lesson.changed.source[1]}" target="_blank" rel="noopener noreferrer">${e(lesson.changed.source[0])} ↗</a></div>` : ''}`;
@@ -346,10 +371,10 @@
   function commandParts(s) {
     const line = lineOf(s);
     if (!line) return '';
-    const x = s.run ? CODE.experiments[s.run] : s.app ? CODE.main : null;
+    const x = s.run || s.case ? CODE.experiments[s.run || s.case] : s.app ? CODE.main : null;
     const title = t('What this command does', 'Qué hace este comando');
     const code = x
-      ? `<details class="cmd-code" open><summary>${t('The code that runs', 'El código que corre')} · <code>${e(x.file.split('/').pop())}</code>, ${t('lines', 'líneas')} ${x.from} ${t('to', 'a')} ${x.to}</summary><div class="cmd-code-body"><pre tabindex="0"><code>${highlight(x)}</code></pre></div></details>`
+      ? `<details class="cmd-code"${s.case ? '' : ' open'}><summary>${t('The code that runs', 'El código que corre')} · <code>${e(x.file.split('/').pop())}</code>, ${t('lines', 'líneas')} ${x.from} ${t('to', 'a')} ${x.to}</summary><div class="cmd-code-body"><pre tabindex="0"><code>${highlight(x)}</code></pre></div></details>`
       : '';
     const parts = CMD.explainAll(line)
       .map((p) => `<details class="cmd-line"${x ? '' : ' open'}><summary>${x ? t('The line, part by part', 'La línea, parte por parte') : `<code>${e(p.line)}</code>`}</summary>${p.figure ? `<div class="cmd-figure">${p.figure[lang]}</div>` : ''}<dl class="cmd-parts">${p.parts.map((q) => `<div><dt><code>${e(q.text)}</code></dt><dd>${gloss(L(q.about))}</dd></div>`).join('')}</dl></details>`)
@@ -371,7 +396,7 @@
       .join('\n');
   }
   // What to observe after the step, in each place it shows: the terminal, with its lines, and the IDE.
-  function observeBlock(s) {
+  function observeBlock(s, title = t('What to observe', 'Qué observar')) {
     const places = { terminal: t('In the terminal', 'En la terminal'), ide: t('In your IDE', 'En tu IDE'), browser: t('In the browser', 'En el navegador') };
     // The address to open, and what it answers.
     const visit = (o) => {
@@ -379,7 +404,7 @@
       const url = 'http://127.0.0.1:18100' + o.path;
       return `<p class="observe-visit"><a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(url)}</a> <span>${o.user ? `${t('as', 'como')} ${e(o.user.split(':')[0])} · ` : ''}${t('status', 'código')} ${o.status}</span></p>${o.text.length ? `<pre class="observe-out"><code>${e(o.text.join('\n'))}</code></pre>` : ''}`;
     };
-    return `<div class="expected"><strong>${t('What to observe', 'Qué observar')}</strong>${s.see.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p>${o.out.length ? `<pre class="observe-out"><code>${e(o.out.join('\n'))}</code></pre>` : ''}${visit(o)}</div>`).join('')}</div>`;
+    return `<div class="expected"><strong>${title}</strong>${s.see.map((o) => `<div class="observe observe-${o.where}"><span class="observe-where">${places[o.where]}</span><p>${gloss(L(o))}</p>${o.out.length ? `<pre class="observe-out"><code>${e(o.out.join('\n'))}</code></pre>` : ''}${visit(o)}</div>`).join('')}</div>`;
   }
   function quizQuestion(q, qi) {
     const chosen = answers[qi],
@@ -424,7 +449,7 @@
       ...(forumOn ? [['forum', t('Discussion', 'Discusión')]] : []),
     ];
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
-    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.scenes.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.scenes[frame].title))}</span></div></section>`;
+    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢<span class="only-narrow"> ${t('Read it larger', 'Leelo más grande')}</span></button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button><span class="model-note">${t('This model runs in your browser. The lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio es un experimento real y separado.')}</span></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.scenes.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.scenes[frame].title))}</span></div></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.scenes.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${r(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Lab', 'Laboratorio')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/spring-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a></div>${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${r(L(st.title))}</h3>${labBody(st)}</article>`).join('')}${takeaway()}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
@@ -485,16 +510,18 @@
     } catch {}
   }
   // Beside a step of the lab the model is at the first beat of its first scene, so that it does not
-  // give away what the step asks to predict, or at the scene and the beat that the step chose with
-  // beside. The button plays the scene that the step is about.
-  const beside = () => ({ scene: 0, beat: 0, ...lesson.lab[labStep].beside });
+  // give away what the step asks to predict, or where the step says with beside: a scene, a beat of
+  // it, and the state of its controls. The button plays the scene that the step is about.
+  const beside = () => ({ scene: 0, beat: 0, state: {}, ...lesson.lab[labStep].beside });
+  // The state in which the drawing on screen was put by its step, not by the reader.
+  const stepState = () => (currentTab === 'lab' && !reading() && frame === beside().scene ? beside().state : {});
   let besideStep = -1;
   function sceneOfStep() {
     if (currentTab !== 'lab') return void (besideStep = -1);
     if (besideStep === labStep) return;
     besideStep = labStep;
     frame = beside().scene;
-    sim = {};
+    sim = { ...beside().state };
     undoSim = null;
   }
   // A page drawn again keeps the reader at the same place of the step.
@@ -526,6 +553,15 @@
     document
       .querySelectorAll('[data-copy]')
       .forEach((el) => (el.onclick = () => copyText(lineOf(lesson.lab[+el.dataset.copy]))));
+    document.querySelectorAll('[data-hint]').forEach(
+      (el) =>
+        (el.onclick = () => {
+          const i = +el.dataset.hint;
+          hintsShown[i] = (hintsShown[i] || 0) + 1;
+          keepingPlace(render);
+          document.querySelector(`[data-hint="${i}"]`)?.focus({ preventScroll: true });
+        }),
+    );
     // The choice of runner changes every line of the lab, and stays for the next lessons.
     document.querySelectorAll('[data-runner]').forEach(
       (el) =>
@@ -682,6 +718,7 @@
     clearTimeout(anim.fade);
     anim.layer.remove();
     anim.bubble.remove();
+    anim.area.classList.remove('docked');
     anim.svg.querySelectorAll('.anim-mark').forEach((n) => n.classList.remove('anim-mark'));
     document.querySelectorAll('.beat.active').forEach((n) => n.classList.remove('active'));
     anim = null;
@@ -702,7 +739,7 @@
       keepingPlace(updatePanel);
     } else if (lesson.scenes[i].beats && changed) {
       if (!V.render(lesson.model, i, sim, lang, theme).story) {
-        undoSim = { state: { ...sim }, frame };
+        undoSim = touched() ? { state: { ...sim }, frame } : null;
         sim = {};
       }
       updatePanel();
@@ -750,10 +787,11 @@
     const a = anim;
     if (!a) return;
     clearTimeout(a.fade);
+    a.at = i;
     const m = a.moments[i], total = a.moments.length;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // What the earlier moments added stays, so a moment can be reached from any other.
-    a.layer.innerHTML = a.moments.slice(0, i + 1).map((x) => x.add || '').join('');
+    a.layer.innerHTML = a.moments.slice(0, i + 1).map((x, k) => `<g${k === i ? ' class="now"' : ''}>${x.add || ''}</g>`).join('');
     a.svg.querySelectorAll('.anim-mark').forEach((n) => n.classList.remove('anim-mark'));
     (m.mark || []).forEach((id) => a.svg.querySelector(`[data-node="${id}"]`)?.classList.add('anim-mark'));
     // The text of the scene marks the beat being shown.
@@ -777,13 +815,21 @@
     a.bubble.querySelector('[data-anim="prev"]').onclick = () => moment(i - 1);
     a.bubble.querySelector('[data-anim="next"]').onclick = () => moment(i === total - 1 ? 0 : i + 1);
     a.bubble.querySelector('[data-anim="close"]').onclick = closeStory;
+    // On a phone there is no room beside anything: the bubble goes at the bottom of the frame, and the
+    // drawing, whole, above it.
+    const narrow = a.area.clientWidth < 480;
+    a.area.classList.toggle('docked', narrow);
+    if (narrow) {
+      a.bubble.style.width = '';
+      a.area.style.setProperty('--dock', a.bubble.offsetHeight + 16 + 'px');
+    }
     // The bubble goes beside the object it talks about, wherever it covers least of that object, of
-    // what the beat marks and of what the animation has drawn.
+    // what the beat marks, of what the animation has drawn, of the title and of the texts.
     const at = m.at || (m.token && m.token.to) || [380, 230];
     const [x, y] = place(at);
     const ctm = a.svg.getScreenCTM(), box = a.area.getBoundingClientRect();
     a.bubble.dataset.at = typeof at === 'string' ? at : '';
-    if (ctm) {
+    if (ctm && !narrow) {
       const sx = ctm.a * x + ctm.e - box.left, sy = ctm.d * y + ctm.f - box.top;
       // The object the bubble talks about: the bubble goes beside it, never on it.
       const node = typeof at === 'string' ? a.svg.querySelector(`[data-node="${at}"]`) : null;
@@ -796,15 +842,32 @@
       };
       const own = node ? whole(node) : { left: sx + box.left - 12, right: sx + box.left + 12, top: sy + box.top - 12, bottom: sy + box.top + 12 };
       const obj = { left: own.left - box.left, right: own.right - box.left, top: own.top - box.top, bottom: own.bottom - box.top };
-      // What the bubble must not cover: what the beats drew, and the token where it arrives, which
-      // counts ten times as much.
-      const drawn = [...a.layer.children].filter((n) => !n.classList.contains('anim-token')).map((n) => [n.getBoundingClientRect(), 1]);
-      // The object it talks about counts ten times, and each object the beat marks six.
-      drawn.push([own, 10]);
-      a.svg.querySelectorAll('.anim-mark').forEach((n) => n !== node && drawn.push([whole(n), 6]));
+      // What the bubble must not cover: what the beats drew, this one more than the others, and the
+      // token where it arrives, which counts ten times as much.
+      const drawn = [...a.layer.querySelectorAll(':scope > g:not(.anim-token) > *')].map((n) => [n.getBoundingClientRect(), n.parentNode.classList.contains('now') ? 3 : 1]);
+      // The object it talks about counts ten times, and each object the beat marks six; a small one, more,
+      // because covering a corner of it hides it as much as half of a big one. The container is
+      // what it holds, its edge and its name, which count on their own: the part of it that has nothing is
+      // a good place. So is one that takes a third of the drawing, which has no beside.
+      const holds = (n, r) => n?.hasAttribute('data-holds') || (r.right - r.left) * (r.bottom - r.top) >= (box.width * box.height) / 3;
+      const worth = (n, r, least) => (holds(n, r) ? 0 : Math.max(least, (least * 6000) / ((r.right - r.left) * (r.bottom - r.top) || 1)));
+      drawn.push([own, worth(node, own, 10)]);
+      a.svg.querySelectorAll('.anim-mark').forEach((n) => n !== node && drawn.push([whole(n), worth(n, whole(n), 6)]));
       // Any other piece with a text counts a little: between two places, the empty one.
-      a.svg.querySelectorAll(':scope > [data-box]:not(.code-line):not(.term-line)').forEach((n) => n !== node && drawn.push([n.getBoundingClientRect(), 0.5]));
-      a.svg.querySelectorAll(':scope > text').forEach((n) => drawn.push([n.getBoundingClientRect(), 0.5]));
+      a.svg.querySelectorAll(':scope > [data-box]:not(.code-line):not(.term-line)').forEach((n) => n !== node && drawn.push([n.getBoundingClientRect(), n.dataset.node === 'moment' ? 9 : 0.5]));
+      // What is written counts more than the empty part of its box, and the title of the drawing and the
+      // mark of the moment, on top of it, nearly as much as an object of the beat.
+      a.svg.querySelectorAll('text').forEach((n) => !n.closest('.anim-token, defs, [data-node="moment"]') && drawn.push([n.getBoundingClientRect(), n.parentNode === a.svg && n.getAttribute('y') < 72 ? 9 : 1.5]));
+      // An arrow, which has no box: a level or an upright one by its line, and the others, a little.
+      a.svg.querySelectorAll(':scope > path').forEach((n) => {
+        const { left, right, top, bottom } = n.getBoundingClientRect(), thin = Math.min(right - left, bottom - top) < 16;
+        drawn.push([thin ? { left: left - 4, right: right + 4, top: top - 4, bottom: bottom + 4 } : { left, right, top, bottom }, thin ? 2 : 0.3]);
+      });
+      // The edge of what holds other pieces, like the container or a proxy.
+      a.svg.querySelectorAll('g.selectable:not([data-box]) > rect:first-child').forEach((n) => {
+        const { left, right, top, bottom } = n.getBoundingClientRect();
+        for (const q of [[left, right, top - 3, top + 3], [left, right, bottom - 3, bottom + 3], [left - 3, left + 3, top, bottom], [right - 3, right + 3, top, bottom]]) drawn.push([{ left: q[0], right: q[1], top: q[2], bottom: q[3] }, 1.5]);
+      });
       if (m.token) {
         // A margin of 4 units keeps the bubble from even touching it.
         const [tx, ty] = place(m.token.to), tw = 12 + m.token.label.length * 3.6;
@@ -828,11 +891,11 @@
       // When none of those is free, anywhere in the drawing: the place that covers least and, among
       // the ones that cover the same, the nearest one.
       if (best.c > 0)
-        for (const width of [340, 420, 270]) {
+        for (const width of [340, 440, 540, 640, 270]) {
           a.bubble.style.width = Math.min(width, box.width - 16) + 'px';
           const bw = a.bubble.offsetWidth, bh = a.bubble.offsetHeight;
-          for (let left = 8; left <= box.width - bw - 8; left += 14)
-            for (let top = 8; top <= box.height - bh - 8; top += 14) {
+          for (let left = 8; left <= box.width - bw - 8; left += 12)
+            for (let top = 8; top <= box.height - bh - 8; top += 8) {
               const c = drawn.reduce((s, [r, w]) => s + w * Math.max(0, Math.min(r.right - box.left, left + bw) - Math.max(r.left - box.left, left)) * Math.max(0, Math.min(r.bottom - box.top, top + bh) - Math.max(r.top - box.top, top)), 0) + Math.hypot(left + bw / 2 - (obj.left + obj.right) / 2, top + bh / 2 - (obj.top + obj.bottom) / 2);
               if (c < best.c) best = { p: [left, top], c, width: a.bubble.style.width };
             }
@@ -957,6 +1020,7 @@
       if (currentTab === 'learn') playScene(frame, 0);
     } else if (a === 'reset-model') {
       sim = {};
+      besideStep = -1;
       undoSim = null;
       updatePanel();
     } else if (a === 'restore-model') {
@@ -974,7 +1038,8 @@
       const v = V.render(lesson.model, frame, sim, lang, theme);
       dialog(
         L(lesson.title),
-        '<div class="expanded-model">' + drawing(v) + '</div><p>' + gloss(L(lesson.experiment)) + '</p>',
+        // What the scene on screen has drawn until now goes with it.
+        '<div class="expanded-model">' + (anim ? withBeats(v.svg, storyOf(frame).slice(0, anim.at + 1)) : drawing(v)) + '</div><p>' + gloss(L(lesson.experiment)) + '</p>',
       );
       $('#dialog').classList.add('wide-dialog');
       bindObjects();
@@ -1115,6 +1180,9 @@
      search ignores accents and looks at both names and the definition; a term whose name matches
      comes first. */
   function openGlossary() {
+    // The window is drawn again with each letter, and when the drawing of a lesson arrives: whoever is
+    // writing in the search keeps the focus and the place.
+    const typing = document.activeElement?.id === 'glossary-search' ? document.activeElement.selectionStart : null;
     const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(),
       q = fold(glossarySearch),
       named = (g) => (fold(g.term.en + ' ' + g.term.es).includes(q) ? 1 : 0);
@@ -1126,6 +1194,8 @@
       lesson = g ? course.lessons.find((l) => l.slug === g.slug) : null,
       own = g && !g.figure ? window.SPRING_LESSONS[g.slug]?.model : null,
       model = own ? V.render(own, g.scene || 0, {}, lang, theme) : null;
+    // The scene at its end, with all that its beats add.
+    if (model) model.svg = withBeats(model.svg, window.SPRING_LESSONS[g.slug].scenes[g.scene || 0].beats);
     // The model of a lesson that is not on this page comes from its file, the first time.
     if (g && !g.figure && !own) loadLesson(g.slug, () => $('#dialog.glossary-dialog[open]') && openGlossary());
     dialog(
@@ -1135,15 +1205,14 @@
     $('#dialog').classList.add('glossary-dialog');
     if (model) bindObjects(model, $('.glossary-art'));
     const input = $('#glossary-search');
+    if (typing !== null) {
+      input.focus();
+      input.setSelectionRange(typing, typing);
+    }
     input.oninput = () => {
-      const pos = input.selectionStart;
       glossarySearch = input.value;
       glossaryIndex = 0;
       openGlossary();
-      $('#glossary-search').focus();
-      try {
-        $('#glossary-search').setSelectionRange(pos, pos);
-      } catch {}
     };
     if ($('#gloss-prev'))
       $('#gloss-prev').onclick = () => {

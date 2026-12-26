@@ -7,9 +7,9 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('From the aspect to the proxy', 'Del aspect al proxy'),
       [
-        M('`CallLog` is an aspect: `@Aspect` says so. The scan does not look for that annotation, but for `@Component`. With both of them, the aspect is one more bean.', '`CallLog` es un aspect: lo dice `@Aspect`. El escaneo no busca esa anotación, sino `@Component`. Con las dos, el aspect es un bean más.', { go: ['callLog', 'log:2', 'aspect', 'green'], mark: ['log:1', 'log:2'], at: 'aspect' }),
+        M('`CallLog` is an aspect: `@Aspect` says so. The scan does not look for that annotation, but for `@Component`. With both of them, the aspect is one more bean.', '`CallLog` es un aspect: lo dice `@Aspect`. Component scanning no busca esa anotación, sino `@Component`. Con las dos, el aspect es un bean más.', { go: ['callLog', 'log:2', 'aspect', 'green'], mark: ['log:1', 'log:2'], at: 'aspect' }),
         M('`@EnableAspectJAutoProxy` brings into the container a post processor that knows how to read aspects.', '`@EnableAspectJAutoProxy` trae al contenedor un post processor que sabe leer aspects.', { go: ['post processor', 'config:3', 'creator', 'blue'], mark: ['config:3'], at: 'creator' }),
-        M('It looks at each bean and compares it with the pointcut. `feeService` has a method named `pay`, so it puts a proxy in front.', 'Mira cada bean y lo compara con el pointcut. `feeService` tiene un método que se llama `pay`, así que le pone un proxy delante.', { go: ['proxy', 'creator', 'service', 'blue'], mark: ['log:4', 'ring'], at: 'ring' }),
+        M('It looks at each bean and compares it with the pointcut. `feeService` has a method named `pay`, so it puts a proxy in front.', 'Mira cada bean y lo compara con el pointcut. `feeService` tiene un método que se llama `pay`, así que le pone un proxy delante.', { go: ['proxy', 'creator', 'service', 'blue'], add: [['ring', 'ring', 366, 218, 204, 108, 'JDK dynamic proxy']], mark: ['log:4', 'ring'], at: 'ring' }),
         M('`bookingDesk` has none, and it stays as it was: your object, with nothing in front.', '`bookingDesk` no tiene ninguno, y queda como estaba: tu objeto, sin nada delante.', { go: ['pay?', 'creator', 'desk', 'blue'], mark: ['desk'], at: 'desk' }),
       ],
       B('Two things are needed: that the aspect is a bean, and that somebody applies it. If either one is missing, there is no proxy, and Spring does not warn you.', 'Hacen falta dos cosas: que el aspect sea un bean, y que alguien lo aplique. Si falta cualquiera de las dos, no hay proxy, y Spring no te avisa.'),
@@ -42,12 +42,14 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     if (step === 0) {
       const missing = k.value('missing', 'none');
       const enabled = missing !== 'enable', found = missing !== 'component', applied = enabled && found;
-      let s = k.heading(t('AN ASPECT AT WORK', 'UN ASPECT ANDANDO'), applied ? t('The aspect is a bean, and Spring puts the proxy.', 'El aspect es un bean, y Spring pone el proxy.') : enabled ? t('The aspect is not a bean: there is no proxy.', 'El aspect no es un bean: no hay proxy.') : t('Nobody applies the aspect: there is no proxy.', 'Nadie aplica el aspect: no hay proxy.')) + k.moment('start');
+      // The proxy arrives with its beat: until then, or until the reader touches the control, it is not drawn.
+      const touched = k.state.missing !== undefined;
+      let s = k.heading(t('AN ASPECT AT WORK', 'UN ASPECT ANDANDO'), !touched ? t('The aspect is a bean. Who applies it?', 'El aspect es un bean. ¿Quién lo aplica?') : applied ? t('The aspect is a bean, and Spring puts the proxy.', 'El aspect es un bean, y Spring pone el proxy.') : enabled ? t('The aspect is not a bean: there is no proxy.', 'El aspect no es un bean: no hay proxy.') : t('Nobody applies the aspect: there is no proxy.', 'Nadie aplica el aspect: no hay proxy.')) + k.moment('start');
       s += k.code('log', 35, 92, 285, 'CallLog.java', ['@Aspect', '@Component', 'class CallLog {', '  @Before("execution(* pay(..))")', '  void write() { ... }', '}'], {
         off: found ? [] : [2],
         info: t('The aspect: a class of yours with its advice.', 'El aspect: una clase tuya con su advice.'),
         lines: {
-          2: t('Without this line, the scan passes it by.', 'Sin esta línea, el escaneo la pasa de largo.'),
+          2: t('Without this line, the scan passes it by.', 'Sin esta línea, component scanning la pasa de largo.'),
           4: t('The advice runs before each execution of a method named pay.', 'El advice corre antes de cada ejecución de un método que se llama pay.'),
         },
       });
@@ -61,7 +63,7 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += enabled
         ? k.box(546, 134, 162, 56, 'post processor', t('puts the proxies', 'pone los proxies'), C.blue, 'creator', t('It came with @EnableAspectJAutoProxy. It compares each bean with the pointcuts.', 'Vino con @EnableAspectJAutoProxy. Compara cada bean con los pointcuts.'))
         : k.bean('creator', 546, 134, 162, 'post processor', '', { state: 'ghost', info: t('Without @EnableAspectJAutoProxy nobody brings it.', 'Sin @EnableAspectJAutoProxy no lo trae nadie.') });
-      if (applied) s += k.ring('ring', 366, 218, 204, 108, 'JDK dynamic proxy', { info: t('The proxy of feeService. It is a JDK one because the class has an interface.', 'El proxy de feeService. Es de JDK porque la clase tiene una interfaz.') });
+      if (applied && touched) s += k.ring('ring', 366, 218, 204, 108, 'JDK dynamic proxy', { info: t('The proxy of feeService. It is a JDK one because the class has an interface.', 'El proxy de feeService. Es de JDK porque la clase tiene una interfaz.') });
       s += k.bean('service', 386, 246, 164, 'feeService', 'ClubFeeService', { info: t('It has a method named pay: the pointcut reaches it.', 'Tiene un método que se llama pay: el pointcut lo alcanza.') });
       s += k.bean('desk', 588, 246, 122, 'bookingDesk', 'BookingDesk', { info: t('It has no method named pay: the pointcut does not reach it.', 'No tiene ningún método que se llame pay: el pointcut no lo alcanza.') });
       k.toggle('missing', 'What is missing', 'Qué falta', [['none', 'nothing', 'nada'], ['enable', '@EnableAspectJAutoProxy', '@EnableAspectJAutoProxy'], ['component', '@Component', '@Component']], missing);
@@ -124,22 +126,17 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ],
       why: B('What the container gave you is a proxy. It received the call, ran the advice because the pointcut names `pay`, and then passed the call on to the service.', 'Lo que te dio el contenedor es un proxy. Recibió la llamada, corrió el advice porque el pointcut nombra a `pay`, y después le pasó la llamada al servicio.'),
       limit: B('The library `aspectjweaver` is in the `pom.xml` of this lab. `spring-context` does not bring it, and `@EnableAspectJAutoProxy` needs it.', 'La biblioteca `aspectjweaver` está en el `pom.xml` de este laboratorio. `spring-context` no la trae, y `@EnableAspectJAutoProxy` la necesita.'),
-      change: {
-        text: B('In `ClubConfig`, delete the line `@EnableAspectJAutoProxy` and run it again.', 'En `ClubConfig`, borrá la línea `@EnableAspectJAutoProxy` y volvé a correr.'),
-        result: B('Only `paid: Ana` is printed, and it ends with `FAILED` because the assertion expects the line of the aspect. The context started with no complaint.', 'Se imprime solo `paid: Ana`, y termina con `FAILED` porque la aserción espera la línea del aspect. El contexto arrancó sin quejarse.'),
-        covered: 'notEnabled',
-      },
     },
     {
       title: B('Who has a proxy', 'Quién tiene un proxy'),
-      text: B('The container has two beans of the club besides the aspect. The experiment asks for both and looks at whether each one is a proxy. In your IDE, put a breakpoint on the first `println` and look at the type of `fees` and the one of `desk`.', 'El contenedor tiene dos beans del club además del aspect. El experimento pide los dos y mira si cada uno es un proxy. En tu IDE, poné un breakpoint en el primer `println` y mirá el tipo de `fees` y el de `desk`.'),
+      text: B('The container has two beans of the club besides the aspect. The experiment asks for both and looks at whether each one is a proxy. In your IDE, put a breakpoint on the first `println` and look at the types of `fees` and `desk`.', 'El contenedor tiene dos beans del club además del aspect. El experimento pide los dos y mira si cada uno es un proxy. En tu IDE, poné un breakpoint en el primer `println` y mirá el tipo de `fees` y el de `desk`.'),
       open: ['BookingDesk.java', 'FirstAspectTest.java'],
       predict: B('There is one aspect in the container. Do both beans have a proxy, or only one?', 'Hay un aspect en el contenedor. ¿Tienen proxy los dos beans, o uno solo?'),
       scene: 0,
       run: 'whoHasProxy',
       see: [
         T('Only the one that has a method named `pay`.', 'Solo el que tiene un método que se llama `pay`.', 'feeService has a proxy? true', 'bookingDesk has a proxy? false'),
-        I('The class of `fees` is called `$Proxy` and a number. The one of `desk` is `BookingDesk`, the one that you wrote.', 'La clase de `fees` se llama `$Proxy` y un número. La de `desk` es `BookingDesk`, la que escribiste vos.'),
+        I('The class of `fees` is called `$Proxy` and a number. The class of `desk` is `BookingDesk`, as you wrote it.', 'La clase de `fees` se llama `$Proxy` y un número. La de `desk` es `BookingDesk`, la que escribiste vos.'),
       ],
       why: B('`@EnableAspectJAutoProxy` registered a post processor. It compares the methods of each bean with the pointcuts, and wraps the bean only when at least one matches.', '`@EnableAspectJAutoProxy` registró un post processor. Compara los métodos de cada bean con los pointcuts, y envuelve al bean solo cuando coincide al menos uno.'),
       limit: B('The proxy is a JDK one because the class has an interface. With `@EnableAspectJAutoProxy(proxyTargetClass = true)` it would be a subclass, and the advice would be the same.', 'El proxy es de JDK porque la clase tiene una interfaz. Con `@EnableAspectJAutoProxy(proxyTargetClass = true)` sería una subclase, y el advice sería el mismo.'),
@@ -153,29 +150,34 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'notEnabled',
       see: [T('None. The aspect is in the container, and the service has no proxy.', 'Ninguno. El aspect está en el contenedor, y el servicio no tiene proxy.', 'Beans of type CallLog: 1', 'feeService has a proxy? false', 'paid: Ana')],
       why: B('For the container, `CallLog` is an object like any other. Without the post processor nobody reads its annotations, so nobody creates a proxy.', 'Para el contenedor, `CallLog` es un objeto como cualquiera. Sin el post processor nadie lee sus anotaciones, así que nadie crea un proxy.'),
-      limit: B('The output does not say that something is missing. When an aspect does nothing, the first thing to look at is whether the bean has a proxy.', 'La salida no dice que falte algo. Cuando un aspect no hace nada, lo primero que hay que mirar es si el bean tiene un proxy.'),
+      limit: B('The output does not say that something is missing. When an aspect does nothing, the first thing to look at is whether the bean has a proxy. In an application with Spring Boot you do not write the annotation: by default, Boot applies the aspects by itself.', 'La salida no dice que falte algo. Cuando un aspect no hace nada, lo primero que hay que mirar es si el bean tiene un proxy. En una aplicación con Spring Boot la anotación no la escribís: por defecto, Boot aplica los aspects solo.'),
+      change: {
+        text: B('In `notEnabled`, change `NotEnabledConfig.class` to `ClubConfig.class`, which does have the annotation, and run it again.', 'En `notEnabled`, cambiá `NotEnabledConfig.class` por `ClubConfig.class`, que sí tiene la anotación, y volvé a correr.'),
+        result: B('There is still one aspect, but now the service has a proxy, and `aspect: before pay` comes out before the payment. It ends with `FAILED`, because the assertion expects a service without a proxy.', 'El aspect sigue siendo uno, pero ahora el servicio tiene un proxy, y antes del pago sale `aspect: before pay`. Termina con `FAILED`, porque la aserción espera un servicio sin proxy.'),
+        covered: 'aspectApplied',
+      },
     },
     {
       title: B('An aspect that nobody found', 'Un aspect que nadie encontró'),
-      text: B('`ForgottenLog`, at the end of the test, is in the package that `ClubConfig` scans. It is equal to `CallLog`, with one difference: it has `@Aspect` and does not have `@Component`.', '`ForgottenLog`, al final del test, está en el paquete que escanea `ClubConfig`. Es igual a `CallLog`, con una diferencia: tiene `@Aspect` y no tiene `@Component`.'),
+      text: B('`ForgottenLog`, at the end of the test, is in the package that `ClubConfig` scans. It is the same as `CallLog`, with one difference: it has `@Aspect` and does not have `@Component`.', '`ForgottenLog`, al final del test, está en el paquete que recorre `ClubConfig`. Es igual a `CallLog`, con una diferencia: tiene `@Aspect` y no tiene `@Component`.'),
       open: ['CallLog.java', 'FirstAspectTest.java'],
       predict: B('When calling `pay`, will one of the two aspects write its line, or both?', 'Al llamar a `pay`, ¿va a escribir su línea uno de los dos aspects, o los dos?'),
       scene: 0,
       run: 'onlyAspect',
-      see: [T('One. There is no bean of the other one.', 'Uno. Del otro no hay ningún bean.', 'Beans of type CallLog: 1', 'Beans of type ForgottenLog: 0', 'aspect: before pay', 'paid: Ana')],
-      why: B('The scan collects classes marked with `@Component` or with an annotation made on top of it. `@Aspect` comes from AspectJ and is not one of those.', 'El escaneo recoge las clases marcadas con `@Component` o con una anotación hecha sobre ella. `@Aspect` viene de AspectJ y no es una de esas.'),
+      see: [T('One. The other aspect has no bean.', 'Uno. Del otro no hay ningún bean.', 'Beans of type CallLog: 1', 'Beans of type ForgottenLog: 0', 'aspect: before pay', 'paid: Ana')],
+      why: B('The scan collects classes marked with `@Component` or with an annotation made on top of it. `@Aspect` comes from AspectJ and is not one of those.', 'Component scanning recoge las clases marcadas con `@Component` o con una anotación hecha sobre ella. `@Aspect` viene de AspectJ y no es una de esas.'),
       limit: B('`@Component` is not the only way: a `@Bean` method that returns the aspect also makes it a bean. What matters is that it is in the container.', '`@Component` no es la única manera: un método `@Bean` que devuelva el aspect también lo hace un bean. Lo que importa es que esté en el contenedor.'),
     },
     {
       title: B('An object created with `new`', 'Un objeto creado con `new`'),
-      text: B('The experiment has two services of the same class: `mine`, created with `new`, collects the fee of Ana; `bean`, from the container, the one of Bruno.', 'El experimento tiene dos servicios de la misma clase: `mine`, creado con `new`, cobra la cuota de Ana; `bean`, del contenedor, la de Bruno.'),
+      text: B('The experiment has two services of the same class: `mine`, created with `new`, collects the fee of Ana; `bean`, from the container, collects the fee of Bruno.', 'El experimento tiene dos servicios de la misma clase: `mine`, creado con `new`, cobra la cuota de Ana; `bean`, del contenedor, la de Bruno.'),
       open: ['FirstAspectTest.java'],
       predict: B('The pointcut names the method `pay`, and both objects have it. Before which payment will the aspect write?', 'El pointcut nombra al método `pay`, y los dos objetos lo tienen. ¿Antes de qué pago va a escribir el aspect?'),
       scene: 2,
       run: 'createdWithNew',
-      see: [T('Only before the one of Bruno.', 'Solo antes del de Bruno.', 'paid: Ana', 'aspect: before pay', 'paid: Bruno')],
+      see: [T('Only before the payment of Bruno.', 'Solo antes del de Bruno.', 'paid: Ana', 'aspect: before pay', 'paid: Bruno')],
       why: B('The proxy is put by the container on what it creates. It never saw `mine`, so that call goes straight to your object.', 'El proxy lo pone el contenedor sobre lo que crea él. A `mine` nunca lo vio, así que esa llamada va directo a tu objeto.'),
-      limit: B('This is of Spring AOP. For objects that the container does not manage, the documentation sends you to AspectJ, which does not need proxies.', 'Esto es de Spring AOP. Para objetos que el contenedor no administra, la documentación te manda a AspectJ, que no necesita proxies.'),
+      limit: B('This limit belongs to Spring AOP. For objects that the container does not manage, the documentation sends you to AspectJ, which does not need proxies.', 'Este límite es de Spring AOP. Para objetos que el contenedor no administra, la documentación te manda a AspectJ, que no necesita proxies.'),
     },
     {
       title: B('An internal call', 'Una llamada interna'),
@@ -184,9 +186,9 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('There will be three payments. How many lines of the aspect?', 'Va a haber tres pagos. ¿Cuántas líneas del aspect?'),
       scene: 2,
       run: 'internalCall',
-      see: [T('One, the one of Ana.', 'Una, la de Ana.', 'aspect: before pay', 'paid: Ana', 'paid: Bruno', 'paid: Carla')],
+      see: [T('One, for the payment of Ana.', 'Una, la de Ana.', 'aspect: before pay', 'paid: Ana', 'paid: Bruno', 'paid: Carla')],
       why: B('From the test two calls arrived at the proxy: `pay`, with advice, and `payBoth`, without it. The two calls to `this.pay` started inside your object and stayed there.', 'Del test llegaron dos llamadas al proxy: `pay`, con advice, y `payBoth`, sin él. Las dos llamadas a `this.pay` empezaron adentro de tu objeto y se quedaron ahí.'),
-      limit: B('Changing the pointcut so that it also names `payBoth` would add one line, not two: it would still not see each payment. For that, another bean has to call `pay`.', 'Cambiar el pointcut para que también nombre a `payBoth` agregaría una línea, no dos: seguiría sin ver cada pago. Para eso, a `pay` lo tiene que llamar otro bean.'),
+      limit: B('Changing the pointcut so that it also names `payBoth` would add one line, not two: it would still not see each payment. For that, the simplest thing is that another bean calls `pay`.', 'Cambiar el pointcut para que también nombre a `payBoth` agregaría una línea, no dos: seguiría sin ver cada pago. Para eso, lo más simple es que a `pay` lo llame otro bean.'),
     },
   ],
 
@@ -202,7 +204,7 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       id: 'enable-aspectj-auto-proxy',
       term: B('@EnableAspectJAutoProxy', '@EnableAspectJAutoProxy'),
       short: B('The annotation that asks Spring to apply the aspects. It goes on a configuration class.', 'La anotación que le pide a Spring que aplique los aspects. Va en una clase de configuración.'),
-      more: B('It registers a post processor that puts a proxy in front of each bean that a pointcut reaches. Without it, an aspect is a bean that nobody calls.', 'Registra un post processor que pone un proxy delante de cada bean que alcanza un pointcut. Sin ella, un aspect es un bean al que nadie llama.'),
+      more: B('It registers a post processor that puts a proxy in front of each bean that a pointcut reaches. Without it, an aspect is a bean that nobody calls. Spring Boot does the same by default, without the annotation.', 'Registra un post processor que pone un proxy delante de cada bean que alcanza un pointcut. Sin ella, un aspect es un bean al que nadie llama. Spring Boot hace lo mismo por defecto, sin la anotación.'),
       match: { en: ['@EnableAspectJAutoProxy'], es: ['@EnableAspectJAutoProxy'] },
       see: ['aspect', 'proxy', 'bean-post-processor'],
       scene: 0,
@@ -243,14 +245,14 @@ SPRING_LESSON('first-aspect', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('`CallLog` has `@Aspect` and `@Component`, and its pointcut names `pay`. `ClubConfig` only has `@Configuration` and `@ComponentScan`. The context starts, `pay` works, and the aspect writes nothing. What is missing?', '`CallLog` tiene `@Aspect` y `@Component`, y su pointcut nombra a `pay`. `ClubConfig` solo tiene `@Configuration` y `@ComponentScan`. El contexto arranca, `pay` funciona, y el aspect no escribe nada. ¿Qué falta?'),
       [
-        B('A `@Bean` method for `CallLog`, because the scan leaves the aspects out', 'Un método `@Bean` para `CallLog`, porque el escaneo deja afuera los aspects'),
+        B('A `@Bean` method for `CallLog`, because the scan leaves the aspects out', 'Un método `@Bean` para `CallLog`, porque component scanning deja afuera los aspects'),
         B('`@EnableAspectJAutoProxy` on `ClubConfig`, so that Spring applies it', '`@EnableAspectJAutoProxy` en `ClubConfig`, para que Spring lo aplique'),
         B('To inject `CallLog` into `ClubFeeService`, so that it calls it in `pay`', 'Inyectar `CallLog` en `ClubFeeService`, para que lo llame en `pay`'),
       ],
       1,
       B('The aspect is already a bean, but nobody reads its annotations. `@EnableAspectJAutoProxy` brings the post processor that reads them and puts the proxies.', 'El aspect ya es un bean, pero nadie lee sus anotaciones. `@EnableAspectJAutoProxy` trae el post processor que las lee y pone los proxies.'),
       [
-        B('With `@Component` the scan does find it: in `onlyAspect` there was one bean of type `CallLog`, and no `@Bean` method.', 'Con `@Component` el escaneo sí lo encuentra: en `onlyAspect` había un bean de tipo `CallLog`, y ningún método `@Bean`.'),
+        B('With `@Component` the scan does find it: in `onlyAspect` there was one bean of type `CallLog`, and no `@Bean` method.', 'Con `@Component`, component scanning sí lo encuentra: en `onlyAspect` había un bean de tipo `CallLog`, y ningún método `@Bean`.'),
         null,
         B('Then the service would have the line that an aspect lets you take out. In `aspectApplied` it did not name it.', 'Entonces el servicio tendría la línea que un aspect permite sacar. En `aspectApplied` no lo nombraba.'),
       ],

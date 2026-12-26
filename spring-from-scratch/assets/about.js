@@ -40,8 +40,8 @@ window.SPRING_ABOUT = (() => {
           'Spring Boot va encima y te ahorra configuración. Mira las bibliotecas de tu proyecto y declara los beans que suelen ir con ellas. Si declarás el tuyo, se hace a un lado. No es otro framework: el contenedor sigue siendo el mismo.',
         ),
         B(
-          'Spring Data takes care of saving and finding. You write an interface, with no class behind it, and it creates the object that does the work: a repository.',
-          'Spring Data se ocupa de guardar y buscar. Escribís una interfaz, sin ninguna clase detrás, y él crea el objeto que hace el trabajo: un repositorio.',
+          'Spring Data takes care of saving and finding. You write an interface, which is only a list of methods, with no class behind it, and it creates the object that does the work: a repository.',
+          'Spring Data se ocupa de guardar y buscar. Escribís una interfaz, que es solo una lista de métodos, sin ninguna clase detrás, y él crea el objeto que hace el trabajo: un repositorio.',
         ),
         B(
           'Spring Security stands at the door. It checks who is calling, which is authentication, and what they may do, which is authorization.',
@@ -102,8 +102,8 @@ window.SPRING_ABOUT = (() => {
           'Sus fundadores son Rod Johnson y Juergen Hoeller. El código se usa libremente, con la licencia Apache 2.0.',
         ),
         B(
-          'This course uses Spring Boot 2.5, with Spring Framework 5.3 and Java 17. It is not the latest line, and it is fixed on purpose: the course follows a published guide that takes it as its reference, and this way what you run matches what you read. Its open source support is over: in May 2022 for that line of Boot, and in August 2024 for that one of the framework.',
-          'Este curso usa Spring Boot 2.5, con Spring Framework 5.3 y Java 17. No es la última línea, y está fijada a propósito: el curso sigue una guía publicada que la toma como referencia, y así lo que corrés coincide con lo que leés. Su soporte open source ya terminó: en mayo de 2022 para esa línea de Boot, y en agosto de 2024 para esa del framework.',
+          'This course uses Spring Boot 2.5, with Spring Framework 5.3 and Java 17. It is not the latest line, and it is fixed on purpose: the course follows a published guide that takes it as its reference, and this way what you run matches what you read. The frequently asked questions say more. Its open source support is over: in May 2022 for that line of Boot, and in August 2024 for that one of the framework.',
+          'Este curso usa Spring Boot 2.5, con Spring Framework 5.3 y Java 17. No es la última línea, y está fijada a propósito: el curso sigue una guía publicada que la toma como referencia, y así lo que corrés coincide con lo que leés. Las preguntas frecuentes cuentan más. Su soporte open source ya terminó: en mayo de 2022 para esa línea de Boot, y en agosto de 2024 para esa del framework.',
         ),
         B(
           'So learn with it, and start a new project with the current one: Spring Boot 4.2, with Spring Framework 7.1. Each lesson where that line does something else that matters closes with What changed later.',
@@ -140,8 +140,8 @@ window.SPRING_ABOUT = (() => {
           year: '2022',
           label: B('Spring 6.0', 'Spring 6.0'),
           text: B(
-            'It asks for Java 17 at least, and the packages of the Java specifications that started with javax now start with jakarta.',
-            'Pide Java 17 como mínimo, y los paquetes de las especificaciones de Java que empezaban con javax pasan a empezar con jakarta.',
+            'It asks for Java 17 at least, and moves from javax to jakarta the packages of the enterprise specifications, such as Servlet and JPA.',
+            'Pide Java 17 como mínimo, y pasa de javax a jakarta los paquetes de las especificaciones empresariales, como Servlet y JPA.',
           ),
         },
         {
@@ -245,12 +245,12 @@ window.SPRING_ABOUT = (() => {
         {
           title: B('Queries that are the heart of the system', 'Consultas que son el corazón del sistema'),
           why: B(
-            'A Spring Data repository saves you the simple queries. A report that crosses ten tables is still SQL, and hiding it does not make it simpler.',
-            'Un repositorio de Spring Data te ahorra las consultas simples. Un informe que cruza diez tablas sigue siendo SQL, y esconderlo no lo hace más simple.',
+            'A Spring Data repository saves you the simple queries. A report that crosses ten tables is still SQL, the language of databases, and hiding it does not make it simpler.',
+            'Un repositorio de Spring Data te ahorra las consultas simples. Un informe que cruza diez tablas sigue siendo SQL, el lenguaje de las bases de datos, y esconderlo no lo hace más simple.',
           ),
           instead: B(
-            'SQL in view, with JdbcTemplate. It is also part of Spring, and both can live in the same application.',
-            'SQL a la vista, con JdbcTemplate. También es parte de Spring, y los dos pueden convivir en la misma aplicación.',
+            'SQL in view, with JdbcTemplate, the piece of Spring Framework that runs it. Both can live in the same application.',
+            'SQL a la vista, con JdbcTemplate, la pieza de Spring Framework que lo ejecuta. Los dos pueden convivir en la misma aplicación.',
           ),
         },
         {
@@ -299,6 +299,8 @@ window.SPRING_ABOUT = (() => {
         ['Spring Boot 1.0 (April 2014)', 'https://spring.io/blog/2014/04/01/spring-boot-1-0-ga-released/'],
         ['Spring Boot 2.5 (May 2021)', 'https://spring.io/blog/2021/05/20/spring-boot-2-5-is-now-ga/'],
         ['Spring Framework 6.0 (November 2022)', 'https://spring.io/blog/2022/11/16/spring-framework-6-0-goes-ga/'],
+        ['Spring Framework 6.0 · Release notes', 'https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.0-Release-Notes'],
+        ['Spring Boot 3.0 · Release notes', 'https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Release-Notes'],
         ['Spring Boot 3.0 · Native images', 'https://docs.spring.io/spring-boot/docs/3.0.x/reference/html/native-image.html'],
         ['Spring Boot 4.2 (November 2026)', 'https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/'],
         ['Spring Boot · System requirements of the current line', 'https://docs.spring.io/spring-boot/system-requirements.html'],

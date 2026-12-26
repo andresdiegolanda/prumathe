@@ -62,8 +62,8 @@ class WebSliceTest {
     void whichIsTheBean() {
         BookingService bean = context.getBean(BookingService.class);
 
-        System.out.println("Is the bean the one of @MockBean? " + (bean == service));
-        System.out.println("Is the bean the one of @Mock? " + (bean == loose));
+        System.out.println("Is the bean the mock of @MockBean? " + (bean == service));
+        System.out.println("Is the bean the mock of @Mock? " + (bean == loose));
 
         assertSame(service, bean);
         assertNotSame(loose, bean);

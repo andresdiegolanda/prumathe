@@ -12,17 +12,17 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         M('Until today, whoever asked for a member of the club got it. In its `pom.xml` the club writes one more dependency: the security starter.', 'Hasta hoy, cualquiera que pedía un socio del club lo recibía. En su `pom.xml` el club escribe una dependencia más: el starter de seguridad.', { mark: ['pom:2'], at: 'pom' }),
         M('Boot sees it, and puts filters between the server and the `DispatcherServlet`. A filter is an object that the server calls first: it lets the request go on, or answers it itself.', 'Boot lo ve, y pone filtros entre el servidor y el `DispatcherServlet`. Un filtro es un objeto al que el servidor llama primero: deja seguir el request, o lo contesta él mismo.', { go: [B('filters', 'filtros'), 'pom:2', 'gate', 'blue'], mark: ['gate'], at: 'gate' }),
         M('A program asks for `/members/1` and does not say who it is. The request enters through the server and arrives at the filters.', 'Un programa pide `/members/1` y no dice quién es. El request entra por el servidor y llega a los filtros.', { go: ['GET /members/1', 'caller', 'gate', 'purple'], mark: ['caller'], at: 'gate' }),
-        M('It goes no further. The filters answer 401, which in HTTP asks for credentials, such as a user and a password. The controller never found out.', 'De ahí no pasa. Los filtros contestan 401, que en HTTP pide credenciales, por ejemplo un usuario y una contraseña. El controller ni se enteró.', { go: ['401', 'gate', 'caller', 'red'], add: [['cross', 351, 328, 13], ['pill', 60, 368, 100, '401', 'fail']], mark: ['gate'], at: 'caller' }),
+        M('It goes no further. The filters answer 401, which in HTTP asks for credentials, such as a user and a password. The controller never found out.', 'De ahí no pasa. Los filtros contestan 401, que en HTTP pide credenciales, por ejemplo un usuario y una contraseña. El controller ni se enteró.', { go: ['401', 'gate', 'caller', 'red'], add: [['cross', 300, 317, 13], ['pill', 55, 352, 100, '401', 'fail']], mark: ['gate'], at: 'caller' }),
       ],
       B('The club wrote no rule: asking everybody for credentials is what Boot does when nobody says otherwise. Which users there are, and which address is open, is decided with configuration.', 'El club no escribió ninguna regla: pedirle credenciales a todo el mundo es lo que hace Boot cuando nadie dice otra cosa. Qué usuarios hay, y qué dirección queda abierta, se decide con configuración.'),
     ),
     F(
       B('Two questions, in this order', 'Dos preguntas, en este orden'),
       [
-        M('Open the door and look inside. The server calls one filter, the `DelegatingFilterProxy`, which passes the work to a bean, the `FilterChainProxy`. That one goes through the filters of its `SecurityFilterChain`, a list with an order. Here are two of them.', 'Abrí la puerta y mirá adentro. El servidor llama a un solo filtro, el `DelegatingFilterProxy`, que le pasa el trabajo a un bean, el `FilterChainProxy`. Ese recorre los filtros de su `SecurityFilterChain`, una lista con un orden. Acá hay dos.', { mark: ['proxy'], at: 'proxy' }),
+        M('Open the door and look inside. Of Spring Security, the server sees only one filter, the `DelegatingFilterProxy`, which passes the work to a bean, the `FilterChainProxy`. That one goes through the filters of its `SecurityFilterChain`, a list with an order. Here are two of them.', 'Abrí la puerta y mirá adentro. De Spring Security, el servidor ve un solo filtro, el `DelegatingFilterProxy`, que le pasa el trabajo a un bean, el `FilterChainProxy`. Ese recorre los filtros de su `SecurityFilterChain`, una lista con un orden. Acá hay dos.', { mark: ['bridge', 'proxy'], at: 'proxy' }),
         M('Ana sends her user and her password. The first filter compares them with what the application knows, and they match: she is Ana. That is authentication.', 'Ana manda su usuario y su contraseña. El primer filtro los compara con lo que sabe la aplicación, y coinciden: es Ana. Eso es la autenticación.', { go: ['ana : club', 'caller', 'who', 'purple'], mark: ['who', 'result'], at: 'who' }),
         M('The last filter does not look at the password. It takes who she is, and decides if she may ask for this address. That is authorization, and here the rule is short: whoever is authenticated passes.', 'El último filtro no mira la contraseña. Toma quién es, y decide si puede pedir esta dirección. Eso es la autorización, y acá la regla es corta: pasa quien esté autenticado.', { go: ['ana', 'result', 'may', 'green'], mark: ['may'], at: 'may' }),
-        M('Only now does the request reach the `DispatcherServlet`, which calls the controller as in any other application.', 'Recién ahora el request llega al `DispatcherServlet`, que llama al controller como en cualquier otra aplicación.', { go: ['GET /members/1', 'may', 'servlet', 'purple'], mark: ['servlet', 'controller'], at: 'servlet' }),
+        M('Only now does the request reach the `DispatcherServlet`, which calls the controller as in any other application.', 'Recién ahora el request llega al `DispatcherServlet`, que llama al controller como en cualquier otra aplicación.', { go: ['GET /members/1', 'may', 'servlet', 'purple'], mark: ['servlet'], at: 'servlet' }),
       ],
       B('First who you are, then what you may do. To be authenticated is not to have permission: here it is enough only because the rule of Boot asks for nothing else.', 'Primero quién sos, después qué podés hacer. Estar autenticado no es tener permiso: acá alcanza solo porque la regla de Boot no pide nada más.'),
     ),
@@ -32,7 +32,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         M('When the filter knows that she is Ana, it writes it down in an `Authentication`: the principal, who she is, and her authorities, what she was granted. The role `MEMBER` is written `ROLE_MEMBER`.', 'Cuando el filtro sabe que es Ana, lo anota en un `Authentication`: el principal, quién es, y sus authorities, lo que se le concedió. El rol `MEMBER` se escribe `ROLE_MEMBER`.', { go: ['Ana', 'who', 'slot', 'blue'], add: [['card', 432, 152, 262, 86, 'Authentication', '', 'blue'], ['text', 563, 217, 'principal: ana', 12, 'ink'], ['text', 563, 232, 'authorities: ROLE_MEMBER', 12, 'ink']], at: 'slot' }),
         M('That note goes in a `SecurityContext`, and the `SecurityContextHolder` keeps it at hand for the thread that is working on this request.', 'Esa nota va en un `SecurityContext`, y el `SecurityContextHolder` la tiene a mano para el hilo que está atendiendo este request.', { mark: ['holder', 'context'], at: 'holder' }),
         M('The controller asks the holder who is calling. It sees no password and compares nothing: that was already done.', 'El controller le pregunta al holder quién llama. No ve ninguna contraseña ni compara nada: eso ya está hecho.', { go: ['Authentication', 'slot', 'code:3', 'green'], mark: ['code:3', 'code:4'], at: 'code' }),
-        M('The answer leaves with her name. Then the `FilterChainProxy` empties the holder, so that the next request of that thread does not find Ana there.', 'La respuesta sale con su nombre. Después el `FilterChainProxy` vacía el holder, para que el próximo request de ese hilo no encuentre ahí a Ana.', { go: ['ana', 'code', 'caller', 'green'], add: [['pill', 578, 96, 134, B('then, empty', 'después, vacío'), 'sky']], mark: ['holder'], at: 'caller' }),
+        M('The answer leaves with her name. Then the `FilterChainProxy` empties the holder, so that the next request of that thread does not find Ana there.', 'La response sale con su nombre. Después el `FilterChainProxy` vacía el holder, para que el próximo request de ese hilo no encuentre ahí a Ana.', { go: ['ana', 'code', 'caller', 'green'], add: [['pill', 578, 96, 134, B('then, empty', 'después, vacío'), 'sky']], mark: ['holder'], at: 'caller' }),
       ],
       B('It is per thread: code that you send to another thread does not find Ana there, unless somebody takes the context to it.', 'Es por hilo: el código que mandás a otro hilo no encuentra ahí a Ana, salvo que alguien le lleve el contexto.'),
     ),
@@ -41,54 +41,62 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
   model(k) {
     const { step, t, C } = k;
     const claims = [
-      t('The filters answer before your code.', 'Los filtros contestan antes que tu código.'),
+      t('The filters are in front of your code.', 'Los filtros van delante de tu código.'),
       t('Who are you? And then: may you pass?', '¿Quién sos? Y después: ¿podés pasar?'),
       t('A filter writes it down; your code reads it.', 'Un filtro lo anota; tu código lo lee.'),
     ];
     let s = k.heading(t('SECURITY', 'SEGURIDAD'), claims[step]) + k.moment('call');
+    const tomcat = t('The embedded server: it calls the filters first, and the servlet after them.', 'El servidor embebido: llama primero a los filtros, y después al servlet.');
 
     if (step === 0) {
-      s += k.code('pom', 35, 96, 290, 'pom.xml', ['<artifactId>', '  spring-boot-starter-security', '</artifactId>'], {
+      s += k.code('pom', 35, 92, 290, 'pom.xml', ['<artifactId>', '  spring-boot-starter-security', '</artifactId>'], {
         info: t('The dependency, shortened: it also has its groupId.', 'La dependencia, abreviada: también lleva su groupId.'),
       });
-      s += k.caller('caller', 35, 303, 150, t('a program', 'un programa'), 'GET /members/1', { info: t('It asks for a member and brings no credentials.', 'Pide un socio y no trae credenciales.') });
-      s += k.zone(210, 222, 515, 206, t('ONE PROCESS: YOUR APPLICATION', 'UN PROCESO: TU APLICACIÓN'));
-      s += k.box(224, 278, 82, 100, 'Tomcat', '', C.blue, 'server', t('The embedded server: it calls the filters first, and the servlet after them.', 'El servidor embebido: llama primero a los filtros, y después al servlet.'));
-      s += k.gate('gate', 331, 278, 100, t('filters', 'filtros'), { info: t('What the starter put here: the filters of Spring Security.', 'Lo que puso acá el starter: los filtros de Spring Security.') });
-      s += k.container('container', 397, 266, 314, 146);
-      s += k.bean('servlet', 409, 292, 290, 'dispatcherServlet', 'DispatcherServlet', { h: 46, info: t('It receives what the filters let through.', 'Recibe lo que dejan pasar los filtros.') });
-      s += k.bean('controller', 409, 356, 290, 'memberController', 'MemberController', { h: 46, info: t('The code of the club. It never asks who is calling.', 'El código del club. Nunca pregunta quién llama.') });
-      s += k.call(188, 328, 221, 328);
-      s += k.call(308, 328, 328, 328);
-      s += k.call(373, 315, 406, 315);
-      s += k.call(554, 338, 554, 353);
+      s += k.caller('caller', 35, 292, 140, t('a program', 'un programa'), 'GET /members/1', { info: t('It asks for a member and brings no credentials.', 'Pide un socio y no trae credenciales.') });
+      s += k.box(198, 216, 60, 216, 'Tomcat', '', C.blue, 'server', tomcat);
+      s += k.gate('gate', 280, 216, 202, t('filters', 'filtros'), { info: t('What the starter put here: the filters of Spring Security.', 'Lo que puso acá el starter: los filtros de Spring Security.') });
+      s += k.container('container', 336, 200, 389, 248);
+      s += k.bean('servlet', 346, 216, 150, 'DispatcherServlet', '', { h: 216, info: t('It receives what the filters let through. From here on, the path is the one of any web application.', 'Recibe lo que dejan pasar los filtros. De acá en más, el camino es el de cualquier aplicación web.') });
+      s += k.bean('mapping', 528, 216, 187, 'HandlerMapping', t('who serves it?', '¿quién lo atiende?'), { h: 46, info: t('It has the list of addresses and methods. Without credentials, nobody gets to ask it.', 'Tiene la lista de direcciones y métodos. Sin credenciales, nadie llega a preguntarle.') });
+      s += k.zone(522, 270, 199, 170, '', C.blue);
+      s += k.box(528, 276, 187, 25, 'HandlerAdapter', '', C.blue, 'adapter', t('It calls the method that the list said, and has its result written.', 'Llama al método que dijo la lista, y hace escribir su resultado.'));
+      s += k.bean('controller', 528, 320, 187, 'MemberController', 'first()', { h: 44, info: t('The code of the club. It never asks who is calling.', 'El código del club. Nunca pregunta quién llama.') });
+      s += k.bean('converter', 528, 388, 187, 'HttpMessageConverter', t('writes JSON', 'escribe JSON'), { h: 44, info: t('It writes the body of the response.', 'Escribe el cuerpo de la response.') });
+      s += k.call(178, 309, 195, 309) + k.call(260, 309, 277, 309) + k.call(322, 309, 343, 309);
+      s += k.call(343, 325, 322, 325, { back: true }) + k.call(277, 325, 260, 325, { back: true }) + k.call(195, 325, 178, 325, { back: true });
+      s += k.call(498, 232, 525, 232) + k.call(526, 250, 499, 250, { back: true });
+      s += k.call(498, 289, 525, 289);
+      s += k.call(576, 301, 576, 317);
+      s += k.call(576, 364, 576, 385, { label: 'Member', color: C.green });
+      s += k.call(526, 410, 499, 410, { back: true });
+      // The order of the path: the one of an application without security, with the filters in second place.
+      [[234, 205, 1], [296, 205, 2], [466, 205, 3], [686, 205, 4], [686, 309, 5], [686, 377, 6]].forEach(([x, y, n]) => { s += k.chip(x, y, n, C.lilac); });
       return s;
     }
 
     if (step === 1) {
       const sent = k.value('sent', 'right');
       const right = sent === 'right', wrong = sent === 'wrong';
-      s += k.caller('caller', 35, 142, 145, right || wrong ? 'Ana' : t('nobody', 'nadie'), right ? 'ana : club' : wrong ? 'ana : tennis' : t('no credentials', 'sin credenciales'), { info: t('The request, with the user and the password that it brings.', 'El request, con el usuario y la contraseña que trae.') });
-      s += k.zone(200, 92, 525, 206, 'DelegatingFilterProxy', C.blue);
-      s += k.ring('proxy', 212, 126, 501, 162, 'FilterChainProxy', { info: t('A bean of Spring Security. Its SecurityFilterChain has 15 filters in this application; here you see two.', 'Un bean de Spring Security. Su SecurityFilterChain tiene 15 filtros en esta aplicación; acá ves dos.') });
-      s += k.gate('who', 285, 150, 70, t('who are you?', '¿quién sos?'), { open: !wrong, sub: 'BasicAuthenticationFilter', info: t('Authentication. It reads the credentials of the request. If there are none, it lets it go on; if they are wrong, it stops it.', 'Autenticación. Lee las credenciales del request. Si no hay, lo deja seguir; si están mal, lo frena.') });
-      s += k.gate('may', 590, 150, 70, t('may you pass?', '¿podés pasar?'), { open: right, sub: 'FilterSecurityInterceptor', info: t('Authorization. The last filter: it decides with who you are, not with the password.', 'Autorización. El último filtro: decide con quién sos, no con la contraseña.') });
+      s += k.caller('caller', 35, 181, 110, right || wrong ? 'Ana' : t('nobody', 'nadie'), right ? 'ana : club' : wrong ? 'ana : tennis' : t('no user', 'sin usuario'), { info: t('The request, with the user and the password that it brings.', 'El request, con el usuario y la contraseña que trae.') });
+      s += k.pill(35, 242, 110, right ? '200' : '401', right ? C.mint : C.fail);
+      s += k.box(166, 124, 60, 174, 'Tomcat', '', C.blue, 'server', tomcat);
+      s += k.gate('bridge', 246, 100, 212, 'DelegatingFilterProxy', { info: t('A filter of the server, not a bean. It looks for the bean in the context, and passes the request to it.', 'Un filtro del servidor, no un bean. Busca el bean en el contexto, y le pasa el request.') });
+      s += k.container('container', 300, 108, 425, 204);
+      s += k.box(310, 124, 236, 174, '', '', C.blue, 'proxy', t('FilterChainProxy, a bean of Spring Security. Its SecurityFilterChain has 15 filters in this application; here you see two.', 'FilterChainProxy, un bean de Spring Security. Su SecurityFilterChain tiene 15 filtros en esta aplicación; acá ves dos.'));
+      s += k.mono(324, 151, 'FilterChainProxy', 13, C.blue, 'start', 'font-weight="700"') + k.chip(490, 134, 'bean', C.mint);
+      s += k.gate('who', 326, 171, 70, t('who are you?', '¿quién sos?'), { open: !wrong, info: t('Authentication. It reads the credentials of the request. If there are none, it lets it go on; if they are wrong, it stops it.', 'Autenticación. Lee las credenciales del request. Si no hay, lo deja seguir; si están mal, lo frena.') });
+      s += k.gate('may', 482, 171, 70, t('may you pass?', '¿podés pasar?'), { open: right, info: t('Authorization. The last filter: it decides with who you are, not with the password.', 'Autorización. El último filtro: decide con quién sos, no con la contraseña.') });
+      s += k.txt(320, 273, 'BasicAuthenticationFilter', 10.5, C.muted) + k.txt(536, 287, 'FilterSecurityInterceptor', 10.5, C.muted, 'end');
       const result = right ? 'ana' : wrong ? '?' : t('anonymous', 'anónimo');
-      s += k.box(402, 163, 110, 44, result, '', wrong ? C.line : C.blue, 'result', t('What the first question left: who is calling. A request without credentials goes on as anonymous.', 'Lo que dejó la primera pregunta: quién llama. Un request sin credenciales sigue como anónimo.'));
-      s += k.call(183, 167, 282, 167);
-      s += k.call(282, 198, 183, 198, { back: true });
-      if (!wrong) {
-        s += k.call(328, 185, 399, 185);
-        s += k.call(515, 185, 587, 185);
-      }
-      s += k.pill(35, 210, 145, right ? '200' : '401', right ? C.mint : C.fail);
-      s += k.container('container', 405, 322, 320, 128);
-      s += k.bean('servlet', 417, 342, 296, 'dispatcherServlet', 'DispatcherServlet', { h: 42, info: t('It works only when both questions went well.', 'Trabaja recién cuando las dos preguntas salieron bien.') });
-      s += k.bean('controller', 417, 400, 296, 'memberController', 'MemberController', { h: 42, info: t('The code of the club. It never asks who is calling.', 'El código del club. Nunca pregunta quién llama.') });
-      if (right) {
-        s += k.route([[632, 185], [700, 185], [700, 339]], C.purple);
-        s += k.call(565, 384, 565, 398);
-      }
+      if (!wrong) s += k.call(368, 206, 479, 206);
+      s += k.box(385, 188, 74, 36, '', '', wrong ? C.line : C.blue, 'result', t('What the first question left: who is calling. A request without credentials goes on as anonymous.', 'Lo que dejó la primera pregunta: quién llama. Un request sin credenciales sigue como anónimo.'));
+      s += k.mono(422, 210, result, 12, wrong ? C.muted : C.blue, 'middle', 'font-weight="700"');
+      s += k.bean('servlet', 568, 124, 147, 'DispatcherServlet', '', { h: 174, info: t('It works only when both questions went well. From here on, the path is the one of always: HandlerMapping, controller and converter.', 'Trabaja recién cuando las dos preguntas salieron bien. De acá en más, el camino es el de siempre: HandlerMapping, controller y conversor.') });
+      s += k.txt(641, 272, t('then 4, 5 and 6', 'después, 4, 5 y 6'), 11.5, C.muted, 'middle');
+      s += k.call(147, 199, 163, 199) + k.call(228, 199, 243, 199) + k.call(288, 199, 323, 199);
+      s += k.call(323, 213, 288, 213, { back: true }) + k.call(243, 213, 228, 213, { back: true }) + k.call(163, 213, 147, 213, { back: true });
+      if (right) s += k.call(524, 206, 565, 206);
+      [[202, 113, 1], [261, 89, 2], [686, 113, 3]].forEach(([x, y, n]) => { s += k.chip(x, y, n, C.lilac); });
       k.toggle('sent', 'The request brings', 'El request trae', [['right', 'ana : club', 'ana : club'], ['wrong', 'a wrong password', 'una contraseña mal'], ['none', 'nothing', 'nada']], sent);
       return s;
     }
@@ -121,7 +129,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       run: 'withoutCredentials',
       see: [T('No: 401 for both. The 404 appears only when Ana says who she is.', 'No: 401 para las dos. El 404 aparece recién cuando Ana dice quién es.', '/members/1, no credentials: 401', 'WWW-Authenticate: Basic realm="Realm"', '/nothing, no credentials: 401', '/nothing, as Ana: 404')],
       why: B('The filters are before the `DispatcherServlet`, which is the one that knows which addresses exist. Without credentials the request does not reach it. The header `WWW-Authenticate` says how to send them: `Basic`, a user and a password in each request.', 'Los filtros están antes del `DispatcherServlet`, que es el que sabe qué direcciones existen. Sin credenciales, el request no le llega. La cabecera `WWW-Authenticate` dice cómo mandarlas: `Basic`, un usuario y una contraseña en cada request.'),
-      limit: B('It is what happens when nobody configures security. An application can leave addresses open.', 'Es lo que pasa cuando nadie configura la seguridad. Una aplicación puede dejar direcciones abiertas.'),
+      limit: B('It is what happens when nobody configures security. An application can leave addresses open. And no server is needed for it: `MockMvc` also goes through these filters, and gets the same 401.', 'Es lo que pasa cuando nadie configura la seguridad. Una aplicación puede dejar direcciones abiertas. Y no hace falta un servidor: `MockMvc` también pasa por estos filtros, y recibe el mismo 401.'),
     },
     {
       title: B('A password that nobody chose', 'Una contraseña que no eligió nadie'),
@@ -130,7 +138,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       predict: B('Will the password be the same in both startups?', '¿La contraseña va a ser la misma en los dos arranques?'),
       scene: 0,
       run: 'generatedPassword',
-      see: [T('A user called `user`, and another password each time. Yours are not the ones of anybody else.', 'Un usuario que se llama `user`, y otra contraseña cada vez. Las tuyas no son las de nadie más.', 'User: user', 'Did Boot make up its password? true', 'The same one in both startups? false')],
+      see: [T('A user called `user`, and another password each time. Nobody else has yours.', 'Un usuario que se llama `user`, y otra contraseña cada vez. Las tuyas no son las de nadie más.', 'User: user', 'Did Boot make up its password? true', 'The same one in both startups? false')],
       why: B('So as not to leave the door open, Boot creates one user in memory, makes up its password and writes it in the log. If `spring.security.user.password` has a value, it uses that one and writes nothing.', 'Para no dejar la puerta abierta, Boot crea un usuario en memoria, inventa su contraseña y la escribe en el log. Si `spring.security.user.password` tiene un valor, usa ese y no escribe nada.'),
       limit: B('It is only for development: the log itself says so. A real application says where its users are.', 'Es solo para desarrollar: lo dice el mismo log. Una aplicación de verdad dice dónde están sus usuarios.'),
     },
@@ -152,7 +160,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       title: B('The whole chain', 'La cadena entera'),
       text: B('The experiment asks the container for the bean `springSecurityFilterChain`, which is the `FilterChainProxy`, and lists the filters of its chain.', 'El experimento le pide al contenedor el bean `springSecurityFilterChain`, que es el `FilterChainProxy`, y lista los filtros de su cadena.'),
       open: ['SecurityBasicsTest.java'],
-      predict: B('The one that reads the user and the password, and the one that decides if you pass: which one is the last of the list?', 'El que lee el usuario y la contraseña, y el que decide si pasás: ¿cuál es el último de la lista?'),
+      predict: B('The one that reads the user and the password, and the one that decides if you pass: which one is last on the list?', 'El que lee el usuario y la contraseña, y el que decide si pasás: ¿cuál es el último de la lista?'),
       scene: 1,
       run: 'filterChain',
       see: [T(
@@ -175,8 +183,8 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         'ExceptionTranslationFilter',
         'FilterSecurityInterceptor',
       )],
-      why: B('`FilterSecurityInterceptor` decides if you pass, and it goes last because it needs to know who you are. The ones that find it out go before. `UsernamePasswordAuthenticationFilter` is the one of the form; `BasicAuthenticationFilter`, the one of the header.', '`FilterSecurityInterceptor` decide si pasás, y va último porque necesita saber quién sos. Los que lo averiguan van antes. `UsernamePasswordAuthenticationFilter` es el del formulario; `BasicAuthenticationFilter`, el de la cabecera.'),
-      limit: B('It is the list of this configuration, the one of Boot. Another configuration adds filters and takes others away.', 'Es la lista de esta configuración, la de Boot. Otra configuración agrega filtros y saca otros.'),
+      why: B('`FilterSecurityInterceptor` decides if you pass, and it goes last because it needs to know who you are. The ones that find it out go before. `UsernamePasswordAuthenticationFilter` reads the form; `BasicAuthenticationFilter`, the header.', '`FilterSecurityInterceptor` decide si pasás, y va último porque necesita saber quién sos. Los que lo averiguan van antes. `UsernamePasswordAuthenticationFilter` lee el formulario; `BasicAuthenticationFilter`, la cabecera.'),
+      limit: B('This is the list for the configuration that Boot brings. Another configuration adds filters and takes others away.', 'Es la lista de esta configuración, la de Boot. Otra configuración agrega filtros y saca otros.'),
     },
     {
       title: B('The chain, under your breakpoint', 'La cadena, debajo de tu breakpoint'),
@@ -193,7 +201,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       limit: B('In spite of their names, these two are not the proxies that Spring puts around a bean to add something to it: they are filters that pass the work to another one.', 'A pesar de sus nombres, estos dos no son los proxies que Spring pone alrededor de un bean para agregarle algo: son filtros que le pasan el trabajo a otro.'),
     },
     {
-      title: B('Two 401 that are not the same', 'Dos 401 que no son lo mismo'),
+      title: B('Two 401s that are not the same', 'Dos 401 que no son lo mismo'),
       text: B('Spring Security publishes an event when it refuses somebody. The experiment listens to them and writes down which filter was working at that moment, for two requests: one with a wrong password, and one with no credentials.', 'Spring Security publica un evento cuando rechaza a alguien. El experimento los escucha y anota qué filtro estaba trabajando en ese momento, para dos requests: uno con la contraseña mal, y uno sin credenciales.'),
       open: ['SecurityBasicsTest.java'],
       predict: B('Does the same filter say no to both?', '¿Les dice que no el mismo filtro?'),
@@ -211,7 +219,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 2,
       run: 'whoAmI',
       see: [T('The controller knows that it is Ana. In the thread of the test there is nobody.', 'El controller sabe que es Ana. En el hilo del test no hay nadie.', '{"name":"ana","authorities":["ROLE_MEMBER"]}', 'In the thread of the test: null')],
-      why: B('By default the holder keeps one context for each thread. The filters filled the one of the thread that attended the request, which is a thread of the server.', 'Por defecto, el holder guarda un contexto por hilo. Los filtros llenaron el del hilo que atendió el request, que es un hilo del servidor.'),
+      why: B('By default the holder keeps one context for each thread. The filters filled the one for the thread that handled the request, which is a thread of the server.', 'Por defecto, el holder guarda un contexto por hilo. Los filtros llenaron el del hilo que atendió el request, que es un hilo del servidor.'),
       limit: B('The authority says that Ana is a member, and here nobody looks at it: the rule of Boot only asks for somebody authenticated.', 'La authority dice que Ana es socia, y acá no la mira nadie: la regla de Boot solo pide alguien autenticado.'),
       change: {
         text: B('In `SecurityBasicsTest`, in the properties of `ANA`, change the role to `TREASURER` and run it again.', 'En `SecurityBasicsTest`, en las propiedades de `ANA`, cambiá el rol a `TREASURER` y volvé a correr.'),
@@ -230,8 +238,8 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
 
   changed: {
     since: '6.0',
-    text: B('Since Spring Security 6.0, the one of Spring Boot 3.0, two filters of this chain are others: `AuthorizationFilter` is the last one, instead of `FilterSecurityInterceptor`, and `SecurityContextHolderFilter` takes the place of `SecurityContextPersistenceFilter`.', 'Desde Spring Security 6.0, la de Spring Boot 3.0, dos filtros de esta cadena son otros: el último es `AuthorizationFilter`, en lugar de `FilterSecurityInterceptor`, y `SecurityContextHolderFilter` ocupa el lugar de `SecurityContextPersistenceFilter`.'),
-    source: ['Spring Security · Architecture', 'https://docs.spring.io/spring-security/reference/servlet/architecture.html'],
+    text: B('In Spring Security 6.0, which comes with Spring Boot 3.0, `AuthorizationFilter` is the last filter of this chain, instead of `FilterSecurityInterceptor`, and `SecurityContextHolderFilter` replaces `SecurityContextPersistenceFilter`. `SessionManagementFilter` is no longer there, and the first one is now `DisableEncodeUrlFilter`.', 'En Spring Security 6.0, la de Spring Boot 3.0, el último filtro de esta cadena es `AuthorizationFilter`, en lugar de `FilterSecurityInterceptor`, y `SecurityContextHolderFilter` reemplaza a `SecurityContextPersistenceFilter`. `SessionManagementFilter` ya no está, y el primero ahora es `DisableEncodeUrlFilter`.'),
+    source: ['Spring Security 6.0 · Architecture', 'https://docs.enterprise.spring.io/spring-security/reference/6.0/servlet/architecture.html'],
   },
 
   terms: [
@@ -270,7 +278,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     },
     {
       id: 'security-context',
-      short: B('Where Spring Security leaves who is authenticated while a request is attended. You reach it with `SecurityContextHolder.getContext()`.', 'Donde Spring Security deja quién está autenticado mientras se atiende un request. Se llega con `SecurityContextHolder.getContext()`.'),
+      short: B('Where Spring Security leaves who is authenticated while a request is being handled. You reach it with `SecurityContextHolder.getContext()`.', 'Donde Spring Security deja quién está autenticado mientras se atiende un request. Se llega con `SecurityContextHolder.getContext()`.'),
       more: B('By default there is one for each thread, and the `FilterChainProxy` empties it when the request ends. It is not the context of the container: they only share the word.', 'Por defecto hay uno por hilo, y el `FilterChainProxy` lo vacía cuando termina el request. No es el contexto del contenedor: solo comparten la palabra.'),
       match: { en: ['SecurityContext', 'security context'], es: ['SecurityContext', 'contexto de seguridad'] },
       see: ['authentication'],
@@ -282,7 +290,7 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     Q(
       B('Bruno sends his user and his correct password, and asks for something that only an administrator may do. The answer is no. Which step said it?', 'Bruno manda su usuario y su contraseña correcta, y pide algo que solo puede hacer un administrador. La respuesta es no. ¿Qué paso lo dijo?'),
       [
-        B('Authentication, because his password does not reach for that', 'La autenticación, porque su contraseña no alcanza para eso'),
+        B('Authentication, because his password is not enough for that', 'La autenticación, porque su contraseña no alcanza para eso'),
         B('Authentication, because for that address Bruno is anonymous', 'La autenticación, porque para esa dirección Bruno es anónimo'),
         B('Authorization, because it knows who he is and he may not', 'La autorización, porque sabe quién es y él no puede'),
       ],
@@ -303,14 +311,14 @@ SPRING_LESSON('security-basics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     Q(
       B('An application has the security starter and no configuration. A program asks for `/members/1` without credentials and gets a 401. What did `MemberController` do?', 'Una aplicación tiene el starter de seguridad y ninguna configuración. Un programa pide `/members/1` sin credenciales y recibe un 401. ¿Qué hizo `MemberController`?'),
       [
-        B('It looked for the member, and a filter then threw away the answer', 'Buscó al socio, y después un filtro descartó la respuesta'),
+        B('It looked for the member, and a filter then threw away the answer', 'Buscó al socio, y después un filtro descartó la response'),
         B('Nothing, because a filter answered before it was called', 'Nada, porque un filtro contestó antes de que lo llamaran'),
         B('It saw that the security context was empty, and returned the 401', 'Vio que el contexto de seguridad estaba vacío, y devolvió el 401'),
       ],
       1,
       B('The filters are in front of the `DispatcherServlet`, and it is the one that calls the controllers. That is why in the lab even an address that does not exist answered 401.', 'Los filtros están delante del `DispatcherServlet`, y es él quien llama a los controllers. Por eso en el laboratorio hasta una dirección que no existe contestó 401.'),
       [
-        B('Then an order to delete would delete, and refuse later. The decision is taken on the way in, not on the way out.', 'Así, un pedido de borrar borraría, y recién después lo rechazarían. La decisión se toma a la ida, no a la vuelta.'),
+        B('Then an order to delete would delete, and refuse later. The decision is taken on the way in, not on the way out.', 'Así, un request para borrar borraría, y recién después lo rechazarían. La decisión se toma a la ida, no a la vuelta.'),
         null,
         B('Open its code: it does not mention security. The club did not have to touch it for the door to close.', 'Abrí su código: no menciona la seguridad. El club no tuvo que tocarlo para que la puerta se cerrara.'),
       ],

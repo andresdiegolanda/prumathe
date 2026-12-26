@@ -9,7 +9,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       [
         M('The club charges its fees through a payment gateway, a service of another company. `health` is the endpoint that says how the application is. Does it know anything about that gateway?', 'El club cobra las cuotas con una pasarela de pagos, un servicio de otra empresa. `health` es el endpoint que dice cómo está la aplicación. ¿Sabe algo de esa pasarela?', { mark: ['health'], at: 'health' }),
         M('No. Boot put in two health indicators, and each one is a component of `health`: one looks at the free space on the disk, and `ping` always answers that all is well.', 'No. Boot puso dos health indicators, y cada uno es un componente de `health`: uno mira el espacio libre en el disco, y `ping` contesta siempre que está todo bien.', { go: ['ping', 'slot-ping', 'health:2', 'blue'], add: [['bean', 'disk', 391, 126, 318, 'diskSpaceHealthIndicator', 'DiskSpaceHealthIndicator'], ['bean', 'ping', 391, 192, 318, 'pingHealthContributor', 'PingHealthIndicator'], ['text', 392, 384, 'diskSpace', 13, 'ink', 'start'], ['text', 392, 401, 'ping', 13, 'ink', 'start']], at: 'health' }),
-        M('The club writes the one that is missing: a class that implements `HealthIndicator`. Its only method, `health()`, asks the gateway and returns a `Health`, which carries a status.', 'El club escribe el que falta: una clase que implementa `HealthIndicator`. Su único método, `health()`, le pregunta a la pasarela y devuelve un `Health`, que lleva un estado.', { mark: ['indicator:3', 'indicator:4'], at: 'indicator' }),
+        M('The club writes the one that is missing: a class that implements `HealthIndicator`. The only method that you have to write, `health()`, asks the gateway and returns a `Health`, which carries a status.', 'El club escribe el que falta: una clase que implementa `HealthIndicator`. El único método que hay que escribir, `health()`, le pregunta a la pasarela y devuelve un `Health`, que lleva un estado.', { mark: ['indicator:3', 'indicator:4'], at: 'indicator' }),
         M('It is a bean, and that is enough: Actuator looks for all the beans of that type. The component takes the name of the bean without its suffix, `HealthIndicator`: it is called `paymentGateway`.', 'Es un bean, y con eso alcanza: Actuator busca todos los beans de ese tipo. El componente toma el nombre del bean sin su sufijo, `HealthIndicator`: se llama `paymentGateway`.', { go: ['paymentGateway', 'slot-ours', 'health:3', 'green'], add: [['bean', 'ours', 391, 258, 318, 'paymentGatewayHealthIndicator', 'PaymentGatewayHealthIndicator'], ['text', 392, 418, 'paymentGateway', 13, 'green', 'start']], mark: ['indicator:1'], at: 'health' }),
       ],
       B('Boot adds an indicator when it finds something that it knows how to check: with a `DataSource` there would be one more, `db`. What is only yours, like this gateway, stays out of `health` until you write its indicator.', 'Boot suma un indicador cuando encuentra algo que sabe revisar: con un `DataSource` habría uno más, `db`. Lo que es solo tuyo, como esta pasarela, queda afuera de `health` hasta que escribís su indicador.'),
@@ -29,7 +29,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('Another day the gateway answers something that our indicator does not understand. It cannot say that it is well, nor that it is broken: it returns `UNKNOWN`.', 'Otro día la pasarela contesta algo que nuestro indicador no entiende. No puede decir que está bien, ni que está rota: devuelve `UNKNOWN`.', { mark: ['ours'], at: 'ours' }),
         M('Which is the most severe? `health` has a list, and goes down it from the top. Is there any `DOWN`? Any `OUT_OF_SERVICE`? Any `UP`? Yes, and it stops there: the total is `UP`.', '¿Cuál es el más grave? `health` tiene una lista, y la baja desde arriba. ¿Hay algún `DOWN`? ¿Algún `OUT_OF_SERVICE`? ¿Algún `UP`? Sí, y ahí se queda: el total es `UP`.', { go: [B('any?', '¿hay?'), 'row1', 'row3', 'blue'], add: [['card', 301, 150, 155, 28, 'DOWN', '', 'red'], ['card', 301, 184, 155, 28, 'OUT_OF_SERVICE', '', 'red'], ['card', 301, 218, 155, 28, 'UP', '', 'green'], ['card', 301, 252, 155, 28, 'UNKNOWN', '', 'muted']], mark: ['row3'], at: [456, 232] }),
         M('The HTTP code comes from the total. `DOWN` and `OUT_OF_SERVICE` answer 503; `UP` and `UNKNOWN`, 200.', 'El código HTTP sale del total. `DOWN` y `OUT_OF_SERVICE` contestan 503; `UP` y `UNKNOWN`, 200.', { go: ['UP', 'row3', 'total', 'green'], add: [['text', 482, 169, '503', 13, 'red'], ['text', 482, 203, '503', 13, 'red'], ['text', 482, 237, '200', 13, 'green'], ['text', 482, 271, '200', 13, 'muted'], ['card', 590, 170, 135, 60, 'UP', 'HTTP 200', 'green']], at: 'total' }),
-        M('If you do not want an `UNKNOWN` to get lost among the `UP`, this property writes another list, with `UNKNOWN` before `UP`.', 'Si no querés que un `UNKNOWN` se pierda entre los `UP`, esta propiedad escribe otra lista, con `UNKNOWN` antes que `UP`.', { mark: ['file:1', 'file:2'], at: 'file' }),
+        M('If you do not want an `UNKNOWN` to get lost among the `UP`, this property writes another list, with `UNKNOWN` before `UP`. Now the total is `UNKNOWN`.', 'Si no querés que un `UNKNOWN` se pierda entre los `UP`, esta propiedad escribe otra lista, con `UNKNOWN` antes que `UP`. Ahora el total es `UNKNOWN`.', { add: [['card', 301, 218, 155, 28, 'UNKNOWN', '', 'muted'], ['card', 301, 252, 155, 28, 'UP', '', 'green'], ['card', 590, 170, 135, 60, 'UNKNOWN', 'HTTP 200', 'muted'], ['panel', 40, 356, 320, 36], ['text', 48, 370, 'management.endpoint.health.status.order=\\', 11.5, 'orange', 'start'], ['text', 66, 386, 'down,out-of-service,unknown,up', 11.5, 'orange', 'start']], mark: ['file'], at: 'file' }),
       ],
       B('The order chooses the total, not the HTTP code: with `UNKNOWN` as the total, the code is still 200. The codes are changed with other properties, those of `management.endpoint.health.status.http-mapping`.', 'El orden elige el total, no el código HTTP: con `UNKNOWN` de total, el código sigue siendo 200. Los códigos se cambian con otras propiedades, las de `management.endpoint.health.status.http-mapping`.'),
     ),
@@ -122,7 +122,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M(`Going down from the top, the first status that some component has is \`${total}\`. The code is 200.`, `Bajando desde arriba, el primer estado que tiene algún componente es \`${total}\`. El código es 200.`, { go: [total, row, 'total', 'blue'], mark: [row], at: 'total' }),
       ]);
     }
-    k.toggle('list', 'The list', 'La lista', [['boot', 'the one of Boot', 'la de Boot'], ['club', 'the one of the club', 'la del club']], list);
+    k.toggle('list', 'The list', 'La lista', [['boot', 'from Boot', 'la de Boot'], ['club', 'from the club', 'la del club']], list);
     return s;
   },
 
@@ -136,7 +136,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       predict: B('Nobody wrote an indicator. Will there be components all the same?', 'Nadie escribió un indicador. ¿Va a haber componentes igual?'),
       scene: 0,
       run: 'onlyBoot',
-      see: [T('Two, and with both of them well the total is `UP`.', 'Dos, y con los dos bien el total es `UP`.', 'Components: [diskSpace, ping]', 'Total: UP')],
+      see: [T('Two. Both are well, so the total is `UP`.', 'Dos, y con los dos bien el total es `UP`.', 'Components: [diskSpace, ping]', 'Total: UP')],
       why: B('Actuator comes with its own indicators, and an auto-configuration declares each one when it applies. Here there is a disk to look at; there is no database, so there is no `db`.', 'Actuator viene con sus propios indicadores, y una auto-configuración declara cada uno cuando corresponde. Acá hay un disco para mirar; no hay una base de datos, así que no hay `db`.'),
       limit: B('This `UP` says that there is free space on the disk and that the application answers. Whether the club can charge a fee, nobody asked.', 'Este `UP` dice que hay espacio libre en el disco y que la aplicación contesta. Si el club puede cobrar una cuota, no lo preguntó nadie.'),
     },
@@ -148,7 +148,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'oneMore',
       see: [T('The bean, the three components, and what ours answers when you ask only for it, at `/actuator/health/paymentGateway`.', 'El bean, los tres componentes, y lo que contesta el nuestro cuando le preguntás solo a él, en `/actuator/health/paymentGateway`.', 'Bean: paymentGatewayHealthIndicator', 'Components: [diskSpace, paymentGateway, ping]', 'Ours: {"status":"UP","details":{"answer":"ready"}}')],
-      why: B('Component scanning found the class and gave the bean its usual name. Actuator took off the suffix `HealthIndicator`, and what was left is the name of the component.', 'El component scanning encontró la clase y le dio al bean su nombre de siempre. Actuator le sacó el sufijo `HealthIndicator`, y lo que quedó es el nombre del componente.'),
+      why: B('Component scanning found the class and gave the bean its usual name. Actuator took off the suffix `HealthIndicator`, and what was left is the name of the component. It also takes off `HealthContributor`: the bean `pingHealthContributor` is the component `ping`.', 'El component scanning encontró la clase y le dio al bean su nombre de siempre. Actuator le sacó el sufijo `HealthIndicator`, y lo que quedó es el nombre del componente. También saca `HealthContributor`: el bean `pingHealthContributor` es el componente `ping`.'),
       limit: B('The name comes from the bean, not from the class. And a detail is for whoever reads: only the status takes part in the total.', 'El nombre sale del bean, no de la clase. Y un detalle es para quien lee: en el total participa solo el estado.'),
       change: {
         text: B('In `PaymentGatewayHealthIndicator`, write `@Component("cards")` and run it again.', 'En `PaymentGatewayHealthIndicator`, escribí `@Component("cards")` y volvé a correr.'),
@@ -168,7 +168,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         T('One is enough to change the total and the code.', 'Alcanza con uno para cambiar el total y el código.', 'Before: UP, HTTP 200', 'After: DOWN, HTTP 503', '  diskSpace: UP', '  paymentGateway: DOWN', '  ping: UP'),
         I('It stops twice, once for each request. The variable `answer` is `ready` the first time and `broken` the second one, after you step over that line.', 'Frena dos veces, una por cada request. La variable `answer` vale `ready` la primera vez y `broken` la segunda, después de avanzar esa línea.'),
       ],
-      why: B('The total is the most severe status of the components. And each request calls `health()` again, so the answer is the one of that moment.', 'El total es el estado más grave de los componentes. Y cada request vuelve a llamar a `health()`, así que la respuesta es la de ese momento.'),
+      why: B('The total is the most severe status of the components. And each request calls `health()` again, so the answer tells how things are at that moment.', 'El total es el estado más grave de los componentes. Y cada request vuelve a llamar a `health()`, así que la response es la de ese momento.'),
       limit: B('The club keeps answering its other addresses: `DOWN` turns nothing off. What is done with that 503 is decided by whoever asked.', 'El club sigue contestando sus otras direcciones: `DOWN` no apaga nada. Qué se hace con ese 503 lo decide quien preguntó.'),
     },
     {
@@ -192,7 +192,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       beside: { scene: 2, beat: 0 },
       run: 'unknownAndUp',
       see: [T('The total is `UP`: in the order, `UNKNOWN` goes last.', 'El total es `UP`: en el orden, `UNKNOWN` va último.', 'paymentGateway: UNKNOWN', 'Total: UP', 'Order: [DOWN, OUT_OF_SERVICE, UP, UNKNOWN]')],
-      why: B('The `StatusAggregator` has the four statuses in a list, and keeps the first one that some component has. `UP` is before `UNKNOWN`, so the one of the gateway is not noticed in the total.', 'El `StatusAggregator` tiene los cuatro estados en una lista, y se queda con el primero que tiene algún componente. `UP` está antes que `UNKNOWN`, así que el de la pasarela no se nota en el total.'),
+      why: B('The `StatusAggregator` has the four statuses in a list, and keeps the first one that some component has. `UP` is before `UNKNOWN`, so the status of the gateway does not show in the total.', 'El `StatusAggregator` tiene los cuatro estados en una lista, y se queda con el primero que tiene algún componente. `UP` está antes que `UNKNOWN`, así que el de la pasarela no se nota en el total.'),
       limit: B('It is not lost: it is in the detail of the component. But whoever can see only the total does not find out.', 'No se pierde: está en el detalle del componente. Pero quien puede ver solo el total no se entera.'),
     },
     {
@@ -204,7 +204,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       beside: { scene: 2, beat: 0 },
       run: 'anotherOrder',
       see: [T('The total is another one; the code, the same.', 'El total es otro; el código, el mismo.', 'Order: [DOWN, OUT_OF_SERVICE, UNKNOWN, UP]', 'Total: UNKNOWN, HTTP 200')],
-      why: B('The property replaces the list, and now `UNKNOWN` is found before `UP`. The code comes from another table, where `UNKNOWN` has none of its own.', 'La propiedad reemplaza la lista, y ahora `UNKNOWN` se encuentra antes que `UP`. El código sale de otra tabla, donde `UNKNOWN` no tiene uno propio.'),
+      why: B('The property replaces the list, and now `UNKNOWN` is found before `UP`. The code comes from another table, where `UNKNOWN` has none of its own. The documentation also shows a list with `unknown` before `up`: it is an example of this property, not the list that Boot brings.', 'La propiedad reemplaza la lista, y ahora `UNKNOWN` se encuentra antes que `UP`. El código sale de otra tabla, donde `UNKNOWN` no tiene uno propio. La documentación también muestra una lista con `unknown` antes que `up`: es un ejemplo de esta propiedad, no la lista que trae Boot.'),
       limit: B('For `UNKNOWN` to answer 503 you have to give it a code with `management.endpoint.health.status.http-mapping`. Careful: writing one code there turns off the two that came by default, and you have to write them too.', 'Para que `UNKNOWN` conteste 503 hay que darle un código con `management.endpoint.health.status.http-mapping`. Ojo: escribir un código ahí apaga los dos que venían por defecto, y hay que escribirlos también.'),
       change: {
         text: B('Leave it written in the file: add `management.endpoint.health.status.order=down,out-of-service,unknown,up` at the end of `application.properties`, and run the experiment of the previous step, `unknownAndUp`.', 'Dejalo escrito en el archivo: agregá `management.endpoint.health.status.order=down,out-of-service,unknown,up` al final de `application.properties`, y corré el experimento del paso anterior, `unknownAndUp`.'),
@@ -223,7 +223,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   changed: {
     since: '4.0',
-    text: B('Since Spring Boot 4.0, `Health` and `HealthIndicator` are in another package, `org.springframework.boot.health.contributor`. And `health` brings two more indicators turned on, `livenessState` and `readinessState`: whether the application is alive, and whether it can receive requests.', 'Desde Spring Boot 4.0, `Health` y `HealthIndicator` están en otro paquete, `org.springframework.boot.health.contributor`. Y `health` trae prendidos dos indicadores más, `livenessState` y `readinessState`: si la aplicación está viva, y si puede recibir requests.'),
+    text: B('Since Spring Boot 4.0, `Health` and `HealthIndicator` are in another package, `org.springframework.boot.health.contributor`. And `health` brings more indicators turned on, among them `livenessState` and `readinessState`: whether the application is alive, and whether it can receive requests.', 'Desde Spring Boot 4.0, `Health` y `HealthIndicator` están en otro paquete, `org.springframework.boot.health.contributor`. Y `health` trae prendidos más indicadores, entre ellos `livenessState` y `readinessState`: si la aplicación está viva, y si puede recibir requests.'),
     source: ['Spring Boot 4.0 · Health Information', 'https://docs.spring.io/spring-boot/4.0/reference/actuator/endpoints.html#actuator.endpoints.health'],
   },
 
@@ -292,7 +292,7 @@ SPRING_LESSON('health-indicators', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('`OUT_OF_SERVICE` goes before `UP` in the list, so it is the total, and it is one of the two statuses that have the code 503. The body does tell one from the other.', '`OUT_OF_SERVICE` va antes que `UP` en la lista, así que es el total, y es uno de los dos estados que tienen el código 503. El cuerpo sí distingue uno del otro.'),
       [
         null,
-        B('The reason is known by whoever stopped it. The code answers something else: whether the service can be used now.', 'El motivo lo sabe quien la paró. El código contesta otra cosa: si el servicio se puede usar ahora.'),
+        B('Whoever stopped it knows the reason. The code answers something else: whether the service can be used now.', 'El motivo lo sabe quien la paró. El código contesta otra cosa: si el servicio se puede usar ahora.'),
         B('That code says that whoever answers broke while answering. Here `health` worked, and told how the parts are.', 'Ese código dice que quien contesta se rompió al contestar. Acá `health` funcionó, y contó cómo están las partes.'),
       ],
       tip(

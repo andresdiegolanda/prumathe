@@ -13,7 +13,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('The name has no wildcard: it has to be `pay`, and there are two. The `(..)` accepts any parameters, so it does not leave either of them out.', 'El nombre no tiene comodín: tiene que ser `pay`, y hay dos. El `(..)` acepta cualquier parámetro, así que no deja afuera a ninguno de los dos.', { go: ['pay', 'name', 'm2', 'blue'], mark: ['name', 'params'], at: 'name' }),
         M('Two methods fit in the four parts, and those are the ones that the expression reaches. On them the advice will run.', 'Dos métodos encajan en las cuatro partes, y esos son los que alcanza la expresión. En ellos va a correr el advice.', { mark: ['m1', 'm2'], at: 'm2' }),
       ],
-      B('One part that does not fit is enough to leave a method out. The class can be missing, as in `execution(* pay(..))`: then any class is good. The return type, the name and the parameters are always written.', 'Basta con que una parte no encaje para que el método quede afuera. La clase puede faltar, como en `execution(* pay(..))`: ahí vale cualquiera. El tipo que devuelve, el nombre y los parámetros van siempre.'),
+      B('One part that does not fit is enough to leave a method out. The class can be missing, as in `execution(* pay(..))`: then any class will do. The return type, the name and the parameters are always written.', 'Basta con que una parte no encaje para que el método quede afuera. La clase puede faltar, como en `execution(* pay(..))`: ahí vale cualquiera. El tipo que devuelve, el nombre y los parámetros van siempre.'),
     ),
     F(
       B('How far a wildcard goes', 'Hasta dónde llega un comodín'),
@@ -155,14 +155,14 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       title: B('Only the name', 'Solo el nombre'),
       text: B('`Reach` starts the club with an advice on the expression that you give it, calls the eight methods, and prints the ones that the advice saw. Look first at the signatures of the three classes: every experiment uses them.', '`Reach` arranca el club con un advice en la expresión que le des, llama a los ocho métodos, e imprime los que vio el advice. Mirá primero las firmas de las tres clases: las usan todos los experimentos.'),
       open: ['FeeService.java', 'FeeReport.java', 'BookingService.java', 'PointcutsTest.java'],
-      predict: B('`execution(* pay(..))` names no class. Which methods of the club does it reach?', '`execution(* pay(..))` no nombra ninguna clase. ¿A qué métodos del club alcanza?'),
+      predict: B('The expression of the first scene names the class `FeeService`. `execution(* pay(..))` names no class. Will it reach a method of another class?', 'La expresión de la primera escena nombra la clase `FeeService`. `execution(* pay(..))` no nombra ninguna. ¿Va a alcanzar algún método de otra clase?'),
       scene: 0,
       run: 'byName',
-      see: [T('The two that are called `pay`. The second one has two parameters, and `(..)` accepts it.', 'Los dos que se llaman `pay`. El segundo tiene dos parámetros, y `(..)` lo acepta.', 'execution(* pay(..))', '  FeeService.pay(String)', '  FeeService.pay(String, int)')],
-      why: B('The return type and the parameters accept anything, and the class is not written. Only the name is left to choose.', 'El tipo que devuelve y los parámetros aceptan cualquier cosa, y la clase no está escrita. Para elegir queda solo el nombre.'),
+      see: [T('None: only the two that are called `pay`. The second one has two parameters, and `(..)` accepts it.', 'Ninguno: solo los dos que se llaman `pay`. El segundo tiene dos parámetros, y `(..)` lo acepta.', 'execution(* pay(..))', '  FeeService.pay(String)', '  FeeService.pay(String, int)')],
+      why: B('The return type and the parameters accept anything, and the class is not written. Only the name is left to choose, and no other class of the club has a method called `pay`.', 'El tipo que devuelve y los parámetros aceptan cualquier cosa, y la clase no está escrita. Para elegir queda solo el nombre, y ninguna otra clase del club tiene un método que se llame `pay`.'),
       limit: B('If tomorrow another bean has a method called `pay`, this expression reaches it too, whatever it pays. That is why the package is usually written.', 'Si mañana otro bean tiene un método que se llama `pay`, esta expresión también lo alcanza, pague lo que pague. Por eso se suele escribir el paquete.'),
       change: {
-        text: B('In `byName`, change `pay` to `p*`, run it again, and look for the one that came in.', 'En `byName`, cambiá `pay` por `p*`, volvé a correr, y buscá el que entró.'),
+        text: B('In `byName`, change `pay` to `p*`, run it again, and look for the method that came in.', 'En `byName`, cambiá `pay` por `p*`, volvé a correr, y buscá el que entró.'),
         result: B('`FeeReport.print()` appears, because it also starts with p, and the experiment ends with `FAILED`: the assertion expected two methods.', 'Aparece `FeeReport.print()`, porque también empieza con p, y el experimento termina con `FAILED`: la aserción esperaba dos métodos.'),
         covered: 'byPrefix',
       },
@@ -206,7 +206,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       limit: B('Naming a package further up does not widen the net. `execution(* club.lab19.*.*(..))` reaches none of the eight, because no class of theirs is directly in `club.lab19`.', 'Nombrar un paquete de más arriba no agranda la red. `execution(* club.lab19.*.*(..))` no alcanza a ninguno de los ocho, porque ninguna de sus clases está directamente en `club.lab19`.'),
       change: {
         text: B('Add one dot: `club.lab19.fees..*.*(..)`.', 'Agregá un punto: `club.lab19.fees..*.*(..)`.'),
-        result: B('`print` and `total` come in, and the last line says `[feeService, feeReport]`. The two dots stand for any amount of packages in the middle, even none. It ends with `FAILED`, because the assertion expected four methods.', 'Entran `print` y `total`, y la última línea dice `[feeService, feeReport]`. Los dos puntos valen por cualquier cantidad de paquetes en el medio, incluso ninguno. Termina con `FAILED`, porque la aserción esperaba cuatro métodos.'),
+        result: B('`print` and `total` come in, and the last line says `[feeService, feeReport]`. The two dots stand for any number of packages in the middle, even none. It ends with `FAILED`, because the assertion expected four methods.', 'Entran `print` y `total`, y la última línea dice `[feeService, feeReport]`. Los dos puntos valen por cualquier cantidad de paquetes en el medio, incluso ninguno. Termina con `FAILED`, porque la aserción esperaba cuatro métodos.'),
         covered: 'withPackagesInside',
       },
     },
@@ -230,7 +230,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'byBeanName',
       see: [T('Four: `feeReport` does not end in Service, and the two `pay` were taken away.', 'Cuatro: `feeReport` no termina en Service, y a los dos `pay` los sacó la otra mitad.', 'bean(*Service) && !execution(* pay(..))', '  FeeService.debtOf(String)', '  FeeService.closeYear()', '  BookingService.book(String)', '  BookingService.cancel(int)')],
       why: B('Each half is a complete expression, which says yes or no for each method. `&&` keeps the ones that get a yes from both.', 'Cada mitad es una expresión completa, que dice sí o no para cada método. `&&` se queda con los que reciben un sí de las dos.'),
-      limit: B('What counts is the name of the bean, not the one of the class, and capital letters count too. `bean` belongs to Spring: the language of AspectJ does not have it.', 'Lo que vale es el nombre del bean, no el de la clase, y también cuentan las mayúsculas. `bean` es de Spring: el lenguaje de AspectJ no lo tiene.'),
+      limit: B('What counts is the name of the bean, not the name of the class, and capital letters count too. `bean` belongs to Spring: an `@Aspect` that Spring applies can use it, and one that AspectJ weaves cannot.', 'Lo que vale es el nombre del bean, no el de la clase, y también cuentan las mayúsculas. `bean` es de Spring: un `@Aspect` que aplica Spring lo puede usar, y uno que teje AspectJ no.'),
     },
     {
       title: B('In an aspect, with names', 'En un aspect, con nombres'),
@@ -283,8 +283,8 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'pointcut-designator',
       term: B('Pointcut designator', 'Pointcut designator'),
-      short: B('The word that an expression starts with, and that says what it looks at: `execution`, the signature; `within`, the class; `@annotation`, an annotation of the method; `bean`, the name of the bean.', 'La palabra con la que empieza una expresión, y que dice qué mira: `execution`, la firma; `within`, la clase; `@annotation`, una anotación del método; `bean`, el nombre del bean.'),
-      more: B('Spring AOP also has `this`, `target` and `args`, among others. The ones of AspectJ for other join points, such as `call` or `get`, fail in Spring: it only works with executions of methods.', 'Spring AOP tiene además `this`, `target` y `args`, entre otros. Los de AspectJ para otros join points, como `call` o `get`, fallan en Spring: solo trabaja con ejecuciones de métodos.'),
+      short: B('The word that an expression starts with, and that says what it looks at: `execution`, the signature; `within`, the class; `@annotation`, an annotation of the method; `bean`, the name of the bean. All of them come from AspectJ except `bean`, which Spring adds.', 'La palabra con la que empieza una expresión, y que dice qué mira: `execution`, la firma; `within`, la clase; `@annotation`, una anotación del método; `bean`, el nombre del bean. Todas vienen de AspectJ salvo `bean`, que la agrega Spring.'),
+      more: B('Spring AOP also has `this`, `target` and `args`, among others. AspectJ has others for other join points, such as `call` or `get`, which fail in Spring: it only works with executions of methods.', 'Spring AOP tiene además `this`, `target` y `args`, entre otros. Los de AspectJ para otros join points, como `call` o `get`, fallan en Spring: solo trabaja con ejecuciones de métodos.'),
       match: { en: ['pointcut designator', 'pointcut designators'], es: ['pointcut designator', 'pointcut designators'] },
       see: ['pointcut-expression', 'join-point'],
       scene: 2,
@@ -300,7 +300,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('The methods called `pay` of any class, whatever they receive', 'Los métodos llamados `pay` de cualquier clase, reciban lo que reciban'),
       ],
       2,
-      B('Only the name chooses. The `*` accepts any return type, `(..)` accepts any parameters, even none, and as there is no class written, any class is good.', 'Elige solo el nombre. El `*` acepta cualquier tipo devuelto, `(..)` acepta cualquier parámetro, incluso ninguno, y como no hay una clase escrita, vale cualquiera.'),
+      B('Only the name chooses. The `*` accepts any return type, `(..)` accepts any parameters, even none, and as there is no class written, any class will do.', 'Elige solo el nombre. El `*` acepta cualquier tipo devuelto, `(..)` acepta cualquier parámetro, incluso ninguno, y como no hay una clase escrita, vale cualquiera.'),
       [
         B('The two dots are a single sign, and do not count parameters. In `byName`, `pay(String)` was also on the list.', 'Los dos puntos son un solo signo, y no cuentan parámetros. En `byName`, `pay(String)` también estaba en la lista.'),
         B('In `byName` nobody wrote a package, and it reached `FeeService`, which is in `fees`. A part that is missing does not restrict.', 'En `byName` nadie escribió un paquete, y alcanzó a `FeeService`, que está en `fees`. Una parte que falta no restringe.'),
@@ -310,7 +310,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         2,
         at('A list at the door of the party of the club. Tonight it has a single line: first name Juan, any surname, with any company.', 'Una lista en la puerta de la fiesta del club. Hoy tiene un solo renglón: nombre Juan, cualquier apellido, con cualquier compañía.', { list: P.B(190, 20, 260, 54, 'Juan', 'hot', ['any surname, any company', 'cualquier apellido y compañía']) }),
         at('Three groups arrive.', 'Llegan tres grupos.', { g1: P.B(30, 100, 180, 54, 'Juan Paz', '', ['alone', 'solo']), g2: P.B(230, 100, 180, 54, 'Ana Paz', '', ['with Juan', 'con Juan']), g3: P.B(430, 100, 180, 54, 'Juan Rey', '', ['with four friends', 'con cuatro amigos']), ...P.Q(['Who is on the list?', '¿Quién está en la lista?'], 'hot', 195) }),
-        at('The two Juans, one alone and the other one with four. The list only chose by the first name, and that is what the expression does with pay.', 'Los dos Juanes, uno solo y el otro con cuatro. La lista eligió solo por el nombre, y eso hace la expresión con pay.', { g1: P.B(30, 100, 180, 54, 'pay()', 'ok'), g2: P.B(230, 100, 180, 54, 'debtOf(pay)', 'dim'), g3: P.B(430, 100, 180, 54, 'pay(a, b, c, d)', 'ok'), ...P.Q(['only the name chooses', 'elige solo el nombre'], 'ok', 195) }),
+        at('The two Juans, one alone and the other with four. The list only chose by the first name, and that is what the expression does with pay.', 'Los dos Juanes, uno solo y el otro con cuatro. La lista eligió solo por el nombre, y eso hace la expresión con pay.', { g1: P.B(30, 100, 180, 54, 'pay()', 'ok'), g2: P.B(230, 100, 180, 54, 'debtOf(pay)', 'dim'), g3: P.B(430, 100, 180, 54, 'pay(a, b, c, d)', 'ok'), ...P.Q(['only the name chooses', 'elige solo el nombre'], 'ok', 195) }),
       ),
     ),
     Q(
@@ -321,7 +321,7 @@ SPRING_LESSON('pointcuts', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('The first `*` to `String`, which is the type that `print` returns', 'El primer `*` por `String`, que es el tipo que devuelve `print`'),
       ],
       0,
-      B('The asterisk after `fees.` stands for one name, and `FeeReport` has one more package in front. Two dots stand for any amount of packages, even none, so `FeeService` stays.', 'El asterisco después de `fees.` vale por un solo nombre, y `FeeReport` tiene un paquete más adelante. Dos puntos valen por cualquier cantidad de paquetes, incluso ninguno, así que `FeeService` sigue entrando.'),
+      B('The asterisk after `fees.` stands for one name, and `FeeReport` has one more package in front. Two dots stand for any number of packages, even none, so `FeeService` stays.', 'El asterisco después de `fees.` vale por un solo nombre, y `FeeReport` tiene un paquete más adelante. Dos puntos valen por cualquier cantidad de paquetes, incluso ninguno, así que `FeeService` sigue entrando.'),
       [
         null,
         B('`(..)` already accepts a method without parameters. With `()` you lose almost all of `FeeService`, and the report stays out.', '`(..)` ya acepta un método sin parámetros. Con `()` perdés casi todo `FeeService`, y el reporte sigue afuera.'),

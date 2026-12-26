@@ -10,7 +10,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
         M('A request arrives and says who sends it: `ana`, with the password `club`. A filter takes both and hands them to the `DaoAuthenticationProvider`, the piece of Spring Security that checks them.', 'Llega un request y dice quién lo manda: `ana`, con la contraseña `club`. Un filtro toma las dos cosas y se las pasa al `DaoAuthenticationProvider`, la pieza de Spring Security que las comprueba.', { go: ['ana, club', 'caller', 'provider', 'purple'], mark: ['gate'], at: 'provider' }),
         M('First it asks your `UserDetailsService`: who is `ana`? It gives back a `UserDetails`: the name, the stored password and the roles.', 'Primero le pregunta a tu `UserDetailsService`: ¿quién es `ana`? Le devuelve un `UserDetails`: el nombre, la contraseña guardada y los roles.', { go: ['UserDetails', 'users', 'provider', 'green'], mark: ['config:2', 'users'], at: 'users' }),
         M('Then it asks your `PasswordEncoder`: does `club` match what is stored? The stored text is not `club`, and nobody can read `club` in it.', 'Después le pregunta a tu `PasswordEncoder`: ¿`club` coincide con lo guardado? El texto guardado no es `club`, y nadie puede leer `club` ahí.', { go: ['matches', 'provider', 'encoder', 'blue'], mark: ['config:4', 'encoder', 'stored'], at: 'encoder' }),
-        M('It matches: `ana` is authenticated. Only now does the filter let the request go on to your controller.', 'Coincide: `ana` queda autenticada. Recién ahora el filtro deja seguir el request hacia tu controller.', { go: ['OK', 'provider', 'gate', 'green'], add: [['pill', 60, 178, 120, '200', 'mint']], mark: ['gate'], at: 'gate' }),
+        M('It matches: Ana is authenticated. Only now does the filter let the request go on to your controller.', 'Coincide: Ana queda autenticada. Recién ahora el filtro deja seguir el request hacia tu controller.', { go: ['OK', 'provider', 'gate', 'green'], add: [['pill', 60, 178, 120, '200', 'mint']], mark: ['gate'], at: 'gate' }),
       ],
       B('One finds, and the other one compares. `UserDetailsService` is an interface with one method: if your users live somewhere else, you write another one, and the comparison stays as it is.', 'Uno busca, y el otro compara. `UserDetailsService` es una interfaz con un solo método: si tus usuarios viven en otro lado, escribís otro, y la comparación queda como está.'),
     ),
@@ -20,7 +20,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
         M('The password is not stored as it is. The `PasswordEncoder` turns it into a hash, and that is what the club keeps: a text calculated from it, with no simple way back.', 'La contraseña no se guarda tal cual. El `PasswordEncoder` la convierte en un hash, y eso es lo que guarda el club: un texto calculado a partir de ella, sin una manera simple de volver.', { go: ['club', 'typed', 'encoder', 'purple'], mark: ['encoder', 'result'], at: 'encoder' }),
         M('Before calculating, BCrypt mixes in the salt: a random piece, a new one each time. So the same password gives another hash each time, and the salt is stored in the same text.', 'Antes de calcular, BCrypt mezcla la sal: un pedazo al azar, nuevo cada vez. Por eso la misma contraseña da otro hash cada vez, y la sal queda guardada en el mismo texto.', { go: [B('salt', 'sal'), 'bcrypt', 'salt', 'blue'], mark: ['salt'], at: 'salt' }),
         M('To compare, `matches` takes the salt from what is stored, repeats the calculation with the password that was typed, and looks at whether it gives the same.', 'Para comparar, `matches` toma la sal de lo guardado, repite el cálculo con la contraseña que escribieron, y mira si da lo mismo.', { go: [B('salt', 'sal'), 'salt', 'bcrypt', 'blue'], mark: ['bcrypt', 'result'], at: 'bcrypt' }),
-        M('How does it know that this one is of BCrypt? By the prefix. The `DelegatingPasswordEncoder` compares nothing itself: it reads the prefix and hands the work to the encoder with that name.', '¿Cómo sabe que este es de BCrypt? Por el prefijo. El `DelegatingPasswordEncoder` no compara nada él mismo: lee el prefijo y le pasa el trabajo al encoder de ese nombre.', { go: ['{bcrypt}', 'prefix', 'bcrypt', 'orange'], mark: ['prefix'], at: 'prefix' }),
+        M('How does it know that BCrypt made this one? By the prefix. The `DelegatingPasswordEncoder` compares nothing itself: it reads the prefix and hands the work to the encoder with that name.', '¿Cómo sabe que este es de BCrypt? Por el prefijo. El `DelegatingPasswordEncoder` no compara nada él mismo: lee el prefijo y le pasa el trabajo al encoder de ese nombre.', { go: ['{bcrypt}', 'prefix', 'bcrypt', 'orange'], mark: ['prefix'], at: 'prefix' }),
       ],
       B('A hash protects what is stored, not a password that is easy to guess: whoever steals the hash can try one word after another. BCrypt is slow on purpose, so that trying costs.', 'Un hash protege lo guardado, no una contraseña fácil de adivinar: quien se roba el hash puede probar una palabra detrás de otra. BCrypt es lento a propósito, para que probar cueste.'),
     ),
@@ -30,7 +30,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
         M('A person in a browser and a program ask for the same address, and neither says who it is. Your configuration asks for an authenticated user in every request, so none of the two reaches the controller.', 'Una persona en un navegador y un programa piden la misma dirección, y ninguno dice quién es. Tu configuración pide un usuario autenticado en todos los requests, así que ninguno de los dos llega al controller.', { mark: ['config:1', 'browser', 'program'], at: 'config' }),
         M('The browser asks for a page. For it there is `formLogin()`: it is sent to `/login`, a page with a form that Spring Security writes for you.', 'El navegador pide una página. Para él está `formLogin()`: lo mandan a `/login`, una página con un formulario que Spring Security escribe por vos.', { go: ['/login', 'form', 'browser', 'blue'], add: [['text', 135, 184, B('302, go to /login', '302, andá a /login'), 12.5, 'blue']], mark: ['config:2'], at: 'form' }),
         M('The program asks for JSON. For it there is `httpBasic()`: a 401 with the header `WWW-Authenticate: Basic`, which says how to identify itself.', 'El programa pide JSON. Para él está `httpBasic()`: un 401 con la cabecera `WWW-Authenticate: Basic`, que dice cómo identificarse.', { go: ['401', 'basic', 'program', 'blue'], add: [['text', 135, 308, '401, WWW-Authenticate: Basic', 12.5, 'blue']], mark: ['config:3'], at: 'basic' }),
-        M('Each one comes back with `ana` and `club`: the browser in the fields of the form, the program in a header. Both end up in the same check, and the request goes on.', 'Cada uno vuelve con `ana` y `club`: el navegador en los campos del formulario, el programa en una cabecera. Los dos terminan en la misma comprobación, y el request sigue.', { go: ['ana, club', 'browser', 'provider', 'purple'], add: [['call', 547, 188, 547, 246, 'ana']], mark: ['provider', 'controller'], at: 'provider' }),
+        M('Each one comes back with `ana` and `club`: the browser in the fields of the form, the program in a header. Both go to the same check. If it goes well, the filters let the request go on.', 'Cada uno vuelve con `ana` y `club`: el navegador en los campos del formulario, el programa en una cabecera. Los dos van a la misma comprobación. Si sale bien, los filtros dejan seguir el request.', { go: ['ana, club', 'browser', 'provider', 'purple'], add: [['call', 367, 124, 326, 124, 'ana', true], ['call', 326, 285, 386, 285]], mark: ['provider', 'controller'], at: 'provider' }),
       ],
       B('They change how the password travels, not how it is checked. And neither of the two hides it on the way: in HTTP Basic it goes in Base64, which anybody can undo. That is the job of HTTPS.', 'Cambia cómo viaja la contraseña, no cómo se comprueba. Y ninguna de las dos la esconde en el camino: en HTTP Basic va en Base64, que cualquiera puede deshacer. De eso se ocupa HTTPS.'),
     ),
@@ -53,7 +53,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       s += k.container('container', 310, 240, 415, 118);
       s += k.call(498, 176, 498, 262, { label: t('1. who is it?', '1. ¿quién es?'), color: C.blue });
       s += k.call(622, 176, 622, 262, { label: t('2. does it match?', '2. ¿coincide?'), color: unknown ? C.line : C.blue });
-      s += k.bean('users', 322, 266, 190, own ? t('one of the club', 'uno del club') : 'users', own ? 'AccountUserDetailsService' : 'InMemoryUserDetailsManager', { info: own ? t('AccountUserDetailsService, written by the club: it looks in its own accounts.', 'AccountUserDetailsService, escrito por el club: busca en sus propias cuentas.') : t('A UserDetailsService of Spring Security, with its users in memory.', 'Un UserDetailsService de Spring Security, con sus usuarios en memoria.') });
+      s += k.bean('users', 322, 266, 190, own ? t('the one you wrote', 'el que escribiste') : 'users', own ? 'AccountUserDetailsService' : 'InMemoryUserDetailsManager', { info: own ? t('AccountUserDetailsService, written by the club: it looks in its own accounts.', 'AccountUserDetailsService, escrito por el club: busca en sus propias cuentas.') : t('A UserDetailsService of Spring Security, with its users in memory.', 'Un UserDetailsService de Spring Security, con sus usuarios en memoria.') });
       s += k.bean('encoder', 526, 266, 188, 'passwordEncoder', 'DelegatingPasswordEncoder', { info: t('It compares what was typed with what is stored.', 'Compara lo que escribieron con lo guardado.') });
       s += k.mono(322, 344, unknown ? t('zoe: not found', 'zoe: no está') : 'ana  {bcrypt}$2a$10$...', 11.5, unknown ? C.red : C.green, 'start', 'data-node="stored"');
       s += k.code('config', 35, 232, 252, own ? t('your two beans', 'tus dos beans') : 'SecurityConfig.java', [own ? '@Component' : '@Bean', own ? 'class AccountUserDetailsService' : 'UserDetailsService users(...)', '@Bean', 'PasswordEncoder passwordEncoder()'], {
@@ -63,7 +63,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       });
       if (!right) s += k.pill(60, 178, 120, '401', C.fail);
       k.toggle('attempt', 'What the request says', 'Lo que dice el request', [['right', 'ana, club', 'ana, club'], ['wrong', 'ana, tennis', 'ana, tennis'], ['unknown', 'zoe, club', 'zoe, club']], attempt);
-      k.toggle('from', 'Who finds the users', 'Quién busca a los usuarios', [['memory', 'in memory', 'en memoria'], ['own', 'one of the club', 'uno del club']], from);
+      k.toggle('from', 'Who finds the users', 'Quién busca a los usuarios', [['memory', 'in memory', 'en memoria'], ['own', 'one that you write', 'uno que escribís']], from);
       return s;
     }
 
@@ -82,7 +82,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       if (none) {
         s += k.box(35, 279, 118, 52, '?', t('no prefix', 'sin prefijo'), C.red, 'prefix', t('There is nothing here, so no encoder is chosen.', 'Acá no hay nada, así que no se elige ningún encoder.'));
         s += k.box(159, 279, 130, 52, 'club', t('as it is', 'tal cual'), C.orange, 'result', t('The password, stored as text.', 'La contraseña, guardada como texto.'));
-        s += k.output('error', 35, 350, 480, 'IllegalArgumentException', ['There is no PasswordEncoder mapped for the id "null"'], { info: t('What the encoder throws. The lab prints it.', 'Lo que tira el encoder. El laboratorio lo imprime.') });
+        s += k.output('error', 35, 350, 480, 'IllegalArgumentException', ['There is no PasswordEncoder mapped for the id "null"'], { info: t('What the encoder throws. The lab prints it.', 'Lo que lanza el encoder. El laboratorio lo imprime.') });
       } else if (noop) {
         s += k.box(35, 279, 118, 52, '{noop}', t('prefix', 'prefijo'), C.orange, 'prefix', t('It says: compare it as it is.', 'Dice: comparalo tal cual.'));
         s += k.box(159, 279, 130, 52, 'club', t('as it is', 'tal cual'), C.red, 'result', t('The password, readable by anybody who sees it.', 'La contraseña, que lee cualquiera que la vea.'));
@@ -99,6 +99,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
     let s = k.heading(title, t('A form for people, a header for programs.', 'Un formulario para personas, una cabecera para programas.')) + k.moment('call');
     s += k.caller('browser', 35, 112, 200, t('a browser', 'un navegador'), 'Accept: text/html', { info: t('It asks for /members/1, and it would like a page.', 'Pide /members/1, y le gustaría una página.') });
     s += k.caller('program', 35, 236, 200, t('a program', 'un programa'), 'Accept: application/json', { info: t('It asks for /members/1, and it wants JSON.', 'Pide /members/1, y quiere JSON.') });
+    s += k.zone(241, 88, 82, 252, '', C.blue) + k.txt(282, 333, t('the filters', 'los filtros'), 11, C.muted, 'middle');
     s += k.gate('form', 262, 98, 78, 'formLogin()', { info: t('It sends whoever did not say who they are to a form, and reads the form when it comes back.', 'Manda a un formulario a quien no dijo quién es, y lee el formulario cuando vuelve.') });
     s += k.gate('basic', 262, 222, 78, 'httpBasic()', { info: t('It asks for a name and a password in a header of the request, and reads them there.', 'Pide un nombre y una contraseña en una cabecera del request, y los lee ahí.') });
     s += k.call(238, 137, 258, 137);
@@ -127,7 +128,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       title: B('Three users in memory', 'Tres usuarios en memoria'),
       text: B('Open `SecurityConfig`. It extends `WebSecurityConfigurerAdapter`, the class where this version configures security, and declares three users in an `InMemoryUserDetailsManager`: `ana`, `bruno` and `carla`. In this lab the password of the three is `club`. The experiment sends four requests to `/members/1`.', 'Abrí `SecurityConfig`. Extiende `WebSecurityConfigurerAdapter`, la clase donde esta versión configura la seguridad, y declara tres usuarios en un `InMemoryUserDetailsManager`: `ana`, `bruno` y `carla`. En este laboratorio la contraseña de los tres es `club`. El experimento manda cuatro requests a `/members/1`.'),
       open: ['SecurityConfig.java', 'MemberController.java'],
-      predict: B('A wrong password and a user who does not exist: do they get different answers?', 'Una contraseña equivocada y un usuario que no existe: ¿reciben respuestas distintas?'),
+      predict: B('A wrong password and a user who does not exist: do they get different answers?', 'Una contraseña equivocada y un usuario que no existe: ¿reciben responses distintas?'),
       scene: 0,
       run: 'usersInMemory',
       see: [T('Only one gets in. The other three get the same 401.', 'Entra uno solo. Los otros tres reciben el mismo 401.', 'without credentials: 401', 'ana, club: 200', 'ana, tennis: 401', 'zoe, club: 401')],
@@ -147,7 +148,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
     },
     {
       title: B('The prefix decides', 'Decide el prefijo'),
-      text: B('The encoder of the club is a `DelegatingPasswordEncoder`: inside it has several, each one with a name. `{bcrypt}` is the one of the hashes, and `{noop}` compares the text as it is. The experiment asks about three stored texts, and in the third one the prefix lies.', 'El encoder del club es un `DelegatingPasswordEncoder`: adentro tiene varios, cada uno con un nombre. `{bcrypt}` es el de los hashes, y `{noop}` compara el texto tal cual. El experimento pregunta por tres textos guardados, y en el tercero el prefijo miente.'),
+      text: B('The encoder of the club is a `DelegatingPasswordEncoder`: it has several inside, each one with a name. `{bcrypt}` is for the hashes, and `{noop}` compares the text as it is. The experiment asks about three stored texts, and in the third one the prefix lies.', 'El encoder del club es un `DelegatingPasswordEncoder`: adentro tiene varios, cada uno con un nombre. `{bcrypt}` es el de los hashes, y `{noop}` compara el texto tal cual. El experimento pregunta por tres textos guardados, y en el tercero el prefijo miente.'),
       open: ['SecurityConfig.java', 'AuthenticationTest.java'],
       predict: B('A good hash of `club`, but with the prefix `{noop}`. Does `club` match?', 'Un hash bueno de `club`, pero con el prefijo `{noop}`. ¿`club` coincide?'),
       scene: 1,
@@ -165,13 +166,13 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       run: 'withoutPrefix',
       see: [T('Something else: an exception.', 'Otra cosa: una excepción.', 'IllegalArgumentException', 'There is no PasswordEncoder mapped for the id "null"')],
       why: B('The `id` is the name between braces. There is none, so it is `null`, and no encoder has that name. It prefers to fail rather than guess.', 'El `id` es el nombre entre llaves. No hay ninguno, así que es `null`, y ningún encoder se llama así. Prefiere fallar antes que adivinar.'),
-      limit: B('It is so with the `DelegatingPasswordEncoder`. A `BCryptPasswordEncoder` alone neither writes nor expects a prefix: if you declare that one as your bean, the stored hashes go without it.', 'Es así con el `DelegatingPasswordEncoder`. Un `BCryptPasswordEncoder` solo no escribe ni espera un prefijo: si declarás ese como tu bean, los hashes guardados van sin él.'),
+      limit: B('This is how the `DelegatingPasswordEncoder` works. A `BCryptPasswordEncoder` alone neither writes nor expects a prefix: if you declare that one as your bean, the stored hashes go without it.', 'Es así con el `DelegatingPasswordEncoder`. Un `BCryptPasswordEncoder` solo no escribe ni espera un prefijo: si declarás ese como tu bean, los hashes guardados van sin él.'),
     },
     {
       title: B('How the credentials are asked for', 'Cómo se piden las credenciales'),
       text: B('In `SecurityConfig`, look at the three lines of `configure`: every request has to be authenticated, and there are a form and HTTP Basic. The experiment asks for the same address twice without saying who it is. The only thing that changes is the header `Accept`.', 'En `SecurityConfig`, mirá las tres líneas de `configure`: todo request tiene que estar autenticado, y hay un formulario y HTTP Basic. El experimento pide dos veces la misma dirección sin decir quién es. Lo único que cambia es la cabecera `Accept`.'),
       open: ['SecurityConfig.java', 'AuthenticationTest.java'],
-      predict: B('Will the one that asks for a page and the one that asks for JSON get the same answer?', '¿El que pide una página y el que pide JSON van a recibir la misma respuesta?'),
+      predict: B('Will the one that asks for a page and the one that asks for JSON get the same answer?', '¿El que pide una página y el que pide JSON van a recibir la misma response?'),
       scene: 2,
       run: 'twoWaysOfAsking',
       see: [T('One is sent to the form, and the other one gets a 401 that says how to identify itself.', 'A uno lo mandan al formulario, y el otro recibe un 401 que dice cómo identificarse.', 'Accept text/html: 302, Location /login', 'Accept application/json: 401, WWW-Authenticate Basic realm="Realm"')],
@@ -195,17 +196,17 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
     },
     {
       title: B('The users of the club', 'Los usuarios del club'),
-      text: B('`AccountUserDetailsService` implements the interface `UserDetailsService`: it looks for the name in `Accounts` and gives back a `UserDetails` with what it found. The experiment turns on the profile `accounts`, which brings in this one and leaves out the one in memory.', '`AccountUserDetailsService` implementa la interfaz `UserDetailsService`: busca el nombre en `Accounts` y devuelve un `UserDetails` con lo que encontró. El experimento activa el perfil `accounts`, que hace entrar a este y deja afuera al de memoria.'),
+      text: B('`AccountUserDetailsService` implements the interface `UserDetailsService`: it looks for the name in `Accounts` and gives back a `UserDetails` with what it found. The experiment turns on the profile `accounts`, which uses this one instead of the one in memory.', '`AccountUserDetailsService` implementa la interfaz `UserDetailsService`: busca el nombre en `Accounts` y devuelve un `UserDetails` con lo que encontró. El experimento activa el perfil `accounts`, que hace entrar a este y deja afuera al de memoria.'),
       open: ['AccountUserDetailsService.java', 'Accounts.java', 'SecurityConfig.java'],
-      predict: B('`ana` is stored with a hash and `bruno` with `{noop}`. Can both get in, in the same application?', '`ana` está guardada con un hash y `bruno` con `{noop}`. ¿Pueden entrar los dos, en la misma aplicación?'),
+      predict: B('Ana is stored with a hash and Bruno with `{noop}`. Can both get in, in the same application?', 'Ana está guardada con un hash y Bruno con `{noop}`. ¿Pueden entrar los dos, en la misma aplicación?'),
       scene: 0,
       run: 'ownUsers',
       see: [T('Both. And nobody touched the filters, the encoder or the controller.', 'Los dos. Y nadie tocó los filtros, el encoder ni el controller.', 'Who finds the users: AccountUserDetailsService', 'ana, stored with {bcrypt}: 200', 'bruno, stored with {noop}: 200', 'zoe, not in the accounts: 401')],
-      why: B('Spring Security looks for a bean of the type `UserDetailsService` and uses it. The one of the club only finds and hands over: the prefix of each account says how it is compared.', 'Spring Security busca un bean del tipo `UserDetailsService` y lo usa. El del club solo busca y entrega: el prefijo de cada cuenta dice cómo se compara.'),
-      limit: B('If the user is not there, the method throws `UsernameNotFoundException`: it does not return `null`. And here `Accounts` is a list; with a table, the only thing that changes is how it looks for the name.', 'Si el usuario no está, el método tira `UsernameNotFoundException`: no devuelve `null`. Y acá `Accounts` es una lista; con una tabla, lo único que cambia es cómo busca el nombre.'),
+      why: B('Spring Security looks for a bean of the type `UserDetailsService` and uses it. The one that the club wrote only finds the user and hands it over: the prefix of each account says how it is compared.', 'Spring Security busca un bean del tipo `UserDetailsService` y lo usa. El del club solo busca y entrega: el prefijo de cada cuenta dice cómo se compara.'),
+      limit: B('If the user is not there, the method throws `UsernameNotFoundException`: it does not return `null`. And here `Accounts` is a list; with a table, the only thing that changes is how it looks for the name.', 'Si el usuario no está, el método lanza `UsernameNotFoundException`: no devuelve `null`. Y acá `Accounts` es una lista; con una tabla, lo único que cambia es cómo busca el nombre.'),
       change: {
-        text: B('In `Accounts`, take the prefix away from `bruno`: leave `"club"` instead of `"{noop}club"`, and run it again.', 'En `Accounts`, sacale el prefijo a `bruno`: dejá `"club"` en lugar de `"{noop}club"`, y volvé a correr.'),
-        result: B('Now `bruno` gets a 401, as if the password were wrong, and it ends with `FAILED`. The reason is only in the log, above those lines: the exception of the encoder that found no prefix. Put `{noop}` back when you finish.', 'Ahora `bruno` recibe un 401, como si la contraseña estuviera mal, y termina con `FAILED`. El motivo está solo en el log, arriba de esas líneas: la excepción del encoder que no encontró prefijo. Volvé a poner `{noop}` cuando termines.'),
+        text: B('In `Accounts`, take the prefix away from the password of Bruno: leave `"club"` instead of `"{noop}club"`, and run it again.', 'En `Accounts`, sacale el prefijo a la contraseña de Bruno: dejá `"club"` en lugar de `"{noop}club"`, y volvé a correr.'),
+        result: B('Now Bruno gets a 401, as if the password were wrong, and it ends with `FAILED`. The reason is only in the log, above those lines: the exception of the encoder that found no prefix. The exception ends in a 500, but the server looks for its error page, `/error`, and your rule asks for a user there too: that is where the 401 comes from. Put `{noop}` back when you finish.', 'Ahora Bruno recibe un 401, como si la contraseña estuviera mal, y termina con `FAILED`. El motivo está solo en el log, arriba de esas líneas: la excepción del encoder que no encontró prefijo. La excepción termina en un 500, pero el servidor busca su página de error, `/error`, y tu regla también ahí pide un usuario: de ahí sale el 401. Volvé a poner `{noop}` cuando termines.'),
         covered: 'withoutPrefix',
       },
     },
@@ -221,7 +222,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
   changed: {
     since: '6.0',
     text: B('In Spring Security 6.0 `WebSecurityConfigurerAdapter` was removed; 5.7 had already deprecated it. In its place you declare a bean of the type `SecurityFilterChain`, in a method that receives the `HttpSecurity`.', 'En Spring Security 6.0 se eliminó `WebSecurityConfigurerAdapter`, que ya estaba deprecada desde la 5.7. En su lugar se declara un bean del tipo `SecurityFilterChain`, en un método que recibe el `HttpSecurity`.'),
-    source: ['Spring Security 5.8 · Configuration Migrations', 'https://docs.spring.io/spring-security/reference/5.8/migration/servlet/config.html'],
+    source: ['Spring Security 5.8 · Configuration Migrations', 'https://docs.enterprise.spring.io/spring-security/reference/5.8/migration/servlet/config.html'],
   },
 
   terms: [
@@ -267,7 +268,7 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
 
   quiz: [
     Q(
-      B('What does an application keep so that it can check the password of `ana`?', '¿Qué guarda una aplicación para poder comprobar la contraseña de `ana`?'),
+      B('What does an application keep so that it can check the password of Ana?', '¿Qué guarda una aplicación para poder comprobar la contraseña de Ana?'),
       [
         B('The password, encrypted with a key that only the application knows', 'La contraseña, cifrada con una clave que solo sabe la aplicación'),
         B('The password as it is, in a table that only the application reads', 'La contraseña tal cual, en una tabla que solo lee la aplicación'),
@@ -288,18 +289,18 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
       ),
     ),
     Q(
-      B('In a table, the stored password of `bruno` is the text `club`, with nothing in front. The encoder is a `DelegatingPasswordEncoder`, and `bruno` types `club`. What happens?', 'En una tabla, la contraseña guardada de `bruno` es el texto `club`, sin nada adelante. El encoder es un `DelegatingPasswordEncoder`, y `bruno` escribe `club`. ¿Qué pasa?'),
+      B('In a table, the stored password of Bruno is the text `club`, with nothing in front. The encoder is a `DelegatingPasswordEncoder`, and Bruno types `club`. What happens?', 'En una tabla, la contraseña guardada de Bruno es el texto `club`, sin nada adelante. El encoder es un `DelegatingPasswordEncoder`, y Bruno escribe `club`. ¿Qué pasa?'),
       [
+        B('It throws an exception, because there is no prefix to choose by', 'Lanza una excepción, porque no hay un prefijo por el cual elegir'),
         B('It matches, because the two texts are equal letter by letter', 'Coincide, porque los dos textos son iguales letra por letra'),
         B('It does not match, because BCrypt compares it by default as a hash', 'No coincide, porque BCrypt la compara por defecto como un hash'),
-        B('It throws an exception, because there is no prefix to choose by', 'Tira una excepción, porque no hay un prefijo por el cual elegir'),
       ],
-      2,
-      B('That encoder reads the prefix, and then hands over the work. Without a prefix the name is `null`, no encoder is called that, and it throws an `IllegalArgumentException`. For a text as it is, the prefix is `{noop}`.', 'Ese encoder lee el prefijo, y recién ahí pasa el trabajo. Sin prefijo el nombre es `null`, ningún encoder se llama así, y tira una `IllegalArgumentException`. Para un texto tal cual, el prefijo es `{noop}`.'),
+      0,
+      B('That encoder reads the prefix, and then hands over the work. Without a prefix the name is `null`, no encoder is called that, and it throws an `IllegalArgumentException`. For a text as it is, the prefix is `{noop}`.', 'Ese encoder lee el prefijo, y recién ahí pasa el trabajo. Sin prefijo el nombre es `null`, ningún encoder se llama así, y lanza una `IllegalArgumentException`. Para un texto tal cual, el prefijo es `{noop}`.'),
       [
-        B('Somebody would have to decide to compare them like that, and that is what `{noop}` says. Here nothing says it.', 'Alguien tendría que decidir compararlos así, y eso es lo que dice `{noop}`. Acá no lo dice nada.'),
-        B('BCrypt is the one that it uses to write new hashes. To compare, it does not take any for granted.', 'BCrypt es el que usa para escribir hashes nuevos. Para comparar no da ninguno por supuesto.'),
         null,
+        B('Somebody would have to decide to compare them like that, and that is what `{noop}` says. Here nothing says it.', 'Alguien tendría que decidir compararlos así, y eso es lo que dice `{noop}`. Acá no lo dice nada.'),
+        B('It uses BCrypt to write new hashes. To compare, it does not assume any encoder.', 'BCrypt es el que usa para escribir hashes nuevos. Para comparar no da ninguno por supuesto.'),
       ],
       tip(
         2,
@@ -316,9 +317,9 @@ SPRING_LESSON('authentication', ({ B, M, F, Q, T, W, tip, at, P, svg, box, label
         B('A `UserDetailsService` that looks for the user in the table', 'Un `UserDetailsService` que busque al usuario en la tabla'),
       ],
       2,
-      B('The only thing that changed is where the users are, and finding them is its only job. Declared as a bean, it is what `AccountUserDetailsService` did in the lab, with not one line of the rest touched.', 'Lo único que cambió es dónde están los usuarios, y buscarlos es su único trabajo. Declarado como bean, es lo que hizo `AccountUserDetailsService` en el laboratorio, sin tocar una línea del resto.'),
+      B('The only thing that changed is where the users are, and finding them is its only job. Declared as a bean, it is what `AccountUserDetailsService` did in the lab, without touching a line of the rest.', 'Lo único que cambió es dónde están los usuarios, y buscarlos es su único trabajo. Declarado como bean, es lo que hizo `AccountUserDetailsService` en el laboratorio, sin tocar una línea del resto.'),
       [
-        B('That one receives two texts and compares them: it does not know which user they are of, or where they came from.', 'Ese recibe dos textos y los compara: no sabe de qué usuario son, ni de dónde salieron.'),
+        B('That one receives two texts and compares them: it does not know whose they are, or where they came from.', 'Ese recibe dos textos y los compara: no sabe de qué usuario son, ni de dónde salieron.'),
         B('The filters that read the name and the password are already there, and they do not know where the users are.', 'Los filtros que leen el nombre y la contraseña ya están, y no saben dónde están los usuarios.'),
         null,
       ],

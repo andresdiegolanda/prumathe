@@ -60,6 +60,15 @@ export function loadCourse({ only = null } = {}) {
   return { source, vocabulary, lessons, written: lessons.filter((l) => l.content), strays, skipped, visuals: w.CourseVisuals, commands: w.SPRING_COMMANDS };
 }
 
+/** The page What Spring is, as assets/about.js writes it, or null while that file does not exist. */
+export function loadAbout() {
+  if (!has('assets/about.js')) return null;
+  const ctx = { document: {} };
+  ctx.window = ctx;
+  run(ctx, 'assets/about.js');
+  return ctx.SPRING_ABOUT;
+}
+
 /** Every state that the controls of a drawing offer, together: each option of a toggle, each value of a
     range and, in a field, its first text and the longest one that fits. The first one is {}, the state
     in which the scene starts. */
@@ -77,7 +86,8 @@ export function termsOf(course, l) {
 }
 
 /** A shuffled and balanced place for the right option of every question of the course, the same in
-    every run: nobody has to look at the other lessons for the places to come out even. */
+    every run: nobody has to look at the other lessons for the places to come out even. A lesson
+    never gets the same place three times, because that shows: its middle question moves. */
 export function rightPlaces(id, total) {
   const all = Array.from({ length: total * 3 }, (_, i) => i % 3);
   let seed = 20721;
@@ -86,7 +96,9 @@ export function rightPlaces(id, total) {
     const j = seed % (i + 1);
     [all[i], all[j]] = [all[j], all[i]];
   }
-  return all.slice(id * 3, id * 3 + 3);
+  const places = all.slice(id * 3, id * 3 + 3);
+  if (places[0] === places[1] && places[1] === places[2]) places[1] = (places[1] + 1 + (id % 2)) % 3;
+  return places;
 }
 
 // ------------------------------------------------------------------ the kit
@@ -146,6 +158,43 @@ export function labOf(id) {
   return { files, experiments, repeated, main };
 }
 
+// ------------------------------------------------------------------ the cases of a practice without a guide
+
+/** The cases of a lesson, in their order: each one is the experiment that checks a repair. */
+export const casesOf = (l) => (l.content.lab || []).filter((s) => s.case).map((s) => s.case);
+
+/** The repair of a case, labs/labNN/solution/<case>.diff: { text, hunks: [{ file, from, to }] }, or null
+    when there is none. It is written to be read: a line "--- src/..." names a file of the lab, "@@"
+    opens each piece, and every line of a piece starts with a space (it stays), - (it goes) or + (it comes). */
+export function solutionOf(id, name) {
+  const f = `labs/lab${two(id)}/solution/${name}.diff`;
+  if (!has(f)) return null;
+  const text = read(f).trimEnd(), hunks = [];
+  let file = '', piece = null;
+  text.split('\n').forEach((line, i) => {
+    const header = /^--- (src\/\S+|pom\.xml)$/.exec(line);
+    if (header) [file, piece] = [header[1], null];
+    else if (line.startsWith('@@') && file) hunks.push((piece = { file, from: [], to: [] }));
+    else if (piece && (line === '' || ' -+'.includes(line[0]))) {
+      if (line[0] !== '+') piece.from.push(line.slice(1));
+      if (line[0] !== '-') piece.to.push(line.slice(1));
+    } else throw new Error(`${f}, line ${i + 1}: it is not "--- src/...", "@@", nor a line that starts with a space, - or +`);
+  });
+  return { text, hunks: hunks.map((h) => ({ file: h.file, from: h.from.join('\n'), to: h.to.join('\n') })) };
+}
+
+/** Makes a repair on the files of a lab: get(file) gives a text, or null, and put(file, text) keeps it. */
+export function repair(hunks, get, put) {
+  for (const { file, from, to } of hunks) {
+    const text = get(file);
+    if (text === null) throw new Error(`there is no file ${file} in the lab`);
+    // Whole lines, and only one place where they fit.
+    const parts = `\n${text}\n`.split(`\n${from}\n`);
+    if (!from.trim() || parts.length !== 2) throw new Error(`a piece of ${file} fits in ${from.trim() ? parts.length - 1 : 'no'} places, and it has to fit in one: ${from.trim().split('\n')[0].slice(0, 70)}`);
+    put(file, parts.join(`\n${to}\n`).slice(1, -1));
+  }
+}
+
 // ------------------------------------------------------------------ what the browser loads
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -173,10 +222,11 @@ export function generateLesson(course, l) {
   const lab = labOf(l.id), steps = l.content.lab || [];
   const pick = (map, names) => Object.fromEntries([...new Set(names)].filter((n) => map[n]).map((n) => [n, map[n]]));
   const code = {
-    experiments: pick(lab.experiments, steps.flatMap((s) => [s.run, s.change?.covered])),
+    experiments: pick(lab.experiments, steps.flatMap((s) => [s.run, s.case, s.change?.covered])),
     files: pick(lab.files, steps.flatMap((s) => s.open || [])),
     main: lab.main && steps.some((s) => s.app) ? lab.main : undefined,
     names: Object.fromEntries(termsOf(course, l).map((g) => [g.id, g.term])),
+    solutions: casesOf(l).length ? Object.fromEntries(casesOf(l).map((name) => [name, solutionOf(l.id, name)?.text || ''])) : undefined,
   };
   return new Map([
     [assetOf(l), `/* Generated by scripts/build.mjs from ${sourceOf(l)} and from labs/lab${two(l.id)}. Do not edit it here. */\n${read(sourceOf(l)).trimEnd()}\nwindow.SPRING_CODE['${l.slug}'] = ${JSON.stringify(code, null, 1)};\n`],
@@ -198,16 +248,29 @@ export function generateAll(course) {
     ['index.html', shell(course, {})],
   ]);
   if (pages().about) files.set('what-spring-is.html', shell(course, { about: true }));
-  if (pages().picture) files.set('big-picture.html', pictureShell());
+  if (pages().picture) files.set('big-picture.html', pictureShell(loadPicture(files)));
   for (const l of course.written) for (const [f, text] of generateLesson(course, l)) files.set(f, text);
   return files;
 }
 
-/** The big picture, drawn by the engine that the courses share, once assets/big-picture-data.js exists. */
-function pictureShell() {
+/* The big picture, drawn by the engine that the courses share, once assets/big-picture-data.js exists.
+   Its scripts are the ones of its page, in order. */
+const PICTURE = ['curriculum', 'figures', 'glossary', 'lupas', 'big-picture-data', 'big-picture'];
+/** The data of the big picture and its engine, read as its page reads them. files has the generated
+    ones, the index and the glossary, before they are on disk. */
+export function loadPicture(files = new Map()) {
+  if (!pages().picture) return null;
+  const ctx = { window: {} };
+  for (const name of PICTURE) vm.runInNewContext(files.get(`assets/${name}.js`) ?? read(`assets/${name}.js`), ctx, { filename: name });
+  const w = ctx.window;
+  return { data: w.BIG_PICTURE, engine: w.BigPicture, course: w.SPRING_COURSE };
+}
+/** Its page. For a reader without JavaScript, the same picture as text, in both languages. */
+function pictureShell({ data, engine, course }) {
+  const text = (lang) => engine.outline(data, course, lang, { query: `?lang=${lang}` });
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>The big picture · ${NAME}</title><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/big-picture.css"></head>
-<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript"><p>The big picture needs JavaScript. El panorama necesita JavaScript.</p></main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary.js"></script><script src="assets/big-picture-data.js"></script><script src="assets/big-picture.js"></script></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(data.title.en)} · ${NAME}</title><meta name="description" content="${esc(data.subtitle.en)}: every piece of the course on one scene, and journeys that go through it stop by stop. English and Rioplatense Spanish."><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/big-picture.css"><link rel="stylesheet" href="assets/big-picture-spring.css"></head>
+<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${text('en')}<hr>${text('es')}</main></noscript>${PICTURE.map((s) => `<script src="assets/${s}.js"></script>`).join('')}</body></html>
 `;
 }
 
@@ -215,6 +278,8 @@ function pictureShell() {
 export function notes(course, lang) {
   const t = (en, es) => (lang === 'es' ? es : en), letter = (i) => String.fromCharCode(65 + i), rule = '='.repeat(65);
   let s = `${t('SPRING FROM SCRATCH. COURSE NOTES', 'SPRING DESDE CERO. APUNTES DEL CURSO')}\nSpring Boot ${course.source.boot} | ${course.source.date} | v${course.source.version}\n\n`;
+  const about = loadAbout();
+  if (about) s += aboutNotes(about, lang, rule);
   for (const l of course.written) {
     const c = l.content;
     s += `${two(l.id)}. ${l.title[lang]}\n${rule}\n${c.intro[lang]}\n\n`;
@@ -226,10 +291,11 @@ export function notes(course, lang) {
       if (x.open) s += `${t('Open', 'Abrí')}: ${x.open.join(', ')}\n`;
       if (x.predict) s += `${t('Predict first', 'Primero predecí')}: ${x.predict[lang]}\n`;
       if (lines.length) s += `\n${[...new Set(lines)].join(`\n${t('or', 'o')}\n`)}\n\n`;
+      if (x.case) s += `${x.after ? t('Before the repair, with the ones before it done', 'Antes del arreglo, con los anteriores ya hechos') : t('With the code as it comes', 'Con el código como viene')}:\n${x.fails.map((y) => `    ${y}\n`).join('')}${t('Hints', 'Pistas')}:\n${x.hints.map((h, k) => `  ${k + 1}. ${h[lang]}\n`).join('')}${t('Once it is repaired', 'Cuando está arreglado')}:\n`;
       if (x.ide) s += `IDE: ${x.ide[lang]}\n`;
       for (const o of x.see) s += `${{ terminal: t('In the terminal', 'En la terminal'), ide: t('In your IDE', 'En tu IDE'), browser: t('In the browser', 'En el navegador') }[o.where]}: ${o[lang]}\n${o.path ? `    http://127.0.0.1:18100${o.path} (${o.status})\n` : ''}${[...o.out, ...(o.text || [])].map((y) => '    ' + y + '\n').join('')}`;
-      if (x.why) s += `${t('Why', 'Por qué')}: ${x.why[lang]}\n`;
-      if (x.limit) s += `${t('The limit', 'El límite')}: ${x.limit[lang]}\n`;
+      if (x.why && !x.case) s += `${t('Why', 'Por qué')}: ${x.why[lang]}\n`;
+      if (x.limit && !x.case) s += `${t('The limit', 'El límite')}: ${x.limit[lang]}\n`;
       if (x.change) s += `${t('Change it', 'Cambialo')}: ${x.change.text[lang]} ${x.change.result[lang]}\n`;
       s += '\n';
     });
@@ -239,7 +305,16 @@ export function notes(course, lang) {
     c.quiz.forEach((q, i) => {
       s += `${i + 1}. ${q.question[lang]}\n${q.options.map((x, k) => `${letter(k)}. ${x[lang]}`).join('\n')}\n${t('Answer', 'Respuesta')}: ${letter(q.correct)}. ${q.explanation[lang]}\n\n`;
     });
+    // The solutions of the cases go last, so that nobody reads one while looking for a hint.
+    const cases = c.lab.filter((x) => x.case);
+    if (cases.length) s += `${t('SOLUTIONS', 'SOLUCIONES')}\n${cases.map((x) => `${x.title[lang]}\n${solutionOf(l.id, x.case)?.text}\n${t('Why', 'Por qué')}: ${x.why[lang]}\n${t('The limit', 'El límite')}: ${x.limit[lang]}\n`).join('\n')}\n`;
     s += `${t('Source', 'Fuente')}: ${c.source[0]}, ${c.source[1]}\n\n\n`;
   }
   return s;
+}
+
+/** The page What Spring is, in the notes: its parts in the order of the page, before the first lesson. */
+function aboutNotes(A, lang, rule) {
+  const L = (v) => v[lang], paragraphs = (list) => list.map((p) => L(p) + '\n\n').join('');
+  return `${L(A.title)}\n${rule}\n${L(A.lead)}\n\n${L(A.what.title)}\n${paragraphs(A.what.text)}→ ${L(A.what.rule)}\n\n${L(A.origin.title)}\n${paragraphs(A.origin.text)}${A.origin.timeline.map((p) => `${p.year}. ${L(p.label)}: ${L(p.text)}\n`).join('')}\n${L(A.fits.title)}\n${L(A.fits.intro)}\n${A.fits.items.map((x) => `- ${L(x.title)}: ${L(x.text)}\n`).join('')}\n${L(A.misfits.title)}\n${L(A.misfits.intro)}\n${A.misfits.items.map((x) => `- ${L(x.title)}\n  ${L(A.misfits.headers[1])}: ${L(x.why)}\n  ${L(A.misfits.headers[2])}: ${L(x.instead)}\n`).join('')}\n${L(A.decide.title)}\n${A.decide.questions.map((q, i) => `${i + 1}. ${L(q)}\n`).join('')}${L(A.decide.closing)}\n\n${L(A.sources.title)}\n${A.sources.items.map(([name, address]) => `${name}, ${address}\n`).join('')}\n\n`;
 }

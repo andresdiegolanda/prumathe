@@ -1,0 +1,42 @@
+# Valida el curso spring-from-scratch en cada push y pull request que lo toque: construye el
+# sitio, corre las verificaciones estáticas, compila los laboratorios con un JDK 17 y valida el
+# Compose. No corre los experimentos: los corre con Docker suites.yml, de noche y a demanda.
+name: Validar spring-from-scratch
+on:
+  push:
+    paths:
+      - 'spring-from-scratch/**'
+      - '.github/workflows/validate-spring.yml'
+  pull_request:
+    paths:
+      - 'spring-from-scratch/**'
+      - '.github/workflows/validate-spring.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: spring-from-scratch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm run check
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: spring-from-scratch/labs/**/pom.xml
+      - run: mvn -B -ntp -f labs/pom.xml test-compile
+      - run: docker compose -f labs/compose.yaml config --quiet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: spring-from-scratch-dist
+          path: spring-from-scratch/dist

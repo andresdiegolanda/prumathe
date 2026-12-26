@@ -3,7 +3,7 @@ package club.lab22;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Another recipe, only for tests: the same beans, with one fee of 10. */
+/** Another configuration, only for tests: the same beans, with one fee of 10. */
 @Configuration
 class ZoeConfig {
 

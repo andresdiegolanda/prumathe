@@ -12,7 +12,7 @@ class FeeReportNoExtensionTest {
     @Autowired
     FeeReport report;
 
-    /** The recipe is there, but nobody told JUnit about Spring: no context, and an empty field. */
+    /** The configuration is there, but nobody told JUnit about Spring: no context, and an empty field. */
     @Test
     void withoutExtension() {
         System.out.println("Is the field null? " + (report == null));

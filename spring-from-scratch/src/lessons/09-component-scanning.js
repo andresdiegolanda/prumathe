@@ -31,10 +31,10 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('The mark on `FeeService` does not come from Spring. `@ClubService` is an annotation that the club wrote.', 'La marca de `FeeService` no es una de Spring. `@ClubService` es una anotación que escribió el club.', { mark: ['fee:1'], at: 'fee' }),
         M('But it has `@Service` written on top, and `@Service` has `@Component`. That is what the container looks for: `@Component`, on the class or on one of its annotations.', 'Pero arriba tiene escrito `@Service`, y `@Service` tiene `@Component`. Eso es lo que busca el contenedor: `@Component`, en la clase o en alguna de sus anotaciones.', { go: ['@Component', 'service:1', 'fee:1', 'blue'], mark: ['own:1', 'service:1'], at: 'own' }),
         M('So `FeeService` goes in, like any class with `@Component`.', 'Entonces `FeeService` entra, como cualquier clase con `@Component`.', { go: ['feeService', 'fee', 'slot-fee', 'green'], add: [['bean', 'bean-fee', 530, 130, 175, 'feeService', 'FeeService']], at: 'bean-fee' }),
-        M('`Clock` is a class of Java. You cannot open its code to write a mark on it, so no scan is going to find it.', '`Clock` es una clase de Java. No podés abrir su código para escribirle una marca, así que ningún recorrido la va a encontrar.', { mark: ['clock', 'clock:1'], at: 'clock' }),
+        M('`Clock` is a Java class. You cannot open its code to write a mark on it, so no scan is going to find it.', '`Clock` es una clase de Java. No podés abrir su código para escribirle una marca, así que ningún recorrido la va a encontrar.', { mark: ['clock', 'clock:1'], at: 'clock' }),
         M('For that there is the `@Bean` method: the method is yours, even if the class is not. The scan finds `ClockConfig`, because `@Configuration` has `@Component` too, and its method gives the clock.', 'Para eso está el método `@Bean`: el método es tuyo, aunque la clase no lo sea. El recorrido encuentra a `ClockConfig`, porque `@Configuration` también tiene `@Component`, y su método da el reloj.', { go: ['clock', 'clockConfig:2', 'slot-clock', 'green'], add: [['bean', 'bean-clock', 530, 214, 175, 'clock', 'Clock']], mark: ['clockConfig:1'], at: 'bean-clock' }),
       ],
-      B('Mark the classes that you write; declare with `@Bean` the ones that you cannot annotate. Both ways end in the same container, and a bean does not know by which one it came.', 'Marcá las clases que escribís; declará con `@Bean` las que no podés anotar. Los dos caminos terminan en el mismo contenedor, y un bean no sabe por cuál llegó.'),
+      B('Mark the classes that you write; declare with `@Bean` the ones that you cannot annotate. Both ways end in the same container, and the bean is the same either way.', 'Marcá las clases que escribís; declará con `@Bean` las que no podés anotar. Los dos caminos terminan en el mismo contenedor, y el bean es igual por cualquiera de los dos.'),
     ),
   ],
 
@@ -50,7 +50,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     };
 
     if (step === 0) {
-      let s = k.heading(title, t('The scan collects the classes that have a mark.', 'El recorrido junta las clases que tienen una marca.')) + k.moment('start');
+      let s = k.heading(title, t('The scan opens one package after another.', 'El recorrido abre un paquete tras otro.')) + k.moment('start');
       s += drawer('app', 35, 92, 330, 344, 'club.lab09.app', { open: true, base: true, info: t('The package where the scan starts: the package of ClubConfig.', 'El paquete de donde sale el recorrido: el de ClubConfig.') });
       s += k.code('config', 47, 122, 306, 'ClubConfig', ['@ComponentScan'], { info: t('The configuration class. It declares no bean: it asks to look for them.', 'La clase de configuración. No declara ningún bean: pide que los busquen.') });
       s += drawer('members', 47, 182, 306, 144, 'app.members', { open: true, info: t('A package inside app: the scan goes down to it.', 'Un paquete adentro de app: el recorrido baja hasta él.') });
@@ -59,8 +59,8 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += drawer('bookings', 47, 336, 306, 88, 'app.bookings', { open: true, info: t('Another package inside app. It has one more class, which is not drawn here.', 'Otro paquete adentro de app. Tiene una clase más, que acá no se dibuja.') });
       s += k.code('waiting', 59, 362, 282, 'WaitingList', [t('// no mark', '// sin marca')], { info: t('A class of yours with no mark: the scan leaves it out.', 'Una clase tuya sin marca: el recorrido la deja afuera.') });
       s += k.container('container', 410, 108, 315, 214);
-      s += k.bean('slot-repository', 432, 134, 270, t('one marked class', 'una clase marcada'), '', { state: 'ghost', info: t('The place of the bean of the first marked class.', 'El lugar del bean de la primera clase marcada.') });
-      s += k.bean('slot-service', 432, 246, 270, t('another marked class', 'otra clase marcada'), '', { state: 'ghost', info: t('The place of the bean of the second marked class.', 'El lugar del bean de la segunda clase marcada.') });
+      s += k.bean('slot-repository', 432, 134, 270, t('one bean', 'un bean'), '', { state: 'ghost', info: t('The place of the first bean that comes from the scan.', 'El lugar del primer bean que salga del recorrido.') });
+      s += k.bean('slot-service', 432, 246, 270, t('another bean', 'otro bean'), '', { state: 'ghost', info: t('The place of the second bean that comes from the scan.', 'El lugar del segundo bean que salga del recorrido.') });
       return s;
     }
 
@@ -105,7 +105,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     let s = k.heading(title, plain ? t('Without @Service, it is no longer a mark.', 'Sin @Service, deja de ser una marca.') : t('Mark what is yours; declare what is not.', 'Marcá lo tuyo; declará lo que no lo es.')) + k.moment('start');
     s += k.code('fee', 35, 92, 215, 'FeeService.java', ['@ClubService', 'class FeeService'], { info: t('A class of yours, with an annotation of yours.', 'Una clase tuya, con una anotación tuya.') });
     s += k.code('own', 35, 178, 215, 'ClubService.java', plain ? [t('// nothing on top', '// nada arriba'), '@interface ClubService'] : ['@Service', '@interface ClubService'], { info: t('How an annotation is written in Java: with @interface. This one has another one on top.', 'Así se escribe una anotación en Java: con @interface. Esta tiene otra arriba.') });
-    s += k.code('service', 35, 264, 215, 'Service.java', ['@Component', '@interface Service'], { color: C.blue, info: t('An annotation of Spring. It has @Component on top, and so do @Repository, @Controller and @Configuration.', 'Una anotación de Spring. Tiene @Component arriba, igual que @Repository, @Controller y @Configuration.') });
+    s += k.code('service', 35, 264, 215, 'Service.java', ['@Component', '@interface Service'], { color: C.blue, info: t('A Spring annotation. It has @Component on top, and so do @Repository, @Controller and @Configuration.', 'Una anotación de Spring. Tiene @Component arriba, igual que @Repository, @Controller y @Configuration.') });
     s += k.line(142, 162, 142, 176, C.orange) + (plain ? '' : k.line(142, 248, 142, 262, C.orange));
     s += k.code('clock', 280, 178, 205, 'java.time.Clock', [t('// code of Java', '// código de Java')], { color: C.muted, info: t('A class that comes with Java. Its code is not in your project.', 'Una clase que viene con Java. Su código no está en tu proyecto.') });
     s += k.code('clockConfig', 280, 246, 205, 'ClockConfig.java', ['@Bean', 'Clock clock() { ... }'], { info: t('Your method: it creates the clock, and the container keeps what it returns.', 'Tu método: crea el reloj, y el contenedor guarda lo que devuelve.') });
@@ -170,16 +170,17 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       title: B('One drawer and nothing else', 'Un cajón y nada más'),
       text: B('`MembersConfig`, at the end of the test class, writes a package that is further down: `club.lab09.app.members`.', '`MembersConfig`, al final de la clase de test, escribe un paquete que está más abajo: `club.lab09.app.members`.'),
       open: ['ComponentScanningTest.java'],
-      predict: B('Of the names in the drawing, which ones will be in the list?', 'De los nombres del dibujo, ¿cuáles van a estar en la lista?'),
+      predict: B('Look at the classes in each package of the drawing. Which ones will have a bean in the list?', 'Mirá las clases de cada paquete del dibujo. ¿Cuáles van a tener un bean en la lista?'),
       scene: 1,
+      beside: { scene: 1 },
       run: 'scanOnePackage',
       see: [T('The two marked classes of that package.', 'Las dos clases marcadas de ese paquete.', '[inMemoryMemberRepository, memberService]')],
-      why: B('The base package is where the scan starts, not a filter over everything: what is above or beside it is not looked at.', 'El paquete base es de dónde sale el recorrido, no un filtro sobre todo lo que hay: lo que está arriba o al lado no se mira.'),
+      why: B('The base package is where the scan starts, not a filter over everything. The scan does not look at what is above it or beside it.', 'El paquete base es de dónde sale el recorrido, no un filtro sobre todo lo que hay: lo que está arriba o al lado no se mira.'),
       limit: B('The experiment leaves out of the list the beans of Spring and the configuration class of the test itself. They are in the container too.', 'El experimento deja afuera de la lista los beans de Spring y la clase de configuración del propio test. También están en el contenedor.'),
     },
     {
       title: B('What is inside a mark', 'Qué hay adentro de una marca'),
-      text: B('An annotation is also written in a file, and it can have other annotations on top. The experiment asks four annotations of Spring whether they have `@Component`. In your IDE, open `@Service` with Ctrl or Cmd and a click on it.', 'Una anotación también se escribe en un archivo, y puede tener otras anotaciones arriba. El experimento les pregunta a cuatro anotaciones de Spring si tienen `@Component`. En tu IDE, abrí `@Service` con Ctrl o Cmd y un clic encima.'),
+      text: B('An annotation is also written in a file, and it can have other annotations on top. The experiment asks four Spring annotations whether they have `@Component`. In your IDE, open `@Service` with Ctrl or Cmd and a click on it.', 'Una anotación también se escribe en un archivo, y puede tener otras anotaciones arriba. El experimento les pregunta a cuatro anotaciones de Spring si tienen `@Component`. En tu IDE, abrí `@Service` con Ctrl o Cmd y un clic encima.'),
       open: ['ComponentScanningTest.java'],
       predict: B('Is `@Configuration`, the annotation of the class where the recipes are written, in the same family as `@Service`?', '¿`@Configuration`, la anotación de la clase donde se escriben las recetas, es de la misma familia que `@Service`?'),
       scene: 2,
@@ -189,16 +190,16 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         I('Over `public @interface Service` there is a line that says `@Component`.', 'Arriba de `public @interface Service` hay una línea que dice `@Component`.'),
       ],
       why: B('`@Service`, `@Repository` and `@Controller` are `@Component` with the name of a layer: the rules of the club, the data and the web. For the scan they are all the same.', '`@Service`, `@Repository` y `@Controller` son `@Component` con el nombre de una capa: las reglas del club, los datos y la web. Para el recorrido son todas iguales.'),
-      limit: B('Equal for the scan, not for all of Spring: other parts do look at the name. `@Repository`, for example, is the mark that lets Spring translate the errors of the database.', 'Iguales para el recorrido, no para todo Spring: otras partes sí miran el nombre. `@Repository`, por ejemplo, es la marca que le permite a Spring traducir los errores de la base de datos.'),
+      limit: B('They are the same for the scan, but not for all of Spring: other parts do look at the name. `@Repository`, for example, is the mark that lets Spring translate the errors of the database.', 'Iguales para el recorrido, no para todo Spring: otras partes sí miran el nombre. `@Repository`, por ejemplo, es la marca que le permite a Spring traducir los errores de la base de datos.'),
     },
     {
       title: B('A mark of your own', 'Una marca propia'),
-      text: B('`FeeService` has no annotation of Spring: it has `@ClubService`, which is a file of the club. Open both and follow the marks upwards.', '`FeeService` no tiene ninguna anotación de Spring: tiene `@ClubService`, que es un archivo del club. Abrí los dos y seguí las marcas hacia arriba.'),
+      text: B('`FeeService` has no Spring annotation: it has `@ClubService`, which is a file of the club. Open both and follow the marks upwards.', '`FeeService` no tiene ninguna anotación de Spring: tiene `@ClubService`, que es un archivo del club. Abrí los dos y seguí las marcas hacia arriba.'),
       open: ['FeeService.java', 'ClubService.java'],
       predict: B('`@ClubService` does not have `@Component` on top. Will the scan find `FeeService` anyway?', '`@ClubService` no tiene `@Component` arriba. ¿El recorrido va a encontrar igual a `FeeService`?'),
       scene: 2,
       run: 'ownAnnotation',
-      see: [T('It does not have it, it has `@Service`, and that is enough.', 'No lo tiene, tiene `@Service`, y con eso alcanza.', '@ClubService has @Component? false', '@ClubService has @Service? true', 'FeeService? true')],
+      see: [T('No, but it has `@Service`, and that is enough.', 'No lo tiene, tiene `@Service`, y con eso alcanza.', '@ClubService has @Component? false', '@ClubService has @Service? true', 'FeeService? true')],
       why: B('The container follows the annotations of each annotation. From `@ClubService` it gets to `@Service`, and from there to `@Component`. An annotation that is put on top of another one is called a meta-annotation.', 'El contenedor sigue las anotaciones de cada anotación. De `@ClubService` llega a `@Service`, y de ahí a `@Component`. A una anotación que se pone arriba de otra se la llama meta anotación.'),
       limit: B('A mark of your own is useful when many classes repeat the same group of annotations. For a single one, `@Service` says the same and everybody knows it.', 'Una marca propia sirve cuando muchas clases repiten el mismo grupo de anotaciones. Para una sola, `@Service` dice lo mismo y todo el mundo la conoce.'),
       change: {
@@ -209,7 +210,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A class that you cannot mark', 'Una clase que no podés marcar'),
-      text: B('To know what day it is, `BookingService` asks for a `Clock`, a class of Java. `ClockConfig` gives it with a `@Bean` method, and nobody names `ClockConfig` in `ClubConfig`.', 'Para saber qué día es, `BookingService` pide un `Clock`, una clase de Java. `ClockConfig` lo da con un método `@Bean`, y en `ClubConfig` nadie nombra a `ClockConfig`.'),
+      text: B('To know what day it is, `BookingService` asks for a `Clock`, a Java class. `ClockConfig` gives it with a `@Bean` method, and nobody names `ClockConfig` in `ClubConfig`.', 'Para saber qué día es, `BookingService` pide un `Clock`, una clase de Java. `ClockConfig` lo da con un método `@Bean`, y en `ClubConfig` nadie nombra a `ClockConfig`.'),
       open: ['ClockConfig.java', 'BookingService.java'],
       predict: B('How does the container get to know about `ClockConfig`?', '¿Cómo se entera el contenedor de que existe `ClockConfig`?'),
       scene: 2,
@@ -253,7 +254,7 @@ SPRING_LESSON('component-scanning', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'annotation',
       short: B('A note that is written on a class, a method or a field, with an `@` in front. It does nothing by itself: it is there for whoever reads it.', 'Una nota que se escribe sobre una clase, un método o un campo, con una `@` adelante. No hace nada sola: está para quien la lea.'),
-      more: B('The container reads the annotations of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.', 'El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`.'),
+      more: B('The container reads the Spring annotations at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.', 'El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`.'),
       match: { en: ['annotation', 'annotations'], es: ['anotación', 'anotaciones'] },
       see: ['stereotype', 'component-scanning'],
       scene: 0,

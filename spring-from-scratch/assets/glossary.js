@@ -896,7 +896,7 @@ window.SPRING_GLOSSARY = [
    "es": "Una nota que se escribe sobre una clase, un método o un campo, con una `@` adelante. No hace nada sola: está para quien la lea."
   },
   "more": {
-   "en": "The container reads the annotations of Spring at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.",
+   "en": "The container reads the Spring annotations at startup. An annotation can have others on top, which are called meta-annotations: that is how `@Service` is also a `@Component`.",
    "es": "El contenedor lee las de Spring al arrancar. Una anotación puede tener otras arriba, que se llaman meta anotaciones: así es como `@Service` también es un `@Component`."
   },
   "match": {
@@ -927,8 +927,8 @@ window.SPRING_GLOSSARY = [
    "es": "La anotación que le pide una dependencia al contenedor, en un constructor, un setter o un campo. El contenedor busca un bean de ese tipo."
   },
   "more": {
-   "en": "If there is none, the context does not start. With `required = false`, the container does not call the setter, or leaves the field as it was.",
-   "es": "Si no hay ninguno, el contexto no arranca. Con `required = false`, el contenedor no llama al setter, o deja el campo como estaba."
+   "en": "If there is none, the bean cannot be created; if it is a singleton, the context does not start. With `required = false`, the container does not call the setter, or leaves the field as it was.",
+   "es": "Si no hay ninguno, el bean no se puede crear; si es un singleton, el contexto no arranca. Con `required = false`, el contenedor no llama al setter, o deja el campo como estaba."
   },
   "match": {
    "en": [
@@ -1078,8 +1078,8 @@ window.SPRING_GLOSSARY = [
    "es": "La anotación del bean que se prefiere cuando quedan varios candidatos de un tipo."
   },
   "more": {
-   "en": "It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. If two candidates have it, the context does not start.",
-   "es": "Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca."
+   "en": "It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. `getBean` by type also gives that bean. If two candidates have it, the container cannot choose.",
+   "es": "Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. `getBean` por tipo también da ese bean. Si la tienen dos candidatos, el contenedor no puede elegir."
   },
   "match": {
    "en": [
@@ -1610,7 +1610,7 @@ window.SPRING_GLOSSARY = [
    "es": "La regla que elige en qué join points corre un advice."
   },
   "more": {
-   "en": "It is written as an expression. The one of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.",
+   "en": "It is written as an expression. The expression of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.",
    "es": "Se escribe como una expresión. La de este laboratorio, `bean(*Service)`, elige por el nombre del bean; otras eligen por la clase, el método o una anotación."
   },
   "match": {
@@ -1703,8 +1703,8 @@ window.SPRING_GLOSSARY = [
    "es": "La anotación que le pide a Spring que aplique los aspects. Va en una clase de configuración."
   },
   "more": {
-   "en": "It registers a post processor that puts a proxy in front of each bean that a pointcut reaches. Without it, an aspect is a bean that nobody calls.",
-   "es": "Registra un post processor que pone un proxy delante de cada bean que alcanza un pointcut. Sin ella, un aspect es un bean al que nadie llama."
+   "en": "It registers a post processor that puts a proxy in front of each bean that a pointcut reaches. Without it, an aspect is a bean that nobody calls. Spring Boot does the same by default, without the annotation.",
+   "es": "Registra un post processor que pone un proxy delante de cada bean que alcanza un pointcut. Sin ella, un aspect es un bean al que nadie llama. Spring Boot hace lo mismo por defecto, sin la anotación."
   },
   "match": {
    "en": [
@@ -1790,11 +1790,11 @@ window.SPRING_GLOSSARY = [
    "es": "Pointcut designator"
   },
   "short": {
-   "en": "The word that an expression starts with, and that says what it looks at: `execution`, the signature; `within`, the class; `@annotation`, an annotation of the method; `bean`, the name of the bean.",
-   "es": "La palabra con la que empieza una expresión, y que dice qué mira: `execution`, la firma; `within`, la clase; `@annotation`, una anotación del método; `bean`, el nombre del bean."
+   "en": "The word that an expression starts with, and that says what it looks at: `execution`, the signature; `within`, the class; `@annotation`, an annotation of the method; `bean`, the name of the bean. All of them come from AspectJ except `bean`, which Spring adds.",
+   "es": "La palabra con la que empieza una expresión, y que dice qué mira: `execution`, la firma; `within`, la clase; `@annotation`, una anotación del método; `bean`, el nombre del bean. Todas vienen de AspectJ salvo `bean`, que la agrega Spring."
   },
   "more": {
-   "en": "Spring AOP also has `this`, `target` and `args`, among others. The ones of AspectJ for other join points, such as `call` or `get`, fail in Spring: it only works with executions of methods.",
+   "en": "Spring AOP also has `this`, `target` and `args`, among others. AspectJ has others for other join points, such as `call` or `get`, which fail in Spring: it only works with executions of methods.",
    "es": "Spring AOP tiene además `this`, `target` y `args`, entre otros. Los de AspectJ para otros join points, como `call` o `get`, fallan en Spring: solo trabaja con ejecuciones de métodos."
   },
   "match": {
@@ -1887,7 +1887,7 @@ window.SPRING_GLOSSARY = [
   },
   "more": {
    "en": "It can only keep the method from running by throwing an exception.",
-   "es": "Solo puede impedir que el método corra tirando una excepción."
+   "es": "Solo puede impedir que el método corra lanzando una excepción."
   },
   "match": {
    "en": [
@@ -1941,7 +1941,7 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "The advice that runs if the method threw an exception. It can read it, and does not stop it.",
-   "es": "El advice que corre si el método tiró una excepción. La puede leer, y no la frena."
+   "es": "El advice que corre si el método lanzó una excepción. La puede leer, y no la frena."
   },
   "more": {
    "en": "`throwing` says which parameter receives the exception, and its type chooses which ones the advice wants.",
@@ -1970,7 +1970,7 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "The advice that runs when the method ends, whether it returned or threw an exception.",
-   "es": "El advice que corre cuando el método termina, haya devuelto o tirado una excepción."
+   "es": "El advice que corre cuando el método termina, haya devuelto o lanzado una excepción."
   },
   "more": {
    "en": "The documentation calls it after finally advice, because it works like a `finally`. It is typical to release resources in it.",
@@ -2040,10 +2040,10 @@ window.SPRING_GLOSSARY = [
   "id": "assertion",
   "short": {
    "en": "A line of a test that compares a result with the expected one. If they do not match, it throws an error and the test fails there.",
-   "es": "Una línea de un test que compara un resultado con el esperado. Si no coinciden, tira un error y el test falla ahí."
+   "es": "Una línea de un test que compara un resultado con el esperado. Si no coinciden, lanza un error y el test falla ahí."
   },
   "more": {
-   "en": "The ones of JUnit 5 are static methods of the class `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. In `assertEquals`, the expected value goes first.",
+   "en": "In JUnit 5 they are static methods of the class `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. In `assertEquals`, the expected value goes first.",
    "es": "Las de JUnit 5 son métodos estáticos de la clase `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. En `assertEquals`, el valor esperado va primero."
   },
   "match": {
@@ -2077,7 +2077,7 @@ window.SPRING_GLOSSARY = [
    "es": "La anotación de un método al que JUnit llama antes de cada test de la clase. `@AfterEach` es su par, para después de cada uno."
   },
   "more": {
-   "en": "`@BeforeAll` and `@AfterAll` are of the class: they run once, before the first test and after the last one, and their methods are `static`, unless the class asks for one object for all its tests.",
+   "en": "`@BeforeAll` and `@AfterAll` belong to the class: they run once, before the first test and after the last one, and their methods are `static`, unless the class asks for one object for all its tests.",
    "es": "`@BeforeAll` y `@AfterAll` son de la clase: corren una vez, antes del primer test y después del último, y sus métodos son `static`, salvo que la clase pida un solo objeto para todos sus tests."
   },
   "match": {
@@ -2107,7 +2107,7 @@ window.SPRING_GLOSSARY = [
    "es": "@ExtendWith"
   },
   "short": {
-   "en": "The annotation that adds an extension to a test class or method: code of somebody else that JUnit calls around the tests.",
+   "en": "The annotation that adds an extension to a test class or method: other people's code, which JUnit calls around the tests.",
    "es": "La anotación que le suma una extensión a una clase o a un método de test: código de otro que JUnit llama alrededor de los tests."
   },
   "more": {
@@ -2132,7 +2132,7 @@ window.SPRING_GLOSSARY = [
     "es": "<svg viewBox=\"0 0 360 104\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"4\" y=\"14\" width=\"352\" height=\"80\" rx=\"4\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"14\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"52\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">antes</text></g><g class=\"gl-arrow\"><path d=\"M90 54L106 54\"/><path class=\"gl-head\" d=\"M110 54L104.1 51.3L104.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"112\" y=\"38\" width=\"136\" height=\"32\" rx=\"4\"/><text x=\"180\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">tu test</text></g><g class=\"gl-arrow\"><path d=\"M248 54L264 54\"/><path class=\"gl-head\" d=\"M268 54L262.1 51.3L262.1 56.7Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"270\" y=\"38\" width=\"76\" height=\"32\" rx=\"4\"/><text x=\"308\" y=\"57.6\" text-anchor=\"middle\" class=\"gl-b\">después</text></g><text x=\"14\" y=\"30\" text-anchor=\"start\" class=\"gl-s gl-m\">@ExtendWith</text></svg>"
    },
    "caption": {
-    "en": "The two steps at the sides are of the extension; the one in the middle is yours.",
+    "en": "The two steps at the sides belong to the extension; the one in the middle is yours.",
     "es": "Los dos pasos de los costados son de la extensión; el del medio es tuyo."
    }
   },
@@ -2607,6 +2607,50 @@ window.SPRING_GLOSSARY = [
   "slug": "data-access-exceptions"
  },
  {
+  "id": "checked-exception",
+  "term": {
+   "en": "Checked exception",
+   "es": "Excepción chequeada"
+  },
+  "short": {
+   "en": "An exception that the compiler makes you catch or declare with `throws`. The ones that extend `RuntimeException` or `Error` are unchecked: they ask for nothing.",
+   "es": "Una excepción que el compilador te obliga a atrapar o a declarar con `throws`. Las que extienden `RuntimeException` o `Error` son sin chequear: no piden nada."
+  },
+  "more": {
+   "en": "It is a distinction of Java. `SQLException` is checked, and the exceptions into which Spring translates it are not: you catch one only where you have an answer.",
+   "es": "Es una distinción de Java. `SQLException` es chequeada, y las excepciones a las que la traduce Spring no: atrapás una solo donde tenés una respuesta."
+  },
+  "match": {
+   "en": [
+    "checked exception",
+    "checked exceptions",
+    "unchecked exception",
+    "unchecked exceptions"
+   ],
+   "es": [
+    "excepción chequeada",
+    "excepciones chequeadas",
+    "excepción sin chequear",
+    "excepciones sin chequear"
+   ]
+  },
+  "see": [
+   "data-access-exception",
+   "rollback"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">checked: in color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">unchecked: the rest</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">chequeadas: en color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">sin chequear: el resto</text></svg>"
+   },
+   "caption": {
+    "en": "Every subclass of `Exception` is checked, except the ones that go through `RuntimeException`.",
+    "es": "Toda subclase de `Exception` es chequeada, salvo las que pasan por `RuntimeException`."
+   }
+  },
+  "slug": "data-access-exceptions"
+ },
+ {
   "id": "embedded-database",
   "short": {
    "en": "A database that runs inside the process of your program, usually in memory. It starts with the context and disappears with it.",
@@ -2648,8 +2692,8 @@ window.SPRING_GLOSSARY = [
    "es": "Dice qué scripts de SQL corren alrededor de un test. Va en un método, o en la clase para todos sus tests."
   },
   "more": {
-   "en": "By default they run before each test, and the one of a method replaces the one of the class. If it names no script, Spring looks for one with the name of the class or of the method, and fails if there is none.",
-   "es": "Por defecto corren antes de cada test, y el de un método reemplaza al de la clase. Si no nombra ningún script, Spring busca uno con el nombre de la clase o del método, y falla si no hay."
+   "en": "By default they run before each test, and an `@Sql` on a method replaces the one on the class. If it names no script, Spring looks for a file with the name of the class, or with those of the class and the method, such as `MyTest.myMethod.sql`. If there is none, it fails.",
+   "es": "Por defecto corren antes de cada test, y el de un método reemplaza al de la clase. Si no nombra ningún script, Spring busca un archivo con el nombre de la clase, o con los de la clase y el método, como `MyTest.myMethod.sql`. Si no hay, falla."
   },
   "match": {
    "en": [
@@ -2711,8 +2755,8 @@ window.SPRING_GLOSSARY = [
  {
   "id": "transaction-manager",
   "short": {
-   "en": "The bean that opens, confirms and undoes the transactions. The proxy asks it.",
-   "es": "El bean que abre, confirma y deshace las transacciones. El proxy se lo pide."
+   "en": "The bean that opens, confirms and undoes the transactions, when the proxy asks for it.",
+   "es": "El bean que abre, confirma y deshace las transacciones, cuando el proxy se lo pide."
   },
   "more": {
    "en": "Its interface is `PlatformTransactionManager`, and each way of getting to the data has its own. For JDBC with one `DataSource` it is `DataSourceTransactionManager`.",
@@ -2781,7 +2825,7 @@ window.SPRING_GLOSSARY = [
    "es": "Qué hace un método transaccional cuando lo llaman: sumarse a la transacción abierta, abrir la suya, o trabajar sin ninguna."
   },
   "more": {
-   "en": "It is written in the annotation, `@Transactional(propagation = ...)`, and it is the choice of the method that is called, not of the one that calls. It has seven values; `REQUIRED` is the default.",
+   "en": "It is written in the annotation, `@Transactional(propagation = ...)`, and the method that is called chooses it, not its caller. It has seven values; `REQUIRED` is the default.",
    "es": "Se escribe en la anotación, `@Transactional(propagation = ...)`, y la elige el método al que llaman, no el que llama. Tiene siete valores; `REQUIRED` es el que vale por defecto."
   },
   "match": {
@@ -2806,7 +2850,7 @@ window.SPRING_GLOSSARY = [
  {
   "id": "rollback",
   "short": {
-   "en": "To undo everything that was written in a transaction, so that the database stays as it was before it.",
+   "en": "To undo everything that was written in a transaction. The database stays as it was before.",
    "es": "Deshacer todo lo que se escribió en una transacción, para que la base quede como estaba antes de ella."
   },
   "more": {
@@ -2836,60 +2880,17 @@ window.SPRING_GLOSSARY = [
   "slug": "rollback"
  },
  {
-  "id": "checked-exception",
-  "term": {
-   "en": "Checked exception",
-   "es": "Excepción chequeada"
-  },
-  "short": {
-   "en": "An exception that the compiler makes you catch or declare with `throws`. The ones that extend `RuntimeException` or `Error` are unchecked: they ask for nothing.",
-   "es": "Una excepción que el compilador te obliga a atrapar o a declarar con `throws`. Las que extienden `RuntimeException` o `Error` son sin chequear: no piden nada."
-  },
-  "more": {
-   "en": "It is a distinction of Java, and Spring uses it to decide what happens with a transaction when nobody gave it another rule.",
-   "es": "Es una distinción de Java, y Spring la usa para decidir qué pasa con una transacción cuando nadie le dio otra regla."
-  },
-  "match": {
-   "en": [
-    "checked exception",
-    "checked exceptions",
-    "unchecked exception",
-    "unchecked exceptions"
-   ],
-   "es": [
-    "excepción chequeada",
-    "excepciones chequeadas",
-    "excepción sin chequear",
-    "excepciones sin chequear"
-   ]
-  },
-  "see": [
-   "rollback"
-  ],
-  "figure": {
-   "svg": {
-    "en": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">checked: in color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">unchecked: the rest</text></svg>",
-    "es": "<svg viewBox=\"0 0 360 132\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g\"><rect x=\"120\" y=\"6\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"180\" y=\"22.6\" text-anchor=\"middle\" class=\"gl-m\">Throwable</text></g><g class=\"gl-arrow\"><path d=\"M150 32L93.8 48.9\"/><path class=\"gl-head\" d=\"M90 50L96.4 50.8L94.9 45.8Z\"/></g><g class=\"gl-arrow\"><path d=\"M210 32L266.2 48.9\"/><path class=\"gl-head\" d=\"M270 50L265.1 45.8L263.6 50.8Z\"/></g><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"30\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Exception</text></g><g data-box=\"\" class=\"gl-g\"><rect x=\"210\" y=\"52\" width=\"120\" height=\"26\" rx=\"4\"/><text x=\"270\" y=\"68.6\" text-anchor=\"middle\" class=\"gl-m\">Error</text></g><g class=\"gl-arrow\"><path d=\"M90 78L90 90\"/><path class=\"gl-head\" d=\"M90 94L92.7 88.1L87.3 88.1Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"20\" y=\"96\" width=\"140\" height=\"26\" rx=\"4\"/><text x=\"90\" y=\"112.6\" text-anchor=\"middle\" class=\"gl-m\">RuntimeException</text></g><text x=\"270\" y=\"96\" text-anchor=\"middle\" class=\"gl-s\">chequeadas: en color</text><text x=\"270\" y=\"114\" text-anchor=\"middle\" class=\"gl-s\">sin chequear: el resto</text></svg>"
-   },
-   "caption": {
-    "en": "Every subclass of `Exception` is checked, except the ones that go through `RuntimeException`.",
-    "es": "Toda subclase de `Exception` es chequeada, salvo las que pasan por `RuntimeException`."
-   }
-  },
-  "slug": "rollback"
- },
- {
   "id": "test-managed-transaction",
   "term": {
    "en": "Transaction of the test",
    "es": "Transacción del test"
   },
   "short": {
-   "en": "The one that Spring opens before a test with `@Transactional` and closes after it, with a rollback if nobody asks for something else.",
+   "en": "The transaction that Spring opens before a test with `@Transactional` and closes after it, with a rollback if nobody asks for something else.",
    "es": "La que Spring abre antes de un test con `@Transactional` y cierra después, con un rollback si nadie pide otra cosa."
   },
   "more": {
-   "en": "The documentation calls it test-managed transaction. On the class, the annotation is valid for each of its tests. The `@BeforeEach` and `@AfterEach` methods run inside it; the `@BeforeAll` and `@AfterAll` ones, outside.",
+   "en": "The documentation calls it test-managed transaction. On the class, the annotation is valid for each of its tests. The `@BeforeEach` and `@AfterEach` methods run inside it; `@BeforeAll` and `@AfterAll`, outside.",
    "es": "La documentación la llama test-managed transaction. En la clase, la anotación vale para cada uno de sus tests. Los métodos `@BeforeEach` y `@AfterEach` corren adentro; los `@BeforeAll` y `@AfterAll`, afuera."
   },
   "match": {
@@ -2975,7 +2976,7 @@ window.SPRING_GLOSSARY = [
    "es": "Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus propiedades, y declara los beans que suelen ir con ellas."
   },
   "more": {
-   "en": "The container is the one of Spring, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.",
+   "en": "The container is still the Spring one, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.",
    "es": "El contenedor es el de Spring, y no se genera código. Boot además agrupa las bibliotecas que van juntas, y puede empaquetar la aplicación en un archivo que arranca solo, con su servidor web adentro."
   },
   "match": {
@@ -3039,7 +3040,7 @@ window.SPRING_GLOSSARY = [
    "es": "Una biblioteca sin código: una lista de otras que van juntas. Escribís una línea, y vienen todas."
   },
   "more": {
-   "en": "Those of Boot are called `spring-boot-starter-` and a subject, such as `json` or `test`. A starter made by others usually puts its own name first.",
+   "en": "The starters of Boot are called `spring-boot-starter-` plus a subject, such as `json` or `test`. A starter made by others usually puts its own name first.",
    "es": "Los de Boot se llaman `spring-boot-starter-` y un tema, como `json` o `test`. Un starter hecho por otros suele poner primero su propio nombre."
   },
   "match": {
@@ -3066,7 +3067,7 @@ window.SPRING_GLOSSARY = [
  {
   "id": "bom",
   "short": {
-   "en": "A `pom.xml` that only has a list of libraries with their versions. The one of Boot is `spring-boot-dependencies`.",
+   "en": "A `pom.xml` that only has a list of libraries with their versions. The BOM of Boot is `spring-boot-dependencies`.",
    "es": "Un `pom.xml` que solo tiene una lista de bibliotecas con sus versiones. El de Boot es `spring-boot-dependencies`."
   },
   "more": {
@@ -3102,7 +3103,7 @@ window.SPRING_GLOSSARY = [
    "es": "Un nombre con su valor, escrito en la sección `properties` de un `pom.xml`. El resto del archivo lo usa como `${nombre}`."
   },
   "more": {
-   "en": "Maven reads it when it builds the project. It is not one of those of `application.properties`, which Spring reads when the application starts.",
+   "en": "Maven reads it when it builds the project. It is not like the ones in `application.properties`, which Spring reads when the application starts.",
    "es": "Maven la lee cuando construye el proyecto. No es una de las de `application.properties`, que Spring lee cuando arranca la aplicación."
   },
   "match": {
@@ -3120,7 +3121,7 @@ window.SPRING_GLOSSARY = [
     "Its property fills it",
     "nobody reads the property",
     "the property says 2.1.214",
-    "The one of the property",
+    "The value of the property",
     "their values in properties",
     "a property of yours",
     "one more property that nobody reads",
@@ -3208,8 +3209,8 @@ window.SPRING_GLOSSARY = [
    "es": "El archivo de propiedades que Boot busca por su nombre al arrancar. También se puede escribir en YAML, como `application.yml`."
   },
   "more": {
-   "en": "For each active profile Boot also looks for `application-{profile}.properties`, and its values win over the ones of the file without a profile.",
-   "es": "Por cada perfil activo Boot busca además `application-{profile}.properties`, y sus valores les ganan a los del archivo sin perfil."
+   "en": "For each active profile Boot also looks for `application-{profile}.properties`. In the same place, its values win over the file without a profile. But an `application.properties` outside the jar wins over both files inside it.",
+   "es": "Por cada perfil activo Boot busca además `application-{profile}.properties`. En el mismo lugar, sus valores le ganan al archivo sin perfil. Pero un `application.properties` de afuera del jar les gana a los dos de adentro."
   },
   "match": {
    "en": [
@@ -3305,8 +3306,8 @@ window.SPRING_GLOSSARY = [
    "es": "Lo que una clase de configuración o un método `@Bean` pide para valer: una clase, una propiedad, un bean que está o uno que falta."
   },
   "more": {
-   "en": "It is written with an annotation, such as `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` or `@ConditionalOnMissingBean`. If there are several, all of them have to be met.",
-   "es": "Se escribe con una anotación, como `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` o `@ConditionalOnMissingBean`. Si hay varias, se tienen que cumplir todas."
+   "en": "It is written with an annotation, such as `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` or `@ConditionalOnMissingBean`. `@ConditionalOnSingleCandidate` asks for a bean that is the only one of its type, or the preferred one. If there are several conditions, all of them have to be met.",
+   "es": "Se escribe con una anotación, como `@ConditionalOnClass`, `@ConditionalOnProperty`, `@ConditionalOnBean` o `@ConditionalOnMissingBean`. `@ConditionalOnSingleCandidate` pide un bean que sea el único de su tipo, o el preferido. Si hay varias condiciones, se tienen que cumplir todas."
   },
   "match": {
    "en": [
@@ -3364,7 +3365,7 @@ window.SPRING_GLOSSARY = [
    "es": "Pool de conexiones"
   },
   "short": {
-   "en": "A `DataSource` that keeps connections open and lends them: whoever finishes returns theirs, and it serves the next one.",
+   "en": "A `DataSource` that keeps connections open and lends them: whoever finishes returns the connection, and the next one uses it.",
    "es": "Un `DataSource` que tiene conexiones abiertas y las presta: quien termina devuelve la suya, y le sirve al siguiente."
   },
   "more": {
@@ -3446,6 +3447,44 @@ window.SPRING_GLOSSARY = [
   "slug": "jpa-with-boot"
  },
  {
+  "id": "jpql",
+  "term": {
+   "en": "JPQL",
+   "es": "JPQL"
+  },
+  "short": {
+   "en": "The query language of JPA. It is written like SQL, but it names the classes and their fields, not the tables and their columns.",
+   "es": "El lenguaje de consultas de JPA. Se escribe parecido a SQL, pero nombra las clases y sus campos, no las tablas y sus columnas."
+  },
+  "more": {
+   "en": "Hibernate translates each query to the SQL of your database.",
+   "es": "Hibernate traduce cada consulta al SQL de tu base."
+  },
+  "match": {
+   "en": [
+    "JPQL"
+   ],
+   "es": [
+    "JPQL"
+   ]
+  },
+  "see": [
+   "jpa",
+   "entity"
+  ],
+  "figure": {
+   "svg": {
+    "en": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"4\" y=\"32\" width=\"126\" height=\"32\" rx=\"4\"/><text x=\"67\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">m.fullName</text></g><g class=\"gl-arrow\"><path d=\"M130 48L140 48\"/><path class=\"gl-head\" d=\"M144 48L138.1 45.3L138.1 50.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"146\" y=\"32\" width=\"84\" height=\"32\" rx=\"4\"/><text x=\"188\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-b\">Hibernate</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M230 48L240 48\"/><path class=\"gl-head\" d=\"M244 48L238.1 45.3L238.1 50.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"246\" y=\"32\" width=\"110\" height=\"32\" rx=\"4\"/><text x=\"301\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">NAME</text></g><text x=\"67\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">JPQL: the field</text><text x=\"301\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">SQL: the column</text></svg>",
+    "es": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"4\" y=\"32\" width=\"126\" height=\"32\" rx=\"4\"/><text x=\"67\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">m.fullName</text></g><g class=\"gl-arrow\"><path d=\"M130 48L140 48\"/><path class=\"gl-head\" d=\"M144 48L138.1 45.3L138.1 50.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"146\" y=\"32\" width=\"84\" height=\"32\" rx=\"4\"/><text x=\"188\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-b\">Hibernate</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M230 48L240 48\"/><path class=\"gl-head\" d=\"M244 48L238.1 45.3L238.1 50.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"246\" y=\"32\" width=\"110\" height=\"32\" rx=\"4\"/><text x=\"301\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">NAME</text></g><text x=\"67\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">JPQL: el campo</text><text x=\"301\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">SQL: la columna</text></svg>"
+   },
+   "caption": {
+    "en": "You name the field of the class, and Hibernate writes the column.",
+    "es": "Vos nombrás el campo de la clase, y Hibernate escribe la columna."
+   }
+  },
+  "slug": "jpa-with-boot"
+ },
+ {
   "id": "entity",
   "short": {
    "en": "A class marked with `@Entity`: each one of its objects can be saved as a row of a table.",
@@ -3504,7 +3543,7 @@ window.SPRING_GLOSSARY = [
     "es": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"4\" y=\"32\" width=\"90\" height=\"32\" rx=\"4\"/><text x=\"49\" y=\"51.6\" text-anchor=\"middle\">objeto</text></g><g class=\"gl-arrow\"><path d=\"M94 42L120 42\"/><path class=\"gl-head\" d=\"M124 42L118.1 39.3L118.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M126 56L100 56\"/><path class=\"gl-head\" d=\"M96 56L101.9 58.7L101.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"126\" y=\"32\" width=\"112\" height=\"32\" rx=\"4\"/><text x=\"182\" y=\"51.6\" text-anchor=\"middle\" class=\"gl-b\">EntityManager</text></g><g class=\"gl-arrow\"><path d=\"M238 42L264 42\"/><path class=\"gl-head\" d=\"M268 42L262.1 39.3L262.1 44.7Z\"/></g><g class=\"gl-arrow gl-ok\"><path d=\"M270 56L244 56\"/><path class=\"gl-head\" d=\"M240 56L245.9 58.7L245.9 53.3Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"270\" y=\"32\" width=\"84\" height=\"32\" rx=\"4\"/><text x=\"312\" y=\"51.6\" text-anchor=\"middle\">fila</text></g><text x=\"180\" y=\"18\" text-anchor=\"middle\" class=\"gl-s\">persist: del objeto a la fila</text><text x=\"180\" y=\"86\" text-anchor=\"middle\" class=\"gl-s\">find: de la fila al objeto</text></svg>"
    },
    "caption": {
-    "en": "It is in the middle, and it takes the data both ways.",
+    "en": "It is in the middle, and it takes the data in both directions.",
     "es": "Está en el medio, y lleva los datos para los dos lados."
    }
   },
@@ -3553,8 +3592,8 @@ window.SPRING_GLOSSARY = [
    "es": "Consulta derivada"
   },
   "short": {
-   "en": "The query that Spring Data makes from the name of a method, such as `findByMemberAndPaidFalse`.",
-   "es": "La consulta que Spring Data arma con el nombre de un método, como `findByMemberAndPaidFalse`."
+   "en": "The query that Spring Data makes from the name of a method, such as `findByMemberIdAndPaidFalse`.",
+   "es": "La consulta que Spring Data arma con el nombre de un método, como `findByMemberIdAndPaidFalse`."
   },
   "more": {
    "en": "After the first `By` come fields of the entity and keywords: `And`, `Or`, `Between`, `LessThan`, `Like`, `In`, `OrderBy`. It is made at startup.",
@@ -3584,12 +3623,12 @@ window.SPRING_GLOSSARY = [
    "es": "@Query"
   },
   "short": {
-   "en": "It goes on a method of a repository and has its query written. The name of the method is no longer read.",
+   "en": "It goes on a method of a repository and holds its query. The name of the method is no longer read.",
    "es": "Va sobre un método de un repositorio y tiene su consulta escrita. El nombre del método ya no se lee."
   },
   "more": {
-   "en": "It is written in JPQL, which names classes and fields; with `nativeQuery = true`, in the SQL of your database.",
-   "es": "Se escribe en JPQL, que nombra clases y campos; con `nativeQuery = true`, en el SQL de tu base."
+   "en": "The query is written in JPQL; with `nativeQuery = true`, in the SQL of your database.",
+   "es": "La consulta se escribe en JPQL; con `nativeQuery = true`, en el SQL de tu base."
   },
   "match": {
    "en": [
@@ -3638,7 +3677,7 @@ window.SPRING_GLOSSARY = [
     "es": "<svg viewBox=\"0 0 360 96\" class=\"gl-fig\" aria-hidden=\"true\" focusable=\"false\"><g data-box=\"\" class=\"gl-g gl-hot\"><rect x=\"8\" y=\"34\" width=\"122\" height=\"30\" rx=\"4\"/><text x=\"69\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-s gl-m\">@EnableJpaRepositories</text></g><g class=\"gl-arrow\"><path d=\"M130 49L160 49\"/><path class=\"gl-head\" d=\"M164 49L158.1 46.3L158.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"166\" y=\"34\" width=\"82\" height=\"30\" rx=\"4\"/><text x=\"207\" y=\"52.6\" text-anchor=\"middle\" class=\"gl-b\">un paquete</text></g><g class=\"gl-arrow gl-ok\"><path d=\"M248 49L276 49\"/><path class=\"gl-head\" d=\"M280 49L274.1 46.3L274.1 51.7Z\"/></g><g data-box=\"\" class=\"gl-g\"><rect x=\"282\" y=\"34\" width=\"70\" height=\"30\" rx=\"4\"/><text x=\"317\" y=\"52.6\" text-anchor=\"middle\">proxies</text></g><text x=\"207\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">interfaces</text><text x=\"317\" y=\"82\" text-anchor=\"middle\" class=\"gl-s\">beans</text></svg>"
    },
    "caption": {
-    "en": "It goes through the package and makes a bean for each interface of a repository that it finds.",
+    "en": "It goes through the package and makes a bean for each repository interface that it finds.",
     "es": "Recorre el paquete y hace un bean por cada interfaz de un repositorio que encuentra."
    }
   },
@@ -4020,7 +4059,7 @@ window.SPRING_GLOSSARY = [
    },
    "caption": {
     "en": "The path says what is asked for; the query string adds values to that request.",
-    "es": "El camino dice qué se pide; la query string le suma valores a ese pedido."
+    "es": "El camino dice qué se pide; la query string le suma valores a ese request."
    }
   },
   "slug": "get-controller"
@@ -4065,8 +4104,8 @@ window.SPRING_GLOSSARY = [
    "es": "Una anotación que dice qué código de estado contestar. Va en un método de un controller, o en la clase de una excepción."
   },
   "more": {
-   "en": "On an exception, it chooses the status and nothing else: with Boot, the body is the one that Boot writes for every error.",
-   "es": "En una excepción, elige el código y nada más: con Boot, el cuerpo es el que Boot escribe para todos los errores."
+   "en": "On an exception, it chooses the status and nothing else: Boot writes the same kind of body as for every error.",
+   "es": "En una excepción, elige el código de estado y nada más: con Boot, el cuerpo es el que Boot escribe para todos los errores."
   },
   "match": {
    "en": [
@@ -4091,11 +4130,11 @@ window.SPRING_GLOSSARY = [
   },
   "short": {
    "en": "A method that Spring calls when a controller throws an exception. What it returns is the response.",
-   "es": "Un método que Spring llama cuando un controller tira una excepción. Lo que devuelve es la response."
+   "es": "Un método que Spring llama cuando un controller lanza una excepción. Lo que devuelve es la response."
   },
   "more": {
-   "en": "Written in a controller, it attends that controller. In a class with `@RestControllerAdvice`, it attends all of them.",
-   "es": "Escrito en un controller, atiende a ese controller. En una clase con `@RestControllerAdvice`, los atiende a todos."
+   "en": "Written in a controller, it handles the exceptions of that controller. In a class with `@RestControllerAdvice`, those of every controller.",
+   "es": "Escrito en un controller, atiende las excepciones de ese controller. En una clase con `@RestControllerAdvice`, las de todos."
   },
   "match": {
    "en": [
@@ -4119,8 +4158,8 @@ window.SPRING_GLOSSARY = [
    "es": "Un cliente HTTP de Spring: un método hace el request, espera la response y convierte su cuerpo en la clase que le pidas."
   },
   "more": {
-   "en": "Boot does not declare one: it declares a `RestTemplateBuilder`, with which you create yours. Its methods are named after the verb and what they return, and `exchange` is the general one.",
-   "es": "Boot no declara ninguno: declara un `RestTemplateBuilder`, con el que creás el tuyo. Sus métodos llevan el nombre del verbo y de lo que devuelven, y `exchange` es el general."
+   "en": "Boot does not declare one: it declares a `RestTemplateBuilder`, with which you create yours. Its methods are named after the verb and what they return, and `exchange` is the general one. Since Spring Framework 5.0 it only receives small changes, and the documentation of 5.3 suggests `WebClient`.",
+   "es": "Boot no declara ninguno: declara un `RestTemplateBuilder`, con el que creás el tuyo. Sus métodos llevan el nombre del verbo y de lo que devuelven, y `exchange` es el general. Desde Spring Framework 5.0 recibe solo cambios chicos, y la documentación de la 5.3 sugiere `WebClient`."
   },
   "match": {
    "en": [
@@ -4149,11 +4188,11 @@ window.SPRING_GLOSSARY = [
    "es": "RestClientException"
   },
   "short": {
-   "en": "The parent of the exceptions that a `RestTemplate` throws. Being unchecked, nobody forces you to catch it.",
-   "es": "La madre de las excepciones que tira un `RestTemplate`. Como es sin chequear, nadie te obliga a atraparla."
+   "en": "The parent of the exceptions that a `RestTemplate` throws. It is unchecked: nothing forces you to catch it.",
+   "es": "La madre de las excepciones que lanza un `RestTemplate`. Como es sin chequear, nadie te obliga a atraparla."
   },
   "more": {
-   "en": "If the server answered with an error, a daughter with its status comes: `HttpClientErrorException` for the 4xx, `HttpServerErrorException` for the 5xx. If there was no connection, `ResourceAccessException`.",
+   "en": "If the server answered with an error, a subclass comes, with the status: `HttpClientErrorException` for the 4xx, `HttpServerErrorException` for the 5xx. If there was no connection, `ResourceAccessException`.",
    "es": "Si el servidor contestó con un error, viene una hija con su código: `HttpClientErrorException` para los 4xx, `HttpServerErrorException` para los 5xx. Si no hubo conexión, `ResourceAccessException`."
   },
   "match": {
@@ -4337,11 +4376,11 @@ window.SPRING_GLOSSARY = [
    "es": "@TestConfiguration"
   },
   "short": {
-   "en": "A configuration class for tests that adds beans to the ones of the application, and does not take its place.",
+   "en": "A configuration class for tests. It adds beans to the application, and does not take its place.",
    "es": "Una clase de configuración para tests que agrega beans a los de la aplicación, y no toma su lugar."
   },
   "more": {
-   "en": "Nested in the test it is used by itself. In a file of its own, the scan leaves it out, and the test asks for it with `@Import`.",
+   "en": "Nested in the test, it is used without asking for it. In a file of its own, the scan leaves it out, and the test asks for it with `@Import`.",
    "es": "Anidada en el test se usa sola. En un archivo propio, el recorrido la deja afuera, y el test la pide con `@Import`."
   },
   "match": {
@@ -4366,7 +4405,7 @@ window.SPRING_GLOSSARY = [
    "es": "Un cliente HTTP para tests. En un `@SpringBootTest` con un servidor de verdad lo recibís por inyección, y ya conoce el puerto."
   },
   "more": {
-   "en": "Its methods are called like those of `RestTemplate`, but it does not throw an exception with a 4xx or 5xx code: the code is in the response.",
+   "en": "Its methods have the same names as those of `RestTemplate`, but it does not throw an exception with a 4xx or 5xx code: the code is in the response.",
    "es": "Sus métodos se llaman como los de `RestTemplate`, pero no lanza una excepción con un código 4xx o 5xx: el código queda en la response."
   },
   "match": {
@@ -4396,7 +4435,7 @@ window.SPRING_GLOSSARY = [
    "es": "webEnvironment"
   },
   "short": {
-   "en": "The attribute of `@SpringBootTest` that says what of the web starts: `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` or `NONE`.",
+   "en": "The attribute of `@SpringBootTest` that says which part of the web starts: `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` or `NONE`.",
    "es": "El atributo de `@SpringBootTest` que dice qué arranca de la web: `MOCK`, `RANDOM_PORT`, `DEFINED_PORT` o `NONE`."
   },
   "more": {
@@ -4455,7 +4494,7 @@ window.SPRING_GLOSSARY = [
  {
   "id": "mock-mvc",
   "short": {
-   "en": "The tool of Spring to test the web layer without a server: it hands a request to the `DispatcherServlet` and lets you check the response.",
+   "en": "The Spring tool to test the web layer without a server: it hands a request to the `DispatcherServlet` and lets you check the response.",
    "es": "La herramienta de Spring para probar la capa web sin servidor: le da un request al `DispatcherServlet` y te deja comprobar la response."
   },
   "more": {
@@ -4516,11 +4555,11 @@ window.SPRING_GLOSSARY = [
  {
   "id": "mock",
   "short": {
-   "en": "An object that takes the place of another one in a test, with its same type, and answers what the test tells it to.",
+   "en": "An object that takes the place of another one in a test, with the same type, and answers what the test tells it to.",
    "es": "Un objeto que toma el lugar de otro en un test, con su mismo tipo, y contesta lo que el test le dice."
   },
   "more": {
-   "en": "Here Mockito creates it. If it is asked something that nobody told it, it answers something empty: `null`, 0, `false`, an empty list or an empty `Optional`.",
+   "en": "Here Mockito creates it. If nobody told it what to answer, it answers something empty: `null`, 0, `false`, an empty list or an empty `Optional`.",
    "es": "Acá lo crea Mockito. Si le preguntan algo que nadie le dijo, contesta algo vacío: `null`, 0, `false`, una lista vacía o un `Optional` vacío."
   },
   "match": {
@@ -4584,7 +4623,7 @@ window.SPRING_GLOSSARY = [
    "es": "El slice de la capa web: arranca los controllers, lo que necesita Spring MVC, y `MockMvc`."
   },
   "more": {
-   "en": "With a class between brackets it starts only that controller. The classes with `@Service`, `@Repository` or `@Component` stay out.",
+   "en": "With a class in parentheses it starts only that controller. The classes with `@Service`, `@Repository` or `@Component` stay out.",
    "es": "Con una clase entre paréntesis arranca solo ese controller. Las clases con `@Service`, `@Repository` o `@Component` quedan afuera."
   },
   "match": {
@@ -4781,7 +4820,7 @@ window.SPRING_GLOSSARY = [
  {
   "id": "security-context",
   "short": {
-   "en": "Where Spring Security leaves who is authenticated while a request is attended. You reach it with `SecurityContextHolder.getContext()`.",
+   "en": "Where Spring Security leaves who is authenticated while a request is being handled. You reach it with `SecurityContextHolder.getContext()`.",
    "es": "Donde Spring Security deja quién está autenticado mientras se atiende un request. Se llega con `SecurityContextHolder.getContext()`."
   },
   "more": {
@@ -4933,6 +4972,34 @@ window.SPRING_GLOSSARY = [
   ],
   "scene": 1,
   "slug": "authentication"
+ },
+ {
+  "id": "csrf",
+  "term": {
+   "en": "CSRF",
+   "es": "CSRF"
+  },
+  "short": {
+   "en": "An attack: a page of another site makes your browser send a request to an application where you already signed in.",
+   "es": "Un ataque: una página de otro sitio hace que tu navegador le mande un request a una aplicación donde ya entraste."
+  },
+  "more": {
+   "en": "Against it, Spring Security asks the requests that change something for a token, which the other page does not have. A service that no browser uses does not need it.",
+   "es": "Para frenarlo, Spring Security les pide un token a los requests que cambian algo, y la otra página no lo tiene. Un servicio que no usa ningún navegador no lo necesita."
+  },
+  "match": {
+   "en": [
+    "CSRF"
+   ],
+   "es": [
+    "CSRF"
+   ]
+  },
+  "see": [
+   "filter",
+   "request"
+  ],
+  "slug": "authorize-requests"
  },
  {
   "id": "role",

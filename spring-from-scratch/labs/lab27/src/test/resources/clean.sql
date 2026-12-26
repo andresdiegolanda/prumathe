@@ -1,1 +1,1 @@
-DELETE FROM FEE;
+DELETE FROM member;

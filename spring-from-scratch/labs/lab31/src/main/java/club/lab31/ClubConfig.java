@@ -19,7 +19,8 @@ public class ClubConfig {
     public DataSource dataSource() {
         return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
-                .addScript("schema.sql")
+                .generateUniqueName(true)
+                .addScripts("schema.sql", "data.sql", "more-members.sql")
                 .build();
     }
 

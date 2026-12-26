@@ -23,13 +23,13 @@ class DefinedPortTest {
     @Autowired
     ApplicationContext context;
 
-    /** The port is known beforehand: it is the one of the file. */
+    /** The port is known beforehand: it is the one in the file. */
     @Test
     @Order(5)
     void definedPort() {
         WebParts parts = WebParts.of(context);
         parts.print();
-        System.out.println("On 18110, the one of the file? " + WebParts.isListening(18110));
+        System.out.println("On 18110, the port in the file? " + WebParts.isListening(18110));
 
         assertEquals(new WebParts(true, true, true, true), parts);
         assertTrue(WebParts.isListening(18110));

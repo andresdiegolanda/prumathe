@@ -8,13 +8,13 @@ import org.springframework.data.jpa.repository.Query;
 public interface FeeRepository extends JpaRepository<Fee, Long> {
 
     // These three have no query: Spring Data takes it from the name.
-    List<Fee> findByMember(String member);
+    List<Fee> findByMemberId(long memberId);
 
-    List<Fee> findByMemberAndPaidFalse(String member);
+    List<Fee> findByMemberIdAndPaidFalse(long memberId);
 
-    List<Fee> findByAmountGreaterThanOrderByAmountDesc(int amount);
+    List<Fee> findByAmountLessThanOrderByAmountDesc(int amount);
 
-    // This one brings its query, so its name is free.
-    @Query("select f.member from Fee f where f.paid = false group by f.member having sum(f.amount) > ?1")
-    List<String> debtorsOver(long amount);
+    // This one brings its query, so its name is free. It returns the ids of the members.
+    @Query("select f.memberId from Fee f where f.paid = false group by f.memberId having sum(f.amount) > ?1")
+    List<Long> debtorsOver(long amount);
 }

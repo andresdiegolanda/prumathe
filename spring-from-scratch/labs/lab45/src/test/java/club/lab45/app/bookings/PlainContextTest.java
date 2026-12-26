@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-/** The same main class, asked for with the annotation of Spring and not with the one of Boot. */
+/** The same main class, asked for with an annotation of Spring and not of Boot. */
 @SpringJUnitConfig(ClubApplication.class)
 class PlainContextTest {
 

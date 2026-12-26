@@ -54,8 +54,8 @@ class TransactionalTest {
             JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
 
             TransactionStatus transaction = manager.getTransaction(new DefaultTransactionDefinition());
-            jdbc.update("UPDATE FEE SET PAID = TRUE WHERE ID = 1");
-            jdbc.update("INSERT INTO PAYMENT VALUES ('R-101', 1)");
+            jdbc.update("UPDATE fee SET paid = TRUE WHERE id = 1");
+            jdbc.update("INSERT INTO payment (fee_id, amount, receipt) VALUES (1, 50, 'R-101')");
             String inside = feeOfAna(context);
             boolean before = paidForAnotherConnection(context);
             manager.commit(transaction);
@@ -124,7 +124,7 @@ class TransactionalTest {
             System.out.println("unpaid fees: " + unpaid);
 
             assertEquals("no transaction", CurrentTransaction.describe());
-            assertEquals(2, unpaid);
+            assertEquals(3, unpaid);
         }
     }
 
@@ -178,18 +178,18 @@ class TransactionalTest {
     static class NoManagerConfig {
     }
 
-    /** The fee of Ana, which is the number 1: whether it is paid, and how many payments it has. */
+    /** The first fee of Ana, which is the number 1: whether it is paid, and how many payments it has. */
     private static String feeOfAna(AnnotationConfigApplicationContext context) {
         JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
-        return "paid = " + jdbc.queryForObject("SELECT PAID FROM FEE WHERE ID = 1", Boolean.class)
+        return "paid = " + jdbc.queryForObject("SELECT paid FROM fee WHERE id = 1", Boolean.class)
                 + ", payments = "
-                + jdbc.queryForObject("SELECT COUNT(*) FROM PAYMENT WHERE FEE_ID = 1", Integer.class);
+                + jdbc.queryForObject("SELECT COUNT(*) FROM payment WHERE fee_id = 1", Integer.class);
     }
 
     /** Reads the same fee through a connection of its own, which is not the one of the transaction. */
     private static boolean paidForAnotherConnection(AnnotationConfigApplicationContext context) throws Exception {
         try (Connection another = context.getBean(DataSource.class).getConnection();
-                ResultSet row = another.createStatement().executeQuery("SELECT PAID FROM FEE WHERE ID = 1")) {
+                ResultSet row = another.createStatement().executeQuery("SELECT paid FROM fee WHERE id = 1")) {
             row.next();
             return row.getBoolean(1);
         }

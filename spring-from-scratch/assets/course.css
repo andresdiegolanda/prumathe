@@ -722,6 +722,13 @@ svg text {
   min-width: 0;
   max-width: 100%;
 }
+/* An option of a command goes whole to the next line. */
+.nb {
+  white-space: nowrap;
+}
+.only-narrow {
+  display: none;
+}
 /* A name of code inside a text. */
 p code,
 dd code,
@@ -867,6 +874,53 @@ dd code,
 .lab-change p {
   margin: 8px 0 0 !important;
 }
+/* A case of a practice without a guide: what it prints before the repair, its hints, one at a time, and
+   its solution, a change with the lines that go and the ones that come. */
+.case-before .observe-out {
+  border-left: 3px solid var(--orange);
+}
+.lab-hints {
+  margin: 14px 0;
+}
+.lab-hints > strong {
+  display: block;
+  font: 0.5625rem var(--mono);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+  color: var(--green);
+}
+.lab-hints ol {
+  margin: 0 0 10px;
+  padding-left: 1.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.document .lab-hints ol {
+  font-size: 1rem;
+}
+.case-solution pre {
+  overflow: auto;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: 0.6875rem/1.6 var(--mono);
+}
+.case-solution pre .cc {
+  color: var(--terminal-muted);
+}
+.case-solution pre .goes {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+.case-solution pre .comes {
+  font-weight: 700;
+}
+.document .case-solution pre {
+  font-size: 0.8125rem;
+}
 .document .ide-line {
   max-width: none;
 }
@@ -969,6 +1023,17 @@ dd code,
 .anim-bar button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+/* On a phone the bubble goes at the bottom of the frame, and the whole drawing above it. */
+.diagram.docked .anim-bubble {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: auto;
+}
+.diagram.docked > svg {
+  height: auto;
+  max-height: calc(100% - var(--dock));
 }
 /* The story of a scene: each beat shows its moment in the model, and the one on screen is marked. */
 .story .beat {
@@ -2090,6 +2155,14 @@ html[data-theme='projector'] .glossary-art svg {
   text-align: right;
 }
 @media (max-width: 760px) {
+  /* A long state of a control takes two lines. */
+  .diagram-tools .seg-options label {
+    min-width: 0;
+  }
+  .seg-options span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .diagram-tools .model-note {
     margin: 0;
     max-width: none;
@@ -2160,6 +2233,22 @@ html[data-theme='projector'] .glossary-art svg {
 .expanded-model svg {
   width: 100%;
   height: 100%;
+}
+/* On a phone the expanded drawing has its own size, one pixel for each unit, so that its smallest
+   letters can be read; it moves under the finger. */
+@media (max-width: 760px) {
+  .expanded-model {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .expanded-model svg {
+    display: block;
+    width: 760px;
+    height: 460px;
+  }
+  .only-narrow {
+    display: inline;
+  }
 }
 @media (max-width: 760px) {
   .home {

@@ -17,7 +17,7 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter</artifactId>
     </dependency>
-    <!-- JdbcTemplate and the support for embedded databases. -->
+    <!-- JdbcTemplate and the support for embedded databases. Alone, it brings no connection pool. -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-jdbc</artifactId>

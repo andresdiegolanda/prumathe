@@ -45,13 +45,13 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     if (step === 0) {
       const who = k.value('who', 'ana');
       const bruno = who === 'bruno', self = who === 'self';
-      let s = k.heading(name, bruno ? t('The role is the right one: the call goes on.', 'El rol es el que pide: la llamada sigue.') : self ? t('A call to this does not meet the rule.', 'Una llamada a this no se cruza con la regla.') : t('The proxy checks the rule before your method.', 'El proxy controla la regla antes de tu método.')) + k.moment('call');
+      let s = k.heading(name, bruno ? t('The role is the right one: the call goes on.', 'El rol es el que pide: la llamada sigue.') : self ? t('A call to this does not meet the rule.', 'Una llamada a this no se cruza con la regla.') : t('The rule is above the method, and a proxy reads it.', 'La regla va arriba del método, y la lee un proxy.')) + k.moment('call');
       s += self
         ? k.code('code', 35, 92, 290, 'FeeService.java', ['void collectBoth(a, b) {', '  this.collect(a);', '  this.collect(b);', '}'], { info: t('A method without a rule. It calls collect, which has one, on the same object.', 'Un método sin regla. Llama a collect, que tiene una, sobre el mismo objeto.') })
         : k.code('code', 35, 92, 290, 'FeeService.java', ['@PreAuthorize("hasRole(\'TREASURER\')")', 'void collect(String member)'], { info: t('The rule goes above the method. Inside the method, nobody checks anything.', 'La regla va arriba del método. Adentro del método, nadie controla nada.') });
       s += k.caller('test', 35, 205, 210, bruno ? 'Bruno' : 'Ana', self ? 'collectBoth(...)' : 'collect("Carla")', { info: t('Who calls the bean.', 'Quien llama al bean.') });
       s += k.container('container', 345, 108, 380, 226);
-      s += k.ring('ring', 360, 150, 350, 160, 'CGLIB proxy', { info: t('The proxy that Spring puts in front of a bean with rules. It is the same mechanism as the one of the transactions.', 'El proxy que Spring pone delante de un bean con reglas. Es el mismo mecanismo que el de las transacciones.') });
+      s += k.ring('ring', 360, 150, 350, 160, 'CGLIB proxy', { info: t('The proxy that Spring puts in front of a bean with rules. Transactions use the same mechanism.', 'El proxy que Spring pone delante de un bean con reglas. Es el mismo mecanismo que el de las transacciones.') });
       s += k.box(378, 202, 122, 56, self ? t('no rule', 'sin regla') : t('the rule', 'la regla'), self ? 'collectBoth' : 'TREASURER?', C.blue, 'rule', self ? t('collectBoth has no annotation: there is nothing to check.', 'collectBoth no tiene ninguna anotación: no hay nada que controlar.') : t('Here the proxy compares who is calling with the annotation.', 'Acá el proxy compara a quien llama con la anotación.'));
       s += k.bean('service', 540, 202, 152, 'feeService', 'FeeService', { info: t('Your object. It does not know that there is a rule.', 'Tu objeto. No sabe que hay una regla.') });
       s += k.call(249, 230, 374, 230);
@@ -92,7 +92,7 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
     // Three families, each one with its switch.
     const all = k.value('families', 'pre') === 'all';
-    let s = k.heading(name, all ? t('All three enabled: three rejections.', 'Las tres habilitadas: tres rechazos.') : t('Each family is enabled on its own.', 'Cada familia se habilita por su lado.')) + k.moment('call');
+    let s = k.heading(name, all ? t('All three enabled: the proxy reads them all.', 'Las tres habilitadas: el proxy lee las tres.') : t('Each family is enabled on its own.', 'Cada familia se habilita por su lado.')) + k.moment('call');
     s += k.code('code', 35, 92, 268, 'OfficeService.java', ['@PreAuthorize("hasRole(\'ADMIN\')")', 'void closeMonth()', '@Secured("ROLE_ADMIN")', 'void changeFee()', '@RolesAllowed("ADMIN")', 'void removeMember()'], {
       info: t('The same rule, written with each family.', 'La misma regla, escrita con cada familia.'),
       lines: {
@@ -117,9 +117,14 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         ? k.box(364, y - 22, 132, 44, annotation, 'ADMIN?', C.blue, `rule${i + 1}`, t('The proxy reads this rule, and checks it.', 'El proxy lee esta regla, y la controla.'))
         : k.bean(`rule${i + 1}`, 364, y - 22, 132, annotation, t('not enabled', 'sin habilitar'), { state: 'ghost', h: 44, info: t('The annotation is written in the class, but its family is not enabled.', 'La anotación está escrita en la clase, pero su familia no está habilitada.') });
       s += k.box(548, y - 17, 140, 34, '', '', C.green, `m${i + 1}`, t('A method of your object.', 'Un método de tu objeto.')) + k.mono(618, y + 4.5, method, 12, C.ink, 'middle', 'font-weight="700"');
-      if (all) s += k.cross(522, y, 9);
     });
     k.toggle('families', 'Enabled families', 'Familias habilitadas', [['pre', 'only prePostEnabled', 'solo prePostEnabled'], ['all', 'the three', 'las tres']], all ? 'all' : 'pre');
+    if (all) {
+      k.story([
+        M('Now the three options are `true`, and the proxy reads the three annotations.', 'Ahora las tres opciones valen `true`, y el proxy lee las tres anotaciones.', { mark: ['config:2', 'config:3', 'config:4'], at: 'config' }),
+        M('Ana makes the same three calls. The three rules ask for `ADMIN`, and none of the calls reaches your object.', 'Ana hace las mismas tres llamadas. Las tres reglas piden `ADMIN`, y ninguna de las llamadas llega a tu objeto.', { go: ['MEMBER', 'test', 'rule2', 'purple'], add: [['cross', 522, 192, 9], ['cross', 522, 250, 9], ['cross', 522, 308, 9]], mark: ['rule1', 'rule2', 'rule3'], at: 'test' }),
+      ]);
+    }
     return s;
   },
 
@@ -144,9 +149,9 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('Who checks', 'Quién controla'),
-      text: B('Now Bruno calls, who is the treasurer. The experiment first looks at what `feeService` is. In your IDE, put a breakpoint inside `collect`, run it with Debug and look at the stack of calls when it stops.', 'Ahora llama Bruno, que es el tesorero. El experimento mira primero qué es `feeService`. En tu IDE, poné un breakpoint adentro de `collect`, correlo con Debug y mirá la pila de llamadas cuando se detenga.'),
+      text: B('Now the caller is Bruno, the treasurer. The experiment first looks at what `feeService` is. In your IDE, put a breakpoint inside `collect`, run it with Debug and look at the stack of calls when it stops.', 'Ahora llama Bruno, que es el tesorero. El experimento mira primero qué es `feeService`. En tu IDE, poné un breakpoint adentro de `collect`, correlo con Debug y mirá la pila de llamadas cuando se detenga.'),
       open: ['FeeService.java', 'MethodSecurityConfig.java', 'MethodSecurityTest.java'],
-      predict: B('`collect` does not have one line that looks at the role. Then, who looks at it?', '`collect` no tiene ni una línea que mire el rol. Entonces, ¿quién lo mira?'),
+      predict: B('No line of `collect` looks at the role. Which class will the stack have, between the test and `collect`?', 'Ninguna línea de `collect` mira el rol. ¿Qué clase va a haber en la pila, entre el test y `collect`?'),
       scene: 0,
       run: 'whoChecks',
       see: [
@@ -169,12 +174,12 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('The rule that arrives later', 'La regla que llega después'),
-      text: B('`issueReceipt` creates a receipt, keeps it in a list and returns it. Its rule is `@PostAuthorize`: only the owner receives it. Ana asks for hers and then for the one of Carla.', '`issueReceipt` crea un recibo, lo guarda en una lista y lo devuelve. Su regla es `@PostAuthorize`: lo recibe solo su dueño. Ana pide el suyo y después el de Carla.'),
+      text: B('`issueReceipt` creates a receipt, keeps it in a list and returns it. Its rule is `@PostAuthorize`: only the owner receives it. Ana asks for her own and then for the receipt of Carla.', '`issueReceipt` crea un recibo, lo guarda en una lista y lo devuelve. Su regla es `@PostAuthorize`: lo recibe solo su dueño. Ana pide el suyo y después el de Carla.'),
       open: ['FeeService.java', 'Receipt.java'],
       predict: B('The second one ends in a rejection. How many receipts will the list have: one or two?', 'El segundo termina en un rechazo. ¿Cuántos recibos va a tener la lista: uno o dos?'),
       scene: 1,
       run: 'afterTheMethod',
-      see: [T('Two. The one of Carla was issued, and then came the rejection.', 'Dos. El de Carla se emitió, y después vino el rechazo.', 'issued: receipt 1, of ana', 'Ana receives: receipt 1', 'issued: receipt 2, of carla', 'AccessDeniedException', 'receipts issued: 2')],
+      see: [T('Two. The receipt of Carla was issued, and then came the rejection.', 'Dos. El de Carla se emitió, y después vino el rechazo.', 'issued: receipt 1, of ana', 'Ana receives: receipt 1', 'issued: receipt 2, of carla', 'AccessDeniedException', 'receipts issued: 2')],
       why: B('The rule uses `returnObject`, what the method returned. To have it, the proxy had to let the method run whole. The rejection only prevented Ana from receiving the result.', 'La regla usa `returnObject`, lo que devolvió el método. Para tenerlo, el proxy tuvo que dejar correr el método entero. El rechazo solo impidió que Ana recibiera el resultado.'),
       limit: B('In a method that only reads, that is enough. In this one, which leaves something done, the rule arrives late: it would have been better to compare the parameter `owner` before.', 'En un método que solo lee, con eso alcanza. En este, que deja algo hecho, la regla llega tarde: habría convenido comparar antes el parámetro `owner`.'),
     },
@@ -184,10 +189,10 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       open: ['OfficeService.java', 'MethodSecurityConfig.java'],
       predict: B('One says `hasRole(\'ADMIN\')`, another one `ROLE_ADMIN` and the other one `ADMIN`. Do the three reject Ana?', 'Una dice `hasRole(\'ADMIN\')`, otra `ROLE_ADMIN` y la otra `ADMIN`. ¿Las tres rechazan a Ana?'),
       scene: 2,
-      beside: { scene: 2 },
+      beside: { scene: 2, state: { families: 'all' } },
       run: 'threeFamilies',
-      see: [T('The three of them.', 'Las tres.', '@PreAuthorize: rejected', '@Secured: rejected', '@RolesAllowed: rejected')],
-      why: B('They ask for the same role. `hasRole` and `@RolesAllowed` add the prefix `ROLE_` by themselves; `@Secured` compares the name as you write it. In the model, choose “the three”.', 'Piden el mismo rol. `hasRole` y `@RolesAllowed` agregan solos el prefijo `ROLE_`; `@Secured` compara el nombre como lo escribís. En el modelo, elegí «las tres».'),
+      see: [T('All three.', 'Las tres.', '@PreAuthorize: rejected', '@Secured: rejected', '@RolesAllowed: rejected')],
+      why: B('They ask for the same role. `hasRole` and `@RolesAllowed` add the prefix `ROLE_` by themselves; `@Secured` compares the name as you write it. In the model, choose “the three” and play the scene.', 'Piden el mismo rol. `hasRole` y `@RolesAllowed` agregan solos el prefijo `ROLE_`; `@Secured` compara el nombre como lo escribís. En el modelo, elegí «las tres» y mirá la escena.'),
       limit: B('A rejection does not prove that the rule is well written: `@Secured("ADMIN")`, without the prefix, also rejects Ana, and the administrator too.', 'Un rechazo no prueba que la regla esté bien escrita: `@Secured("ADMIN")`, sin el prefijo, también rechaza a Ana, y además a la administradora.'),
       change: {
         text: B('Above `threeFamilies`, change `roles = "MEMBER"` to `roles = "ADMIN"` and run it again.', 'Arriba de `threeFamilies`, cambiá `roles = "MEMBER"` por `roles = "ADMIN"` y volvé a correr.'),
@@ -196,7 +201,7 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       },
     },
     {
-      title: B('Two families without enabling', 'Dos familias sin habilitar'),
+      title: B('Two families that are not enabled', 'Dos familias sin habilitar'),
       text: B('`OnlyPrePostConfig`, at the end of the test, has the same `OfficeService` and enables only `prePostEnabled`. The experiment starts a container with that configuration, and Ana repeats the three calls.', '`OnlyPrePostConfig`, al final del test, tiene el mismo `OfficeService` y habilita solo `prePostEnabled`. El experimento arranca un contenedor con esa configuración, y Ana repite las tres llamadas.'),
       open: ['OfficeService.java', 'MethodSecurityTest.java'],
       predict: B('With `@Secured` and `@RolesAllowed`, will the container fail, will Ana be rejected, or will the methods run?', 'Con `@Secured` y `@RolesAllowed`, ¿va a fallar el contenedor, va a ser rechazada Ana, o van a correr los métodos?'),
@@ -205,7 +210,7 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'onlyPrePost',
       see: [T('They run, and nothing warns you.', 'Corren, y no te avisa nadie.', '@PreAuthorize: rejected', 'changeFee ran', 'removeMember ran')],
       why: B('An annotation is a note, and somebody has to read it. The proxy is there because of `@PreAuthorize`, but it does not look at the other two families.', 'Una anotación es una nota, y alguien la tiene que leer. El proxy está, por `@PreAuthorize`, pero no mira las otras dos familias.'),
-      limit: B('A test with the role `ADMIN` would have passed with both configurations. The one that finds the hole is the test of a rejection.', 'Un test con el rol `ADMIN` habría pasado con las dos configuraciones. El que encuentra el agujero es el test de un rechazo.'),
+      limit: B('A test with the role `ADMIN` would have passed with both configurations. What finds the hole is a test that expects a rejection.', 'Un test con el rol `ADMIN` habría pasado con las dos configuraciones. El que encuentra el agujero es el test de un rechazo.'),
       change: {
         text: B('In `OnlyPrePostConfig`, write `@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)` and run it again.', 'En `OnlyPrePostConfig`, escribí `@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)` y volvé a correr.'),
         result: B('The second line is now `@Secured: rejected`, and it ends there with `FAILED`, because the experiment expected `changeFee` to run. `OfficeService` did not change.', 'La segunda línea ahora es `@Secured: rejected`, y termina ahí con `FAILED`, porque el experimento esperaba que `changeFee` corriera. `OfficeService` no cambió.'),
@@ -239,8 +244,8 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   changed: {
     since: '5.8',
-    text: B('Since Spring Security 5.8, `@EnableGlobalMethodSecurity` is deprecated. Its replacement is `@EnableMethodSecurity`, which already enables `@PreAuthorize` and `@PostAuthorize`; `@Secured` and `@RolesAllowed` still have to be asked for.', 'Desde Spring Security 5.8, `@EnableGlobalMethodSecurity` está desaconsejada (deprecated). La reemplaza `@EnableMethodSecurity`, que ya habilita `@PreAuthorize` y `@PostAuthorize`; `@Secured` y `@RolesAllowed` se siguen pidiendo aparte.'),
-    source: ['Spring Security · Method Security', 'https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html#migration-enableglobalmethodsecurity'],
+    text: B('Since Spring Security 5.8, `@EnableGlobalMethodSecurity` is deprecated. Its replacement is `@EnableMethodSecurity`, which already enables `@PreAuthorize` and `@PostAuthorize`; `@Secured` and `@RolesAllowed` still have to be asked for.', 'Desde Spring Security 5.8, `@EnableGlobalMethodSecurity` está deprecada. La reemplaza `@EnableMethodSecurity`, que ya habilita `@PreAuthorize` y `@PostAuthorize`; `@Secured` y `@RolesAllowed` se siguen pidiendo aparte.'),
+    source: ['Spring Security 5.8 · Authorization Migrations', 'https://docs.enterprise.spring.io/spring-security/reference/5.8/migration/servlet/authorization.html'],
   },
 
   terms: [
@@ -316,7 +321,7 @@ SPRING_LESSON('method-security', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('`removeMember` has `@RolesAllowed("ADMIN")`. The only configuration of the security is `@EnableGlobalMethodSecurity(prePostEnabled = true)`. Ana, who is a member, calls it on the bean. What happens?', '`removeMember` tiene `@RolesAllowed("ADMIN")`. La única configuración de la seguridad es `@EnableGlobalMethodSecurity(prePostEnabled = true)`. Ana, que es socia, lo llama sobre el bean. ¿Qué pasa?'),
+      B('`removeMember` has `@RolesAllowed("ADMIN")`. The only security configuration is `@EnableGlobalMethodSecurity(prePostEnabled = true)`. Ana, who is a member, calls it on the bean. What happens?', '`removeMember` tiene `@RolesAllowed("ADMIN")`. La única configuración de la seguridad es `@EnableGlobalMethodSecurity(prePostEnabled = true)`. Ana, que es socia, lo llama sobre el bean. ¿Qué pasa?'),
       [
         B('She is rejected: with one family enabled, all of them are read', 'La rechazan: con una familia habilitada, se leen todas'),
         B('The method runs: there, nobody reads that annotation', 'El método corre: ahí esa anotación no la lee nadie'),

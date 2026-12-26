@@ -10,8 +10,8 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         M('The club wants to know how many bookings are made. Its service asks for a `MeterRegistry` in the constructor. That bean comes with Actuator: it is where the metrics are kept.', 'El club quiere saber cuántas reservas se hacen. Su servicio pide un `MeterRegistry` en el constructor. Ese bean viene con Actuator: es donde se guardan las métricas.', { mark: ['code:1', 'registry'], add: [['inject', 500, 232, 500, 191, B('injection', 'inyección')]], at: 'registry' }),
         M('A request arrives to book a court. The service saves the booking, as always.', 'Llega un request para reservar una cancha. El servicio guarda la reserva, como siempre.', { go: ['POST /bookings', 'post', 'service', 'purple'], mark: ['code:4'], at: 'service' }),
-        M('And before it answers, it asks the registry for its counter, by name, and adds one. It is the first time that somebody asks for that name, so the registry creates it.', 'Y antes de contestar, le pide al registry su contador, por el nombre, y le suma uno. Es la primera vez que alguien pide ese nombre, así que el registry lo crea.', { go: ['+1', 'service', 'counter', 'green'], add: [['panel', 440, 302, 265, 42], ['text', 452, 327, 'club.bookings.made', 12.5, 'green', 'start'], ['dot', 632, 323, 6, 'green']], mark: ['code:5', 'code:6'], at: 'counter' }),
-        M('Two more requests, and the counter is at three. From now on the registry gives the same counter each time, and the counter only goes up.', 'Otros dos requests, y el contador va por tres. De ahora en más el registry da siempre el mismo contador, y el contador solo sube.', { go: ['+1 +1', 'post', 'counter', 'purple'], add: [['dot', 652, 323, 6, 'green'], ['dot', 672, 323, 6, 'green']], mark: ['counter'], at: 'counter' }),
+        M('And before it answers, it asks the registry for its counter, by name, and adds one. It is the first time that somebody asks for that name, so the registry creates it.', 'Y antes de contestar, le pide al registry su contador, por el nombre, y le suma uno. Es la primera vez que alguien pide ese nombre, así que el registry lo crea.', { go: ['+1', 'service', 'counter', 'green'], add: [['panel', 452, 284, 241, 44], ['text', 464, 310, 'club.bookings.made', 12.5, 'green', 'start'], ['dot', 640, 306, 6, 'green']], mark: ['code:5', 'code:6'], at: 'counter' }),
+        M('Two more requests, and the counter is at three. From now on the registry gives the same counter each time, and the counter only goes up.', 'Otros dos requests, y el contador va por tres. De ahora en más el registry da siempre el mismo contador, y el contador solo sube.', { go: ['+1 +1', 'post', 'counter', 'purple'], add: [['dot', 658, 306, 6, 'green'], ['dot', 676, 306, 6, 'green']], mark: ['counter'], at: 'counter' }),
       ],
       B('This registry lives in the memory of the application: when it starts again, the counter starts from zero. To keep the history, another registry sends the metrics to a monitoring system, such as Prometheus.', 'Este registry vive en la memoria de la aplicación: cuando vuelve a arrancar, el contador empieza de cero. Para guardar la historia, otro registry manda las métricas a un sistema de monitoreo, como Prometheus.'),
     ),
@@ -21,7 +21,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         M('The counter says three. Of which court? It does not know: it only adds.', 'El contador dice tres. ¿De qué cancha? No sabe: solo suma.', { mark: ['whole'], at: 'whole' }),
         M('The club adds a tag: a key, `court`, and its value, the number of the court. Now the registry keeps one counter for each value, all with the same name.', 'El club le agrega una etiqueta: una clave, `court`, y su valor, el número de la cancha. Ahora el registry guarda un contador por cada valor, todos con el mismo nombre.', { go: ['court', 'code:2', 'c2', 'orange'], add: [['gone', 436, 122, 273, 40], ['panel', 436, 178, 273, 42], ['text', 448, 203, 'court = 1', 12.5, 'green', 'start'], ['dot', 632, 199, 6, 'green'], ['panel', 436, 236, 273, 42], ['text', 448, 261, 'court = 2', 12.5, 'green', 'start'], ['dot', 632, 257, 6, 'green'], ['dot', 652, 257, 6, 'green']], mark: ['code:2'], at: 'c2' }),
         M('Somebody asks for the metric by its name. The `metrics` endpoint finds two counters, and answers the sum.', 'Alguien pide la métrica por su nombre. El endpoint `metrics` encuentra dos contadores, y contesta la suma.', { go: ['club.bookings.made', 'reader', 'endpoint', 'purple'], add: [['chip', 42, 407, 'COUNT 3.0', 'mint']], mark: ['c1', 'c2'], at: 'endpoint' }),
-        M('Then the same address, with `?tag=court:2` at the end. Only the counters with that tag take part, and the answer is another one.', 'Después la misma dirección, con `?tag=court:2` al final. Participan solo los contadores con esa etiqueta, y la respuesta es otra.', { go: ['?tag=court:2', 'reader', 'endpoint', 'purple'], add: [['chip', 140, 407, '?tag=court:2 COUNT 2.0', 'mint']], mark: ['c2'], at: 'c2' }),
+        M('Then the same address, with `?tag=court:2` at the end. Only the counters with that tag take part, and the answer is another one.', 'Después la misma dirección, con `?tag=court:2` al final. Participan solo los contadores con esa etiqueta, y la response es otra.', { go: ['?tag=court:2', 'reader', 'endpoint', 'purple'], add: [['chip', 140, 407, '?tag=court:2 COUNT 2.0', 'mint']], mark: ['c2'], at: 'c2' }),
       ],
       B('Each value that is different is one more counter in memory. The number of the court is a good tag, because there are few courts. The id of the booking is not: there would be a counter for each booking.', 'Cada valor distinto es un contador más en la memoria. El número de cancha es una buena etiqueta, porque hay pocas canchas. El id de la reserva no: habría un contador por reserva.'),
     ),
@@ -50,15 +50,17 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
 
     if (step === 0) {
       s += k.code('code', 35, 96, 350, 'BookingService.java', ['BookingService(MeterRegistry registry) {...}', '', 'Booking book(int memberId, int court) {', '  Booking booking = save(memberId, court);', '  registry.counter("club.bookings.made")', '          .increment();', '  return booking;', '}'], {
-        info: t('The service, shortened. The one of the lab also has a tag, which is the next scene, and two more metrics.', 'El servicio, abreviado. El del laboratorio tiene además una etiqueta, que es la próxima escena, y otras dos métricas.'),
-        lines: { 6: t('Add one. To add more, increment also takes an amount.', 'Sumar uno. Para sumar más, increment también recibe una cantidad.') },
+        info: t('The service, shortened. In the lab it also has a tag, which the next scene explains, and two more metrics.', 'El servicio, abreviado. El del laboratorio tiene además una etiqueta, que es la próxima escena, y otras dos métricas.'),
+        lines: { 6: t('Add one. To add more, increment also takes a positive amount.', 'Sumar uno. Para sumar más, increment también recibe una cantidad positiva.') },
       });
       s += k.caller('post', 35, 300, 210, t('a request', 'un request'), 'POST /bookings', { info: t('Somebody books a court.', 'Alguien reserva una cancha.') });
       s += k.container('container', 420, 108, 305, 252);
       s += k.route([[249, 325], [404, 325], [404, 160], [436, 160]], C.purple);
       s += k.bean('service', 440, 132, 265, 'bookingService', 'BookingService', { info: t('The bean of the club: it saves the bookings and counts them.', 'El bean del club: guarda las reservas y las cuenta.') });
-      s += k.bean('registry', 440, 232, 265, 'simpleMeterRegistry', 'MeterRegistry', { info: t('The registry that Boot declares when there is no other one: it keeps the metrics in memory.', 'El registry que declara Boot cuando no hay otro: guarda las métricas en memoria.') });
-      s += k.bean('counter', 440, 302, 265, t('the counter', 'el contador'), '', { h: 42, state: 'ghost', info: t('The place of the counter in the registry.', 'El lugar del contador en el registry.') });
+      // The registry is a bean, and the counter goes inside it: the registry creates it and keeps it.
+      s += k.bean('registry', 440, 232, 265, '', '', { h: 112, info: t('The registry that Boot declares when there is no other one: it keeps the metrics in memory.', 'El registry que declara Boot cuando no hay otro: guarda las métricas en memoria.') });
+      s += k.mono(572.5, 254, 'simpleMeterRegistry', 14, C.green, 'middle') + k.mono(572.5, 271, 'MeterRegistry', 11, C.muted, 'middle');
+      s += k.bean('counter', 452, 284, 241, t('the counter', 'el contador'), '', { h: 44, state: 'ghost', info: t('The place of the counter in the registry. It is not a bean.', 'El lugar del contador en el registry. No es un bean.') });
       return s;
     }
 
@@ -87,7 +89,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       s += k.box(436, 312, 273, 50, 'metrics', t('an endpoint of Actuator', 'un endpoint de Actuator'), C.blue, 'endpoint', t('It looks for the counters with that name and those tags, and adds them.', 'Busca los contadores con ese nombre y esas etiquetas, y los suma.'));
       s += k.call(389, 337, 432, 337);
       s += k.line(572, 312, 572, 296, C.blue);
-      s += k.output('out', 35, 384, 350, t('THE ANSWER', 'LA RESPUESTA'), [chosen ? 'COUNT ' + count : ''], { info: t('What the endpoint answers, shortened: it is a JSON.', 'Lo que contesta el endpoint, abreviado: es un JSON.') });
+      s += k.output('out', 35, 384, 350, t('THE ANSWER', 'LA RESPONSE'), [chosen ? 'COUNT ' + count : ''], { info: t('What the endpoint answers, shortened: it is a JSON.', 'Lo que contesta el endpoint, abreviado: es un JSON.') });
       k.toggle('filter', 'The filter', 'El filtro', [['none', 'none', 'ninguno'], ['one', '?tag=court:1', '?tag=court:1'], ['two', '?tag=court:2', '?tag=court:2']], filter);
       return s;
     }
@@ -119,8 +121,8 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 0,
       run: 'countsByHand',
       see: [T('Two counters with the same name, one for each court.', 'Dos contadores con el mismo nombre, uno por cancha.', 'Counters with that name: 2', 'Court 1: 1.0', 'Court 2: 2.0')],
-      why: B('For the registry, a metric is its name and its tags together. Each time it is asked for a pair that it does not have, it creates one; if it has it, it gives the same one.', 'Para el registry, una métrica es su nombre y sus etiquetas juntos. Cada vez que le piden una combinación que no tiene, la crea; si la tiene, da la misma.'),
-      limit: B('The two bookings with which the club starts are not here: the constructor saves them without going through `book`. A counter only knows about the lines that call it.', 'Las dos reservas con las que arranca el club no están acá: el constructor las guarda sin pasar por `book`. Un contador solo se entera de las líneas que lo llaman.'),
+      why: B('For the registry, a metric is its name and its tags together. Each time it is asked for a combination that it does not have, it creates it; if it already has it, it gives back the same one.', 'Para el registry, una métrica es su nombre y sus etiquetas juntos. Cada vez que le piden una combinación que no tiene, la crea; si la tiene, da la misma.'),
+      limit: B('The two bookings that the club starts with are not here: the constructor saves them without going through `book`. A counter only knows about the lines that call it.', 'Las dos reservas con las que arranca el club no están acá: el constructor las guarda sin pasar por `book`. Un contador solo se entera de las líneas que lo llaman.'),
       change: {
         text: B('In `BookingService`, replace `"court", String.valueOf(court)` with `"booking", String.valueOf(booking.id())` and run it again.', 'En `BookingService`, reemplazá `"court", String.valueOf(court)` por `"booking", String.valueOf(booking.id())` y volvé a correr.'),
         result: B('It prints `Counters with that name: 3`, one for each booking, and ends with `FAILED` because no counter has the tag `court`. With a thousand bookings there would be a thousand. Put the line back before you go on.', 'Imprime `Counters with that name: 3`, uno por reserva, y termina con `FAILED` porque ningún contador tiene la etiqueta `court`. Con mil reservas habría mil. Volvé a poner la línea antes de seguir.'),
@@ -134,7 +136,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       predict: B('What will it answer the first time, when nobody has booked?', '¿Qué va a contestar la primera vez, cuando no reservó nadie?'),
       scene: 0,
       run: 'readsCounter',
-      see: [T('First it is not there. After three bookings, the total and the tags with which it can be split.', 'Primero no está. Después de tres reservas, el total y las etiquetas por las que se puede partir.', 'Before any booking: status 404', 'After three: status 200', 'measurements: [{"statistic":"COUNT","value":3.0}]', 'availableTags: [{"tag":"court","values":["1","2"]}]')],
+      see: [T('First it is not there. After three bookings, the total and the tags that can split it.', 'Primero no está. Después de tres reservas, el total y las etiquetas por las que se puede partir.', 'Before any booking: status 404', 'After three: status 200', 'measurements: [{"statistic":"COUNT","value":3.0}]', 'availableTags: [{"tag":"court","values":["1","2"]}]')],
       why: B('Nobody had asked the registry for that counter, so it did not exist. With the first booking it was created. The endpoint adds the counters of all the courts.', 'Nadie le había pedido ese contador al registry, así que no existía. Con la primera reserva se creó. El endpoint suma los contadores de todas las canchas.'),
       limit: B('A 404 here does not say whether the name is wrong or nothing happened yet. This endpoint is for looking at one application now; it does not keep what it answered yesterday.', 'Un 404 acá no dice si el nombre está mal o si todavía no pasó nada. Este endpoint sirve para mirar una aplicación ahora; no guarda lo que contestó ayer.'),
     },
@@ -144,6 +146,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       open: ['CustomMetricsTest.java'],
       predict: B('Nobody booked court 9. Will it answer zero, or something else?', 'La cancha 9 no la reservó nadie. ¿Va a contestar cero, u otra cosa?'),
       scene: 1,
+      beside: { scene: 1 },
       run: 'filtersByTag',
       see: [T('The parts add up to the total, and court 9 is not a zero.', 'Las partes suman el total, y la cancha 9 no es un cero.', 'No filter: 3.0', '?tag=court:1: 1.0', '?tag=court:2: 2.0', '?tag=court:9: status 404')],
       why: B('The endpoint looks for the counters that have that name and that tag, and adds what it finds. Of court 9 there is no counter, so there is nothing to add.', 'El endpoint busca los contadores que tienen ese nombre y esa etiqueta, y suma lo que encuentra. De la cancha 9 no hay ningún contador, así que no hay nada que sumar.'),
@@ -168,7 +171,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       scene: 2,
       run: 'measuresTime',
       see: [T('Three numbers, however many bookings there are. The experiment does not print the times, because they change in each run.', 'Tres números, haya las reservas que haya. El experimento no imprime los tiempos, porque cambian en cada corrida.', 'It keeps: COUNT, TOTAL_TIME, MAX', 'Unit: seconds', 'COUNT: 3.0', 'Is TOTAL_TIME more than zero? true')],
-      why: B('`COUNT` is how many measurements there were, `TOTAL_TIME` is their sum and `MAX` is the longest of the recent ones. With the first two you get the average.', '`COUNT` es cuántas mediciones hubo, `TOTAL_TIME` es la suma y `MAX` es la más larga de las recientes. Con las dos primeras sacás el promedio.'),
+      why: B('`COUNT` is how many measurements there were, `TOTAL_TIME` is their sum and `MAX` is the longest of the recent ones. With the first two you get the average. A timer already counts, so Micrometer advises against a counter for the same thing; here `made` stays because it has the tag `court`, and the timer does not.', '`COUNT` es cuántas mediciones hubo, `TOTAL_TIME` es la suma y `MAX` es la más larga de las recientes. Con las dos primeras sacás el promedio. Un temporizador ya cuenta, así que Micrometer aconseja no poner un contador para lo mismo; acá `made` queda porque tiene la etiqueta `court`, y el temporizador no.'),
       limit: B('It measures what is inside `record`, and nothing else. The controller, the JSON and the network are outside: what the member waits is longer.', 'Mide lo que está adentro de `record`, y nada más. El controller, el JSON y la red quedan afuera: lo que espera el socio es más.'),
     },
     {
@@ -177,8 +180,9 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       open: ['CustomMetricsTest.java', 'pom.xml'],
       predict: B('One of the five is missing the first time. Which one, and why?', 'Una de las cinco falta la primera vez. ¿Cuál, y por qué?'),
       scene: 1,
+      beside: { scene: 1 },
       run: 'comesWithBoot',
-      see: [T('Four are there from the start. The one of the requests appears the second time.', 'Cuatro están desde el arranque. La de los requests aparece la segunda vez.', 'jvm.memory.used: true', 'process.uptime: true', 'system.cpu.count: true', 'logback.events: true', 'http.server.requests: false', 'http.server.requests, asking again: true')],
+      see: [T('Four are there from the start. The metric of the requests appears the second time.', 'Cuatro están desde el arranque. La de los requests aparece la segunda vez.', 'jvm.memory.used: true', 'process.uptime: true', 'system.cpu.count: true', 'logback.events: true', 'http.server.requests: false', 'http.server.requests, asking again: true')],
       why: B('Boot declares them with its auto-configuration. `http.server.requests` is a timer that is created when a request ends, and the first request was the one that asked for the list.', 'Las declara Boot con su auto-configuración. `http.server.requests` es un temporizador que se crea cuando termina un request, y el primer request fue el que pidió la lista.'),
       limit: B('Which ones there are depends on what the application has: with a database there would be some about its connections. None of them knows what a booking is.', 'Cuáles hay depende de lo que tenga la aplicación: con una base de datos habría algunas sobre sus conexiones. Ninguna sabe qué es una reserva.'),
     },
@@ -188,10 +192,11 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       open: ['application.properties', 'BookingController.java'],
       predict: B('If you open `/bookings` several times, which metric finds out: one of the club, or one of Boot?', 'Si abrís `/bookings` varias veces, ¿qué métrica se entera: una del club, o una de Boot?'),
       scene: 2,
+      beside: { scene: 2 },
       app: true,
       see: [
         T('The port, when it starts.', 'El puerto, al arrancar.', "INFO  TomcatWebServer: Tomcat started on port(s): 18100 (http) with context path ''"),
-        W('The two bookings with which the club starts.', 'Las dos reservas con las que arranca el club.', '/bookings', { text: '[{"id":1,"memberId":1,"court":2},{"id":2,"memberId":3,"court":1}]' }),
+        W('The two bookings that the club starts with.', 'Las dos reservas con las que arranca el club.', '/bookings', { text: '[{"id":1,"memberId":1,"court":2},{"id":2,"memberId":3,"court":1}]' }),
         W('The gauge: there are two.', 'El medidor: hay dos.', '/actuator/metrics/club.bookings.now', { text: '"measurements":[{"statistic":"VALUE","value":2.0}]' }),
         W('The counter does not exist yet: you looked at the bookings, but made none.', 'El contador todavía no existe: miraste las reservas, pero no hiciste ninguna.', '/actuator/metrics/club.bookings.made', { status: 404 }),
         W('How many times you opened `/bookings`, in `COUNT`. Open it again, and come back here.', 'Cuántas veces abriste `/bookings`, en `COUNT`. Abrilo otra vez, y volvé acá.', '/actuator/metrics/http.server.requests?tag=uri:/bookings', { text: ['"name":"http.server.requests"', '"statistic":"COUNT"', '"statistic":"TOTAL_TIME"'] }),
@@ -253,7 +258,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       2,
       B('What there is now can go down, and that is for a gauge. In `upAndDown`, after cancelling, `now` went from 3.0 to 2.0 and `made` stayed at 1.0.', 'Lo que hay ahora puede bajar, y eso es de un medidor. En `upAndDown`, después de cancelar, `now` pasó de 3.0 a 2.0 y `made` se quedó en 1.0.'),
       [
-        B('A counter only goes up: subtracting is not one of the things that it knows how to do. It tells what happened, not what is left.', 'Un contador solo sube: restar no es algo que sepa hacer. Cuenta lo que pasó, no lo que queda.'),
+        B('A counter is for what only goes up: Micrometer asks for positive amounts. `increment(-1)` subtracts without an error, but whoever reads a counter trusts that it never goes down.', 'Un contador es para lo que solo sube: Micrometer pide montos positivos. `increment(-1)` resta sin dar error, pero quien lee un contador confía en que nunca baja.'),
         B('That `COUNT` is the number of measurements. A cancellation does not take any away, and the bookings of the startup were never measured.', 'Ese `COUNT` es la cantidad de mediciones. Una cancelación no saca ninguna, y las reservas del arranque nunca se midieron.'),
         null,
       ],
@@ -275,7 +280,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       B('The filter leaves only the counters that have that tag, and the endpoint adds those. Without the filter it adds the two, and answers 3.0.', 'El filtro deja solo los contadores que tienen esa etiqueta, y el endpoint suma esos. Sin el filtro suma los dos, y contesta 3.0.'),
       [
         null,
-        B('That is the answer without the filter. What goes after the question mark chooses which counters take part.', 'Esa es la respuesta sin el filtro. Lo que va después del signo de pregunta elige qué contadores participan.'),
+        B('That is the answer without the filter. What goes after the question mark chooses which counters take part.', 'Esa es la response sin el filtro. Lo que va después del signo de pregunta elige qué contadores participan.'),
         B('Sharing the name is the normal thing with tags. The 404 came with court 9, which had no counter.', 'Compartir el nombre es lo normal con las etiquetas. El 404 salió con la cancha 9, que no tenía ningún contador.'),
       ],
       tip(
@@ -295,7 +300,7 @@ SPRING_LESSON('custom-metrics', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       1,
       B('The line that asks the registry for the counter is inside `book`, and nobody booked yet. The gauge is registered in the constructor, so it is there from the startup.', 'La línea que le pide el contador al registry está adentro de `book`, y todavía no reservó nadie. El medidor se registra en el constructor, así que está desde el arranque.'),
       [
-        B('In `readsCounter` the total was read without any filter. The tag serves to split, it is not an obligation.', 'En `readsCounter` se leyó el total sin ningún filtro. La etiqueta sirve para partir, no es una obligación.'),
+        B('In `readsCounter` the total was read without any filter. The tag lets you split the total; you do not have to use it.', 'En `readsCounter` se leyó el total sin ningún filtro. La etiqueta sirve para partir, no es una obligación.'),
         null,
         B('What is exposed is the whole `metrics` endpoint. If it were not, the gauge would not answer either.', 'Lo que se expone es el endpoint `metrics` entero. Si no lo estuviera, tampoco contestaría el medidor.'),
       ],

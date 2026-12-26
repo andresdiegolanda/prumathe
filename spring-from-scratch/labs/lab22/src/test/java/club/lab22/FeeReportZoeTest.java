@@ -12,9 +12,9 @@ class FeeReportZoeTest {
     @Autowired
     FeeReport report;
 
-    /** Another recipe, so another context. */
+    /** Another configuration, so another context. */
     @Test
-    void otherRecipe() {
+    void otherConfiguration() {
         System.out.println("Owed: " + report.owed());
 
         assertEquals(10, report.owed());

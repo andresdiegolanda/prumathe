@@ -11,7 +11,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('The club collects its fees by card or in cash. The configuration has two recipes, and both give a bean of the type `PaymentChannel`.', 'El club cobra las cuotas con tarjeta o en efectivo. La configuración tiene dos recetas, y las dos dan un bean del tipo `PaymentChannel`.', { go: ['PaymentChannel', 'config', 'slot-card', 'green'], add: [['bean', 'card', 340, 140, 130, 'cardChannel', 'PaymentChannel'], ['bean', 'cash', 340, 262, 130, 'cashChannel', 'PaymentChannel']], mark: ['config:2', 'config:4'], at: 'config' }),
         M('`FeeService` asks for one `PaymentChannel` in its constructor. It does not say which one.', '`FeeService` pide un `PaymentChannel` en su constructor. No dice cuál.', { go: ['PaymentChannel', 'fee:3', 'slot-fee', 'orange'], mark: ['fee:3'], at: 'slot-fee' }),
         M('The container looks for beans of that type, and finds two. Both fit: they are two candidates for one place.', 'El contenedor busca beans de ese tipo, y encuentra dos. Los dos sirven: son dos candidatos para un lugar.', { add: [['arrow', 473, 168, 521, 214, 'green', true], ['arrow', 473, 290, 521, 244, 'green', true]], mark: ['card', 'cash'], at: 'slot-fee' }),
-        M('It does not choose for you. The context does not start, and the error says how many it found and what they are called.', 'No elige por vos. El contexto no arranca, y el error dice cuántos encontró y cómo se llaman.', { add: [['cross', 498, 229, 12]], mark: ['out:1', 'out:2'], at: 'out' }),
+        M('It does not choose for you. The context does not start, and the error says how many it found and what they are called.', 'No elige por vos. El contexto no arranca, y el error dice cuántos encontró y cómo se llaman.', { add: [['cross', 498, 229, 12], ['card', 35, 362, 265, 48, 'NoUniqueBeanDefinitionException', 'found 2: cardChannel,cashChannel', 'red']], mark: ['card', 'cash'], at: [302, 386] }),
       ],
       B('The problem is not having two beans of a type: it is asking for one without saying which. If nobody asked for a `PaymentChannel`, this configuration would start.', 'El problema no es tener dos beans de un tipo: es pedir uno sin decir cuál. Si nadie pidiera un `PaymentChannel`, esta configuración arrancaría.'),
     ),
@@ -45,7 +45,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
     if (step === 0) {
       const how = k.value('how', 'two'), touched = k.state.how !== undefined, one = how === 'one';
-      let s = k.heading(title, one ? t('With one candidate there is nothing to choose.', 'Con un candidato no hay nada que elegir.') : t('Two beans fit, and Spring does not guess.', 'Dos beans sirven, y Spring no adivina.')) + k.moment('start');
+      let s = k.heading(title, one ? t('With one candidate there is nothing to choose.', 'Con un candidato no hay nada que elegir.') : t('Two beans of one type, and one place for them.', 'Dos beans de un tipo, y un solo lugar para ellos.')) + k.moment('start');
       s += k.container('container', 325, 108, 400, 236, 'ApplicationContext', one ? {} : { state: 'off', info: t('This context does not get to start.', 'Este contexto no llega a arrancar.') });
       s += k.code('config', 35, 96, 265, 'ClubConfig.java', recipe, {
         off: one ? [3, 4] : [],
@@ -68,8 +68,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         s += k.inject(473, 168, 522, 222);
       } else {
         s += k.bean('slot-fee', 525, 201, 192, 'feeService', t('which one?', '¿cuál?'), { state: 'ghost', info: t('The service that is about to be created. It needs one channel.', 'El servicio que está por crearse. Necesita un canal.') });
-        if (touched) s += k.arrow(473, 168, 521, 214, C.green, true) + k.arrow(473, 290, 521, 244, C.green, true) + k.cross(498, 229, 12);
-        s += k.output('out', 35, 360, 265, 'TERMINAL', ['NoUniqueBeanDefinitionException', 'found 2: cardChannel,cashChannel'], { info: t('The exception with which the startup fails, and the end of its message.', 'La excepción con la que falla el arranque, y el final de su mensaje.') });
+        if (touched) s += k.arrow(473, 168, 521, 214, C.green, true) + k.arrow(473, 290, 521, 244, C.green, true) + k.cross(498, 229, 12) + k.box(35, 362, 265, 48, 'NoUniqueBeanDefinitionException', 'found 2: cardChannel,cashChannel', C.red, 'out', t('The exception with which the startup fails, and the end of its message.', 'La excepción con la que falla el arranque, y el final de su mensaje.'));
       }
       k.toggle('how', 'Beans of the type', 'Beans del tipo', [['two', 'Two', 'Dos'], ['one', 'One', 'Uno']], how);
       return s;
@@ -83,7 +82,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.code('config', 35, 96, 265, 'ClubConfig.java', recipe, { info: t('The same configuration: two beans of one type, and no preferred one.', 'La misma configuración: dos beans de un tipo, y ningún preferido.') });
       s += k.code('name', 35, 212, 265, 'FeeServiceByName.java', ['FeeServiceByName(', `    PaymentChannel ${named})`], {
         mark: touched ? [2] : [],
-        info: t('It has no annotation: what counts is how its parameter is called.', 'No tiene ninguna anotación: lo que cuenta es cómo se llama su parámetro.'),
+        info: t('It has no annotation: what counts is the name of its parameter.', 'No tiene ninguna anotación: lo que cuenta es cómo se llama su parámetro.'),
       });
       s += k.code('qualifier', 35, 294, 265, 'FeeServiceByQualifier.java', ['FeeServiceByQualifier(', '    @Qualifier("cashChannel")', '    PaymentChannel channel)'], {
         info: t('The annotation says which one. The parameter can be called anything.', 'La anotación dice cuál. El parámetro se puede llamar de cualquier manera.'),
@@ -92,7 +91,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.bean('card', 340, 140, 130, 'cardChannel', 'PaymentChannel', { info: cardInfo });
       s += k.bean('cash', 340, 228, 130, 'cashChannel', 'PaymentChannel', { info: cashInfo });
       if (touched) {
-        s += k.bean('by-name', 525, 180, 192, 'feeServiceByName', 'FeeServiceByName', { info: t('It received the bean that is called like its parameter.', 'Recibió el bean que se llama como su parámetro.') });
+        s += k.bean('by-name', 525, 180, 192, 'feeServiceByName', 'FeeServiceByName', { info: t('It received the bean that has the name of its parameter.', 'Recibió el bean que se llama como su parámetro.') });
         s += k.bean('by-qualifier', 525, 264, 192, 'feeServiceByQualifier', 'FeeServiceByQualifier', { info: t('It received the bean that its qualifier names.', 'Recibió el de su calificador.') });
         s += (card ? k.inject(473, 168, 522, 206) : k.inject(473, 246, 522, 210)) + k.inject(473, 266, 522, 290);
       } else {
@@ -117,7 +116,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         1: t('The beans of the type that was asked for: here, two.', 'Los beans del tipo que se pidió: acá, dos.'),
         2: t('If there is a qualifier, only the beans that have it are left.', 'Si hay un calificador, quedan solo los que lo tienen.'),
         3: t('If several are left, the preferred one.', 'Si quedan varios, el preferido.'),
-        4: t('If there is no preferred one, the one that is called like the parameter.', 'Si no hay un preferido, el que se llama como el parámetro.'),
+        4: t('If there is no preferred one, the bean with the name of the parameter.', 'Si no hay un preferido, el que se llama como el parámetro.'),
       },
     });
     s += k.line(303, 147, 322, 147, C.orange);
@@ -145,7 +144,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
 
   lab: [
     {
-      title: B('Two beans, and no way to choose', 'Dos beans, y nada con qué elegir'),
+      title: B('Two beans of one type', 'Dos beans de un tipo'),
       text: B('Open `ClubConfig`: its two methods return a `PaymentChannel`. The experiment gives the container that configuration and the class `FeeService`, which asks for one.', 'Abrí `ClubConfig`: sus dos métodos devuelven un `PaymentChannel`. El experimento le da al contenedor esa configuración y la clase `FeeService`, que pide uno.'),
       open: ['ClubConfig.java', 'FeeService.java'],
       predict: B('Which channel will it receive: the first one declared, the last one, or neither?', '¿Qué canal va a recibir: el primero que se declara, el último, o ninguno?'),
@@ -163,7 +162,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 1,
       run: 'byName',
       see: [T('Yes. The parameter is called `cashChannel`, and the service collects in cash.', 'Sí. El parámetro se llama `cashChannel`, y el servicio cobra en efectivo.', 'Ana pays 30 in cash')],
-      why: B('With two candidates and nothing else to choose with, the container looks for the one that is called like the parameter. It is its last resort before failing.', 'Con dos candidatos y nada más con qué elegir, el contenedor busca el que se llama como el parámetro. Es su último recurso antes de fallar.'),
+      why: B('With two candidates and nothing else to choose with, the container looks for the bean with the same name as the parameter. It is its last resort before failing.', 'Con dos candidatos y nada más con qué elegir, el contenedor busca el que se llama como el parámetro. Es su último recurso antes de fallar.'),
       limit: B('It works, but nothing in the code says that this name matters. Whoever renames the parameter does not know what they are breaking.', 'Funciona, pero nada en el código dice que ese nombre importa. Quien renombra el parámetro no sabe lo que está rompiendo.'),
       change: {
         text: B('In the constructor of `FeeServiceByName`, call the parameter `channel`, write `this.channel = channel` and run it again.', 'En el constructor de `FeeServiceByName`, llamá `channel` al parámetro, escribí `this.channel = channel` y volvé a correr.'),
@@ -173,13 +172,13 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('A preferred bean', 'Un bean preferido'),
-      text: B('`PrimaryConfig` has the same two beans, with `@Primary` on `cardChannel`. The experiment uses it with `FeeService`, which did not start in the first step.', '`PrimaryConfig` tiene los mismos dos beans, con `@Primary` en `cardChannel`. El experimento la usa con `FeeService`, el que no arrancaba.'),
+      text: B('`PrimaryConfig` has the same two beans, with `@Primary` on `cardChannel`. The experiment uses it with `FeeService`, which did not start in the first step. Then it asks the container for a `PaymentChannel` with `getBean`, by type.', '`PrimaryConfig` tiene los mismos dos beans, con `@Primary` en `cardChannel`. El experimento la usa con `FeeService`, el que no arrancaba. Después le pide al contenedor un `PaymentChannel` con `getBean`, por tipo.'),
       open: ['PrimaryConfig.java', 'FeeService.java'],
       predict: B('What has to change in `FeeService` for it to start?', '¿Qué tiene que cambiar en `FeeService` para que arranque?'),
       scene: 2,
       run: 'withPrimary',
-      see: [T('Nothing. It starts, and collects by card.', 'Nada. Arranca, y cobra con tarjeta.', 'Ana pays 30 by card')],
-      why: B('`@Primary` goes on the bean, not on the class that asks. Between several candidates, the container gives the preferred one.', '`@Primary` va en el bean, no en quien pide. Entre varios candidatos, el contenedor da el preferido.'),
+      see: [T('Nothing. It starts, and collects by card. `getBean` gives the card too.', 'Nada. Arranca, y cobra con tarjeta. `getBean` también da la tarjeta.', 'Ana pays 30 by card', 'getBean gives: CardChannel')],
+      why: B('`@Primary` goes on the bean, not on the class that asks. Between several candidates, the container gives the preferred one, and `getBean` by type follows the same rule.', '`@Primary` va en el bean, no en quien pide. Entre varios candidatos, el contenedor da el preferido, y `getBean` por tipo sigue la misma regla.'),
       limit: B('It decides for every class that asks for a `PaymentChannel` and says nothing else, including the ones that somebody writes tomorrow.', 'Decide por todas las clases que piden un `PaymentChannel` y no dicen nada más, incluidas las que alguien escriba mañana.'),
       change: {
         text: B('In `PrimaryConfig`, write `@Primary` also on `cashChannel` and run it again.', 'En `PrimaryConfig`, escribí `@Primary` también en `cashChannel` y volvé a correr.'),
@@ -216,7 +215,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('The preferred one against the qualifier', 'El preferido contra el calificador'),
-      text: B('The last crossing: the configuration prefers the card, and the service asks for the cash with its qualifier. In your IDE, put a breakpoint on the `println` of this method, run it with Debug and open `service`.', 'El último cruce: la configuración prefiere la tarjeta, y el servicio pide el efectivo con su calificador. En tu IDE, poné un breakpoint en el `println` de este método, correlo con Debug y abrí `service`.'),
+      text: B('The last combination: the configuration prefers the card, and the service asks for the cash with its qualifier. In your IDE, put a breakpoint on the `println` of this method, run it with Debug and open `service`.', 'El último cruce: la configuración prefiere la tarjeta, y el servicio pide el efectivo con su calificador. En tu IDE, poné un breakpoint en el `println` de este método, correlo con Debug y abrí `service`.'),
       open: ['PrimaryConfig.java', 'FeeServiceByQualifier.java', 'TwoCandidatesTest.java'],
       predict: B('`@Primary` won against the name. Will it also win against `@Qualifier`?', '`@Primary` le ganó al nombre. ¿También le va a ganar a `@Qualifier`?'),
       scene: 2,
@@ -255,7 +254,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'primary',
       short: B('The annotation of the bean that is preferred when several candidates of a type are left.', 'La anotación del bean que se prefiere cuando quedan varios candidatos de un tipo.'),
-      more: B('It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. If two candidates have it, the context does not start.', 'Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. Si la tienen dos candidatos, el contexto no arranca.'),
+      more: B('It goes on the `@Bean` method or on the class with its stereotype, not on the class that asks. `getBean` by type also gives that bean. If two candidates have it, the container cannot choose.', 'Va en el método `@Bean` o en la clase con su stereotype, no en quien pide. `getBean` por tipo también da ese bean. Si la tienen dos candidatos, el contenedor no puede elegir.'),
       match: { en: ['@Primary', 'preferred bean'], es: ['@Primary', 'bean preferido'] },
       see: ['qualifier', 'autowired'],
       scene: 2,
@@ -271,7 +270,7 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('The context starts, and it fails when a fee is collected', 'El contexto arranca, y falla al cobrar una cuota'),
       ],
       1,
-      B('The search is by type, and both fit. Without a qualifier, a preferred bean or a name that matches, Spring throws a `NoUniqueBeanDefinitionException` at startup.', 'La búsqueda es por tipo, y los dos sirven. Sin un calificador, un bean preferido o un nombre que coincida, Spring tira una `NoUniqueBeanDefinitionException` al arrancar.'),
+      B('The search is by type, and both fit. Without a qualifier, a preferred bean or a name that matches, Spring throws a `NoUniqueBeanDefinitionException` at startup.', 'La búsqueda es por tipo, y los dos sirven. Sin un calificador, un bean preferido o un nombre que coincida, Spring lanza una `NoUniqueBeanDefinitionException` al arrancar.'),
       [
         B('The order of the recipes is not a way of choosing: in the experiment `twoCandidates` the card came first, and it was not given.', 'El orden de las recetas no es una manera de elegir: en el experimento `twoCandidates` la tarjeta estaba primera, y no la recibió.'),
         null,
@@ -302,14 +301,14 @@ SPRING_LESSON('two-candidates', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         2,
         at('In the bar of the club there is coffee and tea. A sign says: if nobody says anything, coffee.', 'En la cantina del club hay café y té. Un cartel dice: si nadie dice nada, café.', { bar: P.L(330, 50, 270, 90), c: P.R(350, 82, ['coffee', 'café'], 'gold', 100), d: P.R(480, 82, ['tea', 'té'], '', 100), sign: P.X(400, 70, ['the usual', 'lo de siempre'], 'dim') }),
         at('Bruno sits down and says nothing: coffee. Ana writes on her order: tea.', 'Bruno se sienta y no dice nada: café. Ana escribe en su pedido: té.', { bruno: P.B(30, 35, 170, 46, 'Bruno', '', '...'), ana: P.B(30, 110, 170, 46, 'Ana', 'hot', ['tea', 'té']), ...P.Q(['Does the sign matter for Ana?', '¿El cartel cuenta para Ana?'], 'hot', 205) }),
-        at('No: with her order, tea is the only thing left to serve. The sign is the preferred bean, and the order of Ana is the qualifier.', 'No: con su pedido, lo único que queda para servir es el té. El cartel es el bean preferido, y el pedido de Ana es el calificador.', { a: P.A(206, 133, 474, 108, 'hot'), c: P.R(350, 82, ['coffee', 'café'], 'dim', 100), d: P.R(480, 82, ['tea', 'té'], 'ok', 100), ...P.Q(['who says it does not need the sign', 'quien lo dice no necesita el cartel'], 'ok', 205) }),
+        at('No: with her order, tea is the only thing left to serve. The sign is the preferred bean, and the order of Ana is the qualifier.', 'No: con su pedido, lo único que queda para servir es el té. El cartel es el bean preferido, y el pedido de Ana es el calificador.', { a: P.A(206, 133, 474, 108, 'hot'), c: P.R(350, 82, ['coffee', 'café'], 'dim', 100), d: P.R(480, 82, ['tea', 'té'], 'ok', 100), ...P.Q(['Ana said it: no need for the sign', 'quien lo dice no necesita el cartel'], 'ok', 205) }),
       ),
     ),
     Q(
       B('`cardChannel` has `@Primary`. Another service asks for `PaymentChannel cashChannel` in its constructor, with no annotation. What does it receive?', '`cardChannel` tiene `@Primary`. Otro servicio pide `PaymentChannel cashChannel` en su constructor, sin ninguna anotación. ¿Qué recibe?'),
       [
         B('The card, because the name is looked at last', 'La tarjeta, porque el nombre se mira al final'),
-        B('The cash, because the parameter is called like that bean', 'El efectivo, porque el parámetro se llama como ese bean'),
+        B('The cash, because the parameter has the name of that bean', 'El efectivo, porque el parámetro se llama como ese bean'),
         B('The cash, because the one who asks always has the last word', 'El efectivo, porque quien pide siempre tiene la última palabra'),
       ],
       0,
@@ -345,37 +344,37 @@ window.SPRING_CODE['two-candidates'] = {
   "withPrimary": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
    "from": 49,
-   "to": 60,
-   "text": "/** The configuration marks one of the two, and FeeService stays as it was. */\n@Test\n@Order(3)\nvoid withPrimary() {\n    try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeService.class)) {\n        String line = context.getBean(FeeService.class).charge(FEE);\n\n        System.out.println(line);\n\n        assertEquals(\"Ana pays 30 by card\", line);\n    }\n}"
+   "to": 63,
+   "text": "/** The configuration marks one of the two. FeeService stays as it was, and getBean follows the mark too. */\n@Test\n@Order(3)\nvoid withPrimary() {\n    try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeService.class)) {\n        String line = context.getBean(FeeService.class).charge(FEE);\n        PaymentChannel channel = context.getBean(PaymentChannel.class);\n\n        System.out.println(line);\n        System.out.println(\"getBean gives: \" + channel.getClass().getSimpleName());\n\n        assertEquals(\"Ana pays 30 by card\", line);\n        assertEquals(CardChannel.class, channel.getClass());\n    }\n}"
   },
   "twoPrimaries": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "from": 62,
-   "to": 73,
+   "from": 65,
+   "to": 76,
    "text": "/** Two preferred beans are again two candidates. */\n@Test\n@Order(4)\nvoid twoPrimaries() {\n    Throwable reason = whyItDoesNotStart(TwoPrimariesConfig.class, FeeService.class);\n\n    System.out.println(reason.getClass().getSimpleName());\n    System.out.println(reason.getMessage());\n\n    assertEquals(NoUniqueBeanDefinitionException.class, reason.getClass());\n    assertTrue(reason.getMessage().contains(\"more than one 'primary' bean found\"));\n}"
   },
   "primaryAndName": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "from": 75,
-   "to": 86,
+   "from": 78,
+   "to": 89,
    "text": "/** The parameter names the cash, and the configuration prefers the card. */\n@Test\n@Order(5)\nvoid primaryAndName() {\n    try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByName.class)) {\n        String line = context.getBean(FeeServiceByName.class).charge(FEE);\n\n        System.out.println(line);\n\n        assertEquals(\"Ana pays 30 by card\", line);\n    }\n}"
   },
   "withQualifier": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "from": 88,
-   "to": 99,
+   "from": 91,
+   "to": 102,
    "text": "/** The service asks for the cash with a qualifier. */\n@Test\n@Order(6)\nvoid withQualifier() {\n    try (var context = new AnnotationConfigApplicationContext(ClubConfig.class, FeeServiceByQualifier.class)) {\n        String line = context.getBean(FeeServiceByQualifier.class).charge(FEE);\n\n        System.out.println(line);\n\n        assertEquals(\"Ana pays 30 in cash\", line);\n    }\n}"
   },
   "unknownQualifier": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "from": 101,
-   "to": 110,
+   "from": 104,
+   "to": 113,
    "text": "/** A qualifier that no bean has: there is a preferred bean, and it is not used. */\n@Test\n@Order(7)\nvoid unknownQualifier() {\n    Throwable reason = whyItDoesNotStart(PrimaryConfig.class, FeeServiceByTransfer.class);\n\n    System.out.println(reason.getClass().getSimpleName());\n\n    assertEquals(NoSuchBeanDefinitionException.class, reason.getClass());\n}"
   },
   "primaryAndQualifier": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "from": 112,
-   "to": 125,
+   "from": 115,
+   "to": 128,
    "text": "/** The service asks for the cash with a qualifier, and the configuration prefers the card. */\n@Test\n@Order(8)\nvoid primaryAndQualifier() {\n    try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByQualifier.class)) {\n        FeeServiceByQualifier service = context.getBean(FeeServiceByQualifier.class);\n        String line = service.charge(FEE);\n\n        System.out.println(line);\n\n        assertEquals(\"Ana pays 30 in cash\", line);\n        assertEquals(CashChannel.class, service.channel().getClass());\n    }\n}"
   }
  },
@@ -402,7 +401,7 @@ window.SPRING_CODE['two-candidates'] = {
   },
   "TwoCandidatesTest.java": {
    "file": "lab11/src/test/java/club/lab11/TwoCandidatesTest.java",
-   "text": "package club.lab11;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.NoSuchBeanDefinitionException;\nimport org.springframework.beans.factory.NoUniqueBeanDefinitionException;\nimport org.springframework.beans.factory.UnsatisfiedDependencyException;\nimport org.springframework.beans.factory.annotation.Qualifier;\nimport org.springframework.context.annotation.AnnotationConfigApplicationContext;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.context.annotation.Primary;\nimport org.springframework.stereotype.Service;\n\nclass TwoCandidatesTest {\n\n    private static final Fee FEE = new Fee(\"Ana\", 30);\n\n    /** Two beans of the type, and nothing to choose with: the context does not start. */\n    @Test\n    @Order(1)\n    void twoCandidates() {\n        Throwable reason = whyItDoesNotStart(ClubConfig.class, FeeService.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n        System.out.println(reason.getMessage());\n\n        assertEquals(NoUniqueBeanDefinitionException.class, reason.getClass());\n        assertTrue(reason.getMessage().endsWith(\"found 2: cardChannel,cashChannel\"));\n    }\n\n    /** The parameter is called cashChannel, like one of the two beans. */\n    @Test\n    @Order(2)\n    void byName() {\n        try (var context = new AnnotationConfigApplicationContext(ClubConfig.class, FeeServiceByName.class)) {\n            String line = context.getBean(FeeServiceByName.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n        }\n    }\n\n    /** The configuration marks one of the two, and FeeService stays as it was. */\n    @Test\n    @Order(3)\n    void withPrimary() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeService.class)) {\n            String line = context.getBean(FeeService.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 by card\", line);\n        }\n    }\n\n    /** Two preferred beans are again two candidates. */\n    @Test\n    @Order(4)\n    void twoPrimaries() {\n        Throwable reason = whyItDoesNotStart(TwoPrimariesConfig.class, FeeService.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n        System.out.println(reason.getMessage());\n\n        assertEquals(NoUniqueBeanDefinitionException.class, reason.getClass());\n        assertTrue(reason.getMessage().contains(\"more than one 'primary' bean found\"));\n    }\n\n    /** The parameter names the cash, and the configuration prefers the card. */\n    @Test\n    @Order(5)\n    void primaryAndName() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByName.class)) {\n            String line = context.getBean(FeeServiceByName.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 by card\", line);\n        }\n    }\n\n    /** The service asks for the cash with a qualifier. */\n    @Test\n    @Order(6)\n    void withQualifier() {\n        try (var context = new AnnotationConfigApplicationContext(ClubConfig.class, FeeServiceByQualifier.class)) {\n            String line = context.getBean(FeeServiceByQualifier.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n        }\n    }\n\n    /** A qualifier that no bean has: there is a preferred bean, and it is not used. */\n    @Test\n    @Order(7)\n    void unknownQualifier() {\n        Throwable reason = whyItDoesNotStart(PrimaryConfig.class, FeeServiceByTransfer.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n\n        assertEquals(NoSuchBeanDefinitionException.class, reason.getClass());\n    }\n\n    /** The service asks for the cash with a qualifier, and the configuration prefers the card. */\n    @Test\n    @Order(8)\n    void primaryAndQualifier() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByQualifier.class)) {\n            FeeServiceByQualifier service = context.getBean(FeeServiceByQualifier.class);\n            String line = service.charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n            assertEquals(CashChannel.class, service.channel().getClass());\n        }\n    }\n\n    /** Starts a context that has to fail, and returns the cause: what happened at the injection. */\n    private static Throwable whyItDoesNotStart(Class<?>... classes) {\n        return assertThrows(UnsatisfiedDependencyException.class,\n                () -> new AnnotationConfigApplicationContext(classes)).getCause();\n    }\n\n    /** PrimaryConfig with a second @Primary. */\n    @Configuration\n    static class TwoPrimariesConfig {\n\n        @Bean\n        @Primary\n        PaymentChannel cardChannel() {\n            return new CardChannel();\n        }\n\n        @Bean\n        @Primary\n        PaymentChannel cashChannel() {\n            return new CashChannel();\n        }\n    }\n\n    /** FeeServiceByQualifier with a value that no bean has. */\n    @Service\n    static class FeeServiceByTransfer {\n\n        FeeServiceByTransfer(@Qualifier(\"transferChannel\") PaymentChannel channel) {\n        }\n    }\n}\n"
+   "text": "package club.lab11;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.junit.jupiter.api.Assertions.assertThrows;\nimport static org.junit.jupiter.api.Assertions.assertTrue;\n\nimport org.junit.jupiter.api.Order;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.NoSuchBeanDefinitionException;\nimport org.springframework.beans.factory.NoUniqueBeanDefinitionException;\nimport org.springframework.beans.factory.UnsatisfiedDependencyException;\nimport org.springframework.beans.factory.annotation.Qualifier;\nimport org.springframework.context.annotation.AnnotationConfigApplicationContext;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.context.annotation.Primary;\nimport org.springframework.stereotype.Service;\n\nclass TwoCandidatesTest {\n\n    private static final Fee FEE = new Fee(\"Ana\", 30);\n\n    /** Two beans of the type, and nothing to choose with: the context does not start. */\n    @Test\n    @Order(1)\n    void twoCandidates() {\n        Throwable reason = whyItDoesNotStart(ClubConfig.class, FeeService.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n        System.out.println(reason.getMessage());\n\n        assertEquals(NoUniqueBeanDefinitionException.class, reason.getClass());\n        assertTrue(reason.getMessage().endsWith(\"found 2: cardChannel,cashChannel\"));\n    }\n\n    /** The parameter is called cashChannel, like one of the two beans. */\n    @Test\n    @Order(2)\n    void byName() {\n        try (var context = new AnnotationConfigApplicationContext(ClubConfig.class, FeeServiceByName.class)) {\n            String line = context.getBean(FeeServiceByName.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n        }\n    }\n\n    /** The configuration marks one of the two. FeeService stays as it was, and getBean follows the mark too. */\n    @Test\n    @Order(3)\n    void withPrimary() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeService.class)) {\n            String line = context.getBean(FeeService.class).charge(FEE);\n            PaymentChannel channel = context.getBean(PaymentChannel.class);\n\n            System.out.println(line);\n            System.out.println(\"getBean gives: \" + channel.getClass().getSimpleName());\n\n            assertEquals(\"Ana pays 30 by card\", line);\n            assertEquals(CardChannel.class, channel.getClass());\n        }\n    }\n\n    /** Two preferred beans are again two candidates. */\n    @Test\n    @Order(4)\n    void twoPrimaries() {\n        Throwable reason = whyItDoesNotStart(TwoPrimariesConfig.class, FeeService.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n        System.out.println(reason.getMessage());\n\n        assertEquals(NoUniqueBeanDefinitionException.class, reason.getClass());\n        assertTrue(reason.getMessage().contains(\"more than one 'primary' bean found\"));\n    }\n\n    /** The parameter names the cash, and the configuration prefers the card. */\n    @Test\n    @Order(5)\n    void primaryAndName() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByName.class)) {\n            String line = context.getBean(FeeServiceByName.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 by card\", line);\n        }\n    }\n\n    /** The service asks for the cash with a qualifier. */\n    @Test\n    @Order(6)\n    void withQualifier() {\n        try (var context = new AnnotationConfigApplicationContext(ClubConfig.class, FeeServiceByQualifier.class)) {\n            String line = context.getBean(FeeServiceByQualifier.class).charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n        }\n    }\n\n    /** A qualifier that no bean has: there is a preferred bean, and it is not used. */\n    @Test\n    @Order(7)\n    void unknownQualifier() {\n        Throwable reason = whyItDoesNotStart(PrimaryConfig.class, FeeServiceByTransfer.class);\n\n        System.out.println(reason.getClass().getSimpleName());\n\n        assertEquals(NoSuchBeanDefinitionException.class, reason.getClass());\n    }\n\n    /** The service asks for the cash with a qualifier, and the configuration prefers the card. */\n    @Test\n    @Order(8)\n    void primaryAndQualifier() {\n        try (var context = new AnnotationConfigApplicationContext(PrimaryConfig.class, FeeServiceByQualifier.class)) {\n            FeeServiceByQualifier service = context.getBean(FeeServiceByQualifier.class);\n            String line = service.charge(FEE);\n\n            System.out.println(line);\n\n            assertEquals(\"Ana pays 30 in cash\", line);\n            assertEquals(CashChannel.class, service.channel().getClass());\n        }\n    }\n\n    /** Starts a context that has to fail, and returns the cause: what happened at the injection. */\n    private static Throwable whyItDoesNotStart(Class<?>... classes) {\n        return assertThrows(UnsatisfiedDependencyException.class,\n                () -> new AnnotationConfigApplicationContext(classes)).getCause();\n    }\n\n    /** PrimaryConfig with a second @Primary. */\n    @Configuration\n    static class TwoPrimariesConfig {\n\n        @Bean\n        @Primary\n        PaymentChannel cardChannel() {\n            return new CardChannel();\n        }\n\n        @Bean\n        @Primary\n        PaymentChannel cashChannel() {\n            return new CashChannel();\n        }\n    }\n\n    /** FeeServiceByQualifier with a value that no bean has. */\n    @Service\n    static class FeeServiceByTransfer {\n\n        FeeServiceByTransfer(@Qualifier(\"transferChannel\") PaymentChannel channel) {\n        }\n    }\n}\n"
   }
  },
  "names": {

@@ -2,6 +2,33 @@
 
 What was run, on what, and what was not. A drawing is illustrative: what a lab claims is proved by its experiment. / Qué se corrió, sobre qué, y qué no. Un dibujo es ilustrativo: lo que afirma un laboratorio lo prueba su experimento.
 
+## 1.0.0, 26 December 2026 / 26 de diciembre de 2026
+
+The 58 lessons, the big picture and the page "What Spring is". The review of this version, with what was corrected and what was not, is in [`reviews/`](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md). / Las 58 lecciones, el panorama y la página «Qué es Spring». La revisión de esta versión, con lo que se corrigió y lo que no, está en [`reviews/`](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md).
+
+**Platform / Plataforma.** The one of 0.1.0: Windows 11, Node 24.11, Docker Engine 29.1 with Compose 2.40, Linux x86 containers, Chrome 159. Kit 0.1.0: Spring Boot 2.5.15, Spring Framework 5.3.27, Java 17. / La de la 0.1.0.
+
+**Run / Ejecutado**
+
+- `npm run build` and `npm run check`, whole: 174 scenes with 685 beats, drawn in the four skins and the two languages, with 353 states of their controls; 379 lab steps, 364 with an experiment of the kit; 174 questions with their tips; 168 terms; the big picture, with 27 pieces, 14 journeys, 113 stops and 10 magnifiers of 42 steps. / `npm run build` y `npm run check`, enteros.
+- `npm run test:labs`, with Docker, lesson by lesson over the final texts: the 58 lessons, 500 runs, 1,297 quoted lines found in the real output and 22 addresses of an application visited, with no failure. The steps with `deps`, `package` and `runjar` among them. / Con Docker, lección por lección sobre los textos finales: las 58 lecciones, 500 corridas, 1.297 líneas citadas encontradas en la salida real y 22 direcciones de una aplicación visitadas, sin ninguna falla. Entre ellas, los pasos con `deps`, `package` y `runjar`.
+- The practice of lesson 57: each of its five cases fails as it comes, with the line that the lesson quotes, and passes with its solution; with the five solutions, the whole lab passes. Wrong fixes were tried on copies of the kit, nine when it was written and ten after its review: each one fails. One case, `monthEnd`, accepts a fix that is not the one of the lesson, and its limit says so. / La práctica de la lección 57: cada uno de sus cinco casos falla como viene, con la línea que la lección cita, y pasa con su solución; con las cinco, pasa el laboratorio entero. Se probaron arreglos equivocados sobre copias del kit, nueve al escribirla y diez después de su revisión: cada uno falla. Un caso, `monthEnd`, acepta un arreglo que no es el de la lección, y su límite lo dice.
+- The changes that the steps invite to make, on a copy of the kit, when each lesson was written; and again, in most units, by the reader who reviewed it: the review says which. / Los cambios que invitan a hacer los pasos, sobre una copia del kit, al escribir cada lección; y otra vez, en la mayoría de las unidades, por quien la revisó: la revisión dice cuáles.
+- `node scripts/shots.mjs --quick`, the whole course: 18,076 views, 2,824 of them states of a control, and 399,918 texts measured, with no text out of its box, no text over another one and no bubble over the title of its drawing. / El curso entero: 18.076 vistas, 2.824 de ellas estados de un control, y 399.918 textos medidos, sin textos fuera de su caja, sin textos encimados y sin burbujas sobre el título de su dibujo.
+- The big picture: the command of each stop names an experiment that exists, which the check compares. Run with Docker: the stops of three journeys when it was made, and the 88 stops with a command of the other eleven when it was reviewed. Every stop and every step of a magnifier measured in the two languages. / El panorama: el comando de cada parada nombra un experimento que existe, y el control lo compara. Corridas con Docker: las paradas de tres recorridos al armarlo, y las 88 paradas con comando de los otros once al revisarlo. Cada parada y cada paso de una lupa, medidos en los dos idiomas.
+- From the root of the repository, `node scripts/test-visual.mjs spring-from-scratch`: the pages of the course and the pieces of the big picture. / Desde la raíz del repositorio: las páginas del curso y las piezas del panorama.
+
+**Sources / Fuentes.** Opened on 25 and 26 December 2026, each fact of a lesson against the page it comes from: the reference and the Javadoc of Spring Framework 5.3; the reference of Spring Boot 2.5, with Actuator and the Maven plugin, and its source where the reference does not reach; the reference of Spring Security 5.5 and of Spring Data JPA 2.5; the user guide of JUnit 5.7; the source and Javadoc of Micrometer 1.7. For what changed later: the release notes and migration guides of Spring Framework 6.0 to 7.1, Spring Boot 2.6 to 4.0 and Spring Security 5.7 to 7.0, and the generations that Spring publishes for each project. / Abiertas el 25 y el 26 de diciembre de 2026, cada hecho de una lección contra la página de la que sale: la referencia y el Javadoc de Spring Framework 5.3; la referencia de Spring Boot 2.5, con Actuator y el plugin de Maven, y su código donde la referencia no alcanza; la referencia de Spring Security 5.5 y la de Spring Data JPA 2.5; la guía de JUnit 5.7; el código y el Javadoc de Micrometer 1.7. Para lo que cambió después: las notas de versión y las guías de migración de Spring Framework 6.0 a 7.1, Spring Boot 2.6 a 4.0 y Spring Security 5.7 a 7.0, y las generaciones que Spring publica de cada proyecto.
+
+**Not run / No ejecutado**
+
+- The labs with a JDK 17 of the machine, without Docker: this one has another version. / Los laboratorios con un JDK 17 de la máquina, sin Docker: esta tiene otra versión.
+- The steps that ask to look in the debugger of an IDE. What they say has an assertion in the experiment. / Los pasos que piden mirar en el debugger de un IDE. Lo que dicen tiene una aserción en el experimento.
+- Linux and macOS. The suite of the workflows of the repository runs the labs on Linux: its first result is known after publishing. / Linux y macOS. La suite de los workflows del repositorio corre los laboratorios en Linux: su primer resultado se conoce después de publicar.
+- The captures of the phone, looked at one by one: a program measured them, and only a sample was looked at. / Las capturas de teléfono, miradas una por una: las midió un programa, y se miró solo una muestra.
+- The drawings with the fonts of another system. / Los dibujos con las fuentes de otro sistema.
+- The published site. / El sitio publicado.
+
 ## 0.1.0, 25 December 2026 / 25 de diciembre de 2026
 
 The engine of the course and its first two lessons, 00 and 01. / El motor del curso y sus dos primeras lecciones, 00 y 01.

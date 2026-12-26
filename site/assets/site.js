@@ -141,6 +141,22 @@
           ['big-picture.html', B('Big picture', 'Panorama'), false],
         ],
       },
+      {
+        slug: 'spring-from-scratch',
+        tech: 'Spring',
+        title: B('Spring from scratch', 'Spring desde cero'),
+        text: B(
+          'What the container does with your classes, and what each piece adds on top: beans and their life cycle, proxies and AOP, tests, JDBC and transactions, Spring Boot, JPA, REST, security and Actuator. Every experiment is a JUnit test that you run and change. The kit pins Spring Boot 2.5, a line without open source support, and the lessons say what changed later.',
+          'Qué hace el contenedor con tus clases, y qué suma cada pieza encima: los beans y su ciclo de vida, los proxies y AOP, las pruebas, JDBC y las transacciones, Spring Boot, JPA, REST, la seguridad y Actuator. Cada experimento es un test de JUnit que corrés y cambiás. El kit fija Spring Boot 2.5, una línea sin soporte open source, y las lecciones dicen qué cambió después.',
+        ),
+        stats: [B('58 lessons', '58 lecciones'), B('379 lab steps', '379 pasos de lab'), B('Spring Boot and JUnit 5', 'Spring Boot y JUnit 5')],
+        needs: B('Docker with Compose v2, or a JDK 17. An IDE that opens Maven projects, for the steps that use the debugger.', 'Docker con Compose v2, o un JDK 17. Un IDE que abra proyectos Maven, para los pasos que usan el debugger.'),
+        links: [
+          ['index.html', B('Open the course', 'Abrir el curso'), true],
+          ['what-spring-is.html', B('What it is', 'Qué es'), false],
+          ['big-picture.html', B('Big picture', 'Panorama'), false],
+        ],
+      },
     ],
     startLesson: B('Start with lesson 00', 'Empezar por la lección 00'),
     methodTitle: B('Always the same way', 'Siempre de la misma manera'),

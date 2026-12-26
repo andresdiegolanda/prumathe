@@ -24,7 +24,7 @@ class BookingServiceTest {
     @Autowired
     private ConfigurableApplicationContext context;
 
-    /** The bean of the club, the one of Boot and the property of the file: the application is here. */
+    /** The bean of the club, the bean of Boot and the property in the file: the application is here. */
     @Test
     @Order(1)
     void onlyTheAnnotation() {

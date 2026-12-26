@@ -1,0 +1,37 @@
+--- src/main/java/club/lab57/FeeService.java
+@@
+-import java.util.ArrayList;
+-import java.util.List;
+ import java.util.NoSuchElementException;
+@@
+         gateway.charge(fee.getMemberId(), fee.getAmount());
+     }
+-
+-    /** Collects all the pending fees, and returns the numbers of the ones that could not be collected. */
+-    public List<Integer> collectPending() {
+-        List<Integer> left = new ArrayList<>();
+-        for (Fee fee : fees.findByPaidFalseOrderById()) {
+-            try {
+-                collect(fee.getId());
+-            } catch (PaymentRejectedException | GatewayDownException e) {
+-                left.add(fee.getId()); // the next one may be luckier
+-            }
+-        }
+-        return left;
+-    }
+ }
+--- src/main/java/club/lab57/Treasury.java
+@@
++import java.util.ArrayList;
+ import java.util.List;
+@@
+         List<Fee> pending = fees.findByPaidFalseOrderById();
+-        List<Integer> left = feeService.collectPending();
++        List<Integer> left = new ArrayList<>();
++        for (Fee fee : pending) {
++            try {
++                feeService.collect(fee.getId());
++            } catch (PaymentRejectedException | GatewayDownException e) {
++                left.add(fee.getId()); // the next one may be luckier
++            }
++        }

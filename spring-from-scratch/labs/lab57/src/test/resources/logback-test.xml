@@ -5,6 +5,10 @@
       <pattern>%-5level %logger{0}: %msg%n</pattern>
     </encoder>
   </appender>
+  <!-- When the application does not start, Boot explains why: this one says it before, in one very long line. -->
+  <logger name="org.springframework.boot.web.servlet.context.AnnotationConfigServletWebServerApplicationContext" level="ERROR"/>
+  <!-- On a busy machine, Tomcat warns that its random numbers took a while. -->
+  <logger name="org.apache.catalina.util.SessionIdGeneratorBase" level="ERROR"/>
   <root level="WARN">
     <appender-ref ref="CONSOLE"/>
   </root>

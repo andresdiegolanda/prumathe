@@ -35,7 +35,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
         [
           M('Another configuration. The container starts with `memberService`, whose constructor asks for a `FeeService`. There is none, so it leaves this one half done and goes for the other.', 'Otra configuración. El contenedor empieza por `memberService`, que en su constructor pide un `FeeService`. No hay, así que lo deja por la mitad y va a buscar el otro.', { go: ['FeeService', 'slot-member', 'slot-fee', 'orange'], add: [['arrow', 531, 198, 570, 198, 'orange', true], ['text', 551, 170, B('asks for', 'pide'), 12, 'orange']], mark: ['config:3'], at: 'slot-member' }),
           M('The constructor of `feeService` asks for a `MemberService`. The only one there could be is half done, waiting for this one.', 'El constructor de `feeService` pide un `MemberService`. El único que podría haber está por la mitad, esperando a este.', { go: ['MemberService', 'slot-fee', 'slot-member', 'orange'], add: [['arrow', 571, 222, 532, 222, 'orange', true], ['text', 551, 260, B('asks for', 'pide'), 12, 'orange']], mark: ['config:6'], at: 'slot-fee' }),
-          M('Neither can go first. The container notices, throws `BeanCurrentlyInCreationException`, and the context does not start.', 'Ninguno puede ir primero. El contenedor se da cuenta, tira `BeanCurrentlyInCreationException`, y el contexto no arranca.', { add: [['cross', 516, 182, 9], ['cross', 706, 182, 9]], mark: ['out:1', 'out:2'], at: 'out' }),
+          M('Neither can go first. The container notices, throws `BeanCurrentlyInCreationException`, and the context does not start.', 'Ninguno puede ir primero. El contenedor se da cuenta, lanza `BeanCurrentlyInCreationException`, y el contexto no arranca.', { add: [['cross', 516, 182, 9], ['cross', 706, 182, 9]], mark: ['out:1', 'out:2'], at: 'out' }),
         ],
         B('It happens because both ask in the constructor. With `@Lazy` on one of the parameters, or with setters, the context starts, but the two classes still need each other.', 'Pasa porque los dos piden en el constructor. Con `@Lazy` en uno de los parámetros, o con setters, el contexto arranca, pero las dos clases se siguen necesitando.'),
       ),
@@ -329,7 +329,7 @@ SPRING_LESSON('creation-order', ({ B, M, F, Q, T, I, tip, at, P }) => {
           B('It starts, and fails on the first call to `A` or to `B`', 'Arranca, y falla en la primera llamada a `A` o a `B`'),
         ],
         1,
-        B('To call one constructor the other object is needed, and the other way around. The container detects it while it creates them, and throws `BeanCurrentlyInCreationException`.', 'Para llamar a un constructor hace falta el otro objeto, y al revés. El contenedor lo detecta mientras los crea, y tira `BeanCurrentlyInCreationException`.'),
+        B('To call one constructor the other object is needed, and the other way around. The container detects it while it creates them, and throws `BeanCurrentlyInCreationException`.', 'Para llamar a un constructor hace falta el otro objeto, y al revés. El contenedor lo detecta mientras los crea, y lanza `BeanCurrentlyInCreationException`.'),
         [
           B('A constructor is called once, with everything it asks for. Giving things later is what setters do.', 'Un constructor se llama una sola vez, con todo lo que pide. Dar las cosas después es lo que hacen los setters.'),
           null,

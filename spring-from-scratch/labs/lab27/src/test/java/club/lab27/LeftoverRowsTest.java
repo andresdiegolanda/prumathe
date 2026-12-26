@@ -16,17 +16,17 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 class LeftoverRowsTest {
 
     @Autowired
-    FeeRepository fees;
+    MemberRepository members;
 
-    /** The same test, twice. The second time it finds what the first one left. */
+    /** The same test, twice. The second time it finds what the first one left. Each Zoe has her own number. */
     @RepeatedTest(2)
     @Order(2)
     void noScript(RepetitionInfo run) {
         int number = run.getCurrentRepetition();
-        List<String> found = fees.members();
+        List<String> found = members.names();
         System.out.println("Run " + number + " starts with " + found);
 
-        fees.add("Zoe", 900);
+        members.add(10 + number, "Zoe");
 
         assertEquals(number == 1 ? List.of() : List.of("Zoe"), found);
     }

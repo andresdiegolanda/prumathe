@@ -1,0 +1,5 @@
+--- src/main/java/club/lab57/FeeService.java
+@@
+-    @Transactional
++    @Transactional(rollbackFor = PaymentRejectedException.class)
+     public void collect(int feeId) throws PaymentRejectedException {

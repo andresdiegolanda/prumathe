@@ -24,7 +24,7 @@ class LeftoversTest {
         book.add(new Fee("Zoe", 10));
     }
 
-    /** Its own recipe, so that what it leaves behind stays in a context that no other class uses. */
+    /** Its own configuration, so that what it leaves behind stays in a context that no other class uses. */
     @Configuration
     @Import(ClubConfig.class)
     static class OwnConfig {

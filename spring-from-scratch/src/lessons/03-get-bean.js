@@ -31,7 +31,7 @@ SPRING_LESSON('get-bean', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('Now it asks for a `PaymentMethod`, and two beans are of that type. The context does not choose for you: it throws another exception, which says that there is not a single one.', 'Ahora pide un `PaymentMethod`, y dos beans son de ese tipo. El contexto no elige por vos: lanza otra excepción, que dice que no hay uno solo.', { go: ['PaymentMethod', 'ask:2', 'desk', 'purple'], add: [['card', 35, 254, 340, 46, 'NoUniqueBeanDefinitionException', B('PaymentMethod: 2 candidates, cash and card', 'PaymentMethod: 2 candidatos, cash y card'), 'red']], mark: ['ask:2', 'cash', 'card'], at: 'cash' }),
         M('The third request adds the name. Only one bean is called `card`, so there is nothing to choose, and it comes out.', 'El tercer pedido agrega el nombre. Un solo bean se llama `card`, así que no hay nada que elegir, y sale.', { go: ['card', 'card', [375, 166], 'green'], mark: ['ask:3', 'card'], at: 'card' }),
       ],
-      B('A name removes the doubt, but it is only text: if you misspell it, the code compiles all the same, and you find out when it runs.', 'Un nombre saca la duda, pero es solo texto: si lo escribís mal, el código compila igual, y te enterás cuando corre.'),
+      B('Two candidates are a failure only while neither has `@Primary`, the mark of the preferred one. A name also removes the doubt, but it is only text: if you misspell it, the code compiles all the same, and you find out when it runs.', 'Dos candidatos son una falla solo mientras ninguno tenga `@Primary`, la marca del preferido. Un nombre también saca la duda, pero es solo texto: si lo escribís mal, el código compila igual, y te enterás cuando corre.'),
     ),
   ],
 

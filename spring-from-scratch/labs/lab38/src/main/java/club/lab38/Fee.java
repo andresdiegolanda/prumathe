@@ -13,7 +13,7 @@ public class Fee {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String member;
+    private long memberId; // the column MEMBER_ID: 1 is Ana, 2 is Bruno
     private int amount;
     private boolean paid;
 
@@ -21,8 +21,8 @@ public class Fee {
         // JPA creates the object with this constructor
     }
 
-    public Fee(String member, int amount, boolean paid) {
-        this.member = member;
+    public Fee(long memberId, int amount, boolean paid) {
+        this.memberId = memberId;
         this.amount = amount;
         this.paid = paid;
     }
@@ -33,6 +33,6 @@ public class Fee {
 
     @Override
     public String toString() {
-        return member + " " + amount;
+        return "fee " + id + ": " + amount;
     }
 }

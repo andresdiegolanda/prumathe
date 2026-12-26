@@ -18,18 +18,18 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 class TwoPhasesTest {
 
     @Autowired
-    FeeRepository fees;
+    MemberRepository members;
 
     /** Nothing is deleted before: if the second run starts clean, the first one was cleaned after. */
     @RepeatedTest(2)
     @Order(5)
-    @Sql("/two-fees.sql")
+    @Sql("/two-members.sql")
     @Sql(scripts = "/clean.sql", executionPhase = ExecutionPhase.AFTER_TEST_METHOD)
     void cleanAfter(RepetitionInfo run) {
-        List<String> found = fees.members();
+        List<String> found = members.names();
         System.out.println("Run " + run.getCurrentRepetition() + " starts with " + found);
 
-        fees.add("Zoe", 900);
+        members.add(10 + run.getCurrentRepetition(), "Zoe");
 
         assertEquals(List.of("Ana", "Bruno"), found);
     }

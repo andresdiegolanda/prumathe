@@ -1,3 +1,6 @@
-insert into FEE (id, member, amount) values (1, 'Ana', 30);
-insert into FEE (id, member, amount) values (2, 'Ana', 20);
-insert into FEE (id, member, amount) values (3, 'Bruno', 30);
+-- Three members. Ana owes two fees and Bruno one; Carla owes nothing. Nobody paid yet.
+INSERT INTO member (id, name) VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Carla');
+
+INSERT INTO fee (id, member_id, amount) VALUES (1, 1, 50), (2, 1, 30), (3, 2, 50);
+
+INSERT INTO booking (id, member_id, court) VALUES (1, 1, 2), (2, 3, 1);

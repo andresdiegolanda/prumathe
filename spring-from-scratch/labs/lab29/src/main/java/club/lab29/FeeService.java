@@ -18,7 +18,7 @@ public class FeeService {
     @Transactional
     public void charge(String member) {
         System.out.println("charge runs in: " + Transactions.current());
-        jdbc.update("INSERT INTO payment (member) VALUES (?)", member);
+        Payments.insert(jdbc, member);
         audit.record(member);
         CardReader.charge(member);
     }
@@ -27,7 +27,7 @@ public class FeeService {
     @Transactional
     public void chargeEvenIfLogFails(String member) {
         System.out.println("charge runs in: " + Transactions.current());
-        jdbc.update("INSERT INTO payment (member) VALUES (?)", member);
+        Payments.insert(jdbc, member);
         try {
             audit.record(member);
         } catch (DataAccessException e) {

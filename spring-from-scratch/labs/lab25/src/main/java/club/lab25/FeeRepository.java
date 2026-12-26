@@ -8,7 +8,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** The same SELECT, with three callbacks. */
 public class FeeRepository {
 
-    static final String ALL = "select id, member, amount from FEE order by id";
+    /** Each fee, with the name of its member: the column is called "member" in the result. */
+    static final String FEES = "SELECT fee.id, member.name AS member, fee.amount"
+            + " FROM fee JOIN member ON member.id = fee.member_id";
+
+    static final String ALL = FEES + " ORDER BY fee.id";
 
     private final JdbcTemplate jdbc;
 

@@ -20,7 +20,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         M('Look inside the container. The club wrote one bean: `memberController`, the class that answers the requests. The other three places are not in its code.', 'Mirá adentro del contenedor. El club escribió un bean: `memberController`, la clase que contesta los requests. Los otros tres lugares no están en su código.', { mark: ['app:3', 'controller'], at: 'controller' }),
         M('The first one is the factory of the server: the context asks it for the Tomcat of the previous scene.', 'El primero es la fábrica del servidor: a ella le pide el contexto el Tomcat de la escena anterior.', { go: [B('server', 'servidor'), 'auto:1', 'slot-factory', 'blue'], add: [['bean', 'factory', 403, 200, 310, 'tomcatServletWebServerFactory', B('creates the server', 'crea el servidor')]], at: 'factory' }),
         M('The second one is the `DispatcherServlet`. A servlet is an object that a Java server calls when a request arrives; this one receives all of them and looks for who answers.', 'El segundo es el `DispatcherServlet`. Un servlet es un objeto que un servidor Java llama cuando llega un request; este los recibe todos y busca quién contesta.', { go: ['servlet', 'auto:2', 'slot-servlet', 'blue'], add: [['bean', 'servlet', 403, 272, 310, 'dispatcherServlet', 'DispatcherServlet']], at: 'servlet' }),
-        M('The third one turns objects into JSON, the text format in which the answer travels, and JSON into objects.', 'El tercero convierte objetos en JSON, el formato de texto en el que viaja la respuesta, y JSON en objetos.', { go: ['JSON', 'auto:3', 'slot-json', 'blue'], add: [['bean', 'json', 403, 344, 310, 'mappingJackson2HttpMessageConverter', B('object to JSON, and back', 'de objeto a JSON, y al revés')]], at: 'json' }),
+        M('The third one turns objects into JSON, the text format in which the response travels, and JSON into objects.', 'El tercero convierte objetos en JSON, el formato de texto en el que viaja la response, y JSON en objetos.', { go: ['JSON', 'auto:3', 'slot-json', 'blue'], add: [['bean', 'json', 403, 344, 310, 'mappingJackson2HttpMessageConverter', B('object to JSON, and back', 'de objeto a JSON, y al revés')]], at: 'json' }),
       ],
       B('They are common beans, declared by an auto-configuration whose condition was met. They are not all that Boot put in: they are the three that a first request needs.', 'Son beans comunes, que declaró una auto-configuración porque se cumplió su condición. No son todo lo que puso Boot: son los tres que hacen falta para un primer request.'),
     ),
@@ -93,10 +93,13 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
     s += k.bean('json', 400, 288, 304, 'mappingJackson2HttpMessageConverter', t('object to JSON', 'de objeto a JSON'), { h: 46, info: t('It turns the object that the controller returned into JSON.', 'Convierte en JSON el objeto que devolvió el controller.') });
     s += k.call(218, 243, 269, 243);
     s += k.call(269, 262, 218, 262, { back: true });
-    s += k.call(357, 243, 397, 243);
+    s += k.call(357, 236, 397, 236);
     s += k.call(480, 220, 480, 201);
     s += k.call(620, 201, 620, 217, { back: true });
     s += k.call(552, 268, 552, 285);
+    // The way back of the response: converter, servlet, Tomcat.
+    s += k.call(620, 286, 620, 269, { back: true });
+    s += k.call(398, 256, 357, 256, { back: true });
     k.toggle('port', 'Who says the port', 'Quién dice el puerto', [['file', 'only the file', 'solo el archivo'], ['env', 'also a variable', 'también una variable']], from);
     return s;
   },
@@ -147,7 +150,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       predict: B('What would you have to change in a Java class to move the server to another port?', '¿Qué habría que cambiar en una clase Java para mudar el servidor a otro puerto?'),
       scene: 2,
       run: 'portFromFile',
-      see: [T('The one of the file.', 'El del archivo.', 'Port: 18139')],
+      see: [T('The port that the file says.', 'El puerto que dice el archivo.', 'Port: 18139')],
       why: B('Nothing. The server is configured with properties, and `server.port` is one of them. If nobody says it, the port is 8080.', 'Nada. El servidor se configura con propiedades, y `server.port` es una de ellas. Si nadie la dice, el puerto es el 8080.'),
       limit: B('It works if the port is free. If another program has it, the startup fails and this experiment ends with `FAILED`.', 'Funciona si el puerto está libre. Si lo tiene otro programa, el arranque falla y este experimento termina con `FAILED`.'),
       change: {
@@ -167,7 +170,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
         T('The port, when it starts. The second line comes out only with the first request.', 'El puerto, al arrancar. La segunda línea sale recién con el primer request.', "INFO  TomcatWebServer: Tomcat started on port(s): 18100 (http) with context path ''", "INFO  DispatcherServlet: Initializing Servlet 'dispatcherServlet'"),
         W('The member, written as JSON.', 'El socio, escrito como JSON.', '/members/1', { text: '{"id":1,"name":"Ana"}' }),
       ],
-      why: B('The kit starts it with the environment variable `SERVER_PORT=18100`. For Boot it is the same property, `server.port`, and an environment variable wins over the file. You can see it in the model, with the option «also a variable».', 'El kit la arranca con la variable de entorno `SERVER_PORT=18100`. Para Boot es la misma propiedad, `server.port`, y una variable de entorno le gana al archivo. En el modelo lo ves con la opción «también una variable».'),
+      why: B('The kit starts it with the environment variable `SERVER_PORT=18100`. For Boot it is the same property, `server.port`, and an environment variable wins over the file. You can see it in the third scene of the model, with the option «also a variable».', 'El kit la arranca con la variable de entorno `SERVER_PORT=18100`. Para Boot es la misma propiedad, `server.port`, y una variable de entorno le gana al archivo. Lo ves en la tercera escena del modelo, con la opción «también una variable».'),
       limit: B('If you run the class `ClubApplication` from your IDE, that variable is not there and the file rules: ask on the port 18139.', 'Si corrés la clase `ClubApplication` desde tu IDE, esa variable no está y manda el archivo: pedí en el puerto 18139.'),
     },
     {
@@ -222,7 +225,7 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       [
         B('Inside the process of the application, which starts it and stops it', 'Adentro del proceso de la aplicación, que lo arranca y lo frena'),
         B('In the Tomcat installed on the machine, where Boot copies the application', 'En el Tomcat instalado en la máquina, donde Boot copia la aplicación'),
-        B('In a second process, which Boot launches beside the one of the application', 'En un segundo proceso, que Boot lanza al lado del de la aplicación'),
+        B('In a second process, which Boot launches beside your application', 'En un segundo proceso, que Boot lanza al lado de tu aplicación'),
       ],
       0,
       B('The server is a library that came with the starter. The context creates it when it starts, as one more object, and stops it when it closes.', 'El servidor es una biblioteca que vino con el starter. El contexto lo crea al arrancar, como un objeto más, y lo frena al cerrarse.'),
@@ -270,14 +273,14 @@ SPRING_LESSON('web-application', ({ B, M, F, Q, T, I, W, tip, at, P }) => ({
       B('`DispatcherServletAutoConfiguration` declares it, because this is a web application and Spring MVC is there. In the experiment `withoutServer` the first condition was missing, and there was no `dispatcherServlet`.', 'Lo declara `DispatcherServletAutoConfiguration`, porque esta es una aplicación web y está Spring MVC. En el experimento `withoutServer` faltaba la primera condición, y no hubo `dispatcherServlet`.'),
       [
         B('That request initializes it, as the log says, but the bean was already there: `whoDeclaredIt` finds it without any request.', 'Ese request lo inicializa, como dice el log, pero el bean ya estaba: `whoDeclaredIt` lo encuentra sin que haya ningún request.'),
-        B('The scan starts in the package of `ClubApplication`. That is how it found `memberController`, but Spring is not in that package.', 'El escaneo sale del paquete de `ClubApplication`. Así encontró `memberController`, pero Spring no está en ese paquete.'),
+        B('The scan starts in the package of `ClubApplication`. That is how it found `memberController`, but Spring is not in that package.', 'El recorrido sale del paquete de `ClubApplication`. Así encontró `memberController`, pero Spring no está en ese paquete.'),
         null,
       ],
       tip(
         2,
         at('You rent the hall of the club for a birthday. You bring one thing: the cake.', 'Alquilás el salón del club para un cumpleaños. Llevás una sola cosa: la torta.', { hall: P.L(60, 45, 520, 110), hname: P.X(320, 36, ['the hall', 'el salón'], 'dim'), cake: P.R(90, 87, ['cake', 'torta'], 'gold', 90) }),
         at('When you arrive, there are chairs and lights. In the rules of the hall there is a line: if there is a party, chairs and lights are set.', 'Cuando llegás, hay sillas y luces. En el reglamento del salón hay una línea: si hay fiesta, se ponen sillas y luces.', { chairs: P.R(230, 87, ['chairs', 'sillas'], 'bad', 90), lights: P.R(330, 87, ['lights', 'luces'], 'bad', 90), rule: P.B(440, 65, 125, 70, ['rules', 'reglamento'], 'hot', ['if there is a party...', 'si hay fiesta...']), ...P.Q(['Would they be there for a meeting?', '¿Estarían si fuera una reunión?'], 'hot', 200) }),
-        at('No: the rule has a condition. The cake is your controller, the chairs are what you did not declare, and the rules are those of Boot.', 'No: la regla tiene una condición. La torta es tu controller, las sillas son lo que no declaraste, y el reglamento es el de Boot.', { cake: P.R(80, 87, 'controller', 'gold', 90), chairs: P.R(185, 87, 'servlet', 'ok', 105), lights: P.R(305, 87, 'JSON', 'ok', 105), rule: P.B(440, 65, 125, 70, 'Boot', 'ok', ['if it is a web one...', 'si es web...']), ...P.Q(['a rule, with its condition', 'una regla, con su condición'], 'ok', 200) }),
+        at('No: the rule has a condition. The cake is your controller, the chairs are what you did not declare, and the rules belong to Boot.', 'No: la regla tiene una condición. La torta es tu controller, las sillas son lo que no declaraste, y el reglamento es el de Boot.', { cake: P.R(80, 87, 'controller', 'gold', 90), chairs: P.R(185, 87, 'servlet', 'ok', 105), lights: P.R(305, 87, 'JSON', 'ok', 105), rule: P.B(440, 65, 125, 70, 'Boot', 'ok', ['if it is a web one...', 'si es web...']), ...P.Q(['a rule, with its condition', 'una regla, con su condición'], 'ok', 200) }),
       ),
     ),
   ],

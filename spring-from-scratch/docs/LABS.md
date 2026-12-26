@@ -23,7 +23,7 @@ void withContainer() { ... }
 ```
 
 - `@Test` goes with its import, not with the full name: the launcher looks for it in the text. `@Nested` has not been tried. / `@Test` va con su import, no con el nombre completo: el lanzador lo busca en el texto. `@Nested` no está probado.
-- The name of the method is unique in the lab, and it cannot be `run`. / El nombre del método es único en el laboratorio, y no puede ser `run`.
+- The name of the method is unique in the lab, and it cannot be `run`, `deps`, `package` or `runjar`, which are words of the launcher. / El nombre del método es único en el laboratorio, y no puede ser `run`, `deps`, `package` ni `runjar`, que son palabras del lanzador.
 - `@Order` has the number of the step of the lesson. It is the one of JUnit, not `org.springframework.core.annotation.Order`. The ones without it go last, by name. / `@Order` lleva el número del paso de la lección. Es el de JUnit, no `org.springframework.core.annotation.Order`. Los que no lo llevan van al final, por nombre.
 - One test class is the simplest. With several, they run in the alphabetical order of the classes, and `@Order` holds inside each one. / Una sola clase de test es lo más simple. Con varias, corren en el orden alfabético de las clases, y `@Order` vale adentro de cada una.
 - A whole lab adds `== name` before each experiment; a single one does not. The lesson quotes the output of the experiment alone. / Un laboratorio entero agrega `== nombre` antes de cada experimento; uno solo, no. La lección cita la salida del experimento solo.
@@ -55,10 +55,13 @@ Anything else goes in the `pom.xml` of the module with no `<version>`, because t
 
 - The folder of the kit is mounted read only. A test that writes files uses `@TempDir`. What is compiled goes to `/tmp/target` and disappears: the code does not name `target/`. / La carpeta del kit está montada solo para lectura. Un test que escribe archivos usa `@TempDir`. Lo compilado va a `/tmp/target` y desaparece: el código no nombra `target/`.
 - `run` needs a class with `public static void main` in `src/main/java`. It sets `SERVER_PORT=18100` and `SERVER_ADDRESS` as environment variables, which win over the `server.port` of `application.properties`. To show a change of port, use an experiment. / `run` necesita una clase con `public static void main` en `src/main/java`. Fija `SERVER_PORT=18100` y `SERVER_ADDRESS` como variables de entorno, que le ganan al `server.port` de `application.properties`. Para mostrar un cambio de puerto, usá un experimento.
-- Several labs can run at once, but only one `run`: there is one port. `test-labs.mjs` waits for it when it is busy. / Pueden correr varios laboratorios a la vez, pero un solo `run`: el puerto es uno. `test-labs.mjs` lo espera cuando está ocupado.
+- Several labs can run at once, but only one `run` or `runjar`: there is one port. `test-labs.mjs` waits for it when it is busy. / Pueden correr varios laboratorios a la vez, pero un solo `run` o `runjar`: el puerto es uno. `test-labs.mjs` lo espera cuando está ocupado.
 
 ```sh
 docker compose run --rm lab 15 jdkProxy
 docker compose run --rm lab 15
 docker compose run --rm --service-ports lab 39 run
+docker compose run --rm lab 33 deps
+docker compose run --rm lab 44 package
+docker compose run --rm --service-ports lab 44 runjar
 ```

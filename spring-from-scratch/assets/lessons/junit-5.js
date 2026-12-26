@@ -14,24 +14,24 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         M('Now it does call your test. Bruno pays 20, and the test checks that there are 50. That check, with its result written beforehand, is an assertion.', 'Ahora sí llama a tu test. Bruno paga 20, y el test comprueba que haya 50. Esa comprobación, con el resultado escrito de antemano, es una aserción.', { go: ['brunoPays()', 'junit', 'c1-test', 'purple'], add: [['pill', 642, 239, 64, '50 = 50']], mark: ['code:5', 'c1-test'], at: 'c1-test' }),
         M('And it cleans up: `@AfterEach` locks the till, and `@AfterAll` closes the club.', 'Y limpia: `@AfterEach` cierra la caja, y `@AfterAll` cierra el club.', { go: ['closeClub()', 'junit', 'after-all', 'purple'], add: [['chip', 607, 337, 'closeClub()', 'lilac']], mark: ['code:6', 'code:7', 'c1-after', 'after-all'], at: 'after-all' }),
       ],
-      B('Only the method with `@Test` is needed; the other four are there if they help you. And with `@ExtendWith` you can add code of somebody else to this cycle: that is how Spring will come in, but not in this lesson.', 'Solo hace falta el método con `@Test`; los otros cuatro están si te sirven. Y con `@ExtendWith` podés sumar a este ciclo código de otro: así va a entrar Spring, pero no en esta lección.'),
+      B('Only the method with `@Test` is needed; the other four are there if they help you. And with `@ExtendWith` you can add other people\'s code to this cycle: that is how Spring will come in, but not in this lesson.', 'Solo hace falta el método con `@Test`; los otros cuatro están si te sirven. Y con `@ExtendWith` podés sumar a este ciclo código de otro: así va a entrar Spring, pero no en esta lección.'),
     ),
     F(
       B('Two tests, two objects', 'Dos tests, dos objetos'),
       [
         M('The class now has another test, `onlyAna`: nobody else pays, and it expects 30. This time you ask for the whole class.', 'La clase ahora tiene otro test, `onlyAna`: no paga nadie más, y espera 30. Esta vez pedís la clase entera.', { mark: ['code:6', 'junit'], at: 'junit' }),
-        M('What is of the class happens once: the club opens before the first test, and closes after the last one.', 'Lo que es de la clase pasa una sola vez: el club abre antes del primer test, y cierra después del último.', { go: ['openClub()', 'junit', 'before-all', 'purple'], add: [['chip', 613, 112, 'openClub()', 'lilac'], ['chip', 607, 337, 'closeClub()', 'lilac']], mark: ['before-all', 'after-all'], at: 'before-all' }),
-        M('What is of each test is repeated. For `onlyAna` there is an object, with its own treasury: Ana pays, and there are 30.', 'Lo que es de cada test se repite. Para `onlyAna` hay un objeto, con su propia tesorería: Ana paga, y hay 30.', { go: ['new', 'junit', 'c1', 'orange'], add: [['chip', 456, 151, B('object 1', 'objeto 1'), 'amber']], mark: ['c1', 'c1-before', 'c1-test', 'c1-after'], at: 'c1' }),
+        M('What belongs to the class happens once: the club opens before the first test, and closes after the last one.', 'Lo que es de la clase pasa una sola vez: el club abre antes del primer test, y cierra después del último.', { go: ['openClub()', 'junit', 'before-all', 'purple'], add: [['chip', 613, 112, 'openClub()', 'lilac'], ['chip', 607, 337, 'closeClub()', 'lilac']], mark: ['before-all', 'after-all'], at: 'before-all' }),
+        M('What belongs to each test is repeated. For `onlyAna` there is an object, with its own treasury: Ana pays, and there are 30.', 'Lo que es de cada test se repite. Para `onlyAna` hay un objeto, con su propia tesorería: Ana paga, y hay 30.', { go: ['new', 'junit', 'c1', 'orange'], add: [['chip', 456, 151, B('object 1', 'objeto 1'), 'amber']], mark: ['c1', 'c1-before', 'c1-test', 'c1-after'], at: 'c1' }),
         M('For `brunoPays` JUnit creates another object, with another treasury. The 30 of the first test are not here: Ana pays, Bruno pays, and there are 50.', 'Para `brunoPays` JUnit crea otro objeto, con otra tesorería. Los 30 del primer test no están acá: paga Ana, paga Bruno, y hay 50.', { go: ['new', 'junit', 'c2', 'orange'], add: [['chip', 629, 151, B('object 2', 'objeto 2'), 'amber']], mark: ['c2', 'c2-before', 'c2-test', 'c2-after'], at: 'c2' }),
       ],
-      B('A new object cleans its own fields, and nothing else: a `static` field or a database keep what a test left. And JUnit chooses the order, so no test should need another one to have run before.', 'Un objeto nuevo limpia sus propios campos, y nada más: un campo `static` o una base de datos guardan lo que dejó un test. Y el orden lo elige JUnit, así que ningún test debería necesitar que otro haya corrido antes.'),
+      B('A new object cleans its own fields, and nothing else: a `static` field or a database keeps what a test left. And JUnit chooses the order, so no test should need another one to have run before.', 'Un objeto nuevo limpia sus propios campos, y nada más: un campo `static` o una base de datos guardan lo que dejó un test. Y el orden lo elige JUnit, así que ningún test debería necesitar que otro haya corrido antes.'),
     ),
     F(
       B('How a test ends', 'Cómo termina un test'),
       [
         M('A test that reaches its end passes. This one expected 50, there are 50, and nothing stopped it.', 'Un test que llega al final pasa. Este esperaba 50, hay 50, y nada lo frenó.', { add: [['card', 500, 95, 225, 45, B('passed', 'pasó'), '50 = 50', 'green']], mark: ['good'], at: 'v1' }),
-        M('This one expects 60. The assertion throws an error, the test is cut there, and JUnit marks it as failed. Its `@AfterEach` runs just the same.', 'Este espera 60. La aserción tira un error, el test se corta ahí, y JUnit lo marca como fallado. Su `@AfterEach` corre igual.', { add: [['card', 500, 160, 225, 45, B('failed', 'falló'), 'expected: <60> but was: <50>', 'red']], mark: ['wrong'], at: 'v2' }),
-        M('Here an exception is the good result: a fee of 0 has to be rejected. `assertThrows` runs that line, catches the exception, and the test goes on.', 'Acá una excepción es el buen resultado: una cuota de 0 se tiene que rechazar. `assertThrows` corre esa línea, atrapa la excepción, y el test sigue.', { add: [['card', 500, 233, 225, 45, B('passed', 'pasó'), 'IllegalArgumentException', 'green']], mark: ['zero'], at: 'v3' }),
+        M('This one expects 60. The assertion throws an error, the test stops there, and JUnit marks it as failed. Its `@AfterEach` runs just the same.', 'Este espera 60. La aserción lanza un error, el test se corta ahí, y JUnit lo marca como fallado. Su `@AfterEach` corre igual.', { add: [['card', 500, 160, 225, 45, B('failed', 'falló'), 'expected: <60> but was: <50>', 'red']], mark: ['wrong'], at: 'v2' }),
+        M('Here an exception is the right result: a fee of 0 has to be rejected. `assertThrows` runs that line, catches the exception, and the test goes on.', 'Acá una excepción es el buen resultado: una cuota de 0 se tiene que rechazar. `assertThrows` corre esa línea, atrapa la excepción, y el test sigue.', { add: [['card', 500, 233, 225, 45, B('passed', 'pasó'), 'IllegalArgumentException', 'green']], mark: ['zero'], at: 'v3' }),
         M('And this one does not run. `@Disabled` says so, with its reason, and JUnit counts it apart: it neither passed nor failed.', 'Y este no corre. Lo dice `@Disabled`, con su motivo, y JUnit lo cuenta aparte: ni pasó ni falló.', { add: [['card', 500, 307, 225, 45, B('skipped', 'salteado'), B('it did not run', 'no corrió'), 'muted']], mark: ['court'], at: 'v4' }),
       ],
       B('That a test passes means that nothing failed in it. If it has no assertion, it also passes, and it proves very little.', 'Que un test pase quiere decir que adentro no falló nada. Si no tiene ninguna aserción, también pasa, y prueba muy poco.'),
@@ -41,15 +41,14 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
   model(k) {
     const { step, t, C } = k;
     const name = 'JUNIT 5';
-    const about = () => k.details('moment', t('On a call: JUnit calls the methods of the test, and the test calls the treasury. In this lesson there is no context.', 'Al llamar: JUnit llama a los métodos del test, y el test llama a la tesorería. En esta lección no hay contexto.'));
+    const moment = () => k.moment(t('running a test', 'al correr un test'), t('JUnit calls the methods of the test, and the test calls the treasury. In this lesson there is no context.', 'JUnit llama a los métodos del test, y el test llama a la tesorería. En esta lección no hay contexto.'));
 
     if (step === 2) {
-      let s = k.heading(name, t('Passed, failed or skipped.', 'Pasó, falló o se salteó.')) + k.moment('call');
-      about();
+      let s = k.heading(name, t('Passed, failed or skipped.', 'Pasó, falló o se salteó.')) + moment();
       const rows = [
         ['good', 92, 'brunoPays', ['assertEquals(50, treasury.total());'], t('It expects 50, and there are 50.', 'Espera 50, y hay 50.')],
         ['wrong', 157, 'wrongTotal', ['assertEquals(60, treasury.total());'], t('It expects 60, and there are 50.', 'Espera 60, y hay 50.')],
-        ['zero', 222, 'zeroFee', ['assertThrows(IllegalArgumentException.class,', '    () -> treasury.collect(zeroFee));'], t('First, the exception that it expects; then, the code that has to throw it.', 'Primero, la excepción que espera; después, el código que la tiene que tirar.')],
+        ['zero', 222, 'zeroFee', ['assertThrows(IllegalArgumentException.class,', '    () -> treasury.collect(zeroFee));'], t('First, the exception that it expects; then, the code that has to throw it.', 'Primero, la excepción que espera; después, el código que la tiene que lanzar.')],
         ['court', 304, 'coveredCourt', ['@Disabled("The covered court has no roof yet")'], t('The test is written, and it waits.', 'El test está escrito, y espera.')],
       ];
       rows.forEach(([id, y, title, lines, info], i) => {
@@ -66,8 +65,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     const claim = step === 0
       ? ext ? t('The extension goes around your methods.', 'La extensión va alrededor de tus métodos.') : t('Prepare, run, check and clean up.', 'Preparar, correr, comprobar y limpiar.')
       : shared ? t('With a static field, one test finds the money of another.', 'Con un campo static, un test ve la plata de otro.') : t('Once for the class, and once for each test.', 'Una vez por la clase, y una vez por cada test.');
-    let s = k.heading(name, claim) + k.moment('call');
-    about();
+    let s = k.heading(name, claim) + moment();
 
     // The class, at the left.
     const lines = ['class TreasuryTest {', shared ? '  static Treasury treasury = ...;' : '  Treasury treasury = new Treasury();', '  @BeforeAll static void openClub()', '  @BeforeEach void anaPays()', '  @Test void brunoPays()'];
@@ -112,7 +110,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         const isTest = row === 'test', blue = row.startsWith('ext');
         s += method(`${id}-${row}`, x + 9, y, w - 18, h, isTest ? test : title, isTest ? `total ${till}` : '', blue ? C.blue : isTest && bad ? C.red : C.orange, isTest
           ? bad ? t(`It expected ${good}, and there are ${till}: it fails.`, `Esperaba ${good}, y hay ${till}: falla.`) : t(`Your test. It expects ${good}, and there are ${till}.`, `Tu test. Espera ${good}, y hay ${till}.`)
-          : blue ? t('Code of the extension. It also gives the treasury that the test asks for in its parameter.', 'Código de la extensión. También da la tesorería que el test pide en su parámetro.')
+          : blue ? t('It belongs to the extension. It also gives the treasury that the test asks for in its parameter.', 'Código de la extensión. También da la tesorería que el test pide en su parámetro.')
             : row === 'before' ? t('Before each test: Ana pays 30.', 'Antes de cada test: Ana paga 30.') : t('After each test, whether it passed or failed.', 'Después de cada test, haya pasado o fallado.'));
         if (isTest && bad) s += k.cross(x + w - 9, y + 2, 6);
         y += h + 6;
@@ -122,7 +120,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     if (step === 0) k.toggle('ext', 'Extension', 'Extensión', [['none', 'None', 'Ninguna'], ['club', '@ExtendWith', '@ExtendWith']], ext ? 'club' : 'none');
     else {
       k.range('tests', 'Tests in the class', 'Tests en la clase', 1, 3, n);
-      k.toggle('field', 'Field treasury', 'Campo treasury', [['instance', 'of each object', 'de cada objeto'], ['static', 'static', 'static']], shared ? 'static' : 'instance');
+      k.toggle('field', 'Field treasury', 'Campo treasury', [['instance', 'one per object', 'de cada objeto'], ['static', 'static', 'static']], shared ? 'static' : 'instance');
     }
     return s;
   },
@@ -136,13 +134,14 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       open: ['TreasuryTest.java', 'Treasury.java', 'Diary.java'],
       predict: B('You ask for one test. In what order will the lines come out, and where does the constructor go?', 'Pedís un solo test. ¿En qué orden van a salir las líneas, y dónde va el constructor?'),
       scene: 0,
+      beside: { scene: 2, beat: 0 },
       run: 'brunoPays',
       see: [T('Six lines. The constructor goes after `@BeforeAll`, and right before `@BeforeEach`.', 'Seis líneas. El constructor va después de `@BeforeAll`, y justo antes de `@BeforeEach`.', '@BeforeAll: open the club', 'constructor: a new TreasuryTest', '@BeforeEach: Ana pays 30', 'brunoPays: the total is 50', '@AfterEach: lock the till', '@AfterAll: close the club')],
       why: B('JUnit finds the methods by their annotations and calls them in that order. The names of the methods, and the place where they are written, do not matter.', 'JUnit encuentra los métodos por sus anotaciones y los llama en ese orden. Los nombres de los métodos, y el lugar donde están escritos, no importan.'),
       limit: B('With one test you cannot tell apart what is done for the class from what is done for each test: everything appears once.', 'Con un solo test no se distingue lo que se hace por la clase de lo que se hace por cada test: todo aparece una vez.'),
       change: {
-        text: B('In `brunoPays`, delete the line where Bruno pays 20 and run it again.', 'En `brunoPays`, borrá la línea donde Bruno paga 20 y volvé a correr.'),
-        result: B('The total is 30, and it ends with `FAILED`, because the assertion expects 50. The two lines that clean up come out just the same. The other test of the class, `onlyAna`, is the one that does expect 30.', 'El total es 30, y termina con `FAILED`, porque la aserción espera 50. Las dos líneas que limpian salen igual. El otro test de la clase, `onlyAna`, es el que sí espera 30.'),
+        text: B('In `brunoPays`, delete the line where Bruno pays 20, and write 30 instead of 50 in the assertion. Run it again.', 'En `brunoPays`, borrá la línea donde Bruno paga 20, y en la aserción escribí 30 en lugar de 50. Volvé a correr.'),
+        result: B('The same six lines come out, now with a total of 30, and it ends with `OK`. That is what the other test of the class, `onlyAna`, checks.', 'Salen las mismas seis líneas, ahora con un total de 30, y termina con `OK`. Eso es lo que comprueba el otro test de la clase, `onlyAna`.'),
         covered: 'onlyAna',
       },
     },
@@ -154,11 +153,11 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       scene: 1,
       run: 'wholeClass',
       see: [
-        T('The first one and the last one of the class, once. The four in the middle, twice, with a new object for each test.', 'La primera y la última de la clase, una vez. Las cuatro del medio, dos, con un objeto nuevo para cada test.', '@BeforeAll: open the club', 'constructor: a new TreasuryTest', '@BeforeEach: Ana pays 30', 'onlyAna: the total is 30', '@AfterEach: lock the till', 'constructor: a new TreasuryTest', '@BeforeEach: Ana pays 30', 'brunoPays: the total is 50', '@AfterEach: lock the till', '@AfterAll: close the club', 'Passed: 2, failed: 0'),
+        T('The first line and the last one, once: they belong to the class. The four in the middle, twice, with a new object for each test.', 'La primera y la última de la clase, una vez. Las cuatro del medio, dos, con un objeto nuevo para cada test.', '@BeforeAll: open the club', 'constructor: a new TreasuryTest', '@BeforeEach: Ana pays 30', 'onlyAna: the total is 30', '@AfterEach: lock the till', 'constructor: a new TreasuryTest', '@BeforeEach: Ana pays 30', 'brunoPays: the total is 50', '@AfterEach: lock the till', '@AfterAll: close the club', 'Passed: 2, failed: 0'),
         I('If you run the whole class `TreasuryTest`, you see the two tests, each one with its result.', 'Si corrés la clase `TreasuryTest` entera, ves los dos tests, cada uno con su resultado.'),
       ],
-      why: B('The field `treasury` is of the object, and each test has its own object. That is why `brunoPays` does not find the 30 of the other test.', 'El campo `treasury` es del objeto, y cada test tiene su propio objeto. Por eso `brunoPays` no se encuentra con los 30 del otro test.'),
-      limit: B('`onlyAna` ran first even though it is written second. JUnit repeats the same order each time, but it does not promise that you can guess it. If you need one, you ask for it with `@TestMethodOrder`.', '`onlyAna` corrió primero aunque está escrito segundo. JUnit repite siempre el mismo orden, pero no promete que lo puedas adivinar. Si necesitás uno, lo pedís con `@TestMethodOrder`.'),
+      why: B('The field `treasury` belongs to the object, and each test has its own object. That is why `brunoPays` does not find the 30 of the other test.', 'El campo `treasury` es del objeto, y cada test tiene su propio objeto. Por eso `brunoPays` no se encuentra con los 30 del otro test.'),
+      limit: B('`onlyAna` ran first even though it is written second. JUnit repeats the same order each time, but it does not promise that you can guess it. If you need one, you ask for it with `@TestMethodOrder`. If you run the whole lab, with no name, the kit does ask for one, and in `TreasuryTest` `brunoPays` goes first. This experiment keeps the order of JUnit even there.', '`onlyAna` corrió primero aunque está escrito segundo. JUnit repite siempre el mismo orden, pero no promete que lo puedas adivinar. Si necesitás uno, lo pedís con `@TestMethodOrder`. Si corrés el laboratorio entero, sin nombre, el kit sí pide uno, y en `TreasuryTest` va primero `brunoPays`. Este experimento mantiene el orden de JUnit incluso ahí.'),
       change: {
         text: B('In `TreasuryTest`, write `static` in the field: `private static Treasury treasury`. Run it again.', 'En `TreasuryTest`, escribí `static` en el campo: `private static Treasury treasury`. Volvé a correr.'),
         result: B('Now `brunoPays` finds 80: the 30 of the first test stayed there. One passes, the other fails, and the experiment ends with `FAILED`. If you run each test alone, both pass.', 'Ahora `brunoPays` encuentra 80: los 30 del primer test quedaron ahí. Uno pasa, el otro falla, y el experimento termina con `FAILED`. Si corrés cada test solo, los dos pasan.'),
@@ -169,26 +168,26 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       title: B('An assertion that fails', 'Una aserción que falla'),
       text: B('In `WrongTotal`, almost at the end of `VerdictsTest`, a test expects 60 when there are 50. It writes one line before the assertion and another one after it. The experiment runs that class and shows what JUnit wrote down.', 'En `WrongTotal`, casi al final de `VerdictsTest`, un test espera 60 cuando hay 50. Escribe una línea antes de la aserción y otra después. El experimento corre esa clase y muestra lo que anotó JUnit.'),
       open: ['VerdictsTest.java'],
-      predict: B('Will the line after the assertion come out? And the one of `@AfterEach`?', '¿Va a salir la línea de después de la aserción? ¿Y la de `@AfterEach`?'),
+      predict: B('Will the line after the assertion come out? And the `@AfterEach` line?', '¿Va a salir la línea de después de la aserción? ¿Y la de `@AfterEach`?'),
       scene: 2,
       run: 'wrongTotal',
-      see: [T('The one after the assertion, no. The one of `@AfterEach`, yes. At the end, the error with both values.', 'La de después de la aserción, no. La de `@AfterEach`, sí. Al final, el error con los dos valores.', '@BeforeEach: Ana pays 30', 'test: before the assertion', '@AfterEach: lock the till', 'AssertionFailedError: expected: <60> but was: <50>')],
-      why: B('An assertion that fails throws an error, and that cuts the test there. JUnit catches it, calls `@AfterEach` and marks the test as failed.', 'Una aserción que falla tira un error, y eso corta el test ahí. JUnit lo atrapa, llama a `@AfterEach` y marca el test como fallado.'),
+      see: [T('The line after the assertion does not come out. The `@AfterEach` line does. At the end comes the error, with both values.', 'La de después de la aserción, no. La de `@AfterEach`, sí. Al final, el error con los dos valores.', '@BeforeEach: Ana pays 30', 'test: before the assertion', '@AfterEach: lock the till', 'AssertionFailedError: expected: <60> but was: <50>')],
+      why: B('An assertion that fails throws an error, and that stops the test there. JUnit catches it, calls `@AfterEach` and marks the test as failed.', 'Una aserción que falla lanza un error, y eso corta el test ahí. JUnit lo atrapa, llama a `@AfterEach` y marca el test como fallado.'),
       limit: B('The message is only as good as the order: in `assertEquals`, what you expect goes first. The other way round, the test fails just the same, but the message lies to you.', 'El mensaje vale lo que vale el orden: en `assertEquals`, lo que esperás va primero. Al revés, el test falla igual, pero el mensaje te miente.'),
     },
     {
       title: B('Expect an exception', 'Esperar una excepción'),
-      text: B('The treasury does not accept a fee of 0: it throws an `IllegalArgumentException`. The experiment calls it inside `assertThrows`, which receives the class of the exception and the code to run.', 'La tesorería no acepta una cuota de 0: tira una `IllegalArgumentException`. El experimento la llama adentro de `assertThrows`, que recibe la clase de la excepción y el código a correr.'),
+      text: B('The treasury does not accept a fee of 0: it throws an `IllegalArgumentException`. The experiment calls it inside `assertThrows`, which receives the class of the exception and the code to run.', 'La tesorería no acepta una cuota de 0: lanza una `IllegalArgumentException`. El experimento la llama adentro de `assertThrows`, que recibe la clase de la excepción y el código a correr.'),
       open: ['VerdictsTest.java', 'Treasury.java'],
-      predict: B('Something throws an exception inside a test. Will it pass or fail?', 'Algo tira una excepción adentro de un test. ¿Va a pasar o a fallar?'),
+      predict: B('Something throws an exception inside a test. Will it pass or fail?', 'Algo lanza una excepción adentro de un test. ¿Va a pasar o a fallar?'),
       scene: 2,
       run: 'zeroFee',
       see: [T('It passes, and the test could read the message of the exception.', 'Pasa, y el test pudo leer el mensaje de la excepción.', 'It threw: Not a valid amount: 0')],
       why: B('`assertThrows` runs the code, catches the exception and returns it. That is why you can also check its message, or that the total is still 0.', '`assertThrows` corre el código, atrapa la excepción y la devuelve. Por eso también podés comprobar su mensaje, o que el total siga en 0.'),
-      limit: B('It only looks at the code that you give it. If something in another line of the test throws, the test fails, even if it is the same exception.', 'Solo mira el código que le das. Si tira algo en otra línea del test, el test falla, aunque sea la misma excepción.'),
+      limit: B('It only looks at the code that you give it. If something in another line of the test throws, the test fails, even if it is the same exception.', 'Solo mira el código que le das. Si otra línea del test lanza algo, el test falla, aunque sea la misma excepción.'),
       change: {
         text: B('In `zeroFee`, change the 0 of Carla to 25 and run it again.', 'En `zeroFee`, cambiá el 0 de Carla por 25 y volvé a correr.'),
-        result: B('It ends with `FAILED`: `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The fee was good, and nobody threw anything.', 'Termina con `FAILED`: `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` La cuota era buena, y nadie tiró nada.'),
+        result: B('It ends with `FAILED`: `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` The fee was good, and nobody threw anything.', 'Termina con `FAILED`: `Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.` La cuota era buena, y nadie lanzó nada.'),
         covered: 'nothingThrown',
       },
     },
@@ -201,23 +200,23 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       run: 'coveredCourt',
       see: [T('Neither. Only the line of the launcher, which says that it was skipped.', 'Ninguna de las dos. Solo la línea del lanzador, que dice que se salteó.', 'OK: lab 21 coveredCourt (skipped)')],
       why: B('JUnit reads the annotation before calling the method, and does not call it. It does not call its `@BeforeEach` or its `@AfterEach` either.', 'JUnit lee la anotación antes de llamar al método, y no lo llama. Tampoco llama a su `@BeforeEach` ni a su `@AfterEach`.'),
-      limit: B('A skipped test says nothing about your code, and it is easy to forget it. That is why it is good to write the reason. Over the class, `@Disabled` skips all of its tests.', 'Un test salteado no dice nada de tu código, y es fácil olvidárselo. Por eso conviene escribir el motivo. Arriba de la clase, `@Disabled` saltea todos sus tests.'),
+      limit: B('A skipped test says nothing about your code, and it is easy to forget it. That is why it is good to write the reason. Above the class, `@Disabled` skips all of its tests.', 'Un test salteado no dice nada de tu código, y es fácil olvidárselo. Por eso conviene escribir el motivo. Arriba de la clase, `@Disabled` saltea todos sus tests.'),
     },
     {
       title: B('A name to be read', 'Un nombre para leer'),
       text: B('`readableName` has a sentence in `@DisplayName`. It also asks for a parameter of type `TestInfo`, which JUnit fills in with the data of the test that is running.', '`readableName` tiene una frase en `@DisplayName`. Además pide un parámetro de tipo `TestInfo`, que JUnit completa con los datos del test que está corriendo.'),
       open: ['VerdictsTest.java'],
-      predict: B('If a test has a sentence for a name, what name do you use to run it?', 'Si un test tiene una frase como nombre, ¿con qué nombre lo corrés?'),
+      predict: B('If the name of a test is a sentence, what name do you use to run it?', 'Si un test tiene una frase como nombre, ¿con qué nombre lo corrés?'),
       scene: 2,
       run: 'readableName',
       see: [
-        T('Two names: one to show, and the one of the method, which is the one that you wrote in the line.', 'Dos nombres: uno para mostrar, y el del método, que es el que escribiste en la línea.', 'It is shown as: The first fee opens the till', 'Its method is: readableName'),
+        T('Two names: one to show, and the name of the method, which is what you wrote in the line.', 'Dos nombres: uno para mostrar, y el del método, que es el que escribiste en la línea.', 'It is shown as: The first fee opens the till', 'Its method is: readableName'),
         I('The list of tests shows the sentence, and not `readableName`.', 'La lista de tests muestra la frase, y no `readableName`.'),
       ],
       why: B('`@DisplayName` only changes what the reports and the IDE show. The method keeps its name.', '`@DisplayName` solo cambia lo que muestran los reportes y el IDE. El método sigue con su nombre.'),
       limit: B('Nobody checks that the sentence is true. If the test changes and the sentence does not, it will say something else.', 'Nadie comprueba que la frase sea cierta. Si cambia el test y la frase no, va a decir otra cosa.'),
       change: {
-        text: B('Delete the line of `@DisplayName` above `readableName` and run it again.', 'Borrá la línea de `@DisplayName` que está arriba de `readableName` y volvé a correr.'),
+        text: B('Delete the `@DisplayName` line above `readableName` and run it again.', 'Borrá la línea de `@DisplayName` que está arriba de `readableName` y volvé a correr.'),
         result: B('It is shown as `readableName(TestInfo)`: the name of the method, with the types of its parameters. It ends with `FAILED`, because the assertion expects the sentence.', 'Se muestra como `readableName(TestInfo)`: el nombre del método, con los tipos de sus parámetros. Termina con `FAILED`, porque la aserción espera la frase.'),
         covered: 'defaultName',
       },
@@ -231,9 +230,9 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       run: 'treasuryArrives',
       see: [T('Outside: it is the first one and the last one. In the middle, it gives the treasury to the test.', 'Por afuera: es la primera y la última. En el medio, le da la tesorería al test.', 'extension: before', '@BeforeEach: lights on', 'extension: here is a treasury', 'test: the total is 30', '@AfterEach: lights off', 'extension: after')],
       why: B('JUnit calls the extension at each point of the cycle. When it sees the parameter, it asks the extension whether it can give a `Treasury`, and passes what it receives to the test.', 'JUnit llama a la extensión en cada punto del ciclo. Cuando ve el parámetro, le pregunta a la extensión si puede dar una `Treasury`, y le pasa al test lo que recibe.'),
-      limit: B('This one is of the club, and it creates the treasury with `new`. Spring brings its own, `SpringExtension`, which gives beans: it uses this same door.', 'Esta es del club, y crea la tesorería con `new`. Spring trae la suya, `SpringExtension`, que da beans: usa esta misma puerta.'),
+      limit: B('This one belongs to the club, and it creates the treasury with `new`. Spring brings its own, `SpringExtension`, which gives beans: it uses this same door.', 'Esta es del club, y crea la tesorería con `new`. Spring trae la suya, `SpringExtension`, que da beans: usa esta misma puerta.'),
       change: {
-        text: B('Delete the line of `@ExtendWith` and run it again.', 'Borrá la línea de `@ExtendWith` y volvé a correr.'),
+        text: B('Delete the `@ExtendWith` line and run it again.', 'Borrá la línea de `@ExtendWith` y volvé a correr.'),
         result: B('It ends with `FAILED`, and the message starts with `No ParameterResolver registered for parameter`. The lights go on and off, but JUnit does not know where to get a treasury, and the test does not get to start.', 'Termina con `FAILED`, y el mensaje empieza con `No ParameterResolver registered for parameter`. Las luces se prenden y se apagan, pero JUnit no sabe de dónde sacar una tesorería, y el test no llega a empezar.'),
         covered: 'withoutExtension',
       },
@@ -241,7 +240,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
   ],
 
   takeaway: B(
-    'JUnit calls `@BeforeAll` and `@AfterAll` once for the class. For each test it creates a new object and calls `@BeforeEach`, the test and `@AfterEach`. An assertion that fails cuts the test; `assertThrows` turns an exception into the expected result; `@ExtendWith` lets others take part.',
+    'JUnit calls `@BeforeAll` and `@AfterAll` once for the class. For each test it creates a new object and calls `@BeforeEach`, the test and `@AfterEach`. An assertion that fails stops the test; `assertThrows` turns an exception into the expected result; `@ExtendWith` lets others take part.',
     'JUnit llama a `@BeforeAll` y `@AfterAll` una vez por clase. Por cada test crea un objeto nuevo y llama a `@BeforeEach`, al test y a `@AfterEach`. Una aserción que falla corta el test; `assertThrows` convierte una excepción en lo esperado; `@ExtendWith` deja participar a otros.',
   ),
 
@@ -249,7 +248,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
 
   changed: {
     since: '7.0',
-    text: B('Since Spring Framework 7.0, `SpringExtension` needs JUnit 6. The annotations of this lesson keep their names and their package.', 'Desde Spring Framework 7.0, `SpringExtension` necesita JUnit 6. Las anotaciones de esta lección conservan su nombre y su paquete.'),
+    text: B('Since Spring Framework 7.0, `SpringExtension` needs JUnit 6.', 'Desde Spring Framework 7.0, `SpringExtension` necesita JUnit 6.'),
     source: ['Spring Framework · TestContext Framework support classes', 'https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/support-classes.html'],
   },
 
@@ -265,8 +264,8 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     },
     {
       id: 'assertion',
-      short: B('A line of a test that compares a result with the expected one. If they do not match, it throws an error and the test fails there.', 'Una línea de un test que compara un resultado con el esperado. Si no coinciden, tira un error y el test falla ahí.'),
-      more: B('The ones of JUnit 5 are static methods of the class `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. In `assertEquals`, the expected value goes first.', 'Las de JUnit 5 son métodos estáticos de la clase `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. En `assertEquals`, el valor esperado va primero.'),
+      short: B('A line of a test that compares a result with the expected one. If they do not match, it throws an error and the test fails there.', 'Una línea de un test que compara un resultado con el esperado. Si no coinciden, lanza un error y el test falla ahí.'),
+      more: B('In JUnit 5 they are static methods of the class `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. In `assertEquals`, the expected value goes first.', 'Las de JUnit 5 son métodos estáticos de la clase `Assertions`: `assertEquals`, `assertTrue`, `assertThrows`. En `assertEquals`, el valor esperado va primero.'),
       match: { en: ['assertion', 'assertions'], es: ['aserción', 'aserciones'] },
       see: ['test'],
       scene: 2,
@@ -275,7 +274,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       id: 'before-each',
       term: B('@BeforeEach', '@BeforeEach'),
       short: B('The annotation of a method that JUnit calls before each test of the class. `@AfterEach` is its pair, for after each one.', 'La anotación de un método al que JUnit llama antes de cada test de la clase. `@AfterEach` es su par, para después de cada uno.'),
-      more: B('`@BeforeAll` and `@AfterAll` are of the class: they run once, before the first test and after the last one, and their methods are `static`, unless the class asks for one object for all its tests.', '`@BeforeAll` y `@AfterAll` son de la clase: corren una vez, antes del primer test y después del último, y sus métodos son `static`, salvo que la clase pida un solo objeto para todos sus tests.'),
+      more: B('`@BeforeAll` and `@AfterAll` belong to the class: they run once, before the first test and after the last one, and their methods are `static`, unless the class asks for one object for all its tests.', '`@BeforeAll` y `@AfterAll` son de la clase: corren una vez, antes del primer test y después del último, y sus métodos son `static`, salvo que la clase pida un solo objeto para todos sus tests.'),
       match: { en: ['@BeforeEach', '@AfterEach', '@BeforeAll', '@AfterAll'], es: ['@BeforeEach', '@AfterEach', '@BeforeAll', '@AfterAll'] },
       see: ['test'],
       scene: 1,
@@ -283,7 +282,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     {
       id: 'extend-with',
       term: B('@ExtendWith', '@ExtendWith'),
-      short: B('The annotation that adds an extension to a test class or method: code of somebody else that JUnit calls around the tests.', 'La anotación que le suma una extensión a una clase o a un método de test: código de otro que JUnit llama alrededor de los tests.'),
+      short: B('The annotation that adds an extension to a test class or method: other people\'s code, which JUnit calls around the tests.', 'La anotación que le suma una extensión a una clase o a un método de test: código de otro que JUnit llama alrededor de los tests.'),
       more: B('An extension can act before and after each test, and give the values of its parameters. Spring takes part in the tests with its own, `SpringExtension`.', 'Una extensión puede actuar antes y después de cada test, y dar los valores de sus parámetros. Spring participa en los tests con la suya, `SpringExtension`.'),
       match: { en: ['@ExtendWith'], es: ['@ExtendWith'] },
       see: ['test', 'before-each'],
@@ -292,7 +291,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         box(14, 38, 76, 32, [[t('before', 'antes'), 'gl-b']], 'gl-hot') + arrow(90, 54, 110, 54) +
         box(112, 38, 136, 32, [[t('your test', 'tu test'), 'gl-b']]) + arrow(248, 54, 268, 54) +
         box(270, 38, 76, 32, [[t('after', 'después'), 'gl-b']], 'gl-hot') + label(14, 30, '@ExtendWith', 'gl-s gl-m'),
-      ), B('The two steps at the sides are of the extension; the one in the middle is yours.', 'Los dos pasos de los costados son de la extensión; el del medio es tuyo.')),
+      ), B('The two steps at the sides belong to the extension; the one in the middle is yours.', 'Los dos pasos de los costados son de la extensión; el del medio es tuyo.')),
     },
   ],
 
@@ -305,7 +304,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         B('Both once, before the first of the three tests', 'Los dos una vez, antes del primero de los tres'),
       ],
       0,
-      B('`@BeforeAll` is of the class: it runs once, before all its tests. `@BeforeEach` is of each test, so with three tests it runs three times.', '`@BeforeAll` es de la clase: corre una vez, antes de todos sus tests. `@BeforeEach` es de cada test, así que con tres tests corre tres veces.'),
+      B('`@BeforeAll` belongs to the class: it runs once, before all its tests. `@BeforeEach` belongs to each test, so with three tests it runs three times.', '`@BeforeAll` es de la clase: corre una vez, antes de todos sus tests. `@BeforeEach` es de cada test, así que con tres tests corre tres veces.'),
       [
         null,
         B('Read the names: All is all the tests together, and Each is every one of them.', 'Leé los nombres: All son todos los tests juntos, y Each es cada uno de ellos.'),
@@ -326,7 +325,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         B('A `@BeforeEach` method that runs for both', 'Un método `@BeforeEach` que corre para los dos'),
       ],
       0,
-      B('A `static` field is of the class, and there is only one for all the tests: the second one finds what the first one left. Alone, each test finds it clean.', 'Un campo `static` es de la clase, y hay uno solo para todos los tests: el segundo encuentra lo que dejó el primero. Solo, cada test lo encuentra limpio.'),
+      B('A `static` field belongs to the class, and there is only one for all the tests: the second one finds what the first one left. Alone, each test finds it clean.', 'Un campo `static` es de la clase, y hay uno solo para todos los tests: el segundo encuentra lo que dejó el primero. Solo, cada test lo encuentra limpio.'),
       [
         null,
         B('JUnit creates another object for each test, so that field starts again. What one test changes there, the other one does not see.', 'JUnit crea otro objeto para cada test, así que ese campo empieza de nuevo. Lo que un test cambia ahí, el otro no lo ve.'),
@@ -340,14 +339,14 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       ),
     ),
     Q(
-      B('A test calls `treasury.collect(...)` inside `assertThrows(IllegalArgumentException.class, ...)`. The treasury accepts the fee and throws nothing. How does the test end?', 'Un test llama a `treasury.collect(...)` adentro de `assertThrows(IllegalArgumentException.class, ...)`. La tesorería acepta la cuota y no tira nada. ¿Cómo termina el test?'),
+      B('A test calls `treasury.collect(...)` inside `assertThrows(IllegalArgumentException.class, ...)`. The treasury accepts the fee and throws nothing. How does the test end?', 'Un test llama a `treasury.collect(...)` adentro de `assertThrows(IllegalArgumentException.class, ...)`. La tesorería acepta la cuota y no lanza nada. ¿Cómo termina el test?'),
       [
         B('It passes, because no exception came to stop it', 'Pasa, porque no llegó ninguna excepción a frenarlo'),
         B('It is skipped, because there was nothing to check', 'Se saltea, porque no hubo nada para comprobar'),
         B('It fails, because the exception did not come', 'Falla, porque no llegó la excepción esperada'),
       ],
       2,
-      B('With `assertThrows`, the exception is the expected result. If it does not come, the assertion does not hold, and the test fails with a message that says that nothing was thrown.', 'Con `assertThrows`, la excepción es el resultado esperado. Si no llega, la aserción no se cumple, y el test falla con un mensaje que dice que no se tiró nada.'),
+      B('With `assertThrows`, the exception is the expected result. If it does not come, the assertion does not hold, and the test fails with a message that says that nothing was thrown.', 'Con `assertThrows`, la excepción es el resultado esperado. Si no llega, la aserción no se cumple, y el test falla con un mensaje que dice que no se lanzó nada.'),
       [
         B('That holds for the rest of the test. Inside `assertThrows` you wrote that an exception had to come.', 'Eso vale para el resto del test. Adentro de `assertThrows` escribiste que tenía que llegar una excepción.'),
         B('Skipped is a test that did not run, for example with `@Disabled`. This one ran, and there was something to check.', 'Salteado es un test que no corrió, por ejemplo con `@Disabled`. Este corrió, y había algo para comprobar.'),
@@ -357,7 +356,7 @@ SPRING_LESSON('junit-5', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         2,
         at('The club wants to know whether its smoke alarm works. Somebody puts smoke under it, on purpose.', 'El club quiere saber si su alarma de humo anda. Alguien le pone humo abajo, a propósito.', { alarm: P.B(230, 40, 180, 54, ['the alarm', 'la alarma']), smoke: P.R(270, 138, ['smoke', 'humo'], 'dim', 100), a: P.A(320, 134, 320, 102) }),
         at('Nothing rings. The whole club is in silence.', 'No suena nada. Todo el club está en silencio.', { alarm: P.B(230, 40, 180, 54, ['the alarm', 'la alarma'], 'dim', ['silence', 'silencio']), ...P.Q(['Is that good news?', '¿Es una buena noticia?']) }),
-        at('No: the noise was what you were waiting for. The smoke is the fee of 0, the noise is the exception, and a silent alarm is a test that fails.', 'No: el ruido era lo que esperabas. El humo es la cuota de 0, el ruido es la excepción, y una alarma callada es un test que falla.', { alarm: P.B(230, 40, 180, 54, 'assertThrows', 'bad', ['nothing was thrown', 'no se tiró nada']), ...P.Q(['here, silence is the failure', 'acá, el silencio es la falla'], 'ok') }),
+        at('No: the noise was what you were waiting for. The smoke is the fee of 0, the noise is the exception, and a silent alarm is a test that fails.', 'No: el ruido era lo que esperabas. El humo es la cuota de 0, el ruido es la excepción, y una alarma callada es un test que falla.', { alarm: P.B(230, 40, 180, 54, 'assertThrows', 'bad', ['nothing was thrown', 'no se lanzó nada']), ...P.Q(['here, silence is the failure', 'acá, el silencio es la falla'], 'ok') }),
       ),
     ),
   ],

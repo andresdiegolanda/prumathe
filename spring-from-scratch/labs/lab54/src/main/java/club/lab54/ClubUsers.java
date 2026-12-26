@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
-/** Who can log in, and the role of each one. The rules are not here: see SecurityConfig. */
+/** The users of the club, and the role of each one. The rules are not here: see SecurityConfig. */
 @Configuration
 public class ClubUsers {
 

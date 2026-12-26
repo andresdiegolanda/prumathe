@@ -33,18 +33,18 @@ class CallbacksTest {
         all.forEach(System.out::println);
         System.out.println("Objects: " + all.size());
 
-        assertEquals(List.of(new Fee(1, "Ana", 30), new Fee(2, "Ana", 20), new Fee(3, "Bruno", 30)), all);
+        assertEquals(List.of(new Fee(1, "Ana", 50), new Fee(2, "Ana", 30), new Fee(3, "Bruno", 50)), all);
     }
 
     /** The same RowMapper, for a query that brings only one row. */
     @Test
     @Order(2)
     void sameMapperOneRow() {
-        Fee fee = jdbc.queryForObject("select id, member, amount from FEE where id = ?", new FeeRowMapper(), 3);
+        Fee fee = jdbc.queryForObject(FeeRepository.FEES + " WHERE fee.id = ?", new FeeRowMapper(), 3);
 
         System.out.println(fee);
 
-        assertEquals(new Fee(3, "Bruno", 30), fee);
+        assertEquals(new Fee(3, "Bruno", 50), fee);
     }
 
     /** A RowMapper written as a lambda. Its second parameter is the number of the row. */
@@ -67,7 +67,7 @@ class CallbacksTest {
 
         System.out.println(total);
 
-        assertEquals(Map.of("Ana", 50, "Bruno", 30), total);
+        assertEquals(Map.of("Ana", 80, "Bruno", 50), total);
     }
 
     /** RowCallbackHandler: each row is written, and query returns nothing. */
@@ -78,7 +78,7 @@ class CallbacksTest {
 
         ByteArrayOutputStream copy = new ByteArrayOutputStream();
         fees.export(new PrintStream(copy));
-        assertEquals(List.of("1;Ana;30", "2;Ana;20", "3;Bruno;30"), copy.toString().lines().toList());
+        assertEquals(List.of("1;Ana;50", "2;Ana;30", "3;Bruno;50"), copy.toString().lines().toList());
     }
 
     /** A RowCallbackHandler that calls next(), which is not its job. */
@@ -134,6 +134,6 @@ class CallbacksTest {
 
         System.out.println(total);
 
-        assertEquals(Map.of("Ana", 30), total);
+        assertEquals(Map.of("Ana", 50), total);
     }
 }

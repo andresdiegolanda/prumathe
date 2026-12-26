@@ -20,7 +20,7 @@ window.SPRING_LESSON = (() => {
   // What to observe after a step: in the terminal, with the lines that the experiment prints; in the IDE.
   const T = (en, es, ...out) => ({ where: 'terminal', en, es, out });
   const I = (en, es) => ({ where: 'ide', en, es, out: [] });
-  // What to observe in the browser, in a step that starts the application (app: true): the path to
+  // What to observe in the browser, in a step that starts the application (app: true, or tool: 'runjar'): the path to
   // open, the status that it answers, 200 by default, a text (or several) that is in the answer, and
   // user, 'name:password', when it asks who you are. scripts/test-labs.mjs asks for the same path.
   const W = (en, es, path, { status = 200, text = [], user = '' } = {}) => ({ where: 'browser', en, es, out: [], path, status, text: [].concat(text), user });
@@ -31,6 +31,9 @@ window.SPRING_LESSON = (() => {
   return (slug, build) => {
     // P: the pieces of the tips (assets/tips.js). fig, svg...: the ones of the figures of the glossary.
     const lesson = build({ ...window.SPRING_FIGURES, B, M, F, Q, T, I, W, tip, at, P: window.COURSE_TIP_KIT });
+    // The name of a term that is the same in both languages is written once: term: B('@Before'). Only a
+    // name can: in any other text, one language alone is a forgotten translation, and the check says so.
+    for (const g of lesson.terms || []) if (g.term && g.term.es === undefined) g.term.es = g.term.en;
     window.SPRING_LESSONS[slug] = lesson;
   };
 })();

@@ -10,13 +10,13 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 @Configuration
 public class ClubConfig {
 
-    /** An H2 database in memory, new for each context, with the tables of club.sql. */
+    /** An H2 database in memory, new for each context: the club, and one more member called Ana. */
     @Bean
     public DataSource dataSource() {
         return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .generateUniqueName(true)
-                .addScript("club.sql")
+                .addScripts("schema.sql", "data.sql", "second-ana.sql")
                 .build();
     }
 

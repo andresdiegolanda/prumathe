@@ -23,7 +23,7 @@ record WebParts(boolean servlet, boolean controller, boolean client, boolean ser
         System.out.println("Is a server listening? " + server);
     }
 
-    /** The port that a server of this context opened or, if there is none, the one of the file. */
+    /** The port that a server of this context opened or, if there is none, the one in the file. */
     private static int port(ApplicationContext context) {
         return context.getEnvironment().getProperty("local.server.port", Integer.class, 18110);
     }

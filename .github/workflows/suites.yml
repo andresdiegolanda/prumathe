@@ -172,6 +172,46 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
 
+  spring:
+    needs: hace-falta
+    if: needs.hace-falta.outputs.correr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: spring-from-scratch
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Versiones
+        run: |
+          {
+            . /etc/os-release && echo "$PRETTY_NAME, kernel $(uname -r)"
+            docker version --format 'Docker Engine {{.Server.Version}}'
+            docker compose version
+            echo "Node.js $(node --version)"
+          } | tee "$RUNNER_TEMP/versiones.txt"
+          node -e "const s=require('fs').readFileSync(process.argv[1],'utf8').trim();console.log('::notice title=Versiones::'+s.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A'))" "$RUNNER_TEMP/versiones.txt"
+      # La suite construye la imagen del kit, y no deja ningún contenedor.
+      - name: Los laboratorios de todas las lecciones, con Docker
+        run: node scripts/test-labs.mjs 2>&1 | tee "$RUNNER_TEMP/suite.log"
+      - name: Qué falló
+        if: failure()
+        run: |
+          tail -c 3500 "$RUNNER_TEMP/suite.log" 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log('::error title=Suite::'+s.replace(/%/g,'%25').replace(/\r/g,'%0D').replace(/\n/g,'%0A')))" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: spring-qa
+          path: spring-from-scratch/.qa
+          include-hidden-files: true
+          if-no-files-found: warn
+
   control-visual:
     needs: hace-falta
     if: needs.hace-falta.outputs.correr == 'true'

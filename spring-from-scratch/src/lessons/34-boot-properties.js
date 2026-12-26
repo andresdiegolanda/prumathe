@@ -11,9 +11,9 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
         M('The fee of the club is in `application.properties`. Look for that name in the code: it is not there, and there is no `@PropertySource`.', 'La cuota del club está en `application.properties`. Buscá ese nombre en el código: no está, y tampoco hay un `@PropertySource`.', { mark: ['main', 'file'], at: 'file' }),
         M('Boot knows that name. At startup it looks for the file and puts it in the `Environment`, as one more source.', 'Ese nombre lo conoce Boot. Al arrancar busca el archivo y lo pone en el `Environment`, como una fuente más.', { go: ['application.properties', 'file', 'slot-file', 'orange'], add: [['card', 440, 212, 245, 54, 'application.properties', '20, EUR', 'orange']], at: 'slot-file' }),
         M('This time the program starts with the profile `summer`. Boot also looks for a file with that word in its name, and puts it above the other one.', 'Esta vez el programa arranca con el perfil `summer`. Boot busca además un archivo con esa palabra en el nombre, y lo pone arriba del otro.', { go: ['summer', 'start:1', 'summer', 'blue'], add: [['card', 440, 152, 245, 54, 'application-summer.properties', '15', 'orange']], mark: ['start:1', 'summer'], at: 'slot-summer' }),
-        M('`feeService` receives 15, the amount of the file on top. The currency is only in the file below, and it still comes from there.', '`feeService` recibe 15, el importe del archivo de arriba. La moneda está solo en el archivo de abajo, y sigue saliendo de ahí.', { go: ['15 EUR', 'slot-summer', 'slot-fee', 'green'], add: [['bean', 'fee', 440, 308, 245, 'feeService', '15 EUR'], ['inject', 562, 268, 562, 305]], mark: ['summer:1', 'file:2'], at: 'fee' }),
+        M('`feeService` receives 15, the amount of the file on top. The currency is only in the file below, and it still comes from there.', '`feeService` recibe 15, el importe del archivo de arriba. La moneda está solo en el archivo de abajo, y sigue saliendo de ahí.', { go: ['15 EUR', 'slot-summer', 'slot-fee', 'green'], add: [['bean', 'fee', 440, 308, 245, 'feeService', '15 EUR'], ['inject', 562, 280, 562, 305]], mark: ['summer:1', 'file:2'], at: 'fee' }),
       ],
-      B('The file of a profile does not replace the other one: both are in the pile. In it goes only what changes with that profile.', 'El archivo de un perfil no reemplaza al otro: los dos están en la pila. En él va solo lo que cambia con ese perfil.'),
+      B('The file of a profile does not replace the other one: both are in the pile. Write in it only what changes with that profile.', 'El archivo de un perfil no reemplaza al otro: los dos están en la pila. En él va solo lo que cambia con ese perfil.'),
     ),
     F(
       B('The same pile, taller', 'La misma pila, más alta'),
@@ -72,15 +72,15 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       s += k.zone(349, 124, 220, 290, 'ENVIRONMENT', C.blue);
       s += k.sources(368, 152, 192, [
         { id: 'cmd', name: 'commandLineArgs', rows: has(0) ? [['fee.amount', '35']] : has(2) ? none : out, off: !has(2), mark: touched && top === 'cmd' ? 1 : 0, info: t('The arguments that begin with --. The tray is there when there is at least one.', 'Los argumentos que empiezan con --. La bandeja está cuando hay por lo menos uno.') },
-        { id: 'sys', name: 'systemProperties', rows: none, info: t('The system properties of Java, the ones of -D.', 'Las propiedades del sistema de Java, las de -D.') },
+        { id: 'sys', name: 'systemProperties', rows: none, info: t('The system properties of Java, written with -D.', 'Las propiedades del sistema de Java, las de -D.') },
         { id: 'env', name: 'systemEnvironment', rows: has(1) ? [['FEE_AMOUNT', '30']] : none, mark: touched && top === 'env' ? 1 : 0, info: t('The environment variables of the machine.', 'Las variables de entorno de la máquina.') },
         { id: 'summer', name: 'application-summer.properties', rows: has(2) ? [['fee.amount', '15']] : out, off: !has(2), mark: touched && top === 'summer' ? 1 : 0, info: t('The file of the profile. It is in the pile only when the profile is active.', 'El archivo del perfil. Está en la pila solo cuando el perfil está activo.') },
-        { id: 'file', name: 'application.properties', rows: [['fee.amount', '20']], mark: touched && top === 'file' ? 1 : 0, info: t('The file of always. It answers when nobody above has the key.', 'El archivo de siempre. Contesta cuando nadie de arriba tiene la clave.') },
+        { id: 'file', name: 'application.properties', rows: [['fee.amount', '20']], mark: touched && top === 'file' ? 1 : 0, info: t('The file that is always there. It answers when nobody above has the key.', 'El archivo de siempre. Contesta cuando nadie de arriba tiene la clave.') },
       ]);
       s += k.route([[358, 154], [358, y], [367, y]], C.blue);
       // The bean is drawn beside the tray that answered.
       if (touched) {
-        s += k.bean('fee', 598, y - 28, 114, 'feeService', `${amount} EUR`, { info: t('It received one value, the one of the highest tray that has the key.', 'Recibió un valor, el de la bandeja más alta que tiene la clave.') });
+        s += k.bean('fee', 598, y - 28, 114, 'feeService', `${amount} EUR`, { info: t('It received one value, from the highest tray that has the key.', 'Recibió un valor, el de la bandeja más alta que tiene la clave.') });
         s += k.inject(562, y, 595, y);
       } else {
         s += k.bean('slot-fee', 598, 154, 114, 'feeService', '', { state: 'ghost', info: t('The place of the bean, which is waiting for its amount.', 'El lugar del bean, que espera su importe.') });
@@ -131,29 +131,29 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       predict: B('Nobody wrote the name of the file in the code. Will `feeService` have its amount, or will the startup fail?', 'Nadie escribió el nombre del archivo en el código. ¿`feeService` va a tener su importe, o va a fallar el arranque?'),
       scene: 0,
       run: 'fromFile',
-      see: [T('It has it. The file is the last source, below the two of the system. `random` is also of Boot: it only answers keys that begin with `random.`.', 'Lo tiene. El archivo es la última fuente, debajo de las dos del sistema. `random` también es de Boot: solo contesta claves que empiezan con `random.`.', 'systemProperties: null', 'systemEnvironment: null', 'random: null', 'application.properties: 20', 'Monthly fee: 20 EUR')],
+      see: [T('It has it. The file is the last source, below the two of the system. `random` also comes from Boot: it only answers keys that begin with `random.`.', 'Lo tiene. El archivo es la última fuente, debajo de las dos del sistema. `random` también es de Boot: solo contesta claves que empiezan con `random.`.', 'systemProperties: null', 'systemEnvironment: null', 'random: null', 'application.properties: 20', 'Monthly fee: 20 EUR')],
       why: B('Boot looks for `application.properties` at startup, before creating the beans, and adds it to the `Environment`. `@Value` does the same as always.', 'Boot busca `application.properties` al arrancar, antes de crear los beans, y lo suma al `Environment`. `@Value` hace lo mismo de siempre.'),
-      limit: B('Here the file is inside the program. Boot also looks for it outside the jar, in the folder where you start it, and a value of that one wins over the one inside.', 'Acá el archivo está adentro del programa. Boot también lo busca afuera del jar, en la carpeta donde lo arrancás, y un valor de ese le gana al de adentro.'),
+      limit: B('Here the file is inside the program. Boot also looks for it outside the jar, in the folder where you start it. A value from there wins over every file inside, the files of the profiles included.', 'Acá el archivo está adentro del programa. Boot también lo busca afuera del jar, en la carpeta donde lo arrancás. Un valor de ahí les gana a todos los archivos de adentro, incluidos los de los perfiles.'),
       change: {
         text: B('In `ClubApplication`, add `@PropertySource("classpath:old-club.properties")`, with its import. That file says 18. Run it again.', 'En `ClubApplication`, agregá `@PropertySource("classpath:old-club.properties")`, con su import. Ese archivo dice 18. Volvé a correr.'),
-        result: B('It ends with `FAILED`, because the pile has one line more: `old-club.properties: 18`, at the bottom. The fee is still 20.', 'Termina con `FAILED`, porque la pila tiene una línea más: `old-club.properties: 18`, abajo de todo. La cuota sigue en 20.'),
+        result: B('It ends with `FAILED`, because the pile has one more line: `old-club.properties: 18`, at the bottom. The fee is still 20.', 'Termina con `FAILED`, porque la pila tiene una línea más: `old-club.properties: 18`, abajo de todo. La cuota sigue en 20.'),
         covered: 'propertySourceGoesBelow',
       },
     },
     {
-      title: B('One file more for a profile', 'Un archivo más para un perfil'),
+      title: B('One more file for a profile', 'Un archivo más para un perfil'),
       text: B('`application-summer.properties` has one line, the amount. The experiment starts the application with `--spring.profiles.active=summer`.', '`application-summer.properties` tiene una sola línea, el importe. El experimento arranca la aplicación con `--spring.profiles.active=summer`.'),
       open: ['application-summer.properties', 'application.properties'],
       predict: B('What will the fee say, if the file of the profile has no currency?', '¿Qué va a decir la cuota, si el archivo del perfil no tiene la moneda?'),
       scene: 0,
       run: 'profileFile',
-      see: [T('15 of the file of the profile, and `EUR` of the other one. And there is one tray more on top, because this time there was an argument.', '15 del archivo del perfil, y `EUR` del otro. Y hay una bandeja más arriba de todo, porque esta vez hubo un argumento.', 'commandLineArgs: null', 'systemProperties: null', 'systemEnvironment: null', 'random: null', 'application-summer.properties: 15', 'application.properties: 20', 'Monthly fee: 15 EUR')],
-      why: B('The two files are in the pile, the one of the profile above. For each key the search begins again from the top: the amount is found in one file, and the currency in the other.', 'Los dos archivos están en la pila, el del perfil arriba. Para cada clave la búsqueda empieza otra vez desde arriba: el importe aparece en un archivo, y la moneda en el otro.'),
+      see: [T('15 from the file of the profile, and `EUR` from the other file. And there is one more tray on top, because this time there was an argument.', '15 del archivo del perfil, y `EUR` del otro. Y hay una bandeja más arriba de todo, porque esta vez hubo un argumento.', 'commandLineArgs: null', 'systemProperties: null', 'systemEnvironment: null', 'random: null', 'application-summer.properties: 15', 'application.properties: 20', 'Monthly fee: 15 EUR')],
+      why: B('The two files are in the pile, with the file of the profile above. For each key the search begins again from the top: the amount is found in one file, and the currency in the other.', 'Los dos archivos están en la pila, el del perfil arriba. Para cada clave la búsqueda empieza otra vez desde arriba: el importe aparece en un archivo, y la moneda en el otro.'),
       limit: B('With two active profiles that have the same key, the file of the last one in the list wins.', 'Con dos perfiles activos que tienen la misma clave, gana el archivo del último de la lista.'),
     },
     {
       title: B('The same key in four places', 'La misma clave en cuatro lugares'),
-      text: B('Now there are also an environment variable, `FEE_AMOUNT=30`, and an argument, `--fee.amount=35`. Java cannot change its own variables: the method `start` puts in their place a source of the same class with that one.', 'Ahora hay además una variable de entorno, `FEE_AMOUNT=30`, y un argumento, `--fee.amount=35`. Java no puede cambiar sus propias variables: el método `start` pone en su lugar una fuente de la misma clase con esa sola.'),
+      text: B('Now there are also an environment variable, `FEE_AMOUNT=30`, and an argument, `--fee.amount=35`. Java cannot change its own variables: the method `start` replaces them with a source of the same class that has only this one.', 'Ahora hay además una variable de entorno, `FEE_AMOUNT=30`, y un argumento, `--fee.amount=35`. Java no puede cambiar sus propias variables: el método `start` pone en su lugar una fuente de la misma clase con esa sola.'),
       open: ['BootPropertiesTest.java'],
       predict: B('Before running it, write the four amounts from the top to the bottom.', 'Antes de correrlo, escribí los cuatro importes de arriba hacia abajo.'),
       scene: 1,
@@ -169,7 +169,7 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       predict: B('The profile `summer` is active. Will the fee be 15?', 'El perfil `summer` está activo. ¿La cuota va a ser 15?'),
       scene: 1,
       run: 'withoutTheTop',
-      see: [T('No: it is 30, the one of the variable.', 'No: es 30, el de la variable.', 'commandLineArgs: null', 'systemProperties: null', 'systemEnvironment: 30', 'random: null', 'application-summer.properties: 15', 'application.properties: 20', 'Monthly fee: 30 EUR')],
+      see: [T('No: it is 30, from the variable.', 'No: es 30, el de la variable.', 'commandLineArgs: null', 'systemProperties: null', 'systemEnvironment: 30', 'random: null', 'application-summer.properties: 15', 'application.properties: 20', 'Monthly fee: 30 EUR')],
       why: B('A profile decides which files enter the pile, not in which place. All the files are below the variables.', 'Un perfil decide qué archivos entran en la pila, no en qué lugar. Todos los archivos están debajo de las variables.'),
       limit: B('That is why a value that "does not change" when you edit the file is usually defined higher up. Look at the pile before looking at the code.', 'Por eso un valor que "no cambia" cuando editás el archivo suele estar definido más arriba. Mirá la pila antes de mirar el código.'),
     },
@@ -180,7 +180,7 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       predict: B('The two files have a price. Which one wins, and where does the name of the court come from?', 'Los dos archivos tienen un precio. ¿Cuál gana, y de dónde sale el nombre de la cancha?'),
       scene: 1,
       run: 'twoFormats',
-      see: [T('The price is the one of `.properties`. The name is only in the YAML file.', 'El precio es el del `.properties`. El nombre está solo en el archivo YAML.', 'court.properties: 8', 'court.yml: 9', 'Court 1 costs 8')],
+      see: [T('The price comes from the `.properties` file. The name is only in the YAML file.', 'El precio es el del `.properties`. El nombre está solo en el archivo YAML.', 'court.properties: 8', 'court.yml: 9', 'Court 1 costs 8')],
       why: B('Boot reads both formats and turns the tree into keys with dots. When the two are in the same place, the `.properties` file goes above.', 'Boot lee los dos formatos y convierte el árbol en claves con puntos. Cuando los dos están en el mismo lugar, el archivo `.properties` va arriba.'),
       limit: B('Having both formats is only good for this experiment: the documentation recommends one for the whole application. And `@PropertySource` does not read YAML.', 'Tener los dos formatos solo sirve para este experimento: la documentación recomienda uno para toda la aplicación. Y `@PropertySource` no lee YAML.'),
     },
@@ -193,7 +193,7 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       run: 'groupOfProperties',
       see: [T('A `Duration` of 72 hours, not a text.', 'Una `Duration` de 72 horas, no un texto.', 'In the file: 3d', 'In the object: 72 hours', 'Pay 20 EUR by day 10, reminder 3 days before')],
       why: B('For each field, Boot looks for the prefix and its name in the whole pile, converts the text to the type of the field and calls the setter.', 'Para cada campo, Boot busca el prefijo y su nombre en toda la pila, convierte el texto al tipo del campo y llama al setter.'),
-      limit: B('It is not the only way to register the class: `@ConfigurationPropertiesScan` looks for all the ones of your packages, and with `@Component` the class is a bean like any other.', 'No es la única manera de registrar la clase: `@ConfigurationPropertiesScan` busca todas las de tus paquetes, y con `@Component` la clase es un bean como cualquier otro.'),
+      limit: B('It is not the only way to register the class: `@ConfigurationPropertiesScan` looks for all the classes like this in your packages, and with `@Component` the class is a bean like any other.', 'No es la única manera de registrar la clase: `@ConfigurationPropertiesScan` busca todas las de tus paquetes, y con `@Component` la clase es un bean como cualquier otro.'),
       change: {
         text: B('In `ClubApplication`, delete the line of `@EnableConfigurationProperties`. Run it again.', 'En `ClubApplication`, borrá la línea de `@EnableConfigurationProperties`. Volvé a correr.'),
         result: B('It ends with `FAILED`: the application does not start, because `reminderService` asks for a `FeeProperties` and there is no bean of that type.', 'Termina con `FAILED`: la aplicación no arranca, porque `reminderService` pide un `FeeProperties` y no hay ningún bean de ese tipo.'),
@@ -219,8 +219,8 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
   ],
 
   takeaway: B(
-    'Boot finds `application.properties` and the file of each active profile by their name. The pile, from the top: command line, system properties, environment variables, file of the profile, file. The first one that has the key wins. `@ConfigurationProperties` puts the keys of a prefix in one object with types, once the class is registered.',
-    'Boot encuentra `application.properties` y el archivo de cada perfil activo por el nombre. La pila, desde arriba: línea de comandos, propiedades del sistema, variables de entorno, archivo del perfil, archivo. Gana la primera que tiene la clave. `@ConfigurationProperties` junta las claves de un prefijo en un objeto con tipos.',
+    'Boot finds `application.properties` and the file of each active profile by name. The pile, from the top: command line, system properties, environment variables, files; in the same place, the file of the profile first. The first one that has the key wins. `@ConfigurationProperties` puts the keys of a prefix in one object with types, once the class is registered.',
+    'Boot encuentra `application.properties` y el archivo de cada perfil activo por el nombre. La pila, desde arriba: línea de comandos, propiedades del sistema, variables de entorno, archivos; en el mismo lugar, primero el del perfil. Gana la primera que tiene la clave. `@ConfigurationProperties` junta las claves de un prefijo en un objeto con tipos, una vez registrada la clase.',
   ),
 
   source: ['Spring Boot 2.5 · Externalized Configuration', 'https://docs.spring.io/spring-boot/docs/2.5.x/reference/html/features.html#features.external-config'],
@@ -244,7 +244,7 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
       id: 'application-properties',
       term: B('application.properties', 'application.properties'),
       short: B('The file of properties that Boot looks for by its name when it starts. It can also be written in YAML, as `application.yml`.', 'El archivo de propiedades que Boot busca por su nombre al arrancar. También se puede escribir en YAML, como `application.yml`.'),
-      more: B('For each active profile Boot also looks for `application-{profile}.properties`, and its values win over the ones of the file without a profile.', 'Por cada perfil activo Boot busca además `application-{profile}.properties`, y sus valores les ganan a los del archivo sin perfil.'),
+      more: B('For each active profile Boot also looks for `application-{profile}.properties`. In the same place, its values win over the file without a profile. But an `application.properties` outside the jar wins over both files inside it.', 'Por cada perfil activo Boot busca además `application-{profile}.properties`. En el mismo lugar, sus valores le ganan al archivo sin perfil. Pero un `application.properties` de afuera del jar les gana a los dos de adentro.'),
       match: { en: ['application.properties', 'application.yml'], es: ['application.properties', 'application.yml'] },
       see: ['property-source', 'environment', 'profile'],
       scene: 0,
@@ -294,7 +294,7 @@ SPRING_LESSON('boot-properties', ({ B, M, F, Q, T, I, tip, at, P, svg, box, labe
         B('20 and `EUR`: the file with more keys is the one that counts', '20 y `EUR`: cuenta el archivo que tiene más claves'),
       ],
       0,
-      B('The two files stay in the pile, the one of the profile above. The amount is found in the first one; the currency is not there, and the search goes on to the second one.', 'Los dos archivos quedan en la pila, el del perfil arriba. El importe aparece en el primero; la moneda no está ahí, y la búsqueda sigue en el segundo.'),
+      B('The two files stay in the pile, with the file of the profile above. The amount is found in the first one; the currency is not there, and the search goes on to the second one.', 'Los dos archivos quedan en la pila, el del perfil arriba. El importe aparece en el primero; la moneda no está ahí, y la búsqueda sigue en el segundo.'),
       [
         null,
         B('In `profileFile` both files were in the pile. If one replaced the other, you would see only one line.', 'En `profileFile` los dos archivos estaban en la pila. Si uno reemplazara al otro, verías una sola línea.'),

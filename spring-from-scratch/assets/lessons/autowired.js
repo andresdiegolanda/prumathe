@@ -14,7 +14,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('The second one is created without anything. Then the container sees `@Autowired` on the setter, and calls it with the bean.', 'La segunda se crea sin nada. Después el contenedor ve `@Autowired` en el setter, y lo llama con el bean.', { go: ['memberRepository', 'repository', 'slot-setter', 'green'], add: [['bean', 'by-setter', 336, 216, 165, 'setterService', B('receives it later', 'lo recibe después')], ['inject', 563, 244, 505, 244]], mark: ['setter:1', 'setter:2'], at: 'by-setter' }),
         M('The third one is also created without anything. The container then writes the bean in the field, even though it is `private`.', 'La tercera también se crea sin nada. El contenedor escribe después el bean en el campo, aunque sea `private`.', { go: ['memberRepository', 'repository', 'slot-field', 'green'], add: [['bean', 'by-field', 336, 304, 165, 'fieldService', B('receives it later', 'lo recibe después')], ['inject', 563, 254, 505, 330]], mark: ['field:1', 'field:2'], at: 'by-field' }),
       ],
-      B('Once the context has started, all three have the same bean and work the same. That they work does not say which door is better.', 'Cuando el contexto terminó de arrancar, las tres tienen el mismo bean y funcionan igual. Que funcionen no dice qué puerta conviene.'),
+      B('Once the context has started, all three have the same bean and work the same. But that does not tell you which door is better.', 'Cuando el contexto terminó de arrancar, las tres tienen el mismo bean y funcionan igual. Que funcionen no dice qué puerta conviene.'),
     ),
     F(
       B('When there is no candidate', 'Cuando no hay candidato'),
@@ -120,7 +120,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   lab: [
     {
       title: B('The same bean through three doors', 'El mismo bean por tres puertas'),
-      text: B('Open the three services and look for where each one asks for its repository. The experiment gives the container the list of classes that it has to turn into beans, with no scanning. In your IDE, put a breakpoint on the first `println`, run it with Debug and open the field `repository` of the three services.', 'Abrí los tres servicios y buscá dónde pide cada uno su repositorio. El experimento le da al contenedor la lista de clases que tiene que convertir en beans, sin escanear. En tu IDE, poné un breakpoint en el primer `println`, correlo con Debug y abrí el campo `repository` de los tres servicios.'),
+      text: B('Open the three services and look for where each one asks for its repository. The experiment gives the container the list of classes that it has to turn into beans, with no scanning. In your IDE, put a breakpoint on the first `println`, run it with Debug and open the field `repository` of the three services.', 'Abrí los tres servicios y buscá dónde pide cada uno su repositorio. El experimento le da al contenedor la lista de clases que tiene que convertir en beans, sin component scanning. En tu IDE, poné un breakpoint en el primer `println`, correlo con Debug y abrí el campo `repository` de los tres servicios.'),
       open: ['ConstructorService.java', 'SetterService.java', 'FieldService.java'],
       predict: B('The field of `FieldService` is `private` and has no setter. Will its greeting work?', 'El campo de `FieldService` es `private` y no tiene setter. ¿Va a funcionar su saludo?'),
       scene: 0,
@@ -188,7 +188,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('An empty box instead of nothing', 'Una caja vacía en lugar de nada'),
-      text: B('`DeskService` asks in its constructor for an `Optional<Receipts>`. `Optional` is a class of Java: a box that has one object inside, or none.', '`DeskService` pide en su constructor un `Optional<Receipts>`. `Optional` es una clase de Java: una caja que tiene un objeto adentro, o ninguno.'),
+      text: B('`DeskService` asks in its constructor for an `Optional<Receipts>`. `Optional` is a Java class: a box that has one object inside, or none.', '`DeskService` pide en su constructor un `Optional<Receipts>`. `Optional` es una clase de Java: una caja que tiene un objeto adentro, o ninguno.'),
       open: ['DeskService.java'],
       predict: B('Nobody declared a bean of the type `Optional`. Will the container start?', 'Nadie declaró un bean del tipo `Optional`. ¿Va a arrancar el contenedor?'),
       scene: 1,
@@ -232,7 +232,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'autowired',
       short: B('The annotation that asks the container for a dependency, on a constructor, a setter or a field. The container looks for a bean of that type.', 'La anotación que le pide una dependencia al contenedor, en un constructor, un setter o un campo. El contenedor busca un bean de ese tipo.'),
-      more: B('If there is none, the context does not start. With `required = false`, the container does not call the setter, or leaves the field as it was.', 'Si no hay ninguno, el contexto no arranca. Con `required = false`, el contenedor no llama al setter, o deja el campo como estaba.'),
+      more: B('If there is none, the bean cannot be created; if it is a singleton, the context does not start. With `required = false`, the container does not call the setter, or leaves the field as it was.', 'Si no hay ninguno, el bean no se puede crear; si es un singleton, el contexto no arranca. Con `required = false`, el contenedor no llama al setter, o deja el campo como estaba.'),
       match: { en: ['@Autowired'], es: ['@Autowired'] },
       see: ['constructor-injection', 'setter-injection', 'field-injection'],
       scene: 0,
@@ -270,7 +270,7 @@ SPRING_LESSON('autowired', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('One service asks for its repository in the constructor, and another one in a private field with `@Autowired`. Both work in the container. What is the difference?', 'Un servicio pide su repositorio en el constructor, y otro en un campo privado con `@Autowired`. Los dos funcionan en el contenedor. ¿Cuál es la diferencia?'),
       [
         B('The service with the field receives its own repository, not the shared bean', 'El del campo recibe un repositorio propio, no el bean compartido'),
-        B('The service with the constructor cannot be created with `new` without one', 'El del constructor no se puede crear con `new` sin pasarle uno'),
+        B('The service with the constructor cannot be created with `new` unless you pass it one', 'El del constructor no se puede crear con `new` sin pasarle uno'),
         B('The service with the field lets the context start without any repository', 'El del campo deja arrancar el contexto cuando no hay un repositorio'),
       ],
       1,

@@ -81,3 +81,10 @@ Los datos de un examen (preguntas, tiempo, nota, temas y objetivos) salen de la 
 
 Origen: java-developer-certification 0.1.0. La página del examen de Oracle arma la ficha con JavaScript y despliega cada tema con un clic: un pedido sin navegador devuelve una página vacía, y la dirección anterior del examen estaba en mantenimiento. El precio, el idioma, el peso de cada tema y la política de reintentos no figuraban ese día ([VALIDATION](../../java-developer-certification/docs/VALIDATION.md)).
 Control: `assets/exam.js` lleva `source` y `read`, y el `check.mjs` del curso falla si una lección nombra un objetivo que el temario no tiene o si un objetivo queda sin lección.
+
+### Lo que cambió después empieza por lo que desmiente a la lección
+
+Cuando el curso fija una línea vieja, cada lección se relee contra las notas de versión preguntando qué línea de su texto, de su laboratorio o de sus preguntas da otro resultado hoy. Eso va primero; una novedad que no toca lo enseñado no va. Cada dato lleva una fuente que lo dice, también el de la versión en que cambió.
+
+Origen: Spring desde cero 1.0.0. La lección 16 enseña que un ciclo con setters arranca y contaba una novedad ajena, sin decir que Spring Boot 2.6 lo prohíbe; la 51 no decía que su tercera pregunta tiene hoy otra respuesta. Siete lecciones citaban una página que no decía el dato o desde cuándo ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: revisión: por cada lección, la fuente abierta y cada frase buscada en ella.

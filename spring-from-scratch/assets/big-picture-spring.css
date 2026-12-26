@@ -1,0 +1,118 @@
+/* The colors of the big picture of this course, over the engine that the courses share. They say what
+   they say in the lessons: orange, what you write; green, what the container keeps; purple, who
+   calls; blue, what Spring adds and decides; red, what fails. Loaded after big-picture.css, whose
+   variables follow the skin. */
+.bp-zone-write rect {
+  fill: color-mix(in srgb, var(--bp-c3) 6%, var(--paper));
+  stroke: color-mix(in srgb, var(--bp-c3) 45%, var(--line));
+}
+.bp-zone-write .bp-zone-label {
+  fill: var(--bp-c3);
+}
+.bp-zone-keep rect {
+  fill: color-mix(in srgb, var(--bp-c2) 8%, var(--paper));
+  stroke: color-mix(in srgb, var(--bp-c2) 55%, var(--line));
+}
+.bp-zone-keep .bp-zone-label {
+  fill: var(--bp-c2);
+}
+.bp-zone-add rect {
+  fill: color-mix(in srgb, var(--bp-c1) 6%, var(--paper));
+  stroke: color-mix(in srgb, var(--bp-c1) 45%, var(--line));
+}
+.bp-zone-add .bp-zone-label {
+  fill: var(--bp-c1);
+}
+.bp-zone-plain .bp-zone-label {
+  fill: var(--muted);
+}
+.bp-tone-write .bp-box {
+  stroke: color-mix(in srgb, var(--bp-c3) 65%, var(--line));
+}
+.bp-tone-write .bp-icon,
+.bp-tone-write.bp-card-icon {
+  color: var(--bp-c3);
+}
+.bp-tone-keep .bp-box {
+  stroke: color-mix(in srgb, var(--bp-c2) 65%, var(--line));
+}
+.bp-tone-keep .bp-icon,
+.bp-tone-keep.bp-card-icon {
+  color: var(--bp-c2);
+}
+.bp-tone-add .bp-box {
+  stroke: color-mix(in srgb, var(--bp-c1) 60%, var(--line));
+}
+.bp-tone-add .bp-icon,
+.bp-tone-add.bp-card-icon {
+  color: var(--bp-c1);
+}
+.bp-tone-call .bp-box {
+  stroke: color-mix(in srgb, var(--bp-c4) 60%, var(--line));
+}
+.bp-tone-call .bp-icon,
+.bp-tone-call.bp-card-icon {
+  color: var(--bp-c4);
+}
+.bp-tone-plain .bp-box {
+  stroke: color-mix(in srgb, var(--bp-c8) 55%, var(--line));
+}
+.bp-tone-plain .bp-icon,
+.bp-tone-plain.bp-card-icon {
+  color: var(--bp-c8);
+}
+/* The states of a stop go over the color of the piece, as in the engine. */
+.bp-node.bp-visited .bp-box {
+  stroke: var(--green);
+}
+.bp-node.bp-current .bp-box {
+  stroke: var(--orange);
+}
+
+/* The boxes, the arrows and the notes of the magnifiers, with the same five colors. */
+.gl-g.sp-write rect {
+  fill: color-mix(in srgb, var(--bp-c3) 13%, var(--white));
+  stroke: var(--bp-c3);
+}
+.gl-g.sp-keep rect {
+  fill: color-mix(in srgb, var(--bp-c2) 15%, var(--white));
+  stroke: var(--bp-c2);
+}
+.gl-g.sp-call rect {
+  fill: color-mix(in srgb, var(--bp-c4) 13%, var(--white));
+  stroke: var(--bp-c4);
+}
+.gl-g.sp-add rect {
+  fill: color-mix(in srgb, var(--bp-c1) 13%, var(--white));
+  stroke: var(--bp-c1);
+}
+.gl-g.sp-fail rect {
+  fill: color-mix(in srgb, var(--bp-c5) 13%, var(--white));
+  stroke: var(--bp-c5);
+}
+.gl-g.sp-ring rect {
+  fill: none;
+  stroke: var(--bp-c1);
+  stroke-width: 2.2;
+}
+.gl-g.sp-now rect {
+  stroke-width: 2.4;
+}
+.gl-fig .sp-t-fail {
+  fill: var(--bp-c5);
+}
+.gl-fig .sp-t-add {
+  fill: var(--bp-c1);
+}
+.gl-arrow.sp-a-call path {
+  stroke: var(--bp-c4);
+}
+.gl-arrow.sp-a-call .gl-head {
+  fill: var(--bp-c4);
+}
+.gl-arrow.sp-a-fail path {
+  stroke: var(--bp-c5);
+}
+.gl-arrow.sp-a-fail .gl-head {
+  fill: var(--bp-c5);
+}

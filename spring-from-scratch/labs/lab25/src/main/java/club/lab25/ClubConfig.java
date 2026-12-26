@@ -10,13 +10,13 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 @Configuration
 public class ClubConfig {
 
-    /** A database in memory, with three fees. It disappears when the context closes. */
+    /** A database in memory, with the tables of the club. It disappears when the context closes. */
     @Bean
     public DataSource dataSource() {
         return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
-                .addScript("schema.sql")
-                .addScript("data.sql")
+                .generateUniqueName(true)
+                .addScripts("schema.sql", "data.sql")
                 .build();
     }
 

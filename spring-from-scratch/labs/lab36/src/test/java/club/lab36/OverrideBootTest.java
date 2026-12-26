@@ -3,6 +3,7 @@ package club.lab36;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.zaxxer.hikari.HikariDataSource;
@@ -47,7 +48,7 @@ class OverrideBootTest {
         }
     }
 
-    /** Lever 1, two properties: the same bean of Boot, with other values. */
+    /** Lever 1, two properties: the same bean from Boot, with other values. */
     @Test
     @Order(2)
     void withProperties() throws SQLException {
@@ -67,7 +68,24 @@ class OverrideBootTest {
         }
     }
 
-    /** Lever 2, a bean of the club: the one of Boot backs away. The two properties are still there. */
+    /** One letter is missing in the name of the property: Boot does not complain, and nothing changes. */
+    @Test
+    @Order(2)
+    void misspelledProperty() throws SQLException {
+        try (var context = start(ClubApplication.class, CLUB_URL, "--spring.datasource.hikari.maximum-pol-size=3")) {
+            DataSource dataSource = context.getBean(DataSource.class);
+            String url = urlOf(dataSource);
+            int most = ((HikariDataSource) dataSource).getMaximumPoolSize();
+
+            System.out.println("Database: " + url);
+            System.out.println("Connections at most: " + most);
+
+            assertEquals("jdbc:h2:mem:club", url);
+            assertEquals(10, most);
+        }
+    }
+
+    /** Lever 2, a bean of the club: the one from Boot backs away. The two properties are still there. */
     @Test
     @Order(3)
     void ownBean() throws SQLException {
@@ -80,8 +98,8 @@ class OverrideBootTest {
             System.out.println("DataSource: " + dataSource.getClass().getSimpleName());
             System.out.println("Declared by: " + declaredBy(context, DataSource.class));
             System.out.println("Database: " + url);
-            System.out.println("Why not the one of Boot: " + reason);
-            System.out.println("Does the JdbcTemplate of Boot use it? " + (template.getDataSource() == dataSource));
+            System.out.println("Why Boot did not declare its own: " + reason);
+            System.out.println("Does the JdbcTemplate from Boot use it? " + (template.getDataSource() == dataSource));
 
             assertEquals("OwnDataSourceConfig", declaredBy(context, DataSource.class));
             assertEquals("jdbc:h2:mem:own", url);
@@ -132,6 +150,25 @@ class OverrideBootTest {
     // @SpringBootApplication has this same attribute.
     @EnableAutoConfiguration(exclude = DataSourceAutoConfiguration.class)
     static class WithoutDataSource {
+    }
+
+    /** A class that exists and is not an auto-configuration: here Boot does complain, and nothing starts. */
+    @Test
+    @Order(5)
+    void notAnAutoConfiguration() {
+        var inCode = assertThrows(IllegalStateException.class, () -> start(ExcludesAnotherClass.class));
+        var inProperty = assertThrows(IllegalStateException.class, () -> start(ClubApplication.class,
+                "--spring.autoconfigure.exclude=club.lab36.OwnDataSourceConfig"));
+
+        inCode.getMessage().strip().lines().forEach(line -> System.out.println(line.strip()));
+        System.out.println("The same with the property? " + inCode.getMessage().equals(inProperty.getMessage()));
+
+        assertTrue(inCode.getMessage().contains("could not be excluded because they are not auto-configuration classes"));
+        assertEquals(inCode.getMessage(), inProperty.getMessage());
+    }
+
+    @EnableAutoConfiguration(exclude = OwnDataSourceConfig.class)
+    static class ExcludesAnotherClass {
     }
 
     /** Lever 4, a dependency: pom.xml brings Tomcat and Jetty. Which one stays? */
@@ -194,7 +231,7 @@ class OverrideBootTest {
         return name.substring(name.lastIndexOf('.') + 1).replaceAll("\\$.*", "");
     }
 
-    /** What the report of conditions says about the pool that Boot would have declared. */
+    /** What the conditions report says about the pool that Boot would have declared. */
     static String whyNoPool(ConfigurableApplicationContext context) {
         var report = ConditionEvaluationReport.get(context.getBeanFactory()).getConditionAndOutcomesBySource();
         var pool = report.get(DataSourceAutoConfiguration.class.getName() + "$PooledDataSourceConfiguration");

@@ -130,3 +130,10 @@ Toda medida informa cuántos casos recorrió, y cero casos es una falla.
 
 Origen: en Java SE 21 Developer 0.24.0, tres corridas del panorama terminaron sin problemas y con cero estados: una opción mal escrita había filtrado todo. El control de las fichas de repaso dejaba pasar además una ficha salteada.
 Control: `scripts/test-visual.mjs` falla cuando no encuentra lo que tiene que medir.
+
+### Lo que comparten varias lecciones se fija antes de escribirlas a la vez
+
+Antes de repartir una unidad se decide, y se escribe, lo que sus lecciones tienen en común: cómo se dibuja la pieza que se repite, las tablas con sus datos, los nombres de las acciones y las palabras en discusión. Cada lección suelta puede estar bien, y juntas parecer cursos distintos; unificarlas después obliga a rehacer dibujos y a volver a correr laboratorios.
+
+Origen: Spring desde cero 1.0.0. Las ocho lecciones de datos y transacciones traían ocho esquemas del mismo club, y las cuatro de transacciones dibujaban la transacción de cuatro maneras, con otro color para lo confirmado. El camino de un request tenía tres dibujos distintos ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
+Control: la primera lección que usa la pieza se termina antes que las demás y fija el modelo; en la revisión, los dibujos de una unidad se miran uno al lado del otro.

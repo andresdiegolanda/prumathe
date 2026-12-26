@@ -13,7 +13,7 @@ class JUnitRun {
 
     static TestExecutionSummary of(Class<?> testClass) {
         var request = LauncherDiscoveryRequestBuilder.request().selectors(selectClass(testClass)).build();
-        // Only our listener: the ones of whoever is running this lab stay out.
+        // Only our listener: those of whoever is running this lab stay out.
         var config = LauncherConfig.builder().enableTestExecutionListenerAutoRegistration(false).build();
         var result = new SummaryGeneratingListener();
         LauncherFactory.create(config).execute(request, result);

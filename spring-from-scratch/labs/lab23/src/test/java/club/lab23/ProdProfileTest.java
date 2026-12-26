@@ -20,7 +20,7 @@ class ProdProfileTest {
     @Autowired
     ApplicationContext context;
 
-    /** The same test with another profile: the same recipe gives the other gateway. */
+    /** The same test with another profile: the same configuration gives the other gateway. */
     @Test
     @Order(2)
     void prodProfile() {

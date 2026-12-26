@@ -20,16 +20,16 @@ class EmbeddedDatabaseTest {
         EmbeddedDatabaseBuilder builder = new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .addScript("schema.sql")
-                .addScript("two-fees.sql");
+                .addScript("two-members.sql");
 
         EmbeddedDatabase first = builder.build();
-        FeeRepository fees = new FeeRepository(new JdbcTemplate(first));
-        fees.add("Zoe", 900);
-        List<String> before = fees.members();
+        MemberRepository members = new MemberRepository(new JdbcTemplate(first));
+        members.add(11, "Zoe");
+        List<String> before = members.names();
         first.shutdown();
 
         EmbeddedDatabase second = builder.build();
-        List<String> after = new FeeRepository(new JdbcTemplate(second)).members();
+        List<String> after = new MemberRepository(new JdbcTemplate(second)).names();
         second.shutdown();
 
         System.out.println("First database:  " + before);

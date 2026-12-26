@@ -12,7 +12,8 @@ public class LooseFeeService {
     }
 
     public void charge(int feeId, String receipt) {
-        jdbc.update("UPDATE FEE SET PAID = TRUE WHERE ID = ?", feeId);
-        jdbc.update("INSERT INTO PAYMENT VALUES (?, ?)", receipt, feeId);
+        jdbc.update("UPDATE fee SET paid = TRUE WHERE id = ?", feeId);
+        jdbc.update("INSERT INTO payment (fee_id, amount, receipt) SELECT id, amount, ? FROM fee WHERE id = ?",
+                receipt, feeId);
     }
 }

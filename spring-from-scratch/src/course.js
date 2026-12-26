@@ -17,9 +17,9 @@ window.SPRING_SOURCE = (() => {
 
   const versions = {
     // The course, and its lab kit: the kit rises only when something under labs/ changes.
-    version: '0.1.0',
+    version: '1.0.0',
     kit: '0.1.0',
-    date: '2026-12-25',
+    date: '2026-12-26',
     // What the kit pins. boot is declared in labs/pom.xml; framework is the one that it manages.
     boot: '2.5.15',
     framework: '5.3.27',
@@ -71,7 +71,7 @@ window.SPRING_SOURCE = (() => {
     L(4, 'jdbc-template', 'JdbcTemplate', 'JdbcTemplate', ['2.1.1']),
     L(4, 'jdbc-callbacks', 'Callbacks', 'Callbacks', ['2.1.2']),
     L(4, 'data-access-exceptions', 'DataAccessException', 'DataAccessException', ['2.1.3']),
-    L(4, 'database-tests', 'Tests with a database', 'Tests con una base de datos', ['4.1.4']),
+    L(4, 'database-tests', 'Tests with a database', 'Pruebas con una base de datos', ['4.1.4']),
     L(4, 'transactional', '@Transactional', '@Transactional', ['2.2.1']),
     L(4, 'propagation', 'Propagation', 'Propagación', ['2.2.2']),
     L(4, 'rollback', 'Rollback', 'Rollback', ['2.2.3']),
@@ -93,12 +93,12 @@ window.SPRING_SOURCE = (() => {
     L(6, 'package-and-deploy', 'Packaging and deploying', 'Empaquetar y desplegar', ['3.1.4']),
 
     L(7, 'spring-boot-test', '@SpringBootTest', '@SpringBootTest', ['4.2.1']),
-    L(7, 'boot-integration-tests', 'Integration tests with Boot', 'Tests de integración con Boot', ['4.2.2']),
+    L(7, 'boot-integration-tests', 'Integration tests with Boot', 'Pruebas de integración con Boot', ['4.2.2']),
     L(7, 'mock-mvc', 'MockMvc', 'MockMvc', ['4.2.3']),
     L(7, 'test-slices', 'Slices', 'Slices', ['4.2.4']),
     L(7, 'security-basics', 'Who you are and what you may do', 'Quién sos y qué podés hacer', ['5.1']),
     L(7, 'authentication', 'Authenticating', 'Autenticar', ['5.2']),
-    L(7, 'authorize-requests', 'Authorizing requests', 'Autorizar pedidos', ['5.2']),
+    L(7, 'authorize-requests', 'Authorizing requests', 'Autorizar requests', ['5.2']),
     L(7, 'method-security', 'Security on the methods', 'Seguridad en los métodos', ['5.3']),
 
     L(8, 'actuator', 'Actuator and its endpoints', 'Actuator y sus endpoints', ['6.3.1']),

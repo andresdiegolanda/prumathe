@@ -18,6 +18,6 @@ public class MemberController {
 
     @GetMapping("/members/{id}")
     public Member one(@PathVariable int id) {
-        return members.get(id - 1);
+        return members.stream().filter(member -> member.id() == id).findFirst().orElse(null);
     }
 }

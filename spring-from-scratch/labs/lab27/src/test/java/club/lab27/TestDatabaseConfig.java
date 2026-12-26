@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
-/** The database of the tests: H2, in memory, with its table and no rows. */
+/** The database of the tests: H2, in memory, with the tables of the club and no rows. */
 @Configuration
 class TestDatabaseConfig {
 

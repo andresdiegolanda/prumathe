@@ -37,7 +37,7 @@ class RandomPortTest {
         WebParts parts = WebParts.of(context);
         parts.print();
         System.out.println("On the port of @LocalServerPort? " + WebParts.isListening(port));
-        System.out.println("On 18110, the one of the file? " + WebParts.isListening(18110));
+        System.out.println("On 18110, the port in the file? " + WebParts.isListening(18110));
 
         assertEquals(new WebParts(true, true, true, true), parts);
         assertTrue(WebParts.isListening(port));

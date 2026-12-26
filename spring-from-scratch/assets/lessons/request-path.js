@@ -34,7 +34,7 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         M('The second one gets further. Its address is on the list, so the method runs and returns its `Member`, as always.', 'El segundo llega más lejos. Su dirección está en la lista, así que el método corre y devuelve su `Member`, como siempre.', { go: ['Member(1, Ana)', 'controller', 'converter', 'green'], mark: ['two', 'controller'], at: 'controller' }),
         M('But no converter of this application can write a `Member` as XML. The response is a 406: what you ask for exists, but not in that format.', 'Pero ningún conversor de esta aplicación sabe escribir un `Member` como XML. La response es un 406: lo que pedís existe, pero no en ese formato.', { go: ['406', 'converter', [118, 336], 'red'], add: [['cross', 491, 318, 9], ['pill', 35, 322, 166, '406 Not Acceptable', 'fail']], mark: ['converter'], at: 'converter' }),
       ],
-      B('The number says where to look: with a 404, at the address; with a 406, at the format. It does not say whether your method ran: if `@GetMapping` also declares its format, the 406 comes out of the list.', 'El número dice dónde mirar: con un 404, la dirección; con un 406, el formato. No dice si tu método corrió: si `@GetMapping` declara además su formato, el 406 sale de la lista.'),
+      B('The number says where to look: with a 404, at the address; with a 405, at the verb; with a 406, at the format. It does not say whether your method ran: if `@GetMapping` also declares its format, the 406 comes out of the list.', 'El número dice dónde mirar: con un 404, la dirección; con un 405, el verbo; con un 406, el formato. No dice si tu método corrió: si `@GetMapping` declara además su formato, el 406 sale de la lista.'),
     ),
   ],
 
@@ -57,8 +57,8 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       s += k.container('container', 412, 108, 313, 200);
       s += k.bean('servlet', 430, 126, 277, 'DispatcherServlet', '', { h: 46, info: front });
       s += k.code('mapping', 430, 210, 277, 'HandlerMapping', ['', '', ''], {
-        color: C.blue,
-        info: t('The list of addresses, with the method that serves each one. It is written at startup.', 'La lista de direcciones, con el método que atiende cada una. Se escribe al arrancar.'),
+        color: C.green,
+        info: t('A bean of Spring. It has the list of addresses, with the method that serves each one, and writes it at startup.', 'Un bean de Spring. Tiene la lista de direcciones, con el método que atiende cada una, y la escribe al arrancar.'),
       });
       s += k.line(640, 172, 640, 207, C.blue);
       return s;
@@ -93,8 +93,8 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     s += k.container('container', 312, 108, 413, 248);
     s += k.bean('servlet', 322, 124, 152, 'DispatcherServlet', '', { h: 216, info: front });
     s += k.bean('mapping', 512, 124, 203, 'HandlerMapping', t('who serves it?', '¿quién lo atiende?'), { h: 46, info: t('It has the list of addresses and methods. It answers which method serves this request.', 'Tiene la lista de direcciones y métodos. Contesta qué método atiende este request.') });
-    s += k.zone(506, 178, 215, 170, '', C.blue);
-    s += k.box(512, 184, 203, 25, 'HandlerAdapter', '', C.blue, 'adapter', t('It calls the method that the list said, and has its result written.', 'Llama al método que dijo la lista, y hace escribir su resultado.'));
+    s += k.zone(506, 178, 215, 170, '', C.green);
+    s += k.bean('adapter', 512, 184, 203, 'HandlerAdapter', '', { h: 25, info: t('A bean of Spring. It calls the method that the list said, and has its result written.', 'Un bean de Spring. Llama al método que dijo la lista, y hace escribir su resultado.') });
     s += k.bean('controller', 512, 228, 203, 'MemberController', method, { h: 44, info: t('The code of the club. It returns an object, and does not know in which format it will travel.', 'El código del club. Devuelve un objeto, y no sabe en qué formato va a viajar.') });
     s += k.bean('converter', 512, 296, 203, 'HttpMessageConverter', step === 2 ? t('writes the object', 'escribe el objeto') : text ? t('writes text', 'escribe texto') : t('writes JSON', 'escribe JSON'), { h: 44, info: t('There are several. The first one that can write this object, in a format that serves whoever asks, writes the body.', 'Hay varios. El primero que sabe escribir este objeto, en un formato que le sirve a quien pide, escribe el cuerpo.') });
 
@@ -133,8 +133,8 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 0,
       run: 'listAtStartup',
       see: [T('The servlet takes `/`, which is everything. The three addresses are on the list, each one with its method.', 'El servlet recibe `/`, que es todo. Las tres direcciones están en la lista, cada una con su método.', 'DispatcherServlet takes: [/]', 'GET /greeting -> greeting()', 'GET /members -> all()', 'GET /members/1 -> first()')],
-      why: B('For Tomcat there is one servlet, and one rule. Which method serves each address is a matter of Spring, and it was already written when the startup ended.', 'Para Tomcat hay un servlet, y una regla. Qué método atiende cada dirección es asunto de Spring, y ya estaba escrito cuando terminó el arranque.'),
-      limit: B('The experiment shows only the lines of the club: Boot adds others of its own, for the errors. And `/` is what Boot chooses if the `DispatcherServlet` is the only servlet: it can be changed.', 'El experimento muestra solo los renglones del club: Boot agrega otros suyos, para los errores. Y `/` es lo que elige Boot si el `DispatcherServlet` es el único servlet: se puede cambiar.'),
+      why: B('For Tomcat there is one servlet, and one rule. Which method serves each address is up to Spring, and it was already written when the startup ended.', 'Para Tomcat hay un servlet, y una regla. Qué método atiende cada dirección es asunto de Spring, y ya estaba escrito cuando terminó el arranque.'),
+      limit: B('The experiment shows only the lines of the club: Boot adds others of its own, for the errors. And `/` is the default value of the property `spring.mvc.servlet.path`: it can be changed.', 'El experimento muestra solo los renglones del club: Boot agrega otros suyos, para los errores. Y `/` es el valor por defecto de la propiedad `spring.mvc.servlet.path`: se puede cambiar.'),
     },
     {
       title: B('Stop in the controller', 'Frená en el controller'),
@@ -142,9 +142,10 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       open: ['MemberController.java', 'CallLog.java'],
       predict: B('The `HandlerMapping` took part before the controller. Will it be on the stack?', 'El `HandlerMapping` participó antes que el controller. ¿Va a estar en la pila?'),
       scene: 1,
+      beside: { scene: 1 },
       run: 'whoIsWaiting',
       see: [
-        T('Four of the classes on the stack, from the outside in. `CoyoteAdapter` is of Tomcat. The other two pieces are not there.', 'Cuatro de las clases que están en la pila, de afuera hacia adentro. `CoyoteAdapter` es de Tomcat. Las otras dos piezas no están.', 'CoyoteAdapter', 'DispatcherServlet', 'RequestMappingHandlerAdapter', 'MemberController', 'Is a HandlerMapping there? false', 'Is a message converter there? false'),
+        T('Four of the classes on the stack, from the outside in. `CoyoteAdapter` belongs to Tomcat. The other two pieces are not there.', 'Cuatro de las clases que están en la pila, de afuera hacia adentro. `CoyoteAdapter` es de Tomcat. Las otras dos piezas no están.', 'CoyoteAdapter', 'DispatcherServlet', 'RequestMappingHandlerAdapter', 'MemberController', 'Is a HandlerMapping there? false', 'Is a message converter there? false'),
         I('`first` is at the top. Going down you find `RequestMappingHandlerAdapter`, `DispatcherServlet` and, further down, the classes of Tomcat, in `org.apache.catalina`.', 'Arriba está `first`. Bajando aparecen `RequestMappingHandlerAdapter`, `DispatcherServlet` y, más abajo, las clases de Tomcat, en `org.apache.catalina`.'),
       ],
       why: B('The stack shows who is waiting, not who took part. The `HandlerMapping` already answered, and its call ended. The converter has not started: there is no object to write yet.', 'La pila muestra quién está esperando, no quién participó. El `HandlerMapping` ya contestó, y su llamada terminó. El conversor no empezó: todavía no hay objeto para escribir.'),
@@ -156,17 +157,19 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       open: ['MemberController.java', 'RequestPathTest.java'],
       predict: B('Nobody asks for a format. Will the two responses have the same `Content-Type`?', 'Nadie pide un formato. ¿Las dos responses van a tener el mismo `Content-Type`?'),
       scene: 1,
+      beside: { scene: 1 },
       run: 'twoConverters',
       see: [T('No: the object went as JSON and the text as text, each one with its converter.', 'No: el objeto fue como JSON y el texto como texto, cada uno con su conversor.', 'Member: application/json | {"id":1,"name":"Ana"}', 'Written by: MappingJackson2HttpMessageConverter', 'String: text/plain;charset=UTF-8 | Hello, Ana', 'Written by: StringHttpMessageConverter')],
       why: B('The converter depends on two things: the type of what the method returned and the format that the request accepts. If any format will do, the type decides.', 'El conversor depende de dos cosas: el tipo de lo que devolvió el método y el formato que acepta el request. Si cualquier formato sirve, decide el tipo.'),
-      limit: B('These are the converters that came with the web starter. With another library in the `pom.xml`, for example one that writes XML, the list would be another one.', 'Estos son los conversores que vinieron con el starter web. Con otra biblioteca en el `pom.xml`, por ejemplo una que escriba XML, la lista sería otra.'),
+      limit: B('These are the converters that came with the web starter. With another library in the `pom.xml`, for example one that writes XML, the list would be different.', 'Estos son los conversores que vinieron con el starter web. Con otra biblioteca en el `pom.xml`, por ejemplo una que escriba XML, la lista sería otra.'),
     },
     {
       title: B('A format that is not there', 'Un formato que no hay'),
       text: B('The experiment asks for `/members/1`, which is on the list, with `Accept: application/xml`. In this application nobody can write a `Member` as XML. `CallLog` tells whether the method ran.', 'El experimento pide `/members/1`, que está en la lista, con `Accept: application/xml`. En esta aplicación nadie sabe escribir un `Member` como XML. `CallLog` cuenta si el método corrió.'),
       open: ['MemberController.java', 'CallLog.java'],
-      predict: B('The answer will be an error. Does the method of the controller run, or is the request stopped before?', 'La respuesta va a ser un error. ¿El método del controller corre, o al request lo frenan antes?'),
+      predict: B('The response will be an error. Does the method of the controller run, or is the request stopped before?', 'La response va a ser un error. ¿El método del controller corre, o al request lo frenan antes?'),
       scene: 2,
+      beside: { scene: 1 },
       run: 'formatThatIsNotThere',
       see: [T('Spring warns that it found no acceptable way of writing it. The response is a 406 with an empty body, and the method did run.', 'Spring avisa que no encontró una forma aceptable de escribirlo. La response es un 406 con el cuerpo vacío, y el método sí corrió.', 'WARN  DefaultHandlerExceptionResolver: Resolved [org.springframework.web.HttpMediaTypeNotAcceptableException: Could not find acceptable representation]', 'Status: 406', 'Did the controller run? true', 'Characters in the body: 0')],
       why: B('The list only had the address, and the address was right. The format mattered when there was already a `Member` to write, and by then the method had run.', 'La lista solo tenía la dirección, y la dirección estaba bien. El formato importó cuando ya había un `Member` para escribir, y para entonces el método había corrido.'),
@@ -183,24 +186,25 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       open: ['RequestPathTest.java', 'MemberController.java'],
       predict: B('Who answers that it does not exist: Tomcat, before entering, or Spring?', '¿Quién contesta que no existe: Tomcat, antes de entrar, o Spring?'),
       scene: 2,
+      beside: { scene: 1 },
       run: 'addressNobodyServes',
       see: [T('A 404, without the controller. And somebody did take the request: a class of Spring.', 'Un 404, sin el controller. Y alguien sí se quedó con el request: una clase de Spring.', 'Status: 404', 'Did the controller run? false', 'Who took it? ResourceHttpRequestHandler')],
       why: B('Spring. Tomcat handed it over, because the `DispatcherServlet` takes every address. The list of the controllers did not have it, and Boot sends what is left over to the one that serves files, `ResourceHttpRequestHandler`. There is no file with that name either: 404.', 'Spring. Tomcat lo pasó, porque el `DispatcherServlet` recibe todas las direcciones. La lista de los controllers no lo tenía, y Boot le manda lo que sobra al que sirve archivos, `ResourceHttpRequestHandler`. Tampoco hay un archivo con ese nombre: 404.'),
-      limit: B('A 404 does not always mean that the address is not on the list. A method of yours can also answer 404, for example when the member that is asked for does not exist.', 'Un 404 no siempre quiere decir que la dirección no está en la lista. Un método tuyo también puede contestar 404, por ejemplo cuando no existe el socio que piden.'),
+      limit: B('A method of yours can also answer 404, for example when the member that is asked for does not exist. And if the address is on the list, but with another verb, the response is a 405: that is what a POST to `/members/1` gets here.', 'Un método tuyo también puede contestar 404, por ejemplo cuando no existe el socio que piden. Y si la dirección está en la lista, pero con otro verbo, la response es un 405: es lo que recibe acá un POST a `/members/1`.'),
     },
   ],
 
   takeaway: B(
-    'Every request enters through the `DispatcherServlet`. It asks the `HandlerMapping` which method serves it, the `HandlerAdapter` calls that method, and an `HttpMessageConverter` writes what it returns in a format that the request accepts. Without a method there is a 404; without a format, a 406.',
-    'Todo request entra por el `DispatcherServlet`. Le pregunta al `HandlerMapping` qué método lo atiende, el `HandlerAdapter` llama a ese método, y un `HttpMessageConverter` escribe lo que devuelve en un formato que el request acepta. Sin método hay un 404; sin formato, un 406.',
+    'Every request enters through the `DispatcherServlet`. It asks the `HandlerMapping` which method serves it, the `HandlerAdapter` calls that method, and an `HttpMessageConverter` writes what it returns in a format that the request accepts. An address that is not on the list gets a 404; a verb that it does not take, a 405; a format that nobody writes, a 406.',
+    'Todo request entra por el `DispatcherServlet`. Le pregunta al `HandlerMapping` qué método lo atiende, el `HandlerAdapter` llama a ese método, y un `HttpMessageConverter` escribe lo que devuelve en un formato que el request acepta. Una dirección que no está en la lista recibe un 404; un verbo que no atiende, un 405; un formato que nadie escribe, un 406.',
   ),
 
   source: ['Spring Framework 5.3 · DispatcherServlet', 'https://docs.spring.io/spring-framework/docs/5.3.x/reference/html/web.html#mvc-servlet'],
 
   changed: {
     since: '7.0',
-    text: B('Since Spring Framework 7.0, JSON is written by default with Jackson 3, and its converter is `JacksonJsonHttpMessageConverter`. `MappingJackson2HttpMessageConverter`, the one of this lab, is deprecated. The path is the same.', 'Desde Spring Framework 7.0, el JSON se escribe por defecto con Jackson 3, y su conversor es `JacksonJsonHttpMessageConverter`. `MappingJackson2HttpMessageConverter`, el de este laboratorio, está deprecado. El camino es el mismo.'),
-    source: ['Spring Framework 7.0 Release Notes', 'https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes'],
+    text: B('Since Spring Framework 7.0, JSON is written by default with Jackson 3, and its converter is `JacksonJsonHttpMessageConverter`. `MappingJackson2HttpMessageConverter`, which this lab uses, is deprecated. The path is the same.', 'Desde Spring Framework 7.0, el JSON se escribe por defecto con Jackson 3, y su conversor es `JacksonJsonHttpMessageConverter`. `MappingJackson2HttpMessageConverter`, el de este laboratorio, está deprecado. El camino es el mismo.'),
+    source: ['Spring Framework 7.0 · MappingJackson2HttpMessageConverter', 'https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/org/springframework/http/converter/json/MappingJackson2HttpMessageConverter.html'],
   },
 
   terms: [
@@ -306,11 +310,11 @@ SPRING_LESSON('request-path', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         B('Because its turn comes later, when the method returns its object', 'Porque le toca más tarde, cuando el método devuelve su objeto'),
       ],
       1,
-      B('The stack has the calls that did not finish yet. The one to the `HandlerMapping` finished when it said which method it was; the servlet and the adapter are still waiting for yours.', 'La pila tiene las llamadas que todavía no terminaron. La del `HandlerMapping` terminó cuando dijo qué método era; el servlet y el adapter siguen esperando al tuyo.'),
+      B('The stack has the calls that did not finish yet. The call to the `HandlerMapping` finished when it said which method it was; the servlet and the adapter are still waiting for yours.', 'La pila tiene las llamadas que todavía no terminaron. La del `HandlerMapping` terminó cuando dijo qué método era; el servlet y el adapter siguen esperando al tuyo.'),
       [
         B('At startup it writes the list. But for each request somebody has to look for the address on it.', 'Al arrancar escribe la lista. Pero con cada request alguien tiene que buscar la dirección en ella.'),
         null,
-        B('The one that is still missing is the converter. Without knowing which method it is, they could not have called yours.', 'El que falta todavía es el conversor. Sin saber qué método es, no habrían podido llamar al tuyo.'),
+        B('The converter is the one that comes later. Without knowing which method it is, nobody could have called yours.', 'El que falta todavía es el conversor. Sin saber qué método es, no habrían podido llamar al tuyo.'),
       ],
       tip(
         2,

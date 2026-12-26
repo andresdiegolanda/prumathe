@@ -1,0 +1,6 @@
+--- src/main/java/club/lab57/SecurityConfig.java
+@@
+-                .mvcMatchers("/bookings/**").authenticated()
+                 .mvcMatchers(HttpMethod.DELETE, "/bookings/**").hasRole("ADMIN")
++                .mvcMatchers("/bookings/**").authenticated()
+                 .mvcMatchers("/members/**", "/fees/**", "/month-end").hasAnyRole("TREASURER", "ADMIN")

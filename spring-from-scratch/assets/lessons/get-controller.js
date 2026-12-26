@@ -11,7 +11,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
         M('The browser asks for `/members/1`. In the controller, `@RequestMapping` on the class says how all its addresses start: with `/members`.', 'El navegador pide `/members/1`. En el controller, el `@RequestMapping` de la clase dice cómo empiezan todas sus direcciones: con `/members`.', { go: ['/members', 'm-class', 'member:2', 'purple'], mark: ['m-class', 'member:2'], at: 'member:2' }),
         M('`@GetMapping` ties the method to the verb GET and to the rest of the path. What goes between braces changes from one request to another: here it is a 1. `@PathVariable` gives it to the parameter `id`, as an `int`.', '`@GetMapping` ata el método al verbo GET y al resto del camino. Lo que va entre llaves cambia de un request a otro: acá es un 1. `@PathVariable` se lo da al parámetro `id`, como un `int`.', { go: ['1', 'm-id', 'member:5', 'purple'], add: [['chip', 640, 188, 'id = 1', 'lilac']], mark: ['m-id', 'member:3', 'member:5'], at: 'member:5' }),
         M('This other address has a `?`. The path ends there, and it is all in the annotations: `/bookings` in the class, `/search` in the method.', 'Esta otra dirección tiene un `?`. El camino termina ahí, y está todo en las anotaciones: `/bookings` en la clase, `/search` en el método.', { mark: ['b-class', 'b-method', 'booking:2', 'booking:3'], at: 'b-method' }),
-        M('After the `?` comes the query string: names with their values. `@RequestParam` looks for the one that is called like the parameter, `court`, and gives it its value.', 'Después del `?` viene la query string: nombres con su valor. `@RequestParam` busca el que se llama como el parámetro, `court`, y le da su valor.', { go: ['court=2', 'b-court', 'booking:5', 'purple'], add: [['chip', 636, 321, 'court = 2', 'lilac']], mark: ['b-court', 'booking:5'], at: 'booking:5' }),
+        M('After the `?` comes the query string: names with their values. `@RequestParam` looks for the one with the name of the parameter, `court`, and gives the parameter its value.', 'Después del `?` viene la query string: nombres con su valor. `@RequestParam` busca el que se llama como el parámetro, `court`, y le da su valor.', { go: ['court=2', 'b-court', 'booking:5', 'purple'], add: [['chip', 636, 321, 'court = 2', 'lilac']], mark: ['b-court', 'booking:5'], at: 'booking:5' }),
       ],
       B('The query string does not choose the method: here the path and the verb do. That is why `/bookings/search` is the same method with any court.', 'La query string no elige el método: acá lo eligen el camino y el verbo. Por eso `/bookings/search` es el mismo método con cualquier cancha.'),
     ),
@@ -30,9 +30,9 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       [
         M('The method has its `id`, and returns a `Member`. It is a Java object: somebody has to say what to do with it.', 'El método tiene su `id`, y devuelve un `Member`. Es un objeto Java: alguien tiene que decir qué hacer con él.', { go: ['Member(1, Ana)', 'code:6', 'controller', 'green'], mark: ['code:6', 'controller'], at: 'controller' }),
         M('`@ResponseBody` says it: what this method returns is the body of the response. A converter writes it as JSON, and that travels to the browser.', '`@ResponseBody` lo dice: lo que devuelve este método es el cuerpo de la response. Un conversor lo escribe como JSON, y eso viaja al navegador.', { go: ['JSON', 'converter', 'slot-body', 'green'], add: [['card', 395, 340, 330, 56, '{"id":1,"name":"Ana"}', B('the body of the response', 'el cuerpo de la response'), 'green']], mark: ['code:5', 'converter'], at: 'slot-body' }),
-        M('In an API almost every method wants that. `@RestController` is the two annotations in one: `@Controller`, and `@ResponseBody` for all the methods of the class.', 'En una API casi todos los métodos quieren eso. `@RestController` es las dos anotaciones en una: `@Controller`, y `@ResponseBody` para todos los métodos de la clase.', { add: [['card', 35, 250, 330, 54, '@RestController', '@Controller + @ResponseBody', 'orange']], mark: ['code:1', 'code:5'], at: 'code:1' }),
+        M('`@RestController` is the two in one: `@Controller`, and `@ResponseBody` for every method of the class.', '`@RestController` es las dos en una: `@Controller`, y `@ResponseBody` para todos los métodos de la clase.', { add: [['card', 35, 401, 330, 49, '@RestController', '@Controller + @ResponseBody', 'orange']], mark: ['code:1', 'code:5'], at: 'code:1' }),
       ],
-      B('`@Controller` alone is not a mistake: it is for applications that answer with pages. There, what a method returns is used to choose a page and fill it in, not as the body.', '`@Controller` solo no es un error: es para aplicaciones que contestan con páginas. Ahí, lo que devuelve un método sirve para elegir una página y completarla, no es el cuerpo.'),
+      B('`@RestController` is for an API, where almost every method returns the body. `@Controller` alone is not a mistake: it is for applications that answer with pages. There, what a method returns is used to choose a page and fill it in, not as the body.', '`@RestController` es para una API, donde casi todos los métodos devuelven el cuerpo. `@Controller` solo no es un error: es para aplicaciones que contestan con páginas. Ahí, lo que devuelve un método sirve para elegir una página y completarla, no es el cuerpo.'),
     ),
   ],
 
@@ -61,8 +61,8 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       s += k.caller('browser2', 35, 229, 150, t('the browser', 'el navegador'), 'GET', { info: t('Another request: the bookings of court 2.', 'Otro request: las reservas de la cancha 2.') });
       s += k.mono(35, 303, '/bookings/search', 13, C.purple, 'start', 'font-weight="700"');
       s += k.mono(35, 321, '?court=2', 13, C.purple, 'start', 'font-weight="700"');
-      s += piece('b-class', 253, '/bookings', t('The start of the path, the one of the class.', 'El principio del camino, el de la clase.'));
-      s += piece('b-method', 286, '/search', t('The rest of the path, the one of the method.', 'El resto del camino, el del método.'));
+      s += piece('b-class', 253, '/bookings', t('The start of the path, from the class.', 'El principio del camino, el de la clase.'));
+      s += piece('b-method', 286, '/search', t('The rest of the path, from the method.', 'El resto del camino, el del método.'));
       s += piece('b-court', 319, 'court=2', t('The query string: a name and its value.', 'La query string: un nombre y su valor.'));
       s += k.code('booking', 400, 229, 325, 'BookingController.java', ['@RestController', '@RequestMapping("/bookings")', '  @GetMapping("/search")', '  List<Booking> ofCourt(', '    @RequestParam int court)'], {
         info: t('The controller of the bookings, shortened.', 'El controller de las reservas, abreviado.'),
@@ -152,22 +152,22 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
         I('It stops twice in the same method. The first time `id` is 1, and the second time it is 3: they are already numbers, not text.', 'Para dos veces en el mismo método. La primera vez `id` es 1, y la segunda es 3: ya son números, no texto.'),
       ],
       why: B('One. `/{id}` accepts any piece in that place of the path, and `@PathVariable` gives it to the parameter with the same name. As it is an `int`, Spring converts it.', 'Uno. `/{id}` acepta cualquier pieza en ese lugar del camino, y `@PathVariable` se la da al parámetro del mismo nombre. Como es un `int`, Spring la convierte.'),
-      limit: B('This asks for members that exist. For the 99, `byId` returns `null`, and this controller answers 200 with an empty body: saying that something is not there is another subject.', 'Acá se piden socios que existen. Para el 99, `byId` devuelve `null`, y este controller contesta 200 con el cuerpo vacío: decir que algo no está es otro tema.'),
+      limit: B('This asks for members that exist. For member 99, `byId` returns `null`, and this controller answers 200 with an empty body: saying that something is not there is another subject.', 'Acá se piden socios que existen. Para el socio 99, `byId` devuelve `null`, y este controller contesta 200 con el cuerpo vacío: decir que algo no está es otro tema.'),
     },
     {
       title: B('A value of the query string', 'Un valor de la query string'),
-      text: B('`BookingController` has two methods. The experiment asks for all the bookings, and then for the ones of court 2.', '`BookingController` tiene dos métodos. El experimento pide todas las reservas, y después las de la cancha 2.'),
+      text: B('`BookingController` has two methods. The experiment asks for all the bookings, and then for those of court 2.', '`BookingController` tiene dos métodos. El experimento pide todas las reservas, y después las de la cancha 2.'),
       open: ['BookingController.java', 'Booking.java'],
       predict: B('In `/bookings/search?court=2`, which part chooses the method, and which part reaches its parameter?', 'En `/bookings/search?court=2`, ¿qué parte elige el método, y qué parte llega a su parámetro?'),
       scene: 0,
       run: 'fromTheQuery',
-      see: [T('The two bookings, and then only the one of court 2.', 'Las dos reservas, y después solo la de la cancha 2.', 'GET /bookings -> 200', '[{"id":1,"memberId":1,"court":2},{"id":2,"memberId":3,"court":1}]', 'GET /bookings/search?court=2 -> 200', '[{"id":1,"memberId":1,"court":2}]')],
+      see: [T('The two bookings, and then only the booking of court 2.', 'Las dos reservas, y después solo la de la cancha 2.', 'GET /bookings -> 200', '[{"id":1,"memberId":1,"court":2},{"id":2,"memberId":3,"court":1}]', 'GET /bookings/search?court=2 -> 200', '[{"id":1,"memberId":1,"court":2}]')],
       why: B('The path, `/bookings/search`, chooses `ofCourt`. What comes after the `?` reaches the parameter `court`, because `@RequestParam` looks for a value with that name.', 'El camino, `/bookings/search`, elige `ofCourt`. Lo que viene después del `?` llega al parámetro `court`, porque `@RequestParam` busca un valor con ese nombre.'),
-      limit: B('Spring brings the value; the one who filters is the method. An annotation does not look for bookings.', 'Spring trae el valor; el que filtra es el método. Una anotación no busca reservas.'),
+      limit: B('Spring brings the value; the method does the filtering. An annotation does not look for bookings.', 'Spring trae el valor; el que filtra es el método. Una anotación no busca reservas.'),
     },
     {
       title: B('An optional parameter', 'Un parámetro opcional'),
-      text: B('The method `all` of `MemberController` sorts the members by name. Its parameter `order` has a `defaultValue`. The experiment asks for the list with `?order=desc`, and then without anything.', 'El método `all` de `MemberController` ordena los socios por nombre. Su parámetro `order` tiene un `defaultValue`. El experimento pide la lista con `?order=desc`, y después sin nada.'),
+      text: B('The method `all` of `MemberController` sorts the members by name. Its parameter `order` has a `defaultValue`. The experiment asks for the list with `?order=desc`, and then without it.', 'El método `all` de `MemberController` ordena los socios por nombre. Su parámetro `order` tiene un `defaultValue`. El experimento pide la lista con `?order=desc`, y después sin nada.'),
       open: ['MemberController.java'],
       predict: B('When the address does not say `order`, what does the method receive: `null`, an empty text or something else?', 'Cuando la dirección no dice `order`, ¿qué recibe el método: `null`, un texto vacío u otra cosa?'),
       scene: 1,
@@ -178,7 +178,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
     },
     {
       title: B('The required one is missing', 'Falta el obligatorio'),
-      text: B('Compare the `@RequestParam` of `ofCourt` with the one of the previous step: this one has no `defaultValue`. The experiment asks for `/bookings/search` and does not say the court.', 'Compará el `@RequestParam` de `ofCourt` con el del paso anterior: este no tiene `defaultValue`. El experimento pide `/bookings/search` y no dice la cancha.'),
+      text: B('Compare the `@RequestParam` of `ofCourt` with the one in the previous step: this one has no `defaultValue`. The experiment asks for `/bookings/search` and does not say the court.', 'Compará el `@RequestParam` de `ofCourt` con el del paso anterior: este no tiene `defaultValue`. El experimento pide `/bookings/search` y no dice la cancha.'),
       open: ['BookingController.java'],
       predict: B('All the bookings, none, or an error? And if it is an error, whose fault does it say it is?', '¿Todas las reservas, ninguna, o un error? Y si es un error, ¿de quién dice que es la culpa?'),
       scene: 1,
@@ -188,7 +188,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       limit: B('You can also make it optional with `required = false`, but then a missing value is `null`, and an `int` cannot be `null`: the parameter would have to be an `Integer`.', 'También se puede hacer opcional con `required = false`, pero ahí un valor que falta es `null`, y un `int` no puede ser `null`: el parámetro tendría que ser un `Integer`.'),
       change: {
         text: B('In `BookingController`, write `@RequestParam(defaultValue = "1") int court` and run it again.', 'En `BookingController`, escribí `@RequestParam(defaultValue = "1") int court` y volvé a correr.'),
-        result: B('It answers 200 with the booking of court 1, the one of member 3, and ends with `FAILED` because the assertion expects 400. Put the line back as it was before you go on.', 'Contesta 200 con la reserva de la cancha 1, la del socio 3, y termina con `FAILED` porque la aserción espera 400. Volvé a dejar la línea como estaba antes de seguir.'),
+        result: B('It answers 200 with the booking of court 1, which belongs to member 3, and ends with `FAILED` because the assertion expects 400. Put the line back as it was before you go on.', 'Contesta 200 con la reserva de la cancha 1, la del socio 3, y termina con `FAILED` porque la aserción espera 400. Volvé a dejar la línea como estaba antes de seguir.'),
         covered: 'defaultValue',
       },
     },
@@ -198,6 +198,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       open: ['BookingController.java', 'MemberController.java'],
       predict: B('One value comes in the query string and the other one in the path. Will they get the same status?', 'Un valor viene en la query string y el otro en el camino. ¿Van a recibir el mismo código de estado?'),
       scene: 1,
+      beside: { scene: 1, beat: 2 },
       run: 'wrongType',
       see: [T('400 for both. At the end of each warning is the text that could not be converted.', '400 para los dos. Al final de cada aviso está el texto que no se pudo convertir.', "WARN  DefaultHandlerExceptionResolver: Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Failed to convert value of type 'java.lang.String' to required type 'int'; nested exception is java.lang.NumberFormatException: For input string: \"two\"]", 'GET /bookings/search?court=two -> 400', "WARN  DefaultHandlerExceptionResolver: Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Failed to convert value of type 'java.lang.String' to required type 'int'; nested exception is java.lang.NumberFormatException: For input string: \"ana\"]", 'GET /members/ana -> 400')],
       why: B('In an address everything is text. Spring converts it to the type of the parameter, wherever it came from, and when it cannot, it answers 400 without your code taking part.', 'En una dirección todo es texto. Spring lo convierte al tipo del parámetro, venga de donde venga, y cuando no puede, contesta 400 sin que participe tu código.'),
@@ -209,6 +210,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       open: ['LongFormController.java', 'MemberController.java'],
       predict: B('Will you see any difference from the outside, apart from the address?', '¿Vas a ver alguna diferencia desde afuera, aparte de la dirección?'),
       scene: 2,
+      beside: { scene: 2 },
       run: 'twoWays',
       see: [T('The same status and the same body. The test also checks that the type of the content is the same.', 'El mismo código de estado y el mismo cuerpo. El test comprueba además que el tipo del contenido sea el mismo.', 'GET /members/1 -> 200', '{"id":1,"name":"Ana"}', 'GET /long/members/1 -> 200', '{"id":1,"name":"Ana"}')],
       why: B('They are shortcuts. `@RestController` is an annotation that carries `@Controller` and `@ResponseBody`, and `@GetMapping` is a `@RequestMapping` with the verb GET already said.', 'Son atajos. `@RestController` es una anotación que lleva adentro `@Controller` y `@ResponseBody`, y `@GetMapping` es un `@RequestMapping` con el verbo GET ya dicho.'),
@@ -220,10 +222,11 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       open: ['ForgetfulController.java'],
       predict: B('Is the method called? And what reaches whoever asked?', '¿Se llama al método? ¿Y qué le llega a quien pidió?'),
       scene: 2,
+      beside: { scene: 2 },
       run: 'withoutResponseBody',
       see: [T('404, which in HTTP is «not found», although the method was called.', '404, que en HTTP es «no encontrado», aunque al método lo llamaron.', 'GET /forgetful/members/1 -> 404', 'Calls to its method: 1')],
       why: B('The `Member` was taken as data for a page. Spring MVC looked for the page with a name that it takes from the address, and there is none: that is what was not found.', 'El `Member` se tomó como datos para una página. Spring MVC buscó la página con un nombre que saca de la dirección, y no hay ninguna: eso es lo que no se encontró.'),
-      limit: B('The 404 is the one of this application, which has no pages. In one that has them, the same mistake can give another result.', 'El 404 es el de esta aplicación, que no tiene páginas. En una que las tenga, el mismo error puede dar otro resultado.'),
+      limit: B('You get a 404 because this application has no pages. In one that has them, the same mistake can give another result.', 'El 404 es el de esta aplicación, que no tiene páginas. En una que las tenga, el mismo error puede dar otro resultado.'),
       change: {
         text: B('In `ForgetfulController`, write `@ResponseBody` above `@GetMapping`, with its import, and run it again.', 'En `ForgetfulController`, escribí `@ResponseBody` arriba de `@GetMapping`, con su import, y volvé a correr.'),
         result: B('It answers 200 with `{"id":1,"name":"Ana"}`, and ends with `FAILED` because the assertion expects 404. One annotation was missing.', 'Contesta 200 con `{"id":1,"name":"Ana"}`, y termina con `FAILED` porque la aserción espera 404. Faltaba una anotación.'),
@@ -299,7 +302,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
         label(8, 16, t('One address, two parts', 'Una dirección, dos partes'), 'gl-s') +
         box(8, 26, 160, 28, [['/bookings/search', 'gl-m']]) + label(180, 45, '?', 'gl-b', 'middle') + box(192, 26, 160, 28, [['court=2', 'gl-b gl-m']], 'gl-hot') +
         label(88, 74, t('the path', 'el camino'), 'gl-s', 'middle') + label(272, 74, t('the query string', 'la query string'), 'gl-s', 'middle'),
-      ), B('The path says what is asked for; the query string adds values to that request.', 'El camino dice qué se pide; la query string le suma valores a ese pedido.')),
+      ), B('The path says what is asked for; the query string adds values to that request.', 'El camino dice qué se pide; la query string le suma valores a ese request.')),
     },
   ],
 
@@ -315,7 +318,7 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       B('The `id` is a piece of the path, in the place of the braces. The court comes in the query string, after the `?`, with its name.', 'El `id` es una pieza del camino, en el lugar de las llaves. La cancha viene en la query string, después del `?`, con su nombre.'),
       [
         B('Here the path has no piece in the place of the braces: `id` came as if it were a `@RequestParam`.', 'Acá el camino no tiene ninguna pieza en el lugar de las llaves: `id` vino como si fuera un `@RequestParam`.'),
-        B('This path has two pieces more than the one of the method, so it is another path. `@RequestParam` does not look there.', 'Este camino tiene dos piezas más que el del método, así que es otro camino. `@RequestParam` no busca ahí.'),
+        B('This path has two more pieces than the path of the method, so it is another path. `@RequestParam` does not look there.', 'Este camino tiene dos piezas más que el del método, así que es otro camino. `@RequestParam` no busca ahí.'),
         null,
       ],
       tip(
@@ -329,15 +332,15 @@ SPRING_LESSON('get-controller', ({ B, M, F, Q, T, I, W, tip, at, P, svg, box, la
       B('A method receives `@RequestParam int court`, and a request arrives with `?court=two`. What happens?', 'Un método recibe `@RequestParam int court`, y llega un request con `?court=two`. ¿Qué pasa?'),
       [
         B('Spring calls the method with a 0, the value of an empty `int`', 'Spring llama al método con un 0, el valor de un `int` vacío'),
-        B('Spring answers 404, because no method accepts that address', 'Spring contesta 404, porque ningún método acepta esa dirección'),
         B('Spring answers 400, because the value is not a number', 'Spring contesta 400, porque el valor no es un número'),
+        B('Spring answers 404, because no method accepts that address', 'Spring contesta 404, porque ningún método acepta esa dirección'),
       ],
-      2,
+      1,
       B('The method was found, but its parameter could not be filled in: `two` cannot be converted to an `int`. The one who asked has to correct the request, and that is what a 400 says.', 'El método se encontró, pero no se pudo completar su parámetro: `two` no se puede convertir a un `int`. Quien pidió tiene que corregir el request, y eso dice un 400.'),
       [
         B('Spring does not invent a value. Only a `defaultValue` puts one, and only when none came or it came empty.', 'Spring no inventa un valor. Solo un `defaultValue` pone uno, y solo cuando no vino ninguno o vino vacío.'),
-        B('The address is found by its path, and the path is right. The trouble comes later, with the value.', 'La dirección se encuentra por su camino, y el camino está bien. El problema viene después, con el valor.'),
         null,
+        B('The address is found by its path, and the path is right. The trouble comes later, with the value.', 'La dirección se encuentra por su camino, y el camino está bien. El problema viene después, con el valor.'),
       ],
       tip(
         2,

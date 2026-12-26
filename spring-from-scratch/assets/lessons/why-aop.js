@@ -10,7 +10,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       [
         M('The club wants a log: one line for each thing that is done. Ana pays, and `pay` first writes its line and then does its job.', 'El club quiere un log: una línea por cada cosa que se hace. Ana paga, y `pay` primero escribe su línea y después hace su trabajo.', { go: ['pay', 'test', 'fees:1', 'purple'], mark: ['fees:2', 'out:1', 'out:2'], at: 'fees' }),
         M('Booking a court and signing up a member need it too. The line is copied into the other two classes.', 'Reservar una cancha y anotar a un socio también lo necesitan. La línea se copia en las otras dos clases.', { go: ['println("log: ...")', 'fees:2', 'members:2', 'orange'], mark: ['fees:2', 'bookings:2', 'members:2'], at: 'members' }),
-        M('Writing the log is not the job of any of the three, and it cuts across all of them. That is a cross-cutting concern.', 'Escribir el log no es el trabajo de ninguna de las tres, y las atraviesa a todas. Eso es un cross-cutting concern.', { mark: ['fees:2', 'bookings:2', 'members:2'], add: [['card', 270, 300, 220, 46, B('the log', 'el log'), B('in all, and of none', 'en todas, y de ninguna')], ['arrow', 268, 322, 215, 206, 'orange'], ['arrow', 380, 298, 380, 257, 'orange'], ['arrow', 492, 322, 545, 206, 'orange']], at: [380, 340] }),
+        M('Writing the log is not the job of any of the three, and it cuts across all of them. That is a cross-cutting concern.', 'Escribir el log no es el trabajo de ninguna de las tres, y las atraviesa a todas. Eso es un cross-cutting concern.', { mark: ['fees:2', 'bookings:2', 'members:2'], add: [['card', 270, 300, 220, 46, B('the log', 'el log'), B('in all, owned by none', 'en todas, y de ninguna')], ['arrow', 268, 322, 215, 206, 'orange'], ['arrow', 380, 298, 380, 257, 'orange'], ['arrow', 492, 322, 545, 206, 'orange']], at: [380, 340] }),
         M('In `cancel`, somebody forgot the copy. The booking is cancelled, the log does not say it, and nothing fails.', 'En `cancel`, alguien se olvidó de la copia. La reserva se cancela, el log no lo dice, y no falla nada.', { go: ['cancel', 'test', 'bookings:5', 'purple'], mark: ['bookings:5', 'bookings:6', 'out:5'], at: 'out' }),
       ],
       B('Three copies are not a disaster. The problem grows with them: each new method has to remember the line, and changing it means opening every class.', 'Tres copias no son un desastre. El problema crece con ellas: cada método nuevo se tiene que acordar de la línea, y cambiarla es abrir todas las clases.'),
@@ -136,12 +136,12 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       title: B('One aspect', 'Un solo aspect'),
       text: B('`FeeService`, `BookingService` and `MemberService` do the same jobs without the line. `CallLog` has it: read there what it does and where. For now, take `@Aspect`, `@Before` and `@EnableAspectJAutoProxy` as they are.', '`FeeService`, `BookingService` y `MemberService` hacen los mismos trabajos sin la línea. La tiene `CallLog`: leé ahí qué hace y dónde. Por ahora, tomá `@Aspect`, `@Before` y `@EnableAspectJAutoProxy` como están.'),
       open: ['CallLog.java', 'FeeService.java', 'ClubConfig.java'],
-      predict: B('What will be different in the output, compared with the one of `copiedThreeTimes`?', '¿Qué va a tener de distinto la salida, comparada con la de `copiedThreeTimes`?'),
+      predict: B('What will be different in the output, compared with the output of `copiedThreeTimes`?', '¿Qué va a tener de distinto la salida, comparada con la de `copiedThreeTimes`?'),
       scene: 1,
       run: 'oneAspect',
       see: [T('Nothing: they are the same six lines.', 'Nada: son las mismas seis líneas.', 'log: pay', 'paid: Ana', 'log: book', 'booked: Ana', 'log: join', 'joined: Zoe')],
       why: B('`bean(*Service)` is the pointcut: it chooses the calls to beans whose name ends in `Service`. The method `write` is the advice, and it runs before each chosen call. `call` tells it which one it is.', '`bean(*Service)` es el pointcut: elige las llamadas a los beans con un nombre que termina en `Service`. El método `write` es el advice, y corre antes de cada llamada elegida. `call` le dice cuál es.'),
-      limit: B('The aspect knows the name of the method, not what it means. If each line of the log had to tell something of its own, one text for all would not be enough.', 'El aspect sabe el nombre del método, no qué significa. Si cada línea del log tuviera que contar algo propio, un solo texto para todas no alcanzaría.'),
+      limit: B('The aspect knows the name of the method, not what it means. If each line of the log had to say something different, one text for all would not be enough.', 'El aspect sabe el nombre del método, no qué significa. Si cada línea del log tuviera que contar algo propio, un solo texto para todas no alcanzaría.'),
       change: {
         text: B('In `CallLog`, change the rule to `bean(bookingService)` and run it again.', 'En `CallLog`, cambiá la regla por `bean(bookingService)` y volvé a correr.'),
         result: B('Only `log: book` is left of the three lines of the log, and it ends with `FAILED` because the assertion expects all three. You changed where, and did not touch what, nor any service.', 'De las tres líneas del log queda solo `log: book`, y termina con `FAILED` porque la aserción espera las tres. Cambiaste el dónde, y no tocaste el qué, ni ningún servicio.'),
@@ -168,7 +168,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       run: 'outOfReach',
       see: [T('One. The notice has none.', 'Una. El aviso no tiene.', 'log: pay', 'paid: Ana', 'notice: closed on Monday')],
       why: B('The name `noticeBoard` does not end in `Service`, so the pointcut does not choose its calls. Being a bean is not enough: the rule has to reach it.', 'El nombre `noticeBoard` no termina en `Service`, así que el pointcut no elige sus llamadas. No alcanza con ser un bean: la regla lo tiene que alcanzar.'),
-      limit: B('Nothing warned you here either. A service that somebody names in another way is left without a log, in silence. The forgetting did not disappear: now there is only one place to look at.', 'Acá tampoco te avisó nada. Un servicio al que alguien le pone otro nombre queda sin log, en silencio. El olvido no desapareció: ahora hay un solo lugar para revisar.'),
+      limit: B('Nothing warned you here either. A service that somebody names in another way is left without a log, in silence. It is still possible to forget, but now there is only one place to check.', 'Acá tampoco te avisó nada. Un servicio al que alguien le pone otro nombre queda sin log, en silencio. El olvido no desapareció: ahora hay un solo lugar para revisar.'),
     },
     {
       title: B('When they are joined', 'Cuándo se unen'),
@@ -178,11 +178,11 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
       scene: 1,
       run: 'wovenAtStartup',
       see: [
-        T('The first one already has it; the second one will not have it.', 'El primero ya lo tiene; el segundo no lo va a tener.', 'feeService is a proxy? true', 'noticeBoard is a proxy? false'),
-        I('The class of `fees` starts with `FeeService$$EnhancerBySpringCGLIB$$`. The one of `board` is `NoticeBoard`, the one that you wrote.', 'La clase de `fees` empieza con `FeeService$$EnhancerBySpringCGLIB$$`. La de `board` es `NoticeBoard`, la que escribiste.'),
+        T('The first one already has a proxy; the second one will not get one.', 'El primero ya lo tiene; el segundo no lo va a tener.', 'feeService is a proxy? true', 'noticeBoard is a proxy? false'),
+        I('The class of `fees` starts with `FeeService$$EnhancerBySpringCGLIB$$`. The class of `board` is `NoticeBoard`, as you wrote it.', 'La clase de `fees` empieza con `FeeService$$EnhancerBySpringCGLIB$$`. La de `board` es `NoticeBoard`, la que escribiste.'),
       ],
       why: B('Spring did the weaving while it created the beans: it compared each one with the pointcut, and put a proxy only in front of the chosen ones. Your compiled classes did not change.', 'Spring hizo el weaving mientras creaba los beans: comparó cada uno con el pointcut, y puso un proxy solo delante de los elegidos. Tus clases compiladas no cambiaron.'),
-      limit: B('This is the way of Spring AOP. AspectJ, the tool from which these annotations come, can also do the weaving when compiling or when loading the classes.', 'Esta es la manera de Spring AOP. AspectJ, la herramienta de la que vienen estas anotaciones, también puede hacer el weaving al compilar o al cargar las clases.'),
+      limit: B('This is how Spring AOP does it. AspectJ, the tool that these annotations come from, can also do the weaving when compiling or when loading the classes.', 'Esta es la manera de Spring AOP. AspectJ, la herramienta de la que vienen estas anotaciones, también puede hacer el weaving al compilar o al cargar las clases.'),
     },
   ],
 
@@ -226,7 +226,7 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
     {
       id: 'pointcut',
       short: B('The rule that chooses at which join points an advice runs.', 'La regla que elige en qué join points corre un advice.'),
-      more: B('It is written as an expression. The one of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.', 'Se escribe como una expresión. La de este laboratorio, `bean(*Service)`, elige por el nombre del bean; otras eligen por la clase, el método o una anotación.'),
+      more: B('It is written as an expression. The expression of this lab, `bean(*Service)`, chooses by the name of the bean; others choose by the class, the method or an annotation.', 'Se escribe como una expresión. La de este laboratorio, `bean(*Service)`, elige por el nombre del bean; otras eligen por la clase, el método o una anotación.'),
       match: { en: ['pointcut', 'pointcuts'], es: ['pointcut', 'pointcuts'] },
       see: ['join-point', 'advice'],
       scene: 2,
@@ -289,13 +289,13 @@ SPRING_LESSON('why-aop', ({ B, M, F, Q, T, I, tip, at, P, svg, box, label, arrow
         2,
         at('The alarm of your phone has two settings.', 'La alarma de tu teléfono tiene dos ajustes.', { phone: P.L(150, 40, 340, 110), d: P.R(180, 58, ['Monday to Friday', 'lunes a viernes'], 'gold', 280), r: P.R(180, 104, ['play the bell', 'tocar la campana'], 'gold', 280) }),
         at('You change the first one to Saturday. The bell sounds the same as before.', 'Cambiás el primero por el sábado. La campana suena igual que antes.', { d: P.R(180, 58, ['Saturday', 'sábado'], 'hot', 280), ...P.Q(['What does each setting decide?', '¿Qué decide cada ajuste?'], 'hot', 190) }),
-        at('One chooses the occasions; the other one is what happens on them. The days are the pointcut, and the bell is the advice.', 'Uno elige las ocasiones; el otro es lo que pasa en ellas. Los días son el pointcut, y la campana es el advice.', { d: P.R(180, 58, ['pointcut: when it applies', 'pointcut: cuándo vale'], 'ok', 280), r: P.R(180, 104, ['advice: what happens', 'advice: qué pasa'], 'ok', 280), ...P.Q(['each one changes on its own', 'cada uno cambia por su lado'], 'ok', 190) }),
+        at('One chooses the days; the other says what happens on them. The days are the pointcut, and the bell is the advice.', 'Uno elige las ocasiones; el otro es lo que pasa en ellas. Los días son el pointcut, y la campana es el advice.', { d: P.R(180, 58, ['pointcut: when it applies', 'pointcut: cuándo vale'], 'ok', 280), r: P.R(180, 104, ['advice: what happens', 'advice: qué pasa'], 'ok', 280), ...P.Q(['each one changes on its own', 'cada uno cambia por su lado'], 'ok', 190) }),
       ),
     ),
     Q(
       B('The rule is `bean(*Service)`. Somebody adds the method `refund` to `FeeService`, and a new bean, `courtPlanner`. Which calls get the line of the log?', 'La regla es `bean(*Service)`. Alguien agrega el método `refund` a `FeeService`, y un bean nuevo, `courtPlanner`. ¿Qué llamadas reciben la línea del log?'),
       [
-        B('The ones to `refund`, with no change in the aspect', 'Las de `refund`, sin tocar el aspect'),
+        B('Calls to `refund`, with no change in the aspect', 'Las de `refund`, sin tocar el aspect'),
         B('Both, because the two beans are in the container', 'Las dos, porque los dos beans están en el contenedor'),
         B('Neither, until the aspect mentions their methods', 'Ninguna, hasta que el aspect nombre sus métodos'),
       ],

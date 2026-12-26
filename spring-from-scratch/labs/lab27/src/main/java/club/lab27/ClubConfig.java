@@ -15,7 +15,7 @@ public class ClubConfig {
     }
 
     @Bean
-    FeeRepository feeRepository(JdbcTemplate jdbcTemplate) {
-        return new FeeRepository(jdbcTemplate);
+    MemberRepository memberRepository(JdbcTemplate jdbcTemplate) {
+        return new MemberRepository(jdbcTemplate);
     }
 }

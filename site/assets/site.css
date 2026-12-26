@@ -496,6 +496,8 @@ button.btn {
   --c4: #f2a600;
   --c5: #ee7fac;
   --c6: #008a17;
+  --c7: #6a4ce2;
+  --c8: #ec4647;
   --h0: #edf0e6;
   --h2: #a9d2b4;
   --h3: #6fae86;
@@ -510,6 +512,8 @@ html[data-theme='dark'] .history {
   --c4: #d28e05;
   --c5: #e24d8b;
   --c6: #0aac23;
+  --c7: #9887ef;
+  --c8: #eb6263;
   --h0: #1c342e;
   --h2: #2f6b55;
   --h3: #3f8f6e;

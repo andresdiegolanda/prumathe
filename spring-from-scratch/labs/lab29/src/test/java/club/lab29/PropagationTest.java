@@ -212,7 +212,7 @@ class PropagationTest {
 
         public void charge(String member) {
             System.out.println("charge runs in: " + Transactions.current());
-            jdbc.update("INSERT INTO payment (member) VALUES (?)", member);
+            Payments.insert(jdbc, member);
             this.record(member);
             CardReader.charge(member);
         }

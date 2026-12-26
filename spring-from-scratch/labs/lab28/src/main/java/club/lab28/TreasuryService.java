@@ -15,12 +15,12 @@ public class TreasuryService {
 
     public void newMonth() {
         System.out.println("newMonth: " + CurrentTransaction.describe());
-        jdbc.update("UPDATE FEE SET PAID = FALSE");
+        jdbc.update("UPDATE fee SET paid = FALSE");
     }
 
     @Transactional(readOnly = true)
     public int unpaidFees() {
         System.out.println("unpaidFees: " + CurrentTransaction.describe());
-        return jdbc.queryForObject("SELECT COUNT(*) FROM FEE WHERE NOT PAID", Integer.class);
+        return jdbc.queryForObject("SELECT COUNT(*) FROM fee WHERE NOT paid", Integer.class);
     }
 }

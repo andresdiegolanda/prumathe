@@ -8,32 +8,32 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     F(
       B('Everything written by hand', 'Todo escrito a mano'),
       [
-        M('`FeeService` counts the unpaid fees and collects them. That is the work of the club. To do it, it needs a `JdbcTemplate`, a property and transactions.', '`FeeService` cuenta las cuotas impagas y las cobra. Ese es el trabajo del club. Para hacerlo necesita un `JdbcTemplate`, una propiedad y transacciones.', { mark: ['fee:3', 'fee:4', 'fee:5'], at: 'fee' }),
+        M('`FeeService` counts the unpaid fees and collects them. That is the club\'s work. To do it, it needs a `JdbcTemplate`, a property and transactions.', '`FeeService` cuenta las cuotas impagas y las cobra. Ese es el trabajo del club. Para hacerlo necesita un `JdbcTemplate`, una propiedad y transacciones.', { mark: ['fee:3', 'fee:4', 'fee:5'], at: 'fee' }),
         M('None of that appears by itself. `HandMadeConfig` declares a `DataSource`, which gives the connections to the database, and a template that uses it.', 'Nada de eso aparece solo. `HandMadeConfig` declara un `DataSource`, que da las conexiones a la base de datos, y un template que lo usa.', { go: ['dataSource', 'hand:6', 'slot-ds', 'green'], add: [['bean', 'ds', 332, 146, 185, 'dataSource', 'DataSource', B('by hand', 'a mano')], ['bean', 'jdbc', 332, 238, 185, 'jdbcTemplate', 'JdbcTemplate', B('by hand', 'a mano')], ['inject', 424, 204, 424, 235]], mark: ['hand:6', 'hand:7'], at: 'jdbc' }),
         M('Transactions take two more lines: the transaction manager, and the annotation that turns them on.', 'Las transacciones llevan dos líneas más: el transaction manager, y la anotación que las habilita.', { go: ['transactionManager', 'hand:8', 'slot-tx', 'green'], add: [['bean', 'tx', 526, 146, 185, 'transactionManager', 'PlatformTransactionManager', B('by hand', 'a mano')]], mark: ['hand:4', 'hand:8'], at: 'tx' }),
-        M('The scan of the second line finds the service. It receives its template and the property of the file that the third line names, and it is left behind its proxy.', 'El recorrido de la segunda línea encuentra el servicio. Recibe su template y la propiedad del archivo que nombra la tercera línea, y queda detrás de su proxy.', { go: ['feeService', 'fee:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359]], mark: ['hand:2', 'hand:3'], at: 'service' }),
+        M('The scan on the second line finds the service. It receives its template, and a property from the file named on the third line. Its proxy stands in front of it.', 'El recorrido de la segunda línea encuentra el servicio. Recibe su template y la propiedad del archivo que nombra la tercera línea, y queda detrás de su proxy.', { go: ['feeService', 'fee:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359]], mark: ['hand:2', 'hand:3'], at: 'service' }),
       ],
       B('Nothing here is wrong, and everything is in view. But almost none of it is about the club: another application with a database would write the same lines again.', 'Acá no hay nada mal, y está todo a la vista. Pero casi nada habla del club: otra aplicación con una base de datos volvería a escribir las mismas líneas.'),
     ),
     F(
       B('The same application, with Boot', 'La misma aplicación, con Boot'),
       [
-        M('The main class has one annotation and a `main`. `SpringApplication.run` creates the context. In this application it is of the same class as the one made by hand: the container is still the one of Spring.', 'La clase principal tiene una anotación y un `main`. `SpringApplication.run` crea el contexto. En esta aplicación es de la misma clase que el hecho a mano: el contenedor sigue siendo el de Spring.', { go: ['run', 'app:4', 'container', 'green'], mark: ['app:1', 'app:4', 'container'], at: 'app' }),
+        M('One annotation and a `main`: `SpringApplication.run` creates the context. Here it has the same class as the one made by hand: it is still the Spring container.', 'Una anotación y un `main`: `SpringApplication.run` crea el contexto. Acá es de la misma clase que el hecho a mano: sigue siendo el contenedor de Spring.', { go: ['run', 'app:4', 'container', 'green'], mark: ['app:1', 'app:4', 'container'], at: 'app' }),
         M('Among the libraries there are a database, H2, and the JDBC part of Spring. Boot sees them and declares the `DataSource` and the template. Those two methods are no longer needed.', 'Entre las bibliotecas hay una base de datos, H2, y la parte de JDBC de Spring. Boot las ve y declara el `DataSource` y el template. Esos dos métodos ya no hacen falta.', { go: ['dataSource', 'app:1', 'slot-ds', 'blue'], add: [['bean', 'ds', 332, 146, 185, 'dataSource', 'DataSource', 'Boot'], ['bean', 'jdbc', 332, 238, 185, 'jdbcTemplate', 'JdbcTemplate', 'Boot'], ['inject', 424, 204, 424, 235], ['gone', 41, 340, 258, 16], ['gone', 41, 357, 258, 16]], mark: ['hand:6', 'hand:7'], at: 'jdbc' }),
-        M('With a `DataSource` in the container, it also declares the transaction manager and turns transactions on. Two more lines leave.', 'Con un `DataSource` en el contenedor, declara también el transaction manager y habilita las transacciones. Se van dos líneas más.', { go: ['transactionManager', 'app:1', 'slot-tx', 'blue'], add: [['bean', 'tx', 526, 146, 185, 'transactionManager', 'TransactionManager', 'Boot'], ['gone', 41, 306, 258, 16], ['gone', 41, 374, 258, 16]], mark: ['hand:4', 'hand:8'], at: 'tx' }),
-        M('The scan comes inside the annotation, and Boot reads `application.properties` without being asked. `FeeService` goes in, with not one letter changed, and nothing of `HandMadeConfig` is left.', 'El recorrido viene adentro de la anotación, y Boot lee `application.properties` sin que se lo pidas. `FeeService` entra, sin una letra cambiada, y de `HandMadeConfig` no queda nada.', { go: ['feeService', 'app:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359], ['gone', 41, 255, 258, 16], ['gone', 41, 272, 258, 16], ['gone', 41, 289, 258, 16], ['gone', 41, 323, 258, 16], ['gone', 41, 391, 258, 16]], mark: ['hand:2', 'hand:3'], at: 'service' }),
+        M('With a `DataSource` in the container, it also declares the transaction manager and turns transactions on. Two more lines leave.', 'Con un `DataSource` en el contenedor, declara también el transaction manager y habilita las transacciones. Se van dos líneas más.', { go: ['transactionManager', 'app:1', 'slot-tx', 'blue'], add: [['bean', 'tx', 526, 146, 185, 'transactionManager', 'PlatformTransactionManager', 'Boot'], ['gone', 41, 306, 258, 16], ['gone', 41, 374, 258, 16]], mark: ['hand:4', 'hand:8'], at: 'tx' }),
+        M('The scan comes inside the annotation, and Boot reads `application.properties` without being asked. `FeeService` goes in without a single change, and nothing is left of `HandMadeConfig`.', 'El recorrido viene adentro de la anotación, y Boot lee `application.properties` sin que se lo pidas. `FeeService` entra, sin una letra cambiada, y de `HandMadeConfig` no queda nada.', { go: ['feeService', 'app:1', 'slot-fee', 'green'], add: [['bean', 'service', 352, 362, 339, 'feeService', 'FeeService'], ['ring', 'proxy', 334, 336, 375, 98, 'proxy'], ['inject', 424, 296, 424, 359], ['gone', 41, 255, 258, 16], ['gone', 41, 272, 258, 16], ['gone', 41, 289, 258, 16], ['gone', 41, 323, 258, 16], ['gone', 41, 391, 258, 16]], mark: ['hand:2', 'hand:3'], at: 'service' }),
       ],
-      B('Boot decides what you did not write, and what it declares are beans like any other. That it decided does not mean that it guessed what you wanted: its decisions can be changed.', 'Boot decide lo que no escribiste, y lo que declara son beans como cualquier otro. Que haya decidido no quiere decir que haya acertado lo que querías: sus decisiones se pueden cambiar.'),
+      B('Boot decides what you did not write, and what it declares are beans like any other. But its decision may not be the one you wanted: you can change it.', 'Boot decide lo que no escribiste, y lo que declara son beans como cualquier otro. Que haya decidido no quiere decir que haya acertado lo que querías: sus decisiones se pueden cambiar.'),
     ),
     F(
       B('Three annotations in one, and a package', 'Tres anotaciones en una, y un paquete'),
       [
-        M('Open `@SpringBootApplication`: it has three annotations on top. The first one, `@SpringBootConfiguration`, is a `@Configuration`: the main class is also a recipe, and a bean.', 'Abrí `@SpringBootApplication`: tiene tres anotaciones arriba. La primera, `@SpringBootConfiguration`, es una `@Configuration`: la clase principal también es una receta, y un bean.', { go: ['clubApplication', 'main:1', 'slot-main', 'green'], add: [['bean', 'main-bean', 395, 146, 310, 'clubApplication', 'ClubApplication']], mark: ['annotation:1'], at: 'main-bean' }),
-        M('The second one, `@EnableAutoConfiguration`, is the one that brings the beans of Boot. To choose these, it looked at the libraries, not at your packages.', 'La segunda, `@EnableAutoConfiguration`, es la que trae los beans de Boot. Para elegir estos miró las bibliotecas, no tus paquetes.', { go: ['jdbcTemplate', 'annotation:2', 'slot-boot', 'blue'], add: [['bean', 'boot-bean', 395, 232, 310, 'jdbcTemplate', B('and the other beans of Boot', 'y los demás beans de Boot'), 'Boot']], mark: ['annotation:2'], at: 'boot-bean' }),
+        M('Open `@SpringBootApplication`: it has three annotations on top. The first one, `@SpringBootConfiguration`, is a `@Configuration`: the main class can hold recipes, and it is a bean too.', 'Abrí `@SpringBootApplication`: tiene tres anotaciones arriba. La primera, `@SpringBootConfiguration`, es una `@Configuration`: la clase principal puede tener recetas, y también es un bean.', { go: ['clubApplication', 'main:1', 'slot-main', 'green'], add: [['bean', 'main-bean', 395, 146, 310, 'clubApplication', 'ClubApplication']], mark: ['annotation:1'], at: 'main-bean' }),
+        M('The second one, `@EnableAutoConfiguration`, brings the beans that Boot declares. To choose these, Boot looked at the libraries, not at your packages.', 'La segunda, `@EnableAutoConfiguration`, es la que trae los beans de Boot. Para elegir estos miró las bibliotecas, no tus paquetes.', { go: ['jdbcTemplate', 'annotation:2', 'slot-boot', 'blue'], add: [['bean', 'boot-bean', 395, 232, 310, 'jdbcTemplate', B('and the other beans of Boot', 'y los demás beans de Boot'), 'Boot']], mark: ['annotation:2'], at: 'boot-bean' }),
         M('The third one is `@ComponentScan`, with no package written. It starts from the package of the main class and goes down: that is how it finds `FeeService`.', 'La tercera es `@ComponentScan`, sin ningún paquete escrito. Sale del paquete de la clase principal y baja: así encuentra a `FeeService`.', { go: [B('scan', 'recorrido'), 'main', 'fees', 'blue'], add: [['bean', 'fee-bean', 395, 318, 310, 'feeService', 'FeeService']], mark: ['annotation:3', 'fees'], at: 'fee-bean' }),
-        M('Now move the main class to `start`, the package beside it. The scan starts from there and `FeeService` is left out. The beans of Boot are still there, and the application starts without a complaint.', 'Ahora mudá la clase principal a `start`, el paquete de al lado. El recorrido sale de ahí y `FeeService` queda afuera. Los beans de Boot siguen estando, y la aplicación arranca sin quejarse.', { go: ['ClubApplication', 'main', 'start', 'orange'], add: [['gone', 47, 230, 276, 51], ['card', 47, 389, 276, 48, 'ClubApplication', '@SpringBootApplication', 'orange'], ['gone', 393, 316, 314, 60]], mark: ['start', 'boot-bean'], at: 'fee-bean' }),
+        M('Now move the main class to `start`, the package beside it. The scan starts from there and `FeeService` is left out. The beans that Boot declares are still there, and the application starts with no error.', 'Ahora mudá la clase principal a `start`, el paquete de al lado. El recorrido sale de ahí y `FeeService` queda afuera. Los beans de Boot siguen estando, y la aplicación arranca sin quejarse.', { go: ['ClubApplication', 'main', 'start', 'orange'], add: [['gone', 47, 230, 276, 51], ['card', 47, 389, 276, 48, 'ClubApplication', '@SpringBootApplication', 'orange'], ['gone', 393, 316, 314, 60]], mark: ['start', 'boot-bean'], at: 'fee-bean' }),
       ],
-      B('Put the main class in the package that is above all the others. That the application starts does not prove that it found your classes: it only proves that nobody missed them.', 'Poné la clase principal en el paquete que está arriba de todos los demás. Que la aplicación arranque no prueba que haya encontrado tus clases: solo prueba que nadie las echó en falta.'),
+      B('Put the main class in the package that is above all the others. An application that starts has not always found all your classes: it only means that no other bean asked for the missing ones.', 'Poné la clase principal en el paquete que está arriba de todos los demás. Que la aplicación arranque no prueba que haya encontrado tus clases: solo prueba que nadie las echó en falta.'),
     ),
   ],
 
@@ -73,8 +73,8 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       const level = ['none', 'data', 'tx', 'all'].indexOf(took);
       const claims = [
         t('You write everything, and Boot steps aside.', 'Escribís todo, y Boot se hace a un lado.'),
-        t('The data: two methods less.', 'Los datos: dos métodos menos.'),
-        t('And transactions: four lines less.', 'Y las transacciones: cuatro líneas menos.'),
+        t('The data: two methods fewer.', 'Los datos: dos métodos menos.'),
+        t('And transactions: four lines fewer.', 'Y las transacciones: cuatro líneas menos.'),
         t('Only the classes of the club are left.', 'Quedan solo las clases del club.'),
       ];
       let s = k.heading(title, touched ? claims[level] : t('With Boot, one annotation replaces them.', 'Con Boot, las reemplaza una anotación.')) + k.moment('start');
@@ -90,7 +90,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
         const who = (tag) => (tag === 'Boot' ? t('Declared by Boot, because of the libraries that it found.', 'Lo declaró Boot, por las bibliotecas que encontró.') : t('Declared by a method of yours.', 'Lo declaró un método tuyo.'));
         s += k.bean('ds', 332, 146, 185, 'dataSource', 'DataSource', { scope: data, info: who(data) });
         s += k.bean('jdbc', 332, 238, 185, 'jdbcTemplate', 'JdbcTemplate', { scope: data, info: who(data) });
-        s += k.bean('tx', 526, 146, 185, 'transactionManager', 'TransactionManager', { scope: tx, info: who(tx) });
+        s += k.bean('tx', 526, 146, 185, 'transactionManager', 'PlatformTransactionManager', { scope: tx, info: who(tx) });
         s += k.ring('proxy', 334, 336, 375, 98, 'proxy');
         s += k.bean('service', 352, 362, 339, 'feeService', 'FeeService', { info: t('The same class in the four cases.', 'La misma clase en los cuatro casos.') });
         s += k.inject(424, 204, 424, 235) + k.inject(424, 296, 424, 359);
@@ -100,10 +100,10 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     }
 
     const place = k.value('place', 'app'), touched = k.state.place !== undefined, moved = place === 'start';
-    // A package is a drawer: blue when the scan opens it.
+    // A package is a drawer of the club: orange when the scan opens it, dashed when it does not.
     const drawer = (id, x, y, w, h, name, open, classes, info) => {
       k.details(id, info);
-      return `<g data-box="" class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${open ? C.sky : C.panel}" fill-opacity="${open ? 0.45 : 0.7}" stroke="${open ? C.blue : C.line}" stroke-width="${open ? 2 : 1.5}" ${open ? '' : 'stroke-dasharray="5 5"'}/>${k.mono(x + 12, y + 17, name, 11.5, open ? C.blue : C.muted, 'start', 'font-weight="700"')}${classes ? k.mono(x + 12, y + 37, classes, 11.5, C.ink) : ''}</g>`;
+      return `<g data-box="" class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${open ? C.amber : C.panel}" fill-opacity="${open ? 0.3 : 0.7}" stroke="${open ? C.orange : C.line}" stroke-width="${open ? 2 : 1.5}" ${open ? '' : 'stroke-dasharray="5 5"'}/>${k.mono(x + 12, y + 17, name, 11.5, open ? C.orange : C.muted, 'start', 'font-weight="700"')}${classes ? k.mono(x + 12, y + 37, classes, 11.5, C.ink) : ''}</g>`;
     };
     let s = k.heading(title, moved ? t('In another package, the club is left out.', 'En otro paquete, el club queda afuera.') : t('One annotation, three jobs.', 'Una anotación, tres trabajos.')) + k.moment('start');
     s += k.code('annotation', 35, 96, 300, 'SpringBootApplication.java', ['@SpringBootConfiguration', '@EnableAutoConfiguration', '@ComponentScan', '@interface SpringBootApplication'], {
@@ -139,12 +139,12 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   lab: [
     {
       title: B('The application, by hand', 'La aplicación, a mano'),
-      text: B('Open `FeeService` and see what it needs. Then open `HandMadeConfig` and look for who gives it each thing. The experiment starts a container with that configuration and asks it for the service.', 'Abrí `FeeService` y mirá qué necesita. Después abrí `HandMadeConfig` y buscá quién le da cada cosa. El experimento arranca un contenedor con esa configuración y le pide el servicio.'),
+      text: B('Open `FeeService` and see what it needs. Then open `HandMadeConfig` and find what gives it each thing. The experiment starts a container with that configuration and asks it for the service.', 'Abrí `FeeService` y mirá qué necesita. Después abrí `HandMadeConfig` y buscá quién le da cada cosa. El experimento arranca un contenedor con esa configuración y le pide el servicio.'),
       open: ['FeeService.java', 'HandMadeConfig.java'],
-      predict: B('How many lines of `HandMadeConfig` would you change to use it in an application that is not of a club?', '¿Cuántas líneas de `HandMadeConfig` cambiarías para usarla en una aplicación que no sea de un club?'),
+      predict: B('How many lines of `HandMadeConfig` would you change to use it in an application that is not about a club?', '¿Cuántas líneas de `HandMadeConfig` cambiarías para usarla en una aplicación que no sea de un club?'),
       scene: 0,
       run: 'byHand',
-      see: [T('The class of the context, the report of the service, and who declared each piece.', 'La clase del contexto, el informe del servicio, y quién declaró cada pieza.', 'Context: AnnotationConfigApplicationContext', 'Club Norte, unpaid fees: 2', 'dataSource, declared by: the club', 'jdbcTemplate, declared by: the club', 'transactionManager, declared by: the club', 'Is feeService behind a proxy? true')],
+      see: [T('The class of the context, the report of the service, and who declared each piece.', 'La clase del contexto, el informe del servicio, y quién declaró cada pieza.', 'Context: AnnotationConfigApplicationContext', 'Club Norte, unpaid fees: 3', 'dataSource, declared by: the club', 'jdbcTemplate, declared by: the club', 'transactionManager, declared by: the club', 'Is feeService behind a proxy? true')],
       why: B('Only the package of the scan names the club. The rest is what any application with a database needs: a `DataSource`, a template, a transaction manager, and the annotation that turns transactions on.', 'Solo el paquete del recorrido nombra al club. El resto es lo que necesita cualquier aplicación con una base de datos: un `DataSource`, un template, un transaction manager, y la anotación que habilita las transacciones.'),
       limit: B('It works, and with one application it is not much. The cost comes with the tenth one, or on the day that one of those lines is forgotten.', 'Funciona, y con una sola aplicación no es tanto. El costo llega con la décima, o el día que alguien se olvida de una de esas líneas.'),
     },
@@ -156,7 +156,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       scene: 1,
       run: 'withBoot',
       see: [
-        T('Three: the ones that say who declared each piece. The context is of the same class.', 'Tres: las que dicen quién declaró cada pieza. El contexto es de la misma clase.', 'Context: AnnotationConfigApplicationContext', 'Club Norte, unpaid fees: 2', 'dataSource, declared by: Spring Boot', 'jdbcTemplate, declared by: Spring Boot', 'transactionManager, declared by: Spring Boot', 'Is feeService behind a proxy? true'),
+        T('Three: the lines that say who declared each piece. The context has the same class.', 'Tres: las que dicen quién declaró cada pieza. El contexto es de la misma clase.', 'Context: AnnotationConfigApplicationContext', 'Club Norte, unpaid fees: 3', 'dataSource, declared by: Spring Boot', 'jdbcTemplate, declared by: Spring Boot', 'transactionManager, declared by: Spring Boot', 'Is feeService behind a proxy? true'),
         I('The variable `dataSource` is a `HikariDataSource`. Nobody in the club wrote that name: Boot chose it.', 'La variable `dataSource` es un `HikariDataSource`. Ese nombre no lo escribió nadie en el club: lo eligió Boot.'),
       ],
       why: B('In `pom.xml` there are H2 and the JDBC part of Spring. Boot found them, declared the pieces that go with them, and loaded `schema.sql`, `data.sql` and `application.properties` without being asked. The names of those files are its convention.', 'En `pom.xml` están H2 y la parte de JDBC de Spring. Boot las encontró, declaró las piezas que van con ellas, y cargó `schema.sql`, `data.sql` y `application.properties` sin que nadie se lo pidiera. Los nombres de esos archivos son su convención.'),
@@ -185,7 +185,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       run: 'withoutAutoConfiguration',
       see: [T('It does not start: the scan found the service, and nobody declared its template.', 'No arranca: el recorrido encontró el servicio, y nadie declaró su template.', 'It does not start: NoSuchBeanDefinitionException', 'Asked for by: feeService', 'Missing: JdbcTemplate')],
       why: B('H2 and the JDBC part of Spring are still among the libraries. But without `@EnableAutoConfiguration` nobody looks at them, and a library alone declares no bean.', 'H2 y la parte de JDBC de Spring siguen estando entre las bibliotecas. Pero sin `@EnableAutoConfiguration` nadie las mira, y una biblioteca sola no declara ningún bean.'),
-      limit: B('It failed because `FeeService` asks for the template. A class that asked for nothing of Boot would have started, and you would not have noticed.', 'Falló porque `FeeService` pide el template. Con una clase que no pidiera nada de Boot, habría arrancado, y no te habrías enterado.'),
+      limit: B('It failed because `FeeService` asks for the template. If the class had needed nothing from Boot, the application would have started, and you would not have noticed.', 'Falló porque `FeeService` pide el template. Con una clase que no pidiera nada de Boot, habría arrancado, y no te habrías enterado.'),
       change: {
         text: B('In the test class, write `@EnableAutoConfiguration` on top of `TwoOfThree` and run it again.', 'En la clase de test, escribí `@EnableAutoConfiguration` arriba de `TwoOfThree` y volvé a correr.'),
         result: B('It ends with `FAILED`, because the assertion expected an exception and the application started. With the three annotations it works as with `@SpringBootApplication`.', 'Termina con `FAILED`, porque la aserción esperaba una excepción y la aplicación arrancó. Con las tres anotaciones funciona como con `@SpringBootApplication`.'),
@@ -194,12 +194,12 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     },
     {
       title: B('Move the main class', 'Mudar la clase principal'),
-      text: B('`MovedApplication` is the main class as it would be in another package: `club.lab32.start`. Its annotation is the same. Look at where it is with respect to `FeeService`.', '`MovedApplication` es la clase principal como quedaría en otro paquete: `club.lab32.start`. Su anotación es la misma. Mirá dónde está con respecto a `FeeService`.'),
+      text: B('`MovedApplication` is the main class as it would be in another package: `club.lab32.start`. Its annotation is the same. Compare its package with the package of `FeeService`.', '`MovedApplication` es la clase principal como quedaría en otro paquete: `club.lab32.start`. Su anotación es la misma. Mirá dónde está con respecto a `FeeService`.'),
       open: ['MovedApplication.java', 'ClubApplication.java'],
       predict: B('Which of the two beans will be missing, `jdbcTemplate` or `feeService`? And will the startup fail?', '¿Cuál de los dos beans va a faltar, `jdbcTemplate` o `feeService`? ¿Y va a fallar el arranque?'),
       scene: 2,
       run: 'movedApplication',
-      see: [T('The one of Boot is there, the one of the club is not, and there is no error.', 'El de Boot está, el del club no, y no hay ningún error.', 'Is there a jdbcTemplate? true', 'Is there a feeService? false')],
+      see: [T('The template is there, the service of the club is not, and there is no error.', 'El de Boot está, el del club no, y no hay ningún error.', 'Is there a jdbcTemplate? true', 'Is there a feeService? false')],
       why: B('The scan starts from the package of the main class and goes down. `club.lab32.app` is beside `start`, so nobody goes through it. Boot chose the template by looking at the libraries, which did not move.', 'El recorrido sale del paquete de la clase principal y baja. `club.lab32.app` está al lado de `start`, así que nadie pasa por ahí. El template lo eligió Boot mirando las bibliotecas, que no se mudaron.'),
       limit: B('Writing the package solves the scan, but there are other things that Boot also looks for from the package of the main class. Leaving it above the others solves them all.', 'Escribir el paquete arregla el recorrido, pero hay otras cosas que Boot también busca desde el paquete de la clase principal. Dejarla arriba de los demás las arregla todas.'),
       change: {
@@ -211,7 +211,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
   ],
 
   takeaway: B(
-    'Spring Boot is not another framework: it decides by default over the container of Spring, and declares the beans that you did not write. `@SpringBootApplication` is a configuration, the auto-configuration and a scan, and that scan starts from the package of the main class.',
+    'Spring Boot is not another framework: it takes default decisions on top of the Spring container, and declares the beans that you did not write. `@SpringBootApplication` is a configuration, the auto-configuration and a scan, and that scan starts from the package of the main class.',
     'Spring Boot no es otro framework: decide por defecto sobre el contenedor de Spring, y declara los beans que no escribiste. `@SpringBootApplication` es una configuración, la auto-configuración y un recorrido, y ese recorrido sale del paquete de la clase principal.',
   ),
 
@@ -221,7 +221,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     {
       id: 'spring-boot',
       short: B('A layer over Spring that takes decisions by default: it looks at your libraries and your properties, and declares the beans that usually go with them.', 'Una capa sobre Spring que toma decisiones por defecto: mira tus bibliotecas y tus propiedades, y declara los beans que suelen ir con ellas.'),
-      more: B('The container is the one of Spring, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.', 'El contenedor es el de Spring, y no se genera código. Boot además agrupa las bibliotecas que van juntas, y puede empaquetar la aplicación en un archivo que arranca solo, con su servidor web adentro.'),
+      more: B('The container is still the Spring one, and no code is generated. Boot also groups the libraries that go together, and can pack the application in a file that starts by itself, with its web server inside.', 'El contenedor es el de Spring, y no se genera código. Boot además agrupa las bibliotecas que van juntas, y puede empaquetar la aplicación en un archivo que arranca solo, con su servidor web adentro.'),
       match: { en: ['Spring Boot', 'Boot'], es: ['Spring Boot', 'Boot'] },
       see: ['spring-boot-application', 'auto-configuration', 'starter'],
       scene: 1,
@@ -241,14 +241,14 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
     Q(
       B('What does Spring Boot add to an application that already used Spring?', '¿Qué le agrega Spring Boot a una aplicación que ya usaba Spring?'),
       [
-        B('A container of its own, which takes the place of the one of Spring', 'Un contenedor propio, que toma el lugar del de Spring'),
-        B('Decisions by default, taken over the same container of Spring', 'Decisiones por defecto, tomadas sobre el mismo contenedor de Spring'),
+        B('A container of its own, which takes the place of the Spring container', 'Un contenedor propio, que toma el lugar del de Spring'),
+        B('Default decisions, taken on top of the same Spring container', 'Decisiones por defecto, tomadas sobre el mismo contenedor de Spring'),
         B('Configuration classes that it writes in your project at startup', 'Clases de configuración que Boot escribe en tu proyecto al arrancarlo'),
       ],
       1,
-      B('Boot looks at the libraries and declares what usually goes with them. The beans, the context and the injection are the ones of always.', 'Boot mira las bibliotecas y declara lo que suele ir con ellas. Los beans, el contexto y la inyección son los de siempre.'),
+      B('Boot looks at the libraries and declares what usually goes with them. The beans, the context and the injection work as they always did.', 'Boot mira las bibliotecas y declara lo que suele ir con ellas. Los beans, el contexto y la inyección son los de siempre.'),
       [
-        B('In the lab the two contexts were of the same class, `AnnotationConfigApplicationContext`, with Boot and without it.', 'En el laboratorio los dos contextos eran de la misma clase, `AnnotationConfigApplicationContext`, con Boot y sin él.'),
+        B('In the lab the two contexts had the same class, `AnnotationConfigApplicationContext`, with Boot and without it.', 'En el laboratorio los dos contextos eran de la misma clase, `AnnotationConfigApplicationContext`, con Boot y sin él.'),
         null,
         B('Its configuration classes come already written in its libraries. No file appears in your project.', 'Sus clases de configuración ya vienen escritas en sus bibliotecas. En tu proyecto no aparece ningún archivo.'),
       ],
@@ -260,7 +260,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       ),
     ),
     Q(
-      B('You move the class with `@SpringBootApplication` to a package beside the one of your services. The application starts, but your services are not there. Why?', 'Mudás la clase con `@SpringBootApplication` a un paquete al lado del de tus servicios. La aplicación arranca, pero tus servicios no están. ¿Por qué?'),
+      B('You move the class with `@SpringBootApplication` to a package beside the package of your services. The application starts, but your services are not there. Why?', 'Mudás la clase con `@SpringBootApplication` a un paquete al lado del de tus servicios. La aplicación arranca, pero tus servicios no están. ¿Por qué?'),
       [
         B('The scan starts from the package of that class, and only goes down', 'El recorrido sale del paquete de esa clase, y solo va para abajo'),
         B('Auto-configuration was turned off when the package changed', 'La auto-configuración se apagó al cambiar de paquete'),
@@ -270,7 +270,7 @@ SPRING_LESSON('why-boot', ({ B, M, F, Q, T, I, tip, at, P }) => ({
       B('It is the `@ComponentScan` that the annotation has inside, with no package written. The main class goes above the others, or you say the package with `scanBasePackages`.', 'Es el `@ComponentScan` que la anotación tiene adentro, sin ningún paquete escrito. La clase principal va arriba de las demás, o decís el paquete con `scanBasePackages`.'),
       [
         null,
-        B('In the experiment `movedApplication` the `jdbcTemplate` was still there: what Boot declares did not leave.', 'En el experimento `movedApplication` el `jdbcTemplate` seguía estando: lo que declara Boot no se fue.'),
+        B('In the experiment `movedApplication` the `jdbcTemplate` was still there: what Boot declares was not lost.', 'En el experimento `movedApplication` el `jdbcTemplate` seguía estando: lo que declara Boot no se fue.'),
         B('`ClubApplication` has no `@Bean` method, and `FeeService` was a bean all the same, because of its `@Service`.', '`ClubApplication` no tiene ningún método `@Bean`, y `FeeService` fue un bean igual, por su `@Service`.'),
       ],
       tip(

@@ -1,0 +1,5 @@
+--- src/main/resources/application.properties
+@@
+-management.endpoints.web.exposure.include=health,beans,mappings,env
++management.endpoints.web.exposure.include=health,beans,mappings
+ management.endpoint.health.show-details=when-authorized

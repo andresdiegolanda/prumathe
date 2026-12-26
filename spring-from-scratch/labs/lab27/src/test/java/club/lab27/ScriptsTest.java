@@ -15,50 +15,50 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /** The scripts of the class: they run before each test that does not bring its own. */
 @SpringJUnitConfig({ClubConfig.class, TestDatabaseConfig.class})
-@Sql({"/clean.sql", "/two-fees.sql"})
+@Sql({"/clean.sql", "/two-members.sql"})
 class ScriptsTest {
 
     @Autowired
-    FeeRepository fees;
+    MemberRepository members;
 
     /** The same test, twice, and it always leaves a row behind. */
     @RepeatedTest(2)
     @Order(3)
     void classScript(RepetitionInfo run) {
-        List<String> found = fees.members();
+        List<String> found = members.names();
         System.out.println("Run " + run.getCurrentRepetition() + " starts with " + found);
 
-        fees.add("Zoe", 900);
+        members.add(10 + run.getCurrentRepetition(), "Zoe");
 
         assertEquals(List.of("Ana", "Bruno"), found);
     }
 
-    /** The scripts of the method take the place of the ones of the class. */
+    /** The scripts of the method replace those of the class. */
     @Test
     @Order(4)
-    @Sql({"/clean.sql", "/one-fee.sql"})
+    @Sql({"/clean.sql", "/one-member.sql"})
     void methodScript() {
-        System.out.println("It starts with " + fees.members());
+        System.out.println("It starts with " + members.names());
 
-        assertEquals(List.of("Carla"), fees.members());
+        assertEquals(List.of("Carla"), members.names());
     }
 
-    /** With MERGE they are added: first the ones of the class, then the one of the method. */
+    /** With MERGE they are added: the class goes first, and then the method. */
     @Test
-    @Sql("/one-fee.sql")
+    @Sql("/one-member.sql")
     @SqlMergeMode(MergeMode.MERGE)
     void mergedScripts() {
-        System.out.println("It starts with " + fees.members());
+        System.out.println("It starts with " + members.names());
 
-        assertEquals(List.of("Ana", "Bruno", "Carla"), fees.members());
+        assertEquals(List.of("Ana", "Bruno", "Carla"), members.names());
     }
 
     /** Scripts run in the order in which they are written: here the last one deletes the rows. */
     @Test
-    @Sql({"/two-fees.sql", "/clean.sql"})
+    @Sql({"/two-members.sql", "/clean.sql"})
     void cleanLast() {
-        System.out.println("It starts with " + fees.members());
+        System.out.println("It starts with " + members.names());
 
-        assertEquals(List.of(), fees.members());
+        assertEquals(List.of(), members.names());
     }
 }

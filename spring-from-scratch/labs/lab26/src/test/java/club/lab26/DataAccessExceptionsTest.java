@@ -36,13 +36,13 @@ class DataAccessExceptionsTest {
         context.close();
     }
 
-    /** JDBC by hand. Number 1 is already Ana's, and what arrives is a SQLException with a code. */
+    /** Plain JDBC. Number 1 is already Ana's, and what arrives is a SQLException with a code. */
     @Test
     @Order(1)
     void plainJdbc() {
         PlainMemberRepository plain = context.getBean(PlainMemberRepository.class);
 
-        SQLException e = assertThrows(SQLException.class, () -> plain.add(1, "Carla"));
+        SQLException e = assertThrows(SQLException.class, () -> plain.add(1, "Diego"));
 
         System.out.println("Error code: " + e.getErrorCode());
         System.out.println("Is it unchecked? " + isUnchecked(e));
@@ -54,7 +54,7 @@ class DataAccessExceptionsTest {
     @Test
     @Order(2)
     void duplicateKey() {
-        DuplicateKeyException e = assertThrows(DuplicateKeyException.class, () -> members.add(1, "Carla"));
+        DuplicateKeyException e = assertThrows(DuplicateKeyException.class, () -> members.add(1, "Diego"));
         SQLException cause = (SQLException) e.getCause();
 
         System.out.println("Caught: " + name(e));
@@ -75,7 +75,7 @@ class DataAccessExceptionsTest {
         System.out.println("SQL: " + e.getSql());
         System.out.println("Error code of its cause: " + e.getSQLException().getErrorCode());
         assertEquals("BadSqlGrammarException", name(e));
-        assertEquals("SELECT COUNT(*) FROM MEMBERS", e.getSql());
+        assertEquals("SELECT COUNT(*) FROM members", e.getSql());
         assertEquals(42102, e.getSQLException().getErrorCode());
     }
 
@@ -112,9 +112,9 @@ class DataAccessExceptionsTest {
     @Test
     @Order(5)
     void catchTheParent() {
-        var repeated = assertThrows(DataIntegrityViolationException.class, () -> members.add(1, "Carla"));
-        var noName = assertThrows(DataIntegrityViolationException.class, () -> members.add(4, null));
-        var noMember = assertThrows(DataIntegrityViolationException.class, () -> members.addFee(1, 99, 500));
+        var repeated = assertThrows(DataIntegrityViolationException.class, () -> members.add(1, "Diego"));
+        var noName = assertThrows(DataIntegrityViolationException.class, () -> members.add(5, null));
+        var noMember = assertThrows(DataIntegrityViolationException.class, () -> members.addFee(4, 99, 50));
 
         System.out.println("Repeated number: " + name(repeated));
         System.out.println("No name: " + name(noName));
@@ -133,40 +133,44 @@ class DataAccessExceptionsTest {
     void deskAnswers() {
         MemberDesk desk = context.getBean(MemberDesk.class);
 
-        String carla = desk.register(4, "Carla");
-        String repeated = desk.register(1, "Diego");
-        String noName = desk.register(5, null);
+        String welcome = desk.register(5, "Diego");
+        String repeated = desk.register(1, "Elena");
+        String noName = desk.register(6, null);
 
-        System.out.println(carla);
+        System.out.println(welcome);
         System.out.println(repeated);
         System.out.println(noName);
-        assertEquals("Welcome, Carla", carla);
+        assertEquals("Welcome, Diego", welcome);
         assertEquals("Number 1 is taken", repeated);
         assertEquals("Some data is missing or wrong", noName);
     }
 
-    /** The translator alone, with no database: each one has its own code for a repeated key. */
+    /** The translator alone, with no database. A code that is not in its list goes to the fallback. */
     @Test
     @Order(7)
     void otherDatabases() {
-        String h2 = translate("H2", 23505);
-        String mySql = translate("MySQL", 1062);
-        String oracle = translate("Oracle", 1);
-        String mixed = translate("H2", 1062);
+        String h2 = translate("H2", 23505, null);
+        String mySql = translate("MySQL", 1062, null);
+        String oracle = translate("Oracle", 1, null);
+        String mixed = translate("H2", 1062, null);
+        String withState = translate("H2", 1062, "23000");
 
         System.out.println("H2 23505: " + h2);
         System.out.println("MySQL 1062: " + mySql);
         System.out.println("Oracle 1: " + oracle);
         System.out.println("H2 1062: " + mixed);
+        System.out.println("H2 1062, SQL state 23000: " + withState);
         assertEquals("DuplicateKeyException", h2);
         assertEquals("DuplicateKeyException", mySql);
         assertEquals("DuplicateKeyException", oracle);
         assertEquals("none", mixed);
+        assertEquals("DataIntegrityViolationException", withState);
     }
 
-    private static String translate(String database, int code) {
+    private static String translate(String database, int code, String sqlState) {
         var translator = new SQLErrorCodeSQLExceptionTranslator(database);
-        DataAccessException e = translator.translate("adding a member", null, new SQLException("refused", null, code));
+        SQLException refused = new SQLException("refused", sqlState, code);
+        DataAccessException e = translator.translate("adding a member", null, refused);
         return e == null ? "none" : name(e);
     }
 

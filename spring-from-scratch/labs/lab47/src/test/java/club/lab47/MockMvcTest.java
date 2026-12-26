@@ -13,13 +13,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.util.List;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -34,25 +31,32 @@ class MockMvcTest {
     @Autowired
     MockMvc mvc;
 
-    /** The port that application.properties asks for. */
-    @Value("${server.port}")
-    int port;
+    @Autowired
+    CallLog calls;
 
-    /** The application answers, and its port is free: the test itself can take it. */
+    /** Who is waiting while the method of the controller runs, from the test inwards. */
     @Test
     @Order(1)
     void noServer() throws Exception {
-        int status = mvc.perform(get("/bookings/1")).andReturn().getResponse().getStatus();
-        boolean listening = isListening(port);
-        boolean taken = canTake(port);
+        mvc.perform(get("/bookings/1")).andExpect(status().isOk());
+        List<String> stack = calls.stack();
 
-        System.out.println("GET /bookings/1: " + status);
-        System.out.println("Is anybody listening on port " + port + "? " + listening);
-        System.out.println("Can the test take that port? " + taken);
+        List<String> path = List.of(
+                "org.springframework.test.web.servlet.MockMvc",
+                "org.springframework.web.filter.CharacterEncodingFilter", // a filter that Boot declares
+                "org.springframework.web.servlet.DispatcherServlet",
+                "org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter",
+                "club.lab47.BookingController");
+        path.stream().filter(stack::contains).forEach(name -> System.out.println(name.substring(name.lastIndexOf('.') + 1)));
+        boolean tomcat = stack.stream().anyMatch(name -> name.startsWith("org.apache.catalina"));
+        System.out.println("Is a class of Tomcat there? " + tomcat);
 
-        assertEquals(200, status);
-        assertFalse(listening);
-        assertTrue(taken);
+        // The stack has the last one called first, so each one is nearer its end than the next.
+        assertTrue(stack.containsAll(path));
+        for (int i = 0; i < path.size() - 1; i++) {
+            assertTrue(stack.indexOf(path.get(i)) > stack.indexOf(path.get(i + 1)));
+        }
+        assertFalse(tomcat);
     }
 
     /** A request, and what is expected of its response: the status, the type and one piece of the JSON. */
@@ -114,7 +118,7 @@ class MockMvcTest {
         System.out.println("Status: " + response.getStatus());
     }
 
-    /** print() writes the request, who handled it, and the response. */
+    /** print() writes the request, who served it, and the response. */
     @Test
     @Order(5)
     void printExchange() throws Exception {
@@ -124,7 +128,7 @@ class MockMvcTest {
                 .andExpect(handler().methodName("one"));
     }
 
-    /** Nobody handles /courts. The status is there; the error page, which the server asks for, is not. */
+    /** Nobody serves /courts. The status is there; the error page, which the server asks for, is not. */
     @Test
     @Order(6)
     void emptyErrorBody() throws Exception {
@@ -135,21 +139,5 @@ class MockMvcTest {
 
         System.out.println("Status: " + response.getStatus());
         System.out.println("Is the body empty? " + response.getContentAsString().isEmpty());
-    }
-
-    static boolean isListening(int port) {
-        try (Socket connection = new Socket("127.0.0.1", port)) {
-            return connection.isConnected();
-        } catch (IOException refused) {
-            return false;
-        }
-    }
-
-    static boolean canTake(int port) {
-        try (ServerSocket mine = new ServerSocket(port)) {
-            return mine.isBound();
-        } catch (IOException taken) {
-            return false;
-        }
     }
 }

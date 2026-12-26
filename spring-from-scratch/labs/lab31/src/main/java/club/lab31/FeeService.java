@@ -15,12 +15,12 @@ public class FeeService {
     /** REQUIRED, the default: joins the transaction that is already there. */
     @Transactional
     public void pay(String member) {
-        payments.add(member, 500);
+        payments.add(member, 50);
     }
 
     /** Suspends the transaction that is already there and opens its own. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void payApart(String member) {
-        payments.add(member, 500);
+        payments.add(member, 50);
     }
 }
