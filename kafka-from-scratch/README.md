@@ -33,6 +33,7 @@ Cada lección combina modelo visual, explicación, laboratorio y control. El esp
 1. Open `index.html` / Abrí `index.html`.
 2. Choose EN or ES, and a skin if you want one / Elegí EN o ES, y una apariencia si querés.
 3. New to Kafka? Read [What Kafka is](what-kafka-is.html?lang=en) first. Then start with [lesson 00, Before you start](lessons/before-you-start.html?lang=en) / ¿Nuevo en Kafka? Leé primero [Qué es Kafka](what-kafka-is.html?lang=es). Después empezá por la [lección 00, Antes de empezar](lessons/before-you-start.html?lang=es).
+   Lessons 24 to 27 are about Kafka Streams; [What Kafka Streams is](what-kafka-streams-is.html?lang=en) introduces them. / Las lecciones 24 a 27 tratan de Kafka Streams; las presenta [Qué es Kafka Streams](what-kafka-streams-is.html?lang=es).
 4. Predict the outcome, manipulate the visual model, then run the Docker activity / Predecí el resultado, probá el modelo y después ejecutá la actividad Docker.
 5. Explain your checkpoint answers aloud / Explicá en voz alta tus respuestas al control.
 
@@ -92,9 +93,9 @@ Reservá varias sesiones. Repetí experimentos y anotá predicciones en vez de c
 
 ## Versions / Versiones
 
-Course 2.19.0, lab kit 3.3.0. The course pins **Apache Kafka 4.4.0** (brokers and clients) and **Spring Boot 4.2.1** on Java 21, and its text describes those versions. Kafka 4.4 is the current line, released on 22 October 2026. The whole course is reviewed against a newer baseline as a deliberate step, never by changing the pin in silence. Open-source support for the Spring Boot 4.2 line ends on 31 December 2027, according to [spring.io](https://spring.io/projects/spring-boot#support), consulted on 21 December 2026. The console of lesson 30, **Kafbat UI v1.5.0** (20 April 2026, the latest release when this version was prepared), is pinned by digest.
+Course 2.20.0, lab kit 3.3.0. The course pins **Apache Kafka 4.4.0** (brokers and clients) and **Spring Boot 4.2.1** on Java 21, and its text describes those versions. Kafka 4.4 is the current line, released on 22 October 2026. The whole course is reviewed against a newer baseline as a deliberate step, never by changing the pin in silence. Open-source support for the Spring Boot 4.2 line ends on 31 December 2027, according to [spring.io](https://spring.io/projects/spring-boot#support), consulted on 21 December 2026. The console of lesson 30, **Kafbat UI v1.5.0** (20 April 2026, the latest release when this version was prepared), is pinned by digest.
 
-Curso 2.19.0, kit de laboratorio 3.3.0. El curso fija **Apache Kafka 4.4.0** (brokers y clientes) y **Spring Boot 4.2.1** sobre Java 21, y su texto describe esas versiones. Kafka 4.4 es la línea actual, publicada el 22 de octubre de 2026. La revisión de todo el curso contra una base más nueva es un paso deliberado, nunca un cambio silencioso de la versión fijada. El soporte open source de la línea 4.2 de Spring Boot termina el 31 de diciembre de 2027, según [spring.io](https://spring.io/projects/spring-boot#support), consultado el 21 de diciembre de 2026. La consola de la lección 30, **Kafbat UI v1.5.0** (20 de abril de 2026, la última versión publicada al preparar esta), está fijada por digest.
+Curso 2.20.0, kit de laboratorio 3.3.0. El curso fija **Apache Kafka 4.4.0** (brokers y clientes) y **Spring Boot 4.2.1** sobre Java 21, y su texto describe esas versiones. Kafka 4.4 es la línea actual, publicada el 22 de octubre de 2026. La revisión de todo el curso contra una base más nueva es un paso deliberado, nunca un cambio silencioso de la versión fijada. El soporte open source de la línea 4.2 de Spring Boot termina el 31 de diciembre de 2027, según [spring.io](https://spring.io/projects/spring-boot#support), consultado el 21 de diciembre de 2026. La consola de la lección 30, **Kafbat UI v1.5.0** (20 de abril de 2026, la última versión publicada al preparar esta), está fijada por digest.
 
 ## Develop and publish / Editá y publicá
 

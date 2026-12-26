@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.20.0, kit sin cambios: la página "Qué es Kafka Streams" presenta las lecciones 24 a 27 desde el problema que resuelven, con el mismo trabajo dibujado a mano y con la biblioteca. La lección 23 avisa que cambia el tema, y la primera escena de la 24 parte de ese problema. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): una unidad que cambia de tema se presenta antes de su primera lección.
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se ve, cómo habla y cómo se comporta un curso, para que uno nuevo nazca con todo lo decidido. Entra en el orden de lectura de [`metodo/arranque.md`](metodo/arranque.md), y [`metodo/aprendizaje/contenido.md`](metodo/aprendizaje/contenido.md) suma dos entradas, sobre el largo de las opciones y los términos que quedan en inglés.
 - [`spring-from-scratch/`](spring-from-scratch/) 1.1.0, kit sin cambios: el cuadro de las animaciones se puede mover, el panorama se abre desde cada lección en el recorrido que la explica, y property, profile, propagation y auto-configuration quedan en inglés en los textos en español, con su traducción en el glosario. En 67 preguntas de los controles la respuesta correcta deja de ser la opción más corta, y el control del curso lo vigila. Detalle en [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md).
 - [`tablero.md`](tablero.md): la card del panorama en el encabezado queda para los cursos que faltan y suma el cuadro que se mueve; entran la discusión del curso de Spring y su encabezado en ventanas angostas.

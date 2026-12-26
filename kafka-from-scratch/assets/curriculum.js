@@ -3495,24 +3495,29 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Describe a topology', 'Describí una topología'),
         [
           M(
-            'At the top, a KStream: the events of the café, one after another, A, A and B.',
-            'Arriba, un KStream: los eventos del café, uno tras otro, A, A y B.',
+            'The café wants to know how many events each order has. Here they come, one after another, of the orders A, A and B: a KStream. To count them, something has to remember the ones before.',
+            'El café quiere saber cuántos eventos tiene cada pedido. Acá llegan, uno tras otro, de los pedidos A, A y B: un KStream. Para contarlos, algo se tiene que acordar de los anteriores.',
             { mark: ['s0', 's1', 's2'], at: 's1' },
           ),
           M(
-            'A record with key A arrives, and the topology hands it to its next operator. Stateless operators, like filter, map or selectKey, need nothing else.',
-            'Llega un mensaje con clave A, y la topología se lo pasa a su operador siguiente. Los operadores sin estado, como filter, map o selectKey, no necesitan nada más.',
+            'Your Java application does it, with Kafka Streams inside. You write the steps that each record goes through, and that chain of steps is the topology. The broker runs none of them.',
+            'Lo hace tu aplicación Java, con Kafka Streams adentro. Vos escribís los pasos por los que pasa cada mensaje, y esa cadena de pasos es la topología. El broker no ejecuta ninguno.',
+            { mark: ['op1', 'op2'], at: 'op1' },
+          ),
+          M(
+            'A record with key A arrives and goes from one step to the next. Some steps look at a record and forget it, like filter or map: they are stateless.',
+            'Llega un mensaje con clave A y pasa de un paso al siguiente. Algunos pasos miran un mensaje y lo olvidan, como filter o map: son los que no tienen estado.',
             { go: ['A', 's1', 'op1', 'purple'], mark: ['op2'] },
           ),
           M(
-            'groupByKey().count() keeps a count per key, and those counts read as a KTable, a table of current values: A → 2.',
-            'groupByKey().count() lleva una cuenta por clave, y el resultado se lee como una KTable, una tabla de valores actuales: A → 2.',
+            'groupByKey().count() does remember: it keeps a count for each key. Those counts read as a KTable, a table with the current value of each key: A → 2.',
+            'groupByKey().count() sí se acuerda: lleva una cuenta por clave. Esas cuentas se leen como una KTable, una tabla con el valor actual de cada clave: A → 2.',
             { go: ['A → 2', 'store', 'table', 'purple'], mark: ['op2'] },
           ),
           M(
-            'Serdes, a serializer with its deserializer, say how each key and value is read and written. All of this runs inside your Java process, not in the broker.',
-            'Los Serdes, un serializer con su deserializer, dicen cómo se lee y se escribe cada clave y cada valor. Todo esto corre adentro de tu proceso Java, no en el broker.',
-            { mark: ['serdes', 'app'], at: 'serdes' },
+            'Topics hold bytes. The Serdes, a serializer with its deserializer, say how to turn into bytes, and back, each key and each value that the topology reads or writes.',
+            'Los tópicos guardan bytes. Los Serdes, un serializer con su deserializer, dicen cómo pasar a bytes, y de vuelta, cada clave y cada valor que la topología lee o escribe.',
+            { mark: ['serdes'], at: 'serdes' },
           ),
         ],
         B('Kafka Streams runs inside your application: there is no extra server.', 'Kafka Streams corre adentro de tu aplicación: no hay un servidor más.'),
@@ -5862,6 +5867,15 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   // The file of the kit that a step shows, from assets/code.js: [lesson, step, its key].
   for (const [slug, n, key] of [['connect', 2, 'file:source.properties']]) lessons.find((l) => l.slug === slug).lab[n - 1].shows = key;
 
+  // Kafka Streams is another subject: how to program an application. The lesson before it says so, and
+  // the ones of its unit lead to the page that introduces it, what-kafka-streams-is.html.
+  const bySlug = (slug) => lessons.find((l) => l.slug === slug);
+  for (const slug of ['streams', 'streams-state', 'time-windows', 'streams-internals']) bySlug(slug).primer = true;
+  bySlug('cdc-outbox').bridge = B(
+    'Here the subject changes. Up to now the course was about Kafka itself; the next four lessons are about Kafka Streams, a library to program applications that process events. Before you go on, read',
+    'Acá cambia el tema. Hasta ahora el curso trató de Kafka en sí; las próximas cuatro lecciones tratan de Kafka Streams, una biblioteca para programar aplicaciones que procesan eventos. Antes de seguir, leé',
+  );
+
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.19.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.20.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

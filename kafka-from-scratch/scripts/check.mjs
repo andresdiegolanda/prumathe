@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'forum']) {
+for (const name of ['curriculum', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -339,7 +339,7 @@ assert.equal(murmur('hello'), 2132663229);
 // The "What Kafka is" page: every string bilingual and without dashes, sources with URLs, and
 // the log model it embeds renders in every skin.
 const about = ctx.window.KAFKA_ABOUT;
-(function walkAbout(node, where) {
+function walkAbout(node, where) {
   if (node && typeof node === 'object' && 'en' in node && 'es' in node) {
     bilingual(node, where);
     return;
@@ -347,7 +347,8 @@ const about = ctx.window.KAFKA_ABOUT;
   if (Array.isArray(node)) node.forEach((x, i) => walkAbout(x, where + '[' + i + ']'));
   else if (node && typeof node === 'object')
     for (const [k, v] of Object.entries(node)) walkAbout(v, where + '.' + k);
-})(about, 'about');
+}
+walkAbout(about, 'about');
 assert.equal(about.origin.timeline.length, 6);
 assert.equal(about.misfits.headers.length, 3);
 for (const [name, url] of about.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about source ' + name);
@@ -356,8 +357,23 @@ for (const theme of visuals.themes)
 const aboutPage = fs.readFileSync(path.join(root, 'what-kafka-is.html'), 'utf8');
 assert.ok(aboutPage.includes('data-page="about"') && aboutPage.includes('assets/about.js'));
 
+// The "What Kafka Streams is" page: the same rules, its two drawings in every skin, its lessons those of
+// its unit, and the way to it: from the lesson before the unit and from each one of the unit.
+const streamsPage = ctx.window.KAFKA_ABOUT_STREAMS;
+walkAbout(streamsPage, 'about streams');
+for (const [name, url] of streamsPage.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about streams source ' + name);
+for (const part of [streamsPage.compare, streamsPage.duality, streamsPage.misfits]) assert.ok(part.headers.length === 3 && part.rows.every((r) => r.length === 3), 'about streams: a table has three columns');
+for (const theme of visuals.themes)
+  for (const lang of ['en', 'es']) for (const step of [0, 1]) assert.ok(visuals.render('streams-about', step, {}, lang, theme).svg.includes('<svg'));
+const streamsUnit = lessons.filter((l) => l.unit === lessons.find((x) => x.slug === 'streams').unit);
+assert.equal(streamsPage.path.lessons.map(([slug]) => slug).join(), streamsUnit.map((l) => l.slug).join(), 'about streams: the lessons of its unit');
+assert.equal(lessons.filter((l) => l.primer).map((l) => l.slug).join(), streamsUnit.map((l) => l.slug).join(), 'the lessons of Kafka Streams lead to its page');
+const beforeStreams = lessons[streamsUnit[0].id - 1];
+bilingual(beforeStreams.bridge, beforeStreams.slug + ' bridge');
+assert.ok(fs.readFileSync(path.join(root, 'what-kafka-streams-is.html'), 'utf8').includes('assets/about-streams.js'));
+
 // Every local reference in the generated pages points to a real file.
-for (const filename of ['index.html', 'what-kafka-is.html', ...lessons.map((l) => 'lessons/' + l.slug + '.html')]) {
+for (const filename of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', ...lessons.map((l) => 'lessons/' + l.slug + '.html')]) {
   const text = fs.readFileSync(path.join(root, filename), 'utf8');
   for (const [, url] of text.matchAll(/(?:src|href)="([^"?#]+)[^"]*"/g)) {
     if (url.startsWith('http') || url.startsWith('#')) continue;
@@ -421,7 +437,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }

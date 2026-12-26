@@ -955,6 +955,39 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
+  // The page "What Kafka Streams is": the total of each customer, by hand (0) and with the library (1).
+  // What is in Kafka goes on the left and what is in your application on the right, in both.
+  M['streams-about'] = (k) => {
+    const { step, t, C } = k;
+    const kafka = (h) => area(k, 20, 92, 280, h, t('KAFKA · TOPICS', 'KAFKA · TÓPICOS'), 'kafka', t('The brokers store these topics. They do none of the work of the drawing.', 'Los brokers guardan estos tópicos. No hacen nada del trabajo del dibujo.'));
+    const orders = k.box(36, 122, 248, 54, t('orders', 'pedidos'), t('key: the order', 'clave: el pedido'), C.orange, 'orders', t('The orders of the café: c1 spends 100, c2 spends 50, c1 spends 200. The key is the order, not the customer.', 'Los pedidos del café: c1 gasta 100, c2 gasta 50, c1 gasta 200. La clave es el pedido, no el cliente.'));
+    const result = (y) => k.box(36, y, 248, 54, t('totals', 'totales'), t('key: the customer', 'clave: el cliente'), C.orange, 'totals', t('The result, for whoever wants to read it: each new total of each customer.', 'El resultado, para quien lo quiera leer: cada total nuevo de cada cliente.'));
+    if (step === 0) {
+      let s = k.heading(t('BY HAND', 'A MANO'), t('The memory is in another server.', 'La memoria está en otro servidor.'));
+      s += kafka(330) + orders + result(338);
+      s += area(k, 350, 92, 190, 330, t('YOUR APPLICATION', 'TU APLICACIÓN'), 'app', t('A program of yours, with a consumer and a producer.', 'Un programa tuyo, con un consumidor y un productor.'));
+      s += k.box(364, 122, 162, 54, t('consumer', 'consumidor'), t('reads an order', 'lee un pedido'), C.purple, 'consumer', t('It reads an order and asks the database to add its amount.', 'Lee un pedido y le pide a la base que sume su monto.'));
+      s += k.box(364, 338, 162, 54, t('producer', 'productor'), t('sends the new total', 'manda el total nuevo'), C.orange, 'producer', t('It sends the total that the database gave back.', 'Manda el total que devolvió la base.'));
+      s += k.cyl(584, 208, 156, 92, t('database', 'base de datos'), 'c1 → 300', C.ink, 'database', t('One row for each customer. It is a server apart: one more thing to run, and a trip for each order.', 'Una fila por cliente. Es un servidor aparte: una cosa más para operar, y un viaje por cada pedido.'));
+      s += k.line(286, 149, 361, 149, C.purple) + k.line(361, 365, 287, 365, C.orange);
+      s += k.route([[528, 149], [662, 149], [662, 204]], C.blue) + k.route([[662, 303], [662, 365], [530, 365]], C.blue);
+      s += k.txt(662, 136, t('add 200 to c1', 'sumá 200 a c1'), 12, C.muted, 'middle') + k.txt(662, 384, t('c1 has 300', 'c1 tiene 300'), 12, C.muted, 'middle');
+      return s;
+    }
+    let s = k.heading(t('WITH KAFKA STREAMS', 'CON KAFKA STREAMS'), t('The memory is in your application; its copy, in Kafka.', 'La memoria está en tu aplicación; su copia, en Kafka.'));
+    s += kafka(350) + orders;
+    s += k.box(36, 204, 248, 54, 'repartition topic', t('key: the customer', 'clave: el cliente'), C.blue, 'repartition', t('The same orders, written again with the customer as the key: all those of c1 go to the same partition. The library creates this topic.', 'Los mismos pedidos, escritos de nuevo con el cliente como clave: todos los de c1 van a la misma partición. Este tópico lo crea la biblioteca.'));
+    s += k.box(36, 286, 248, 54, 'changelog', t('each change of the table', 'cada cambio de la tabla'), C.green, 'changelog', t('Each change of the state store. Another machine can rebuild the table by reading it. The library creates this topic.', 'Cada cambio del state store. Otra máquina puede rehacer la tabla leyéndolo. Este tópico lo crea la biblioteca.'));
+    s += result(368);
+    s += area(k, 410, 92, 330, 350, t('YOUR APPLICATION · KAFKA STREAMS', 'TU APLICACIÓN · KAFKA STREAMS'), 'app', t('Your Java program, with the library inside. All the work of the drawing is done here.', 'Tu programa Java, con la biblioteca adentro. Todo el trabajo del dibujo se hace acá.'));
+    s += k.box(440, 122, 270, 54, t('1 · group by customer', '1 · agrupá por cliente'), 'groupBy()', C.purple, 'group', t('It reads each order and gives it a new key, the customer.', 'Lee cada pedido y le da una clave nueva, el cliente.'));
+    s += k.box(440, 212, 270, 54, t('2 · add up', '2 · sumá'), 'aggregate()', C.purple, 'add', t('It adds the amount to the total of that customer. c1 starts at 0, goes to 100 and then to 300.', 'Suma el monto al total de ese cliente. c1 empieza en 0, pasa a 100 y después a 300.'));
+    s += k.cyl(440, 300, 270, 92, 'state store', 'c1 → 300 · c2 → 50', C.green, 'store', t('The table of totals, on the disk of your application.', 'La tabla de totales, en el disco de tu aplicación.'));
+    s += k.line(286, 149, 437, 149, C.purple) + k.line(437, 166, 287, 222, C.orange) + k.line(286, 236, 437, 239, C.purple);
+    s += k.line(575, 268, 575, 298, C.green) + k.line(437, 330, 287, 314, C.green) + k.line(437, 366, 287, 392, C.orange);
+    return s;
+  };
+
   // 25 State, aggregations and joins: a total per customer, a lookup in a table, a query to the instance.
   M['streams-stateful'] = (k) => {
     const { step, t, C } = k;

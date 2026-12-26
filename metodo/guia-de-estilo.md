@@ -7,6 +7,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 ## Los textos
 
 - **Primero se presenta, después se usa.** Una palabra técnica no aparece en una escena, un paso o una regla antes del texto que la explica, ni siquiera en un ejemplo.
+- **Un cambio de tema se avisa.** Si una unidad pasa a otra cosa, como de una plataforma a una biblioteca para programar con ella, la lección anterior lo dice y una página corta la presenta: el problema, cómo se resuelve a mano, qué es y qué no es, y qué llevarse aunque no se use.
 - **Se dice el porqué de cada caso.** Si un cambio pasa y otro falla, el texto dice qué lo decide, no solo el resultado.
 - **Cada oración dice quién actúa.** El proceso, la configuración y la tarea son cosas distintas, y cada una tiene un solo nombre en todo el curso. Si dos se confunden, el nombre completo va siempre: "Connect worker", nunca "worker" solo.
 - **Lenguaje llano en lo que se recuerda.** La regla de cada escena y el "Para llevarte" del final se entienden sin jerga y enlazan al glosario.

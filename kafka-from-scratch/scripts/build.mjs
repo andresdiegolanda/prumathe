@@ -1,5 +1,5 @@
-/* Generates everything derived from assets/curriculum.js and assets/about.js: one HTML shell
-   per lesson, the home page, the "What Kafka is" page, the bilingual text notes, the lab ZIP
+/* Generates everything derived from assets/curriculum.js, assets/about.js and assets/about-streams.js:
+   one HTML shell per lesson, the home page, the pages "What Kafka is" and "What Kafka Streams is", the bilingual text notes, the lab ZIP
    and dist/ for static hosting. Run `npm run build`
    after any content change; `npm run check` then verifies the result. */
 import fs from 'node:fs';
@@ -11,8 +11,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/curriculum.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about-streams.js'), 'utf8'), context);
 const course = context.window.KAFKA_COURSE;
 const about = context.window.KAFKA_ABOUT;
+const aboutStreams = context.window.KAFKA_ABOUT_STREAMS;
+/** The reading pages: the text of each one, and the script that has it. */
+const READING = { about: [about, 'about'], streams: [aboutStreams, 'about-streams'] };
 const esc = (s) =>
   s.replace(
     /[&<>"']/g,
@@ -20,21 +24,21 @@ const esc = (s) =>
   );
 
 /** The page shell. Content, language and skin are resolved by the scripts in the browser.
-    `page` is 'about' for the "What Kafka is" page, which also loads assets/about.js. */
+    `page` is the name of a reading page, which also loads the script of its text. */
 const html = (lesson, page = null) => {
   const p = lesson ? '../' : '';
   const title = lesson
     ? `${lesson.title.en} · Kafka from scratch`
-    : page === 'about'
-      ? `${about.title.en} · Kafka from scratch`
+    : page
+      ? `${READING[page][0].title.en} · Kafka from scratch`
       : 'Kafka from scratch. A visual field guide';
   const description = lesson
     ? `${lesson.intro.en} Interactive visual explanations, a step-by-step Docker lab, and Rioplatense Spanish translation.`
-    : page === 'about'
-      ? `${about.lead.en} English and Rioplatense Spanish.`
+    : page
+      ? `${READING[page][0].lead.en} English and Rioplatense Spanish.`
       : `Learn Apache Kafka from zero through ${course.lessons.length} interactive visual lessons and Docker activities. English and Rioplatense Spanish. Works offline.`;
   const bodyAttr = lesson ? ` data-lesson="${lesson.id}"` : page ? ` data-page="${page}"` : '';
-  const extraScript = page === 'about' ? `<script src="${p}assets/about.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
+  const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
 <body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
@@ -45,6 +49,7 @@ fs.mkdirSync(path.join(root, 'lessons'), { recursive: true });
 fs.mkdirSync(path.join(root, 'downloads'), { recursive: true });
 fs.writeFileSync(path.join(root, 'index.html'), html());
 fs.writeFileSync(path.join(root, 'what-kafka-is.html'), html(null, 'about'));
+fs.writeFileSync(path.join(root, 'what-kafka-streams-is.html'), html(null, 'streams'));
 for (const l of course.lessons) {
   fs.writeFileSync(path.join(root, 'lessons', l.slug + '.html'), html(l));
 }
@@ -65,6 +70,19 @@ fs.writeFileSync(
 `,
 );
 
+/** The page "What Kafka Streams is", as text, before the first lesson of its unit. */
+function streamsNotes(lang) {
+  const A = aboutStreams, L = (x) => x[lang], paras = (list) => list.map(L).join('\n') + '\n';
+  const table = ({ headers, rows }) => rows.map((r) => `- ${L(r[0])}. ${L(headers[1])}: ${L(r[1])} ${L(headers[2])}: ${L(r[2])}\n`).join('');
+  const cards = (part) => `${L(part.title)}\n${part.items.map((x) => `- ${L(x.title)}: ${L(x.text)}\n`).join('')}\n`;
+  return `${L(A.title).toUpperCase()}\n${'='.repeat(65)}\n${L(A.lead)}\n\n` +
+    [A.problem, A.what].map((p) => `${L(p.title)}\n${paras(p.text)}→ ${L(p.rule)}\n\n`).join('') +
+    `${L(A.compare.title)}\n${table(A.compare)}\n` + cards(A.not) +
+    `${L(A.duality.title)}\n${paras(A.duality.text)}${table(A.duality)}${L(A.duality.after)}\n→ ${L(A.duality.rule)}\n\n` + cards(A.fits) +
+    `${L(A.misfits.title)}\n${L(A.misfits.intro)}\n${table(A.misfits)}\n` +
+    `${L(A.keep.title)}\n${L(A.keep.intro)}\n${A.keep.ideas.map((x, i) => `${i + 1}. ${L(x)}\n`).join('')}\n\n`;
+}
+
 /** Plain-text notes, one file per language, for reading without a browser. */
 for (const lang of ['en', 'es']) {
   const letter = (i) => String.fromCharCode(65 + i);
@@ -84,6 +102,7 @@ for (const lang of ['en', 'es']) {
   text += `${about.misfits.title[lang]}\n${about.misfits.intro[lang]}\n${about.misfits.items.map((x) => `- ${x.title[lang]}: ${x.why[lang]} ${about.misfits.headers[2][lang]}: ${x.instead[lang]}`).join('\n')}\n\n`;
   text += `${about.decide.title[lang]}\n${about.decide.questions.map((q, i) => `${i + 1}. ${q[lang]}`).join('\n')}\n${about.decide.closing[lang]}\n\n\n`;
   for (const l of course.lessons) {
+    if (l.slug === aboutStreams.path.lessons[0][0]) text += streamsNotes(lang);
     text += `${String(l.id).padStart(2, '0')}. ${l.title[lang]}\n${'='.repeat(65)}\n${l.intro[lang]}\n\n`;
     for (const f of l.frames) text += `${f.title[lang]}\n${f.text[lang]}\n→ ${f.rule[lang]}\n\n`;
     text += lang === 'en' ? 'DOCKER ACTIVITY\n' : 'ACTIVIDAD DOCKER\n';
@@ -239,7 +258,7 @@ fs.writeFileSync(
 /** dist/ is the static site as Cloudflare Pages serves it. */
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
-for (const entry of ['index.html', 'what-kafka-is.html', 'big-picture.html', 'assets', 'lessons', 'downloads', '_headers', '404.html']) {
+for (const entry of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'big-picture.html', 'assets', 'lessons', 'downloads', '_headers', '404.html']) {
   if (fs.existsSync(path.join(root, entry))) {
     fs.cpSync(path.join(root, entry), path.join(dist, entry), { recursive: true });
   }

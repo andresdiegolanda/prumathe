@@ -4,7 +4,8 @@
     refs = window.KAFKA_REFERENCE,
     $ = (s) => document.querySelector(s);
   const id = document.body.dataset.lesson,
-    about = document.body.dataset.page === 'about',
+    page = document.body.dataset.page,
+    about = page === 'about' || page === 'streams',
     home = id === undefined && !about,
     prefix = id === undefined ? '' : '../';
   let lang = 'en',
@@ -86,8 +87,8 @@
       ' ',
     ),
   };
-  function dateText() {
-    const [y, m, d] = course.date.split('-').map(Number);
+  function dateText(date = course.date) {
+    const [y, m, d] = date.split('-').map(Number);
     return lang === 'es' ? `${d} de ${MONTHS.es[m - 1]} de ${y}` : `${d} ${MONTHS.en[m - 1]} ${y}`;
   }
   function link(l) {
@@ -104,6 +105,11 @@
   function aboutLink() {
     return `${prefix}what-kafka-is.html?lang=${lang}&theme=${theme}`;
   }
+  function streamsLink() {
+    return `${prefix}what-kafka-streams-is.html?lang=${lang}&theme=${theme}`;
+  }
+  // The line under the title. In the unit of Kafka Streams it ends with the way to the page that introduces it.
+  const intro = () => `<p>${gloss(L(lesson.intro))}${lesson.primer ? ` <a class="primer" href="${streamsLink()}">${t('What Kafka Streams is', 'Qué es Kafka Streams')} →</a>` : ''}</p>`;
   function save() {
     try {
       localStorage.setItem('kafka-course-language', lang);
@@ -201,13 +207,38 @@
     );
     return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${what}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
   }
+  /* The "What Kafka Streams is" page, from assets/about-streams.js, with the two drawings of the model
+     'streams-about': the same job by hand and with the library. */
+  function streamsView() {
+    const A = window.KAFKA_ABOUT_STREAMS;
+    const section = (title, body, cls = '') => `<section class="about-section ${cls}"><h2>${e(L(title))}</h2>${body}</section>`;
+    const paras = (list) => list.map((p) => `<p>${gloss(L(p))}</p>`).join('');
+    const rule = (r) => `<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(r))}</div>`;
+    const figure = (step, note) => `<div class="about-model"><div class="diagram" data-about-step="${step}">${KafkaVisuals.render('streams-about', step, {}, lang, theme).svg}</div><p class="model-note">${e(L(note))}</p></div>`;
+    const cards = (items) => `<div class="about-grid">${items.map((x) => `<article><h3>${e(L(x.title))}</h3><p>${gloss(L(x.text))}</p></article>`).join('')}</div>`;
+    const table = (headers, rows, cls = '') => `<div class="about-table ${cls}" role="table">${headers.map((h) => `<div class="head" role="columnheader">${e(L(h))}</div>`).join('')}${rows.map((r) => `<div class="case" role="cell">${e(L(r[0]))}</div><div class="why" role="cell" data-label="${e(L(headers[1]))}">${gloss(L(r[1]))}</div><div class="instead" role="cell" data-label="${e(L(headers[2]))}">${gloss(L(r[2]))}</div>`).join('')}</div>`;
+    const lessons = A.path.lessons.map(([slug, text]) => [course.lessons.find((l) => l.slug === slug), text]);
+    const number = (l) => String(l.id).padStart(2, '0');
+    return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${
+      section(A.problem.title, paras(A.problem.text) + figure(0, A.problem.note) + rule(A.problem.rule)) +
+      section(A.what.title, paras(A.what.text) + figure(1, A.what.note) + rule(A.what.rule)) +
+      section(A.compare.title, table(A.compare.headers, A.compare.rows, 'both')) +
+      section(A.not.title, cards(A.not.items)) +
+      section(A.duality.title, paras(A.duality.text) + table(A.duality.headers, A.duality.rows, 'both values') + `<p class="after">${gloss(L(A.duality.after))}</p>` + rule(A.duality.rule)) +
+      section(A.fits.title, cards(A.fits.items)) +
+      section(A.misfits.title, `<p>${gloss(L(A.misfits.intro))}</p>` + table(A.misfits.headers, A.misfits.rows)) +
+      section(A.keep.title, `<p>${gloss(L(A.keep.intro))}</p><ol class="about-questions">${A.keep.ideas.map((x) => `<li>${gloss(L(x))}</li>`).join('')}</ol>`) +
+      section(A.path.title, `<ul class="about-lessons">${lessons.map(([l, text]) => `<li><a href="${link(l)}">${number(l)} · ${e(L(l.title))}</a>${e(L(text))}</li>`).join('')}</ul><div class="home-actions"><a class="btn primary" href="${link(lessons[0][0])}">${e(L(A.path.start))} ${number(lessons[0][0])} <span aria-hidden="true">→</span></a><a class="btn" href="${homeLink()}">${e(L(A.path.back))}</a></div>`) +
+      section(A.sources.title, `<p>${e(L(A.sources.intro))} ${dateText(A.sources.checked)}.</p><ul>${A.sources.items.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${e(name)} ↗</a></li>`).join('')}</ul>`, 'about-sources')
+    }</div></main>`;
+  }
   function hero() {
     const P = KafkaVisuals.palette(theme);
     return `<svg viewBox="0 0 620 235" xmlns="http://www.w3.org/2000/svg"><path d="M30 90H590M30 150H590" stroke="${P.line}" stroke-width="1" stroke-dasharray="4 5"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${48 + i * 88}" y="70" width="68" height="43" rx="5" fill="${i === 4 ? P.amber : P.mint}" stroke="${P.green}"/><text x="${82 + i * 88}" y="97" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="${P.ink}">${String(i).padStart(2, '0')}</text>`).join('')}<path d="M254 162v-38l-6 9m6-9 6 9" stroke="${P.orange}" stroke-width="2" fill="none"/><text x="254" y="187" font-family="Segoe UI,system-ui" font-size="12" text-anchor="middle" fill="${P.orange}">${t('your next event', 'tu próximo evento')}</text><text x="51" y="46" font-family="Consolas,monospace" font-size="10" letter-spacing="2" fill="${P.muted}">orders / partition 0</text><text x="510" y="143" font-family="Consolas,monospace" font-size="10" fill="${P.muted}">append →</text></svg>`;
   }
   function mainView() {
     if (reading()) return documentView();
-    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
+    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))}</span><h1>${e(L(lesson.title))}</h1>${intro()}</div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
       ['learn', t('Understand', 'Entendé'), '3'],
       ['lab', t('Docker lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
@@ -288,7 +319,9 @@
     return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${labText(s)}</p>${kitFile(s)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}${labStep === lesson.lab.length - 1 ? takeaway() : ''}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
   }
   // The lesson in plain words, closing its lab.
-  const takeaway = () => `<div class="principle takeaway"><span class="eyebrow">${t('THE WHOLE LESSON, IN PLAIN WORDS', 'PARA LLEVARTE')}</span>${gloss(L(lesson.takeaway))}</div>`;
+  // The last lesson before Kafka Streams says that the subject changes (lesson.bridge).
+  const bridge = () => (lesson.bridge ? `<p class="bridge">${gloss(L(lesson.bridge))} <a href="${streamsLink()}">${t('What Kafka Streams is', 'Qué es Kafka Streams')} →</a></p>` : '');
+  const takeaway = () => `<div class="principle takeaway"><span class="eyebrow">${t('THE WHOLE LESSON, IN PLAIN WORDS', 'PARA LLEVARTE')}</span>${gloss(L(lesson.takeaway))}</div>${bridge()}`;
   // The two marks of a lesson say who states what: the learner marks the lab, because the page
   // cannot see a terminal; the page marks the checkpoint, when every answer of one attempt is right.
   const markNote = () => `<span class="mark-note">${t('You mark it: the site cannot see your terminal.', 'Lo marcás vos: el sitio no ve tu terminal.')}</span>`;
@@ -443,7 +476,7 @@
       ['sources', t('Go deeper', 'Profundizá')],
       ...(forumOn ? [['forum', t('Discussion', 'Discusión')]] : []),
     ];
-    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1><p>${gloss(L(lesson.intro))}</p></div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
+    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[unit]))}</span><h1>${e(L(lesson.title))}</h1>${intro()}</div><span class="lesson-number" aria-hidden="true">${String(lesson.id).padStart(2, '0')}</span></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${labText(st)}</p>${kitFile(st)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}${takeaway()}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
@@ -474,14 +507,14 @@
     document.documentElement.lang = lang === 'es' ? 'es-AR' : 'en';
     document.documentElement.dataset.theme = theme;
     document.title = about
-      ? L(window.KAFKA_ABOUT.title) + ' · Kafka from scratch'
+      ? L((page === 'streams' ? window.KAFKA_ABOUT_STREAMS : window.KAFKA_ABOUT).title) + ' · Kafka from scratch'
       : home
         ? t('Kafka from scratch. A visual field guide', 'Kafka desde cero. Una guía visual')
         : L(lesson.title) + ' · Kafka from scratch';
     const scrolled = window.scrollY;
     stopAnimation();
     $('#app').innerHTML =
-      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
+      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${page === 'streams' ? streamsView() : about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
     // On a narrow screen the row of tabs may scroll: the open one stays in view.
     const tabs = $('.tabs');
@@ -659,7 +692,9 @@
       $('#unit-select').onchange = (event) => {
         location.href = link(course.lessons.find((l) => l.unit === +event.target.value));
       };
-    bindObjects();
+    // A page with two drawings: each one answers for its own objects.
+    if (page === 'streams') document.querySelectorAll('[data-about-step]').forEach((el) => bindObjects(KafkaVisuals.render('streams-about', +el.dataset.aboutStep, {}, lang, theme), el));
+    else bindObjects();
   }
   function bindObjects(model = null, target = null) {
     (target || document).querySelectorAll('[data-node]').forEach((el) => {
