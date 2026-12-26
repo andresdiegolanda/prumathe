@@ -7,7 +7,7 @@ Están escritas las 58 lecciones del índice, de la 00 a la 57, con el panorama 
 ## El kit
 
 - La ruta que valida la suite es la de Docker, en Windows. La de un JDK 17 en la máquina se valida con `node scripts/test-labs.mjs --runner jdk` donde haya uno; todavía no se corrió.
-- Tampoco se probaron los pasos que piden un IDE y su debugger, ni macOS. En Linux corre la suite de los workflows del repositorio: su primer resultado se conoce después de publicar.
+- Tampoco se probaron los pasos que piden un IDE y su debugger, ni macOS. En Linux, la ruta de Docker la corre la suite de los workflows del repositorio.
 
 ## La discusión de cada lección
 

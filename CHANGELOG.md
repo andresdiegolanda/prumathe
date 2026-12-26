@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`spring-from-scratch/`](spring-from-scratch/): su validación suma la primera corrida de los laboratorios en Linux, en la suite de los workflows: las 58 lecciones pasaron. Detalle en [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md).
 - [`spring-from-scratch/`](spring-from-scratch/) 1.0.0, kit 0.1.0: Spring desde cero, un curso nuevo del contenedor a Actuator, con 58 lecciones, su panorama y cada experimento como un test de JUnit. Entra en la portada, que suma dos colores a su historial, y trae [`validate-spring.yml`](.github/workflows/validate-spring.yml) y su suite en [`suites.yml`](.github/workflows/suites.yml). Su revisión está en [`reviews/`](reviews/2026-12-26-spring-from-scratch-v1.0.0.md), y lo aprendido, en [`metodo/aprendizaje/`](metodo/aprendizaje/README.md).
 - [`tablero.md`](tablero.md): la card del curso de Spring pasa a "Hecho".
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.19.0, kit sin cambios: la lección 20 presenta Avro y explica por qué pasa o falla cada cambio de schema, y las de Connect distinguen el Connect worker, el connector y sus tareas; el panorama suma un recorrido y una lupa por adentro de Connect y se abre desde cada lección, el cuadro de las animaciones se puede mover y el glosario suma once términos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
