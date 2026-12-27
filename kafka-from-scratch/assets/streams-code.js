@@ -45,15 +45,15 @@ window.KAFKA_STREAMS_CODE = {
  },
  "count": {
   "file": "Integrations.java",
-  "from": 175,
-  "to": 179,
+  "from": 176,
+  "to": 180,
   "text": ".groupByKey()\n.count(Materialized.as(\"order-counts\"))\n.toStream()\n.mapValues(value -> String.valueOf(value))\n.to(\"lab24-counts\", Produced.with(Serdes.String(), Serdes.String()));"
  },
  "window": {
   "file": "Integrations.java",
-  "from": 163,
-  "to": 165,
-  "text": ".groupByKey()\n.windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(5)))\n.count(Materialized.as(\"window-counts\"))"
+  "from": 164,
+  "to": 166,
+  "text": ".groupByKey()\n.windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(grace)))\n.count(Materialized.as(\"window-counts\"))"
  },
  "handler": {
   "file": "Streaming.java",

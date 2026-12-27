@@ -86,7 +86,10 @@ for (const l of lessons) {
   bilingual(l.intro, l.slug);
   bilingual(l.experiment, l.slug + ' experiment');
   bilingual(l.takeaway, l.slug + ' takeaway');
-  assert.equal(l.frames.length, 3);
+  // What it is for stands beside the title, in the room of four lines.
+  bilingual(l.purpose, l.slug + ' purpose');
+  for (const lang of ['en', 'es']) assert.ok(l.purpose[lang].length >= 80 && l.purpose[lang].length <= 230, `${l.slug}: what it is for takes ${l.purpose[lang].length} characters (${lang})`);
+  assert.ok(l.frames.length === 3 || l.frames.length === 4, l.slug + ' has three or four scenes');
   assert.ok(l.lab.length >= 4);
   assert.ok(ctx.window.KAFKA_REFERENCE.sources[l.source]);
   for (const f of l.frames) {
@@ -147,7 +150,7 @@ for (const l of lessons) {
   }
   for (const theme of visuals.themes) {
     for (const lang of ['en', 'es']) {
-      for (let step = 0; step < 3; step++) {
+      for (let step = 0; step < l.frames.length; step++) {
         const out = visuals.render(l.visual, step, {}, lang, theme);
         assert.ok(
           out.svg.includes('<svg') && out.svg.includes('<rect'),
@@ -245,7 +248,15 @@ for (const l of lessons) {
 assert.equal(lessons[1].slug, 'start');
 assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
-assert.equal(frames, lessons.length * 3);
+assert.equal(frames, 109);
+// The scene of the five orders can be told with each grace period of its control.
+for (const grace of [0, 5, 25])
+  for (const lang of ['en', 'es']) {
+    const out = visuals.render('windows-grace', 2, { grace }, lang, 'light');
+    assert.ok(!/undefined|NaN/.test(out.svg + JSON.stringify(visuals.beats(course.five.story(grace), lang, 'light'))), 'the five orders with grace ' + grace);
+    assert.equal(!!out.story, grace !== 5);
+  }
+assert.deepEqual([0, 5, 25].map((g) => course.five.walk(g)[4].counts.join()), ['1,1,0,1', '2,1,0,1', '3,1,0,1']);
 assert.equal(questions, lessons.length * 3);
 // Across the course, the right option is in each position about as often, and it is the longest
 // option in at most half of the questions.
@@ -260,7 +271,7 @@ for (const f of course.faq) {
   for (const slug of f.see || []) assert.ok(lessons.some((l) => l.slug === slug), 'a frequently asked question points to an unknown lesson: ' + slug);
   assert.ok(!/\b(lesson|lección) \d/.test(f.answer.en + ' ' + f.answer.es), 'a frequently asked question names a lesson by number');
 }
-assert.equal(steps, 177);
+assert.equal(steps, 178);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)
@@ -362,6 +373,8 @@ function walkAbout(node, where) {
 walkAbout(about, 'about');
 assert.equal(about.origin.timeline.length, 6);
 assert.equal(about.misfits.headers.length, 3);
+assert.ok(about.database.headers.length === 3 && about.database.rows.every((r) => r.length === 3), 'about: a table has three columns');
+for (const theme of visuals.themes) for (const lang of ['en', 'es']) for (const step of [0, 1]) assert.ok(!/undefined|NaN/.test(visuals.render('why-kafka', step, {}, lang, theme).svg));
 for (const [name, url] of about.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about source ' + name);
 for (const theme of visuals.themes)
   for (const lang of ['en', 'es']) assert.ok(visuals.render('event-log', 0, {}, lang, theme).svg.includes('<svg'));
@@ -471,7 +484,7 @@ for (const name of ['index.html', 'visor.css', 'visor.js', 'favicon.svg']) {
 // Titles changed in the lessons after this kit came out: its viewer still has the ones before, { id: { en, es } },
 // until the next kit, which takes the new ones and empties this list.
 const KIT_TITLES = {};
-assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.4.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
+assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.5.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
 const visorTable = JSON.parse(visorJs.match(/const LESSONS = (\{.*?\});/)[1]);
 const expectedTable = {};
 for (const l of lessons)

@@ -41,7 +41,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   const run = (s) => 'docker compose run --rm lab ' + s;
   // What prepare N leaves in the viewer: labN with its partitions, and the topics that go with it.
   const THREE = [4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35];
-  const WITH = { 14: ['lab14-numbers', 'lab14-dlq'], 17: ['lab17-effects'], 19: ['lab19-output'], 22: ['lab22-dlq'], 24: ['lab24-counts', 'lab24-paid'], 25: ['lab25-customers', 'lab25-enriched', 'lab25-totals'], 26: ['lab26-windows'], 27: ['lab27-sums', 'lab27-dlq'], 34: ['lab34-output'] };
+  const WITH = { 14: ['lab14-numbers', 'lab14-dlq'], 17: ['lab17-effects'], 19: ['lab19-output'], 22: ['lab22-dlq'], 24: ['lab24-counts', 'lab24-paid'], 25: ['lab25-customers', 'lab25-enriched', 'lab25-totals'], 26: ['lab26-windows', 'lab26-other-grace'], 27: ['lab27-sums', 'lab27-dlq'], 34: ['lab34-output'] };
   const prepared = (n) => {
     const p = THREE.includes(n) ? 3 : 1, id = String(n).padStart(2, '0'), w = WITH[n] || [];
     const more = (and) => w.slice(0, -1).join(', ') + (w.length > 1 ? and : '') + w.slice(-1);
@@ -267,7 +267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.4.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.4.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.5.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.5.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -3830,97 +3830,228 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     'windows',
   );
 
-  // 26 Which minute does it belong to?
+  // 26 Windows: a count for each stretch of time
+  // The five orders of the lab, in the order they arrive: the second each one happened in. With a grace
+  // period, walk() says what each one does to its window, and story() tells it over the third scene of
+  // 'windows-grace'. The model draws the end of it and wipes it before it tells it, so that it can be
+  // told with whatever grace period the reader chose.
+  const FIVE = (() => {
+    const orders = [1, 12, 4, 30, 2];
+    const name = (w) => `[${10 * w}, ${10 * w + 10})`;
+    const x = (seconds) => 40 + 17 * seconds;
+    const row = (i) => 252 + 33 * i;
+    // Where an order is drawn: inside its window, also when it happens at its first second.
+    const spot = (seconds) => Math.max(x(seconds), x(10 * Math.floor(seconds / 10)) + 16);
+    // For each order: its window, stream time after it, whether it counts, the count, the windows it closes.
+    const walk = (grace) => {
+      let time = 0;
+      const counts = [0, 0, 0, 0], closed = [false, false, false, false];
+      return orders.map((at) => {
+        const w = Math.floor(at / 10), late = at < time;
+        time = Math.max(time, at);
+        const closes = [0, 1, 2, 3].filter((i) => !closed[i] && 10 * i + 10 + grace <= time);
+        closes.forEach((i) => (closed[i] = true));
+        const counted = !closed[w];
+        if (counted) counts[w]++;
+        return { at, w, late, time, counted, count: counts[w], closes: closes.filter((i) => counts[i] > 0), counts: [...counts], closed: [...closed] };
+      });
+    };
+    const says = (r) =>
+      !r.counted
+        ? B(`late: ${name(r.w)} is closed, not counted`, `tarde: ${name(r.w)} ya cerró, no se cuenta`)
+        : r.late
+          ? B(`late, but it gets in: ${name(r.w)} counts ${r.count}`, `tarde, pero entra: ${name(r.w)} cuenta ${r.count}`)
+          : B(`${name(r.w)} counts ${r.count}${r.closes.length ? `; ${r.closes.length === 1 ? 'one closes' : 'two close'}` : ''}`, `${name(r.w)} cuenta ${r.count}${r.closes.length ? `; ${r.closes.length === 1 ? 'una se cierra' : 'dos se cierran'}` : ''}`);
+    const holds = (r, w) =>
+      !r.counts[w]
+        ? B('no orders', 'sin pedidos')
+        : B(`count ${r.counts[w]}${r.closed[w] ? ' · closed' : ''}`, `conteo ${r.counts[w]}${r.closed[w] ? ' · cerrada' : ''}`);
+    const comesOut = (r) => (r.counted ? `A · ${name(r.w)} → ${r.count}` : B('nothing', 'nada'));
+    const color = (r) => (r.counted ? (r.late ? 'purple' : 'green') : 'red');
+    const story = (grace) => {
+      const all = walk(grace), last = 10 + grace;
+      // The end of the scene, wiped: what the windows count, the orders in them, stream time, the results and the output.
+      const wipe = [
+        ...[0, 1, 2, 3].flatMap((w) => [['patch', x(10 * w) + 8, 124, 154, 36, '']]),
+        ['patch', 20, 189, 720, 35, ''],
+        ...all.flatMap((_, i) => [['patch', 116, row(i) + 2, 312, 25, ''], ['patch', 452, row(i) + 2, 290, 25, '']]),
+      ];
+      const state = (r) => [
+        ...[0, 1, 2, 3].filter((w) => r.counts[w]).map((w) => ['patch', x(10 * w) + 8, 124, 154, 18, holds(r, w)]),
+        ['patch', 20, 189, 720, 35, ''],
+        ['text', x(r.time), 203, '▲', 12, 'blue'],
+        ['text', x(r.time), 219, `stream time ${r.time} s`, 12, 'blue'],
+      ];
+      const line = (i) => {
+        const r = all[i];
+        return [
+          ['text', 136, row(i) + 19, String(r.time), 12, 'blue'],
+          ['text', 182, row(i) + 19, says(r), 12, color(r), 'start'],
+          r.counted ? ['dot', spot(r.at), 153, 6, 'orange'] : ['text', spot(r.at) + (r.at < 4 ? 8 : 0), 159, '✕', 17, 'red'],
+        ];
+      };
+      const token = (i, color) => [`${orders[i]} s`, 'row' + i, [spot(orders[i]), 153], color];
+      const third = all[2], fifth = all[4];
+      const outputs = all.filter((r) => r.counted).length;
+      return [
+        M(
+          `The order of second 1 arrives and [0, 10) counts 1. Then the one of second 12: [10, 20) counts 1, and stream time is 12. ${grace ? `The stretch [0, 10) is over, but its window does not close yet: it waits ${grace} seconds more, the grace period.` : 'The stretch [0, 10) is over and, with no grace period, its window closes right there.'}`,
+          `Llega el pedido del segundo 1 y [0, 10) cuenta 1. Después, el del segundo 12: [10, 20) cuenta 1, y el stream time queda en 12. ${grace ? `El tramo [0, 10) ya terminó, pero su ventana todavía no cierra: espera ${grace} segundos más, el grace period.` : 'El tramo [0, 10) ya terminó y, sin grace period, su ventana se cierra ahí mismo.'}`,
+          { go: token(0), also: [[...token(1), 1]], add: [...wipe, ...state(all[1]), ...line(0), ...line(1)], mark: ['row0', 'row1', 'w0', 'w1', ...(grace ? ['wait'] : [])], at: 'row1' },
+        ),
+        M(
+          third.counted
+            ? `Third comes the one of second 4. It is late, but it gets in: [0, 10) closes when stream time reaches ${last}, and it is at 12. Now it counts 2.`
+            : 'Third comes the one of second 4. It is late, and its window already closed: it is not counted, although it is only a few seconds behind.',
+          third.counted
+            ? `Tercero llega el del segundo 4. Es tardío, pero entra: [0, 10) cierra cuando el stream time llega a ${last}, y está en 12. Ahora cuenta 2.`
+            : 'Tercero llega el del segundo 4. Es tardío, y su ventana ya cerró: no se cuenta, aunque se atrasó unos pocos segundos.',
+          { go: token(2, third.counted ? 'orange' : 'red'), add: [...state(third), ...line(2)], mark: ['row2', 'w0', ...(grace ? ['wait'] : [])], at: 'row2' },
+        ),
+        M(
+          `The one of second 30 takes stream time to 30. ${grace === 25 ? 'The first window still waits, until 35: none closes yet.' : grace ? 'The first two windows close: they take no more orders.' : 'The window [10, 20) closes too.'}`,
+          `El del segundo 30 lleva el stream time a 30. ${grace === 25 ? 'La primera ventana sigue esperando, hasta 35: todavía no cierra ninguna.' : grace ? 'Las dos primeras ventanas se cierran: ya no aceptan pedidos.' : 'También se cierra la ventana [10, 20).'}`,
+          { go: token(3), also: [['stream time', [x(12), 180], [x(30), 180], 'blue', 1]], add: [...state(all[3]), ...line(3)], mark: ['row3', 'w0', 'w1', 'w3'], at: 'row3' },
+        ),
+        M(
+          fifth.counted
+            ? 'Last comes the one of second 2. With so much grace, its window is still open: [0, 10) counts 3.'
+            : `Last comes the one of second 2. Its window closed at ${last}, so it is not counted: [0, 10) stays at ${fifth.count}.`,
+          fifth.counted
+            ? 'Al final llega el del segundo 2. Con tanto margen, su ventana sigue abierta: [0, 10) cuenta 3.'
+            : `Al final llega el del segundo 2. Su ventana cerró a los ${last}, así que no se cuenta: [0, 10) queda en ${fifth.count}.`,
+          { go: token(4, fifth.counted ? 'orange' : 'red'), add: [...state(fifth), ...line(4)], mark: ['row4', 'w0'], at: 'row4' },
+        ),
+        M(
+          `What comes out? In this lab, a new count for each order that got in: ${outputs} in all. ${grace ? `That of [0, 10) comes out ${third.counted && fifth.counted ? 'three times' : 'twice'}, each one correcting the one before.` : 'Two orders were lost.'} If you only want the last one, suppress() keeps it until the window closes.`,
+          `¿Qué sale? En este laboratorio, un conteo nuevo por cada pedido que entró: ${outputs} en total. ${grace ? `El de [0, 10) sale ${third.counted && fifth.counted ? 'tres veces' : 'dos veces'}, y cada uno corrige al anterior.` : 'Se perdieron dos pedidos.'} Si querés solo el último, suppress() lo guarda hasta que la ventana cierra.`,
+          {
+            go: ['→', 'row0', [440, row(0) + 14], 'purple'],
+            also: [1, 2, 3, 4].filter((i) => all[i].counted).map((i, k) => ['→', 'row' + i, [440, row(i) + 14], 'purple', k + 1]),
+            add: all.map((r, i) => ['text', 466, row(i) + 19, comesOut(r), 12, r.counted ? 'ink' : 'muted', 'start']),
+            mark: ['out'],
+            at: 'out',
+          },
+        ),
+      ];
+    };
+    return { orders, name, x, row, spot, walk, says, holds, comesOut, color, story };
+  })();
   add(
     'time-windows',
-    B('Which minute does it belong to?', '¿A qué minuto pertenece?'),
-    B('Event time, stream time, grace and joins.', 'Hora del evento, stream time, grace period y joins.'),
+    B('Windows: a count for each stretch of time', 'Ventanas: contar por tramos de tiempo'),
+    B('How many orders in each hour, and what to do with the one that arrives late.', 'Cuántos pedidos en cada hora, y qué hacer con el que llega tarde.'),
     'windows-grace',
     [
       F(
-        B('Use the event’s clock', 'Usá el reloj del evento'),
+        B('What a window is for', 'Para qué sirve una ventana'),
         [
           M(
-            'An order happens at second 1, and the app processes it a little later. Kafka Streams goes by the time of the event, the timestamp of the record, not by when the code runs.',
-            'Un pedido pasa en el segundo 1, y la app lo procesa un poco después. Kafka Streams se guía por la hora del evento, el timestamp del mensaje, no por cuándo corre el código.',
-            { go: ['t = 1s', [380, 440], [57, 216]] },
+            'A topic never ends. If you count its orders with a single counter, the number only goes up: 10, 80, 4000. It does not tell you whether today was a good day.',
+            'Un tópico no termina nunca. Si contás sus pedidos con un solo contador, el número solo sube: 10, 80, 4000. No te dice si hoy vendiste mucho o poco.',
+            { go: [B('one more order', 'un pedido más'), [330, 128], [590, 128]], show: [['patch', 640, 106, 72, 24, '11', 'green', 16]], mark: ['total'] },
           ),
           M(
-            'A record with event time 12 s belongs to the window [10, 20), and stream time, the highest timestamp the task has seen, moves to 12.',
-            'Un mensaje con hora de evento 12 s pertenece a la ventana [10, 20), y el stream time, el timestamp más alto que vio la tarea, pasa a 12.',
-            { go: ['t = 12s', [380, 440], [244, 216]], mark: ['w1'] },
+            'A window is a stretch of time with a count of its own. The same orders, shared out by the hour they happened in: 3, then 1, then 4, then 2.',
+            'Una ventana es un tramo de tiempo con su propio conteo. Los mismos pedidos, repartidos según la hora en que pasaron: 3, después 1, después 4, después 2.',
+            { go: ['3', [92, 136], [92, 208]], also: [['1', [236, 136], [236, 208], 'orange', 0], ['4', [380, 136], [380, 208], 'orange', 0], ['2', [524, 136], [524, 208], 'orange', 0]], mark: ['h0', 'h1', 'h2', 'h3'], at: 'h1' },
           ),
           M(
-            'Waiting does not move stream time; only newer records do. Late is measured against that time, not against the clock on the wall.',
-            'Esperar no mueve el stream time; solo lo mueven mensajes más nuevos. Tarde se mide contra ese tiempo, no contra el reloj de la pared.',
-            { mark: ['w1'], at: [244, 314] },
+            'Now the number answers a question. It is good for measuring by period, for noticing something odd, such as three rejected payments in a minute, and for matching two events that go together, such as an order and its payment.',
+            'Ahora el número contesta una pregunta. Sirve para medir por período, para notar algo raro, como tres pagos rechazados en un minuto, y para juntar dos eventos que van de a dos, como un pedido y su pago.',
+            { mark: ['use0', 'use1', 'use2'], at: 'use1' },
+          ),
+          M(
+            'And the application does not have to keep everything forever: once a window is old enough, its count can be deleted from the state store.',
+            'Y la aplicación no tiene que guardar todo para siempre: cuando una ventana ya es vieja, su conteo se puede borrar del state store.',
+            { mark: ['h0'], show: [['gone', 28, 218, 128, 66]], at: 'h0' },
           ),
         ],
-        B('An event is late when newer ones already went by, not because of what the clock on the wall says.', 'Un evento llega tarde cuando ya pasaron otros más nuevos, no por lo que diga el reloj de la pared.'),
+        B('A total that only grows says little; a count for each stretch of time answers a question.', 'Un total que solo crece dice poco; un conteo por cada tramo de tiempo contesta una pregunta.'),
       ),
       F(
-        B('Give late events a budget', 'Dale un margen a lo tardío'),
+        B('When it happened, and when it arrived', 'Cuándo pasó y cuándo llegó'),
         [
           M(
-            'These are tumbling windows, ten seconds each, with no overlap. Hopping windows overlap; session windows grow with activity and close after a gap.',
-            'Estas son ventanas tumbling, de diez segundos cada una, sin superponerse. Las hopping se superponen; las de sesión crecen con la actividad y cierran después de un silencio.',
-            { mark: ['w0', 'w1', 'w2', 'w3'], at: 'w1' },
+            'From here on the windows are ten seconds long, so that you can see them close. Each order brings its own time, its timestamp, and that time chooses the window: 1 s goes to [0, 10) and 12 s to [10, 20).',
+            'De acá en más las ventanas son de diez segundos, para poder verlas cerrar. Cada pedido trae su propia hora, su timestamp, y esa hora elige la ventana: 1 s va a [0, 10) y 12 s, a [10, 20).',
+            { mark: ['w0', 'w1'], look: ['e1', 'e12'], at: 'w1' },
           ),
           M(
-            'A record at 4 s arrives late, but [0, 10) is still open: it closes at its end, 10 s, plus a grace of 5 s, in stream time.',
-            'Un mensaje a los 4 s llega tarde, pero [0, 10) sigue abierta: cierra en su final, 10 s, más un grace period de 5 s, en stream time.',
-            { go: ['t = 4s', [380, 440], [108, 216]], add: [['dot', 108, 216, 6, 'orange']], mark: ['w0'] },
+            'One order is taken on a tablet with no wifi. The tablet writes down the time, 4 s, but it cannot send it yet. Meanwhile, those of 1 s and 12 s arrive.',
+            'Un pedido se toma en una tablet sin wifi. La tablet anota la hora, 4 s, pero todavía no lo puede mandar. Mientras tanto, llegan los de 1 s y 12 s.',
+            { go: ['1 s', 'e1', 'a0'], also: [['12 s', 'e12', 'a1', 'orange', 1]], mark: ['tablet', 'e4'], show: [['patch', 390, 331, 57, 39, '']], at: 'tablet' },
           ),
           M(
-            'A record at 30 s moves stream time to 30: [0, 10) and [10, 20) close.',
-            'Un mensaje a los 30 s lleva el stream time a 30: [0, 10) y [10, 20) se cierran.',
-            { go: ['t = 30s', [380, 440], [550, 216]], add: [['dot', 550, 216, 6, 'orange'], ['gone', 44, 130, 162, 100], ['gone', 214, 130, 162, 100]], show: [['arrow', 262, 314, 538, 314, 'blue'], ['text', 550, 352, 'stream time 30 s', 12, 'blue']], mark: ['w3'] },
+            'The wifi comes back and the order of 4 s arrives third. So there are two orders: that in which things happened, above, and that in which they arrived, below.',
+            'Vuelve el wifi y el pedido de 4 s llega tercero. Por eso hay dos órdenes: aquel en que las cosas pasaron, arriba, y aquel en que llegaron, abajo.',
+            { go: ['4 s', 'e4', 'a2'], mark: ['a2'], at: 'a2' },
           ),
           M(
-            'A record at 2 s that arrives now is dropped from the count: its window already closed. A longer grace accepts more late records, and makes the final result wait longer.',
-            'Un mensaje a los 2 s que llega ahora queda afuera de la cuenta: su ventana ya cerró. Un grace period más largo acepta más mensajes tardíos, y hace esperar más al resultado final.',
-            { go: ['t = 2s', [380, 440], [74, 216], 'red'], add: [['cross', 74, 216]] },
+            'Kafka Streams compares each timestamp with the highest one it has seen, which is stream time: here, 12. The one of 4 s is late because a newer one went by before it.',
+            'Kafka Streams compara cada timestamp con el más alto que ya vio, que es el stream time: acá, 12. El de 4 s llega tarde porque antes pasó uno más nuevo.',
+            { go: ['12 s', 'a1', 'time', 'blue'], mark: ['time', 'a2'], at: 'time' },
+          ),
+          M(
+            'The clock on the wall does not count. If no new orders come in, stream time stays still and no window closes, however long you wait.',
+            'El reloj de la pared no cuenta. Si no entran pedidos nuevos, el stream time queda quieto y no se cierra ninguna ventana, por más que esperes.',
+            { mark: ['time'], at: 'time' },
           ),
         ],
-        B('The longer you wait for the late ones, the more complete the result, and the later you have it.', 'Cuanto más esperás a los que llegan tarde, más completo es el resultado, y más tarde lo tenés.'),
+        B('An order is late when a newer one arrived before it, whatever the clock on the wall says.', 'Un pedido llega tarde cuando antes llegó otro más nuevo, diga lo que diga el reloj de la pared.'),
       ),
       F(
-        B('Join on key and time', 'Hacé joins por clave y tiempo'),
+        B('Five orders, one by one', 'Cinco pedidos, uno por uno'),
+        FIVE.story(5),
+        B('The longer you wait for the late ones, the more complete the count, and the later you have it.', 'Cuanto más esperás a los que llegan tarde, más completo es el conteo, y más tarde lo tenés.'),
+      ),
+      F(
+        B('Other windows', 'Otras ventanas'),
         [
           M(
-            'Now a join of two streams: an order and its payment join when they share the key and fall within the window, here at most 10 s apart.',
-            'Ahora un join de dos streams: un pedido y su pago se unen cuando comparten la clave y caen dentro de la ventana, acá a 10 s como mucho.',
-            { go: [B('order o1 · 3s', 'pedido o1 · 3s'), [380, 440], [91, 155]] },
+            'Those of the five orders are tumbling windows: all the same size, one after the other, and each order falls in only one. They are the ones for a report, such as sales by the hour.',
+            'Las de los cinco pedidos son ventanas tumbling: todas del mismo tamaño, una atrás de la otra, y cada pedido cae en una sola. Son las de un informe, como las ventas por hora.',
+            { mark: ['tumbling'], look: ['t0', 't1', 't2', 't3'], at: 'tumbling' },
           ),
           M(
-            'The payment of o1 arrives at 8 s: same key, inside the window, and they join.',
-            'El pago de o1 llega a los 8 s: misma clave, dentro de la ventana, y se unen.',
-            { go: [B('payment o1 · 8s', 'pago o1 · 8s'), [380, 440], [176, 225]], add: [['dot', 176, 225, 6, 'orange']], mark: ['joined'] },
+            'Hopping windows are also of a fixed size, but they overlap: the last 10 minutes, looked at every 5. One order falls in two of them.',
+            'Las hopping también son de tamaño fijo, pero se superponen: los últimos 10 minutos, mirados cada 5. Un mismo pedido cae en dos.',
+            { go: [B('order', 'pedido'), [336, 126], [336, 200]], also: [[B('order', 'pedido'), [336, 200], [336, 234], 'orange', 1]], mark: ['hopping'], at: 'hopping' },
           ),
           M(
-            'The join keeps state until the window closes, so an unbounded wait would need unbounded state. And both inputs have to be co-partitioned, with compatible key serializers.',
-            'El join guarda estado hasta que la ventana cierra, así que una espera sin límite necesitaría estado sin límite. Y las dos entradas necesitan co-partitioning, con serializers de clave compatibles.',
-            { mark: ['window'], at: 'window' },
+            'Session windows have no fixed size: they gather what happens close together, and close after a silence. A visit to the web page is one: it begins with the first click and ends when the customer stops.',
+            'Las de sesión no tienen tamaño fijo: juntan lo que pasa seguido, y cierran después de un silencio. Una visita a la página web es una: empieza con el primer clic y termina cuando el cliente deja de tocar.',
+            { mark: ['session'], look: ['s0', 's1', 's2'], at: 'session' },
+          ),
+          M(
+            'A join of two streams also uses a window. An order and its payment join if they have the same key and are at most 10 minutes apart. That of o2 comes 16 minutes later: it does not join. Both inputs need co-partitioning.',
+            'Un join de dos streams también usa una ventana. Un pedido y su pago se unen si tienen la misma clave y están a 10 minutos como mucho. El de o2 llega 16 minutos después: no se une. Las dos entradas necesitan co-partitioning.',
+            { go: ['o1', [276, 373], [348, 373], 'purple'], also: [['o2', [516, 373], [708, 373], 'red', 1]], show: [['cross', 612, 404]], mark: ['join'], at: 'join' },
+          ),
+          M(
+            'Without that limit, the application would have to keep every order forever, in case its payment came one day.',
+            'Sin ese límite, la aplicación tendría que guardar todos los pedidos para siempre, por si algún día llega su pago.',
+            { mark: ['join'], at: 'join' },
           ),
         ],
-        B('To join two streams you decide how long to wait, and you keep what arrived in the meantime.', 'Para unir dos streams decidís cuánto esperar, y guardás lo que llegó mientras tanto.'),
+        B('Choose the window by the question: a period, the last few minutes, a visit, or two events that go together.', 'Elegí la ventana por la pregunta: un período, los últimos minutos, una visita o dos eventos que van juntos.'),
       ),
     ],
-    B('Send an on-time, late-but-accepted, or too-late event. Compare the same window’s count.', 'Mandá un evento en hora, uno tardío aceptable o uno demasiado tarde. Compará el conteo de la misma ventana.'),
+    B('In scene 3, change the grace period to 0 and to 25 seconds. Which orders are lost, and which ones get in?', 'En la escena 3, cambiá el grace period a 0 y a 25 segundos. ¿Qué pedidos se pierden, y cuáles entran?'),
     [
       Q(
-        B('Does waiting one real minute necessarily advance Kafka Streams stream time?', '¿Esperar un minuto real necesariamente avanza el stream time en Streams?'),
-        [B('Yes, stream time follows the wall clock', 'Sí, el tiempo del stream sigue al reloj de pared'), B('No, event timestamps advance stream time', 'No, la avanzan los timestamps de eventos'), B('Only if the consumer keeps polling', 'Solo si el consumidor sigue haciendo poll')],
+        B('Does waiting a minute on the clock on the wall move stream time forward?', '¿Esperar un minuto del reloj de la pared hace avanzar el stream time?'),
+        [B('Yes, stream time follows the clock on the wall', 'Sí, el stream time sigue al reloj de la pared'), B('No, only the timestamps of the records move it', 'No, solo lo mueven los timestamps de los mensajes'), B('Only if the consumer keeps polling in that minute', 'Solo si el consumidor sigue haciendo poll en ese minuto')],
         1,
-        B('Event-time operations progress with observed record timestamps. Wall-clock punctuation is a separate mechanism.', 'Las operaciones por hora de evento avanzan con timestamps observados. La puntuación por reloj de pared es otro mecanismo.'),
-        [B('Stream time ignores the clock on the wall. With no new records, it stays where it was.', 'La hora del stream ignora el reloj de pared. Sin mensajes nuevos, se queda donde estaba.'), null, B('A poll with no records brings no timestamps, so nothing moves stream time.', 'Un poll sin mensajes no trae timestamps, así que nada mueve la hora del stream.')],
+        B('Stream time is the highest timestamp seen so far. With no new records it does not change, and no window closes, however long you wait.', 'El stream time es el timestamp más alto visto hasta ahora. Sin mensajes nuevos no cambia, y no se cierra ninguna ventana, por más que esperes.'),
+        [B('Stream time ignores the clock on the wall. With no new records, it stays where it was.', 'El stream time ignora el reloj de la pared. Sin mensajes nuevos, se queda donde estaba.'), null, B('A poll with no records brings no timestamps, so nothing moves stream time.', 'Un poll sin mensajes no trae timestamps, así que nada mueve el stream time.')],
       ),
       Q(
         B('Window [0, 10 s) with 5 s grace. Stream time is 12 s and a record with t = 4 s arrives.', 'Ventana [0, 10 s) con 5 s de grace period. El stream time es 12 s y llega un mensaje con t = 4 s.'),
         [B('It is accepted and updates the window', 'Se acepta y actualiza la ventana'), B('It is dropped as late, after the window end', 'Se descarta por tardío, después del fin de la ventana'), B('It opens a new window that starts at 4 s', 'Abre una ventana nueva que empieza en 4 s')],
         0,
         B('The window closes at 10 + 5 = 15 s of stream time. At 12 s it is still open.', 'La ventana cierra a los 10 + 5 = 15 s de stream time. A los 12 s sigue abierta.'),
-        [null, B('Past the end of the window is not yet closed: the grace period keeps it open until 15 s, and stream time is 12 s.', 'Pasado el final de la ventana no quiere decir cerrada: el grace period la mantiene abierta hasta 15 s, y la hora del stream es 12 s.'), B('Tumbling windows are fixed in advance, aligned to their size. A record goes to the window that contains its timestamp.', 'Las ventanas tumbling están fijadas de antemano, alineadas a su tamaño. Un mensaje va a la ventana que contiene su timestamp.')],
+        [null, B('Past the end of the window is not yet closed: the grace period keeps it open until 15 s, and stream time is 12 s.', 'Pasado el final de la ventana no quiere decir cerrada: el grace period la mantiene abierta hasta 15 s, y el stream time es 12 s.'), B('Tumbling windows are fixed in advance, aligned to their size. A record goes to the window that contains its timestamp.', 'Las ventanas tumbling están fijadas de antemano, alineadas a su tamaño. Un mensaje va a la ventana que contiene su timestamp.')],
       ),
       Q(
         B('A stream-stream join needs...', 'Un join entre dos streams necesita...'),
@@ -3933,8 +4064,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     [
       prep(26),
       S(
-        B('Start a windowed count', 'Arrancá un conteo por ventana'),
-        B('In terminal A, run a real Streams topology with 10-second windows and 5-second grace. It keeps running until Ctrl+C.', 'En A ejecutá una topología Streams real con ventanas de 10 segundos y grace period de 5. Sigue corriendo hasta Ctrl+C.'),
+        B('Start a count for each window', 'Arrancá un conteo por ventana'),
+        B('In terminal A, run an application that counts the orders of each key in windows of 10 seconds, with a grace period of 5. It keeps running until Ctrl+C.', 'En la terminal A, corré una aplicación que cuenta los pedidos de cada clave en ventanas de 10 segundos, con un grace period de 5. Sigue corriendo hasta Ctrl+C.'),
         run('windows 26'),
         B('The topology becomes RUNNING.', 'La topología queda RUNNING.'),
         V(
@@ -3943,20 +4074,30 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         ),
       ),
       S(
-        B('Send controlled timestamps', 'Mandá timestamps controlados'),
-        B('In terminal B send records in the order t=1s, 12s, 4s, 30s, 2s, all on the same partition.', 'En B mandá mensajes en orden t=1s, 12s, 4s, 30s, 2s, todos en la misma partición.'),
+        B('Write down what you expect, and send the five orders', 'Anotá qué esperás y mandá los cinco pedidos'),
+        B('They arrive in the order t=1s, 12s, 4s, 30s, 2s. Before you run it, write down how many each window will count. Then, in terminal B:', 'Llegan en el orden t=1s, 12s, 4s, 30s, 2s. Antes de correrlo, anotá cuántos va a contar cada ventana. Después, en la terminal B:'),
         run('window-seed 26'),
-        B('t=4s can still update [0,10). After t=30s, t=2s is too late.', 't=4s todavía puede actualizar [0,10). Después de t=30s, t=2s llega demasiado tarde.'),
+        B('Under each order, its window, and the key that its count will have in lab26-windows. That key carries the start and the end of the window in milliseconds since 1970, which is how Kafka writes a time.', 'Debajo de cada pedido, su ventana, y la clave que va a tener su conteo en lab26-windows. Esa clave lleva el comienzo y el fin de la ventana en milisegundos desde 1970, que es como Kafka escribe una hora.'),
         V(
           'lab26 receives five records, and lab26-windows four counts; hover their keys: A with the start and the end of its window. The last record, too late, adds no count.',
           'lab26 recibe cinco mensajes, y lab26-windows cuatro conteos; pasá el mouse por sus claves: A con el comienzo y el fin de su ventana. El último mensaje, que llegó tarde, no suma ningún conteo.',
         ),
       ),
       S(
-        B('Inspect the window', 'Inspeccioná la ventana'),
-        B('Read the windowed output. Updates are intermediate results, not only final results. Stop A when done.', 'Leé la salida por ventana. Las actualizaciones son resultados intermedios, no solo finales. Al terminar, detené A.'),
+        B('Compare with what you wrote down', 'Compará con lo que anotaste'),
+        B('Read the counts. There is one for each order that got in, so the first window appears twice. Then stop A with Ctrl+C.', 'Leé los conteos. Hay uno por cada pedido que entró, así que la primera ventana aparece dos veces. Después cortá A con Ctrl+C.'),
         run('read-topic lab26-windows read_committed'),
-        B('The first window reaches count 2; the final too-late event does not make it 3.', 'La primera ventana llega a 2; el último evento tardío no la lleva a 3.'),
+        B('RECORDS 4. The first window reaches 2 with the order of second 4; that of second 2, which came too late, does not make it 3.', 'RECORDS 4. La primera ventana llega a 2 con el pedido del segundo 4; el del segundo 2, que llegó demasiado tarde, no la lleva a 3.'),
+      ),
+      S(
+        B('Wait longer: 25 seconds of grace', 'Esperá más: 25 segundos de grace period'),
+        B('In A, start the same application with a grace period of 25. It is another group, so it reads the same five orders from the beginning, and it writes its counts to lab26-other-grace. When it says RUNNING, read them in B. Then stop A.', 'En A, arrancá la misma aplicación con un grace period de 25. Es otro grupo, así que lee los mismos cinco pedidos desde el principio, y escribe sus conteos en lab26-other-grace. Cuando diga RUNNING, leelos en B. Después cortá A.'),
+        run('windows 26 25') + '\n' + run('read-topic lab26-other-grace read_committed'),
+        B('RECORDS 5: now the first window reaches 3. The orders are the same; what changed is how long you were willing to wait. Try 0 too: it adds three more counts, and both late orders are lost.', 'RECORDS 5: ahora la primera ventana llega a 3. Los pedidos son los mismos; lo que cambió es cuánto estabas dispuesto a esperar. Probá también con 0: suma tres conteos más, y se pierden los dos pedidos tardíos.'),
+        V(
+          'A second group, course-window-26-grace-25, and five counts in lab26-other-grace.',
+          'Un segundo grupo, course-window-26-grace-25, y cinco conteos en lab26-other-grace.',
+        ),
       ),
     ],
     'windows',
@@ -5396,7 +5537,156 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     },
   ];
 
-  // The takeaway of each lesson: its three scenes and its lab in two to four sentences, in plain words
+  // What each lesson is for: the need it answers, before any term of its own. It goes beside the title.
+  const purposes = {
+    'before-you-start': B(
+      'So that you know what you are looking at: what the page draws is an explanation, and what runs in your terminal is real Kafka. With that clear, you can check every lesson for yourself.',
+      'Para que sepas qué estás mirando: lo que la página dibuja es una explicación, y lo que corre en tu terminal es Kafka de verdad. Con eso claro, podés comprobar cada lección por tu cuenta.',
+    ),
+    start: B(
+      'To have a real Kafka on your machine and break it without bothering anyone. On the way, you get past a typical stumble of the first day: connecting to the wrong address.',
+      'Para tener un Kafka de verdad en tu máquina y romperlo sin molestar a nadie. De paso, resolvés un tropiezo típico del primer día: conectarse a la dirección equivocada.',
+    ),
+    'event-log': B(
+      'An order matters to the kitchen, to billing and, tomorrow, to someone else. If what happened stays written and reading does not erase it, each one uses it in its own way, without asking whoever wrote it for anything.',
+      'Un pedido les interesa a la cocina, a la caja y mañana a alguien más. Si lo que pasó queda escrito y leerlo no lo borra, cada uno lo usa a su manera, sin pedirle nada a quien lo escribió.',
+    ),
+    record: B(
+      'Everything that travels through Kafka has the same shape. Knowing what goes in the key, in the value and in the headers lets you build good records, and tells you where to look when one arrives wrong.',
+      'Todo lo que viaja por Kafka tiene la misma forma. Saber qué va en la clave, en el valor y en los headers te deja armar buenos mensajes, y te dice dónde mirar cuando uno llega mal.',
+    ),
+    partitions: B(
+      'To share out a topic among several machines and several readers when one is not enough. In exchange you lose the order between partitions, and it is better to know that before you choose how many.',
+      'Para repartir un tópico entre varias máquinas y varios lectores cuando con uno no alcanza. A cambio perdés el orden entre particiones, y conviene saberlo antes de elegir cuántas.',
+    ),
+    'keys-order': B(
+      'An order is created, paid and cancelled: read in another order, the result is another one. The key keeps the records of the same order, or of the same customer, together and in sequence.',
+      'Un pedido se crea, se paga y se cancela: leído en otro orden, el resultado es otro. La clave mantiene juntos, y en orden, los mensajes de un mismo pedido o de un mismo cliente.',
+    ),
+    producer: B(
+      'To understand why a send takes time, why sending many together pays off, and when a record is really stored. With that, you choose between waiting less and sending more per trip.',
+      'Para entender por qué un envío tarda, por qué rinde más mandar muchos juntos y cuándo un mensaje está guardado de verdad. Con eso elegís entre esperar menos y mandar más por viaje.',
+    ),
+    'producer-java': B(
+      'It is the code your application writes to Kafka with: configuring it, sending, finding out about the errors, and closing it without losing what was still to be sent.',
+      'Es el código con el que tu aplicación escribe en Kafka: configurarlo, enviar, enterarte de los errores y cerrarlo sin perder lo que faltaba mandar.',
+    ),
+    'consumer-groups': B(
+      'One program may not read everything in time, and other teams want the same data too. A group shares out the work among its members; another group reads everything on its own.',
+      'Un solo programa puede no llegar a leer todo a tiempo, y además otros equipos quieren los mismos datos. Un grupo reparte el trabajo entre sus miembros; otro grupo lee todo por su lado.',
+    ),
+    offsets: B(
+      'If your program restarts, where does it carry on from? The committed offset says so, and the lag shows how much it has left. It is one of the first things to look at when an order does not arrive.',
+      'Si tu programa se reinicia, ¿por dónde sigue? El committed offset lo dice, y el lag muestra cuánto le falta. Es de lo primero que se mira cuando un pedido no llega.',
+    ),
+    'consumer-loop': B(
+      'It is the loop that runs inside every program that reads from Kafka. If you know it, you understand why a slow one loses its partitions, or why the same thing is processed twice.',
+      'Es el ciclo que corre adentro de todo programa que lee de Kafka. Si lo conocés, entendés por qué uno lento pierde sus particiones, o por qué algo se procesa dos veces.',
+    ),
+    rebalances: B(
+      'In production, programs restart, crash and are added. This lesson explains what happens to the work of each one at that moment, and how to have shorter pauses and fewer repeats.',
+      'En producción los programas se reinician, se caen y se suman. Esta lección explica qué pasa con el trabajo de cada uno en ese momento, y cómo tener menos pausas y menos repetidos.',
+    ),
+    replication: B(
+      'Machines break. With copies on several brokers, losing one does not erase the orders or stop the whole system: another copy takes its place.',
+      'Las máquinas se rompen. Con copias en varios brokers, la caída de uno no borra los pedidos ni frena todo el sistema: otra copia toma su lugar.',
+    ),
+    durability: B(
+      'To decide what you prefer when something fails: rejecting an order, or risking losing it after having said that it was stored. It takes two settings, chosen together.',
+      'Para decidir qué preferís cuando algo falla: rechazar un pedido, o arriesgarte a perderlo después de haber dicho que estaba guardado. Son dos ajustes, y se eligen juntos.',
+    ),
+    'errors-retries': B(
+      'Something will fail: the network, a permission, a badly written record. Knowing which failures go away on their own saves you from retrying forever, and from giving up too soon.',
+      'Algo va a fallar: la red, un permiso, un mensaje mal escrito. Saber cuáles fallas se pasan solas te evita reintentar para siempre, y también rendirte demasiado pronto.',
+    ),
+    retention: B(
+      'A disk is not infinite, and a program that was down needs time to catch up. The retention decides how much history you keep and, with it, how long an outage can last without missing records.',
+      'El disco no es infinito, y un programa que estuvo caído necesita tiempo para ponerse al día. La retention decide cuánta historia guardás y, con eso, cuánto puede durar un corte sin perder mensajes.',
+    ),
+    compaction: B(
+      'Sometimes the whole history does not matter, only how each thing is now: the address of each customer, the price of each product. That way, a new program reads that, and not years of changes.',
+      'A veces no importa toda la historia, sino cómo está cada cosa ahora: la dirección de cada cliente, el precio de cada producto. Así, un programa nuevo lee eso, y no años de cambios.',
+    ),
+    delivery: B(
+      'To choose what can go wrong if your program crashes halfway: losing an order, or doing it twice. If you do not choose it, the order of the lines of your code does.',
+      'Para elegir qué puede salir mal si tu programa se cae a mitad de camino: perder un pedido, o hacerlo dos veces. Si no lo elegís vos, lo elige el orden de las líneas de tu código.',
+    ),
+    idempotence: B(
+      'A repeated order can be a repeated charge. Here you see which duplicates Kafka avoids on its own, and which ones you have to recognize.',
+      'Un pedido repetido puede ser un cobro repetido. Acá ves qué duplicados evita Kafka por su cuenta, y cuáles tenés que reconocer vos.',
+    ),
+    transactions: B(
+      'For a program that reads from Kafka, works something out and writes to Kafka: if it crashes, the result and its progress are both kept, or neither is. And to know what is left out, such as an email.',
+      'Para un programa que lee de Kafka, calcula algo y escribe en Kafka: si se cae, quedan guardados el resultado y su avance, o ninguno de los dos. Y para saber qué queda afuera, como un email.',
+    ),
+    schemas: B(
+      'The team that writes and the one that reads are often different, and they change at different times. A schema, with its rules, tells you which change would break whoever has not been updated yet.',
+      'El equipo que escribe y el que lee suelen ser distintos, y cambian en momentos distintos. Un schema, con sus reglas, te avisa qué cambio rompería al que todavía no se actualizó.',
+    ),
+    connect: B(
+      'Often the data is already somewhere else: a database, a file, another system. Kafka Connect brings it into Kafka, or takes it out, without you writing and maintaining that program.',
+      'Muchas veces los datos ya están en otro lado: una base, un archivo, otro sistema. Kafka Connect los trae a Kafka, o los lleva, sin que tengas que escribir y mantener ese programa.',
+    ),
+    'connect-deploy': B(
+      'To go from a trial to something that holds up: several Connect workers, in case one goes down, and a decision already made about the record that cannot be copied.',
+      'Para pasar de una prueba a algo que aguante: varios Connect workers, por si uno se cae, y una decisión ya tomada sobre el mensaje que no se puede copiar.',
+    ),
+    'cdc-outbox': B(
+      'You save the order in your database and tell Kafka. If the program crashes in between, the order exists and nobody heard of it. This lesson closes that gap.',
+      'Guardás el pedido en tu base y le avisás a Kafka. Si el programa se cae en el medio, el pedido existe y nadie se enteró. Esta lección cierra ese hueco.',
+    ),
+    streams: B(
+      'To have the results ready as the data arrives: how many orders there are, how much each customer spent. Without Kafka Streams, you would write by hand the count, its copy and its recovery.',
+      'Para tener los resultados hechos a medida que llegan los datos: cuántos pedidos van, cuánto gastó cada cliente. Sin Kafka Streams, escribirías a mano la cuenta, su copia y su recuperación.',
+    ),
+    'streams-state': B(
+      'One order alone says little. Added to the others of that customer, or joined with their name, it gives you something that a screen can show at that moment.',
+      'Un pedido suelto dice poco. Sumado a los otros de ese cliente, o unido con su nombre, te da algo que una pantalla puede mostrar en el momento.',
+    ),
+    'time-windows': B(
+      'A total since the beginning does not tell you whether today was a good day. Windows count by stretches: orders in each hour, payments rejected in a minute, or an order with its payment, if it comes in time.',
+      'Un total desde siempre no te dice si hoy vendiste mucho o poco. Las ventanas cuentan por tramos: pedidos por hora, pagos rechazados en un minuto, o un pedido con su pago, si llega a tiempo.',
+    ),
+    'streams-internals': B(
+      'To know how many instances of your application are of any use, what makes it come back sooner after a crash, and what it does with a record it cannot read.',
+      'Para saber cuántas instancias de tu aplicación sirven de algo, qué la hace volver antes después de una caída, y qué hace con un mensaje que no puede leer.',
+    ),
+    security: B(
+      'So that each program reads and writes only what is its own, and nobody reads the orders on the way. Without this, whoever reaches the cluster can do anything in it.',
+      'Para que cada programa lea y escriba solo lo suyo, y nadie lea los pedidos en el camino. Sin esto, cualquiera que llegue al clúster puede hacer cualquier cosa.',
+    ),
+    operations: B(
+      'To find out about a problem before the customer does, and to look for its cause instead of adding machines blindly.',
+      'Para enterarte de un problema antes que el cliente, y para buscar su causa en vez de agregar máquinas a ciegas.',
+    ),
+    'admin-console': B(
+      'To look at topics, records and groups without writing commands, with the whole team seeing the same thing. And to know what a read-only console does not protect.',
+      'Para mirar tópicos, mensajes y grupos sin escribir comandos, con todo el equipo viendo lo mismo. Y para saber qué no protege una consola de solo lectura.',
+    ),
+    'admin-cli': B(
+      'It is what you will use to create a topic, to see why a group does not move forward or to give a permission. And it is what there is when you have no console at hand.',
+      'Es lo que vas a usar para crear un tópico, ver por qué un grupo no avanza o dar un permiso. Y es lo que hay cuando no tenés una consola a mano.',
+    ),
+    testing: B(
+      'To know in seconds, and without Docker, whether your logic is right. And to know what that test cannot tell you, and has to be tried against a broker.',
+      'Para saber en segundos, y sin Docker, si tu lógica está bien. Y para saber qué no te puede decir esa prueba, y hay que probar contra un broker.',
+    ),
+    'deploy-clients': B(
+      'To take your application to production: running more copies when there is more work, and restarting one without the whole group sharing out the partitions again.',
+      'Para llevar tu aplicación a producción: correr más copias cuando hay más trabajo, y reiniciar una sin que todo el grupo se vuelva a repartir las particiones.',
+    ),
+    capstone: B(
+      'To check that you can put it all together: deciding what a system guarantees, breaking it on purpose, and explaining why it held, or why it did not.',
+      'Para comprobar que podés juntar todo: decidir qué garantiza un sistema, romperlo a propósito, y explicar por qué aguantó, o por qué no.',
+    ),
+    'spring-java': B(
+      'If your team uses Spring, this is how Kafka looks in everyday code. It lets you recognize, behind each annotation, what you have already learned.',
+      'Si tu equipo usa Spring, así se ve Kafka en el código de todos los días. Te deja reconocer, detrás de cada anotación, lo que ya aprendiste.',
+    ),
+  };
+  for (const l of lessons) l.purpose = purposes[l.slug];
+
+  // The takeaway of each lesson: its scenes and its lab in two to four sentences, in plain words
   // and with the words of the glossary. It closes the lab.
   const takeaways = {
     'before-you-start': B(
@@ -5504,8 +5794,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'Para sumar o contar por cliente, la aplicación guarda un valor por clave y lo actualiza a medida que llegan mensajes. Cuando une un pedido con su cliente, usa lo que sabe del cliente en ese momento: si después cambia, los pedidos ya unidos no se corrigen.',
     ),
     'time-windows': B(
-      'What counts is when the event happened, not when it arrived. Each window waits a little longer for the late ones, and then it closes. If you wait more, you count more of them, and you have the final result later.',
-      'Lo que cuenta es cuándo pasó el evento, no cuándo llegó. Cada ventana espera un rato más a los que llegan tarde, y después cierra. Si esperás más, contás más, y tenés el resultado final más tarde.',
+      'A window is a stretch of time with a count of its own: so you ask how many orders there were in that hour, not since the beginning. The stretch is chosen by the time the order happened. If it arrives late, it gets in while the window is open; waiting longer counts more, and delays the final result.',
+      'Una ventana es un tramo de tiempo con su propio conteo: así preguntás cuántos pedidos hubo en esa hora, y no cuántos desde siempre. El tramo se elige por la hora en que pasó el pedido. Si llega tarde, entra mientras la ventana siga abierta; esperar más cuenta más, y demora el resultado final.',
     ),
     'streams-internals': B(
       'The work is shared out by the partitions of the input: here three partitions give three tasks, and more threads do not create more. A copy kept ready lets another instance take over quickly. And if you decide to skip a bad record, keep it somewhere.',
@@ -5707,7 +5997,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       [
         3,
         B('t=1s, 12s, 4s, 30s, 2s', 't=1s, 12s, 4s, 30s, 2s'),
-        B('Five records in lab26 with key A. The time of each one is chosen and out of order on purpose, to see which one arrives in time and which one arrives too late.', 'Cinco mensajes en lab26 con clave A. La hora de cada uno está elegida, y desordenada a propósito, para ver cuál llega a tiempo y cuál llega demasiado tarde.'),
+        B('Five orders in lab26 with key A. The time of each one is chosen and out of order on purpose, to see which one arrives in time and which one arrives too late.', 'Cinco pedidos en lab26 con clave A. La hora de cada uno está elegida, y desordenada a propósito, para ver cuál llega a tiempo y cuál llega demasiado tarde.'),
       ],
     ],
     'streams-internals': [
@@ -5937,5 +6227,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.25.0', kit: '3.4.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.26.0', kit: '3.5.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

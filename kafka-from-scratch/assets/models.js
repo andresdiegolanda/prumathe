@@ -1,4 +1,4 @@
-/* The model of each lesson, drawn for its story. A model is a function of the scene (step 0, 1 or 2)
+/* The model of each lesson, drawn for its story. A model is a function of the scene (step, from 0)
    and of what the reader changed with its controls (state); it returns the SVG of a 760 x 460
    drawing, made with the pieces of assets/visuals.js (k). Each scene starts from the state the
    previous one left, and every object that a beat of curriculum.js names has an id here.
@@ -985,6 +985,37 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
+  // The page "What Kafka is": one café with a table (0), and 300 cafés whose orders many systems need (1).
+  M['why-kafka'] = (k) => {
+    const { step, t, C } = k;
+    if (step === 0) {
+      let s = k.heading(t('ONE CAFÉ', 'UN SOLO CAFÉ'), t('A table between the till and the kitchen is enough.', 'Alcanza con una tabla entre la caja y la cocina.'));
+      s += k.box(30, 190, 160, 80, t('Till', 'Caja'), t('saves the order', 'guarda el pedido'), C.orange, 'till', t('It inserts a row for each order.', 'Inserta una fila por cada pedido.'));
+      s += k.cyl(290, 150, 180, 160, t('Table: orders', 'Tabla: pedidos'), t('o1 ready · o2 pending', 'o1 listo · o2 pendiente'), C.green, 'table', t('One row for each order, with its state. Any query answers at once.', 'Una fila por pedido, con su estado. Cualquier consulta contesta en el momento.'));
+      s += k.box(570, 190, 160, 80, t('Kitchen', 'Cocina'), t('looks for the pending', 'busca los pendientes'), C.purple, 'kitchen', t('It asks for the pending orders and, when one is done, changes its state.', 'Pide los pedidos pendientes y, cuando uno está hecho, le cambia el estado.'));
+      s += k.line(192, 230, 287, 230, C.orange) + k.line(473, 214, 567, 214, C.purple) + k.line(567, 248, 473, 248, C.green);
+      s += k.txt(520, 204, t('pending', 'pendientes'), 12, C.muted, 'middle') + k.txt(520, 268, t('o2 ready', 'o2 listo'), 12, C.muted, 'middle');
+      return s + k.txt(380, 400, t('Two programs, one table, nothing else to run.', 'Dos programas, una tabla y nada más para operar.'), 13, C.muted, 'middle');
+    }
+    let s = k.heading(t('300 CAFÉS', '300 CAFÉS'), t('It is written once; each system reads it at its own pace.', 'Se escribe una vez; cada sistema lo lee a su ritmo.'));
+    s += k.box(20, 214, 130, 76, t('300 tills', '300 cajas'), t('they know no reader', 'no conocen a nadie'), C.orange, 'tills', t('They write each order once. They do not know who will read it, today or next year.', 'Escriben cada pedido una vez. No saben quién lo va a leer, hoy o el año que viene.'));
+    s += k.log(200, 222, 219, t('topic: orders', 'tópico: pedidos'), [0, 1, 2].map((i) => ({ label: 'o' + (i + 1), offset: i, id: 'o' + i, info: t('The order ' + (i + 1) + '. Reading it does not take it out.', 'El pedido ' + (i + 1) + '. Leerlo no lo saca.') })), 'topic', t('What happened, in order, for as long as you decide to keep it.', 'Lo que pasó, en orden, por el tiempo que decidas guardarlo.'));
+    s += k.line(152, 252, 197, 252, C.orange);
+    [
+      [t('Kitchen', 'Cocina'), t('its table: what to prepare', 'su tabla: qué preparar')],
+      [t('Billing', 'Facturación'), t('its table: invoices', 'su tabla: facturas')],
+      [t('Stock', 'Stock'), t('its table: what is left', 'su tabla: qué queda')],
+      [t('Points', 'Puntos'), t('its table: points of each customer', 'su tabla: puntos por cliente')],
+      [t('Reports', 'Informes'), t('its table: sales', 'su tabla: ventas')],
+      [t('One more, tomorrow', 'Otro más, mañana'), t('it starts from the beginning', 'empieza desde el principio')],
+    ].forEach(([name, sub], i) => {
+      const y = 84 + 61 * i, late = i === 5;
+      s += k.box(520, y, 220, 52, name, sub, late ? C.blue : C.purple, 'r' + i, late ? t('A system that did not exist when the orders were written. It reads those the topic still has, and nobody has to change anything.', 'Un sistema que no existía cuando se escribieron los pedidos. Lee los que el tópico todavía tiene, y nadie tiene que cambiar nada.') : t('It is a group of its own, with its own bookmark, and it keeps in its database only what it needs.', 'Es un grupo aparte, con su propio señalador, y guarda en su base solo lo que necesita.'));
+      s += k.arrow(421, 252, 517, y + 26, late ? C.blue : C.purple, late);
+    });
+    return s;
+  };
+
   // The page "What Kafka Streams is": the total of each customer, by hand (0) and with the library (1).
   // What is in Kafka goes on the left and what is in your application on the right, in both.
   M['streams-about'] = (k) => {
@@ -1085,52 +1116,104 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
-  // 26 Which window does it belong to: event time, stream time, grace, and a join in time.
+  // 26 Windows. Scene 1: one counter that never stops, and the same orders counted by the hour. Scene 2:
+  // when each order happened, above, and when it arrived, below. Scene 3: the five orders of the lab; what
+  // each one does comes from FIVE, in assets/curriculum.js. Scene 4: other windows, one strip each.
   M['windows-grace'] = (k) => {
     const { step, t, C } = k;
-    const px = (x) => 40 + 17 * x;
-    let s = head(k, 'WHICH WINDOW DOES IT BELONG TO?', '¿A QUÉ VENTANA PERTENECE?', [
-      ['The event carries its own clock.', 'El evento trae su propio reloj.'],
-      ['Grace gives late events some room.', 'El grace period les da un margen a los que llegan tarde.'],
-      ['A join needs a key and a window.', 'Un join necesita una clave y una ventana.'],
+    const L = (v) => (v && typeof v === 'object' ? t(v.en, v.es) : v);
+    let s = head(k, 'WINDOWS', 'VENTANAS', [
+      ['The same orders, with one counter and with one for each hour.', 'Los mismos pedidos, con un solo contador y con uno por hora.'],
+      ['One order in which things happen, another in which they arrive.', 'Un orden en que las cosas pasan, y otro en que llegan.'],
+      ['A window closes at its end plus the grace period.', 'Una ventana cierra en su final más el grace period.'],
+      ['Choose the window by the question.', 'Elegí la ventana por la pregunta.'],
     ]);
-    const axis = () => {
-      let a = `<path d="M${px(0)} 300H${px(40)}" stroke="${C.line}" stroke-width="2"/>`;
-      for (let x = 0; x <= 40; x += 10) a += `<path d="M${px(x)} 294V306" stroke="${C.line}" stroke-width="2"/>` + k.txt(px(x), 324, x + ' s', 11, C.muted, 'middle');
-      return a;
+    const shape = (x, y, w, h, id, info, fill, stroke, inside = '') => {
+      k.details(id, info);
+      return `<g class="selectable" tabindex="0" role="button" aria-label="${id}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>${inside}</g>`;
     };
-    if (step < 2) {
-      const none = t('none', 'ninguno');
-      const pick = [none, t('on time', 'a tiempo'), t('late, accepted', 'tarde, aceptado'), t('too late', 'demasiado tarde')];
-      const ev = Math.max(0, pick.indexOf(k.value('event', none)));
-      let records = [1, 12];
-      let st = 12;
-      let dropped = null;
-      if (ev === 1) records.push(14), (st = 14);
-      if (ev === 2) records.push(4);
-      if (ev === 3) records.push(30), (st = 30), (dropped = 2);
-      const closed = (w) => st >= 10 * w + 10 + 5;
-      for (let w = 0; w < 4; w++) {
-        const n = records.filter((x) => x >= 10 * w && x < 10 * w + 10).length;
-        s += k.box(px(10 * w) + 4, 130, 162, 100, `[${10 * w}, ${10 * w + 10})`, closed(w) ? t(`closed · count ${n}`, `cerrada · conteo ${n}`) : t(`count ${n}`, `conteo ${n}`), closed(w) ? C.muted : C.green, 'w' + w, t('A tumbling window of ten seconds: it closes when stream time passes its end plus the grace.', 'Una ventana fija de diez segundos: se cierra cuando el stream time pasa su fin más el grace period.'));
-        if (step === 1 && w < 3) s += `<rect x="${px(10 * w + 10)}" y="240" width="${17 * 5}" height="10" rx="5" fill="${C.amber}"/>`;
-      }
-      if (step === 1) s += k.txt(px(10) + 42, 266, t('grace 5 s', 'grace period 5 s'), 11, C.muted, 'middle');
-      records.forEach((x) => (s += `<circle cx="${px(x)}" cy="216" r="6" fill="${C.orange}"/>`));
-      if (dropped !== null) s += k.cross(px(dropped), 216);
-      s += axis();
-      s += k.marker(px(st), 308, t(`stream time ${st} s`, `stream time ${st} s`), C.blue).replace(`y="336"`, `y="352"`);
-      s += k.txt(380, 420, [t('Event time: the timestamp of the record, not the clock of the code.', 'Tiempo del evento: el timestamp del mensaje, no el reloj del código.'), t('A window closes at its end plus the grace, in stream time.', 'Una ventana se cierra en su fin más el grace period, en stream time.')][step], 13, C.muted, 'middle');
-      k.choice('event', 'Send an event', 'Mandá un evento', pick, pick[ev]);
-    } else {
-      k.details('window', t('The join window: an order and its payment join if they are at most 10 s apart.', 'La ventana del join: un pedido y su pago se juntan si están a 10 s o menos.'));
-      s += k.box(px(0), 130, 680, 50, t('orders', 'pedidos'), '', C.orange, 'orders', t('The stream of orders.', 'El stream de pedidos.'));
-      s += k.box(px(0), 200, 680, 50, t('payments', 'pagos'), '', C.orange, 'payments', t('The stream of payments, with the same key.', 'El stream de pagos, con la misma clave.'));
-      s += `<g class="selectable" tabindex="0" role="button" aria-label="window" data-node="window"><rect x="${px(0)}" y="118" width="${17 * 13}" height="150" rx="10" fill="${C.amber}" opacity="0.45"/></g>` + k.txt(px(0) + 8, 284, t('join window: o1 ± 10 s', 'ventana del join: o1 ± 10 s'), 11, C.muted, 'start');
-      s += `<circle cx="${px(3)}" cy="155" r="6" fill="${C.orange}"/>` + k.txt(px(3) + 12, 160, 'o1', 12, C.ink);
-      s += axis();
-      s += k.box(430, 350, 300, 56, t('o1 + its payment', 'o1 + su pago'), t('joined: same key, inside the window', 'unidos: misma clave, adentro de la ventana'), C.purple, 'joined', t('The result of the join. Its state is kept until the window closes.', 'El resultado del join. Su estado se guarda hasta que se cierra la ventana.'));
+    const dot = (x, y, color = C.orange) => `<circle cx="${x}" cy="${y}" r="6" fill="${color}"/>`;
+    if (step === 0) {
+      // Ten orders between 9 and 13 h; each hour is 144 wide.
+      const orders = [34, 74, 122, 236, 322, 352, 396, 430, 492, 548];
+      s += k.zone(12, 82, 736, 84, t('WITH NO WINDOWS', 'SIN VENTANAS'));
+      orders.forEach((x) => (s += dot(x, 136)));
+      s += k.box(616, 94, 120, 60, '10', t('orders, and rising', 'pedidos, y sube'), C.green, 'total', t('A single counter for the whole topic. It only goes up, because the topic never ends.', 'Un solo contador para todo el tópico. Solo sube, porque el tópico no termina nunca.'));
+      s += k.zone(12, 178, 736, 124, t('WITH A WINDOW FOR EACH HOUR', 'CON UNA VENTANA POR HORA'));
+      [3, 1, 4, 2].forEach((n, i) => {
+        s += k.box(24 + 144 * i, 214, 136, 74, n + ' ' + (n === 1 ? t('order', 'pedido') : t('orders', 'pedidos')), t(`from ${9 + i} to ${10 + i} h`, `de ${9 + i} a ${10 + i} h`), C.green, 'h' + i, t(`The window from ${9 + i} to ${10 + i} h has a count of its own: ${n}. An order of ${10 + i} h sharp already belongs to the next one.`, `La ventana de ${9 + i} a ${10 + i} h tiene su propio conteo: ${n}. Un pedido de las ${10 + i} en punto ya es de la siguiente.`));
+      });
+      s += k.txt(676, 246, t('it sold most', 'vendió más'), 12, C.muted, 'middle') + k.txt(676, 263, t('from 11 to 12', 'de 11 a 12'), 12, C.ink, 'middle', 'font-weight="650"');
+      s += k.txt(24, 330, t('WHAT PEOPLE USE THEM FOR', 'PARA QUÉ SE USAN'), 11, C.muted, 'start', 'letter-spacing="1.5" font-weight="700"');
+      [
+        [t('Measure by period', 'Medir por período'), t('orders in each hour, sales of a day', 'pedidos por hora, ventas de un día'), t('A report: one number for each period, which you can compare with the one before.', 'Un informe: un número por período, que podés comparar con el anterior.')],
+        [t('Notice something odd', 'Notar algo raro'), t('3 rejected payments in a minute', '3 pagos rechazados en un minuto'), t('Three rejected payments in a month say nothing. In one minute, someone may be trying cards.', 'Tres pagos rechazados en un mes no dicen nada. En un minuto, puede que alguien esté probando tarjetas.')],
+        [t('Match two events', 'Juntar dos eventos'), t('an order and its payment', 'un pedido y su pago'), t('Two streams: each order waits a while for its payment, and not forever.', 'Dos streams: cada pedido espera un rato a su pago, y no para siempre.')],
+      ].forEach(([a, b, info], i) => (s += k.box(24 + 242 * i, 344, 228, 72, a, b, C.purple, 'use' + i, info)));
+      return s;
     }
+    if (step === 1) {
+      const x = (seconds) => 60 + 30 * seconds;
+      s += k.txt(60, 100, t('WHEN IT HAPPENED', 'CUÁNDO PASÓ'), 11, C.muted, 'start', 'letter-spacing="1.5" font-weight="700"');
+      [0, 1].forEach((w) => {
+        s += shape(x(10 * w) + 2, 110, 296, 92, 'w' + w, t(`The window [${10 * w}, ${10 * w + 10}): from second ${10 * w}, which it includes, to second ${10 * w + 10}, which it does not.`, `La ventana [${10 * w}, ${10 * w + 10}): desde el segundo ${10 * w}, que está incluido, hasta el ${10 * w + 10}, que no.`), C.white, C.green) + k.txt(x(10 * w) + 14, 130, `[${10 * w}, ${10 * w + 10})`, 13, C.green, 'start', 'font-weight="650"');
+      });
+      const records = [[1, t('from the till', 'de la caja'), 0], [12, t('from the till', 'de la caja'), 1], [4, t('from the tablet', 'de la tablet'), 2]];
+      records.forEach(([at, from, i]) => {
+        s += k.line(x(at), 188, 281.5 + 69 * i, 326, at === 4 ? C.purple : C.line, at === 4);
+        s += k.rec(x(at) - 29.5, 142, at + ' s', from.split(' ').pop(), 'mint', 'e' + at, t(`An order ${from}. It happened at second ${at}: that is its timestamp.`, `Un pedido ${from}. Pasó en el segundo ${at}: ese es su timestamp.`));
+      });
+      s += k.box(24, 250, 150, 60, t('Tablet', 'Tablet'), t('no wifi for a while', 'sin wifi un rato'), C.purple, 'tablet', t('It writes down the time when the order is taken, and sends it when it can.', 'Anota la hora cuando se toma el pedido, y lo manda cuando puede.'));
+      s += k.log(240, 320, 219, '', records.map(([at], i) => ({ label: at + ' s', offset: i, id: 'a' + i, info: t(`Offset ${i}: it was the ${['first', 'second', 'third'][i]} to arrive, and it happened at second ${at}.`, `Offset ${i}: llegó ${['primero', 'segundo', 'tercero'][i]}, y pasó en el segundo ${at}.`) })), 'p0', t('Partition P0 of lab26. The offset is the order of arrival.', 'Partición P0 de lab26. El offset es el orden de llegada.'));
+      s += k.txt(240, 400, t('WHEN IT ARRIVED: offsets 0, 1, 2', 'CUÁNDO LLEGÓ: offsets 0, 1, 2'), 11, C.muted, 'start', 'letter-spacing="1" font-weight="700"');
+      s += k.box(540, 316, 190, 70, '12 s', 'stream time', C.blue, 'time', t('The highest timestamp that the task has seen. It never goes back, and only a newer record moves it.', 'El timestamp más alto que vio la tarea. Nunca vuelve atrás, y solo lo mueve un mensaje más nuevo.'));
+      s += k.txt(380, 440, t('The one of 4 s crosses another line: it happened before, and arrived after.', 'El de 4 s cruza otra línea: pasó antes, y llegó después.'), 13, C.muted, 'middle');
+      return s;
+    }
+    if (step === 2) {
+      const five = window.KAFKA_COURSE.five, { x, row, spot } = five;
+      const grace = [0, 5, 25].includes(k.value('grace', 5)) ? k.value('grace', 5) : 5;
+      const all = five.walk(grace), end = all[4], paint = (r) => C[five.color(r)];
+      s += `<rect x="12" y="80" width="736" height="148" rx="12" fill="${C.white}" stroke="${C.line}"/>`;
+      for (let w = 0; w < 4; w++)
+        s += k.box(x(10 * w) + 4, 88, 162, 74, five.name(w), '', C.green, 'w' + w, t(`A tumbling window of ten seconds, for the key A. It closes when stream time reaches ${10 * w + 10 + grace}: its end plus the grace period.`, `Una ventana tumbling de diez segundos, para la clave A. Cierra cuando el stream time llega a ${10 * w + 10 + grace}: su final más el grace period.`)).replace('y="130"', 'y="112"') + k.txt(x(10 * w) + 85, 137, L(five.holds(end, w)), 11, C.muted, 'middle', 'font-weight="650"');
+      all.forEach((r) => (s += r.counted ? dot(spot(r.at), 153) : k.txt(spot(r.at) + (r.at < 4 ? 8 : 0), 159, '✕', 17, C.red, 'middle')));
+      if (grace) s += shape(x(10), 168, 17 * grace, 7, 'wait', t(`The grace period: once second 10 has gone by, [0, 10) still takes orders for ${grace} seconds of stream time.`, `El grace period: pasado el segundo 10, [0, 10) sigue aceptando pedidos durante ${grace} segundos de stream time.`), C.amber, C.orange);
+      s += k.txt(grace === 25 ? 744 : x(10 + grace) + 8, 176, grace ? t(`[0, 10) waits until ${10 + grace}`, `[0, 10) espera hasta ${10 + grace}`) : t('[0, 10) does not wait', '[0, 10) no espera'), 11, C.muted, grace === 25 ? 'end' : 'start');
+      s += `<path d="M${x(0)} 186H${x(40)}" stroke="${C.line}" stroke-width="2"/>`;
+      s += k.txt(x(end.time), 203, '▲', 12, C.blue, 'middle') + k.txt(x(end.time), 219, `stream time ${end.time} s`, 12, C.blue, 'middle');
+      const title = (at, text) => k.txt(at, 245, text, 10, C.muted, 'start', 'letter-spacing="0.8" font-weight="700"');
+      s += title(20, t('ARRIVES', 'LLEGA')) + title(74, t('TIME', 'HORA')) + title(118, 'STREAM') + title(182, t('WHAT HAPPENS', 'QUÉ PASA')) + title(458, t('COMES OUT TO ', 'SALE A ') + (grace === 5 ? 'lab26-windows' : 'lab26-other-grace'));
+      all.forEach((r, i) => {
+        s += shape(12, row(i), 422, 29, 'row' + i, t(`Order number ${i + 1} to arrive, of second ${r.at}. ${L(five.says(r))}.`, `El pedido número ${i + 1} en llegar, del segundo ${r.at}. ${L(five.says(r))}.`), C.white, C.line);
+        s += k.txt(36, row(i) + 19, i + 1 + t('', '.º'), 12, C.muted, 'middle') + k.txt(90, row(i) + 19, r.at + ' s', 13, C.ink, 'middle', 'font-weight="650"');
+        s += k.txt(136, row(i) + 19, String(r.time), 12, C.blue, 'middle') + k.txt(182, row(i) + 19, L(five.says(r)), 12, paint(r));
+      });
+      s += shape(446, row(0), 302, row(4) + 29 - row(0), 'out', t('The lab writes a new count for each order that got in. An application in production usually has a cache, which joins some of those intermediate counts.', 'El laboratorio escribe un conteo nuevo por cada pedido que entró. Una aplicación en producción suele tener una caché, que junta algunos de esos conteos intermedios.'), C.white, C.orange);
+      all.forEach((r, i) => (s += k.txt(466, row(i) + 19, L(five.comesOut(r)), 12, r.counted ? C.ink : C.muted)));
+      s += k.txt(380, 442, t('All five have the key A. Another key would have its own counts.', 'Los cinco tienen la clave A. Otra clave tendría sus propios conteos.'), 12, C.muted, 'middle');
+      k.toggle('grace', 'Grace period', 'Grace period', [[0, '0 s', '0 s'], [5, '5 s', '5 s'], [25, '25 s', '25 s']], grace);
+      if (grace !== 5) k.story(five.story(grace));
+      return s;
+    }
+    // Four strips of 40 minutes, 12 to a minute.
+    const x = (m) => 240 + 12 * m;
+    const strip = (i, id, name, text, info) => shape(12, 84 + 92 * i, 736, 84, id, info, C.glass, C.line) + k.txt(26, 112 + 92 * i, name, 15, C.green, 'start', 'font-weight="650"') + text.map((line, j) => k.txt(26, 132 + 92 * i + 15 * j, line, 11, C.muted)).join('');
+    const bar = (id, from, to, y, h, info) => shape(x(from) + 1, y, 12 * (to - from) - 2, h, id, info, C.mint, C.green);
+    const clicks = [2, 6, 8, 21, 24, 35];
+    s += strip(0, 'tumbling', 'Tumbling', [t('10 minutes each,', 'de 10 minutos,'), t('one after the other', 'una atrás de la otra')], t('TimeWindows with a size and nothing else. Each record falls in one window.', 'TimeWindows con un tamaño y nada más. Cada mensaje cae en una ventana.'));
+    [0, 1, 2, 3].forEach((i) => (s += bar('t' + i, 10 * i, 10 * i + 10, 100, 52, t(`From minute ${10 * i} to ${10 * i + 10}.`, `Del minuto ${10 * i} al ${10 * i + 10}.`))));
+    s += strip(1, 'hopping', 'Hopping', [t('10 minutes each,', 'de 10 minutos,'), t('one every 5: they overlap', 'una cada 5: se superponen')], t('TimeWindows with a size and an advance smaller than it. Sliding windows are a close relative: they move with each record, and not at a fixed pace.', 'TimeWindows con un tamaño y un avance más chico. Las sliding son parecidas: se mueven con cada mensaje, y no a un paso fijo.'));
+    [0, 10, 20, 30].forEach((m, i) => (s += bar('p' + i, m, m + 10, 188, 24, t(`From minute ${m} to ${m + 10}.`, `Del minuto ${m} al ${m + 10}.`))));
+    [5, 15, 25].forEach((m, i) => (s += bar('p' + (4 + i), m, m + 10, 222, 24, t(`From minute ${m} to ${m + 10}.`, `Del minuto ${m} al ${m + 10}.`))));
+    s += strip(2, 'session', t('Session', 'Sesión'), [t('no fixed size: it closes', 'sin tamaño fijo: cierra'), t('after a silence of 10', 'tras un silencio de 10')], t('SessionWindows with a gap of inactivity. Its size depends on what happens.', 'SessionWindows con un tiempo de inactividad. Su tamaño depende de lo que pasa.'));
+    [[1, 9], [20, 25], [34, 36]].forEach(([a, b], i) => (s += bar('s' + i, a, b, 284, 52, t(`Session ${i + 1}: there was a silence of more than 10 minutes before the next one.`, `Sesión ${i + 1}: hubo un silencio de más de 10 minutos hasta la siguiente.`))));
+    clicks.forEach((m) => (s += dot(x(m), 126) + dot(x(m), 310) + dot(x(m), 200) + (m >= 5 && m < 35 ? dot(x(m), 234) : '')));
+    s += strip(3, 'join', t('Join of streams', 'Join de streams'), [t('same key, and at most', 'misma clave, y a 10'), t('10 minutes apart', 'minutos como mucho')], t('JoinWindows with the most time that can go by between the two.', 'JoinWindows con el tiempo máximo que puede pasar entre los dos.'));
+    [[3, 9, 'o1', true], [23, 39, 'o2', false]].forEach(([a, b, name, ok]) => {
+      s += `<path d="M${x(a)} 406H${x(b)}" stroke="${ok ? C.purple : C.red}" stroke-width="2.5" ${ok ? '' : 'stroke-dasharray="5 5"'}/>` + dot(x(a), 406) + dot(x(b), 406, ok ? C.purple : C.red);
+      s += k.txt(x(a), 388, name, 12, C.ink, 'middle', 'font-weight="650"') + k.txt(x(b), 388, t('payment', 'pago'), 11, C.muted, 'middle') + k.txt((x(a) + x(b)) / 2, 434, ok ? t('6 min: they join', '6 min: se unen') : t('16 min: they do not join', '16 min: no se unen'), 11, ok ? C.purple : C.red, 'middle');
+    });
     return s;
   };
 

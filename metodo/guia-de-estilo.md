@@ -9,6 +9,8 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Primero se presenta, después se usa.** Una palabra técnica no aparece en una escena, un paso o una regla antes del texto que la explica, ni siquiera en un ejemplo.
 - **El título de una lección nombra la herramienta o la biblioteca que enseña**, y el de una unidad también: "Kafka Connect: mové datos sin programar", y no "Mové datos sin escribir otro loop". Una frase con gracia va después del nombre.
 - **Una herramienta se presenta entera antes que sus piezas**: el problema que resuelve, qué es, qué es físicamente (un programa que se arranca, una biblioteca que se agrega, un servicio) y en qué se distingue de la que se le parece.
+- **Cada lección dice para qué sirve, arriba y antes que nada**: qué necesidad resuelve, en una a tres oraciones y sin términos que todavía no explicó. Va al lado del título, y no reemplaza al renglón que dice de qué trata. Si la cosa entera se puede preguntar "¿y esto para qué?", la primera escena lo contesta con un ejemplo de todos los días.
+- **Un curso contesta por qué usar su tecnología y no la opción más simple**, y reconoce cuándo la opción más simple alcanza, también si es el caso de su propio ejemplo.
 - **Primero el problema, después la solución.** Antes de una pieza que arregla algo, se muestra qué saldría mal sin ella, con los datos del ejemplo: dos instancias que cuentan uno cada una, y nadie que diga dos.
 - **Se compara con lo que el lector ya conoce y haría primero**, como SQL, una base relacional o un programa propio, y se dice cuándo eso es lo que conviene.
 - **Un cambio de tema se avisa.** Si una unidad pasa a otra cosa, como de una plataforma a una biblioteca para programar con ella, la lección anterior lo dice y una página corta la presenta: el problema, cómo se resuelve a mano, qué es y qué no es, y qué llevarse aunque no se use.
@@ -34,6 +36,8 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Una función y sus datos llevan ida y vuelta**: una flecha de lo que lee y otra de lo que guarda. El resultado sale de la función, no de donde están guardados los datos.
 - **Dos nombres de una misma cosa no son dos cajas con una flecha**: se lee como una copia. Se dibuja la cosa una vez, con su otro nombre al lado y un signo igual.
 - Un dato lleva su tipo escrito en todas sus versiones, no solo en la que cambia.
+- **En cada paso, los números del dibujo son los del texto.** Si algo entra en una cuenta, la cuenta cambia a la vista.
+- **Cuando importa el orden, se dibujan los dos órdenes**: aquel en que las cosas pasaron y aquel en que llegaron. Uno solo no deja ver qué es llegar tarde.
 - La figura muestra el escenario del texto: la misma cantidad de piezas, los mismos nombres y los mismos valores.
 - Donde se pueda, el modelo deja cambiar un dato y muestra qué pasa. Los dos estados de un control se llaman por lo que hacen, y se ve cuál está puesto. Un cambio de quien lee no se deshace solo al reproducir la escena.
 

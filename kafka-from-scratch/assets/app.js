@@ -58,7 +58,7 @@
   if (id !== undefined) {
     if (TABS.includes(query.get('view')))
       currentTab = query.get('view');
-    frame = Math.max(0, Math.min(2, Number(query.get('step')) || 0));
+    frame = Math.max(0, Math.min(course.lessons[Number(id)].frames.length - 1, Number(query.get('step')) || 0));
   }
   if (currentTab === 'lab') surface = 'notes';
   const lesson = id === undefined ? null : course.lessons[Number(id)];
@@ -110,8 +110,11 @@
   function streamsLink() {
     return `${prefix}what-kafka-streams-is.html?lang=${lang}&theme=${theme}`;
   }
-  // The line under the title. In the unit of Kafka Streams it ends with the way to the page that introduces it.
-  const intro = () => `<p>${gloss(L(lesson.intro))}${lesson.primer ? ` <a class="primer" href="${streamsLink()}">${t('What Kafka Streams is', 'Qué es Kafka Streams')} →</a>` : ''}</p>`;
+  // The line under the title. In the unit of Kafka Streams it ends with the way to the page that introduces it,
+  // and in lesson 00, with the way to the page that says when Kafka is worth it.
+  const intro = () => `<p>${gloss(L(lesson.intro))}${lesson.primer ? ` <a class="primer" href="${streamsLink()}">${t('What Kafka Streams is', 'Qué es Kafka Streams')} →</a>` : lesson.id === 0 ? ` <a class="primer" href="${aboutLink()}">${t('Why Kafka and not a database?', '¿Por qué Kafka y no una base de datos?')} →</a>` : ''}</p>`;
+  // What the lesson is for: beside the title or, where there is no room there, over the text of the first scene.
+  const purpose = (cls) => `<aside class="lesson-purpose ${cls}"><span class="eyebrow">${t('WHAT IT IS FOR', 'PARA QUÉ SIRVE')}</span><p>${gloss(L(lesson.purpose))}</p></aside>`;
   function save() {
     try {
       localStorage.setItem('kafka-course-language', lang);
@@ -167,6 +170,11 @@
   /* The "What Kafka is" page: one scrolling document built from assets/about.js, with the log
      model of lesson 02 as its only interactive piece. */
   let aboutModel = null;
+  // A table of three columns: the case, and what each of the other two says of it.
+  // In a table that names things of other tools, such as the JOIN of SQL, a word is not the term of the glossary: e.
+  const aboutTable = (headers, rows, cls = '', words = gloss) => `<div class="about-table ${cls}" role="table">${headers.map((h) => `<div class="head" role="columnheader">${e(L(h))}</div>`).join('')}${rows.map((r) => `<div class="case" role="cell">${e(L(r[0]))}</div><div class="why" role="cell" data-label="${e(L(headers[1]))}">${words(L(r[1]))}</div><div class="instead" role="cell" data-label="${e(L(headers[2]))}">${words(L(r[2]))}</div>`).join('')}</div>`;
+  // A drawing of one of these pages, which answers for its own objects.
+  const aboutFigure = (model, step, note) => `<div class="about-model"><div class="diagram" data-about-model="${model}" data-about-step="${step}">${KafkaVisuals.render(model, step, {}, lang, theme).svg}</div><p class="model-note">${e(L(note))}</p></div>`;
   function aboutView() {
     const A = window.KAFKA_ABOUT;
     aboutModel = KafkaVisuals.render('event-log', 0, {}, lang, theme);
@@ -182,6 +190,12 @@
     const section = (title, body, cls = '') =>
       `<section class="about-section ${cls}"><h2>${e(L(title))}</h2>${body}</section>`;
     const paras = (list) => list.map((p) => `<p>${gloss(L(p))}</p>`).join('');
+    const principle = (r) => `<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(r))}</div>`;
+    const D = A.database;
+    const database = section(
+      D.title,
+      paras(D.one) + aboutFigure('why-kafka', 0, D.oneNote) + paras(D.many) + aboutFigure('why-kafka', 1, D.manyNote) + aboutTable(D.headers, D.rows, 'both') + `<p class="after">${gloss(L(D.after))}</p>` + principle(D.rule),
+    );
     const what = section(
       A.what.title,
       `${paras(A.what.text)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(A.what.rule))}</div><div class="about-model"><div class="diagram" id="diagram">${aboutModel.svg}</div><p class="model-note">${e(L(A.what.modelNote))}</p></div>`,
@@ -207,7 +221,7 @@
       `<p>${e(L(A.sources.intro))} ${dateText()}.</p><ul>${A.sources.items.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${e(name)} ↗</a></li>`).join('')}</ul>`,
       'about-sources',
     );
-    return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${what}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
+    return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${database}${what}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
   }
   /* The "What Kafka Streams is" page, from assets/about-streams.js, with the two drawings of the model
      'streams-about': the same job by hand and with the library. */
@@ -216,10 +230,9 @@
     const section = (title, body, cls = '') => `<section class="about-section ${cls}"><h2>${e(L(title))}</h2>${body}</section>`;
     const paras = (list) => list.map((p) => `<p>${gloss(L(p))}</p>`).join('');
     const rule = (r) => `<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(r))}</div>`;
-    const figure = (step, note) => `<div class="about-model"><div class="diagram" data-about-step="${step}">${KafkaVisuals.render('streams-about', step, {}, lang, theme).svg}</div><p class="model-note">${e(L(note))}</p></div>`;
+    const figure = (step, note) => aboutFigure('streams-about', step, note);
     const cards = (items) => `<div class="about-grid">${items.map((x) => `<article><h3>${e(L(x.title))}</h3><p>${gloss(L(x.text))}</p></article>`).join('')}</div>`;
-    // In a table that names things of other tools, such as the JOIN of SQL, a word is not the term of the glossary: plain.
-    const table = (headers, rows, cls = '', words = gloss) => `<div class="about-table ${cls}" role="table">${headers.map((h) => `<div class="head" role="columnheader">${e(L(h))}</div>`).join('')}${rows.map((r) => `<div class="case" role="cell">${e(L(r[0]))}</div><div class="why" role="cell" data-label="${e(L(headers[1]))}">${words(L(r[1]))}</div><div class="instead" role="cell" data-label="${e(L(headers[2]))}">${words(L(r[2]))}</div>`).join('')}</div>`;
+    const table = aboutTable;
     const lessons = A.path.lessons.map(([slug, text]) => [course.lessons.find((l) => l.slug === slug), text]);
     const number = (l) => String(l.id).padStart(2, '0');
     return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${
@@ -244,8 +257,8 @@
   }
   function mainView() {
     if (reading()) return documentView();
-    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))} / <strong class="lesson-here">${t('LESSON', 'LECCIÓN')} ${String(lesson.id).padStart(2, '0')}</strong></span><h1>${e(L(lesson.title))}</h1>${intro()}</div></div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
-      ['learn', t('Understand', 'Entendé'), '3'],
+    return `<div class="workspace">${sidebar()}<main class="lesson-main" id="main" tabindex="-1"><div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${lesson.unit} / ${e(L(course.units[lesson.unit]))} / <strong class="lesson-here">${t('LESSON', 'LECCIÓN')} ${String(lesson.id).padStart(2, '0')}</strong></span><h1>${e(L(lesson.title))}</h1>${intro()}</div>${purpose('beside')}</div><nav class="tabs" role="tablist" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${[
+      ['learn', t('Understand', 'Entendé'), lesson.frames.length],
       ['lab', t('Docker lab', 'Laboratorio'), lesson.lab.length],
       ['check', t('Checkpoint', 'Control'), progress[lesson.slug]?.quiz ? '✓' : lesson.quiz.length],
       ['sources', t('Go deeper', 'Profundizá'), '↗'],
@@ -308,7 +321,7 @@
   }
   function frameView() {
     const f = lesson.frames[frame];
-    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div><h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div><div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === 2 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / ${lesson.frames.length}</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div>${frame === 0 ? purpose('inside') : ''}<h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div><div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === lesson.frames.length - 1 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
   }
   function labContext() {
     const viewerLesson = String(course.lessons.find((l) => l.slug === 'start').id).padStart(2, '0');
@@ -482,9 +495,9 @@
       ['sources', t('Go deeper', 'Profundizá')],
       ...(forumOn ? [['forum', t('Discussion', 'Discusión')]] : []),
     ];
-    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[lesson.unit]))} / <strong class="lesson-here">${t('LESSON', 'LECCIÓN')} ${String(lesson.id).padStart(2, '0')}</strong></span><h1>${e(L(lesson.title))}</h1>${intro()}</div></div><nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
-    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / 3</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
-    const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / 3</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
+    const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[lesson.unit]))} / <strong class="lesson-here">${t('LESSON', 'LECCIÓN')} ${String(lesson.id).padStart(2, '0')}</strong></span><h1>${e(L(lesson.title))}</h1>${intro()}</div></div>${purpose('')}<nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
+    const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / ${lesson.frames.length}</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
+    const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / ${lesson.frames.length}</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
     const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${labText(st)}</p>${kitFile(st)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}${takeaway()}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
@@ -699,8 +712,8 @@
         location.href = link(course.lessons.find((l) => l.unit === +event.target.value));
       };
     // A page with two drawings: each one answers for its own objects.
-    if (page === 'streams') document.querySelectorAll('[data-about-step]').forEach((el) => bindObjects(KafkaVisuals.render('streams-about', +el.dataset.aboutStep, {}, lang, theme), el));
-    else bindObjects();
+    if (page !== 'streams') bindObjects();
+    document.querySelectorAll('[data-about-model]').forEach((el) => bindObjects(KafkaVisuals.render(el.dataset.aboutModel, +el.dataset.aboutStep, {}, lang, theme), el));
   }
   function bindObjects(model = null, target = null) {
     (target || document).querySelectorAll('[data-node]').forEach((el) => {
@@ -1018,8 +1031,8 @@
   async function action(a) {
     if (a === 'animate') return playScene(frame, 0);
     if (reading() && (a === 'next' || a === 'prev')) {
-      // In the reading skin the arrows only move the model between its three scenes.
-      frame = Math.max(0, Math.min(2, frame + (a === 'next' ? 1 : -1)));
+      // In the reading skin the arrows only move the model between its scenes.
+      frame = Math.max(0, Math.min(lesson.frames.length - 1, frame + (a === 'next' ? 1 : -1)));
       sim = {};
       updatePanel();
       playScene(frame, 0);
@@ -1037,9 +1050,9 @@
     }
     if (a === 'next') {
       // Arriving at a scene plays its story.
-      const scene = currentTab === 'learn' && frame < 2;
+      const scene = currentTab === 'learn' && frame < lesson.frames.length - 1;
       if (currentTab === 'learn') {
-        if (frame < 2) {
+        if (frame < lesson.frames.length - 1) {
           frame++;
           sim = {};
         } else {

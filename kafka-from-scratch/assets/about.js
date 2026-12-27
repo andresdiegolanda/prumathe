@@ -6,12 +6,46 @@
 window.KAFKA_ABOUT = (() => {
   const B = (en, es) => ({ en, es });
   return {
-    eyebrow: B('A FIVE MINUTE READ', 'CINCO MINUTOS DE LECTURA'),
+    eyebrow: B('A SEVEN MINUTE READ', 'SIETE MINUTOS DE LECTURA'),
     title: B('What Kafka is', 'Qué es Kafka'),
     lead: B(
       'What it is, where it came from, where it fits and where it does not. Read it once; the lessons do the rest.',
       'Qué es, de dónde salió, dónde encaja y dónde no. Se lee una vez; el resto lo hacen las lecciones.',
     ),
+    database: {
+      title: B('Why Kafka, and not a database?', '¿Por qué Kafka, y no una base de datos?'),
+      one: [
+        B(
+          'For a single café, a database is enough. The till saves the order in a table; the kitchen looks for the pending ones and marks them as ready. It is simpler, and Kafka there would be a cluster to look after in exchange for nothing.',
+          'Para un solo café, alcanza con una base de datos. La caja guarda el pedido en una tabla; la cocina busca los pendientes y los marca como listos. Es más simple, y Kafka ahí sería un clúster para cuidar a cambio de nada.',
+        ),
+      ],
+      oneNote: B('One café. Select a shape to inspect it.', 'Un solo café. Seleccioná una figura para inspeccionarla.'),
+      many: [
+        B(
+          'Now there are 300 cafés, and each order also matters to billing, to the stock, to the points of the customer, to the deliveries and to the reports. If they all read that same table, changing a column can break any of them, each one has to keep asking whether there is something new, and the database carries the load of all of them.',
+          'Ahora son 300 cafés, y cada pedido les importa también a la facturación, al stock, a los puntos del cliente, al reparto y a los informes. Si todos leen esa misma tabla, cambiar una columna puede romper a cualquiera, cada uno tiene que preguntar a cada rato si hay algo nuevo, y la base carga con todos.',
+        ),
+        B(
+          'With Kafka, the till writes down once what happened, and does not know who reads it. Each system reads at its own pace, builds the table that suits it, and if it goes down it carries on from where it was.',
+          'Con Kafka, la caja anota una sola vez lo que pasó, y no sabe quién lo lee. Cada sistema lee a su ritmo, arma la tabla que le conviene y, si se cae, sigue desde donde estaba.',
+        ),
+      ],
+      manyNote: B('300 cafés and many systems that need the same order. Select a shape to inspect it.', '300 cafés y muchos sistemas que necesitan el mismo pedido. Seleccioná una figura para inspeccionarla.'),
+      headers: [B('What happens when', 'Qué pasa cuando'), B('Everyone on one database', 'Todos sobre una base'), B('With Kafka', 'Con Kafka')],
+      rows: [
+        [B('One more system appears', 'Aparece un sistema más'), B('It reads the tables of another team, or someone builds an API for it.', 'Lee las tablas de otro equipo, o alguien le hace una API.'), B('It reads the topic. Nothing changes in the till.', 'Lee el tópico. En la caja no cambia nada.')],
+        [B('Something new happens', 'Pasa algo nuevo'), B('Each one finds out when it asks again.', 'Cada uno se entera cuando vuelve a preguntar.'), B('It reaches those who are reading the topic within moments.', 'Les llega enseguida a los que están leyendo el tópico.')],
+        [B('One of them is down for an hour', 'Uno se cae por una hora'), B('It has to work out what it missed.', 'Tiene que averiguar qué se perdió.'), B('It carries on from its bookmark, the committed offset.', 'Sigue desde su señalador, el committed offset.')],
+        [B('Someone asks about the past', 'Alguien pregunta por el pasado'), B('The table usually says how the order is now.', 'La tabla suele decir cómo está el pedido ahora.'), B('The topic has each step, for as long as you decided to keep them.', 'El tópico tiene cada paso, por el tiempo que decidiste guardarlos.')],
+        [B('You want to look for an order', 'Querés buscar un pedido'), B('A query answers at once.', 'Una consulta contesta en el momento.'), B('It is no use for that: some system reads the topic and keeps it in its own table.', 'No sirve para eso: algún sistema lee el tópico y lo guarda en su propia tabla.')],
+      ],
+      after: B(
+        'So one does not replace the other: each system still has its database, and Kafka takes the facts from one to the other. The café of this course is small on purpose, so that the mechanism can be seen; a real café of that size would not need Kafka.',
+        'Así que uno no reemplaza al otro: cada sistema sigue teniendo su base, y Kafka lleva los hechos de uno a otro. El café de este curso es chico a propósito, para que se vea el mecanismo; un café real de ese tamaño no necesitaría Kafka.',
+      ),
+      rule: B('A database says how things are now; Kafka tells everyone who cares what happened.', 'Una base de datos dice cómo están las cosas ahora; Kafka les cuenta qué pasó a todos los que les importe.'),
+    },
     what: {
       title: B('A log that many read at their own pace', 'Un log que muchos leen a su ritmo'),
       text: [

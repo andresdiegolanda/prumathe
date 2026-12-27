@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.26.0, kit 3.5.0: cada lección dice para qué sirve, y la 26 está rehecha: empieza por para qué sirven las ventanas y sigue cinco pedidos uno por uno, con un grace period que se puede cambiar en el dibujo y en el laboratorio. "Qué es Kafka" empieza por qué Kafka y no una base de datos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): para qué sirve cada lección, por qué la tecnología y no la opción más simple, y los números y los órdenes de un dibujo. [`scripts/check.mjs`](scripts/check.mjs) busca lo primero en cada curso, y las cards de [`tablero.md`](tablero.md) lo suman.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.25.0, kit 3.4.0: en cada paso de una escena se nota adónde mirar, los pasos quietos de la lección 25 ahora se mueven, y la 24 explica el repartition topic desde el problema que resuelve. Las lecciones 21 y 22 nombran a Kafka Connect, "Qué es Kafka Streams" lo compara con SQL, MapReduce y una base relacional, y el laboratorio 24 suma `filter()` y `mapValues()`. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`spring-from-scratch/`](spring-from-scratch/) 1.2.0, kit sin cambios: la luz y el puntero de las escenas, con el mismo archivo que Kafka. Detalle en [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md).
 - [`scripts/check.mjs`](scripts/check.mjs) compara cada curso con lo que se puede detectar de la guía de estilo, y pide que lo que le falta esté en su card de [`tablero.md`](tablero.md). También compara las copias de `assets/scene-focus.js`.
@@ -18,6 +20,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.26.0: en el dibujo de la lección 26, el conteo de una ventana cambia cuando entra un pedido.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.25.0: en el panorama general, un mensaje va del tópico a Kafbat UI y no al revés, y el transaction coordinator escribe él mismo sus marcadores en los tópicos de salida. Cada caja dice qué es físicamente. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.2, kit sin cambios: los dibujos de las lecciones 24, 25 y 27 y el de "Qué es Kafka Streams" muestran por dónde va cada dato: la función lee y guarda en el state store, el resultado sale de la función, y la KTable es el nombre de esa tabla y no otra copia. Cada tarea está adentro de su hilo, con su store. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se dibujan una función y sus datos, y dos nombres de una misma cosa.

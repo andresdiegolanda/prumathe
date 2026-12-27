@@ -148,10 +148,11 @@ final class Integrations {
 
   /**
    * A real Kafka Streams topology inside this process: a keyed count (lab24) or a windowed
-   * count with grace (lab26), with exactly_once_v2 and temporary local state. Runs until
-   * Ctrl+C.
+   * count with that many seconds of grace (lab26), with exactly_once_v2 and temporary local
+   * state. With a grace other than 5 it is another application: it reads the same orders from the
+   * beginning and writes to a topic of its own. Runs until Ctrl+C.
    */
-  static void streams(int n, boolean windowed) throws Exception {
+  static void streams(int n, boolean windowed, int grace) throws Exception {
     if (n != (windowed ? 26 : 24)) {
       throw new IllegalArgumentException("Use streams 24 or windows 26");
     }
@@ -161,7 +162,7 @@ final class Integrations {
     if (windowed) {
       input
           .groupByKey()
-          .windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(5)))
+          .windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(grace)))
           .count(Materialized.as("window-counts"))
           .toStream()
           .map(
@@ -169,7 +170,7 @@ final class Integrations {
                   KeyValue.pair(
                       w.key() + "@[" + w.window().start() + "," + w.window().end() + ")",
                       String.valueOf(value)))
-          .to("lab26-windows", Produced.with(Serdes.String(), Serdes.String()));
+          .to(grace == 5 ? "lab26-windows" : "lab26-other-grace", Produced.with(Serdes.String(), Serdes.String()));
     } else {
       input
           .groupByKey()
@@ -181,7 +182,7 @@ final class Integrations {
     var topology = b.build();
     System.out.println(topology.describe());
     var p = base(BOOT);
-    p.put(StreamsConfig.APPLICATION_ID_CONFIG, windowed ? "course-window-26" : "course-count-24");
+    p.put(StreamsConfig.APPLICATION_ID_CONFIG, !windowed ? "course-count-24" : grace == 5 ? "course-window-26" : "course-window-26-grace-" + grace);
     p.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());
     p.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());
     p.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);

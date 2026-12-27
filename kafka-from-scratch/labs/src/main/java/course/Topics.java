@@ -7,6 +7,7 @@ import static course.Kafka.topic;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,7 +62,12 @@ final class Topics {
           a.listConsumerGroups().all().get(30, TimeUnit.SECONDS).stream()
               .map(ConsumerGroupListing::groupId)
               .collect(Collectors.toSet());
-      for (String g : knownGroups(n)) {
+      Set<String> groups = new HashSet<>(knownGroups(n));
+      // Lesson 26 starts one more application for each grace period you try.
+      existingGroups.stream()
+          .filter(g -> n == 26 && g.startsWith("course-window-26-grace-"))
+          .forEach(groups::add);
+      for (String g : groups) {
         if (existingGroups.contains(g)) {
           ConsumerGroupDescription d =
               a.describeConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS).get(g);
@@ -149,6 +155,7 @@ final class Topics {
       }
       if (n == 26) {
         ensure(a, "lab26-windows", 1, (short) 3, Map.of("min.insync.replicas", "2"));
+        ensure(a, "lab26-other-grace", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
       if (n == 25) {
         ensure(

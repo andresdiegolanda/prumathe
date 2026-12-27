@@ -3052,3 +3052,56 @@ html[data-theme='reading'] .about {
   font-size: 0.8125rem;
   color: var(--muted);
 }
+/* What a lesson is for: beside its title or, where there is no room there, over the text of its first scene. */
+.lesson-purpose {
+  border-left: 3px solid var(--green);
+  padding: 2px 0 2px 14px;
+}
+.lesson-purpose p,
+.lesson-heading .lesson-purpose p {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+/* It gives up width before the title breaks into two lines. */
+.lesson-heading > div {
+  flex: 0 1 auto;
+}
+.lesson-purpose.beside {
+  flex: 0 100 30rem;
+  min-width: 21rem;
+}
+.lesson-purpose.inside {
+  display: none;
+  margin: 4px 0 14px;
+}
+.document .lesson-purpose {
+  margin: 0 0 1.25rem;
+}
+.document .lesson-purpose p {
+  font-size: 1rem;
+}
+@media (max-width: 1180px), (max-height: 700px) {
+  .lesson-purpose.beside {
+    display: none;
+  }
+  .lesson-purpose.inside {
+    display: block;
+  }
+}
+/* On a phone with room for it, it goes under the title, because the model comes before the text. */
+@media (max-width: 760px) and (min-height: 800px) {
+  html:not([data-theme='projector']) .lesson-heading {
+    flex-wrap: wrap;
+  }
+  html:not([data-theme='projector']) .lesson-purpose.beside {
+    display: block;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  html:not([data-theme='projector']) .lesson-purpose.inside {
+    display: none;
+  }
+}

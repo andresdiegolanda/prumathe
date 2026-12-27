@@ -118,7 +118,11 @@ In every beat it is plain where to look. What the beat names keeps its color, wi
 
 The box that tells a beat places itself beside what it talks about. The reader can drag it by its bar, or move it with the arrow keys from its handle; it then stays where it was left for the rest of that scene, and never leaves the drawing.
 
-The rule of a scene is written in plain words: what happens and what to do about it, with no word the scene did not explain. The lab closes with the takeaway of the lesson (`takeaway`, in `assets/curriculum.js`), 20 to 60 words that join the three scenes with what was tried. Both link the words of the glossary; after writing one, look where each link goes, because a common word, such as "window", can also be a term.
+Each lesson says what it is for (`purpose`, in `assets/curriculum.js`), beside its title or, where there is no room, over the text of the first scene: the need it answers, in one to three sentences, with nothing that the lesson has not explained yet. "What for" is not "what about": the line under the title already says the subject. A lesson has three scenes, or four when its first one is needed to say why the thing exists, as in lesson 26. The numbers of the drawing are those of the text in every beat: if an order goes into a window, its count changes.
+
+The third scene of lesson 26 can be told with any grace period. `FIVE`, in `assets/curriculum.js`, works out what each of the five orders of the lab does; the model draws the end, and its beats wipe it and fill it in again.
+
+The rule of a scene is written in plain words: what happens and what to do about it, with no word the scene did not explain. The lab closes with the takeaway of the lesson (`takeaway`, in `assets/curriculum.js`), 20 to 60 words that join the scenes with what was tried. Both link the words of the glossary; after writing one, look where each link goes, because a common word, such as "window", can also be a term.
 
 Un paso es `S(título, texto, comando, ...observaciones)`. Cada observación dice dónde se ve: `T` en la terminal, `V` en el visor en vivo, `W` en la consola de la lección 30; un `B` suelto es la terminal. La terminal va primero y está siempre; el visor aparece desde la lección 01, cuando muestra algo del paso. El paso de `prep(n)` suma lo que muestra el visor después de `prepare N`, desde `prepared(n)`: el tópico con sus particiones y los tópicos que van con él. Cada laboratorio arranca de cero: su primer paso empieza con `FRESH`, que borra todo lo que el curso dejó en Docker, los servicios de todos los perfiles y los volúmenes incluidos, y levanta el clúster vacío; `prep(n)` le suma el visor y `prepare N`, y los laboratorios que no usan `prep(n)` empiezan con las mismas líneas.
 
@@ -134,7 +138,11 @@ En cada paso se nota adónde mirar. Lo que el paso nombra conserva su color, con
 
 El cuadro que cuenta un paso se ubica solo al lado de lo que explica. Se puede arrastrar desde su barra, o mover con las flechas desde su manija; entonces queda donde se lo dejó por el resto de esa escena, y nunca sale del dibujo.
 
-La regla de una escena se escribe en lenguaje llano: qué pasa y qué hacer con eso, sin una palabra que la escena no haya explicado. El laboratorio cierra con el "Para llevarte" de la lección (`takeaway`, en `assets/curriculum.js`), de 20 a 60 palabras, que junta las tres escenas con lo que se probó. Los dos enlazan las palabras del glosario; después de escribir uno, se mira adonde lleva cada enlace, porque una palabra común, como "ventana", puede ser también un término.
+Cada lección dice para qué sirve (`purpose`, en `assets/curriculum.js`), al lado de su título o, donde no hay lugar, sobre el texto de la primera escena: la necesidad que resuelve, en una a tres oraciones, sin nada que la lección todavía no haya explicado. "Para qué" no es "de qué trata": eso ya lo dice el renglón debajo del título. Una lección tiene tres escenas, o cuatro cuando hace falta la primera para decir por qué existe la cosa, como en la 26. Los números del dibujo son los del texto en cada paso: si un pedido entra en una ventana, su conteo cambia.
+
+La tercera escena de la lección 26 se puede contar con cualquier grace period. `FIVE`, en `assets/curriculum.js`, calcula qué hace cada uno de los cinco pedidos del laboratorio; el modelo dibuja el final, y sus pasos lo borran y lo vuelven a llenar.
+
+La regla de una escena se escribe en lenguaje llano: qué pasa y qué hacer con eso, sin una palabra que la escena no haya explicado. El laboratorio cierra con el "Para llevarte" de la lección (`takeaway`, en `assets/curriculum.js`), de 20 a 60 palabras, que junta las escenas con lo que se probó. Los dos enlazan las palabras del glosario; después de escribir uno, se mira adonde lleva cada enlace, porque una palabra común, como "ventana", puede ser también un término.
 
 ## Models / Modelos
 

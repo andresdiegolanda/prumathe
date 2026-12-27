@@ -157,11 +157,13 @@ final class Producing {
     try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {
       for (int seconds : new int[] {1, 12, 4, 30, 2}) {
         send(p, topic(n), 0, baseTime + seconds * 1000, "A", "t=" + seconds);
+        int start = seconds / 10 * 10;
+        long from = baseTime + start * 1000;
+        System.out.printf(
+            "  t=%d s goes to the window [%d s, %d s), whose count has the key A@[%d,%d)%n",
+            seconds, start, start + 10, from, from + 10000);
       }
-      System.out.println(
-          "Base timestamp="
-              + baseTime
-              + ". Interpret windows relative to this 10-second boundary.");
+      System.out.println("Second 0 is the timestamp " + baseTime + ".");
     }
   }
 }

@@ -88,7 +88,7 @@ const streamsCode = {
   aggregate: joinsCode('.aggregate(', '.withValueSerde('),
   totals: joinsCode('.toStream()', '.to("lab25-totals"'),
   query: cut('Streaming.java', 'static void joins(int n)', 'ReadOnlyKeyValueStore<String, Long> store', 'it.forEachRemaining('),
-  count: cut('Integrations.java', '.to("lab26-windows"', '.groupByKey()', '.to("lab24-counts"'),
+  count: cut('Integrations.java', '"lab26-windows"', '.groupByKey()', '.to("lab24-counts"'),
   window: cut('Integrations.java', 'if (windowed) {', '.groupByKey()', '.count('),
   handler: cut('Streaming.java', 'NUM_STANDBY_REPLICAS_CONFIG', 'p.put(', 'errors.dead.letter.queue.topic.name'),
 };
@@ -133,6 +133,10 @@ for (const lang of ['en', 'es']) {
   text += `Apache Kafka ${course.kafka} | ${course.date} | v${course.version}\n\n`;
   // The "What Kafka is" page opens the notes, as it opens the course.
   text += `${about.title[lang].toUpperCase()}\n${'='.repeat(65)}\n${about.lead[lang]}\n\n`;
+  {
+    const D = about.database;
+    text += `${D.title[lang]}\n${[...D.one, ...D.many].map((x) => x[lang]).join('\n')}\n${D.rows.map((r) => `- ${r[0][lang]}. ${D.headers[1][lang]}: ${r[1][lang]} ${D.headers[2][lang]}: ${r[2][lang]}`).join('\n')}\n${D.after[lang]}\n→ ${D.rule[lang]}\n\n`;
+  }
   for (const part of [about.what, about.origin]) {
     text += `${part.title[lang]}\n${part.text.map((x) => x[lang]).join('\n')}\n`;
     if (part.rule) text += `→ ${part.rule[lang]}\n`;
@@ -145,7 +149,7 @@ for (const lang of ['en', 'es']) {
   text += `${about.decide.title[lang]}\n${about.decide.questions.map((q, i) => `${i + 1}. ${q[lang]}`).join('\n')}\n${about.decide.closing[lang]}\n\n\n`;
   for (const l of course.lessons) {
     if (l.slug === aboutStreams.path.lessons[0][0]) text += streamsNotes(lang);
-    text += `${String(l.id).padStart(2, '0')}. ${l.title[lang]}\n${'='.repeat(65)}\n${l.intro[lang]}\n\n`;
+    text += `${String(l.id).padStart(2, '0')}. ${l.title[lang]}\n${'='.repeat(65)}\n${l.intro[lang]}\n\n${lang === 'en' ? 'WHAT IT IS FOR' : 'PARA QUÉ SIRVE'}\n${l.purpose[lang]}\n\n`;
     for (const f of l.frames) text += `${f.title[lang]}\n${f.text[lang]}\n→ ${f.rule[lang]}\n\n`;
     text += lang === 'en' ? 'DOCKER ACTIVITY\n' : 'ACTIVIDAD DOCKER\n';
     for (const [i, s] of l.lab.entries()) {
