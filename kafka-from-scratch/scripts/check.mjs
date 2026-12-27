@@ -444,7 +444,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -600,8 +600,36 @@ const opening = picture.journeys.flatMap((j) => j.stops.filter((s) => s.lupa));
 for (const [id] of lupas) assert.ok(opening.some((s) => s.lupa[0] === id), `magnifier ${id}: no stop opens it`);
 const pictureHtml = fs.readFileSync(path.join(root, 'big-picture.html'), 'utf8');
 assert.ok(pictureHtml.includes('assets/big-picture.js') && pictureHtml.includes('<noscript>'), 'big-picture.html');
-assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('big-picture.html'), 'the home page links the big picture');
+assert.ok(/big'}-picture\.html/.test(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8')), 'the home page links the big picture');
+
+// The big picture of Kafka Streams: the same rules, and what it says of the kit and of the partitioner.
+const sp = { window: {} };
+for (const name of ['curriculum', 'figures', 'glossary', 'streams-code', 'streams-picture-data', 'big-picture']) {
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), sp);
+}
+const streamsPicture = sp.window.BIG_PICTURE;
+const streamsErrors = BigPicture.validate(streamsPicture, bp.window.KAFKA_COURSE, { icons: BigPicture.icons(), lab: (c) => lessonCommands.has(c) });
+assert.equal(streamsErrors.length, 0, streamsErrors.join('\n'));
+// Every record it draws, at rest and at each stop, is in the partition of its key.
+const inPartition = (lanes, where) => lanes.forEach((cells, p) => cells.forEach((c) => {
+  const key = /^([oc]\d+)/.exec(c.en || c)?.[1];
+  if (key) assert.equal(murmur(key) % 3, p, `${where} draws ${key} in P${p}`);
+}));
+for (const id of ['orders', 'repart']) inPartition(streamsPicture.nodes[id].lanes.map((l) => l.cells.map((c) => c.text)), 'the Streams picture');
+for (const j of streamsPicture.journeys) {
+  for (const x of [j, ...j.stops]) for (const v of Object.values(x.state || {})) if (v.lanes) inPartition(v.lanes, 'journey ' + j.id + ' of the Streams picture');
+  j.stops.forEach((s, i) => { if (s.lab) assert.ok(commandsOf(s.lesson).has(s.lab), `journey ${j.id} stop ${i + 1} of the Streams picture shows a command of another lesson: ${s.lab}`); });
+}
+// The code it shows is the code of the kit, line by line, and every lesson of the unit has its journey.
+for (const [id, c] of Object.entries(streamsPicture.code)) {
+  const kit = fs.readFileSync(path.join(root, 'labs/src/main/java/course', c.file), 'utf8').split('\n').slice(c.from - 1, c.to).map((l) => l.trim());
+  assert.ok(kit.length <= 8, `the code ${id} of the Streams picture has more than one function: ${kit.length} lines`);
+  assert.deepEqual(c.text.split('\n').map((l) => l.trim()), kit, `the code ${id} of the Streams picture is not the one of the kit: build again`);
+}
+for (const l of lessons.filter((x) => x.primer)) assert.ok(streamsPicture.journeys.some((j) => j.stops.some((s) => s.lesson === l.slug)), `no journey of the Streams picture explains ${l.slug}`);
+const streamsHtml = fs.readFileSync(path.join(root, 'streams-picture.html'), 'utf8');
+assert.ok(streamsHtml.includes('assets/streams-picture-data.js') && streamsHtml.includes('<noscript>'), 'streams-picture.html');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps (${proofs} with their evidence on disk, ${seeds} with their sample data explained), ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps (${proofs} with their evidence on disk, ${seeds} with their sample data explained), ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the big picture of Kafka Streams (${streamsPicture.journeys.length} journeys, ${streamsPicture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${Object.keys(streamsPicture.code).length} functions with their code), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

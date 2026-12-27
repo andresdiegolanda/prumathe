@@ -572,7 +572,7 @@ try {
     let lupas = null;
     const before = failures.length;
     for (const file of pages) {
-      const big = file === 'big-picture.html';
+      const big = /(?:^|-)picture\.html$/.test(file);
       const first = file === 'index.html';
       const configs = [DESK, PHONE, ...(folder !== 'site' && (big || first) ? OTHER : []), ...(big ? SCENE : [])];
       for (const cfg of configs) {

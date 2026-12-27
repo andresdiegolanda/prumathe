@@ -2,6 +2,12 @@
 
 Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and release 1.2.0 were validated on 14 November 2026, releases 1.2.1, 1.3.0 and 1.4.0 on 15 November 2026, release 1.5.0 on 18 November 2026; the engine of the big picture, with no visible change, on 7 December 2026; release 1.5.2 on 21 December 2026.
 
+## Big picture engine, 27 December 2026
+
+The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course. Nothing changes to the eye, and the version of the course is the same.
+
+On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and the animations off, the big picture gave byte-identical screenshots: the overview in the four skins, two stops of each journey and three cards. `npm run check` passes.
+
 ## Release 1.5.3
 
 Answering a question of the checkpoint no longer sends the panel to the top: it stays where it was, and the chosen option keeps the focus. 24 December 2026.

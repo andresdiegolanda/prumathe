@@ -230,6 +230,7 @@ window.BIG_PICTURE = (() => {
         zone: 'readers', x: 786, y: 442, w: 240, h: 104, icon: 'flow', label: B('Processor', 'Procesador'), sub: B('consume, transform, produce', 'consume, transforma, produce'), short: B('Processor', 'Procesador'),
         what: B('An application that reads a topic and writes others: the lab\'s delivery demo, a transactional read-process-write loop, or a Kafka Streams topology running in its Java process.', 'Una aplicación que lee un tópico y escribe otros: la demo de entrega del laboratorio, un loop transaccional de lectura, proceso y escritura, o una topología de Kafka Streams corriendo en su proceso Java.'),
         not: B('Its exactly once covers Kafka-to-Kafka only: records out and offsets in, in one transaction. Nothing outside Kafka joins it.', 'Su exactly-once cubre solo de Kafka a Kafka: mensajes que salen y offsets que entran, en una transacción. Nada de afuera de Kafka se suma.'),
+        link: { href: 'streams-picture.html', text: B('Kafka Streams has its own big picture', 'Kafka Streams tiene su propio panorama') },
         lessons: ['delivery', 'transactions', 'streams', 'time-windows', 'errors-retries'],
       },
       groupcoord: {
@@ -279,6 +280,7 @@ window.BIG_PICTURE = (() => {
         holds: ['S'],
         what: B('The local store of a stateful Kafka Streams operator, such as a count per key. Every change is also written to a changelog topic.', 'El store local de un operador con estado de Kafka Streams, como un conteo por clave. Cada cambio también se escribe en un tópico changelog.'),
         not: B('It is not a shared database: if the local copy is lost, the task restores it from the changelog.', 'No es una base compartida: si se pierde la copia local, la tarea la restaura desde el changelog.'),
+        link: { href: 'streams-picture.html', text: B('Kafka Streams has its own big picture', 'Kafka Streams tiene su propio panorama') },
         lessons: ['streams', 'streams-state'],
       },
     },
@@ -529,6 +531,7 @@ window.BIG_PICTURE = (() => {
       {
         id: 'O', title: B('A stream becomes a table', 'Un stream se convierte en tabla'), summary: B('count by key, local state, windows', 'conteo por clave, estado local, ventanas'),
         outcome: B('Kafka Streams runs inside your Java process. Its state is local and backed by changelog topics; windows close by stream time, not by the wall clock.', 'Kafka Streams corre dentro de tu proceso Java. Su estado es local y está respaldado por tópicos changelog; las ventanas cierran por el stream time, no por el reloj de pared.'),
+        link: { href: 'streams-picture.html', text: B('Kafka Streams has its own big picture', 'Kafka Streams tiene su propio panorama') },
         stops: [
           { node: 'orders', lane: 0, cell: false, tag: 'lab', lesson: 'streams', lab: 'docker compose run --rm lab seed 24', carries: ['R'], text: B('Keyed events arrive in the input topic.', 'Llegan eventos con clave al tópico de entrada.') },
           { node: 'processor', lupa: ['streams', 0], tag: 'lab', lesson: 'streams', lab: 'docker compose run --rm lab streams 24', carries: ['R'], text: B('A Kafka Streams topology in a Java process: stream, groupByKey, count. Its application.id names its group and its internal topics.', 'Una topología de Kafka Streams en un proceso Java: stream, groupByKey, count. Su application.id nombra su grupo y sus tópicos internos.') },

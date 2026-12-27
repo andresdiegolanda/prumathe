@@ -4,7 +4,8 @@
    journeys come from assets/big-picture-data.js (window.BIG_PICTURE); the lesson titles and
    links, from the course object. An optional glossary turns the words of every text into terms:
    a summary when pointed at, a card when clicked, and a dialog with all of them. Optional
-   magnifiers open a piece and show how it works inside, step by step. The page keeps
+   magnifiers open a piece and show how it works inside, step by step. Optionally, a stop changes
+   what the pieces hold, and a piece or a stop shows the code that it runs. The page keeps
    its state (journey, stop, card, camera) in the address, draws with the variables of the active
    skin and never writes inline styles, so it works under a CSP without 'unsafe-inline'. The same
    file serves every course; validate() and outline() also run in Node, for check.mjs and for the
@@ -45,6 +46,7 @@
       keyGlossary: ['G', 'glossary'],
       lupas: 'Magnifiers', lupaHead: 'How it works inside', lupaStep: 'Step', lupaClose: 'Close the magnifier',
       lupaPrev: 'Previous step', lupaNext: 'Next step',
+      code: 'Its code', codeLines: (a, b) => `lines ${a} to ${b}`,
       howLupas: 'A magnifier on the corner of a piece opens it and shows how it works inside, step by step; some stops open it by themselves.',
       announce: (j, s, n, node, text) => `Journey ${j}, stop ${s} of ${n}, ${node}. ${text}`,
       howItems: [
@@ -90,6 +92,7 @@
       keyGlossary: ['G', 'glosario'],
       lupas: 'Lupas', lupaHead: 'Cómo funciona por dentro', lupaStep: 'Paso', lupaClose: 'Cerrar la lupa',
       lupaPrev: 'Paso anterior', lupaNext: 'Paso siguiente',
+      code: 'Su código', codeLines: (a, b) => `líneas ${a} a ${b}`,
       howLupas: 'Una lupa en la esquina de una pieza la abre y muestra cómo funciona por dentro, paso a paso; algunas paradas la abren solas.',
       announce: (j, s, n, node, text) => `Recorrido ${j}, parada ${s} de ${n}, ${node}. ${text}`,
       howItems: [
@@ -284,6 +287,8 @@
         for (const r of [...(n.table.head ? [n.table.head] : []), ...(n.table.rows || [])]) r.forEach((x) => text(x, `node ${id}.table`));
         if (n.table.part && !parts.has(n.table.part)) fail(`node ${id}.table: unknown part ${n.table.part}`);
       }
+      for (const c of n.code || []) if (!D.code?.[c]) fail(`node ${id}: unknown code ${c}`);
+      if (n.link) text(n.link.text, `node ${id}.link`);
       const z = D.zones.find((x) => x.id === n.zone);
       if (!z) fail(`node ${id}: unknown zone ${n.zone}`);
       else if (!inside(n, z, 6)) fail(`node ${id} is not inside zone ${n.zone}`);
@@ -328,8 +333,29 @@
         }
       }
     }
+    for (const [id, c] of Object.entries(D.code || {})) {
+      text(c.title, `code ${id}`);
+      if (!c.text || !c.file || !(c.from <= c.to)) fail(`code ${id}: no text, file or lines`);
+      (c.parts || []).forEach((p, i) => text(p[1], `code ${id} part ${i + 1}`));
+    }
+    // What a stop changes: of pieces and areas that exist, with as many rows and lanes as the piece draws.
+    const state = (s, where) => {
+      for (const [id, v] of Object.entries(s || {})) {
+        const n = nodes[id];
+        if (!n && !D.zones.some((z) => z.id === id)) { fail(`${where}: state of an unknown piece ${id}`); continue; }
+        if (v.rows && v.rows.length !== n?.table?.rows.length) fail(`${where}: the table of ${id} changes its size`);
+        (v.rows || []).forEach((r) => r.forEach((x) => text(x, `${where} state of ${id}`)));
+        if (v.lanes && v.lanes.length !== n?.lanes?.length) fail(`${where}: ${id} has other lanes`);
+        (v.lanes || []).forEach((lane) => {
+          lane.forEach((x) => text(x, `${where} state of ${id}`));
+          if (n && CELL.pad * 2 + lane.length * (CELL.w + CELL.gap) + 18 > n.w - 24) fail(`${where}: the cells of ${id} do not fit`);
+        });
+      }
+    };
     const journeys = new Set();
     for (const j of D.journeys) {
+      state(j.state, `journey ${j.id}`);
+      if (j.link) text(j.link.text, `journey ${j.id}.link`);
       if (journeys.has(j.id)) fail('repeated journey ' + j.id);
       journeys.add(j.id);
       for (const k of ['title', 'summary', 'outcome']) text(j[k], `journey ${j.id}.${k}`);
@@ -347,7 +373,9 @@
         if (s.lesson != null && !lessons.has(s.lesson)) fail(`${where}: unknown lesson ${s.lesson}`);
         if (s.tag && !D.tags?.[s.tag]) fail(`${where}: unknown tag ${s.tag}`);
         if (s.lane != null && !nodes[s.node].lanes?.[s.lane]) fail(`${where}: no lane ${s.lane} in ${s.node}`);
-        if (s.cell != null && s.cell !== false && !nodes[s.node].lanes?.[s.lane]?.cells?.[s.cell]) fail(`${where}: no cell ${s.cell} in lane ${s.lane} of ${s.node}`);
+        state(s.state, where);
+        if (s.code && !D.code?.[s.code]) fail(`${where}: unknown code ${s.code}`);
+        if (s.cell != null && s.cell !== false && !s.state?.[s.node]?.lanes?.[s.lane]?.[s.cell] && !nodes[s.node].lanes?.[s.lane]?.cells?.[s.cell]) fail(`${where}: no cell ${s.cell} in lane ${s.lane} of ${s.node}`);
         for (const g of s.gone || []) if (!Array.isArray(g) || !nodes[s.node].lanes?.[g[0]]?.cells?.[g[1]]) fail(`${where}: cannot remove cell ${g} of ${s.node}`);
         if (s.lupa && !(Array.isArray(s.lupa) && D.lupas?.[s.lupa[0]]?.steps?.[s.lupa[1]])) fail(`${where}: unknown magnifier step ${s.lupa}`);
         if (s.lab && opts.lab && !opts.lab(s.lab)) fail(`${where}: unknown lab command ${s.lab}`);
@@ -588,6 +616,7 @@
   if (!D || !root) return;
   const course = window[D.config.course];
   const NODES = D.nodes, IDS = Object.keys(NODES), ITEMS = D.items, ITEM_IDS = Object.keys(ITEMS);
+  const STATEFUL = D.journeys.some((j) => j.state || j.stops.some((s) => s.state));
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const query = new URLSearchParams(location.search);
   const THEMES = ['light', 'dark', 'reading', 'projector'];
@@ -781,7 +810,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     }).join('');
     return `<g class="bp-lane bp-lane-rich${lane.what ? ' bp-part' : ''}" data-lane="${i}"${partAttr(id, lane)}>${partTitle(lane)}<rect class="bp-lane-bg" x="${b.x}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h.toFixed(1)}" rx="6"/><text class="bp-lane-head" x="${b.x + CELL.pad}" y="${(b.y + 13).toFixed(1)}"><tspan class="bp-lane-name">${esc(T(lane.name))}</tspan>${lane.title ? `<tspan class="bp-lane-title" dx="6">${esc(T(lane.title))}</tspan>` : ''}${lane.note ? `<tspan class="bp-lane-note" dx="6">· ${esc(T(lane.note))}</tspan>` : ''}</text>${segs}${lane.cells.map((c, k) => cell(c, k, false)).join('')}${lane.next ? cell(lane.next, lane.cells.length, true) : ''}</g>`;
   }
-  const TABLE = { size: 10.5, line: 13.5, pad: 7, gap: 12 };
+  const TABLE = { size: 10.5, line: 13.5, pad: 7, gap: 12, ...(D.config.table || {}) };
   // The rows of a table, measured from its own top: every column as wide as its widest text,
   // except the last one, which takes what is left of the piece and wraps. The first column names
   // each row; the others are text, or values as they are written when the table says mono.
@@ -806,7 +835,15 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const at = (dy) => (top + dy + TABLE.size - 1).toFixed(1);
     const kind = (r, k) => (r.head ? ' bp-table-head' : k === 0 && s.xs.length > 1 ? ' bp-table-key' : t.mono ? ' bp-table-mono' : '');
     const rows = s.rows.map((r) => `${r.cells.map((c, k) => `<text class="bp-table-text${kind(r, k)}" x="${(x + s.xs[k]).toFixed(1)}" y="${at(r.y)}">${esc(c)}</text>`).join('')}${r.lines.map((line, k) => `<text class="bp-table-text${kind(r, s.xs.length - 1)}" x="${(x + s.xs.at(-1)).toFixed(1)}" y="${at(r.y + k * TABLE.line)}">${esc(line)}</text>`).join('')}`).join('');
-    return `<g class="bp-table${t.mark ? ' bp-table-mark' : ''}${pid ? ' bp-part' : ''}"${pid ? ` data-part="${esc(pid)}"` : ''}>${t.what ? partTitle(t) : ''}<rect class="bp-table-bg" x="${x}" y="${top.toFixed(1)}" width="${n.w - 24}" height="${s.h.toFixed(1)}" rx="6"/>${t.title ? `<text class="bp-table-title" x="${x + TABLE.pad}" y="${at(TABLE.pad)}">${esc(T(t.title))}</text>` : ''}${rows}</g>`;
+    return `<g class="bp-table${t.mark ? ' bp-table-mark' : ''}${pid ? ' bp-part' : ''}"${pid ? ` data-part="${esc(pid)}"` : ''}>${t.what ? partTitle(t) : ''}<rect class="bp-table-bg" x="${x}" y="${top.toFixed(1)}" width="${n.w - 24}" height="${s.h.toFixed(1)}" rx="6"/>${t.title ? `<text class="bp-table-title" x="${x + TABLE.pad}" y="${at(TABLE.pad)}">${esc(T(t.title))}</text>` : ''}${rows}${t.bars ? barsOf(n, s, x, top) : ''}</g>`;
+  }
+  // A bar after each row that ends in a number, all on one scale: bars is the largest value of the table.
+  function barsOf(n, s, x, top) {
+    const mono = `400 ${TABLE.size}px ${monoFamily()}`, x0 = x + s.xs.at(-1) + Math.max(...s.rows.map((r) => textWidth(r.lines[0] || '', mono)), textWidth('100', mono)) + 10, room = n.w - 20 - x0;
+    return s.rows.map((r) => {
+      const v = Number(/(?:^|\s)(\d+)$/.exec(r.lines[0] || '')?.[1] || 0);
+      return v ? `<rect class="bp-bar" x="${x0.toFixed(1)}" y="${(top + r.y + 1).toFixed(1)}" width="${Math.max(3, (room * v) / n.table.bars).toFixed(1)}" height="${TABLE.size - 2}" rx="2"/>` : '';
+    }).join('');
   }
   // Where the name of a piece starts: at the top over lanes, centred together with its table, or
   // nowhere fixed (null) when the piece shows nothing inside and its name is centred in its box.
@@ -973,11 +1010,12 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   /* What changes with the stop: visited pieces, the trail, stamps, held items, the dot. */
   function paint() {
     const j = journey(), cur = stop();
-    const inJourney = new Set(j ? j.stops.flatMap((s) => [s.node, ...(s.via || [])]) : []);
+    const inJourney = new Set(j ? j.stops.flatMap((s) => [s.node, ...(s.via || []), ...Object.keys(s.state || {})]) : []);
     const visited = new Set(j ? j.stops.slice(0, S.s + 1).map((s) => s.node) : []);
     // Cells that a stop of this journey removed stay removed for the rest of the journey.
     const gone = new Set(j ? j.stops.slice(0, S.s + 1).flatMap((s) => (s.gone || []).map((g) => `${s.node}:${g[0]}:${g[1]}`)) : []);
     svg.classList.toggle('bp-active', !!j);
+    paintState(j);
     for (const g of svg.querySelectorAll('.bp-zone-card')) g.classList.toggle('bp-selected', S.view === 'zone' && S.zone === g.dataset.zone);
     for (const g of svg.querySelectorAll('.bp-node')) {
       const id = g.dataset.node;
@@ -1042,6 +1080,34 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
         requestAnimationFrame(() => { if (b.offsetLeft < list.scrollLeft || b.offsetLeft + b.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = b.offsetLeft - 24; });
       }
     }
+  }
+  /* What the pieces hold at this stop, when the data says so: a journey starts from its own state, and
+     each stop adds what it changes when the dot arrives. rows, the rows of a table, with bars if they
+     are on another scale; lanes, the texts of the cells of each lane; down, a piece or an area that is
+     not working. With no journey, the scene shows what the data draws. */
+  function paintState(j) {
+    if (!STATEFUL) return;
+    const now = {}, put = (s) => { for (const [id, v] of Object.entries(s || {})) now[id] = { ...now[id], ...v }; };
+    if (j) { put(j.state); j.stops.slice(0, S.moving ? S.s : S.s + 1).forEach((s) => put(s.state)); }
+    const fresh = (j && !S.moving && j.stops[S.s].state) || {};
+    const redraw = (g, part, key, html) => {
+      if (g.dataset[part] === key) return;
+      g.dataset[part] = key;
+      const old = g.querySelector('.bp-' + part);
+      old.insertAdjacentHTML('afterend', html());
+      old.remove();
+    };
+    for (const g of svg.querySelectorAll('.bp-node')) {
+      const id = g.dataset.node, n = NODES[id], v = now[id] || {};
+      if (n.table) {
+        const table = { ...n.table, ...(v.rows ? { rows: v.rows } : {}), ...(v.bars ? { bars: v.bars } : {}) };
+        redraw(g, 'table', lang + JSON.stringify([table.rows, table.bars]), () => tableOf({ ...n, table }));
+        g.querySelector('.bp-table').classList.toggle('bp-table-new', !!fresh[id]?.rows);
+      }
+      if (detailed(n)) redraw(g, 'lanes', lang + JSON.stringify(v.lanes || 0), () => lanesOf(v.lanes ? { ...n, lanes: n.lanes.map((lane, i) => ({ ...lane, cells: v.lanes[i].map((text) => ({ text })) })) } : n));
+      g.classList.toggle('bp-down', !!v.down || !!now[n.zone]?.down);
+    }
+    for (const g of svg.querySelectorAll('.bp-zone-card')) g.classList.toggle('bp-down', !!now[g.dataset.zone]?.down);
   }
   // The letters ride above the dot, up the right border of the piece: half outside, so they
   // never cover its text, which stops 9 units before the border.
@@ -1296,6 +1362,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     else h = overview();
     panel.innerHTML = h;
     panel.scrollTop = 0;
+    for (const d of panel.querySelectorAll('.bp-code')) d.querySelector('summary').addEventListener('click', () => { S.codeShut = d.open; });
     const back = panel.querySelector('[data-act="panel-back"]');
     if (back) back.setAttribute('aria-label', S.view === 'part' ? U.backPiece : journey() && S.view !== 'stop' ? U.backTo : U.overview);
   }
@@ -1306,7 +1373,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const U = u(), [a, b] = D.journeys;
     return `${panelHead(esc(T(D.subtitle)), false)}<div class="bp-panel-body">
 <div class="bp-start">${a ? `<button type="button" class="btn primary" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
-<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>
+<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>${(D.links || []).map(linkView).join('')}
 <h3 class="bp-eyebrow">${U.journeys}</h3><ol class="bp-journeys">${D.journeys.map((j, i) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${j.stops.length} ${U.stops} · ${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>
 <h3 class="bp-eyebrow">${esc(T(D.config.itemsTable || D.config.items))}</h3>${itemsTable()}</div>`;
   }
@@ -1323,13 +1390,21 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
 <p class="bp-eyebrow">${U.stop} ${S.s + 1} ${U.of} ${j.stops.length}</p>
 <div class="bp-stop-title"><h3>${esc(T(n.label))}</h3>${tagBadge(s.tag)}${s.stamp ? `<span class="bp-stampchip bp-stamp-${s.stamp.tone}">${esc(T(s.stamp.text))}</span>` : ''}</div>
 <p class="bp-stop-text">${termed(s.text)}</p>${s.detail ? `<p class="bp-stop-detail">${termed(s.detail)}</p>` : ''}
-${s.lupa ? `<button type="button" class="bp-about bp-lupa-link" data-lupa="${esc(s.lupa[0])}" data-lupa-at="${s.lupa[1]}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg>${esc(T(LUPAS[s.lupa[0]].title))}</span><small>${U.lupaStep} ${s.lupa[1] + 1} ${U.of} ${LUPAS[s.lupa[0]].steps.length}</small></button>` : ''}
-${last ? `<div class="bp-outcome"><strong>${U.end}.</strong> ${termed(j.outcome)}<div class="bp-start">${nextJ ? `<button type="button" class="btn primary" data-journey="${S.j + 1}">${U.nextJourney} ${esc(nextJ.id)}: ${esc(T(nextJ.title))} →</button>` : ''}<button type="button" class="btn" data-journey="${S.j}">${U.again}</button></div></div>` : ''}
+${s.code ? codeView(s.code) : ''}${s.lupa ? `<button type="button" class="bp-about bp-lupa-link" data-lupa="${esc(s.lupa[0])}" data-lupa-at="${s.lupa[1]}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg>${esc(T(LUPAS[s.lupa[0]].title))}</span><small>${U.lupaStep} ${s.lupa[1] + 1} ${U.of} ${LUPAS[s.lupa[0]].steps.length}</small></button>` : ''}
+${last ? `<div class="bp-outcome"><strong>${U.end}.</strong> ${termed(j.outcome)}${j.link ? linkView(j.link) : ''}<div class="bp-start">${nextJ ? `<button type="button" class="btn primary" data-journey="${S.j + 1}">${U.nextJourney} ${esc(nextJ.id)}: ${esc(T(nextJ.title))} →</button>` : ''}<button type="button" class="btn" data-journey="${S.j}">${U.again}</button></div></div>` : ''}
 <h3 class="bp-eyebrow">${U.carries}</h3><div class="bp-chips">${s.carries?.length ? s.carries.map((c) => chip(c)).join('') : `<span class="bp-muted">${U.carriesNothing}</span>`}</div>
 <h3 class="bp-eyebrow">${U.thisPiece}</h3><button type="button" class="bp-about" data-piece="${s.node}"><span>${U.about} ${esc(T(n.label))}</span><small>${U.aboutHint}</small></button>
 ${deeper}
 <h3 class="bp-eyebrow">${U.allStops}</h3><div class="bp-stops">${stops}</div></div>`;
   }
+  // The code of a function: open, with what each part of it does under it. Closing one closes them all.
+  // A long line goes on under itself, more to the right than where it starts.
+  function codeView(id) {
+    const c = D.code[id], lines = c.text.split('\n').map((l) => { const own = l.trimStart(); return `<span class="bp-cl bp-ci${Math.min(8, Math.floor((l.length - own.length) / 2))}">${esc(own) || ' '}</span>`; });
+    return `<details class="bp-code"${S.codeShut ? '' : ' open'}><summary><code>${esc(T(c.title))}</code><small>${esc(c.file)}, ${u().codeLines(c.from, c.to)}</small></summary><pre><code>${lines.join('')}</code></pre>${c.parts?.length ? `<dl>${c.parts.map((p) => `<div><dt><code>${esc(p[0])}</code></dt><dd>${termed(p[1])}</dd></div>`).join('')}</dl>` : ''}</details>`;
+  }
+  // Another page of the course, with the language and the skin of this one.
+  const linkView = (l) => `<a class="bp-lesson" href="${esc(l.href)}?lang=${lang}&theme=${theme}${l.query ? '&' + esc(l.query) : ''}">${esc(T(l.text))} →</a>`;
   function passes(filter) {
     const out = [];
     D.journeys.forEach((j, ji) => j.stops.forEach((s, si) => { if (filter(s)) out.push({ ji, si, j, s }); }));
@@ -1346,13 +1421,13 @@ ${deeper}
     return `${panelHead(`${U.piece}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(n.label))}</h3>${n.sub ? `<p>${esc(T(n.sub))}</p>` : ''}${zone.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(zone.id)}">${esc(T(zone.label))}</button>` : `<small>${esc(T(zone.label))}</small>`}</div></div>
 <h4>${U.what}</h4><p>${termed(n.what)}</p>
-${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
+${n.code?.length ? `<h4>${U.code}</h4>${n.code.map(codeView).join('')}` : ''}${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
 ${inside.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inside.map((p) => partChip(id, p)).join('')}</div>` : ''}
 ${lupas.length ? `<h4>${U.lupaHead}</h4><div class="bp-chips">${lupas.map(([lid, m]) => `<button type="button" class="bp-chip bp-chip-lupa" data-lupa="${esc(lid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg><span>${esc(T(m.title))}</span></button>`).join('')}</div>` : ''}
 ${n.holds?.length ? `<h4>${U.holds}</h4><div class="bp-chips">${n.holds.map((c) => chip(c)).join('')}</div>` : ''}
 <h4>${U.not}</h4><p>${termed(n.not)}</p>
 ${facts(n, false).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
-${n.lessons?.length ? `<h4>${U.deeper}</h4>${n.lessons.map(lessonLink).join('')}` : ''}
+${n.link ? linkView(n.link) : ''}${n.lessons?.length ? `<h4>${U.deeper}</h4>${n.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.through}</h4>${passList(passes((s) => s.node === id))}</div>`;
   }
   // What a piece shows inside: a lane, a record, a table. The same card as a piece, with the

@@ -2,6 +2,14 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-27]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.0, kit sin cambios: Kafka Streams tiene su propio panorama, con siete recorridos en los que los tópicos y las tablas se llenan parada por parada, y el código de cada función tomado del kit. Se abre desde las lecciones 24 a 27, la portada, "Qué es Kafka Streams" y el panorama general. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma, todo opcional, lo que cambia en cada parada, barras en una tabla, el código de una función y enlaces a otra página; en los otros siete cursos las capturas siguieron iguales byte a byte, y lo registra el VALIDATION de cada uno. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide también el panorama de Streams.
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cuándo un tema merece un panorama propio, y cómo se muestra el código de una función.
+
 ## [2026-12-26]
 
 ### Agregado

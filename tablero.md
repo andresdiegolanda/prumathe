@@ -75,6 +75,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: el panorama de Kafka Streams (27/12)**: Kafka 2.22.0, kit sin cambios. Cambio mediano. Una sola pantalla con los tópicos, dos instancias, siete recorridos y el código de cada función. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: la lección 25, desde el problema (26/12)**: Kafka 2.21.0, kit sin cambios. Cambio mediano. Las tres escenas de estado, agregaciones y joins con dibujos nuevos, el código de las topologías a la vista en los laboratorios 25 y 27, y ocho términos en el glosario. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: una página que presenta Kafka Streams (26/12)**: Kafka 2.20.0, kit sin cambios. Cambio mediano. "Qué es Kafka Streams" se abre desde las lecciones 23 a 27, y la primera escena de la 24 parte del problema. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Lo que Kafka tenía y Spring no, y la guía de estilo (26/12)**: Spring desde cero 1.1.0, kit sin cambios. Cambio mediano. El cuadro que se mueve, el panorama desde cada lección, los términos en inglés y el largo de las opciones de los controles; lo decidido para todos los cursos quedó en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md). Detalle en [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md). **Andrés**

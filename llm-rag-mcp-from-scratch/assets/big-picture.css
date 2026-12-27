@@ -2063,3 +2063,96 @@ noscript .bp-noscript {
     display: none;
   }
 }
+
+/* What a stop changes: the table that has just changed, the bars of its amounts, and a piece or an
+   area that is not working. */
+.bp-table-new .bp-table-bg {
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+.bp-bar {
+  fill: var(--green);
+  opacity: 0.55;
+}
+.bp-node.bp-down {
+  opacity: 0.32;
+}
+.bp-zone.bp-down > rect {
+  stroke: var(--orange);
+  stroke-width: 2.5;
+}
+
+/* The code of a function, in the card of a piece and in the panel of a stop. */
+.bp-code {
+  margin: 0.7rem 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bp-code summary {
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  font-weight: 650;
+}
+.bp-code summary small {
+  margin-left: 0.6rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.bp-code pre {
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  background: #17332f;
+  color: #f3f6ee;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.bp-code pre code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+.bp-cl {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-indent: -3ch;
+  padding-left: 3ch;
+}
+.bp-ci1 {
+  padding-left: 5ch;
+}
+.bp-ci2 {
+  padding-left: 7ch;
+}
+.bp-ci3 {
+  padding-left: 9ch;
+}
+.bp-ci4 {
+  padding-left: 11ch;
+}
+.bp-ci5 {
+  padding-left: 13ch;
+}
+.bp-ci6 {
+  padding-left: 15ch;
+}
+.bp-ci7 {
+  padding-left: 17ch;
+}
+.bp-ci8 {
+  padding-left: 19ch;
+}
+.bp-code dl {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.65rem;
+}
+.bp-code dl div {
+  padding: 0.3rem 0;
+}
+.bp-code dt code {
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.bp-code dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.88rem;
+}

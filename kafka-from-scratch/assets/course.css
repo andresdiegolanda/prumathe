@@ -1641,6 +1641,16 @@ html[data-theme='projector'] .glossary-art svg {
     display: none;
   }
 }
+@media (max-width: 1200px) {
+  .picture-own {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  html[data-theme='reading'] .header-actions .picture-btn {
+    display: none;
+  }
+}
 @media (max-width: 1100px) {
   html[data-theme='projector'] .header-actions .picture-btn {
     display: none;

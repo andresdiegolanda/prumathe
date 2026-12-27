@@ -2,6 +2,16 @@
 
 What was run, on what, and what was not. A drawing is illustrative: what a lab claims is proved by its experiment. / Qué se corrió, sobre qué, y qué no. Un dibujo es ilustrativo: lo que afirma un laboratorio lo prueba su experimento.
 
+## Big picture engine, 27 December 2026 / Motor del panorama, 27 de diciembre de 2026
+
+The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course. Nothing changes to the eye, and the version of the course is the same.
+
+On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and the animations off, the big picture gave byte-identical screenshots: the overview in the four skins, two stops of each journey and three cards. `npm run check` passes.
+
+El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso. Nada cambia a la vista, y la versión del curso es la misma.
+
+En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: la portada en las cuatro apariencias, dos paradas de cada recorrido y tres fichas. `npm run check` pasa.
+
 ## 1.1.0, 26 December 2026 / 26 de diciembre de 2026
 
 The box of the animations moves, the big picture opens from every lesson, and four terms go back to English in the Spanish text: property, profile, propagation and auto-configuration, with their Spanish in the glossary. In 67 questions one wrong option is shorter. The kit does not change. / El cuadro de las animaciones se mueve, el panorama se abre desde cada lección, y cuatro términos vuelven al inglés en el texto en español: property, profile, propagation y auto-configuration, con su español en el glosario. En 67 preguntas una opción incorrecta es más corta. El kit no cambia.

@@ -477,3 +477,5 @@ window.KAFKA_CODE = {
 };
 /* The journey of the big picture that explains each lesson, and its first stop on it. */
 window.KAFKA_JOURNEY_OF = {"start":["C",1],"event-log":["A",10],"partitions":["A",5],"keys-order":["B",1],"producer":["A",4],"consumer-groups":["D",1],"offsets":["E",1],"consumer-loop":["F",3],"rebalances":["F",1],"replication":["G",1],"durability":["A",8],"errors-retries":["M",1],"retention":["I",1],"compaction":["J",1],"delivery":["K",1],"idempotence":["H",1],"transactions":["L",1],"connect":["Q",1],"connect-deploy":["Q",4],"cdc-outbox":["N",1],"streams":["O",1],"time-windows":["O",6],"admin-console":["P",2],"capstone":["L",9],"spring-java":["A",1]};
+/* The same for the lessons that have the big picture of Kafka Streams. */
+window.KAFKA_STREAMS_JOURNEY_OF = {"streams":["A",1],"streams-state":["B",1],"time-windows":["E",1],"streams-internals":["F",1]};

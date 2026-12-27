@@ -60,6 +60,9 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - Todo lo que nombra se explica a un paso, con algo que se ve: un dato, una línea de código, una tabla chica.
 - Cómo funciona una pieza por dentro va en una lupa. Si por ahí pasa un recorrido, el recorrido abre la lupa y las dos cuentan lo mismo.
 - **Se abre desde cualquier página del curso.** El botón está en el encabezado, abre otra pestaña y llega al recorrido que explica esa lección, en su primera parada. En una ventana angosta está adentro de "Curso". Ese lugar lo calcula el build con los datos del panorama.
+- **Una unidad con piezas que el panorama general no dibuja puede tener el suyo**, con el mismo motor: `streams-picture.html` en Kafka. Las lecciones de esa unidad abren ese, y los dos se enlazan.
+- **Lo que guardan las piezas cambia mientras se avanza**, si el tema es un proceso: una tabla que se llena se entiende antes que un texto que lo cuenta. En los datos: `state` en una parada.
+- **Cada función muestra su código en un bloque**, tomado del kit, corto, con una oración por cada parte que importa. En los datos: `code` en una pieza o en una parada.
 
 ## La navegación
 

@@ -1,5 +1,11 @@
 # Evidencia de validación
 
+## Motor del panorama, 27/12/2026
+
+El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso. Nada cambia a la vista, y la versión del curso es la misma.
+
+En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: la portada en las cuatro apariencias, dos paradas de cada recorrido y tres fichas. `npm run check` pasa.
+
 ## Versión 1.8.1, 24/12/2026
 
 Contestar una pregunta del control ya no manda el panel arriba: queda donde estaba, y la opción elegida conserva el foco. El foro publicado tenía un marco gris alrededor, porque la política de contenido no deja entrar la hoja de estilos de giscus; el curso lleva ahora esas reglas en su `assets/course.css`, y la política no cambia.
