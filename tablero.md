@@ -75,6 +75,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: "El viaje de un dato" (27/12)**: Kafka 2.24.0, kit sin cambios. Cambio mediano. La vista lógica del panorama de Streams, en una sola imagen. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: qué es físicamente cada caja del panorama de Streams (27/12)**: Kafka 2.23.0, kit sin cambios. Cambio mediano. Dos flechas corregidas, las funciones separadas del disco, y la escena vacía al entrar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: el panorama de Kafka Streams (27/12)**: Kafka 2.22.0, kit sin cambios. Cambio mediano. Una sola pantalla con los tópicos, dos instancias, siete recorridos y el código de cada función. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: la lección 25, desde el problema (26/12)**: Kafka 2.21.0, kit sin cambios. Cambio mediano. Las tres escenas de estado, agregaciones y joins con dibujos nuevos, el código de las topologías a la vista en los laboratorios 25 y 27, y ocho términos en el glosario. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**

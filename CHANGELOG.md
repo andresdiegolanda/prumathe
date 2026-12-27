@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.0, kit sin cambios: "El viaje de un dato", una imagen del panorama de Kafka Streams que muestra qué le pasa a un pedido desde los bytes del tópico hasta la respuesta en una página web. Se abre también desde "Qué es Kafka Streams". Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.0, kit sin cambios: Kafka Streams tiene su propio panorama, con siete recorridos en los que los tópicos y las tablas se llenan parada por parada, y el código de cada función tomado del kit. Se abre desde las lecciones 24 a 27, la portada, "Qué es Kafka Streams" y el panorama general. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - El motor del panorama suma, todo opcional, lo que cambia en cada parada, barras en una tabla, el código de una función y enlaces a otra página; en los otros siete cursos las capturas siguieron iguales byte a byte, y lo registra el VALIDATION de cada uno. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide también el panorama de Streams.
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cuándo un tema merece un panorama propio, y cómo se muestra el código de una función.

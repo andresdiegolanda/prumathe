@@ -97,6 +97,51 @@ window.BIG_PICTURE = (() => {
   };
   inst(1, 300, { read: inOut('63 31 3A…', 'c1:100'), join: inOut('o1 c1:100', 'o1 Ana 100'), group: inOut('o1 c1:100', 'c1 100'), sum: add('0', '50', 'c2 50'), store: st(['c2', '50']), api: ask(E, E) });
   inst(2, 534, { read: inOut('63 31 3A…', 'c1:200'), join: inOut('o3 c1:200', 'o3 Ana 200'), group: inOut('o3 c1:200', 'c1 200'), sum: add('100', '200', 'c1 300'), store: st(['c1', '300'], ['c3', '70']), api: ask(E, E) });
+  /* The journey of a datum: what happens to order o1 from the topic to a web page, with no partitions,
+     instances or disks. The data are the boxes and the functions are the arrows, the other way round than
+     in the scene. The customer reaches the page as c1 and not as Ana because this program adds up by key. */
+  const story = (en) => {
+    const t = (a, b) => (en ? a : b), X = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const text = (x, y, s, cls = '', anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${X(s)}</text>`;
+    const link = (id, name, body) => `<a href="#" data-piece="${id}" aria-label="${X(name)}">${body}</a>`;
+    const box = (x, y, w, h, cls = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="11" class="bp-st-box ${cls}"/>`;
+    const disk = (x, y, w, h) => `<path class="bp-st-disk" d="M${x} ${y + 9}V${y + h - 9}A${w / 2} 9 0 0 0 ${x + w} ${y + h - 9}V${y + 9}"/><ellipse class="bp-st-disk" cx="${x + w / 2}" cy="${y + 9}" rx="${w / 2}" ry="9"/>`;
+    const arrow = (x1, x2, y, cls = '') => `<path class="bp-st-line ${cls}" d="M${x1} ${y}H${x2 - 8}"/><path class="bp-st-head ${cls}" d="M${x2} ${y}l-11 -6v12z"/>`;
+    const at = (i) => i * 244, Y = 238, H = 126, mid = Y + H / 2;
+    const says = [
+      [t('In the topic', 'En el tópico'), t(['Order o1 as Kafka keeps it:', 'c1:100, in bytes.'], ['El pedido o1 como lo guarda', 'Kafka: c1:100, en bytes.'])],
+      [t('An order', 'Un pedido'), t(['Now the program understands it:', 'who ordered, and how much.'], ['Ahora el programa lo entiende:', 'quién pidió, y cuánto.'])],
+      [t('Of customer c1', 'Del cliente c1'), t(['Which order it was no longer', 'matters. Whose it is does.'], ['Ya no importa qué pedido era.', 'Importa de quién es.'])],
+      [t('Added up', 'Sumado'), t(['It joins the other order of c1,', 'the one of 200.'], ['Se junta con el otro pedido', 'de c1, el de 200.'])],
+      [t('Written down', 'Anotado'), t(['It stays, for the next order', 'and for whoever asks.'], ['Queda guardado, para el próximo', 'pedido y para quien pregunte.'])],
+      [t('On the page', 'En la página'), t(['Someone asks how much c1 has', 'spent, and gets the total.'], ['Alguien pregunta cuánto gastó', 'c1, y recibe el total.'])],
+    ];
+    const inside = [
+      (x) => link('orders', says[0][0], box(x, Y, 150, H) + ['63', '31', '3A', '31', '30', '30'].map((v, k) => `<rect x="${x + 14 + (k % 3) * 42}" y="${Y + 22 + Math.floor(k / 3) * 36}" width="38" height="30" rx="4" class="bp-st-cell"/>` + text(x + 33 + (k % 3) * 42, Y + 42 + Math.floor(k / 3) * 36, v, 'bp-st-mono', 'middle')).join('') + text(x + 75, Y + 112, 'bytes', 'bp-st-soft bp-st-small', 'middle')),
+      (x) => link('read1', says[1][0], box(x, Y, 150, H) + [[t('order', 'pedido'), 'o1'], [t('customer', 'cliente'), 'c1'], [t('amount', 'monto'), '100']].map(([k, v], i) => text(x + 16, Y + 38 + i * 30, k, 'bp-st-soft') + text(x + 134, Y + 38 + i * 30, v, 'bp-st-mono bp-st-strong', 'end')).join('')),
+      (x) => link('group1', says[2][0], box(x, Y, 150, H) + `<rect x="${x + 16}" y="${Y + 36}" width="50" height="38" rx="8" class="bp-st-cell"/>` + text(x + 41, Y + 64, 'c1', 'bp-st-big', 'middle') + text(x + 104, Y + 64, '100', 'bp-st-big', 'middle') + text(x + 41, Y + 98, t('key', 'clave'), 'bp-st-soft bp-st-small', 'middle') + text(x + 104, Y + 98, t('value', 'valor'), 'bp-st-soft bp-st-small', 'middle')),
+      (x) => link('sum2', says[3][0], box(x, Y, 150, H) + [['100', 26, ''], ['+ 200', 52, ''], ['300', 78, 'bp-st-strong']].map(([v, w, c], i) => text(x + 54, Y + 36 + i * 32 + (i === 2 ? 6 : 0), v, 'bp-st-mono ' + c, 'end') + `<rect x="${x + 62}" y="${Y + 24 + i * 32 + (i === 2 ? 6 : 0)}" width="${w}" height="15" rx="3" class="bp-st-bar"/>`).join('') + `<path class="bp-st-line bp-st-side" d="M${x + 14} ${Y + 82}H${x + 136}"/>`),
+      (x) => link('store2', says[4][0], disk(x, Y - 2, 150, H + 4) + `<rect x="${x + 16}" y="${Y + 34}" width="118" height="32" rx="5" class="bp-st-cell"/>` + text(x + 28, Y + 55, 'c1', 'bp-st-mono bp-st-strong') + text(x + 122, Y + 55, '300', 'bp-st-mono bp-st-strong', 'end') + text(x + 28, Y + 90, 'c3', 'bp-st-mono bp-st-soft') + text(x + 122, Y + 90, '70', 'bp-st-mono bp-st-soft', 'end')),
+      (x) => link('web', says[5][0], box(x, Y, 150, H, 'bp-st-end') + `<path class="bp-st-line bp-st-side" d="M${x} ${Y + 24}H${x + 150}"/>` + [0, 1, 2].map((k) => `<circle cx="${x + 16 + k * 13}" cy="${Y + 12}" r="4" class="bp-st-cell"/>`).join('') + text(x + 75, Y + 52, t('c1 has spent', 'c1 gastó'), '', 'middle') + text(x + 75, Y + 92, '300', 'bp-st-big', 'middle')),
+    ];
+    const does = [['read1', 'stream()', t(['turns it', 'into data'], ['lo convierte', 'en datos'])], ['group1', 'groupBy()', t(['changes', 'the key'], ['le cambia', 'la clave'])], ['sum2', 'aggregate()', t(['adds up'], ['suma'])], ['sum2', 'aggregate()', t(['keeps it'], ['lo guarda'])], ['api2', t('your endpoint', 'tu endpoint'), t(['answers'], ['contesta'])]];
+    let s = '';
+    inside.forEach((draw, i) => {
+      const x = at(i);
+      s += text(x, Y - 14, `${i + 1} · ${says[i][0]}`, 'bp-st-title') + draw(x) + says[i][1].map((l, k) => text(x, Y + H + 26 + k * 18, l)).join('');
+    });
+    does.forEach(([id, name, verb], i) => {
+      const a = at(i) + 156, z = at(i + 1) - 6, c = (a + z) / 2;
+      s += arrow(a, z, mid) + link(id, name, text(c, mid - 13, name, 'bp-st-fn' + (name.endsWith('()') ? ' bp-st-mono' : ''), 'middle')) + verb.map((l, k) => text(c, mid + 22 + k * 15, l, 'bp-st-soft bp-st-small', 'middle')).join('');
+    });
+    // The other way out of the same order: the name.
+    s += `<path class="bp-st-line bp-st-side" d="M345 ${Y}V108H482"/><path class="bp-st-head bp-st-side" d="M490 108l-11 -6v12z"/>`;
+    s += link('names1', t('Table of customers', 'Tabla de clientes'), disk(140, 76, 138, 64) + text(209, 118, 'c1 → Ana', 'bp-st-mono', 'middle')) + arrow(284, 340, 108, 'bp-st-side');
+    s += link('join1', 'join()', text(415, 95, 'join()', 'bp-st-fn bp-st-mono', 'middle')) + text(415, 130, t('adds the name', 'le pone el nombre'), 'bp-st-soft bp-st-small', 'middle');
+    s += text(496, 52, t('With its name', 'Con nombre'), 'bp-st-title') + link('enriched', t('Orders with name', 'Pedidos con nombre'), box(496, 64, 150, 88, 'bp-st-side') + text(571, 104, 'Ana', 'bp-st-big', 'middle') + text(571, 132, t('ordered 100', 'pidió 100'), '', 'middle'));
+    s += t(['The same order also goes out another way, with its name, to another topic.', 'It does not get to the page: this program adds up by c1, not by Ana.'], ['El mismo pedido sale también por otro lado, con el nombre, a otro tópico.', 'No llega a la página: este programa suma por c1, no por Ana.']).map((l, k) => text(666, 102 + k * 20, l)).join('');
+    return `<svg viewBox="-4 30 1428 392" role="group" aria-label="${t('The journey of a datum', 'El viaje de un dato')}">${s}</svg>`;
+  };
   const instanceIs = B('A Java process: your program running on a machine, with the Kafka Streams library inside.', 'Un proceso Java: tu programa corriendo en una máquina, con la biblioteca Kafka Streams adentro.');
   const diskZoneIs = B('A folder on the disk of the machine where this instance runs, the one of the state.dir setting.', 'Una carpeta en el disco de la máquina donde corre esta instancia, la de la configuración state.dir.');
   return {
@@ -152,6 +197,22 @@ window.BIG_PICTURE = (() => {
       T: { letter: 'T', color: 'c6', name: B('Total', 'Total'), what: B('How much a customer has spent so far.', 'Cuánto lleva gastado un cliente.'), from: B('aggregate().', 'aggregate().'), to: B('The state store, its changelog and the output.', 'El state store, su changelog y la salida.'), lessons: ['streams-state'] },
       N: { letter: 'N', color: 'c4', name: B('Name', 'Nombre'), what: B('The name of a customer.', 'El nombre de un cliente.'), from: B('The customers topic.', 'El tópico de clientes.'), to: B('The table of each instance, and the joined order.', 'La tabla de cada instancia, y el pedido unido.'), lessons: ['streams-state'] },
       Q: { letter: '?', color: 'c1', name: B('Question', 'Pregunta'), what: B('A question about a total, from outside.', 'Una pregunta por un total, desde afuera.'), from: B('A web page.', 'Una página web.'), to: B('Your endpoint, and the state store that has the customer.', 'Tu endpoint, y el state store que tiene al cliente.'), lessons: ['streams-state'] },
+    },
+    story: {
+      title: B('The journey of a datum', 'El viaje de un dato'),
+      why: B('Start here: what happens to an order, from the topic to a web page, in one image.', 'Empezá por acá: qué le pasa a un pedido, del tópico a una página web, en una sola imagen.'),
+      intro: B('An order arrives as bytes and ends up as an answer. The boxes are the datum, as it is at each moment; the arrows, who changes it.', 'Un pedido llega como bytes y termina siendo una respuesta. Las cajas son el dato, tal como está en cada momento; las flechas, quién lo cambia.'),
+      hint: B('Click a box or a function to see where it is in the big picture. The web page and the endpoint are not in the lab: there, the program prints its totals.', 'Hacé clic en una caja o en una función para ver dónde está en el panorama. La página web y el endpoint no están en el laboratorio: ahí, el programa imprime sus totales.'),
+      svg: { en: story(true), es: story(false) },
+      steps: [
+        B('In the topic: order o1 is bytes, 63 31 3A 31 30 30, which spell c1:100.', 'En el tópico: el pedido o1 son bytes, 63 31 3A 31 30 30, que se leen c1:100.'),
+        B('stream() turns it into data: order o1, customer c1, amount 100.', 'stream() lo convierte en datos: pedido o1, cliente c1, monto 100.'),
+        B('groupBy() changes its key: now it is 100, of c1.', 'groupBy() le cambia la clave: ahora es 100, de c1.'),
+        B('aggregate() adds it to the other order of c1: 100 and 200 are 300.', 'aggregate() lo suma con el otro pedido de c1: 100 y 200 son 300.'),
+        B('aggregate() keeps the total in the state store: c1, 300.', 'aggregate() guarda el total en el state store: c1, 300.'),
+        B('Your endpoint answers the web page: c1 has spent 300.', 'Tu endpoint le contesta a la página web: c1 gastó 300.'),
+        B('Apart, join() puts the name of the customer on the same order, Ana, and it goes out to another topic.', 'Aparte, join() le pone al mismo pedido el nombre del cliente, Ana, y sale a otro tópico.'),
+      ],
     },
     // With no journey, nothing has run yet.
     state: { ...empty, ...unnamed },

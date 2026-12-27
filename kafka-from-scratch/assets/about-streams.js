@@ -151,6 +151,7 @@ window.KAFKA_ABOUT_STREAMS = (() => {
         ['streams-internals', B('How the work is shared among several instances, and what to do with a record that cannot be read.', 'Cómo se reparte el trabajo entre varias instancias, y qué hacer con un mensaje que no se puede leer.')],
       ],
       start: B('Start with lesson', 'Empezá por la lección'),
+      story: B('The journey of a datum, in one image', 'El viaje de un dato, en una imagen'),
       picture: B('See it moving, in its big picture', 'Miralo en movimiento, en su panorama'),
       back: B('Back to the course', 'Volver al inicio'),
     },

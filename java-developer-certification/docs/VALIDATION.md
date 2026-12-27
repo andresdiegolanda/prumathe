@@ -6,11 +6,11 @@ Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versi
 
 ## Big picture engine, 27 December 2026 / Motor del panorama, 27 de diciembre de 2026
 
-The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is. Nothing changes to the eye, and the version of the course is the same.
+The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.
 
 On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and the animations off, the big picture gave byte-identical screenshots: the overview in the four skins, two stops of each journey and three cards. `npm run check` passes.
 
-El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso o decir qué es físicamente la pieza. Nada cambia a la vista, y la versión del curso es la misma.
+El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso o decir qué es físicamente la pieza; y el panorama puede abrir una imagen de lo que le pasa a un dato. Nada cambia a la vista, y la versión del curso es la misma.
 
 En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: la portada en las cuatro apariencias, dos paradas de cada recorrido y tres fichas. `npm run check` pasa.
 

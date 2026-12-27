@@ -355,6 +355,15 @@
       }
     };
     state(D.state, 'the scene');
+    if (D.story) {
+      for (const k of ['title', 'why', 'intro', 'hint']) text(D.story[k], 'story.' + k);
+      D.story.steps.forEach((s, i) => text(s, 'story step ' + (i + 1)));
+      for (const l of langs) {
+        const v = L(D.story.svg, l);
+        if (!/^<svg [^>]*viewBox="/.test(v) || / (?:style|id)=|<script|<foreignObject/i.test(v)) fail(`story: the ${l} drawing is not plain SVG`);
+        for (const [, id] of v.matchAll(/data-piece="([^"]+)"/g)) if (!nodes[id]) fail(`story: unknown piece ${id}`);
+      }
+    }
     const journeys = new Set();
     for (const j of D.journeys) {
       state(j.state, `journey ${j.id}`);
@@ -467,6 +476,7 @@
     };
     const items = Object.entries(D.items);
     let h = `<h2>${esc(L(D.title, lang))}</h2><p>${esc(L(D.subtitle, lang))}</p>${D.intro.map((p) => `<p>${esc(L(p, lang))}</p>`).join('')}`;
+    if (D.story) h += `<section><h3>${esc(L(D.story.title, lang))}</h3><p>${esc(L(D.story.intro, lang))}</p><ol>${D.story.steps.map((s) => `<li>${esc(L(s, lang))}</li>`).join('')}</ol></section>`;
     for (const j of D.journeys) {
       h += `<section class="bp-text-journey"><h3>${esc(j.id)} · ${esc(L(j.title, lang))}</h3><p>${esc(L(j.summary, lang))}</p><ol>`;
       for (const s of j.stops) {
@@ -711,7 +721,7 @@ ${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</
 <button type="button" class="btn" data-act="how">${U.howTo}</button>
 <label class="bp-skin"><span class="sr-only">${U.skin}</span><select data-skin aria-label="${U.skin}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${names[x]}</option>`).join('')}</select></label>${langs}</div></header>
 <div class="bp-main"><section class="bp-stage" aria-label="${esc(T(D.title))}">
-<nav class="bp-strip" aria-label="${U.journeys}"><span class="bp-strip-label">${U.journeys}</span><div class="bp-strip-list">${D.journeys.map((j, i) => `<button type="button" class="bp-jchip" data-journey="${i}" aria-label="${esc(j.id + ' · ' + T(j.title))}" title="${esc(j.id + ' · ' + T(j.title))}"><b>${esc(j.id)}</b><span>${esc(T(j.title))}</span></button>`).join('')}</div></nav>
+<nav class="bp-strip" aria-label="${U.journeys}">${D.story ? `<button type="button" class="btn bp-story-btn" data-act="story">${esc(T(D.story.title))}</button>` : ''}<span class="bp-strip-label">${U.journeys}</span><div class="bp-strip-list">${D.journeys.map((j, i) => `<button type="button" class="bp-jchip" data-journey="${i}" aria-label="${esc(j.id + ' · ' + T(j.title))}" title="${esc(j.id + ' · ' + T(j.title))}"><b>${esc(j.id)}</b><span>${esc(T(j.title))}</span></button>`).join('')}</div></nav>
 <div class="bp-view" tabindex="-1"><svg class="bp-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(T(D.title))}"></svg>
 <div class="bp-bubble" hidden></div>
 <svg class="bp-lupa-cone" aria-hidden="true"></svg><section class="bp-lupa" role="region" hidden></section>
@@ -1377,7 +1387,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   function overview() {
     const U = u(), [a, b] = D.journeys;
     return `${panelHead(esc(T(D.subtitle)), false)}<div class="bp-panel-body">
-<div class="bp-start">${a ? `<button type="button" class="btn primary" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
+${D.story ? `<div class="bp-start bp-start-story"><button type="button" class="btn primary" data-act="story">${esc(T(D.story.title))}</button><p class="bp-muted">${esc(T(D.story.why))}</p></div>` : ''}<div class="bp-start">${a ? `<button type="button" class="btn${D.story ? '' : ' primary'}" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
 <div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>${(D.links || []).map(linkView).join('')}
 <h3 class="bp-eyebrow">${U.journeys}</h3><ol class="bp-journeys">${D.journeys.map((j, i) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${j.stops.length} ${U.stops} · ${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>
 <h3 class="bp-eyebrow">${esc(T(D.config.itemsTable || D.config.items))}</h3>${itemsTable()}</div>`;
@@ -1769,8 +1779,9 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
   }
 
   /* Dialogs. */
-  function dialog(title, body) {
+  function dialog(title, body, wide = false) {
     const d = root.querySelector('.bp-dialog');
+    d.classList.toggle('bp-dialog-wide', wide);
     lastFocus = document.activeElement;
     d.querySelector('#bp-dialog-title').textContent = title;
     d.querySelector('.bp-dialog-body').innerHTML = body;
@@ -1802,11 +1813,19 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
     return `${D.config.itemsIntro ? `<p>${esc(T(D.config.itemsIntro))}</p>` : ''}<div class="bp-catalog">${ITEM_IDS.map((i) => { const it = ITEMS[i]; return `<article><h3><span class="bp-letter bp-${it.color}" aria-hidden="true">${esc(it.letter)}</span>${esc(T(it.name))}</h3><p>${esc(T(it.what))}</p><dl><dt>${U.comesFrom}</dt><dd>${esc(T(it.from))}</dd><dt>${U.endsUp}</dt><dd>${esc(T(it.to))}</dd>${it.lives?.length ? `<dt>${U.lives}</dt><dd>${livesList(it, false)}</dd>` : ''}</dl><button type="button" class="btn bp-small" data-item="${i}">${U.carriedIn} →</button></article>`; }).join('')}</div>`;
   }
 
+  /* The story, when the data has one: a single image of what happens to one datum, with no places in it.
+     Its links are the pieces of the scene where each step happens. */
+  function openStory() {
+    const s = D.story;
+    dialog(T(s.title), `<div class="bp-story"><p>${termed(s.intro)}</p><div class="bp-story-view">${T(s.svg)}</div><p class="bp-muted">${esc(T(s.hint))}</p></div>`, true);
+  }
+
   /* Events. */
   function bindUI() {
     root.addEventListener('click', (ev) => {
       const t = ev.target.closest('button, a');
       if (!t || !root.contains(t)) return;
+      if (t.closest('.bp-story')) ev.preventDefault();
       const dlg = root.querySelector('.bp-dialog');
       const inDialog = dlg.contains(t);
       if (t.dataset.term) { hideTerm(); return inDialog ? jumpTerm(t.dataset.term) : openTerm(t.dataset.term); }
@@ -1832,7 +1851,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       ({
         reset, next, prev, play: () => (S.playing ? stopPlay() : play()), first: () => { stopPlay(); goStop(0); },
         items: () => dialog(T(D.config.items), itemsDialog()), legend: () => dialog(u().legend, legend()),
-        how: () => dialog(u().howTo, howTo()), text: () => dialog(u().text, textVersion()), glossary: openGlossary,
+        how: () => dialog(u().howTo, howTo()), story: openStory, text: () => dialog(u().text, textVersion()), glossary: openGlossary,
         close: () => dlg.close(), held: toggleHeld, bubble: () => { S.bubble = false; bubble.hidden = true; },
         in: () => { S.fitted = false; moveCam(zoom(1.35), 200); }, out: () => { S.fitted = false; moveCam(zoom(1 / 1.35), 200); },
         fit: () => { S.fitted = true; moveCam(fitCam()); }, follow: toggleFollow,
@@ -1969,6 +1988,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       S.lupaKey = stopKey();
     }
     update();
+    if (D.story && query.get('story')) openStory();
     if (S.lupa) renderLupa();
     if (S.follow && stop()) { S.fitted = false; followTo(stop().node, 0); }
     if (document.fonts?.ready) document.fonts.ready.then(() => { const cam = S.cam; scene(); bindSceneAgain(); S.cam = cam; applyCam(); paint(); placeBubble(); });

@@ -4,7 +4,7 @@ Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and re
 
 ## Big picture engine, 27 December 2026
 
-The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is. Nothing changes to the eye, and the version of the course is the same.
+The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.
 
 On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and the animations off, the big picture gave byte-identical screenshots: the overview in the four skins, two stops of each journey and three cards. `npm run check` passes.
 

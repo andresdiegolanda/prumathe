@@ -230,7 +230,7 @@
       section(A.fits.title, cards(A.fits.items)) +
       section(A.misfits.title, `<p>${gloss(L(A.misfits.intro))}</p>` + table(A.misfits.headers, A.misfits.rows)) +
       section(A.keep.title, `<p>${gloss(L(A.keep.intro))}</p><ol class="about-questions">${A.keep.ideas.map((x) => `<li>${gloss(L(x))}</li>`).join('')}</ol>`) +
-      section(A.path.title, `<ul class="about-lessons">${lessons.map(([l, text]) => `<li><a href="${link(l)}">${number(l)} · ${e(L(l.title))}</a>${e(L(text))}</li>`).join('')}</ul><div class="home-actions"><a class="btn primary" href="${link(lessons[0][0])}">${e(L(A.path.start))} ${number(lessons[0][0])} <span aria-hidden="true">→</span></a><a class="btn" href="${pictureLink(true)}">${e(L(A.path.picture))}</a><a class="btn" href="${homeLink()}">${e(L(A.path.back))}</a></div>`) +
+      section(A.path.title, `<ul class="about-lessons">${lessons.map(([l, text]) => `<li><a href="${link(l)}">${number(l)} · ${e(L(l.title))}</a>${e(L(text))}</li>`).join('')}</ul><div class="home-actions"><a class="btn primary" href="${link(lessons[0][0])}">${e(L(A.path.start))} ${number(lessons[0][0])} <span aria-hidden="true">→</span></a><a class="btn" href="${pictureLink(true)}&story=1">${e(L(A.path.story))}</a><a class="btn" href="${pictureLink(true)}">${e(L(A.path.picture))}</a><a class="btn" href="${homeLink()}">${e(L(A.path.back))}</a></div>`) +
       section(A.sources.title, `<p>${e(L(A.sources.intro))} ${dateText(A.sources.checked)}.</p><ul>${A.sources.items.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${e(name)} ↗</a></li>`).join('')}</ul>`, 'about-sources')
     }</div></main>`;
   }
