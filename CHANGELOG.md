@@ -14,6 +14,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.2, kit sin cambios: los dibujos de las lecciones 24, 25 y 27 y el de "Qué es Kafka Streams" muestran por dónde va cada dato: la función lee y guarda en el state store, el resultado sale de la función, y la KTable es el nombre de esa tabla y no otra copia. Cada tarea está adentro de su hilo, con su store. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se dibujan una función y sus datos, y dos nombres de una misma cosa.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.23.0, kit sin cambios: en el panorama de Kafka Streams, un mensaje ilegible sale de `stream()` y no de `groupBy()`, y la página web llama a un endpoint de la aplicación y no al state store. Cada caja dice qué es físicamente, las funciones están separadas del disco de cada instancia, y sin recorrido la escena arranca vacía. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): un panorama dice qué es físicamente cada caja, separa código de datos y dibuja cada flecha por donde va de verdad.
 

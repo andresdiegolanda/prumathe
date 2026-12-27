@@ -27,6 +27,8 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 
 - **Un color, un papel**, igual en todas las lecciones y en el panorama, y la lección 00 lo explica.
 - Lo que está adentro de algo se dibuja adentro. Si una pieza crea a otra, hay una flecha que lo dice.
+- **Una función y sus datos llevan ida y vuelta**: una flecha de lo que lee y otra de lo que guarda. El resultado sale de la función, no de donde están guardados los datos.
+- **Dos nombres de una misma cosa no son dos cajas con una flecha**: se lee como una copia. Se dibuja la cosa una vez, con su otro nombre al lado y un signo igual.
 - Un dato lleva su tipo escrito en todas sus versiones, no solo en la que cambia.
 - La figura muestra el escenario del texto: la misma cantidad de piezas, los mismos nombres y los mismos valores.
 - Donde se pueda, el modelo deja cambiar un dato y muestra qué pasa. Los dos estados de un control se llaman por lo que hacen, y se ve cuál está puesto. Un cambio de quien lee no se deshace solo al reproducir la escena.

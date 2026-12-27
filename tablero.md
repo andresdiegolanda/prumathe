@@ -75,6 +75,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: los dibujos de las lecciones de Kafka Streams (27/12)**: Kafka 2.24.2, kit sin cambios. Cambio mediano. Las flechas entre funciones y state stores, la KTable como nombre y no como copia, y las tareas adentro de sus hilos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: "El viaje de un dato" (27/12)**: Kafka 2.24.0, kit sin cambios. Cambio mediano. La vista lógica del panorama de Streams, en una sola imagen. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: qué es físicamente cada caja del panorama de Streams (27/12)**: Kafka 2.23.0, kit sin cambios. Cambio mediano. Dos flechas corregidas, las funciones separadas del disco, y la escena vacía al entrar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: el panorama de Kafka Streams (27/12)**: Kafka 2.22.0, kit sin cambios. Cambio mediano. Una sola pantalla con los tópicos, dos instancias, siete recorridos y el código de cada función. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**

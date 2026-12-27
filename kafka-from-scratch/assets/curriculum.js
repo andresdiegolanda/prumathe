@@ -3502,17 +3502,17 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'Your Java application does it, with Kafka Streams inside. You write the steps that each record goes through, and that chain of steps is the topology. The broker runs none of them.',
             'Lo hace tu aplicación Java, con Kafka Streams adentro. Vos escribís los pasos por los que pasa cada mensaje, y esa cadena de pasos es la topología. El broker no ejecuta ninguno.',
-            { mark: ['op1', 'op2'], at: 'op1' },
+            { go: ['A', 's1', 'op1', 'purple'], mark: ['op1', 'op2', 'op3'] },
           ),
           M(
-            'A record with key A arrives and goes from one step to the next. Some steps look at a record and forget it, like filter or map: they are stateless.',
-            'Llega un mensaje con clave A y pasa de un paso al siguiente. Algunos pasos miran un mensaje y lo olvidan, como filter o map: son los que no tienen estado.',
-            { go: ['A', 's1', 'op1', 'purple'], mark: ['op2'] },
+            'Some steps look at a record and forget it, like filter or map: they are stateless. count() does remember: it reads the count of that key from the state store, adds one and saves it again: A → 2.',
+            'Algunos pasos miran un mensaje y lo olvidan, como filter o map: son los que no tienen estado. count() sí se acuerda: lee del state store la cuenta de esa clave, suma uno y la vuelve a guardar: A → 2.',
+            { go: ['A → 2', 'op2', 'store', 'green'], mark: ['store'] },
           ),
           M(
-            'groupByKey().count() does remember: it keeps a count for each key. Those counts read as a KTable, a table with the current value of each key: A → 2.',
-            'groupByKey().count() sí se acuerda: lleva una cuenta por clave. Esas cuentas se leen como una KTable, una tabla con el valor actual de cada clave: A → 2.',
-            { go: ['A → 2', 'store', 'table', 'purple'], mark: ['op2'] },
+            'In your code that table is called KTable. It is not another copy: the data stays in the state store. What comes out is each change: toStream() turns it into an event, and to() writes it to a topic.',
+            'En tu código, esa tabla se llama KTable. No es otra copia: los datos siguen en el state store. Lo que sale es cada cambio: toStream() lo convierte en un evento, y to() lo escribe en un tópico.',
+            { go: ['A → 2', 'op2', 'op3', 'blue'], mark: ['table', 'out'] },
           ),
           M(
             'Topics hold bytes. The Serdes, a serializer with its deserializer, say how to turn into bytes, and back, each key and each value that the topology reads or writes.',
@@ -3559,7 +3559,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'Before grouping, the records go through a repartition topic, so that each new key lands in its partition, and are read back.',
             'Antes de agrupar, los mensajes pasan por un repartition topic, para que cada clave nueva caiga en su partición, y se vuelven a leer.',
-            { go: ['c1', 'op1', 'repartition'], mark: ['repartition'] },
+            { go: ['c1', 'op1', 'rp0'], mark: ['repartition'] },
           ),
           M(
             'The partitions decide how many tasks can work in parallel. The lab runs a real count with exactly_once_v2 and a named store: look at its topology and its internal topics, not only at its output.',
@@ -3651,13 +3651,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['c1 · 100', 'group', 're0', 'orange'], mark: ['re0', 're2'] },
           ),
           M(
-            'Then it adds. aggregate starts at 0, which is its initializer: c1 goes to 100, and then to 300.',
-            'Después suma. aggregate arranca en 0, que es su initializer: c1 pasa a 100, y después a 300.',
-            { go: ['c1 · 200', 're2', 'agg', 'purple'] },
+            'Then it adds. aggregate starts at 0, which is its initializer: c1 goes to 100, and then to 300. Each new total goes out to the topic of totals.',
+            'Después suma. aggregate arranca en 0, que es su initializer: c1 pasa a 100, y después a 300. Cada total nuevo sale al tópico de totales.',
+            { go: ['c1 · 200', 're2', 'agg', 'purple'], mark: ['totals'] },
           ),
           M(
-            'The totals stay in a state store, on the disk of your application. Each change also goes to a changelog, in case another machine has to rebuild it.',
-            'Los totales quedan en un state store, en el disco de tu aplicación. Cada cambio va también a un changelog, por si otra máquina lo tiene que rehacer.',
+            'The totals stay in a state store, on the disk of your application: aggregate reads the one of c1 there and saves the new one. Each change also goes to a changelog, in case another machine has to rebuild it.',
+            'Los totales quedan en un state store, en el disco de tu aplicación: aggregate lee ahí el de c1 y guarda el nuevo. Cada cambio va también a un changelog, por si otra máquina lo tiene que rehacer.',
             { go: ['c1 → 300', 'store', 'changelog', 'green'], mark: ['store'] },
           ),
           M(
@@ -3672,8 +3672,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Three joins, three rules', 'Tres joins, tres reglas'),
         [
           M(
-            'The order says c1, and you want it to say Ana. A join completes a record with another one: here, each order looks up its customer in a table.',
-            'El pedido dice c1, y vos querés que diga Ana. Un join completa un mensaje con otro: acá, cada pedido busca a su cliente en una tabla.',
+            'The order says c1, and you want it to say Ana. A join completes a record with another one: here, each order looks up its customer in a table, and a new order comes out, with the name.',
+            'El pedido dice c1, y vos querés que diga Ana. Un join completa un mensaje con otro: acá, cada pedido busca a su cliente en una tabla, y sale un pedido nuevo, con el nombre.',
             { go: ['o1 · c1', 'bo0', 'join2', 'purple'], mark: ['table2'] },
           ),
           M(
@@ -3708,9 +3708,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['c2?', 'code', 'store', 'blue'] },
           ),
           M(
-            'It is read only: the state store changes only through the topology.',
-            'Es de solo lectura: el state store cambia solo a través de la topología.',
-            { mark: ['store'], at: 'store' },
+            'It is read only: the state store changes only through the topology, here aggregate.',
+            'Es de solo lectura: el state store cambia solo a través de la topología, acá aggregate.',
+            { mark: ['store', 'agg'], at: 'agg' },
           ),
           M(
             'Now it wants the total of c1. Instance A does not have it: the orders of c1 are in P2, which instance B reads, so the total is there.',
@@ -3940,17 +3940,17 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'The input has three partitions, so Kafka Streams creates three tasks: 0_0, 0_1 and 0_2. Each task owns its partition and its state store.',
             'La entrada tiene tres particiones, así que Kafka Streams crea tres tareas: 0_0, 0_1 y 0_2. Cada tarea es dueña de su partición y de su state store.',
-            { mark: ['task0', 'task1', 'task2'], at: 'task1' },
+            { mark: ['task0', 'store0', 'task1', 'store1', 'task2', 'store2'], at: 'task1' },
           ),
           M(
-            'Stream threads run the tasks; num.stream.threads sets how many each instance has. Here the two boxes on the right are threads: thread 1 takes 0_0 and 0_2, thread 2 takes 0_1.',
-            'Los hilos de Streams corren las tareas; num.stream.threads dice cuántos tiene cada instancia. Acá los dos recuadros de la derecha son hilos: el hilo 1 toma 0_0 y 0_2, el hilo 2 toma 0_1.',
-            { go: ['0_0', 'task0', 'thread0', 'blue'], mark: ['thread1'] },
+            'Stream threads run the tasks; num.stream.threads sets how many each instance has. Here each strip is a thread: thread 1 runs 0_0 and 0_2, and thread 2 runs 0_1.',
+            'Los hilos de Streams corren las tareas; num.stream.threads dice cuántos tiene cada instancia. Acá cada franja es un hilo: el hilo 1 corre 0_0 y 0_2, y el hilo 2 corre 0_1.',
+            { mark: ['thread0', 'thread1'], at: 'thread0' },
           ),
           M(
             'More threads or more instances share those same three tasks and never create new ones: a fourth thread would have nothing to do.',
             'Más hilos o más instancias se reparten esas mismas tres tareas y nunca crean nuevas: un cuarto hilo no tendría nada que hacer.',
-            { add: [['card', 352, 260, 372, 40, B('Thread 4 · no task', 'Hilo 4 · sin tarea'), '', 'red']], at: [538, 280] },
+            { add: [['card', 34, 366, 692, 46, B('Thread 4 · no task', 'Hilo 4 · sin tarea'), '', 'red']], at: [380, 389] },
           ),
         ],
         B('The partitions set how much can run at the same time; more threads do not raise it.', 'Las particiones ponen el máximo que puede correr a la vez; más hilos no lo suben.'),
@@ -3961,17 +3961,17 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'A second instance joins, and task 0_2 moves to it.',
             'Entra una segunda instancia, y la tarea 0_2 pasa a ella.',
-            { go: ['0_2', 'task2', 'instB', 'blue'], mark: ['instB'] },
+            { go: ['0_2', 'thread0', 'task2', 'blue'], mark: ['task2'] },
           ),
           M(
             'There its store has to be rebuilt, by replaying the changelog topic, and that takes time.',
             'Ahí su store se tiene que reconstruir, repasando el tópico changelog, y eso lleva tiempo.',
-            { mark: ['task2'], at: [538, 410] },
+            { go: [B('restore', 'restaurar'), 'changelog', 'store2', 'green'], mark: ['store2'] },
           ),
           M(
             'With num.standby.replicas=1, B was already keeping an up to date copy of that store, a standby, so the move is quick: Streams prefers the instance that holds the standby.',
             'Con num.standby.replicas=1, B ya tenía una copia al día de ese store, un standby, así que el cambio es rápido: Streams prefiere la instancia que tiene el standby.',
-            { mark: ['instB'], at: 'instB' },
+            { mark: ['store2'], at: 'store2' },
           ),
         ],
         B('A copy kept ready uses disk and network, and in return you recover faster.', 'Una copia siempre lista ocupa disco y red, y a cambio te recuperás más rápido.'),
@@ -3982,23 +3982,23 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'A record in P0 cannot be read: not-a-number, where a number should be.',
             'Un mensaje de P0 no se puede leer: not-a-number, donde debería haber un número.',
-            { go: ['not-a-number', 'g0-1', 'thread0', 'red'] },
+            { go: ['not-a-number', 'g0-1', 'task0', 'red'] },
           ),
           M(
             'deserialization.exception.handler decides: by default the application stops; LogAndContinueExceptionHandler skips the record and goes on.',
             'Decide deserialization.exception.handler: por defecto la aplicación se detiene; LogAndContinueExceptionHandler saltea el mensaje y sigue.',
-            { add: [['cross', 700, 142]], at: 'thread0' },
+            { add: [['cross', 131, 272]], at: 'task0' },
           ),
           M(
             'processing.exception.handler and production.exception.handler cover your own code and the writes. errors.dead.letter.queue.topic.name copies the bad record to a topic, so skipping it leaves a trace.',
             'processing.exception.handler y production.exception.handler cubren tu propio código y las escrituras. errors.dead.letter.queue.topic.name copia el mensaje malo a un tópico, así saltearlo deja un rastro.',
-            { go: ['not-a-number', 'thread0', 'dlq'], mark: ['dlq'] },
+            { go: ['not-a-number', 'task0', 'dlq'], mark: ['dlq'] },
           ),
         ],
         B('Skipping a record is a decision: keep it somewhere, so that you can look at it later.', 'Saltear un mensaje es una decisión: guardalo en algún lado, para poder mirarlo después.'),
       ),
     ],
-    B('Change the number of stream threads. Three partitions make three tasks: a fourth thread has nothing to do.', 'Cambiá la cantidad de hilos. Tres particiones hacen tres tareas: un cuarto hilo no tiene nada que hacer.'),
+    B('In the first scene, change the number of stream threads. Three partitions make three tasks: a fourth thread has nothing to do.', 'En la primera escena, cambiá la cantidad de hilos. Tres particiones hacen tres tareas: un cuarto hilo no tiene nada que hacer.'),
     [
       Q(
         B('A Streams application reads one topic with three partitions and runs four instances with one thread each. How many instances process records?', 'Una aplicación Streams lee un tópico con tres particiones y corre cuatro instancias con un hilo cada una. ¿Cuántas instancias procesan mensajes?'),
@@ -5902,5 +5902,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.24.1', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.24.2', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();
