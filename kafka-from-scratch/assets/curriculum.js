@@ -4343,10 +4343,10 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     'monitoring',
   );
 
-  // 30 Looking is not touching
+  // 30 Kafbat UI: looking is not touching
   add(
     'admin-console',
-    B('Looking is not touching', 'Mirar no es tocar'),
+    B('Kafbat UI: looking is not touching', 'Kafbat UI: mirar no es tocar'),
     B('A team console shows the cluster; permissions decide what can change.', 'Una consola de equipo muestra el clúster; los permisos deciden qué puede cambiar.'),
     'admin-ui',
     [
@@ -5902,5 +5902,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.24.2', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.24.3', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

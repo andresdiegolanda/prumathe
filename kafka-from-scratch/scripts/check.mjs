@@ -464,12 +464,16 @@ for (const name of ['index.html', 'visor.css', 'visor.js', 'favicon.svg']) {
   const text = fs.readFileSync(path.join(visorDir, name), 'utf8');
   assert.ok(!DASHES.test(text), 'visor ' + name + ' contains an en or em dash');
 }
+// Titles changed in the lessons after this kit came out: its viewer still has the ones before, until the
+// next kit, which takes the new ones and empties this list.
+const KIT_TITLES = { 30: { en: 'Looking is not touching', es: 'Mirar no es tocar' } };
+assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.3.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
 const visorTable = JSON.parse(visorJs.match(/const LESSONS = (\{.*?\});/)[1]);
 const expectedTable = {};
 for (const l of lessons)
   for (const s of l.lab) {
     const m = /lab prepare (\d+)/.exec(s.command || '');
-    if (m) expectedTable[m[1]] = [String(l.id).padStart(2, '0'), l.title.en, l.title.es];
+    if (m) expectedTable[m[1]] = [String(l.id).padStart(2, '0'), (KIT_TITLES[l.id] || l.title).en, (KIT_TITLES[l.id] || l.title).es];
   }
 assert.deepEqual(visorTable, expectedTable, 'visor.js LESSONS disagrees with the curriculum');
 // The lessons its texts point to are named by slug in one table, never by number in a sentence.

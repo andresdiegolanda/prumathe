@@ -4,6 +4,12 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.24.3 and kit 3.3.0, 27 December 2026 / 2.24.3 y kit 3.3.0, 27 de diciembre de 2026
+
+Lesson 30 is now called "Kafbat UI: looking is not touching", so its title names the tool that it shows. The live viewer of kit 3.3.0 still shows the title before; `scripts/check.mjs` allows that difference only until the next kit. On Windows 11 with Chrome, the title was measured in the heading of its lesson and in the side column, in the four skins, the two languages and three widths. `npm run build` and `npm run check` pass. The labs did not run: the change does not touch the kit.
+
+La lección 30 pasa a llamarse "Kafbat UI: mirar no es tocar", así su título nombra la herramienta que muestra. El visor en vivo del kit 3.3.0 sigue mostrando el título anterior; `scripts/check.mjs` admite esa diferencia solo hasta el próximo kit. En Windows 11 con Chrome, el título se midió en el encabezado de su lección y en la columna, en las cuatro apariencias, los dos idiomas y tres anchos. `npm run build` y `npm run check` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.24.2 and kit 3.3.0, 27 December 2026 / 2.24.2 y kit 3.3.0, 27 de diciembre de 2026
 
 The drawings of the Kafka Streams lessons were reviewed arrow by arrow. In lesson 24, an arrow took the counts from the state store to a KTable, as if they were copied; now count() reads and saves in the state store, KTable is shown as the name of that table in the code, and the changes go out through toStream() to the output topic, which was missing. Its third scene counts by customer, as its text says. In lesson 25 and in the page "What Kafka Streams is", the total comes out of aggregate(), not of the state store; each join shows what it looks up, what it gets and what comes out; and the third scene shows that only the topology writes the state store. In lesson 27, each task is inside its thread with its store, and the second scene shows the changelog. In lesson 26 only words change: grace period, as in its text.

@@ -21,6 +21,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Cambiado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.3, kit sin cambios: la lección 30 pasa a llamarse "Kafbat UI: mirar no es tocar". El visor del laboratorio toma el título nuevo con el próximo kit. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.1, kit sin cambios: la unidad 6 pasa a llamarse "La biblioteca Kafka Streams". Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-12-26]
