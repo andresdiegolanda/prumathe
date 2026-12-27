@@ -2169,6 +2169,20 @@ noscript .bp-noscript {
 .bp-story > p {
   margin: 0 0 10px;
 }
+.bp-story > .bp-muted {
+  margin: 12px 0 0;
+}
+.bp-story-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bp-story-tabs .on {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-green);
+}
 .bp-story-view {
   overflow-x: auto;
 }
@@ -2177,6 +2191,11 @@ noscript .bp-noscript {
   width: 100%;
   min-width: 940px;
   height: auto;
+}
+@media (min-width: 1200px) {
+  .bp-story svg {
+    max-height: calc(100dvh - 20.5rem);
+  }
 }
 .bp-story text {
   fill: var(--ink);

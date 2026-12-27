@@ -356,13 +356,17 @@
     };
     state(D.state, 'the scene');
     if (D.story) {
-      for (const k of ['title', 'why', 'intro', 'hint']) text(D.story[k], 'story.' + k);
-      D.story.steps.forEach((s, i) => text(s, 'story step ' + (i + 1)));
-      for (const l of langs) {
-        const v = L(D.story.svg, l);
-        if (!/^<svg [^>]*viewBox="/.test(v) || / (?:style|id)=|<script|<foreignObject/i.test(v)) fail(`story: the ${l} drawing is not plain SVG`);
-        for (const [, id] of v.matchAll(/data-piece="([^"]+)"/g)) if (!nodes[id]) fail(`story: unknown piece ${id}`);
-      }
+      for (const k of ['title', 'why']) text(D.story[k], 'story.' + k);
+      D.story.views.forEach((x, i) => {
+        const where = 'story ' + (i + 1);
+        for (const k of ['name', 'intro', 'hint']) text(x[k], `${where}.${k}`);
+        x.steps.forEach((s, k) => text(s, `${where} step ${k + 1}`));
+        for (const l of langs) {
+          const v = L(x.svg, l);
+          if (!/^<svg [^>]*viewBox="/.test(v) || / (?:style|id)=|<script|<foreignObject/i.test(v)) fail(`${where}: the ${l} drawing is not plain SVG`);
+          for (const [, id] of v.matchAll(/data-piece="([^"]+)"/g)) if (!nodes[id]) fail(`${where}: unknown piece ${id}`);
+        }
+      });
     }
     const journeys = new Set();
     for (const j of D.journeys) {
@@ -476,7 +480,7 @@
     };
     const items = Object.entries(D.items);
     let h = `<h2>${esc(L(D.title, lang))}</h2><p>${esc(L(D.subtitle, lang))}</p>${D.intro.map((p) => `<p>${esc(L(p, lang))}</p>`).join('')}`;
-    if (D.story) h += `<section><h3>${esc(L(D.story.title, lang))}</h3><p>${esc(L(D.story.intro, lang))}</p><ol>${D.story.steps.map((s) => `<li>${esc(L(s, lang))}</li>`).join('')}</ol></section>`;
+    if (D.story) h += `<section><h3>${esc(L(D.story.title, lang))}</h3>${D.story.views.map((v) => `<h4>${esc(L(v.name, lang))}</h4><p>${esc(L(v.intro, lang))}</p><ol>${v.steps.map((s) => `<li>${esc(L(s, lang))}</li>`).join('')}</ol>`).join('')}</section>`;
     for (const j of D.journeys) {
       h += `<section class="bp-text-journey"><h3>${esc(j.id)} · ${esc(L(j.title, lang))}</h3><p>${esc(L(j.summary, lang))}</p><ol>`;
       for (const s of j.stops) {
@@ -1813,11 +1817,12 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
     return `${D.config.itemsIntro ? `<p>${esc(T(D.config.itemsIntro))}</p>` : ''}<div class="bp-catalog">${ITEM_IDS.map((i) => { const it = ITEMS[i]; return `<article><h3><span class="bp-letter bp-${it.color}" aria-hidden="true">${esc(it.letter)}</span>${esc(T(it.name))}</h3><p>${esc(T(it.what))}</p><dl><dt>${U.comesFrom}</dt><dd>${esc(T(it.from))}</dd><dt>${U.endsUp}</dt><dd>${esc(T(it.to))}</dd>${it.lives?.length ? `<dt>${U.lives}</dt><dd>${livesList(it, false)}</dd>` : ''}</dl><button type="button" class="btn bp-small" data-item="${i}">${U.carriedIn} →</button></article>`; }).join('')}</div>`;
   }
 
-  /* The story, when the data has one: a single image of what happens to one datum, with no places in it.
-     Its links are the pieces of the scene where each step happens. */
-  function openStory() {
-    const s = D.story;
-    dialog(T(s.title), `<div class="bp-story"><p>${termed(s.intro)}</p><div class="bp-story-view">${T(s.svg)}</div><p class="bp-muted">${esc(T(s.hint))}</p></div>`, true);
+  /* The story, when the data has one: images of what happens to one datum, with no places in them, one
+     for each thing that comes out. Their links are the pieces of the scene where each step happens. */
+  function openStory(k = 0) {
+    const s = D.story, v = s.views[k] || s.views[0];
+    const tabs = s.views.length > 1 ? `<div class="bp-story-tabs" role="group" aria-label="${esc(T(s.title))}">${s.views.map((x) => `<button type="button" class="btn${x === v ? ' on' : ''}" data-story="${s.views.indexOf(x)}" aria-pressed="${x === v}">${esc(T(x.name))}</button>`).join('')}</div>` : '';
+    dialog(T(s.title), `<div class="bp-story">${tabs}<p>${termed(v.intro)}</p><div class="bp-story-view">${T(v.svg)}</div><p class="bp-muted">${esc(T(v.hint))}</p></div>`, true);
   }
 
   /* Events. */
@@ -1826,6 +1831,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       const t = ev.target.closest('button, a');
       if (!t || !root.contains(t)) return;
       if (t.closest('.bp-story')) ev.preventDefault();
+      if (t.dataset.story !== undefined) { const back = lastFocus; openStory(Number(t.dataset.story)); lastFocus = back; root.querySelector(`[data-story="${t.dataset.story}"]`).focus(); return; }
       const dlg = root.querySelector('.bp-dialog');
       const inDialog = dlg.contains(t);
       if (t.dataset.term) { hideTerm(); return inDialog ? jumpTerm(t.dataset.term) : openTerm(t.dataset.term); }
@@ -1851,7 +1857,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       ({
         reset, next, prev, play: () => (S.playing ? stopPlay() : play()), first: () => { stopPlay(); goStop(0); },
         items: () => dialog(T(D.config.items), itemsDialog()), legend: () => dialog(u().legend, legend()),
-        how: () => dialog(u().howTo, howTo()), story: openStory, text: () => dialog(u().text, textVersion()), glossary: openGlossary,
+        how: () => dialog(u().howTo, howTo()), story: () => openStory(), text: () => dialog(u().text, textVersion()), glossary: openGlossary,
         close: () => dlg.close(), held: toggleHeld, bubble: () => { S.bubble = false; bubble.hidden = true; },
         in: () => { S.fitted = false; moveCam(zoom(1.35), 200); }, out: () => { S.fitted = false; moveCam(zoom(1 / 1.35), 200); },
         fit: () => { S.fitted = true; moveCam(fitCam()); }, follow: toggleFollow,
@@ -1988,7 +1994,7 @@ ${D.tags ? `<h3>${U.tags}</h3><dl>${Object.keys(D.tags).map((k) => `<dt>${tagBad
       S.lupaKey = stopKey();
     }
     update();
-    if (D.story && query.get('story')) openStory();
+    if (D.story && query.get('story')) openStory(Number(query.get('story')) - 1);
     if (S.lupa) renderLupa();
     if (S.follow && stop()) { S.fitted = false; followTo(stop().node, 0); }
     if (document.fonts?.ready) document.fonts.ready.then(() => { const cam = S.cam; scene(); bindSceneAgain(); S.cam = cam; applyCam(); paint(); placeBubble(); });

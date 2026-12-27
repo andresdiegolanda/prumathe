@@ -67,7 +67,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Lo que corre y lo que se guarda no se dibujan igual**: las funciones son cajas, los datos en disco son cilindros, en su propia zona.
 - **Cada flecha va por donde va de verdad la llamada o el dato.** Un atajo, como una página que lee un archivo ajeno, enseña algo falso. Antes de dibujarla: quién llama a quién, y qué ya pasó cuando llega.
 - **Al entrar sin recorrido, la escena muestra el punto de partida**, no el final.
-- **Dónde está cada cosa y qué le pasa al dato son dos dibujos.** El panorama contesta lo primero; si el tema transforma datos, una imagen aparte sigue uno solo de punta a punta, con el dato en las cajas y las funciones en las flechas, y se ofrece antes que el panorama. En los datos: `story`.
+- **Dónde está cada cosa y qué le pasa al dato son dos dibujos.** El panorama contesta lo primero; si el tema transforma datos, una imagen aparte sigue uno solo de punta a punta, con el dato en las cajas y las funciones en las flechas, y se ofrece antes que el panorama. Cada imagen cuenta un solo resultado: el segundo va en otra. En los datos: `story`.
 
 ## La navegación
 

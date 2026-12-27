@@ -4,6 +4,16 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.24.1 and kit 3.3.0, 27 December 2026 / 2.24.1 y kit 3.3.0, 27 de diciembre de 2026
+
+"The journey of a datum" is now two images, one for each result of the program of the lab, chosen with two buttons. "How much c1 has spent" follows order o3 and shows the two trips of aggregate(): it reads from the state store what the customer had and keeps the new total. "Who ordered" shows where the name comes from, the topic of customers and its copy on the disk, and where the order with a name goes, another topic, for whoever reads it. Before, the second result was a branch of the first one.
+
+On Windows 11 with Chrome: the two images in the four skins, the two languages and five widths, with every text measured inside the drawing, inside its box and against the others, and no scroll from 1366 by 650 px on; their 21 links, each one to its piece, also from the keyboard; and the two buttons. The big pictures of the other seven courses were compared again with the engine of the last commit, 245 pairs of screenshots: all equal byte by byte. `npm run build`, `npm run check` and `node scripts/test-visual.mjs kafka-from-scratch` pass. The labs did not run: the change does not touch the kit.
+
+"El viaje de un dato" pasa a ser dos imágenes, una por cada resultado del programa del laboratorio, que se eligen con dos botones. "Cuánto gastó c1" sigue al pedido o3 y muestra la ida y vuelta de aggregate(): lee del state store lo que tenía el cliente y guarda el total nuevo. "Quién pidió" muestra de dónde sale el nombre, el tópico de clientes y su copia en el disco, y adónde va el pedido con nombre, a otro tópico, para quien lo lea. Antes, el segundo resultado era una rama del primero.
+
+En Windows 11 con Chrome: las dos imágenes en las cuatro apariencias, los dos idiomas y cinco anchos, con cada texto medido adentro del dibujo, adentro de su caja y contra los demás, y sin scroll desde 1366 por 650 px; sus 21 enlaces, cada uno a su pieza, también con el teclado; y los dos botones. Los panoramas de los otros siete cursos se compararon otra vez con el motor del último commit, 245 pares de capturas: todos iguales byte a byte. `npm run build`, `npm run check` y `node scripts/test-visual.mjs kafka-from-scratch` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.24.0 and kit 3.3.0, 27 December 2026 / 2.24.0 y kit 3.3.0, 27 de diciembre de 2026
 
 The big picture of Kafka Streams opens an image, "The journey of a datum": what happens to order o1 from the bytes in the topic to the answer on a web page, with no partitions, instances or disks. In it the boxes are the datum and the arrows are the functions. Each one leads to its piece in the scene. It opens from the first button of the picture, from its first panel and from the page "What Kafka Streams is". The name of the customer goes out another way, because the program of the lab adds up by key; the image says so, and that the web page and the endpoint are not in the lab.
