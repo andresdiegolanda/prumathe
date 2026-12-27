@@ -248,10 +248,10 @@
     ];
     D["rekey"] = [3,
       ["Los pedidos vienen por número de pedido. Querés contarlos por cliente.", "Orders come by order number. You want to count them by customer.", { t0: L(40, 30, 240, 60), t1: L(40, 120, 240, 60), n0: X(160, 24, TASK(0)), n1: X(160, 114, TASK(1)), r0: R(60, 47, ["pedido 1", "order 1"], "", 90), r1: R(60, 137, ["pedido 2", "order 2"], "", 90) }],
-      ["Les cambiás la clave. Los dos son de Ana, pero están en tareas distintas.", "You change their key. Both are Ana's, but they are in different tasks.", { r0: R(60, 47, "Ana", "hot", 90), r1: R(60, 137, "Ana", "hot", 90) }],
+      ["Les cambiás la clave. Los dos son de Ana, pero cambiar la clave no los mueve: siguen en tareas distintas.", "You change their key. Both are Ana's, but a new key does not move them: they are still in different tasks.", { r0: R(60, 47, "Ana", "hot", 90), r1: R(60, 137, "Ana", "hot", 90) }],
       ["Cada tarea cuenta lo suyo: uno y uno, en vez de dos. ¿Qué tiene que pasar antes de contar?", "Each task counts its own: one and one, instead of two. What has to happen before counting?", { q: X(460, 110, "?", "big hot") }],
       ["Que pasen por un repartition topic: cada clave nueva va a su partición, y las dos Ana a la misma tarea.", "They go through a repartition topic: each new key goes to its partition, and both Anas to the same task.", { q: X(460, 40, ["repartition topic", "repartition topic"], "ok"), l: L(350, 60, 250, 60, "ok"), r0: R(370, 77, "Ana", "ok", 90), r1: R(470, 77, "Ana", "ok", 90) }],
-      ["mapValues() no toca la clave, así que no necesita ese paso.", "mapValues() does not touch the key, so it does not need that step.", { z: X(475, 160, ["mapValues(): sin reparto", "mapValues(): no repartition"], "") }],
+      ["filter() y mapValues() no tocan la clave, así que no necesitan ese paso.", "filter() and mapValues() do not touch the key, so they do not need that step.", { z: X(475, 160, ["mapValues(): no hace falta", "mapValues(): not needed"], "") }],
     ];
     D["join-triggers"] = [3,
       ["Dos streams: pedidos y pagos. Llega un pedido; su pago puede llegar en un segundo, mañana o nunca.", "Two streams: orders and payments. An order arrives; its payment may arrive in a second, tomorrow or never.", { a: B(40, 40, 180, 50, ["pedidos", "orders"], "hot", ["stream", "stream"]), b: B(40, 130, 180, 50, ["pagos", "payments"], "", ["stream", "stream"]), j: B(400, 85, 180, 50, ["¿espera?", "does it wait?"], "gold"), x: A(225, 65, 394, 100), y: A(225, 155, 394, 120) }],

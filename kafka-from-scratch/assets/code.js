@@ -4,8 +4,8 @@ window.KAFKA_CODE = {
  "lab:cluster": {
   "file": "labs/src/main/java/course/Topics.java",
   "name": "cluster",
-  "from": 226,
-  "to": 232,
+  "from": 228,
+  "to": 234,
   "lang": "java",
   "text": "/** Who answers: the ID of the cluster and the brokers that the bootstrap address leads to. */\nstatic void cluster() throws Exception {\n  try (Admin a = admin()) {\n    System.out.println(\"CLUSTER \" + a.describeCluster().clusterId().get(30, TimeUnit.SECONDS));\n    System.out.println(\"BROKERS \" + a.describeCluster().nodes().get(30, TimeUnit.SECONDS));\n  }\n}"
  },
@@ -13,9 +13,9 @@ window.KAFKA_CODE = {
   "file": "labs/src/main/java/course/Topics.java",
   "name": "prepare",
   "from": 51,
-  "to": 179,
+  "to": 181,
   "lang": "java",
-  "text": "/**\n * Deletes and recreates only this lesson's topics (labN, labN-*, and its Streams internals) with\n * the configuration the lesson needs. Refuses to run while a known lab group still has members.\n * Lesson 31 creates its topic with Kafka's own script, so for it preparation only deletes.\n */\nstatic void prepare(int n) throws Exception {\n  String name = topic(n);\n  try (Admin a = admin()) {\n    // 1. The groups of this lesson: refused if one still has members, deleted if idle.\n    Set<String> existingGroups =\n        a.listConsumerGroups().all().get(30, TimeUnit.SECONDS).stream()\n            .map(ConsumerGroupListing::groupId)\n            .collect(Collectors.toSet());\n    for (String g : knownGroups(n)) {\n      if (existingGroups.contains(g)) {\n        ConsumerGroupDescription d =\n            a.describeConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS).get(g);\n        if (!d.members().isEmpty()) {\n          throw new IllegalStateException(\n              \"Stop all members of \" + g + \" before preparing this lesson.\");\n        }\n        a.deleteConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS);\n      }\n    }\n    // 2. The topics of this lesson, and the internal topics of its Streams application, deleted.\n    Set<String> all = a.listTopics().names().get(30, TimeUnit.SECONDS);\n    List<String> remove =\n        all.stream()\n            .filter(\n                x ->\n                    x.equals(name)\n                        || x.startsWith(name + \"-\")\n                        || (n == 24 && x.startsWith(\"course-count-24-\"))\n                        || (n == 26 && x.startsWith(\"course-window-26-\"))\n                        || (n == 25 && x.startsWith(\"course-joins-25-\"))\n                        || (n == 27 && x.startsWith(\"course-tasks-27-\")))\n            .toList();\n    if (!remove.isEmpty()) {\n      a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);\n      // Deletion finishes in the background: wait until the names are gone before creating them.\n      long end = System.nanoTime() + WAIT.toNanos();\n      while (!Collections.disjoint(a.listTopics().names().get(30, TimeUnit.SECONDS), remove)) {\n        if (System.nanoTime() > end) {\n          throw new TimeoutException(\"Wait for topic deletion, then repeat prepare.\");\n        }\n        Thread.sleep(250);\n      }\n    }\n    if (n == 31) {\n      System.out.println(\n          \"READY \"\n              + name\n              + \" does not exist now. This lesson creates it with kafka-topics.sh. Only this\"\n              + \" lesson's Kafka data was reset.\");\n      return;\n    }\n    // 3. The topic again, empty: three partitions where the lesson compares them, one otherwise,\n    // always three replicas, and the configuration its experiment needs.\n    int count = Set.of(4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35).contains(n) ? 3 : 1;\n    Map<String, String> config = new HashMap<>();\n    config.put(\"min.insync.replicas\", n == 13 ? \"3\" : \"2\");\n    // Retention and compaction in seconds, not days, so that the lesson sees them happen.\n    if (n == 15) {\n      config.put(\"retention.ms\", \"10000\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"file.delete.delay.ms\", \"1000\");\n    }\n    if (n == 16) {\n      config.put(\"cleanup.policy\", \"compact\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"min.cleanable.dirty.ratio\", \"0.01\");\n      config.put(\"max.compaction.lag.ms\", \"10000\");\n      config.put(\"delete.retention.ms\", \"60000\");\n    }\n    if (n == 12) {\n      // Explicit placement so the lesson knows which broker starts as leader.\n      a.createTopics(List.of(new NewTopic(name, Map.of(0, List.of(1, 2, 3))).configs(config)))\n          .all()\n          .get(30, TimeUnit.SECONDS);\n    } else {\n      ensure(a, name, count, (short) 3, config);\n    }\n    // 4. The other topics some lessons use: outputs, tables, dead letters.\n    if (n == 17) {\n      ensure(a, \"lab17-effects\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 19 || n == 34) {\n      ensure(a, name + \"-output\", count, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 24) {\n      ensure(\n          a,\n          \"lab24-counts\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n    }\n    if (n == 26) {\n      ensure(a, \"lab26-windows\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 25) {\n      ensure(\n          a,\n          \"lab25-customers\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-enriched\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-totals\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 27) {\n      ensure(a, \"lab27-sums\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab27-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 14) {\n      ensure(a, \"lab14-numbers\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab14-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 22) {\n      ensure(a, \"lab22-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    System.out.println(\n        \"READY \"\n            + name\n            + \" partitions=\"\n            + count\n            + \" replicas=3. Only this lesson's Kafka data was reset.\");\n  }\n}"
+  "text": "/**\n * Deletes and recreates only this lesson's topics (labN, labN-*, and its Streams internals) with\n * the configuration the lesson needs. Refuses to run while a known lab group still has members.\n * Lesson 31 creates its topic with Kafka's own script, so for it preparation only deletes.\n */\nstatic void prepare(int n) throws Exception {\n  String name = topic(n);\n  try (Admin a = admin()) {\n    // 1. The groups of this lesson: refused if one still has members, deleted if idle.\n    Set<String> existingGroups =\n        a.listConsumerGroups().all().get(30, TimeUnit.SECONDS).stream()\n            .map(ConsumerGroupListing::groupId)\n            .collect(Collectors.toSet());\n    for (String g : knownGroups(n)) {\n      if (existingGroups.contains(g)) {\n        ConsumerGroupDescription d =\n            a.describeConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS).get(g);\n        if (!d.members().isEmpty()) {\n          throw new IllegalStateException(\n              \"Stop all members of \" + g + \" before preparing this lesson.\");\n        }\n        a.deleteConsumerGroups(List.of(g)).all().get(30, TimeUnit.SECONDS);\n      }\n    }\n    // 2. The topics of this lesson, and the internal topics of its Streams application, deleted.\n    Set<String> all = a.listTopics().names().get(30, TimeUnit.SECONDS);\n    List<String> remove =\n        all.stream()\n            .filter(\n                x ->\n                    x.equals(name)\n                        || x.startsWith(name + \"-\")\n                        || (n == 24 && x.startsWith(\"course-count-24-\"))\n                        || (n == 24 && x.startsWith(\"course-paid-24-\"))\n                        || (n == 26 && x.startsWith(\"course-window-26-\"))\n                        || (n == 25 && x.startsWith(\"course-joins-25-\"))\n                        || (n == 27 && x.startsWith(\"course-tasks-27-\")))\n            .toList();\n    if (!remove.isEmpty()) {\n      a.deleteTopics(remove).all().get(30, TimeUnit.SECONDS);\n      // Deletion finishes in the background: wait until the names are gone before creating them.\n      long end = System.nanoTime() + WAIT.toNanos();\n      while (!Collections.disjoint(a.listTopics().names().get(30, TimeUnit.SECONDS), remove)) {\n        if (System.nanoTime() > end) {\n          throw new TimeoutException(\"Wait for topic deletion, then repeat prepare.\");\n        }\n        Thread.sleep(250);\n      }\n    }\n    if (n == 31) {\n      System.out.println(\n          \"READY \"\n              + name\n              + \" does not exist now. This lesson creates it with kafka-topics.sh. Only this\"\n              + \" lesson's Kafka data was reset.\");\n      return;\n    }\n    // 3. The topic again, empty: three partitions where the lesson compares them, one otherwise,\n    // always three replicas, and the configuration its experiment needs.\n    int count = Set.of(4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35).contains(n) ? 3 : 1;\n    Map<String, String> config = new HashMap<>();\n    config.put(\"min.insync.replicas\", n == 13 ? \"3\" : \"2\");\n    // Retention and compaction in seconds, not days, so that the lesson sees them happen.\n    if (n == 15) {\n      config.put(\"retention.ms\", \"10000\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"file.delete.delay.ms\", \"1000\");\n    }\n    if (n == 16) {\n      config.put(\"cleanup.policy\", \"compact\");\n      config.put(\"segment.ms\", \"1000\");\n      config.put(\"min.cleanable.dirty.ratio\", \"0.01\");\n      config.put(\"max.compaction.lag.ms\", \"10000\");\n      config.put(\"delete.retention.ms\", \"60000\");\n    }\n    if (n == 12) {\n      // Explicit placement so the lesson knows which broker starts as leader.\n      a.createTopics(List.of(new NewTopic(name, Map.of(0, List.of(1, 2, 3))).configs(config)))\n          .all()\n          .get(30, TimeUnit.SECONDS);\n    } else {\n      ensure(a, name, count, (short) 3, config);\n    }\n    // 4. The other topics some lessons use: outputs, tables, dead letters.\n    if (n == 17) {\n      ensure(a, \"lab17-effects\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 19 || n == 34) {\n      ensure(a, name + \"-output\", count, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 24) {\n      ensure(\n          a,\n          \"lab24-counts\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab24-paid\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 26) {\n      ensure(a, \"lab26-windows\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 25) {\n      ensure(\n          a,\n          \"lab25-customers\",\n          1,\n          (short) 3,\n          Map.of(\"cleanup.policy\", \"compact\", \"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-enriched\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab25-totals\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 27) {\n      ensure(a, \"lab27-sums\", 3, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab27-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 14) {\n      ensure(a, \"lab14-numbers\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n      ensure(a, \"lab14-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    if (n == 22) {\n      ensure(a, \"lab22-dlq\", 1, (short) 3, Map.of(\"min.insync.replicas\", \"2\"));\n    }\n    System.out.println(\n        \"READY \"\n            + name\n            + \" partitions=\"\n            + count\n            + \" replicas=3. Only this lesson's Kafka data was reset.\");\n  }\n}"
  },
  "lab:seed": {
   "file": "labs/src/main/java/course/Producing.java",
@@ -28,8 +28,8 @@ window.KAFKA_CODE = {
  "lab:describe": {
   "file": "labs/src/main/java/course/Topics.java",
   "name": "describe",
-  "from": 181,
-  "to": 211,
+  "from": 183,
+  "to": 213,
   "lang": "java",
   "text": "/**\n * Partitions, leaders, replicas and ISR, plus the four configuration keys the lessons discuss.\n */\nstatic void describe(int n) throws Exception {\n  try (Admin a = admin()) {\n    for (var d :\n        a.describeTopics(List.of(topic(n))).allTopicNames().get(30, TimeUnit.SECONDS).values()) {\n      // Each partition with its leader, its replicas and its ISR.\n      System.out.println(d);\n      // The configuration of the topic, reduced to the keys the lessons talk about.\n      var cr = new ConfigResource(ConfigResource.Type.TOPIC, d.name());\n      System.out.println(\n          a\n              .describeConfigs(List.of(cr))\n              .all()\n              .get(30, TimeUnit.SECONDS)\n              .get(cr)\n              .entries()\n              .stream()\n              .filter(\n                  x ->\n                      Set.of(\n                              \"min.insync.replicas\",\n                              \"cleanup.policy\",\n                              \"retention.ms\",\n                              \"segment.ms\")\n                          .contains(x.name()))\n              .toList());\n    }\n  }\n}"
  },
@@ -76,8 +76,8 @@ window.KAFKA_CODE = {
  "lab:expand": {
   "file": "labs/src/main/java/course/Topics.java",
   "name": "expand",
-  "from": 213,
-  "to": 224,
+  "from": 215,
+  "to": 226,
   "lang": "java",
   "text": "/**\n * Raises the partition count; it can never go down. The new partitions start empty, and from then\n * on the default partitioner sends some keys to a different partition.\n */\nstatic void expand(int n, int partitions) throws Exception {\n  try (Admin a = admin()) {\n    a.createPartitions(Map.of(topic(n), NewPartitions.increaseTo(partitions)))\n        .all()\n        .get(30, TimeUnit.SECONDS);\n    System.out.println(\"EXPANDED\");\n  }\n}"
  },
@@ -241,6 +241,23 @@ window.KAFKA_CODE = {
   "lang": "java",
   "text": "/**\n * A real Kafka Streams topology inside this process: a keyed count (lab24) or a windowed\n * count with grace (lab26), with exactly_once_v2 and temporary local state. Runs until\n * Ctrl+C.\n */\nstatic void streams(int n, boolean windowed) throws Exception {\n  if (n != (windowed ? 26 : 24)) {\n    throw new IllegalArgumentException(\"Use streams 24 or windows 26\");\n  }\n  StreamsBuilder b = new StreamsBuilder();\n  KStream<String, String> input =\n      b.stream(topic(n), Consumed.with(Serdes.String(), Serdes.String()));\n  if (windowed) {\n    input\n        .groupByKey()\n        .windowedBy(TimeWindows.ofSizeAndGrace(Duration.ofSeconds(10), Duration.ofSeconds(5)))\n        .count(Materialized.as(\"window-counts\"))\n        .toStream()\n        .map(\n            (w, value) ->\n                KeyValue.pair(\n                    w.key() + \"@[\" + w.window().start() + \",\" + w.window().end() + \")\",\n                    String.valueOf(value)))\n        .to(\"lab26-windows\", Produced.with(Serdes.String(), Serdes.String()));\n  } else {\n    input\n        .groupByKey()\n        .count(Materialized.as(\"order-counts\"))\n        .toStream()\n        .mapValues(value -> String.valueOf(value))\n        .to(\"lab24-counts\", Produced.with(Serdes.String(), Serdes.String()));\n  }\n  var topology = b.build();\n  System.out.println(topology.describe());\n  var p = base(BOOT);\n  p.put(StreamsConfig.APPLICATION_ID_CONFIG, windowed ? \"course-window-26\" : \"course-count-24\");\n  p.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());\n  p.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.StringSerde.class.getName());\n  p.put(StreamsConfig.PROCESSING_GUARANTEE_CONFIG, StreamsConfig.EXACTLY_ONCE_V2);\n  p.put(StreamsConfig.REPLICATION_FACTOR_CONFIG, 3);\n  p.put(StreamsConfig.COMMIT_INTERVAL_MS_CONFIG, 100);\n  p.put(\"statestore.cache.max.bytes\", 0);\n  p.put(\"state.dir\", \"/tmp/course-streams-state\");\n  p.put(\"consumer.auto.offset.reset\", \"earliest\");\n  KafkaStreams app = new KafkaStreams(topology, p);\n  CountDownLatch stopped = new CountDownLatch(1);\n  app.setStateListener((now, old) -> System.out.println(\"STREAMS \" + old + \" -> \" + now));\n  app.setUncaughtExceptionHandler(\n      ex -> {\n        ex.printStackTrace();\n        stopped.countDown();\n        return StreamsUncaughtExceptionHandler.StreamThreadExceptionResponse.SHUTDOWN_APPLICATION;\n      });\n  Runtime.getRuntime()\n      .addShutdownHook(\n          new Thread(\n              () -> {\n                app.close(Duration.ofSeconds(10));\n                stopped.countDown();\n              }));\n  app.start();\n  stopped.await();\n}"
  },
+ "lab:paid": {
+  "file": "labs/src/main/java/course/Streaming.java",
+  "name": "paid",
+  "from": 96,
+  "to": 102,
+  "lang": "java",
+  "text": "/** Runs the topology of paid orders until Ctrl+C. */\nstatic void paid(int n) throws Exception {\n  if (n != 24) {\n    throw new IllegalArgumentException(\"Use paid 24\");\n  }\n  run(paidTopology(), config(\"course-paid-24\"), () -> {});\n}",
+  "first": "topology:paid"
+ },
+ "topology:paid": {
+  "file": "labs/src/main/java/course/Streaming.java",
+  "name": "paidTopology",
+  "from": 104,
+  "to": 116,
+  "lang": "java",
+  "text": "/**\n * Two functions with no memory: filter lets only the paid orders go on, and mapValues keeps their\n * amount. Neither touches the key, so there is no repartition topic; nothing is remembered, so\n * there is no state store and no changelog.\n */\nstatic Topology paidTopology() {\n  StreamsBuilder b = new StreamsBuilder();\n  b.stream(topic(24), Consumed.with(Serdes.String(), Serdes.String()))\n      .filter((orderId, value) -> value.startsWith(\"PAID:\"))\n      .mapValues(value -> value.split(\":\")[1])\n      .to(\"lab24-paid\", Produced.with(Serdes.String(), Serdes.String()));\n  return b.build();\n}"
+ },
  "lab:windows": {
   "file": "labs/src/main/java/course/Integrations.java",
   "name": "streams",
@@ -260,16 +277,16 @@ window.KAFKA_CODE = {
  "lab:join-seed": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "joinSeed",
-  "from": 95,
-  "to": 118,
+  "from": 118,
+  "to": 141,
   "lang": "java",
   "text": "/**\n * Two customers, then four orders; the last order names a customer that does not exist. With\n * more: that customer gets a name and, three seconds later, a new order. A global table has no\n * time synchronization with the stream, so the pause lets the table update arrive first.\n */\nstatic void joinSeed(int n, boolean more) throws Exception {\n  if (n != 25) {\n    throw new IllegalArgumentException(\"Use join-seed 25 [more]\");\n  }\n  try (KafkaProducer<String, String> p = new KafkaProducer<>(producerProps(BOOT))) {\n    if (more) {\n      send(p, \"lab25-customers\", null, null, \"c3\", \"Caro\");\n      Thread.sleep(3000);\n      send(p, topic(n), null, null, \"o5\", \"c3:30\");\n      return;\n    }\n    send(p, \"lab25-customers\", null, null, \"c1\", \"Ana\");\n    send(p, \"lab25-customers\", null, null, \"c2\", \"Beto\");\n    send(p, topic(n), null, null, \"o1\", \"c1:100\");\n    send(p, topic(n), null, null, \"o2\", \"c2:50\");\n    send(p, topic(n), null, null, \"o3\", \"c1:200\");\n    send(p, topic(n), null, null, \"o4\", \"c3:70\");\n  }\n}"
  },
  "lab:joins": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "joins",
-  "from": 120,
-  "to": 152,
+  "from": 143,
+  "to": 175,
   "lang": "java",
   "text": "/**\n * Orders are keyed by order ID and carry \"customer:amount\". One branch joins each order with the\n * customer's name from a GlobalKTable, looking it up by a key taken from the value. The other\n * groups by customer, which changes the key and adds a repartition topic, and aggregates the\n * amounts into a Long. Every second the application reads its own store: an interactive query.\n */\nstatic void joins(int n) throws Exception {\n  if (n != 25) {\n    throw new IllegalArgumentException(\"Use joins 25\");\n  }\n  var p = config(\"course-joins-25\");\n  p.put(\"processing.exception.handler.global.enabled\", true);\n  run(\n      joinsTopology(),\n      p,\n      () -> {\n        try {\n          ReadOnlyKeyValueStore<String, Long> store =\n              current.store(\n                  StoreQueryParameters.fromNameAndType(\n                      \"spend-by-customer\", QueryableStoreTypes.keyValueStore()));\n          Map<String, Long> all = new TreeMap<>();\n          try (var it = store.all()) {\n            it.forEachRemaining(kv -> all.put(kv.key, kv.value));\n          }\n          if (!all.isEmpty()) {\n            printOnChange(\"QUERY spend-by-customer \" + all);\n          }\n        } catch (InvalidStateStoreException ex) {\n          // The store is not readable while the application starts or rebalances.\n        }\n      });\n}",
   "first": "topology:joins"
@@ -277,24 +294,24 @@ window.KAFKA_CODE = {
  "topology:joins": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "joinsTopology",
-  "from": 154,
-  "to": 184,
+  "from": 177,
+  "to": 207,
   "lang": "java",
   "text": "/** The topology of joins, apart from the running application so a test can drive it. */\nstatic Topology joinsTopology() {\n  StreamsBuilder b = new StreamsBuilder();\n  GlobalKTable<String, String> customers =\n      b.globalTable(\n          \"lab25-customers\",\n          Consumed.with(Serdes.String(), Serdes.String()),\n          Materialized.as(\"customers\"));\n  KStream<String, String> orders =\n      b.stream(topic(25), Consumed.with(Serdes.String(), Serdes.String()));\n  orders\n      .join(\n          customers,\n          (orderId, value) -> value.split(\":\")[0],\n          (value, name) -> name + \" ordered \" + value.split(\":\")[1])\n      .to(\"lab25-enriched\", Produced.with(Serdes.String(), Serdes.String()));\n  orders\n      .groupBy(\n          (orderId, value) -> value.split(\":\")[0],\n          Grouped.with(\"by-customer\", Serdes.String(), Serdes.String()))\n      .aggregate(\n          () -> 0L,\n          (customer, value, total) -> total + Long.parseLong(value.split(\":\")[1]),\n          Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"spend-by-customer\")\n              .withKeySerde(Serdes.String())\n              .withValueSerde(Serdes.Long()))\n      .toStream()\n      .mapValues(total -> String.valueOf(total))\n      .to(\"lab25-totals\", Produced.with(Serdes.String(), Serdes.String()));\n  return b.build();\n}"
  },
  "lab:task-seed": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "taskSeed",
-  "from": 186,
-  "to": 205,
+  "from": 209,
+  "to": 228,
   "lang": "java",
   "text": "/** Six records with Long values, two per partition, for the tasks experiment. */\nstatic void taskSeed(int n) throws Exception {\n  if (n != 27) {\n    throw new IllegalArgumentException(\"Use task-seed 27\");\n  }\n  var props = producerProps(BOOT);\n  // The values are numbers, so the value serializer writes Longs, not text.\n  props.put(\"value.serializer\", \"org.apache.kafka.common.serialization.LongSerializer\");\n  try (KafkaProducer<String, Long> p = new KafkaProducer<>(props)) {\n    // The partition is given explicitly (i % 3): two records land in each of the three.\n    for (int i = 0; i < 6; i++) {\n      var m =\n          p.send(new ProducerRecord<>(topic(n), i % 3, \"sensor-\" + (i % 3), 10L * (i + 1)))\n              .get(25, TimeUnit.SECONDS);\n      System.out.printf(\n          \"ACK topic=%s partition=%d offset=%d key=sensor-%d%n\",\n          m.topic(), m.partition(), m.offset(), i % 3);\n    }\n  }\n}"
  },
  "lab:tasks": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "tasks",
-  "from": 207,
-  "to": 238,
+  "from": 230,
+  "to": 261,
   "lang": "java",
   "text": "/**\n * A sum per key over a three-partition topic: three tasks, shared by the given number of stream\n * threads, with one standby copy of each store when another instance runs. Values must be Long;\n * a record that is not is skipped and copied to lab27-dlq by the built-in handler.\n */\nstatic void tasks(int n, int threads) throws Exception {\n  if (n != 27) {\n    throw new IllegalArgumentException(\"Use tasks 27 THREADS\");\n  }\n  run(\n      tasksTopology(),\n      tasksConfig(threads),\n      () ->\n          printOnChange(\n              current.metadataForLocalThreads().stream()\n                  .map(\n                      t ->\n                          \"THREAD \"\n                              + t.threadName().replaceAll(\"^.*-StreamThread-\", \"StreamThread-\")\n                              + \" active=\"\n                              + t.activeTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList()\n                              + \" standby=\"\n                              + t.standbyTasks().stream()\n                                  .map(x -> x.taskId().toString())\n                                  .sorted()\n                                  .toList())\n                  .sorted()\n                  .collect(Collectors.joining(\"\\n\"))));\n}",
   "first": "topology:tasks"
@@ -302,16 +319,16 @@ window.KAFKA_CODE = {
  "topology:tasks": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "tasksTopology",
-  "from": 240,
-  "to": 254,
+  "from": 263,
+  "to": 277,
   "lang": "java",
   "text": "/** The topology of tasks, apart from the running application so a test can drive it. */\nstatic Topology tasksTopology() {\n  StreamsBuilder b = new StreamsBuilder();\n  b.stream(topic(27), Consumed.with(Serdes.String(), Serdes.Long()))\n      .groupByKey()\n      .reduce(\n          Long::sum,\n          Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"sum-by-sensor\")\n              .withKeySerde(Serdes.String())\n              .withValueSerde(Serdes.Long()))\n      .toStream()\n      .mapValues(total -> String.valueOf(total))\n      .to(\"lab27-sums\", Produced.with(Serdes.String(), Serdes.String()));\n  return b.build();\n}"
  },
  "lab:dlq": {
   "file": "labs/src/main/java/course/Streaming.java",
   "name": "dlq",
-  "from": 268,
-  "to": 289,
+  "from": 291,
+  "to": 312,
   "lang": "java",
   "text": "/**\n * The records a lesson skipped into its dead letter topic, labN-dlq, with what the handler wrote\n * in the headers about the failure. Messages and stack traces are left out to keep one line.\n */\nstatic void dlq(int n) throws Exception {\n  var records = Consuming.read(topic(n) + \"-dlq\", \"read_committed\");\n  for (var r : records) {\n    StringBuilder why = new StringBuilder();\n    for (Header h : r.headers()) {\n      if (h.key().contains(\".errors.\")\n          && !h.key().endsWith(\"message\")\n          && !h.key().endsWith(\"stacktrace\")) {\n        why.append(' ')\n            .append(h.key())\n            .append('=')\n            .append(h.value() == null ? \"<null>\" : new String(h.value(), StandardCharsets.UTF_8));\n      }\n    }\n    System.out.println(\"DLQ key=\" + r.key() + \" value=\" + r.value() + why);\n  }\n  System.out.println(\"RECORDS \" + records.size());\n}"
  },
@@ -381,21 +398,21 @@ window.KAFKA_CODE = {
   "from": 65,
   "to": 72,
   "lang": "yaml",
-  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.3.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
+  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.4.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
  },
  "service:tests": {
   "file": "labs/compose.yaml",
   "from": 76,
   "to": 83,
   "lang": "yaml",
-  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.3.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
+  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.4.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
  },
  "service:worker": {
   "file": "labs/compose.yaml",
   "from": 87,
   "to": 96,
   "lang": "yaml",
-  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.3.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
+  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.4.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
  },
  "service:kitchen": {
   "file": "labs/compose.yaml",
@@ -409,7 +426,7 @@ window.KAFKA_CODE = {
   "from": 111,
   "to": 119,
   "lang": "yaml",
-  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.3.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
+  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.4.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
  },
  "service:kafbat": {
   "file": "labs/compose.yaml",
@@ -423,7 +440,7 @@ window.KAFKA_CODE = {
   "from": 134,
   "to": 146,
   "lang": "yaml",
-  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.3.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
+  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.4.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
  },
  "service:http": {
   "file": "labs/compose.yaml",

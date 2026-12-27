@@ -4,6 +4,16 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## 0.27.1 and kit 0.11.0, 27 December 2026 / 0.27.1 y kit 0.11.0, 27 de diciembre de 2026
+
+The line over the title of a lesson says its unit, the name of the unit and the number of the lesson, also on a phone. Before, the number stood apart on the right, very pale, and in a narrow window it did not show.
+
+On Windows 11 with Chrome, in two lessons, under the four skins, in the two languages and at three widths, 1366, 1024 and 390 px: the number is the one of the lesson and the line fits in the page. `npm run build`, `npm run check` and `node scripts/test-visual.mjs` pass. The change does not touch the labs, which did not run.
+
+El renglón sobre el título de una lección dice su unidad, el nombre de la unidad y el número de la lección, también en un teléfono. Antes el número estaba suelto a la derecha, muy pálido, y en una ventana angosta no aparecía.
+
+En Windows 11 con Chrome, en dos lecciones, en las cuatro apariencias, los dos idiomas y tres anchos, 1366, 1024 y 390 px: el número es el de la lección y el renglón entra en la página. `npm run build`, `npm run check` y `node scripts/test-visual.mjs` pasan. El cambio no toca los laboratorios, que no se corrieron.
+
 ## Big picture engine, 27 December 2026 / Motor del panorama, 27 de diciembre de 2026
 
 The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.

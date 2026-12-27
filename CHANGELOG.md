@@ -6,6 +6,10 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.25.0, kit 3.4.0: en cada paso de una escena se nota adónde mirar, los pasos quietos de la lección 25 ahora se mueven, y la 24 explica el repartition topic desde el problema que resuelve. Las lecciones 21 y 22 nombran a Kafka Connect, "Qué es Kafka Streams" lo compara con SQL, MapReduce y una base relacional, y el laboratorio 24 suma `filter()` y `mapValues()`. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`spring-from-scratch/`](spring-from-scratch/) 1.2.0, kit sin cambios: la luz y el puntero de las escenas, con el mismo archivo que Kafka. Detalle en [`docs/VALIDATION.md`](spring-from-scratch/docs/VALIDATION.md).
+- [`scripts/check.mjs`](scripts/check.mjs) compara cada curso con lo que se puede detectar de la guía de estilo, y pide que lo que le falta esté en su card de [`tablero.md`](tablero.md). También compara las copias de `assets/scene-focus.js`.
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): los títulos que nombran la herramienta, el problema antes que la solución, la comparación con lo que ya se conoce, adónde mirar en cada paso, las preguntas que se contestan con lo ya explicado y el encabezado que ubica.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.1, kit sin cambios: "El viaje de un dato" pasa a ser dos imágenes, una por resultado: cuánto gastó un cliente, con la ida y vuelta de `aggregate()` a su memoria, y quién pidió, con el origen del nombre y su destino. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.0, kit sin cambios: "El viaje de un dato", una imagen del panorama de Kafka Streams que muestra qué le pasa a un pedido desde los bytes del tópico hasta la respuesta en una página web. Se abre también desde "Qué es Kafka Streams". Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.0, kit sin cambios: Kafka Streams tiene su propio panorama, con siete recorridos en los que los tópicos y las tablas se llenan parada por parada, y el código de cada función tomado del kit. Se abre desde las lecciones 24 a 27, la portada, "Qué es Kafka Streams" y el panorama general. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
@@ -14,6 +18,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.25.0: en el panorama general, un mensaje va del tópico a Kafbat UI y no al revés, y el transaction coordinator escribe él mismo sus marcadores en los tópicos de salida. Cada caja dice qué es físicamente. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.2, kit sin cambios: los dibujos de las lecciones 24, 25 y 27 y el de "Qué es Kafka Streams" muestran por dónde va cada dato: la función lee y guarda en el state store, el resultado sale de la función, y la KTable es el nombre de esa tabla y no otra copia. Cada tarea está adentro de su hilo, con su store. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se dibujan una función y sus datos, y dos nombres de una misma cosa.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.23.0, kit sin cambios: en el panorama de Kafka Streams, un mensaje ilegible sale de `stream()` y no de `groupBy()`, y la página web llama a un endpoint de la aplicación y no al state store. Cada caja dice qué es físicamente, las funciones están separadas del disco de cada instancia, y sin recorrido la escena arranca vacía. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
@@ -21,6 +26,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Cambiado
 
+- Los ocho cursos dicen el número de la lección en el renglón sobre su título, también en un teléfono: Cloudflare 1.3.4, Docker y Kubernetes 1.8.2, Microsoft Entra 1.5.4, GitHub 1.8.2, Java SE 21 Developer 0.27.1, LLMs, RAG y MCP 1.3.4, Spring 1.2.0 y Kafka 2.25.0. Detalle en el `docs/VALIDATION.md` de cada uno.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.24.3, kit sin cambios: la lección 30 pasa a llamarse "Kafbat UI: mirar no es tocar". El visor del laboratorio toma el título nuevo con el próximo kit. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.1, kit sin cambios: la unidad 6 pasa a llamarse "La biblioteca Kafka Streams". Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 

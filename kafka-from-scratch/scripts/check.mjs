@@ -50,6 +50,7 @@ const supported = new Set([
   'schema',
   'connect-status',
   'outbox',
+  'paid',
   'streams',
   'windows',
   'window-seed',
@@ -197,15 +198,18 @@ for (const l of lessons)
       const where = `${scene} beat ${k + 1}`;
       bilingual({ en: b.en, es: b.es }, where);
       assert.ok(b.go || (b.add && b.add.length) || (b.mark && b.mark.length) || b.at !== undefined, `${where}: nothing moves or shows in the model`);
-      if (b.go) {
-        assert.ok(b.go.length >= 3, `${where}: a token is [label, from, to, color]`);
-        label(b.go[0], where + ' token');
-        place(b.go[1], 'token from');
-        place(b.go[2], 'token to');
+      if (b.go) assert.ok(b.go.length >= 3, `${where}: a token is [label, from, to, color]`);
+      assert.ok(!b.also || b.go, `${where}: also adds tokens to a first one, go`);
+      for (const token of [b.go, ...(b.also || [])].filter(Boolean)) {
+        label(token[0], where + ' token');
+        place(token[1], 'token from');
+        place(token[2], 'token to');
+        assert.ok(token.length < 5 || (Number.isInteger(token[4]) && token[4] >= 0 && token[4] <= 4), `${where}: the turn of a token`);
       }
+      (b.look || []).forEach((id) => place(id, 'pointer'));
       if (b.at !== undefined) place(b.at, 'bubble');
       (b.mark || []).forEach((id) => place(id, 'mark'));
-      (b.add || []).forEach((d) => {
+      [...(b.add || []), ...(b.show || [])].forEach((d) => {
         assert.ok(visuals.DRAWINGS.includes(d[0]), `${where}: unknown drawing ${d[0]}`);
         d.forEach((x) => label(x, where + ' drawing'));
       });
@@ -256,7 +260,7 @@ for (const f of course.faq) {
   for (const slug of f.see || []) assert.ok(lessons.some((l) => l.slug === slug), 'a frequently asked question points to an unknown lesson: ' + slug);
   assert.ok(!/\b(lesson|lección) \d/.test(f.answer.en + ' ' + f.answer.es), 'a frequently asked question names a lesson by number');
 }
-assert.equal(steps, 175);
+assert.equal(steps, 177);
 for (const lang of ['en', 'es']) {
   const notes = fs.readFileSync(path.join(root, 'downloads/course-notes-' + lang + '.txt'), 'utf8');
   for (const l of lessons)
@@ -369,7 +373,7 @@ assert.ok(aboutPage.includes('data-page="about"') && aboutPage.includes('assets/
 const streamsPage = ctx.window.KAFKA_ABOUT_STREAMS;
 walkAbout(streamsPage, 'about streams');
 for (const [name, url] of streamsPage.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about streams source ' + name);
-for (const part of [streamsPage.compare, streamsPage.duality, streamsPage.misfits]) assert.ok(part.headers.length === 3 && part.rows.every((r) => r.length === 3), 'about streams: a table has three columns');
+for (const part of [streamsPage.compare, streamsPage.duality, streamsPage.known, streamsPage.database, streamsPage.misfits]) assert.ok(part.headers.length === 3 && part.rows.every((r) => r.length === 3), 'about streams: a table has three columns');
 for (const theme of visuals.themes)
   for (const lang of ['en', 'es']) for (const step of [0, 1]) assert.ok(visuals.render('streams-about', step, {}, lang, theme).svg.includes('<svg'));
 const streamsUnit = lessons.filter((l) => l.unit === lessons.find((x) => x.slug === 'streams').unit);
@@ -444,7 +448,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -464,10 +468,10 @@ for (const name of ['index.html', 'visor.css', 'visor.js', 'favicon.svg']) {
   const text = fs.readFileSync(path.join(visorDir, name), 'utf8');
   assert.ok(!DASHES.test(text), 'visor ' + name + ' contains an en or em dash');
 }
-// Titles changed in the lessons after this kit came out: its viewer still has the ones before, until the
-// next kit, which takes the new ones and empties this list.
-const KIT_TITLES = { 30: { en: 'Looking is not touching', es: 'Mirar no es tocar' } };
-assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.3.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
+// Titles changed in the lessons after this kit came out: its viewer still has the ones before, { id: { en, es } },
+// until the next kit, which takes the new ones and empties this list.
+const KIT_TITLES = {};
+assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.4.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
 const visorTable = JSON.parse(visorJs.match(/const LESSONS = (\{.*?\});/)[1]);
 const expectedTable = {};
 for (const l of lessons)

@@ -13,8 +13,26 @@ import org.apache.kafka.streams.TopologyTestDriver;
 import org.apache.kafka.streams.state.KeyValueStore;
 import org.junit.jupiter.api.Test;
 
-/** The two Streams topologies of the kit, driven record by record: no broker and no network. */
+/** Three Streams topologies of the kit, driven record by record: no broker and no network. */
 class TopologyTest {
+  @Test
+  void onlyPaidOrdersGoOnWithTheirAmount() {
+    try (TopologyTestDriver driver =
+        new TopologyTestDriver(Streaming.paidTopology(), Streaming.config("test-paid"))) {
+      TestInputTopic<String, String> orders =
+          driver.createInputTopic("lab24", new StringSerializer(), new StringSerializer());
+      TestOutputTopic<String, String> paid =
+          driver.createOutputTopic("lab24-paid", new StringDeserializer(), new StringDeserializer());
+
+      orders.pipeInput("order-3", "PAID:150");
+      orders.pipeInput("order-4", "PENDING:80");
+
+      assertEquals(List.of(KeyValue.pair("order-3", "150")), paid.readKeyValuesToList());
+      System.out.println(
+          "PASS TopologyTestDriver: the paid order went on with its amount, the pending one did not");
+    }
+  }
+
   @Test
   void joinEnrichesAndAggregateTotals() {
     try (TopologyTestDriver driver =

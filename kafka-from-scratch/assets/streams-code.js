@@ -3,44 +3,44 @@
 window.KAFKA_STREAMS_CODE = {
  "stream": {
   "file": "Streaming.java",
-  "from": 162,
-  "to": 163,
+  "from": 185,
+  "to": 186,
   "text": "KStream<String, String> orders =\n    b.stream(topic(25), Consumed.with(Serdes.String(), Serdes.String()));"
  },
  "global": {
   "file": "Streaming.java",
-  "from": 157,
-  "to": 161,
+  "from": 180,
+  "to": 184,
   "text": "GlobalKTable<String, String> customers =\n    b.globalTable(\n        \"lab25-customers\",\n        Consumed.with(Serdes.String(), Serdes.String()),\n        Materialized.as(\"customers\"));"
  },
  "join": {
   "file": "Streaming.java",
-  "from": 165,
-  "to": 169,
+  "from": 188,
+  "to": 192,
   "text": ".join(\n    customers,\n    (orderId, value) -> value.split(\":\")[0],\n    (value, name) -> name + \" ordered \" + value.split(\":\")[1])\n.to(\"lab25-enriched\", Produced.with(Serdes.String(), Serdes.String()));"
  },
  "group": {
   "file": "Streaming.java",
-  "from": 171,
-  "to": 173,
+  "from": 194,
+  "to": 196,
   "text": ".groupBy(\n    (orderId, value) -> value.split(\":\")[0],\n    Grouped.with(\"by-customer\", Serdes.String(), Serdes.String()))"
  },
  "aggregate": {
   "file": "Streaming.java",
-  "from": 174,
-  "to": 179,
+  "from": 197,
+  "to": 202,
   "text": ".aggregate(\n    () -> 0L,\n    (customer, value, total) -> total + Long.parseLong(value.split(\":\")[1]),\n    Materialized.<String, Long, KeyValueStore<Bytes, byte[]>>as(\"spend-by-customer\")\n        .withKeySerde(Serdes.String())\n        .withValueSerde(Serdes.Long()))"
  },
  "totals": {
   "file": "Streaming.java",
-  "from": 180,
-  "to": 182,
+  "from": 203,
+  "to": 205,
   "text": ".toStream()\n.mapValues(total -> String.valueOf(total))\n.to(\"lab25-totals\", Produced.with(Serdes.String(), Serdes.String()));"
  },
  "query": {
   "file": "Streaming.java",
-  "from": 137,
-  "to": 143,
+  "from": 160,
+  "to": 166,
   "text": "ReadOnlyKeyValueStore<String, Long> store =\n    current.store(\n        StoreQueryParameters.fromNameAndType(\n            \"spend-by-customer\", QueryableStoreTypes.keyValueStore()));\nMap<String, Long> all = new TreeMap<>();\ntry (var it = store.all()) {\n  it.forEachRemaining(kv -> all.put(kv.key, kv.value));"
  },
  "count": {
@@ -57,8 +57,8 @@ window.KAFKA_STREAMS_CODE = {
  },
  "handler": {
   "file": "Streaming.java",
-  "from": 261,
-  "to": 264,
+  "from": 284,
+  "to": 287,
   "text": "p.put(\n    StreamsConfig.DESERIALIZATION_EXCEPTION_HANDLER_CLASS_CONFIG,\n    LogAndContinueExceptionHandler.class.getName());\np.put(\"errors.dead.letter.queue.topic.name\", \"lab27-dlq\");"
  }
 };

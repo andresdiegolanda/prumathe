@@ -41,7 +41,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   const run = (s) => 'docker compose run --rm lab ' + s;
   // What prepare N leaves in the viewer: labN with its partitions, and the topics that go with it.
   const THREE = [4, 5, 7, 8, 11, 25, 27, 29, 30, 33, 34, 35];
-  const WITH = { 14: ['lab14-numbers', 'lab14-dlq'], 17: ['lab17-effects'], 19: ['lab19-output'], 22: ['lab22-dlq'], 24: ['lab24-counts'], 25: ['lab25-customers', 'lab25-enriched', 'lab25-totals'], 26: ['lab26-windows'], 27: ['lab27-sums', 'lab27-dlq'], 34: ['lab34-output'] };
+  const WITH = { 14: ['lab14-numbers', 'lab14-dlq'], 17: ['lab17-effects'], 19: ['lab19-output'], 22: ['lab22-dlq'], 24: ['lab24-counts', 'lab24-paid'], 25: ['lab25-customers', 'lab25-enriched', 'lab25-totals'], 26: ['lab26-windows'], 27: ['lab27-sums', 'lab27-dlq'], 34: ['lab34-output'] };
   const prepared = (n) => {
     const p = THREE.includes(n) ? 3 : 1, id = String(n).padStart(2, '0'), w = WITH[n] || [];
     const more = (and) => w.slice(0, -1).join(', ') + (w.length > 1 ? and : '') + w.slice(-1);
@@ -267,7 +267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.3.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.3.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.4.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.4.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -3028,17 +3028,22 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   // 21 Move data without a custom loop
   add(
     'connect',
-    B('Move data without a custom loop', 'Mové datos sin escribir otro loop'),
-    B('Connect workers run connectors. Connectors create tasks. Tasks move the data.', 'Los Connect workers ejecutan connectors. Los connectors crean tareas. Las tareas mueven los datos.'),
+    B('Kafka Connect: move data without programming', 'Kafka Connect: mové datos sin programar'),
+    B('Kafka Connect copies data between Kafka and other systems. You configure it, and it does the copying.', 'Kafka Connect copia datos entre Kafka y otros sistemas. Vos lo configurás, y él copia.'),
     'connect-standalone',
     [
       F(
-        B('Four pieces, four roles', 'Cuatro piezas, cuatro funciones'),
+        B('A program already written, in four pieces', 'Un programa ya escrito, en cuatro piezas'),
         [
           M(
-            'A Connect worker is a process: someone starts it, someone stops it, and it can crash. Everything inside this box runs in it.',
-            'Un Connect worker es un proceso: alguien lo arranca, alguien lo detiene, y se puede caer. Todo lo que está adentro de este recuadro corre en él.',
-            { mark: ['connector', 'task', 'converter'], at: 'worker' },
+            'The café has orders in a text file, and it wants them in a topic. You could write a program that reads the file and produces them, and then another one for each system that comes up.',
+            'El café tiene pedidos en un archivo de texto, y los quiere en un tópico. Podrías escribir un programa que lea el archivo y los produzca, y después otro por cada sistema que aparezca.',
+            { mark: ['file', 'lab21'], at: 'file' },
+          ),
+          M(
+            'Kafka Connect is that program, already written. It comes with Kafka, and you give it a configuration, not code. It runs in a process of its own, apart from the brokers: a Connect worker. Someone starts it, someone stops it, and it can crash.',
+            'Kafka Connect es ese programa, ya escrito. Viene con Kafka, y vos le das una configuración, no código. Corre en un proceso propio, aparte de los brokers: un Connect worker. Alguien lo arranca, alguien lo detiene, y se puede caer.',
+            { mark: ['worker'], look: ['worker'], at: [370, 330] },
           ),
           M(
             'The connector is not another process. It is a configuration with a name, and this one says: read this file and write it to lab21. Running in the Connect worker, it decides how to split the work and creates the tasks. A single file gives one task.',
@@ -3170,7 +3175,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   // 22 Configure and deploy a connector
   add(
     'connect-deploy',
-    B('Configure and deploy a connector', 'Configurá y desplegá un conector'),
+    B('Kafka Connect: configure and deploy a connector', 'Kafka Connect: configurá y desplegá un connector'),
     B('Distributed Connect workers, a REST API, and a plan for the record that fails.', 'Connect workers distribuidos, una API REST y un plan para el mensaje que falla.'),
     'connect-distributed',
     [
@@ -3487,7 +3492,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   // 24 A stream becomes a table
   add(
     'streams',
-    B('A stream becomes a table', 'Un flujo se convierte en tabla'),
+    B('A stream becomes a table', 'Un stream se convierte en tabla'),
     B('Kafka Streams is a library inside your application.', 'Kafka Streams es una biblioteca dentro de tu aplicación.'),
     'streams-topology',
     [
@@ -3552,19 +3557,29 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Changing keys changes the plan', 'Cambiar claves cambia el plan'),
         [
           M(
-            'Say the count is by customer instead of by order: selectKey gives each record a new key.',
-            'Supongamos que la cuenta es por cliente en vez de por pedido: selectKey le da a cada mensaje una clave nueva.',
-            { go: ['c1', 's0', 'op1', 'purple'], mark: ['op1'] },
+            'Now the café wants to count by customer. The key of each order is the order, and the key chose its partition: the two orders of c1, o1 and o3, are in different ones.',
+            'Ahora el café quiere contar por cliente. La clave de cada pedido es el pedido, y la clave eligió su partición: los dos pedidos de c1, o1 y o3, están en particiones distintas.',
+            { mark: ['o1', 'o3'], at: 'ordersP1' },
           ),
           M(
-            'Before grouping, the records go through a repartition topic, so that each new key lands in its partition, and are read back.',
-            'Antes de agrupar, los mensajes pasan por un repartition topic, para que cada clave nueva caiga en su partición, y se vuelven a leer.',
-            { go: ['c1', 'op1', 'rp0'], mark: ['repartition'] },
+            'selectKey makes the customer the key, but it does not move the record. Each instance reads only its partition, so A would count one order of c1, B would count one, and nobody would say two.',
+            'selectKey le pone como clave el cliente, pero no mueve el mensaje. Cada instancia lee solo su partición, así que A contaría un pedido de c1, B contaría uno, y nadie diría dos.',
+            { go: ['c1', 'o1', 'selectA', 'purple'], also: [['c1', 'o3', 'selectB', 'purple']], show: [['card', 200, 192, 130, 46, 'c1 → 1', B('A would count', 'contaría A'), 'red'], ['card', 200, 372, 130, 46, 'c1 → 1', B('B would count', 'contaría B'), 'red']], mark: ['selectA', 'selectB'] },
           ),
           M(
-            'The partitions decide how many tasks can work in parallel. The lab runs a real count with exactly_once_v2 and a named store: look at its topology and its internal topics, not only at its output.',
-            'Las particiones deciden cuántas tareas pueden trabajar en paralelo. El laboratorio corre una cuenta real con exactly_once_v2 y un store con nombre: mirá su topología y sus tópicos internos, no solo su salida.',
-            { mark: ['repartition', 'changelog'], at: 'repartition' },
+            'So, before grouping, Kafka Streams writes them again, in a topic of its own: the repartition topic. The same key always goes to the same partition, so the two of c1 end up together.',
+            'Por eso, antes de agrupar, Kafka Streams los escribe de nuevo, en un tópico propio: el repartition topic. La misma clave va siempre a la misma partición, así que los dos de c1 quedan juntos.',
+            { go: ['c1', 'selectA', 'c1o1', 'orange'], also: [['c1', 'selectB', 'c1o3', 'orange'], ['c2', 'selectB', 'c2o2', 'orange']], mark: ['keyedP1', 'keyedP2'] },
+          ),
+          M(
+            'Now a single instance reads all the orders of c1, and it counts two. The price is one more trip: each order is written and read once more.',
+            'Ahora una sola instancia lee todos los pedidos de c1, y cuenta dos. El precio es una vuelta más: cada pedido se escribe y se lee otra vez.',
+            { go: ['c1 · c1', 'keyedP2', 'countB', 'purple'], also: [['c1 → 2', 'countB', 'totalB', 'green', 1]], mark: ['totalB'] },
+          ),
+          M(
+            'It is needed only when you change the key and then group or join. groupByKey with the key that the record already had does not need it, and neither do filter or mapValues, which do not touch the key.',
+            'Hace falta solo cuando cambiás la clave y después agrupás o hacés un join. groupByKey con la clave que el mensaje ya tenía no lo necesita, y tampoco filter ni mapValues, que no tocan la clave.',
+            { look: ['selectA', 'keyedP1'], mark: ['selectA', 'selectB', 'keyedP1', 'keyedP2'], at: 'keyedP2' },
           ),
         ],
         B('Do not look only at the counts: look also at the topics that Kafka Streams created on its own.', 'No mires solo los conteos: mirá también los tópicos que Kafka Streams creó por su cuenta.'),
@@ -3590,7 +3605,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('You change the key before groupByKey. What may the topology need?', 'Cambiás la clave antes de groupByKey. ¿Qué puede necesitar la topología?'),
         [B('A repartition topic', 'Un repartition topic'), B('A second application.id', 'Un segundo application.id'), B('A larger replication factor', 'Un replication factor mayor')],
         0,
-        B('Grouping needs records with the same key on the same partition; a key change breaks that, so Streams reshuffles through Kafka.', 'Agrupar necesita que los mensajes de una misma clave estén en la misma partición; cambiar la clave rompe eso, así que Streams los reacomoda a través de Kafka.'),
+        B('A new key does not move a record: it stays in the partition that the old one chose. So, before grouping, Kafka Streams writes it again in a repartition topic, where those of one key are together. With the original key, or after filter or mapValues, it is not needed.', 'Una clave nueva no mueve un mensaje: sigue en la partición que eligió la anterior. Por eso, antes de agrupar, Kafka Streams lo escribe de nuevo en un repartition topic, donde los de una misma clave están juntos. Con la clave original, o después de filter o mapValues, no hace falta.'),
         [null, B('One application can change keys many times. The issue is that records with the new key sit in the wrong partitions.', 'Una aplicación puede cambiar la clave muchas veces. El problema es que los mensajes con la clave nueva están en particiones equivocadas.'), B('Replication adds copies, not a new placement by key. Grouping needs the records of one key together.', 'La replicación agrega copias, no una ubicación nueva por clave. Agrupar necesita juntos los mensajes de una misma clave.')],
       ),
     ],
@@ -3626,6 +3641,26 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           'Cuando arranca el contenedor nuevo, el registro muestra a course-count-24 rebalanceando y de vuelta en Stable. Después de publicar desde B, lab24-counts recibe tres conteos más, que continúan: order-1 con 3, order-2 con 2 y order-1 con 4.',
         ),
       ),
+      S(
+        B('Let only what is paid go on', 'Dejá pasar solo lo pagado'),
+        B('Now a topology that remembers nothing. filter() lets a record go on only if its value starts with PAID, and mapValues() keeps the amount. Run it in terminal A and look at what it prints: there is no store in it.', 'Ahora, una topología que no se acuerda de nada. filter() deja pasar un mensaje solo si su valor empieza con PAID, y mapValues() se queda con el monto. Corrila en la terminal A y mirá lo que imprime: no tiene ningún store.'),
+        run('paid 24'),
+        B('The description of the topology, with KSTREAM-FILTER and KSTREAM-MAPVALUES and stores: [] in both, and then RUNNING.', 'La descripción de la topología, con KSTREAM-FILTER y KSTREAM-MAPVALUES y stores: [] en las dos, y después RUNNING.'),
+        V(
+          'The group course-paid-24 appears, and no new topic does: with nothing to remember there is no changelog, and with the same key there is no repartition topic.',
+          'Aparece el grupo course-paid-24, y ningún tópico nuevo: sin nada que recordar no hay changelog, y con la misma clave no hay repartition topic.',
+        ),
+      ),
+      S(
+        B('Write one paid order and one pending', 'Escribí un pedido pagado y uno pendiente'),
+        B('In terminal B write an order that is paid and another that is not, and read what came out.', 'En la terminal B escribí un pedido pagado y otro que no lo está, y leé lo que salió.'),
+        run('put 24 order-3 PAID:150') + '\n' + run('put 24 order-4 PENDING:80') + '\n' + run('read-topic lab24-paid read_committed'),
+        B('One record: order-3 with 150. The pending order did not go on, and neither did those of seed 24, which do not start with PAID. Stop A with Ctrl+C.', 'Un solo mensaje: order-3 con 150. El pedido pendiente no pasó, y tampoco los de seed 24, que no empiezan con PAID. Detené A con Ctrl+C.'),
+        V(
+          'lab24 receives two records and lab24-paid only one, order-3 with 150. course-paid-24 has no lag: it read them all, and let one go on.',
+          'lab24 recibe dos mensajes y lab24-paid uno solo, order-3 con 150. course-paid-24 no tiene lag: los leyó todos, y dejó pasar uno.',
+        ),
+      ),
     ],
     'streams',
   );
@@ -3641,9 +3676,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Aggregate into a store', 'Agregá en un store'),
         [
           M(
-            'The café wants to know how much each customer has spent. Each order says who spent and how much, but its key is the order: the two of c1 can be in different partitions.',
-            'El café quiere saber cuánto gastó cada cliente. Cada pedido dice quién gastó y cuánto, pero su clave es el pedido: los dos de c1 pueden estar en particiones distintas.',
-            { mark: ['so0', 'so2'], at: 'so1' },
+            'The café wants to know how much each customer has spent. Each order says who spent and how much, but its key is the order: the two of c1 can be in different partitions, and in different instances.',
+            'El café quiere saber cuánto gastó cada cliente. Cada pedido dice quién gastó y cuánto, pero su clave es el pedido: los dos de c1 pueden estar en particiones distintas, y en instancias distintas.',
+            { mark: ['so0', 'so2'], at: [180, 193] },
           ),
           M(
             'First it brings them together. groupBy makes the customer their key, and Kafka Streams writes them to a repartition topic. There, all those of c1 are in one partition, and a single instance reads them.',
@@ -3658,12 +3693,12 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'The totals stay in a state store, on the disk of your application: aggregate reads the one of c1 there and saves the new one. Each change also goes to a changelog, in case another machine has to rebuild it.',
             'Los totales quedan en un state store, en el disco de tu aplicación: aggregate lee ahí el de c1 y guarda el nuevo. Cada cambio va también a un changelog, por si otra máquina lo tiene que rehacer.',
-            { go: ['c1 → 300', 'store', 'changelog', 'green'], mark: ['store'] },
+            { go: ['100', 'store', 'agg', 'purple'], also: [['c1 → 300', 'agg', 'store', 'green', 1], ['c1 → 300', 'store', 'changelog', 'green', 2]], mark: ['store'] },
           ),
           M(
             'count and reduce are shorter versions: count only counts, and reduce gives back the type it receives. Here text comes in and a number goes out, so it takes aggregate.',
             'count y reduce son versiones más cortas: count solo cuenta, y reduce devuelve el tipo que recibe. Acá entra texto y sale un número, así que hace falta aggregate.',
-            { mark: ['agg'], at: 'agg' },
+            { go: ['c1:200', 're2', 'agg', 'purple'], also: [['300', 'agg', 'totals', 'orange', 1]], mark: ['agg'] },
           ),
         ],
         B('Adding up by another key costs one more trip through Kafka.', 'Sumar por otra clave cuesta una vuelta más por Kafka.'),
@@ -3674,27 +3709,27 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'The order says c1, and you want it to say Ana. A join completes a record with another one: here, each order looks up its customer in a table, and a new order comes out, with the name.',
             'El pedido dice c1, y vos querés que diga Ana. Un join completa un mensaje con otro: acá, cada pedido busca a su cliente en una tabla, y sale un pedido nuevo, con el nombre.',
-            { go: ['o1 · c1', 'bo0', 'join2', 'purple'], mark: ['table2'] },
+            { go: ['o1 · c1', 'bo0', 'join2', 'purple'], also: [['c1?', 'join2', 'table2', 'blue', 1], ['Ana', 'table2', 'join2', 'purple', 2]], mark: ['join2', 'table2'] },
           ),
           M(
-            'The order and its customer have to arrive at the same instance. So both topics need the same key, the same number of partitions and the same partitioner: that is co-partitioning.',
-            'El pedido y su cliente tienen que llegar a la misma instancia. Por eso los dos tópicos necesitan la misma clave, la misma cantidad de particiones y el mismo partitioner: eso es co-partitioning.',
-            { mark: ['orders2', 'customers2'], at: 'customers2' },
+            'It is the rule of grouping again: what has to meet has to be read by the same instance. So the two topics need the same key, the same number of partitions and the same partitioner: that is co-partitioning.',
+            'Es otra vez la regla de agrupar: lo que se tiene que juntar lo tiene que leer la misma instancia. Por eso los dos tópicos necesitan la misma clave, la misma cantidad de particiones y el mismo partitioner: eso es co-partitioning.',
+            { go: ['o1 · c1', 'orders2', 'join2', 'purple'], also: [['c1 · Ana', 'customers2', 'table2', 'purple']], mark: ['orders2', 'customers2'] },
           ),
           M(
             'Only an order triggers the lookup. If Ana changes her name, the table is updated and nothing comes out.',
             'Solo un pedido dispara la búsqueda. Si Ana cambia de nombre, la tabla se actualiza y no sale nada.',
-            { mark: ['table2'], at: 'table2' },
+            { go: ['c1 · Anita', 'customers2', 'table2', 'purple'], show: [['patch', 430, 262, 122, 17, 'KTable: c1 → Anita', 'green'], ['patch', 226, 262, 126, 17, B('nothing comes out', 'no sale nada'), 'ink']], mark: ['table2'], look: ['table2', 'join2'] },
           ),
           M(
             'With a GlobalKTable, each instance keeps the whole table. It needs no co-partitioning, but it takes more disk. It is the one of the lab.',
             'Con una GlobalKTable, cada instancia guarda la tabla entera. No necesita co-partitioning, pero ocupa más disco. Es la del laboratorio.',
-            { mark: ['globalA', 'globalB'], at: 'byGlobal' },
+            { go: ['c1 · c2', 'allCustomers', 'globalA', 'purple'], also: [['c1 · c2', 'allCustomers', 'globalB', 'purple']], mark: ['globalA', 'globalB'], at: 'byGlobal' },
           ),
           M(
             'An order and its payment are two streams. Neither waits forever, so they join only inside a window of time. They need co-partitioning too.',
             'Un pedido y su pago son dos streams. Ninguno espera para siempre, así que se unen solo adentro de una ventana de tiempo. También necesitan co-partitioning.',
-            { mark: ['order1', 'pay1'], at: 'byWindow' },
+            { mark: ['order1', 'pay1'], look: ['order1', 'pay1', 'pay2'], show: [['arrow', 474, 366, 525, 366, 'purple'], ['cross', 697, 366]], at: 'byWindow' },
           ),
         ],
         B('If the table changes later, the results that already came out are not corrected.', 'Si la tabla cambia después, los resultados que ya salieron no se corrigen.'),
@@ -3705,22 +3740,22 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'A web page wants the total of c2 right now. It is already in the state store, so your own code reads it there, with no output topic and no database. That is an interactive query.',
             'Una página web quiere el total de c2 ahora. Ya está en el state store, así que tu propio código lo lee ahí, sin un tópico de salida y sin una base de datos. Eso es una interactive query.',
-            { go: ['c2?', 'code', 'store', 'blue'] },
+            { go: ['c2?', 'code', 'store', 'blue'], also: [['50', 'store', 'code', 'purple', 1]] },
           ),
           M(
             'It is read only: the state store changes only through the topology, here aggregate.',
             'Es de solo lectura: el state store cambia solo a través de la topología, acá aggregate.',
-            { mark: ['store', 'agg'], at: 'agg' },
+            { go: ['c2 · 50', 'q0', 'agg', 'purple'], also: [['c2 → 50', 'agg', 'store', 'green', 1]], mark: ['store', 'agg'], at: 'agg' },
           ),
           M(
             'Now it wants the total of c1. Instance A does not have it: the orders of c1 are in P2, which instance B reads, so the total is there.',
             'Ahora quiere el total de c1. La instancia A no lo tiene: los pedidos de c1 están en P2, que la lee la instancia B, así que el total está ahí.',
-            { mark: ['lane2', 'storeB'], at: 'storeB' },
+            { go: ['c1?', 'code', 'store', 'blue'], also: [[B('not here', 'acá no está'), 'store', 'code', 'ink', 1]], mark: ['lane2', 'storeB'], look: ['lane2', 'storeB'] },
           ),
           M(
             'Kafka Streams tells you which instance holds a key. The call from one instance to the other, over HTTP for example, is code that you write.',
             'Kafka Streams te dice qué instancia tiene una clave. La llamada de una instancia a la otra, por HTTP por ejemplo, es código que escribís vos.',
-            { go: ['c1?', 'code', 'codeB', 'blue'], mark: ['storeB'] },
+            { go: ['c1?', 'code', 'codeB', 'blue'], also: [['c1?', 'codeB', 'storeB', 'blue', 1], ['300', 'storeB', 'codeB', 'purple', 2], ['300', 'codeB', 'code', 'blue', 3]], mark: ['storeB'] },
           ),
         ],
         B('Each instance answers only for its own partitions, not for the whole application.', 'Cada instancia contesta solo por sus particiones, no por toda la aplicación.'),
@@ -3839,7 +3874,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           M(
             'A record at 30 s moves stream time to 30: [0, 10) and [10, 20) close.',
             'Un mensaje a los 30 s lleva el stream time a 30: [0, 10) y [10, 20) se cierran.',
-            { go: ['t = 30s', [380, 440], [550, 216]], add: [['dot', 550, 216, 6, 'orange'], ['gone', 44, 130, 162, 100], ['gone', 214, 130, 162, 100]] },
+            { go: ['t = 30s', [380, 440], [550, 216]], add: [['dot', 550, 216, 6, 'orange'], ['gone', 44, 130, 162, 100], ['gone', 214, 130, 162, 100]], show: [['arrow', 262, 314, 538, 314, 'blue'], ['text', 550, 352, 'stream time 30 s', 12, 'blue']], mark: ['w3'] },
           ),
           M(
             'A record at 2 s that arrives now is dropped from the count: its window already closed. A longer grace accepts more late records, and makes the final result wait longer.',
@@ -4757,7 +4792,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Run every test with no network', 'Corré todos los tests sin red'),
         B('In a terminal, enter the extracted labs folder. Like every lab, it starts from zero: the first line removes everything the course left in Docker, the cluster included. The tests do not need it: the tests service runs Maven in a container that has no network. The first run builds its image.', 'En una terminal, entrá a la carpeta labs descomprimida. Como todo laboratorio, arranca de cero: la primera línea borra todo lo que el curso dejó en Docker, el clúster incluido. Los tests no lo necesitan: el servicio tests corre Maven en un contenedor sin red. La primera corrida construye su imagen.'),
         'docker compose --profile "*" down --volumes --remove-orphans\ndocker compose run --rm tests',
-        B('Six PASS lines, Tests run: 5, Failures: 0 and BUILD SUCCESS.', 'Seis líneas PASS, Tests run: 5, Failures: 0 y BUILD SUCCESS.'),
+        B('Seven PASS lines, Tests run: 6, Failures: 0 and BUILD SUCCESS.', 'Siete líneas PASS, Tests run: 6, Failures: 0 y BUILD SUCCESS.'),
         V(
           'Nothing changes: the tests run with no broker.',
           'No cambia nada: los tests corren sin broker.',
@@ -4777,9 +4812,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Read the topology tests', 'Leé los tests de topología'),
-        B('Open TopologyTest.java: the two topologies of the Streams lessons, fed record by record, with the store read at the end.', 'Abrí TopologyTest.java: las dos topologías de las lecciones de Streams, alimentadas mensaje por mensaje, con el store leído al final.'),
+        B('Open TopologyTest.java: three topologies of the Streams lessons, fed record by record, with the store of one of them read at the end.', 'Abrí TopologyTest.java: tres topologías de las lecciones de Streams, alimentadas mensaje por mensaje, con el store de una de ellas leído al final.'),
         'docker compose run --rm tests -Dtest=TopologyTest',
-        B('Three PASS lines: the join, the store and the skipped record.', 'Tres líneas PASS: el join, el store y el mensaje salteado.'),
+        B('Four PASS lines: the paid order, the join, the store and the skipped record.', 'Cuatro líneas PASS: el pedido pagado, el join, el store y el mensaje salteado.'),
       ),
       S(
         B('Send with the tested code to the cluster', 'Enviá al clúster con el código probado'),
@@ -5902,5 +5937,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.24.3', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.25.0', kit: '3.4.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

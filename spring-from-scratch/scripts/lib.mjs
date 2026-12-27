@@ -202,7 +202,7 @@ export const NAME = 'Spring from scratch';
 const has = (f) => fs.existsSync(at(f));
 export const pages = () => ({ about: has('assets/about.js'), picture: has('assets/big-picture-data.js') });
 
-const ENGINE = ['figures', 'commands', 'tips', 'visuals', 'lesson-kit', 'forum'];
+const ENGINE = ['figures', 'commands', 'tips', 'visuals', 'scene-focus', 'lesson-kit', 'forum'];
 /** The shell of a page: content, language and skin are resolved by the scripts in the browser. */
 function shell(course, { lesson = null, about = false }) {
   const p = lesson ? '../' : '';

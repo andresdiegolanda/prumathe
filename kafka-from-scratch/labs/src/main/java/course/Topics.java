@@ -34,7 +34,7 @@ final class Topics {
       case 17 -> Set.of("delivery-demo");
       case 19 -> Set.of("eos-19");
       case 22 -> Set.of("connect-orders-sink");
-      case 24 -> Set.of("course-count-24");
+      case 24 -> Set.of("course-count-24", "course-paid-24");
       case 25 -> Set.of("course-joins-25");
       case 26 -> Set.of("course-window-26");
       case 27 -> Set.of("course-tasks-27");
@@ -81,6 +81,7 @@ final class Topics {
                       x.equals(name)
                           || x.startsWith(name + "-")
                           || (n == 24 && x.startsWith("course-count-24-"))
+                          || (n == 24 && x.startsWith("course-paid-24-"))
                           || (n == 26 && x.startsWith("course-window-26-"))
                           || (n == 25 && x.startsWith("course-joins-25-"))
                           || (n == 27 && x.startsWith("course-tasks-27-")))
@@ -144,6 +145,7 @@ final class Topics {
             1,
             (short) 3,
             Map.of("cleanup.policy", "compact", "min.insync.replicas", "2"));
+        ensure(a, "lab24-paid", 1, (short) 3, Map.of("min.insync.replicas", "2"));
       }
       if (n == 26) {
         ensure(a, "lab26-windows", 1, (short) 3, Map.of("min.insync.replicas", "2"));

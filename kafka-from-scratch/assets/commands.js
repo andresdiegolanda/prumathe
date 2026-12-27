@@ -63,7 +63,7 @@ window.KAFKA_COMMANDS = (() => {
 
   // ------------------------------------------------------------------ the lab client
 
-  const COMPANIONS = { 14: ', lab14-numbers and lab14-dlq', 17: ' and lab17-effects', 19: ' and lab19-output', 22: ' and lab22-dlq', 24: ' and lab24-counts', 25: ', lab25-customers, lab25-enriched and lab25-totals', 26: ' and lab26-windows', 27: ', lab27-sums and lab27-dlq', 34: ' and lab34-output' };
+  const COMPANIONS = { 14: ', lab14-numbers and lab14-dlq', 17: ' and lab17-effects', 19: ' and lab19-output', 22: ' and lab22-dlq', 24: ', lab24-counts and lab24-paid', 25: ', lab25-customers, lab25-enriched and lab25-totals', 26: ' and lab26-windows', 27: ', lab27-sums and lab27-dlq', 34: ' and lab34-output' };
   const number = (n) => B(`The number of this lesson: the command works on lab${n}${COMPANIONS[n] || ''}.`, `El número de esta lección: el comando trabaja sobre lab${n}${(COMPANIONS[n] || '').replace(' and ', ' y ').replace(', and ', ' y ')}.`);
   const EXPLICIT = [4, 8, 11, 30, 34];
   const group = (g) => B(`The consumer group ${g}: its bookmarks, the committed offsets, are saved in Kafka.`, `El consumer group ${g}: sus señaladores, los committed offsets, se guardan en Kafka.`);
@@ -125,6 +125,7 @@ window.KAFKA_COMMANDS = (() => {
       relay: B('outbox relay: publishes the pending rows to lab23 and marks them as sent.', 'outbox relay: publica las filas pendientes en lab23 y las marca como enviadas.'),
     })[m]],
     streams: ([n]) => [B('streams: runs a Kafka Streams topology inside the container, a count per key written to lab24-counts, until you press Ctrl+C.', 'streams: corre una topología de Kafka Streams adentro del contenedor, una cuenta por clave que escribe en lab24-counts, hasta que apretás Ctrl+C.'), number(n)],
+    paid: ([n]) => [B('paid: runs the topology that lets only the paid orders go on, with filter(), and keeps their amount, with mapValues(), until you press Ctrl+C. It writes to lab24-paid.', 'paid: corre la topología que deja pasar solo los pedidos pagados, con filter(), y se queda con su monto, con mapValues(), hasta que apretás Ctrl+C. Escribe en lab24-paid.'), number(n)],
     windows: ([n]) => [B('windows: the same with windows of 10 seconds and a grace of 5 seconds, written to lab26-windows, until you press Ctrl+C.', 'windows: lo mismo con ventanas de 10 segundos y un grace period de 5 segundos, escrito en lab26-windows, hasta que apretás Ctrl+C.'), number(n)],
     'window-seed': ([n]) => [B('window-seed: writes records with chosen timestamps, at 1, 12, 4, 30 and 2 seconds, to one partition.', 'window-seed: escribe mensajes con timestamps elegidos, a los 1, 12, 4, 30 y 2 segundos, en una partición.'), number(n)],
     'join-seed': ([n, more]) => [B('join-seed: writes two customers to lab25-customers and four orders to lab25; the last order names a customer that does not exist yet.', 'join-seed: escribe dos clientes en lab25-customers y cuatro pedidos en lab25; el último pedido nombra a un cliente que todavía no existe.'), number(n), ...(more ? [B('more: gives that customer a name and, three seconds later, sends a new order of it.', 'more: le pone nombre a ese cliente y, tres segundos después, envía un pedido nuevo suyo.')] : [])],

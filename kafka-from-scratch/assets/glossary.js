@@ -233,6 +233,15 @@ window.KAFKA_GLOSSARY = (() => {
     label(8, 113, t('changelog topic', 'tópico changelog'), 'gl-s gl-b') +
     box(140, 98, 64, 22, [['A=1', 'gl-m']]) + box(210, 98, 64, 22, [['B=1', 'gl-m']]) + box(280, 98, 64, 22, [['A=2', 'gl-m']])),
   B('A count turns a stream of events into a table with one row per key. The table lives in a local state store, and every change also goes to a changelog topic.', 'Un conteo convierte un stream de eventos en una tabla con una fila por clave. La tabla vive en un state store local, y cada cambio también va a un tópico changelog.'));
+  // The two orders of c1 in two partitions, and together after the repartition topic.
+  F.repartition = fig((t) => svg(360, 124,
+    label(8, 12, t('key: the order', 'clave: el pedido'), 'gl-s gl-b') + label(352, 12, t('key: the customer', 'clave: el cliente'), 'gl-s gl-b', 'end') +
+    box(8, 20, 130, 40, [], 'gl-frame') + label(16, 44, 'P1', 'gl-s gl-m') + box(40, 27, 44, 26, [['o1 c1', 'gl-s']], 'gl-hot') +
+    box(8, 74, 130, 40, [], 'gl-frame') + label(16, 98, 'P2', 'gl-s gl-m') + box(40, 81, 44, 26, [['o2 c2', 'gl-s']]) + box(88, 81, 44, 26, [['o3 c1', 'gl-s']], 'gl-hot') +
+    arrow(142, 42, 218, 88) + arrow(142, 88, 218, 46) + arrow(142, 96, 218, 98) +
+    box(222, 20, 130, 40, [], 'gl-frame') + label(230, 44, 'P1', 'gl-s gl-m') + box(254, 27, 44, 26, [['c2 o2', 'gl-s']]) +
+    box(222, 74, 130, 40, [], 'gl-frame') + label(230, 98, 'P2', 'gl-s gl-m') + box(254, 81, 44, 26, [['c1 o1', 'gl-s']], 'gl-hot') + box(302, 81, 44, 26, [['c1 o3', 'gl-s']], 'gl-hot')),
+  B('The two orders of customer c1 are in different partitions, because their key is the order. Written again with the customer as the key, they are together, and one instance counts both.', 'Los dos pedidos del cliente c1 están en particiones distintas, porque su clave es el pedido. Escritos de nuevo con el cliente como clave, quedan juntos, y una sola instancia cuenta los dos.'));
   // A source connector.
   F.connect = fig((t) => svg(360, 90,
     box(8, 30, 70, 30, [t('a file', 'un archivo')]) + arrow(78, 45, 104, 45) +
@@ -665,9 +674,9 @@ window.KAFKA_GLOSSARY = (() => {
       null, { en: ['state store', 'state stores', 'store'], es: ['state store', 'state stores', 'store'] },
       { figure: F.stream, see: ['changelog', 'kafka-streams'], lessons: ['streams'] }),
     T('repartition-topic', B('Repartition topic', 'Repartition topic'),
-      B('A topic that Kafka Streams creates when the records are grouped by a new key. It writes them there with that key and reads them back, so that all those of one key are in the same partition.', 'Un tópico que Kafka Streams crea cuando los mensajes se agrupan por una clave nueva. Los escribe ahí con esa clave y los vuelve a leer, para que todos los de una misma clave estén en la misma partición. En español, «tópico de reparticionado».'),
-      null, { en: ['repartition topic', 'repartition topics'], es: ['repartition topic', 'repartition topics'] },
-      { figure: F.stream, see: ['kafka-streams', 'key', 'partition'], lessons: ['streams'] }),
+      B('A topic that Kafka Streams creates when you change the key of the records and then group or join them. A new key does not move a record from its partition, so it writes them there with that key and reads them back: those of one key are together, and one instance adds them up.', 'Un tópico que Kafka Streams crea cuando cambiás la clave de los mensajes y después los agrupás o hacés un join. Una clave nueva no mueve un mensaje de su partición, así que los escribe ahí con esa clave y los vuelve a leer: los de una misma clave quedan juntos, y una sola instancia los suma. En español, «tópico de reparticionado».'),
+      B('It costs one more write and one more read of each record. With the key that the records already had, or after filter or mapValues, which do not touch it, there is none.', 'Cuesta una escritura y una lectura más de cada mensaje. Con la clave que los mensajes ya tenían, o después de filter o mapValues, que no la tocan, no hay ninguno.'), { en: ['repartition topic', 'repartition topics'], es: ['repartition topic', 'repartition topics'] },
+      { figure: F.repartition, see: ['kafka-streams', 'key', 'partition', 'co-partitioning'], lessons: ['streams'] }),
     T('changelog', B('Changelog', 'Changelog'),
       B('A compacted topic that records every change of a state store, so the store can be rebuilt on another machine.', 'Un tópico compactado que registra cada cambio de un state store, para que el store se pueda reconstruir en otra máquina.'),
       null, { en: ['changelog', 'changelogs', 'changelog topic', 'changelog topics'], es: ['changelog', 'changelogs', 'tópico changelog', 'tópicos changelog'] },
@@ -717,8 +726,8 @@ window.KAFKA_GLOSSARY = (() => {
       null, same('application.id'),
       { see: ['kafka-streams', 'group-id'], lessons: ['streams'] }),
     T('kafka-connect', B('Kafka Connect', 'Kafka Connect'),
-      B('A runtime that moves data between Kafka and other systems with connectors, without custom code. A Connect worker runs the connectors and their tasks; source connectors write into Kafka and sink connectors read from it.', 'Un entorno que mueve datos entre Kafka y otros sistemas con connectors, sin código propio. Un Connect worker ejecuta los connectors y sus tareas; los source connectors escriben en Kafka y los sink connectors leen de él.'),
-      null, same('Kafka Connect', 'Connect'),
+      B('A program that comes with Kafka and copies data between Kafka and other systems, with a configuration and no code of yours. It runs in processes apart from the brokers, the Connect workers, which run the connectors and their tasks: source connectors write into Kafka, and sink connectors read from it.', 'Un programa que viene con Kafka y copia datos entre Kafka y otros sistemas, con una configuración y sin código tuyo. Corre en procesos aparte de los brokers, los Connect workers, que ejecutan los connectors y sus tareas: los source connectors escriben en Kafka, y los sink connectors leen de él.'),
+      B('Kafka Streams is something else: a library to write a program of yours, which transforms or adds up what is already in Kafka.', 'Kafka Streams es otra cosa: una biblioteca para escribir un programa tuyo, que transforma o suma lo que ya está en Kafka.'), same('Kafka Connect', 'Connect'),
       { figure: F.connect, see: ['connect-worker', 'connector', 'connect-task', 'mirrormaker', 'dead-letter-topic'], lessons: ['connect'] }),
     T('connector', B('Connector', 'Connector'),
       B('What Kafka Connect has to copy, and from where to where: a configuration with a name, such as this file into that topic. It runs in a Connect worker and creates the tasks that move the data. It is not a process of its own.', 'Qué tiene que copiar Kafka Connect, y de dónde a dónde: una configuración con un nombre, como este archivo a aquel tópico. Corre en un Connect worker y crea las tareas que mueven los datos. No es un proceso aparte. En español, «conector».'),

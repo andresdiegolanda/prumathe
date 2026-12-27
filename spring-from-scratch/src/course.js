@@ -17,7 +17,7 @@ window.SPRING_SOURCE = (() => {
 
   const versions = {
     // The course, and its lab kit: the kit rises only when something under labs/ changes.
-    version: '1.1.0',
+    version: '1.2.0',
     kit: '0.1.0',
     date: '2026-12-26',
     // What the kit pins. boot is declared in labs/pom.xml; framework is the one that it manages.

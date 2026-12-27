@@ -2,6 +2,22 @@
 
 What was run, on what, and what was not. A drawing is illustrative: what a lab claims is proved by its experiment. / Qué se corrió, sobre qué, y qué no. Un dibujo es ilustrativo: lo que afirma un laboratorio lo prueba su experimento.
 
+## 1.2.0, 27 December 2026 / 27 de diciembre de 2026
+
+In every beat of a scene, what it names keeps its color and the rest fades; when nothing travels, a pointer goes over it. It is `assets/scene-focus.js`, a file that the courses with scenes share. And the line over the title says the unit and the number of the lesson, also on a phone. / En cada paso de una escena, lo que nombra conserva su color y lo demás se atenúa; cuando nada viaja, un puntero lo recorre. Es `assets/scene-focus.js`, un archivo que comparten los cursos con escenas. Y el renglón sobre el título dice la unidad y el número de la lección, también en un teléfono.
+
+**Platform / Plataforma.** The one of 1.0.0. / La de la 1.0.0.
+
+**Run / Ejecutado**
+
+- The 685 beats of the 174 scenes, one by one, with reduced motion: every one has a token, a pointer or a drawing, the box never covers the pointer, and when it closes the drawing is as before. In one beat, which talks about a point and not about an object, nothing fades. / Los 685 pasos de las 174 escenas, uno por uno, con movimiento reducido: todos tienen una ficha, un puntero o un dibujo, el cuadro nunca tapa al puntero, y al cerrarlo el dibujo queda como antes. En un paso, que habla de un punto y no de un objeto, no se atenúa nada.
+- The line over the title, in two lessons, under the four skins, in the two languages and at three widths. / El renglón sobre el título, en dos lecciones, en las cuatro apariencias, los dos idiomas y tres anchos.
+- `npm run build`, `npm run check` and, from the root of the repository, `node scripts/test-visual.mjs spring-from-scratch`. / Y, desde la raíz del repositorio.
+
+**Not run / No ejecutado**
+
+- The labs and `scripts/shots.mjs`: neither the kit nor a text of a drawing changed. / Los laboratorios y `scripts/shots.mjs`: no cambiaron ni el kit ni un texto de un dibujo.
+
 ## Big picture engine, 27 December 2026 / Motor del panorama, 27 de diciembre de 2026
 
 The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.

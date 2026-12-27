@@ -2,6 +2,12 @@
 
 Release 1.5.0. Validation date: 29 October 2026; the big picture of 1.1.0 and release 1.2.0 were validated on 14 November 2026, releases 1.2.1, 1.3.0 and 1.4.0 on 15 November 2026, release 1.5.0 on 18 November 2026; the engine of the big picture, with no visible change, on 7 December 2026; release 1.5.2 on 21 December 2026.
 
+## Release 1.5.4
+
+The line over the title of a lesson says its unit, the name of the unit and the number of the lesson, also on a phone. Before, the number stood apart on the right, very pale, and in a narrow window it did not show. 27 December 2026.
+
+On Windows 11 with Chrome, in two lessons, under the four skins, in the two languages and at three widths, 1366, 1024 and 390 px: the number is the one of the lesson and the line fits in the page. `npm run build`, `npm run check` and `node scripts/test-visual.mjs` pass. The change does not touch the labs, which did not run.
+
 ## Big picture engine, 27 December 2026
 
 The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.

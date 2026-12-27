@@ -3,7 +3,8 @@
    It fails when a file outside the courses is not UTF-8 without BOM and with LF, or has an en or
    em dash; when a relative link of a repository document points to nothing that Git knows; when
    the copies of the shared big picture engine differ; when two courses use the same local port;
-   when the home page cards disagree with a course about its lessons or lab steps; when a review
+   when a course lacks something of the style guide that can be detected and its card on the board
+   does not say so; when the home page cards disagree with a course about its lessons or lab steps; when a review
    is not named after a course; when the board does not have its four columns, or a card has no
    owner, names a version while it is open, waits without saying for what or is in progress
    without its size; when the root README names a version; when a new CHANGELOG entry is long;
@@ -94,11 +95,37 @@ for (const [f, t] of text) {
 }
 
 // 3. What the courses share is the same file in every course.
-const SHARED = ['assets/big-picture.js', 'assets/big-picture.css'];
+const SHARED = ['assets/big-picture.js', 'assets/big-picture.css', 'assets/scene-focus.js'];
 for (const name of SHARED) {
   const copies = courses.filter((c) => fs.existsSync(rel(c, name))).map((c) => [c, fs.readFileSync(rel(c, name))]);
   for (const [c, bytes] of copies.slice(1)) {
     if (!bytes.equals(copies[0][1])) fail(`${c}/${name}`, `differs from the copy in ${copies[0][0]}`);
+  }
+}
+
+// 3b. What the style guide asks of every course (metodo/guia-de-estilo.md) and a script can detect. What
+//     a course still lacks is named, with these same words, in its card on the board; the card loses
+//     the name when the course gets it.
+const GUIDE_CARD = 'lo que le falta de la guía de estilo';
+const GUIDE = [
+  ['el número de la lección en el encabezado', (a) => a.app.includes('lesson-here')],
+  ['las escenas contadas paso por paso', (a) => a.app.includes('anim-bubble')],
+  ['el cuadro que se mueve', (a) => !a.app.includes('anim-bubble') || a.app.includes('dragBubble')],
+  ['la luz y el puntero de las escenas', (a) => !a.app.includes('anim-bubble') || a.app.includes('SceneFocus.show')],
+  ['una pista en cada pregunta', (a) => /class="tip|data-tip/.test(a.app + a.tips)],
+  ['la nota de cada término al pasar el puntero', (a) => a.app.includes('gloss(')],
+  ['el panorama desde cada lección', (a) => a.app.includes('pictureButton')],
+  ['qué es físicamente cada caja del panorama', (a) => (a.picture.match(/^\s+is: \S/gm) || []).length >= 5],
+];
+{
+  const open = read('tablero.md').split('\n').filter((l) => l.startsWith('- [ ]') && l.includes(GUIDE_CARD));
+  for (const c of courses) {
+    const some = (f) => (fs.existsSync(rel(c, f)) ? read(`${c}/${f}`) : '');
+    const a = { app: some('assets/app.js'), tips: some('assets/tips.js'), picture: some('assets/big-picture-data.js') };
+    const card = open.filter((l) => l.includes(`](${c}/`)).join(' ');
+    for (const [name, has] of GUIDE) {
+      if (has(a) === card.includes(name)) fail(c, has(a) ? `already has "${name}", and its card in tablero.md still says that it lacks it` : `lacks "${name}" (metodo/guia-de-estilo.md), and no card in tablero.md says so`);
+    }
   }
 }
 

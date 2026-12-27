@@ -236,11 +236,14 @@ window.KafkaVisuals = (() => {
     };
   }
   /* The beats of a scene, as curriculum.js writes them, turned into the moments that app.js plays
-     over the model of that scene. A beat is { en, es, go, add, mark, at }: go is a token
-     [label, from, to, color]; add is a list of drawings [kind, ...arguments]; mark lists objects of
-     the model; at is the place the bubble talks about. A place is an object of the model or a point
+     over the model of that scene. A beat is { en, es, go, also, add, show, mark, look, at }: go is a
+     token [label, from, to, color]; also is a list of more tokens, each with the turn it leaves on
+     after its color (0 with the first one, 1 when it arrives); add is a list of drawings [kind,
+     ...arguments] that stay for the rest of the scene, and show, of this beat alone; mark lists objects
+     of the model; look, those the pointer goes over, when they are not the marked ones; at is the place
+     the bubble talks about. A place is an object of the model or a point
      of its 760 x 460 drawing; a label is a string or { en, es }; a color is a name of the palette. */
-  const DRAWINGS = ['card', 'rec', 'gone', 'cross', 'panel', 'text', 'pill', 'arrow', 'dot'];
+  const DRAWINGS = ['card', 'rec', 'gone', 'cross', 'panel', 'text', 'pill', 'arrow', 'dot', 'patch'];
   function beats(list, lang, theme) {
     language = lang;
     C = palette(theme || currentTheme());
@@ -256,14 +259,19 @@ window.KafkaVisuals = (() => {
       if (kind === 'text') return txt(a[0], a[1], L(a[2]), a[3] || 13, col(a[4], C.ink), a[5] || 'middle');
       if (kind === 'pill') return pill(a[0], a[1], a[2], L(a[3]), col(a[4], C.mint));
       if (kind === 'arrow') return arrow(a[0], a[1], a[2], a[3], col(a[4], C.green), !!a[5]);
+      // A text over another one of the model, which it covers: [x, y, w, h, text, color, size].
+      if (kind === 'patch') return `<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="4" fill="${C.white}"/>${txt(a[0] + a[2] / 2, a[1] + a[3] / 2 + 4, L(a[4]), a[6] || 11, col(a[5], C.muted), 'middle', 'font-weight="650"')}`;
       if (kind === 'dot') return `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2] || 6}" fill="${col(a[3], C.orange)}"/>`;
       return '';
     };
     return list.map((b) => ({
       text: t(b.en, b.es),
       token: b.go ? { label: L(b.go[0]), from: b.go[1], to: b.go[2], color: col(b.go[3], C.orange) } : undefined,
+      also: (b.also || []).map((x) => ({ label: L(x[0]), from: x[1], to: x[2], color: col(x[3], C.orange), after: x[4] || 0 })),
       add: (b.add || []).map(draw).join(''),
+      show: (b.show || []).map(draw).join(''),
       mark: b.mark || [],
+      look: b.look || [],
       at: b.at,
     }));
   }

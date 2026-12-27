@@ -39,7 +39,7 @@ public final class Lab {
             + " duplicate N, dedup N, transactions N, eos N [abort], verify 34,"
             + " tickets crash|resume|list|verify,"
             + " schema compatible|incompatible, connect-status, outbox create|crash|relay,"
-            + " streams 24, windows 26, window-seed 26, join-seed 25 [more], joins 25,"
+            + " streams 24, paid 24, windows 26, window-seed 26, join-seed 25 [more], joins 25,"
             + " task-seed 27, tasks 27 THREADS, dlq N, send-errors 14, poison-seed 14, poison 14,"
             + " acl setup|writer|reader, visor.\n"
             + "Run prepare only after stopping this lesson's consumers. It resets only that"
@@ -83,6 +83,7 @@ public final class Lab {
         case "connect-status" -> Integrations.connectStatus();
         case "outbox" -> Integrations.outbox(args[1]);
         case "streams" -> Integrations.streams(number(args), false);
+        case "paid" -> Streaming.paid(number(args));
         case "windows" -> Integrations.streams(number(args), true);
         case "window-seed" -> Producing.windowSeed(number(args));
         case "join-seed" -> Streaming.joinSeed(number(args), arg(args, 2, "").equals("more"));

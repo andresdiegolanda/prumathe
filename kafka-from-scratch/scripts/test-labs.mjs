@@ -40,7 +40,7 @@ if(suite==='core'){
     await eventually(()=>tool('kafka-topics.sh','--list'),s=>!/lab31/.test(s));}
   lab('prepare',14);{const errs=lab('send-errors',14);for(const p of [/MISSING-TOPIC TimeoutException retriable=true after_ms=[45]\d{3}\b/,/CLIENT-LIMIT RecordTooLargeException retriable=false[\s\S]*max\.request\.size/,/BROKER-LIMIT RecordTooLargeException retriable=false[\s\S]*max message size the server will accept/,/NORMAL ACK/])if(!p.test(errs))throw new Error('send-errors: missing '+p+' in:\n'+errs);}
   lab('poison-seed',14);expect(['poison',14],/READ offset=1 value=20[\s\S]*POISON lab14-numbers-0 offset=2 RecordDeserializationException[\s\S]*STUCK offset=2[\s\S]*SKIPPED offset=2[\s\S]*READ offset=3 value=40[\s\S]*DONE read=3 sum=70 skipped=1/);expect(['read-topic','lab14-dlq'],/value=not-a-number[\s\S]*RECORDS 1/);
-  docker(['run','--rm','tests'],{match:/Tests run: 5, Failures: 0, Errors: 0, Skipped: 0[\s\S]*BUILD SUCCESS/,timeout:600000});docker(['run','--rm','tests','-Dtest=ProducerTest'],{match:/PASS MockProducer[\s\S]*Tests run: 2, Failures: 0/});
+  docker(['run','--rm','tests'],{match:/Tests run: 6, Failures: 0, Errors: 0, Skipped: 0[\s\S]*BUILD SUCCESS/,timeout:600000});docker(['run','--rm','tests','-Dtest=ProducerTest'],{match:/PASS MockProducer[\s\S]*Tests run: 2, Failures: 0/});
   lab('prepare',32);lab('seed',32);expect(['read',32],/RECORDS 3/);
   lab('seed',34);lab('eos',34,'abort');expect(['read-topic','lab34-output','read_committed'],/RECORDS 0/);lab('eos',34);expect(['eos',34],/NO REMAINING INPUT/);expect(['verify',34],/PASS: six unique/);
 }
@@ -64,7 +64,12 @@ else if(suite==='integrations'){
     }finally{spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm',name],{encoding:'utf8',timeout:10000});}
   }
   {const logs=n=>{const r=spawnSync('docker',['logs',n],{encoding:'utf8',timeout:20000});return (r.stdout||'')+(r.stderr||'');};const drop=n=>{spawnSync('docker',['stop',n],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm','-f',n],{encoding:'utf8',timeout:20000});};
-    lab('prepare',25);lab('join-seed',25);const joins='kafka-course-qa-joins';
+    {const name='kafka-course-qa-paid';try{docker(['run','-d','--name',name,'lab','paid','24']);await pause(5000);lab('put',24,'order-3','PAID:150');lab('put',24,'order-4','PENDING:80');
+    await eventually(()=>lab('read-topic','lab24-paid','read_committed'),s=>/RECORDS 1/.test(s)&&/key=order-3 value=150/.test(s));await eventually(()=>lab('describe-group','course-paid-24'),s=>s.includes('lab24-0'));
+    const topics=docker(['exec','kafka1','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka1:9092','--list']);if(/course-paid-24-/.test(topics))throw new Error('paid created an internal topic:\n'+topics);
+    const shown=spawnSync('docker',['logs',name],{encoding:'utf8',timeout:20000});if(!/KSTREAM-FILTER-\d+ \(stores: \[\]\)[\s\S]*KSTREAM-MAPVALUES-\d+ \(stores: \[\]\)/.test((shown.stdout||'')+(shown.stderr||'')))throw new Error('paid: the description is not the one of the lesson');
+  }finally{spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm',name],{encoding:'utf8',timeout:10000});}}
+  lab('prepare',25);lab('join-seed',25);const joins='kafka-course-qa-joins';
     try{docker(['run','-d','--name',joins,'lab','joins','25']);await eventually(()=>lab('read-topic','lab25-totals','read_committed'),s=>/RECORDS 4/.test(s)&&/key=c1 value=300/.test(s)&&/key=c3 value=70/.test(s),90000);
       const joined=lab('read-topic','lab25-enriched','read_committed');if(!/RECORDS 3/.test(joined)||!/Ana ordered 100/.test(joined)||!/Ana ordered 200/.test(joined)||!/Beto ordered 50/.test(joined))throw new Error('Joined orders: '+joined);
       await eventually(()=>logs(joins),s=>s.includes('QUERY spend-by-customer {c1=300, c2=50, c3=70}'));
@@ -91,10 +96,12 @@ else if(suite==='integrations'){
   {const tool=(...a)=>docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092',...a],{allowFailure:true});const members=()=>tool('--describe','--group','workers','--members').split(/\r?\n/).filter(x=>/^workers\s/.test(x)).map(x=>x.trim().split(/\s+/));const ids=()=>spawnSync('docker',['compose','--profile','deploy','ps','-q','worker'],{cwd,encoding:'utf8',timeout:20000}).stdout.split(/\r?\n/).filter(Boolean);const logs=id=>{const r=spawnSync('docker',['logs',id],{encoding:'utf8',timeout:20000});return (r.stdout||'')+(r.stderr||'');};
     lab('prepare',33);
     try{docker(['--profile','deploy','up','-d','--scale','worker=2','worker']);await eventually(()=>members(),m=>m.length===2&&m.reduce((a,r)=>a+Number(r[5]),0)===3,90000);
-      docker(['--profile','deploy','up','-d','--scale','worker=4','worker']);const four=await eventually(()=>members(),m=>m.length===4&&m.map(r=>r[5]).sort().join('')==='0111'&&m.every(r=>/^worker-/.test(r[2])&&r[2]===r[4]),90000);
-      const all=ids();if(all.length!==4)throw new Error('Expected four worker containers');const busy=all.find(id=>four.some(r=>r[5]==='1'&&r[2]==='worker-'+id.slice(0,12)));const others=all.filter(id=>id!==busy);const moves=id=>(logs(id).match(/^(ASSIGNED|REVOKED) .*$/gm)||[]).join('|');
+      docker(['--profile','deploy','up','-d','--scale','worker=4','worker']);await eventually(()=>members(),m=>m.length===4&&m.map(r=>r[5]).sort().join('')==='0111'&&m.every(r=>/^worker-/.test(r[2])&&r[2]===r[4]),90000);
+      const all=ids();if(all.length!==4)throw new Error('Expected four worker containers');const moves=id=>(logs(id).match(/^(ASSIGNED|REVOKED) .*$/gm)||[]).join('|');
       // The lines of the scale-up can still be arriving: the comparison starts when two readings, four seconds apart, agree.
       for(let last='',i=0;i<15;i++){const now=all.map(moves).join('#');if(now===last)break;last=now;await pause(4000);}
+      // Which one is busy is read only now: while the group settles, a partition can still move to the last one in.
+      const settled=members(),busy=all.find(id=>settled.some(r=>r[5]==='1'&&r[2]==='worker-'+id.slice(0,12)));if(!busy)throw new Error('No busy worker in '+JSON.stringify(settled));const others=all.filter(id=>id!==busy);
       const before=others.map(moves);
       spawnSync('docker',['restart',busy],{encoding:'utf8',timeout:60000});await eventually(()=>logs(busy),s=>/STOPPED by wakeup\(\)[\s\S]*ASSIGNED \[lab33-\d\]/.test(s),60000);
       const after=others.map(moves);if(JSON.stringify(after)!==JSON.stringify(before))throw new Error('Restarting a static member moved partitions on the other instances: '+JSON.stringify({before,after}));

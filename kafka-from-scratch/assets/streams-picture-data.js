@@ -100,7 +100,8 @@ window.BIG_PICTURE = (() => {
   /* The journey of a datum: what happens to order o3, of c1, for 200, with no partitions, instances or
      disks. The data are the boxes and the functions are the arrows, the other way round than in the scene.
      The program has two results that do not touch each other, so there are two images: the total of the
-     customer, which a web page asks for, and the order with a name, which goes out to another topic. */
+     customer, which a web page asks for, and the order with a name, which goes out to another topic. The
+     third is the other program, of lesson 24, with the functions that have no memory. */
   const tale = (en) => {
     const t = (a, b) => (en ? a : b), X = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const text = (x, y, s, cls = '', anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${X(s)}</text>`;
@@ -157,7 +158,25 @@ window.BIG_PICTURE = (() => {
       s += `<path class="bp-st-line" d="M${at(1) + 156} ${mid2}H${c}V${mid + 60}"/><path class="bp-st-head" d="M${c} ${mid + 50}l-6 11h12z"/>` + lines(c + 14, mid2 - 24, t(['c1 is Ana'], ['c1 es Ana']), 'bp-st-strong') + lines(c + 14, mid2 - 5, t(['The name comes from here.'], ['El nombre sale de acá.']), 'bp-st-soft');
       return svg(18, 432, t('Who ordered', 'Quién pidió'), s);
     };
-    return { total: total(), name: name() };
+
+    // Three: only what is paid. Below, the event that filter() does not let through.
+    const paid = () => {
+      const at = (i) => 70 + i * 280, Y = 48, mid = Y + H / 2, Y2 = 274, mid2 = Y2 + H / 2;
+      const go = (i, y, label, verb) => { const a = at(i) + 156, z = at(i + 1) - 6, c = (a + z) / 2; return arrow(a, z, y) + fn(label === 'stream()' ? 'read2' : '', label, c, y - 13) + lines(c, y + 22, verb, 'bp-st-soft bp-st-small', 'middle', 15); };
+      const event = (x, y, id, status, amount) => box(x, y) + [[t('order', 'pedido'), id], [t('status', 'estado'), status], [t('amount', 'monto'), amount]].map(([k, v], i) => text(x + 14, y + 38 + i * 30, k, 'bp-st-soft') + text(x + 138, y + 38 + i * 30, v, 'bp-st-mono bp-st-strong', 'end')).join('');
+      const raw = (x, y) => box(x, y) + ['50', '41', '49', '44', '3A', '31'].map((v, k) => cell(x + 14 + (k % 3) * 42, y + 22 + Math.floor(k / 3) * 36, 38, 30) + text(x + 33 + (k % 3) * 42, y + 42 + Math.floor(k / 3) * 36, v, 'bp-st-mono', 'middle')).join('') + text(x + 75, y + 112, 'bytes', 'bp-st-soft bp-st-small', 'middle');
+      let s = step(at(0), Y, 1, '', t('In the topic', 'En el tópico'), raw(at(0), Y), t(['An event of order 3,', 'in bytes.'], ['Un evento del pedido 3,', 'en bytes.']));
+      s += step(at(1), Y, 2, 'read2', t('An event', 'Un evento'), event(at(1), Y, '3', 'PAID', '150'), t(['Now the program understands', 'it: it says PAID.'], ['Ahora el programa lo', 'entiende: dice PAID.']));
+      s += step(at(2), Y, 3, '', t('It goes on', 'Pasa'), event(at(2), Y, '3', 'PAID', '150'), t(['The same event, untouched.', 'Its key is still the order.'], ['El mismo evento, sin tocar.', 'Su clave sigue siendo el pedido.']));
+      s += step(at(3), Y, 4, '', t('Only the amount', 'Solo el monto'), pair(at(3), Y, '3', '150'), t(['Another value, and the same', 'key: it need not go anywhere.'], ['Otro valor, y la misma clave:', 'no tiene que ir a otro lado.']));
+      s += step(at(4), Y, 5, '', t('In another topic', 'En otro tópico'), box(at(4), Y) + cell(at(4) + 12, Y + 30, 126, 32) + text(at(4) + 22, Y + 51, '3', 'bp-st-mono bp-st-strong') + text(at(4) + 128, Y + 51, '150', 'bp-st-mono bp-st-strong', 'end') + lines(at(4) + 75, Y + 86, t(['Paid', 'orders'], ['Pedidos', 'pagados']), 'bp-st-soft bp-st-small', 'middle', 15), t(['And the program forgets it:', 'it keeps nothing on its disk.'], ['Y el programa lo olvida: no', 'guarda nada en su disco.']));
+      s += go(0, mid, 'stream()', t(['turns it into data'], ['lo convierte en datos'])) + go(1, mid, 'filter()', t(['is it paid?', 'yes'], ['¿está pagado?', 'sí'])) + go(2, mid, 'mapValues()', t(['keeps the amount'], ['se queda', 'con el monto'])) + go(3, mid, 'to()', t(['writes it'], ['lo escribe']));
+      s += step(at(1), Y2, 0, '', t('Another event', 'Otro evento'), event(at(1), Y2, '4', 'PENDING', '80'), t(['Of order 4: it says PENDING.'], ['Del pedido 4: dice PENDING.']));
+      s += go(1, mid2, 'filter()', t(['is it paid?', 'no'], ['¿está pagado?', 'no']));
+      s += step(at(2), Y2, 0, '', t('It does not go on', 'No pasa'), box(at(2), Y2, 'bp-st-end') + `<path class="bp-st-line" d="M${at(2) + 57} ${Y2 + 40}l36 36m0 -36l-36 36"/>` + text(at(2) + 75, Y2 + 106, t('nothing comes out', 'no sale nada'), 'bp-st-soft bp-st-small', 'middle'), t(['It is not an error, and it is not', 'lost: it is still in its topic.'], ['No es un error, y no se pierde:', 'sigue en su tópico.']));
+      return svg(18, 432, t('Only what is paid', 'Solo lo pagado'), s);
+    };
+    return { total: total(), name: name(), paid: paid() };
   };
   const tales = { en: tale(true), es: tale(false) };
   const instanceIs = B('A Java process: your program running on a machine, with the Kafka Streams library inside.', 'Un proceso Java: tu programa corriendo en una máquina, con la biblioteca Kafka Streams adentro.');
@@ -246,6 +265,19 @@ window.BIG_PICTURE = (() => {
             B('to() writes it in another topic, Orders with name, and there the application ends. Another program can read it.', 'to() lo escribe en otro tópico, Pedidos con nombre, y ahí termina la aplicación. Otro programa lo puede leer.'),
           ],
         },
+        {
+          name: B('Only what is paid', 'Solo lo pagado'),
+          intro: B('Another program, the shortest one: the last step of the lab of lesson 24. filter() and mapValues() look at one record, let it go on or not, change it or not, and forget it. They have no memory, so there is no state store, no changelog and no repartition topic.', 'Otro programa, el más corto: el último paso del laboratorio de la lección 24. filter() y mapValues() miran un mensaje, lo dejan pasar o no, lo cambian o no, y lo olvidan. No tienen memoria, así que no hay state store, ni changelog, ni repartition topic.'),
+          hint: B('These two functions are not in the big picture, because the program that it shows, the one of lesson 25, does not filter anything.', 'Estas dos funciones no están en el panorama, porque el programa que muestra, el de la lección 25, no filtra nada.'),
+          svg: { en: tales.en.paid, es: tales.es.paid },
+          steps: [
+            B('In the topic: an event of order 3, in bytes.', 'En el tópico: un evento del pedido 3, en bytes.'),
+            B('stream() turns it into data: order 3, PAID, 150.', 'stream() lo convierte en datos: pedido 3, PAID, 150.'),
+            B('filter() asks whether it is paid. It is, so it goes on as it was. The event of order 4 says PENDING: nothing comes out for it, and it stays in its topic.', 'filter() pregunta si está pagado. Lo está, así que sigue tal como venía. El evento del pedido 4 dice PENDING: por él no sale nada, y sigue en su tópico.'),
+            B('mapValues() changes the value and not the key: of the event it keeps the amount, 150.', 'mapValues() cambia el valor y no la clave: del evento se queda con el monto, 150.'),
+            B('to() writes it in the topic of paid orders, and the program forgets it.', 'to() lo escribe en el tópico de pedidos pagados, y el programa lo olvida.'),
+          ],
+        },
       ],
     },
     // With no journey, nothing has run yet.
@@ -256,7 +288,7 @@ window.BIG_PICTURE = (() => {
       join: { title: B('join()', 'join()'), parts: [['value.split(":")[0]', B('Which key to look up: the customer, taken from inside the value.', 'Qué clave buscar: el cliente, sacado de adentro del valor.')], ['name + " ordered " + …', B('What goes out: the name and the amount.', 'Qué sale: el nombre y el monto.')], ['.to("lab25-enriched", …)', B('Where it goes: the topic of orders with name.', 'Adónde va: al tópico de pedidos con nombre.')]] },
       group: { title: B('groupBy()', 'groupBy()'), parts: [['value.split(":")[0]', B('The new key: the customer.', 'La clave nueva: el cliente.')], ['Grouped.with("by-customer", …)', B('The name that the repartition topic takes.', 'El nombre que toma el repartition topic.')]] },
       aggregate: { title: B('aggregate()', 'aggregate()'), parts: [['() -> 0L', B('The initializer: a new customer starts at 0.', 'El initializer: un cliente nuevo arranca en 0.')], ['total + Long.parseLong(…)', B('For each record, adds the amount to the total that customer had.', 'Por cada mensaje, suma el monto al total que tenía ese cliente.')], ['…as("spend-by-customer")', B('The name of the state store. The changelog takes it too.', 'El nombre del state store. El changelog también lo toma.')]] },
-      totals: { title: B('toStream().to()', 'toStream().to()'), parts: [['.toStream()', B('Each change of the table becomes a record.', 'Cada cambio de la tabla pasa a ser un mensaje.')], ['.to("lab25-totals", …)', B('And goes to the topic of totals.', 'Y va al tópico de totales.')]] },
+      totals: { title: B('toStream().to()', 'toStream().to()'), parts: [['.toStream()', B('Each change of the table becomes a record.', 'Cada cambio de la tabla pasa a ser un mensaje.')], ['.mapValues(…)', B('Changes the value and not the key: here it turns the number into text, to write it. It has no memory.', 'Cambia el valor y no la clave: acá pasa el número a texto, para escribirlo. No tiene memoria.')], ['.to("lab25-totals", …)', B('And goes to the topic of totals.', 'Y va al tópico de totales.')]] },
       query: { title: B('store()', 'store()'), parts: [['current.store(…)', B('Asks for the state store by its name. Only to read it.', 'Pide el state store por su nombre. Solo para leerlo.')], ['store.all()', B('All the rows of this instance, not of the whole application.', 'Todas las filas de esta instancia, no de toda la aplicación.')]] },
       count: { title: B('groupByKey().count()', 'groupByKey().count()'), parts: [['.groupByKey()', B('Groups by the key that the record already has, so there is no repartition topic.', 'Agrupa por la clave que el mensaje ya tiene, así que no hay repartition topic.')], ['.count(…)', B('Adds one for each record. It is an aggregate that starts at 0 and adds 1.', 'Suma uno por cada mensaje. Es un aggregate que arranca en 0 y suma 1.')]] },
       window: { title: B('windowedBy().count()', 'windowedBy().count()'), parts: [['ofSizeAndGrace(10 s, 5 s)', B('Windows of ten seconds, that wait five more for whatever arrives late.', 'Ventanas de diez segundos, que esperan cinco más a lo que llegue tarde.')], ['.count(…)', B('One count for each key and each window.', 'Una cuenta por cada clave y cada ventana.')]] },

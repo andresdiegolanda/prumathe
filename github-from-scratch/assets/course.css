@@ -330,11 +330,11 @@ header {
   color: var(--muted);
   margin: 6px 0 0;
 }
-.lesson-number {
-  font: 3.25rem/1 var(--mono);
-  color: var(--number);
-  letter-spacing: -5px;
-  padding-top: 8px;
+/* The lesson, at the end of the line that says where the reader is: unit, name of the unit, lesson. */
+.lesson-here {
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
 }
 .tabs {
   display: flex;
@@ -1177,9 +1177,6 @@ html[data-theme='projector'] .glossary-art svg {
   .lesson-heading p {
     font-size: 0.75rem;
     line-height: 1.4;
-  }
-  .lesson-number {
-    display: none;
   }
   .tabs {
     gap: 18px;

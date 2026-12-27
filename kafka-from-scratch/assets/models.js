@@ -825,17 +825,17 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
-  // 21 Move data without a custom loop: a Connect worker, a connector, its task and a converter.
+  // 21 Kafka Connect, without programming: a Connect worker, a connector, its task and a converter.
   M['connect-standalone'] = (k) => {
     const { step, t, C } = k;
     const failed = !!k.value('toggle', false);
-    let s = head(k, 'MOVE DATA WITHOUT A CUSTOM LOOP', 'MOVÉ DATOS SIN UN BUCLE PROPIO', [
-      ['Four pieces, four roles.', 'Cuatro piezas, cuatro roles.'],
+    let s = head(k, 'KAFKA CONNECT: MOVE DATA WITHOUT PROGRAMMING', 'KAFKA CONNECT: MOVÉ DATOS SIN PROGRAMAR', [
+      ['A program already written, in four pieces.', 'Un programa ya escrito, en cuatro piezas.'],
       ['A source remembers where it read.', 'Un source recuerda hasta dónde leyó.'],
       ['Look at the tasks too.', 'Mirá también las tareas.'],
     ]);
     s += k.box(20, 214, 130, 70, 'input.txt', t('a text file', 'un archivo de texto'), C.ink, 'file', t('The source: a file, one record per line.', 'El source: un archivo, un mensaje por línea.'));
-    s += area(k, 170, 100, 400, 210, 'CONNECT WORKER · STANDALONE', 'worker', t('A process: it is started, stopped, and it can crash. The connector and its tasks run in it.', 'Un proceso: se arranca, se detiene, y se puede caer. El connector y sus tareas corren en él.'));
+    s += area(k, 170, 100, 400, 210, 'KAFKA CONNECT · CONNECT WORKER · STANDALONE', 'worker', t('Kafka Connect running: a process apart from the brokers. It is started, stopped, and it can crash. The connector and its tasks run in it.', 'Kafka Connect andando: un proceso aparte de los brokers. Se arranca, se detiene, y se puede caer. El connector y sus tareas corren en él.'));
     s += k.box(190, 132, 360, 54, t('Connector', 'Connector'), `FileStreamSource · RUNNING`, C.blue, 'connector', t('A configuration with a name: read this file and write it to lab21. It creates the tasks, here one, and moves no data itself.', 'Una configuración con un nombre: leé este archivo y escribilo en lab21. Crea las tareas, acá una, y no mueve datos.'));
     s += k.line(250, 186, 250, 212, C.blue) + k.txt(258, 204, t('creates', 'crea'), 12, C.blue);
     s += k.box(190, 214, 160, 70, t('Task 0', 'Tarea 0'), failed ? 'FAILED' : 'RUNNING', failed ? C.red : C.orange, 'task', t('It moves the data: it reads new lines, and hands each one on as a record. It can fail while its connector says RUNNING.', 'Mueve los datos: lee las líneas nuevas, y pasa cada una como un mensaje. Puede fallar mientras su connector dice RUNNING.'));
@@ -856,7 +856,7 @@ window.KAFKA_MODELS = (() => {
   M['connect-distributed'] = (k) => {
     const { step, t, C } = k;
     const failed = !!k.value('toggle', false);
-    let s = head(k, 'CONFIGURE AND DEPLOY A CONNECTOR', 'CONFIGURÁ Y DESPLEGÁ UN CONNECTOR', [
+    let s = head(k, 'KAFKA CONNECT: CONFIGURE AND DEPLOY A CONNECTOR', 'KAFKA CONNECT: CONFIGURÁ Y DESPLEGÁ UN CONNECTOR', [
       ['Many Connect workers, one cluster.', 'Muchos Connect workers, un clúster.'],
       ['A connector is a configuration.', 'Un connector es una configuración.'],
       ['Decide what a failed record does.', 'Decidí qué hace un mensaje que falla.'],
@@ -919,31 +919,55 @@ window.KAFKA_MODELS = (() => {
     return s;
   };
 
+  // The third scene of 24: the count by customer, when the key of the orders is the order. On the left,
+  // the two orders of c1 in two partitions, so in two instances; on the right, the same instances after
+  // the repartition topic. The partitions are those of the real partitioner with three: o1 and c2 go to
+  // P1; o2, o3 and c1, to P2.
+  const repartition = (k) => {
+    const { t, C } = k;
+    let s = k.heading(t('A STREAM BECOMES A TABLE', 'UN STREAM SE VUELVE UNA TABLA'), t('A new key means one more trip through Kafka.', 'Una clave nueva quiere decir una vuelta más por Kafka.'));
+    const own = t('An order, with its customer inside. Its key is the order.', 'Un pedido, con su cliente adentro. Su clave es el pedido.'), again = t('The same order, written again with the customer as the key.', 'El mismo pedido, escrito de nuevo con el cliente como clave.');
+    const rows = [
+      { y: 130, p: 'P1', n: 'A', orders: [['o1', 'c1']], keyed: [['c2', 'o2']], total: 'c2 → 1' },
+      { y: 310, p: 'P2', n: 'B', orders: [['o2', 'c2'], ['o3', 'c1']], keyed: [['c1', 'o1'], ['c1', 'o3']], total: 'c1 → 2' },
+    ];
+    for (const { y, p, n, orders, keyed, total } of rows) {
+      s += k.log(16, y, 150, t('orders · ', 'pedidos · ') + p, orders.map(([label, offset]) => ({ label, offset, id: label, info: own })), 'orders' + p, t(`Partition ${p} of the orders. The key, the order, chose it when the record was written.`, `Partición ${p} de los pedidos. La eligió la clave, el pedido, cuando se escribió el mensaje.`));
+      s += area(k, 188, y - 34, 154, 150, t('INSTANCE ', 'INSTANCIA ') + n, 'inst' + n, t(`One instance of your application. It reads only ${p}.`, `Una instancia de tu aplicación. Lee solo ${p}.`));
+      s += k.box(200, y, 130, 54, 'selectKey()', t('key: the customer', 'clave: el cliente'), C.blue, 'select' + n, t('It changes the key in memory. The record stays in its partition.', 'Cambia la clave en la memoria. El mensaje sigue en su partición.'));
+      s += k.log(406, y, 150, 'repartition topic · ' + p, keyed.map(([label, offset]) => ({ label, offset, id: label + offset, info: again })), 'keyed' + p, t(`Partition ${p} of the repartition topic: all the records of a customer are in the same one. Kafka Streams creates this topic.`, `Partición ${p} del repartition topic: todos los mensajes de un cliente están en la misma. Este tópico lo crea Kafka Streams.`));
+      s += area(k, 578, y - 34, 170, 150, t('INSTANCE ', 'INSTANCIA ') + n, 'again' + n, t(`The same instance ${n}: now it reads ${p} of the repartition topic.`, `La misma instancia ${n}: ahora lee ${p} del repartition topic.`));
+      s += k.box(590, y, 146, 34, 'count()', '', C.blue, 'count' + n, t('It adds one for each record of its customer.', 'Suma uno por cada mensaje de su cliente.')) + k.cyl(590, y + 52, 146, 58, 'state store', total, C.green, 'total' + n, t('The counts of the customers of its partition, whole.', 'Las cuentas de los clientes de su partición, completas.'));
+      s += k.line(168, y + 27, 197, y + 27, C.purple) + k.line(558, y + 17, 587, y + 17, C.purple) + k.line(650, y + 36, 650, y + 60, C.green) + k.line(676, y + 60, 676, y + 36, C.purple);
+    }
+    s += k.line(332, 164, 403, 322, C.orange) + k.line(332, 326, 403, 178, C.orange) + k.line(332, 345, 403, 345, C.orange);
+    s += k.txt(380, 450, t('Each topic also has a P0, empty in this example.', 'Cada tópico tiene también una P0, vacía en este ejemplo.'), 11, C.muted, 'middle');
+    return s;
+  };
+
   // 24 A stream becomes a table: a topology inside your process, a local store, its changelog. count()
   // reads and writes the state store; the KTable is the name of that table in the code, not another copy.
   // What goes on along the topology is each change, and it ends in the output topic.
   M['streams-topology'] = (k) => {
     const { step, t, C } = k;
+    if (step === 2) return repartition(k);
     const count = Math.min(5, Math.max(1, k.value('count', 3)));
-    // In scene 3 the count is by customer: the orders of A are of c1, and those of B, of c2.
     const events = ['A', 'A', 'B', 'A', 'B'].slice(0, count);
-    const keys = step === 2 ? events.map((x) => ({ A: 'c1', B: 'c2' })[x]) : events;
     const totals = {};
-    const changes = keys.map((x) => `${x}→${(totals[x] = (totals[x] || 0) + 1)}`);
+    const changes = events.map((x) => `${x}→${(totals[x] = (totals[x] || 0) + 1)}`);
     const table = Object.entries(totals).map(([x, n]) => `${x} → ${n}`).join(' · ');
     let s = head(k, 'A STREAM BECOMES A TABLE', 'UN STREAM SE VUELVE UNA TABLA', [
       ['A topology runs inside your process.', 'Una topología corre adentro de tu proceso.'],
       ['A changelog makes local state recoverable.', 'Un changelog hace recuperable el estado local.'],
-      ['A new key means a repartition topic.', 'Una clave nueva quiere decir un repartition topic.'],
     ]);
     s += k.log(20, 112, 355, t('orders · input topic', 'orders · tópico de entrada'), events.map((label, i) => ({ label, id: 's' + i, info: t(`An event with key ${label}.`, `Un evento con clave ${label}.`) })), 'stream', t('The input topic: one event after another. In your code it is a KStream.', 'El tópico de entrada: un evento tras otro. En tu código es un KStream.'));
     s += k.log(385, 112, 355, t('counts · output topic', 'counts · tópico de salida'), changes.map((label, i) => ({ label, id: 'o' + i, info: t(`The count changed: ${label}.`, `La cuenta cambió: ${label}.`) })), 'out', t('The output topic: one record for each change of the count.', 'El tópico de salida: un mensaje por cada cambio de la cuenta.'));
     s += area(k, 20, 186, 720, 184, '', 'app', t('Kafka Streams is a library: the topology runs here, not in the broker.', 'Kafka Streams es una biblioteca: la topología corre acá, no en el broker.')) + k.txt(236, 205, t('YOUR JAVA PROCESS · KAFKA STREAMS', 'TU PROCESO JAVA · KAFKA STREAMS'), 11, C.muted, 'start', 'letter-spacing="1.5" font-weight="700"');
     s += k.line(111, 175, 111, 213, C.purple);
-    s += k.box(36, 216, 150, 50, step === 2 ? 'selectKey()' : 'groupByKey()', step === 2 ? t('by customer', 'por cliente') : t('same key', 'misma clave'), C.blue, 'op1', step === 2 ? t('It gives each record a new key, the customer.', 'Le da a cada mensaje una clave nueva, el cliente.') : t('It says that the records are taken by their key, the one they already have.', 'Dice que los mensajes se toman por su clave, la que ya traen.'));
-    s += k.box(236, 216, 150, 50, 'count()', step === 2 ? 'groupByKey()' : t('adds one per key', 'suma uno por clave'), C.blue, 'op2', t('For each record it reads the count of its key from the state store, adds one and saves it again.', 'Por cada mensaje lee del state store la cuenta de su clave, suma uno y la vuelve a guardar.'));
+    s += k.box(36, 216, 150, 50, 'groupByKey()', t('same key', 'misma clave'), C.blue, 'op1', t('It says that the records are taken by their key, the one they already have.', 'Dice que los mensajes se toman por su clave, la que ya traen.'));
+    s += k.box(236, 216, 150, 50, 'count()', t('adds one per key', 'suma uno por clave'), C.blue, 'op2', t('For each record it reads the count of its key from the state store, adds one and saves it again.', 'Por cada mensaje lee del state store la cuenta de su clave, suma uno y la vuelve a guardar.'));
     s += k.box(560, 216, 164, 50, 'toStream()', t('and to(), which writes', 'y to(), que escribe'), C.blue, 'op3', t('It turns each change of the table into an event, and to() writes it to the output topic.', 'Convierte cada cambio de la tabla en un evento, y to() lo escribe en el tópico de salida.'));
-    if (step < 2) s += k.line(188, 241, 233, 241, C.blue);
+    s += k.line(188, 241, 233, 241, C.blue);
     s += k.line(388, 241, 557, 241, C.blue) + k.txt(472, 232, t('each change', 'cada cambio'), 11, C.muted, 'middle');
     s += k.line(642, 214, 642, 177, C.orange);
     s += k.line(290, 268, 290, 299, C.green) + k.line(332, 300, 332, 269, C.purple);
@@ -952,14 +976,10 @@ window.KAFKA_MODELS = (() => {
     s += k.txt(499, 335, '=', 20, C.purple, 'middle', 'font-weight="650"');
     k.details('table', t('It is not another copy: KTable is the name that the table of the state store has in your code. It is what count() returns.', 'No es otra copia: KTable es el nombre que tiene en tu código la tabla del state store. Es lo que devuelve count().'));
     s += `<g class="selectable" tabindex="0" role="button" aria-label="KTable" data-node="table"><rect x="512" y="304" width="212" height="50" rx="12" fill="${C.glass}" stroke="${C.purple}" stroke-width="1.5" stroke-dasharray="5 5"/>${k.txt(618, 325, 'KTable', 15, C.purple, 'middle', 'font-weight="650"')}${k.txt(618, 344, t('its name in your code', 'su nombre en tu código'), 11, C.muted, 'middle')}</g>`;
-    if (step < 2) s += k.box(36, 304, 164, 50, 'Serdes', 'bytes ⇄ String, Long', C.ink, 'serdes', t('A serializer with its deserializer, for each key and value the topology reads or writes.', 'Un serializer con su deserializer, para cada clave y valor que la topología lee o escribe.'));
+    s += k.box(36, 304, 164, 50, 'Serdes', 'bytes ⇄ String, Long', C.ink, 'serdes', t('A serializer with its deserializer, for each key and value the topology reads or writes.', 'Un serializer con su deserializer, para cada clave y valor que la topología lee o escribe.'));
     if (step >= 1) {
       s += k.line(470, 359, 470, 391, C.green, true);
       s += k.log(385, 394, 355, 'changelog', changes.map((label, i) => ({ label, id: 'ch' + i })), 'changelog', t('A Kafka topic with every change of the store: a lost store is rebuilt from it.', 'Un tópico de Kafka con cada cambio del store: un store perdido se reconstruye desde acá.'));
-    }
-    if (step === 2) {
-      s += k.line(150, 268, 150, 391, C.orange) + k.route([[206, 392], [206, 241], [233, 241]], C.purple);
-      s += k.log(20, 394, 355, 'repartition topic', keys.map((label, i) => ({ label, id: 'rp' + i, info: t(`An event of customer ${label}, written again with the customer as the key.`, `Un evento del cliente ${label}, escrito de nuevo con el cliente como clave.`) })), 'repartition', t('An internal topic: records travel through it so that each new key lands in its partition.', 'Un tópico interno: los mensajes pasan por acá para que cada clave nueva caiga en su partición.'));
     }
     k.button('append', 'Add an event', 'Agregá un evento');
     return s;

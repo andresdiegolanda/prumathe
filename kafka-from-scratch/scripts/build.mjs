@@ -41,7 +41,7 @@ const html = (lesson, page = null) => {
   const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
-<body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
+<body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script><script src="${p}assets/scene-focus.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
 `;
 };
 
@@ -118,7 +118,9 @@ function streamsNotes(lang) {
   return `${L(A.title).toUpperCase()}\n${'='.repeat(65)}\n${L(A.lead)}\n\n` +
     [A.problem, A.what].map((p) => `${L(p.title)}\n${paras(p.text)}→ ${L(p.rule)}\n\n`).join('') +
     `${L(A.compare.title)}\n${table(A.compare)}\n` + cards(A.not) +
-    `${L(A.duality.title)}\n${paras(A.duality.text)}${table(A.duality)}${L(A.duality.after)}\n→ ${L(A.duality.rule)}\n\n` + cards(A.fits) +
+    `${L(A.duality.title)}\n${paras(A.duality.text)}${table(A.duality)}${L(A.duality.after)}\n→ ${L(A.duality.rule)}\n\n` +
+    `${L(A.known.title)}\n${paras(A.known.text)}${table(A.known)}${L(A.known.after)}\n\n` + cards(A.groups) +
+    `${L(A.database.title)}\n${paras(A.database.text)}${table(A.database)}${L(A.database.after)}\n→ ${L(A.database.rule)}\n\n` + cards(A.fits) +
     `${L(A.misfits.title)}\n${L(A.misfits.intro)}\n${table(A.misfits)}\n` +
     `${L(A.keep.title)}\n${L(A.keep.intro)}\n${A.keep.ideas.map((x, i) => `${i + 1}. ${L(x)}\n`).join('')}\n\n`;
 }

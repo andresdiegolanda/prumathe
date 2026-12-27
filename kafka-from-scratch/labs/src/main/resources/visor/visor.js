@@ -10,7 +10,7 @@
 
   // Lesson topic labN -> [lesson number, title EN, title ES]. scripts/check.mjs compares it with
   // the curriculum, so a lesson that changes its topic fails the check until this table follows.
-  const LESSONS = {"0":["00","Before you start","Antes de empezar"],"1":["01","Your first Kafka cluster","Tu primer clúster de Kafka"],"2":["02","An event is a fact","Un evento es un hecho"],"3":["03","Inside a record","Adentro de un mensaje"],"4":["04","One topic, many logs","Un tópico, varios logs"],"5":["05","Keys choose a lane","Las claves eligen un carril"],"6":["06","The producer’s waiting room","La sala de espera del productor"],"7":["07","The producer in Java","El productor en Java"],"8":["08","One stream, independent teams","Un flujo, equipos independientes"],"9":["09","A bookmark, not a receipt","Un señalador, no un recibo"],"10":["10","The consumer loop","El ciclo del consumidor"],"11":["11","When the team changes","Cuando cambia el equipo"],"12":["12","Copies that follow a leader","Copias que siguen a un líder"],"13":["13","What does “saved” mean?","¿Qué significa «guardado»?"],"14":["14","Retry or give up","Reintentar o rendirse"],"15":["15","History has a horizon","La historia tiene un horizonte"],"16":["16","Keep the latest known value","Conservá el último valor conocido"],"17":["17","The crash between two actions","La caída entre dos acciones"],"18":["18","Two different kinds of duplicate","Dos clases distintas de duplicado"],"19":["19","Make the boundary atomic","Hacé atómico el límite"],"20":["20","A contract that can evolve","Un contrato que puede evolucionar"],"21":["21","Move data without a custom loop","Mové datos sin escribir otro loop"],"22":["22","Configure and deploy a connector","Configurá y desplegá un conector"],"23":["23","From a database to an event","De una base de datos a un evento"],"24":["24","A stream becomes a table","Un flujo se convierte en tabla"],"25":["25","State, aggregations and joins","Estado, agregaciones y joins"],"26":["26","Which minute does it belong to?","¿A qué minuto pertenece?"],"27":["27","Streams from the inside","Streams por dentro"],"28":["28","Identity, permission, privacy","Identidad, permiso, privacidad"],"29":["29","Observe the system, not one light","Observá el sistema, no una luz"],"30":["30","Looking is not touching","Mirar no es tocar"],"31":["31","Admin API and command line","Admin API y línea de comandos"],"32":["32","Test without a cluster","Probar sin clúster"],"33":["33","Deploy a client application","Desplegá una aplicación cliente"],"34":["34","Ship an order. Survive a failure.","Entregá un pedido. Sobreviví a una falla."],"35":["35","Read and write with Spring","Leé y escribí con Spring"]};
+  const LESSONS = {"0":["00","Before you start","Antes de empezar"],"1":["01","Your first Kafka cluster","Tu primer clúster de Kafka"],"2":["02","An event is a fact","Un evento es un hecho"],"3":["03","Inside a record","Adentro de un mensaje"],"4":["04","One topic, many logs","Un tópico, varios logs"],"5":["05","Keys choose a lane","Las claves eligen un carril"],"6":["06","The producer’s waiting room","La sala de espera del productor"],"7":["07","The producer in Java","El productor en Java"],"8":["08","One stream, independent teams","Un flujo, equipos independientes"],"9":["09","A bookmark, not a receipt","Un señalador, no un recibo"],"10":["10","The consumer loop","El ciclo del consumidor"],"11":["11","When the team changes","Cuando cambia el equipo"],"12":["12","Copies that follow a leader","Copias que siguen a un líder"],"13":["13","What does “saved” mean?","¿Qué significa «guardado»?"],"14":["14","Retry or give up","Reintentar o rendirse"],"15":["15","History has a horizon","La historia tiene un horizonte"],"16":["16","Keep the latest known value","Conservá el último valor conocido"],"17":["17","The crash between two actions","La caída entre dos acciones"],"18":["18","Two different kinds of duplicate","Dos clases distintas de duplicado"],"19":["19","Make the boundary atomic","Hacé atómico el límite"],"20":["20","A contract that can evolve","Un contrato que puede evolucionar"],"21":["21","Kafka Connect: move data without programming","Kafka Connect: mové datos sin programar"],"22":["22","Kafka Connect: configure and deploy a connector","Kafka Connect: configurá y desplegá un connector"],"23":["23","From a database to an event","De una base de datos a un evento"],"24":["24","A stream becomes a table","Un stream se convierte en tabla"],"25":["25","State, aggregations and joins","Estado, agregaciones y joins"],"26":["26","Which minute does it belong to?","¿A qué minuto pertenece?"],"27":["27","Streams from the inside","Streams por dentro"],"28":["28","Identity, permission, privacy","Identidad, permiso, privacidad"],"29":["29","Observe the system, not one light","Observá el sistema, no una luz"],"30":["30","Kafbat UI: looking is not touching","Kafbat UI: mirar no es tocar"],"31":["31","Admin API and command line","Admin API y línea de comandos"],"32":["32","Test without a cluster","Probar sin clúster"],"33":["33","Deploy a client application","Desplegá una aplicación cliente"],"34":["34","Ship an order. Survive a failure.","Entregá un pedido. Sobreviví a una falla."],"35":["35","Read and write with Spring","Leé y escribí con Spring"]};
 
   // Lessons the texts of the detail point to, by slug. scripts/check.mjs compares it with the
   // curriculum too: a lesson that changes its number changes here and not in each sentence.
@@ -175,7 +175,7 @@
         return L(`${ev.topic} went from ${ev.from} to ${ev.to} partitions.`, `${ev.topic} pasó de ${ev.from} a ${ev.to} particiones.`);
       case 'records': {
         const parts = ev.parts.map((x) => `P${x[0]} +${x[1]}`).join(', ');
-        return L(`${ev.topic} received ${ev.count} record${ev.count === 1 ? '' : 's'}: ${parts}.`, `${ev.topic} recibió ${ev.count} registro${ev.count === 1 ? '' : 's'}: ${parts}.`);
+        return L(`${ev.topic} received ${ev.count} record${ev.count === 1 ? '' : 's'}: ${parts}.`, `${ev.topic} recibió ${ev.count} mensaje${ev.count === 1 ? '' : 's'}: ${parts}.`);
       }
       case 'startMoved':
         return L(`${ev.topic} P${ev.p}: the start of the log moved from ${ev.from} to ${ev.to}; what was before can no longer be read.`, `${ev.topic} P${ev.p}: el inicio del log pasó de ${ev.from} a ${ev.to}; lo anterior ya no se puede leer.`);
@@ -237,7 +237,7 @@
           here.length
             ? L(
                 `In ${shown.name}, the topic on screen: ${leaderOf.length ? 'leader of ' + leaderOf.join(', ') : 'leader of no partition'}; ${followerOf.length ? 'follower of ' + followerOf.join(', ') : 'follower of none'}. Its replicas are marked in each partition.`,
-                `En ${shown.name}, el tópico en pantalla: ${leaderOf.length ? 'líder de ' + leaderOf.join(', ') : 'no es líder de ninguna partición'}; ${followerOf.length ? 'seguidor de ' + followerOf.join(', ') : 'no es seguidor de ninguna'}. Sus réplicas quedan marcadas en cada partición.`,
+                `En ${shown.name}, el tópico en pantalla: ${leaderOf.length ? 'líder de ' + leaderOf.join(', ') : 'no es líder de ninguna partición'}; ${followerOf.length ? 'follower de ' + followerOf.join(', ') : 'no es follower de ninguna'}. Sus réplicas quedan marcadas en cada partición.`,
               )
             : shown && !shown.internal
               ? L(`It holds no replica of ${shown.name}, the topic on screen.`, `No tiene ninguna réplica de ${shown.name}, el tópico en pantalla.`)
@@ -266,7 +266,7 @@
       return {
         kind: t.internal ? L('INTERNAL TOPIC', 'TÓPICO INTERNO') : L('TOPIC', 'TÓPICO'),
         title: t.name,
-        what: special[t.name] || L('A name for a stream of events, split into partitions. Each partition is an ordered log that only grows at its end.', 'Un nombre para un flujo de eventos, partido en particiones. Cada partición es un log ordenado al que solo se le agrega al final.'),
+        what: special[t.name] || L('A name for a stream of events, split into partitions. Each partition is an ordered log that only grows at its end.', 'Un nombre para un stream de eventos, partido en particiones. Cada partición es un log ordenado al que solo se le agrega al final.'),
         why: L('To keep facts of one kind together so that many readers can read them at their own pace, each group with its own bookmark.', 'Juntar los hechos de un mismo tipo para que muchos lectores los lean a su ritmo, cada grupo con su propio señalador.'),
         now: [
           les
@@ -281,7 +281,7 @@
           ? [
               cmd(L('Prepare it from scratch for its lesson (stop that lesson’s consumers first; it touches nothing else):', 'Prepararlo de cero para su lección (pará antes sus consumidores; no toca nada más):'), LAB + 'prepare ' + les.n),
               cmd(L('See partitions, leaders and in-sync replicas:', 'Ver particiones, líderes e ISR:'), LAB + 'describe ' + les.n),
-              cmd(L('Read all its records:', 'Leer todos sus registros:'), LAB + 'read ' + les.n),
+              cmd(L('Read all its records:', 'Leer todos sus mensajes:'), LAB + 'read ' + les.n),
               cmd(L(`Add a partition. It can only grow, and it changes where new keys go (lesson ${REFS['keys-order']}):`, `Agregar una partición. Solo se puede aumentar, y cambia a qué partición va cada clave nueva (lección ${REFS['keys-order']}):`), LAB + 'expand ' + les.n + ' ' + (t.partitions.length + 1)),
             ]
           : [cmd(L('Describe it:', 'Describirlo:'), `docker compose exec kafka${k} /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka${k}:9092 --describe --topic ${t.name}`)],
@@ -300,16 +300,16 @@
         return {
           kind: L('PARTITION', 'PARTICIÓN'),
           title: where,
-          what: L('An ordered log: each new record goes at the end and gets the next offset. Order holds inside a partition, not across partitions.', 'Un log ordenado: cada registro nuevo va al final y recibe el offset siguiente. El orden vale dentro de la partición, no entre particiones.'),
+          what: L('An ordered log: each new record goes at the end and gets the next offset. Order holds inside a partition, not across partitions.', 'Un log ordenado: cada mensaje nuevo va al final y recibe el offset siguiente. El orden vale dentro de la partición, no entre particiones.'),
           why: L('It is the unit of parallelism: inside a group, each partition is read by a single consumer at a time.', 'Es la unidad de paralelismo: dentro de un grupo, cada partición la lee un solo consumidor a la vez.'),
           now: [
-            L(`Start ${p.start}, end ${p.end}: ${Math.max(0, p.end - p.start)} offsets. In a compacted topic or one with transactions not every offset holds a record.`, `Inicio ${p.start}, fin ${p.end}: ${Math.max(0, p.end - p.start)} offsets. En un tópico compactado o con transacciones no todos tienen registro.`),
-            p.leader < 0 ? L('No leader.', 'Sin líder.') : L(`Leader B${p.leader}; replicas ${list(p.replicas)}; in sync ${list(p.isr)}.`, `Líder B${p.leader}; réplicas ${list(p.replicas)}; en sincronía ${list(p.isr)}.`),
+            L(`Start ${p.start}, end ${p.end}: ${Math.max(0, p.end - p.start)} offsets. In a compacted topic or one with transactions not every offset holds a record.`, `Inicio ${p.start}, fin ${p.end}: ${Math.max(0, p.end - p.start)} offsets. En un tópico compactado o con transacciones no todos tienen mensaje.`),
+            p.leader < 0 ? L('No leader.', 'Sin líder.') : L(`Leader B${p.leader}; replicas ${list(p.replicas)}; in sync ${list(p.isr)}.`, `Líder B${p.leader}; réplicas ${list(p.replicas)}; en el ISR ${list(p.isr)}.`),
           ],
           actions: n
             ? [
                 cmd(L('See start and end of every partition:', 'Ver inicio y fin de cada partición:'), LAB + 'offsets ' + n),
-                cmd(L('Write one record. The key picks the partition: the same key always lands in the same one.', 'Escribir un registro. La clave decide la partición: la misma clave cae siempre en la misma.'), LAB + 'put ' + n + ' order-9 ' + L('hello', 'hola')),
+                cmd(L('Write one record. The key picks the partition: the same key always lands in the same one.', 'Escribir un mensaje. La clave decide la partición: la misma clave cae siempre en la misma.'), LAB + 'put ' + n + ' order-9 ' + L('hello', 'hola')),
               ]
             : [],
         };
@@ -318,8 +318,8 @@
         return {
           kind: L('END OF THE LOG', 'FIN DEL LOG'),
           title: `${where} · offset ${p.end}`,
-          what: L(`The next offset of P${p.p}. Kafka reports as end the high watermark: up to here are the records already copied to the in-sync replicas, which are the ones consumers can read.`, `El próximo offset de P${p.p}. Kafka informa como fin el high watermark: hasta acá llegan los registros ya copiados en las réplicas del ISR, que son los que los consumidores pueden leer.`),
-          why: L('Subtract a group’s bookmark from it and you get its lag: how many records it still has to read.', 'Restándole el señalador de un grupo se obtiene su lag: cuántos registros le faltan leer.'),
+          what: L(`The next offset of P${p.p}. Kafka reports as end the high watermark: up to here are the records already copied to the in-sync replicas, which are the ones consumers can read.`, `El próximo offset de P${p.p}. Kafka informa como fin el high watermark: hasta acá llegan los mensajes ya copiados en las réplicas del ISR, que son los que los consumidores pueden leer.`),
+          why: L('Subtract a group’s bookmark from it and you get its lag: how many records it still has to read.', 'Restándole el señalador de un grupo se obtiene su lag: cuántos mensajes le faltan leer.'),
           now: [L(`End ${p.end}; start ${p.start}.`, `Fin ${p.end}; inicio ${p.start}.`)],
           actions: n ? [cmd(L('See start and end of every partition:', 'Ver inicio y fin de cada partición:'), LAB + 'offsets ' + n)] : [],
         };
@@ -334,14 +334,14 @@
           .map((x) => `B${x} ${copies[x] ? fmtBytes(copies[x][0]) : L('no answer', 'sin respuesta')}${x === p.leader ? L(' (leader)', ' (líder)') : ''}`)
           .join(' · ');
         return {
-          kind: leader ? L('LEADER REPLICA', 'RÉPLICA LÍDER') : inIsr ? L('FOLLOWER REPLICA', 'RÉPLICA SEGUIDORA') : L('REPLICA OUT OF SYNC', 'RÉPLICA FUERA DEL ISR'),
+          kind: leader ? L('LEADER REPLICA', 'RÉPLICA LÍDER') : inIsr ? L('FOLLOWER REPLICA', 'RÉPLICA FOLLOWER') : L('REPLICA OUT OF SYNC', 'RÉPLICA FUERA DEL ISR'),
           title: L(`P${p.p} on broker ${b}`, `P${p.p} en el broker ${b}`),
           what: leader
             ? L(`The copy of P${p.p} that takes the writes and serves the reads. The others copy from it.`, `La copia de P${p.p} que recibe las escrituras y atiende las lecturas. Las demás copian de ella.`)
             : inIsr
-              ? L(`A copy of P${p.p} that keeps up by reading from the leader. It is in sync (ISR): if the leader fails it can take over without losing acknowledged records.`, `Una copia de P${p.p} que se mantiene al día leyendo del líder. Está en el ISR: si el líder cae, puede reemplazarlo sin perder registros confirmados.`)
+              ? L(`A copy of P${p.p} that keeps up by reading from the leader. It is in sync (ISR): if the leader fails it can take over without losing acknowledged records.`, `Una copia de P${p.p} que se mantiene al día leyendo del líder. Está en el ISR: si el líder cae, puede reemplazarlo sin perder mensajes confirmados.`)
               : L(`A copy of P${p.p} that fell behind or whose broker is not responding. It is out of sync: it does not count to acknowledge writes with acks=all.`, `Una copia de P${p.p} que quedó atrasada o cuyo broker no responde. Está fuera del ISR: no cuenta para confirmar escrituras con acks=all.`),
-          why: L(`So that an acknowledged record survives a broker failure. With min.insync.replicas ${minIsr}, a write with acks=all needs at least ${minIsr} replicas in sync.`, `Que un registro confirmado sobreviva a la caída de un broker. Con min.insync.replicas ${minIsr}, una escritura con acks=all necesita al menos ${minIsr} réplicas en el ISR.`),
+          why: L(`So that an acknowledged record survives a broker failure. With min.insync.replicas ${minIsr}, a write with acks=all needs at least ${minIsr} replicas in sync.`, `Que un mensaje confirmado sobreviva a la caída de un broker. Con min.insync.replicas ${minIsr}, una escritura con acks=all necesita al menos ${minIsr} réplicas en el ISR.`),
           now: [
             mine
               ? L(
@@ -350,10 +350,10 @@
                 )
               : L(`Broker ${b} gives no figures for this copy now.`, `El broker ${b} no informa datos de esta copia ahora.`),
             L('The copies: ', 'Las copias: ') + sizes + '.',
-            L(`In sync: ${list(p.isr)}. Leader: ${p.leader < 0 ? 'none' : 'B' + p.leader}.`, `En sincronía: ${list(p.isr)}. Líder: ${p.leader < 0 ? 'ninguno' : 'B' + p.leader}.`),
+            L(`In sync: ${list(p.isr)}. Leader: ${p.leader < 0 ? 'none' : 'B' + p.leader}.`, `En el ISR: ${list(p.isr)}. Líder: ${p.leader < 0 ? 'ninguno' : 'B' + p.leader}.`),
             L(
               'The row of records is the partition as its leader serves it. Every copy in sync stores those same records, so the row does not change with the replica you pick; what changes is here.',
-              'La fila de registros es la partición tal como la sirve su líder. Cada copia en sincronía guarda esos mismos registros, así que la fila no cambia con la réplica que elijas; lo que cambia está acá.',
+              'La fila de mensajes es la partición tal como la sirve su líder. Cada copia del ISR guarda esos mismos mensajes, así que la fila no cambia con la réplica que elijas; lo que cambia está acá.',
             ),
           ],
           actions: [
@@ -377,17 +377,17 @@
       return {
         kind: L('RECORD', 'REGISTRO'),
         title: `${where} · offset ${o}`,
-        what: L('A stored event: key, value, headers and timestamp, at a fixed position of the partition. It cannot be changed.', 'Un evento guardado: clave, valor, encabezados y marca de tiempo, en una posición fija de la partición. No se modifica.'),
+        what: L('A stored event: key, value, headers and timestamp, at a fixed position of the partition. It cannot be changed.', 'Un evento guardado: clave, valor, headers y timestamp, en una posición fija de la partición. No se modifica.'),
         why: L('To tell a fact that already happened. Reading it does not remove it: it stays for the next group and for reading it again.', 'Contar un hecho que ya pasó. Leerlo no lo borra: sigue ahí para el próximo grupo y para volver a leerlo.'),
         now: [
           read.length ? L('Already read by ', 'Ya lo leyó ') + read.join(', ') + '.' : '',
           unread.length ? L('Not yet read by ', 'Todavía no lo leyó ') + unread.join(', ') + '.' : '',
           !gs.length ? L('No group reads this topic.', 'Ningún grupo lee este tópico.') : '',
           r.v === null && /compact/.test(t.config['cleanup.policy'] || '')
-            ? L(`Its value is null: it is a tombstone, which tells compaction to remove this key (lesson ${REFS.compaction}).`, `Su valor es null: es un tombstone, que le indica a la compactación que borre esta clave (lección ${REFS.compaction}).`)
+            ? L(`Its value is null: it is a tombstone, which tells compaction to remove this key (lesson ${REFS.compaction}).`, `Su valor es null: es un tombstone, que le indica a la compaction que borre esta clave (lección ${REFS.compaction}).`)
             : '',
         ].filter(Boolean),
-        content: `${L('key', 'clave')}         ${r.k ?? 'null'}\n${L('value', 'valor')}         ${pretty(r.v).replace(/\n/g, '\n              ')}\ntimestamp     ${fmtStamp(r.ts)}\n${L('headers', 'encabezados')}   ${headers}\n${L('size', 'tamaño')}        ${L('key', 'clave')} ${r.kb < 0 ? 'null' : r.kb + ' B'} · ${L('value', 'valor')} ${r.vb < 0 ? 'null' : r.vb + ' B'}`,
+        content: `${L('key', 'clave')}         ${r.k ?? 'null'}\n${L('value', 'valor')}         ${pretty(r.v).replace(/\n/g, '\n              ')}\ntimestamp     ${fmtStamp(r.ts)}\n${L('headers     ', 'headers       ')}${headers}\n${L('size', 'tamaño')}        ${L('key', 'clave')} ${r.kb < 0 ? 'null' : r.kb + ' B'} · ${L('value', 'valor')} ${r.vb < 0 ? 'null' : r.vb + ' B'}`,
         actions: [
           n ? cmd(L('Read it with the rest of the topic:', 'Leerlo junto con el resto del tópico:'), LAB + 'read ' + n) : null,
           cmd(L(`It is not deleted one by one: it leaves through retention (lesson ${REFS.retention}) or, in a compacted topic, when a newer record with the same key arrives (lesson ${REFS.compaction}).`, `No se borra de a uno: sale por retención (lección ${REFS.retention}) o, en un tópico compactado, cuando llega otro con la misma clave (lección ${REFS.compaction}).`)),
@@ -406,7 +406,7 @@
         kind: L('BOOKMARK', 'SEÑALADOR'),
         title: L(`${gid} on ${name} / P${p.p}`, `${gid} en ${name} / P${p.p}`),
         what: L(`The next offset group ${gid} will read in P${p.p}. Kafka keeps it in the internal topic __consumer_offsets.`, `El próximo offset que el grupo ${gid} va a leer en P${p.p}. Kafka lo guarda en el tópico interno __consumer_offsets.`),
-        why: L(`If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson ${REFS.offsets}).`, `Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el registro se procesó bien (lección ${REFS.offsets}).`),
+        why: L(`If the consumer restarts, the group continues from here. It is a bookmark, not a receipt: it does not say whether the record was processed well (lesson ${REFS.offsets}).`, `Si el consumidor se reinicia, el grupo sigue desde acá. Es un señalador, no un recibo: no dice si el mensaje se procesó bien (lección ${REFS.offsets}).`),
         now: [L(`Bookmark ${c}, end ${p.end}, lag ${p.end - c}.`, `Señalador ${c}, fin ${p.end}, lag ${p.end - c}.`)],
         actions: les
           ? [
@@ -424,10 +424,10 @@
       const k = upBroker();
       const members = g.members.map((m) => `${m.client}: ${m.assigned.map((a) => `${a[0]} P${a[1]}`).join(', ') || L('nothing', 'nada')}`);
       return {
-        kind: L('CONSUMER GROUP', 'GRUPO DE CONSUMIDORES'),
+        kind: L('CONSUMER GROUP', 'CONSUMER GROUP'),
         title: g.id,
         what: L('A team of consumers that shares out the partitions of the topics it reads: each partition is read by a single member at a time.', 'Un equipo de consumidores que se reparte las particiones de los tópicos que lee: cada partición la lee un solo miembro a la vez.'),
-        why: L(`So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson ${REFS['consumer-groups']}).`, `Que cada sistema lea el mismo flujo por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección ${REFS['consumer-groups']}).`),
+        why: L(`So that each system reads the same stream on its own, with its own bookmarks, without taking anything from another group (lesson ${REFS['consumer-groups']}).`, `Que cada sistema lea el mismo stream por su cuenta, con sus propios señaladores, sin quitarle nada a otro grupo (lección ${REFS['consumer-groups']}).`),
         now: [
           `${g.state}: ${stateText(g.state)}.`,
           g.type ? L(`Rebalance protocol: ${g.type.toLowerCase()}.`, `Protocolo de rebalanceo: ${g.type.toLowerCase()}.`) : '',
@@ -589,7 +589,7 @@
     const replicas = p.replicas
       .map((b) => {
         const cls = p.leader === b ? 'leader' : p.isr.includes(b) ? 'follower' : 'out';
-        const label = p.leader === b ? L('Leader on', 'Líder en') : p.isr.includes(b) ? L('In-sync follower on', 'Seguidora en sincronía en') : L('Out-of-sync replica on', 'Réplica fuera del ISR en');
+        const label = p.leader === b ? L('Leader on', 'Líder en') : p.isr.includes(b) ? L('In-sync follower on', 'Follower del ISR en') : L('Out-of-sync replica on', 'Réplica fuera del ISR en');
         return `<button type="button" class="rep ${cls}${marked === b ? ' marked' : ''}${ring(`rep:${t.name}:${p.p}:${b}`)}" data-sel="rep:${e(t.name)}:${p.p}:${b}" aria-label="${e(label)} B${b}">B${b}</button>`;
       })
       .join('');
@@ -614,7 +614,7 @@
     const ends = [
       `${L('start', 'inicio')} ${p.start} · ${L('end', 'fin')} ${p.end}`,
       from > p.start ? L(`offsets ${p.start} to ${from - 1} not shown`, `offsets ${p.start} a ${from - 1} sin mostrar`) : '',
-      gaps ? L('offsets without a record: removed by compaction or taken by transaction markers', 'offsets sin registro: los quitó la compactación o son marcas de transacción') : '',
+      gaps ? L('offsets without a record: removed by compaction or taken by transaction markers', 'offsets sin mensaje: los quitó la compaction o son marcas de transacción') : '',
     ].filter(Boolean).join(' · ');
     return `<div class="lane${p.leader < 0 ? ' noleader' : ''}">
       <div class="lane-head">
@@ -633,7 +633,7 @@
     const p = t && t.partitions.find((x) => String(x.p) === ps);
     const r = p && p.records.find((x) => String(x.o) === os);
     if (!r) return '';
-    return `<div class="tip" role="tooltip" id="tip"><span class="eyebrow">${e(name)} · P${p.p} · OFFSET ${r.o}</span><span><span class="muted">${L('key', 'clave')}</span> <strong class="mono">${e(r.k ?? 'null')}</strong></span><span class="muted">${L('value', 'valor')}</span><code>${e(pretty(r.v))}</code><span class="muted">timestamp ${e(fmtStamp(r.ts))} · ${r.h.length ? r.h.map((h) => `${h[0]}=${h[1] ?? 'null'}`).map(e).join(', ') : L('no headers', 'sin encabezados')}</span></div>`;
+    return `<div class="tip" role="tooltip" id="tip"><span class="eyebrow">${e(name)} · P${p.p} · OFFSET ${r.o}</span><span><span class="muted">${L('key', 'clave')}</span> <strong class="mono">${e(r.k ?? 'null')}</strong></span><span class="muted">${L('value', 'valor')}</span><code>${e(pretty(r.v))}</code><span class="muted">timestamp ${e(fmtStamp(r.ts))} · ${r.h.length ? r.h.map((h) => `${h[0]}=${h[1] ?? 'null'}`).map(e).join(', ') : L('no headers', 'sin headers')}</span></div>`;
   }
 
   function showTip() {
@@ -676,14 +676,14 @@
       out.push(L(`Broker ${down.map((b) => b.id).join(', ')} is not responding.`, `${down.length === 1 ? 'El broker' : 'Los brokers'} ${down.map((b) => b.id).join(', ')} no ${down.length === 1 ? 'responde' : 'responden'}.`));
     }
     if (under.length) {
-      out.push(L(`${under.length} partition${under.length === 1 ? ' has' : 's have'} fewer in-sync replicas than assigned.`, `${under.length} partici${under.length === 1 ? 'ón tiene' : 'ones tienen'} menos réplicas en sincronía que las asignadas.`));
+      out.push(L(`${under.length} partition${under.length === 1 ? ' has' : 's have'} fewer in-sync replicas than assigned.`, `${under.length} partici${under.length === 1 ? 'ón tiene' : 'ones tienen'} menos réplicas en el ISR que las asignadas.`));
     }
     if (t) {
       const minIsr = Number(t.config['min.insync.replicas'] || 1);
       for (const p of t.partitions) {
         if (p.leader < 0) out.push(L(`${t.name} P${p.p} has no leader: it can be neither read nor written.`, `${t.name} P${p.p} no tiene líder: no se puede leer ni escribir.`));
-        else if (p.isr.length < minIsr) out.push(L(`${t.name} P${p.p} has ${p.isr.length} in-sync replica${p.isr.length === 1 ? '' : 's'}; with min.insync.replicas ${minIsr} it rejects writes with acks=all.`, `${t.name} P${p.p} tiene ${p.isr.length} réplica${p.isr.length === 1 ? '' : 's'} en sincronía; con min.insync.replicas ${minIsr} rechaza escrituras con acks=all.`));
-        else if (p.isr.length < p.replicas.length) out.push(L(`${t.name} P${p.p}: ${p.isr.length} of ${p.replicas.length} replicas in sync; with min.insync.replicas ${minIsr} it still accepts writes with acks=all.`, `${t.name} P${p.p}: ${p.isr.length} de ${p.replicas.length} réplicas en sincronía; con min.insync.replicas ${minIsr} todavía acepta escrituras con acks=all.`));
+        else if (p.isr.length < minIsr) out.push(L(`${t.name} P${p.p} has ${p.isr.length} in-sync replica${p.isr.length === 1 ? '' : 's'}; with min.insync.replicas ${minIsr} it rejects writes with acks=all.`, `${t.name} P${p.p} tiene ${p.isr.length} réplica${p.isr.length === 1 ? '' : 's'} en el ISR; con min.insync.replicas ${minIsr} rechaza escrituras con acks=all.`));
+        else if (p.isr.length < p.replicas.length) out.push(L(`${t.name} P${p.p}: ${p.isr.length} of ${p.replicas.length} replicas in sync; with min.insync.replicas ${minIsr} it still accepts writes with acks=all.`, `${t.name} P${p.p}: ${p.isr.length} de ${p.replicas.length} réplicas en el ISR; con min.insync.replicas ${minIsr} todavía acepta escrituras con acks=all.`));
       }
     }
     return out.length ? `<div class="banner" role="status">${out.map((x) => `<p>${e(x)}</p>`).join('')}</div>` : '';
@@ -719,12 +719,12 @@
         </div>
         <div class="legend">
           <span><span class="rep leader">B</span>${L('leader', 'líder')}</span>
-          <span><span class="rep follower">B</span>${L('in sync (ISR)', 'en sincronía (ISR)')}</span>
+          <span><span class="rep follower">B</span>${L('in sync (ISR)', 'en el ISR')}</span>
           <span><span class="rep out">B</span>${L('out of sync', 'fuera del ISR')}</span>
           <span><span class="rec-mini fresh">0</span>${L('just arrived', 'recién llegado')}</span>
         </div>
       </div>
-      <p class="hint">${L(`Hover a record to see its content. Click any object and, right under it, you see what it is, what it is for and what you can do with it. Each partition shows its last ${data.window} records: scroll its row sideways for the older ones.`, `Pasá el mouse por un registro para ver su contenido. Hacé clic en cualquier objeto y, ahí abajo, ves qué es, para qué sirve y qué podés hacer con él. Cada partición muestra sus últimos ${data.window} registros: desplazá su fila hacia el costado para ver los anteriores.`)}</p>
+      <p class="hint">${L(`Hover a record to see its content. Click any object and, right under it, you see what it is, what it is for and what you can do with it. Each partition shows its last ${data.window} records: scroll its row sideways for the older ones.`, `Pasá el mouse por un mensaje para ver su contenido. Hacé clic en cualquier objeto y, ahí abajo, ves qué es, para qué sirve y qué podés hacer con él. Cada partición muestra sus últimos ${data.window} mensajes: desplazá su fila hacia el costado para ver los anteriores.`)}</p>
       ${panel('topic:' + t.name)}
       ${t.partitions.map((p) => lane(t, p)).join('')}
       ${feed()}

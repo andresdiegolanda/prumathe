@@ -38,8 +38,9 @@ import org.apache.kafka.streams.state.QueryableStoreTypes;
 import org.apache.kafka.streams.state.ReadOnlyKeyValueStore;
 
 /**
- * Kafka Streams experiments beyond a count: an aggregation and a join against a global table
- * (lab25), and tasks, threads, standby copies and a skipped bad record (lab27).
+ * Kafka Streams experiments beyond a count: two functions with no memory (lab24), an aggregation and
+ * a join against a global table (lab25), and tasks, threads, standby copies and a skipped bad record
+ * (lab27).
  */
 final class Streaming {
   private Streaming() {}
@@ -90,6 +91,28 @@ final class Streaming {
       last = line;
       System.out.println(line);
     }
+  }
+
+  /** Runs the topology of paid orders until Ctrl+C. */
+  static void paid(int n) throws Exception {
+    if (n != 24) {
+      throw new IllegalArgumentException("Use paid 24");
+    }
+    run(paidTopology(), config("course-paid-24"), () -> {});
+  }
+
+  /**
+   * Two functions with no memory: filter lets only the paid orders go on, and mapValues keeps their
+   * amount. Neither touches the key, so there is no repartition topic; nothing is remembered, so
+   * there is no state store and no changelog.
+   */
+  static Topology paidTopology() {
+    StreamsBuilder b = new StreamsBuilder();
+    b.stream(topic(24), Consumed.with(Serdes.String(), Serdes.String()))
+        .filter((orderId, value) -> value.startsWith("PAID:"))
+        .mapValues(value -> value.split(":")[1])
+        .to("lab24-paid", Produced.with(Serdes.String(), Serdes.String()));
+    return b.build();
   }
 
   /**

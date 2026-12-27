@@ -2,6 +2,12 @@
 
 Este documento registra evidencia ejecutada y límites por versión; los modelos del navegador siguen siendo ilustrativos. Cada sección dice qué se ejecutó, en qué plataforma y qué quedó fuera.
 
+## Versión 1.3.4, 27 de diciembre de 2026
+
+El renglón sobre el título de una lección dice su unidad, el nombre de la unidad y el número de la lección, también en un teléfono. Antes el número estaba suelto a la derecha, muy pálido, y en una ventana angosta no aparecía.
+
+En Windows 11 con Chrome, en dos lecciones, en las cuatro apariencias, los dos idiomas y tres anchos, 1366, 1024 y 390 px: el número es el de la lección y el renglón entra en la página. `npm run build`, `npm run check` y `node scripts/test-visual.mjs` pasan. Los laboratorios no se corrieron: del kit cambia solo la versión del curso que llevan `labs/README.md` y los `lessons.json` y `pieces.json` del visor.
+
 ## Motor del panorama, 27 de diciembre de 2026
 
 El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso o decir qué es físicamente la pieza; y el panorama puede abrir una imagen de lo que le pasa a un dato. Nada cambia a la vista, y la versión del curso es la misma.

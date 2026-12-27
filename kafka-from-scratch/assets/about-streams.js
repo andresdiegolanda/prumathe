@@ -1,14 +1,15 @@
 /* The "What Kafka Streams is" page: the problem it solves, what it is and what it is not, streams and
    tables, when it fits and what to keep from it. It opens the unit of Kafka Streams, where the course
-   goes from Kafka itself to programming an application, and it is read before its first lesson.
+   goes from Kafka itself to programming an application, and it is read before its first lesson. It also
+   compares it with what the reader already knows: SQL, MapReduce and a relational database.
    Bilingual like the curriculum; scripts/build.mjs puts it in what-kafka-streams-is.html and in the
    course notes, before that lesson, and scripts/check.mjs verifies it. Its two drawings are the model
    'streams-about' of assets/models.js. Product facts come from the sources listed at the end; the
-   part about when it does not fit is the course's own judgment and says so. */
+   parts about when it does not fit, and about a database, are the course's own judgment and say so. */
 window.KAFKA_ABOUT_STREAMS = (() => {
   const B = (en, es) => ({ en, es });
   return {
-    eyebrow: B('A FIVE MINUTE READ', 'CINCO MINUTOS DE LECTURA'),
+    eyebrow: B('A TEN MINUTE READ', 'DIEZ MINUTOS DE LECTURA'),
     title: B('What Kafka Streams is', 'Qué es Kafka Streams'),
     lead: B(
       'Up to here the course was about Kafka itself. This unit is about programming with it: a library that processes events inside your application.',
@@ -99,6 +100,67 @@ window.KAFKA_ABOUT_STREAMS = (() => {
         'Uno da lugar al otro. Sumar el stream arma la tabla, y los cambios de la tabla, uno tras otro, son otra vez un stream. Eso es lo que tiene el changelog, y por eso la tabla se puede rehacer desde ahí.',
       ),
       rule: B('The stream says what happened. The table says how things are now.', 'El stream dice qué pasó. La tabla dice cómo están las cosas ahora.'),
+    },
+    known: {
+      title: B('If you know SQL or MapReduce', 'Si conocés SQL o MapReduce'),
+      text: [
+        B(
+          'Its operations will sound familiar, and not by chance: the problem is the same. The data is spread over several machines, and you want one result for each key. That takes looking at each piece of data, bringing together those with the same key, and combining them.',
+          'Sus operaciones te van a sonar, y no es casualidad: el problema es el mismo. Los datos están repartidos entre varias máquinas, y querés un resultado por clave. Para eso hay que mirar cada dato, juntar los que tienen la misma clave y combinarlos.',
+        ),
+      ],
+      headers: [B('In Kafka Streams', 'En Kafka Streams'), B('In SQL', 'En SQL'), B('In MapReduce', 'En MapReduce')],
+      rows: [
+        [B('filter, mapValues', 'filter, mapValues'), B('WHERE, and the columns of the SELECT.', 'WHERE, y las columnas del SELECT.'), B('map', 'map')],
+        [B('groupBy', 'groupBy'), B('GROUP BY', 'GROUP BY'), B('The shuffle. Here it goes through a topic: the repartition topic.', 'El shuffle. Acá pasa por un tópico: el repartition topic.')],
+        [B('count, reduce, aggregate', 'count, reduce, aggregate'), B('COUNT, SUM and the other functions of a GROUP BY.', 'COUNT, SUM y las demás funciones de un GROUP BY.'), B('reduce', 'reduce')],
+        [B('join', 'join'), B('JOIN', 'JOIN'), B('A reduce that receives both inputs.', 'Un reduce que recibe las dos entradas.')],
+      ],
+      after: B(
+        'The difference is that a query ends: it reads everything and gives an answer. A topic does not end. So the result is always up to date and never final. What has been added up so far is kept in a state store, and to answer about a stretch of time there are windows.',
+        'La diferencia es que una consulta termina: lee todo y da una respuesta. Un tópico no termina. Por eso el resultado está siempre al día y nunca es el definitivo. Lo acumulado se guarda en un state store, y para contestar sobre un tramo de tiempo están las ventanas.',
+      ),
+    },
+    groups: {
+      title: B('Three kinds of functions', 'Tres clases de funciones'),
+      items: [
+        {
+          title: B('In and out', 'Entrar y salir'),
+          text: B('stream and globalTable read a topic. to writes the result to another one.', 'stream y globalTable leen un tópico. to escribe el resultado en otro.'),
+        },
+        {
+          title: B('Without memory', 'Sin memoria'),
+          text: B('filter, mapValues and selectKey look at one record, pass it on, changed or not, and forget it.', 'filter, mapValues y selectKey miran un mensaje, lo pasan, cambiado o no, y lo olvidan.'),
+        },
+        {
+          title: B('With memory', 'Con memoria'),
+          text: B('count, reduce, aggregate and join need what came before, so they read a state store.', 'count, reduce, aggregate y join necesitan lo que llegó antes, así que leen un state store.'),
+        },
+      ],
+    },
+    database: {
+      title: B('And why not a relational database?', '¿Y por qué no una base relacional?'),
+      text: [
+        B(
+          'It is the first thing that comes to mind: save every event in tables, with a design that does not depend on any question, and then ask with SQL. It is a very common way to use Kafka, and for the total of a customer of the café it is what this course would do: a SUM with a WHERE. The two do the work at different moments.',
+          'Es lo primero que se le ocurre a uno: guardar todos los eventos en tablas, con un diseño que no dependa de ninguna pregunta, y después consultar con SQL. Es una forma muy común de usar Kafka, y para el total de un cliente del café es lo que haría este curso: un SUM con un WHERE. Las dos hacen la cuenta en momentos distintos.',
+        ),
+      ],
+      headers: [B('The difference', 'La diferencia'), B('Events in a database', 'Eventos en una base'), B('Kafka Streams', 'Kafka Streams')],
+      rows: [
+        [B('When it does the work', 'Cuándo hace la cuenta'), B('When someone asks.', 'Cuando alguien pregunta.'), B('When the event arrives.', 'Cuando llega el evento.')],
+        [B('A new question', 'Una pregunta nueva'), B('You write another query.', 'Escribís otra consulta.'), B('You write another program.', 'Escribís otro programa.')],
+        [B('The same question, thousands of times', 'La misma pregunta, miles de veces'), B('It does the work each time, unless you save the result.', 'Hace la cuenta cada vez, salvo que guardes el resultado.'), B('It is already answered.', 'Ya está contestada.')],
+        [B('Reacting to something that happens', 'Reaccionar cuando algo pasa'), B('You ask again every so often.', 'Volvés a preguntar cada tanto.'), B('The new result comes out with the event.', 'El resultado nuevo sale con el evento.')],
+      ],
+      after: B(
+        'So Kafka Streams is worth it when the question is known in advance and, besides, there is a reason to have the answer ready: reacting at once, such as stopping a card with five purchases in a minute; so many events that adding them up each time is expensive; or a result that feeds other systems. What nobody foresaw is not lost: the events stay in the topic for as long as its retention says, and another program, or a database, can read them from the start.',
+        'Por eso Kafka Streams vale la pena cuando la pregunta se conoce de antemano y, además, hay un motivo para tener la respuesta lista: reaccionar enseguida, como frenar una tarjeta con cinco compras en un minuto; tantos eventos que sumarlos cada vez sale caro; o un resultado que alimenta a otros sistemas. Lo que nadie previó no se pierde: los eventos siguen en el tópico el tiempo que diga su retention, y otro programa, o una base, los puede leer desde el principio.',
+      ),
+      rule: B(
+        'Most teams use both. The topic keeps what happened, a sink connector takes a copy to a database for the open questions, and Kafka Streams is for the few answers that always have to be ready.',
+        'Lo habitual es usar las dos. El tópico guarda lo que pasó, un sink connector lleva una copia a una base para las preguntas abiertas, y Kafka Streams queda para las pocas respuestas que tienen que estar siempre listas.',
+      ),
     },
     fits: {
       title: B('When it fits', 'Cuándo conviene'),

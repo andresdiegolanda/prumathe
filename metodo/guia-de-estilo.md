@@ -1,12 +1,16 @@
 # Guía de estilo de un curso
 
-Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuevo nace con todo lo que dice esta guía; uno que ya existe lo toma con una card por curso. Acá está la decisión, en una línea, y quién la tiene escrita entera: el porqué y su origen están en [`aprendizaje/`](aprendizaje/README.md), y el cómo de cada curso, en su `docs/TEACHING.md`. Si esta guía y uno de esos documentos dicen cosas distintas, se corrigen los dos en el mismo cambio.
+Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuevo nace con todo lo que dice esta guía; a uno que ya existe, lo que le falta está en su card de [`tablero.md`](../tablero.md), una por curso. Acá está la decisión, en una línea, y quién la tiene escrita entera: el porqué y su origen están en [`aprendizaje/`](aprendizaje/README.md), y el cómo de cada curso, en su `docs/TEACHING.md`. Si esta guía y uno de esos documentos dicen cosas distintas, se corrigen los dos en el mismo cambio.
 
 **De dónde se parte.** El curso de referencia es [Spring desde cero](../spring-from-scratch/): cada lección es un archivo de `src/lessons/`, y el índice, el glosario y las páginas salen de ahí. Se copian su motor (`assets/app.js`, `assets/course.css`, `assets/visuals.js`, `assets/tips.js`) y sus scripts (`build`, `check`, `shots`, `test-labs`). El panorama usa el motor común y no se toca. Kafka tiene además lo que Spring no necesita: el visor en vivo, la evidencia en el disco y las notas de los datos de ejemplo.
 
 ## Los textos
 
 - **Primero se presenta, después se usa.** Una palabra técnica no aparece en una escena, un paso o una regla antes del texto que la explica, ni siquiera en un ejemplo.
+- **El título de una lección nombra la herramienta o la biblioteca que enseña**, y el de una unidad también: "Kafka Connect: mové datos sin programar", y no "Mové datos sin escribir otro loop". Una frase con gracia va después del nombre.
+- **Una herramienta se presenta entera antes que sus piezas**: el problema que resuelve, qué es, qué es físicamente (un programa que se arranca, una biblioteca que se agrega, un servicio) y en qué se distingue de la que se le parece.
+- **Primero el problema, después la solución.** Antes de una pieza que arregla algo, se muestra qué saldría mal sin ella, con los datos del ejemplo: dos instancias que cuentan uno cada una, y nadie que diga dos.
+- **Se compara con lo que el lector ya conoce y haría primero**, como SQL, una base relacional o un programa propio, y se dice cuándo eso es lo que conviene.
 - **Un cambio de tema se avisa.** Si una unidad pasa a otra cosa, como de una plataforma a una biblioteca para programar con ella, la lección anterior lo dice y una página corta la presenta: el problema, cómo se resuelve a mano, qué es y qué no es, y qué llevarse aunque no se use.
 - **Se dice el porqué de cada caso.** Si un cambio pasa y otro falla, el texto dice qué lo decide, no solo el resultado.
 - **Cada oración dice quién actúa.** El proceso, la configuración y la tarea son cosas distintas, y cada una tiene un solo nombre en todo el curso. Si dos se confunden, el nombre completo va siempre: "Connect worker", nunca "worker" solo.
@@ -38,7 +42,10 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - Las mueve siempre quien lee, paso por paso: nada avanza solo.
 - **El cuadro del texto se puede mover.** Se acomoda solo donde menos tapa; se arrastra de su barra, con el mouse o con el dedo, o se mueve con las flechas desde su manija (✥). No sale del dibujo y queda donde se lo dejó por el resto de esa escena. En un teléfono va debajo del dibujo, sin manija.
 - El cuadro se cierra con su botón, y el teclado llega a todo lo que tiene.
-- En el código: `animate`, `moveBubble` y `dragBubble` en `assets/app.js`, y `.anim-bar` en `assets/course.css`.
+- **En cada paso se nota adónde mirar.** Lo que el paso nombra queda a pleno color y lo demás se atenúa. Si nada viaja, un puntero recorre lo que nombra el texto, en su orden. El puntero no es rojo: en los dibujos, el rojo es una falla.
+- **Si en el paso pasa algo, se ve pasar**: el pedido y la respuesta, la fila que cambia, lo que no sale. El puntero solo alcanza en un paso que nada más define.
+- La prueba es mirar la escena sin leer el cuadro, como en un video sin sonido: se tiene que entender qué cambió.
+- En el código: `animate`, `moveBubble` y `dragBubble` en `assets/app.js`, y `.anim-bar` en `assets/course.css`. La luz y el puntero están en `assets/scene-focus.js`, el mismo archivo en todos los cursos que tienen escenas; en un paso, `also` suma fichas por turnos, `show` dibuja algo solo en ese paso y `look` dice por dónde va el puntero.
 
 ## El laboratorio
 
@@ -55,6 +62,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **La respuesta correcta no se reconoce desde afuera.** Ni por el lugar, ni por ser la más larga, ni por ser la más corta, ni por ser la única con un "porque". Una opción incorrecta lleva su motivo, como la correcta. El `check.mjs` del curso cuenta las dos cosas y falla si la correcta es la más larga o la más corta en más de cuatro de cada diez.
 - La devolución depende de lo que se eligió: cada opción incorrecta dice por qué lo es, sin nombrar la correcta. No hay una frase fija adelante.
 - **Cada pregunta tiene una pista animada.** Usa otros datos, no nombra ninguna opción y se corta antes de la consecuencia. Con la respuesta correcta, la misma animación sigue hasta el final.
+- **Una pregunta se contesta con lo que se explicó antes de ella**, en su lección o en una anterior. Si dice "puede", la explicación de la respuesta dice cuándo sí y cuándo no.
 - Contestar no mueve la página.
 
 ## El panorama
@@ -73,6 +81,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 
 ## La navegación
 
+- **El encabezado de una lección dice dónde se está**, en un solo renglón sobre el título: unidad, nombre de la unidad y número de la lección, también en un teléfono.
 - El logo lleva a la portada de Prumathe y el nombre del curso, a la portada del curso.
 - Un botón que se suma al encabezado se mide en las cuatro apariencias, los dos idiomas y desde 390 hasta 1500 px.
 - El avance que se muestra es el del curso que se está mirando, y se ve si hay una sesión iniciada.
@@ -94,6 +103,8 @@ Vale para un banco de preguntas de examen, dentro de un curso o aparte.
 | Qué | Cómo |
 |---|---|
 | Los dos idiomas, el largo de las opciones, las pistas, el glosario y las fuentes | `node scripts/check.mjs`, en el curso |
+| Que un curso tenga lo de esta guía que se puede detectar, o lo diga su card | `node scripts/check.mjs`, en la raíz |
+| Que cada paso de una escena se entienda sin leer el cuadro | Pasada de navegador, paso por paso |
 | Que ningún texto se salga ni se encime, en las cuatro apariencias y en el teléfono | `node scripts/shots.mjs`, en el curso, o `node scripts/test-visual.mjs <curso>`, desde la raíz |
 | Que el cuadro se arrastre, se mueva con las flechas, quede en su lugar y no salga del dibujo | Pasada de navegador |
 | Que el botón del panorama llegue a una parada de esa lección, y que el encabezado no se desborde | Pasada de navegador |
