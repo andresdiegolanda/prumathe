@@ -11,7 +11,7 @@ window.KAFKA_COURSE = (() => {
     B('A resilient cluster', 'Un clúster resistente'),
     B('Time & guarantees', 'Tiempo y garantías'),
     B('Connecting systems', 'Conectar sistemas'),
-    B('Processing streams', 'Procesar streams'),
+    B('The Kafka Streams library', 'La biblioteca Kafka Streams'),
     B('In production', 'En producción'),
     B('Putting it together', 'Todo junto'),
   ];
@@ -96,7 +96,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Choose a path and prepare your machine', 'Elegí un camino y prepará tu máquina'),
         [
           M('The whole course goes from lesson 00 to lesson 35, in order.', 'El curso completo va de la lección 00 a la 35, en orden.', { at: [140, 389] }),
-          M('You can also study one unit. If you know the basics, start at Time and guarantees, lesson 15, or at Processing streams, lesson 24.', 'También podés estudiar una unidad. Si conocés lo básico, empezá en Tiempo y garantías, la lección 15, o en Procesar streams, la 24.', { at: [610, 389] }),
+          M('You can also study one unit. If you know the basics, start at Time and guarantees, lesson 15, or at The Kafka Streams library, lesson 24.', 'También podés estudiar una unidad. Si conocés lo básico, empezá en Tiempo y garantías, la lección 15, o en La biblioteca Kafka Streams, la 24.', { at: [610, 389] }),
           M('Every route uses the same kit, in Docker: bring Docker Engine 25 or newer, for its start_interval health checks, a terminal and free memory for three brokers. Java and Maven run in containers.', 'Todos los caminos usan el mismo kit, en Docker: necesitás Docker Engine 25 o superior, por sus health checks con start_interval, una terminal y memoria libre para tres brokers. Java y Maven corren en contenedores.', { go: [B('kit', 'kit'), [380, 445], 'docker'] }),
         ],
         B('Choose your route; every lab starts from the same kit.', 'Elegí tu recorrido; todos los labs parten del mismo kit.'),
@@ -5902,5 +5902,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.22.0', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
+  return { version: '2.22.1', kit: '3.3.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, B };
 })();

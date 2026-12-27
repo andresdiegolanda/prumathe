@@ -4,6 +4,12 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.22.1 and kit 3.3.0, 27 December 2026 / 2.22.1 y kit 3.3.0, 27 de diciembre de 2026
+
+Unit 6 is now called "The Kafka Streams library", so its name says that it is about a library. On Windows 11 with Chrome, the name was measured on the home page, in the list of units and in the side column of lesson 25, in the four skins, the two languages and three widths. `npm run build` and `npm run check` pass. The labs did not run: the change does not touch the kit.
+
+La unidad 6 pasa a llamarse "La biblioteca Kafka Streams", así su nombre dice que trata de una biblioteca. En Windows 11 con Chrome, el nombre se midió en la portada, en la lista de unidades y en la columna de la lección 25, en las cuatro apariencias, los dos idiomas y tres anchos. `npm run build` y `npm run check` pasan. Los laboratorios no se corrieron: el cambio no toca el kit.
+
 ## 2.22.0 and kit 3.3.0, 27 December 2026 / 2.22.0 y kit 3.3.0, 27 de diciembre de 2026
 
 Kafka Streams has a big picture of its own, `streams-picture.html`: the topics above, two instances of one application below, and seven journeys with 51 stops. What the pieces hold changes at each stop: the topics and the tables fill up, the sums have bars, and an instance that goes down fades. Each function shows its code, cut from the kit by the build, with what each part does. It opens from the header of lessons 24 to 27, each one on its journey, from the home page, from the page "What Kafka Streams is" and from the cards of the processor and of the state store in the big picture of Kafka. Product facts were checked on 26 December against the pages of the DSL and of interactive queries of Kafka Streams 4.4; which instance reads each partition is an example.
