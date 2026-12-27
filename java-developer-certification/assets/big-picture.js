@@ -46,7 +46,7 @@
       keyGlossary: ['G', 'glossary'],
       lupas: 'Magnifiers', lupaHead: 'How it works inside', lupaStep: 'Step', lupaClose: 'Close the magnifier',
       lupaPrev: 'Previous step', lupaNext: 'Next step',
-      code: 'Its code', codeLines: (a, b) => `lines ${a} to ${b}`,
+      is: 'Physically', use: 'What it is for', code: 'Its code', codeLines: (a, b) => `lines ${a} to ${b}`,
       howLupas: 'A magnifier on the corner of a piece opens it and shows how it works inside, step by step; some stops open it by themselves.',
       announce: (j, s, n, node, text) => `Journey ${j}, stop ${s} of ${n}, ${node}. ${text}`,
       howItems: [
@@ -92,7 +92,7 @@
       keyGlossary: ['G', 'glosario'],
       lupas: 'Lupas', lupaHead: 'Cómo funciona por dentro', lupaStep: 'Paso', lupaClose: 'Cerrar la lupa',
       lupaPrev: 'Paso anterior', lupaNext: 'Paso siguiente',
-      code: 'Su código', codeLines: (a, b) => `líneas ${a} a ${b}`,
+      is: 'Qué es físicamente', use: 'Para qué sirve', code: 'Su código', codeLines: (a, b) => `líneas ${a} a ${b}`,
       howLupas: 'Una lupa en la esquina de una pieza la abre y muestra cómo funciona por dentro, paso a paso; algunas paradas la abren solas.',
       announce: (j, s, n, node, text) => `Recorrido ${j}, parada ${s} de ${n}, ${node}. ${text}`,
       howItems: [
@@ -251,6 +251,7 @@
     for (const z of D.zones) {
       text(z.label, 'zone ' + z.id);
       if (z.note) text(z.note, `zone ${z.id}.note`);
+      if (z.is) text(z.is, `zone ${z.id}.is`);
       // A zone may have a card, like a piece: what it is and what it does not do, both or neither.
       if (z.what || z.not) for (const k of ['what', 'not']) text(z[k], `zone ${z.id}.${k}`);
       for (const l of z.lessons || []) if (!lessons.has(l)) fail(`zone ${z.id}: unknown lesson ${l}`);
@@ -261,6 +262,7 @@
       const n = nodes[id];
       for (const k of ['label', 'what', 'not']) text(n[k], `node ${id}.${k}`);
       if (n.sub) text(n.sub, `node ${id}.sub`);
+      if (n.is) text(n.is, `node ${id}.is`);
       (n.facts || []).forEach((f, i) => { text(f.label, `node ${id}.facts ${i}`); text(f.text, `node ${id}.facts ${i}`); });
       // What the piece shows inside: every card complete, every cell with its text, and room for them.
       const parts = new Set();
@@ -352,6 +354,7 @@
         });
       }
     };
+    state(D.state, 'the scene');
     const journeys = new Set();
     for (const j of D.journeys) {
       state(j.state, `journey ${j.id}`);
@@ -475,12 +478,12 @@
     const cards = D.zones.filter((z) => z.what);
     if (cards.length) {
       h += `<section><h3>${u.zones}</h3><dl>`;
-      for (const z of cards) h += `<dt id="bp-text-zone-${esc(z.id)}">${esc(L(z.label, lang))}${z.note ? ` · ${esc(L(z.note, lang))}` : ''}</dt><dd>${esc(L(z.what, lang))} <em>${u.not}:</em> ${esc(L(z.not, lang))}${(z.lessons || []).length ? ' ' + z.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      for (const z of cards) h += `<dt id="bp-text-zone-${esc(z.id)}">${esc(L(z.label, lang))}${z.note ? ` · ${esc(L(z.note, lang))}` : ''}</dt><dd>${z.is ? `<em>${u.is}:</em> ${esc(L(z.is, lang))} ` : ''}${esc(L(z.what, lang))} <em>${u.not}:</em> ${esc(L(z.not, lang))}${(z.lessons || []).length ? ' ' + z.lessons.map(lessonLink).join(', ') : ''}</dd>`;
       h += '</dl></section>';
     }
     h += `<section><h3>${u.nodes}</h3><dl>`;
     for (const [id, n] of Object.entries(D.nodes)) {
-      h += `<dt id="bp-text-${esc(id)}">${esc(L(n.label, lang))}${n.sub ? ` · ${esc(L(n.sub, lang))}` : ''}</dt><dd>${esc(L(n.what, lang))}${facts(n, true).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')} <em>${u.not}:</em> ${esc(L(n.not, lang))}${facts(n, false).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')}${(n.lessons || []).length ? ' ' + n.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      h += `<dt id="bp-text-${esc(id)}">${esc(L(n.label, lang))}${n.sub ? ` · ${esc(L(n.sub, lang))}` : ''}</dt><dd>${n.is ? `<em>${u.is}:</em> ${esc(L(n.is, lang))} ` : ''}${esc(L(n.what, lang))}${facts(n, true).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')} <em>${u.not}:</em> ${esc(L(n.not, lang))}${facts(n, false).map((f) => ` <em>${esc(L(f.label, lang))}:</em> ${esc(L(f.text, lang))}`).join('')}${(n.lessons || []).length ? ' ' + n.lessons.map(lessonLink).join(', ') : ''}</dd>`;
       h += partsText(n, lang, u);
     }
     h += `</dl></section><section><h3>${esc(L(D.config.items, lang))}</h3><dl>`;
@@ -616,7 +619,7 @@
   if (!D || !root) return;
   const course = window[D.config.course];
   const NODES = D.nodes, IDS = Object.keys(NODES), ITEMS = D.items, ITEM_IDS = Object.keys(ITEMS);
-  const STATEFUL = D.journeys.some((j) => j.state || j.stops.some((s) => s.state));
+  const STATEFUL = !!D.state || D.journeys.some((j) => j.state || j.stops.some((s) => s.state));
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const query = new URLSearchParams(location.search);
   const THEMES = ['light', 'dark', 'reading', 'projector'];
@@ -756,7 +759,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       const subs = sub.map((t, k) => `<tspan x="${tx}" y="${(y + k * 15 - 1.5).toFixed(1)}">${esc(t)}</tspan>`).join('');
       const tone = n.tone || D.zones.find((z) => z.id === n.zone)?.tone || 'plain';
       const iconY = mid - 10;
-      return `<g class="bp-node bp-tone-${tone}" data-node="${id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(T(n.label) + (n.sub ? ', ' + T(n.sub) : ''))}"><rect class="bp-halo" x="-6" y="-6" width="${n.w + 12}" height="${n.h + 12}" rx="14"/><rect class="bp-box" width="${n.w}" height="${n.h}" rx="9"/>${icon ? `<use href="#bp-i-${n.icon}" class="bp-icon" x="10" y="${iconY}" width="20" height="20"/>` : ''}<text class="bp-label">${lines}</text>${subs ? `<text class="bp-sub">${subs}</text>` : ''}${n.lanes ? lanesOf(n) : ''}${n.table ? tableOf(n) : ''}<g class="bp-holds"></g></g>`;
+      return `<g class="bp-node bp-tone-${tone}" data-node="${id}" transform="translate(${n.x} ${n.y})" tabindex="0" role="button" aria-label="${esc(T(n.label) + (n.sub ? ', ' + T(n.sub) : ''))}"><rect class="bp-halo" x="-6" y="-6" width="${n.w + 12}" height="${n.h + 12}" rx="14"/><rect class="bp-box" width="${n.w}" height="${n.h}" rx="9"/>${n.shape === 'disk' ? `<path class="bp-disk" d="M0 7C0 12 ${n.w * 0.2} 14 ${n.w / 2} 14S${n.w} 12 ${n.w} 7"/>` : ''}${icon ? `<use href="#bp-i-${n.icon}" class="bp-icon" x="10" y="${iconY}" width="20" height="20"/>` : ''}<text class="bp-label">${lines}</text>${subs ? `<text class="bp-sub">${subs}</text>` : ''}${n.lanes ? lanesOf(n) : ''}${n.table ? tableOf(n) : ''}<g class="bp-holds"></g></g>`;
     }).join('');
     svg.innerHTML = `${defs}<g class="bp-zones">${zones}</g>${sceneLegend()}<g class="bp-edges">${edges}</g><g class="bp-trail"></g><g class="bp-nodes">${nodes}</g><g class="bp-lupas">${lupaBadges()}</g><g class="bp-stamps"></g><g class="bp-dot" tabindex="0" role="button" aria-label="${u().next}"><circle class="bp-dot-ring" r="15"/><circle class="bp-dot-core" r="8.5"/><g class="bp-dot-items"></g></g>`;
     dotG = svg.querySelector('.bp-dot');
@@ -1084,11 +1087,13 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
   /* What the pieces hold at this stop, when the data says so: a journey starts from its own state, and
      each stop adds what it changes when the dot arrives. rows, the rows of a table, with bars if they
      are on another scale; lanes, the texts of the cells of each lane; down, a piece or an area that is
-     not working. With no journey, the scene shows what the data draws. */
+     not working. With no journey, the scene shows its own state, or else what the data draws. */
   function paintState(j) {
     if (!STATEFUL) return;
     const now = {}, put = (s) => { for (const [id, v] of Object.entries(s || {})) now[id] = { ...now[id], ...v }; };
-    if (j) { put(j.state); j.stops.slice(0, S.moving ? S.s : S.s + 1).forEach((s) => put(s.state)); }
+    if (j) { put(j.state); j.stops.slice(0, S.moving ? S.s : S.s + 1).forEach((s) => put(s.state)); } else put(D.state);
+    // An area that is down takes the areas inside it with it.
+    const down = (zone) => !!zone && (!!now[zone]?.down || down(D.zones.find((z) => z.id === zone)?.parent));
     const fresh = (j && !S.moving && j.stops[S.s].state) || {};
     const redraw = (g, part, key, html) => {
       if (g.dataset[part] === key) return;
@@ -1105,7 +1110,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
         g.querySelector('.bp-table').classList.toggle('bp-table-new', !!fresh[id]?.rows);
       }
       if (detailed(n)) redraw(g, 'lanes', lang + JSON.stringify(v.lanes || 0), () => lanesOf(v.lanes ? { ...n, lanes: n.lanes.map((lane, i) => ({ ...lane, cells: v.lanes[i].map((text) => ({ text })) })) } : n));
-      g.classList.toggle('bp-down', !!v.down || !!now[n.zone]?.down);
+      g.classList.toggle('bp-down', !!v.down || down(n.zone));
     }
     for (const g of svg.querySelectorAll('.bp-zone-card')) g.classList.toggle('bp-down', !!now[g.dataset.zone]?.down);
   }
@@ -1420,7 +1425,7 @@ ${deeper}
     const zone = D.zones.find((z) => z.id === n.zone), inside = partsOf(n).filter((p) => !p.parent), lupas = Object.entries(LUPAS).filter(([, m]) => m.node === id);
     return `${panelHead(`${U.piece}`, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-${n.icon || 'box'}"/></svg><div><h3>${esc(T(n.label))}</h3>${n.sub ? `<p>${esc(T(n.sub))}</p>` : ''}${zone.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(zone.id)}">${esc(T(zone.label))}</button>` : `<small>${esc(T(zone.label))}</small>`}</div></div>
-<h4>${U.what}</h4><p>${termed(n.what)}</p>
+${n.is ? `<h4>${U.is}</h4><p>${termed(n.is)}</p>` : ''}<h4>${n.is ? U.use : U.what}</h4><p>${termed(n.what)}</p>
 ${n.code?.length ? `<h4>${U.code}</h4>${n.code.map(codeView).join('')}` : ''}${facts(n, true).map((f) => `<h4>${esc(T(f.label))}</h4><p>${termed(f.text)}</p>`).join('')}
 ${inside.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inside.map((p) => partChip(id, p)).join('')}</div>` : ''}
 ${lupas.length ? `<h4>${U.lupaHead}</h4><div class="bp-chips">${lupas.map(([lid, m]) => `<button type="button" class="bp-chip bp-chip-lupa" data-lupa="${esc(lid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-search"/></svg><span>${esc(T(m.title))}</span></button>`).join('')}</div>` : ''}
@@ -1470,7 +1475,7 @@ ${it.lessons?.length ? `<h4>${U.deeper}</h4>${it.lessons.map(lessonLink).join(''
     const crossing = D.journeys.map((j, i) => ({ j, i })).filter(({ j }) => j.stops.some((s) => within(NODES[s.node].zone)));
     return `${panelHead(U.zone, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${z.tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"${z.parent ? ' stroke-dasharray="3 2"' : ''}/></svg><div><h3>${esc(T(z.label))}</h3>${z.note ? `<p>${esc(T(z.note))}</p>` : ''}${parent ? (parent.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(parent.id)}">${esc(T(parent.label))}</button>` : `<small>${esc(T(parent.label))}</small>`) : ''}</div></div>
-<h4>${U.what}</h4><p>${termed(z.what)}</p>
+${z.is ? `<h4>${U.is}</h4><p>${termed(z.is)}</p>` : ''}<h4>${z.is ? U.use : U.what}</h4><p>${termed(z.what)}</p>
 <h4>${U.not}</h4><p>${termed(z.not)}</p>
 ${inner.length || pieces.length ? `<h4>${U.inside}</h4><div class="bp-chips">${inner.map((x) => `<button type="button" class="bp-chip bp-chip-zone"${x.what ? ` data-zone="${esc(x.id)}"` : ' disabled'}>${esc(T(x.label))}</button>`).join('')}${pieces.map((n) => `<button type="button" class="bp-chip" data-piece="${n}">${esc(T(NODES[n].label))}</button>`).join('')}</div>` : ''}
 ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}` : ''}

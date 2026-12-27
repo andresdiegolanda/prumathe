@@ -10,6 +10,11 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 - El motor del panorama suma, todo opcional, lo que cambia en cada parada, barras en una tabla, el código de una función y enlaces a otra página; en los otros siete cursos las capturas siguieron iguales byte a byte, y lo registra el VALIDATION de cada uno. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide también el panorama de Streams.
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cuándo un tema merece un panorama propio, y cómo se muestra el código de una función.
 
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.23.0, kit sin cambios: en el panorama de Kafka Streams, un mensaje ilegible sale de `stream()` y no de `groupBy()`, y la página web llama a un endpoint de la aplicación y no al state store. Cada caja dice qué es físicamente, las funciones están separadas del disco de cada instancia, y sin recorrido la escena arranca vacía. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): un panorama dice qué es físicamente cada caja, separa código de datos y dibuja cada flecha por donde va de verdad.
+
 ### Cambiado
 
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.22.1, kit sin cambios: la unidad 6 pasa a llamarse "La biblioteca Kafka Streams". Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).

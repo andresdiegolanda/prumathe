@@ -63,6 +63,10 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Una unidad con piezas que el panorama general no dibuja puede tener el suyo**, con el mismo motor: `streams-picture.html` en Kafka. Las lecciones de esa unidad abren ese, y los dos se enlazan.
 - **Lo que guardan las piezas cambia mientras se avanza**, si el tema es un proceso: una tabla que se llena se entiende antes que un texto que lo cuenta. En los datos: `state` en una parada.
 - **Cada función muestra su código en un bloque**, tomado del kit, corto, con una oración por cada parte que importa. En los datos: `code` en una pieza o en una parada.
+- **Cada caja dice qué es físicamente**, antes de para qué sirve: archivos en un disco, un programa corriendo, una llamada a una función, un servidor. Su subtítulo empieza por eso. En los datos: `is`.
+- **Lo que corre y lo que se guarda no se dibujan igual**: las funciones son cajas, los datos en disco son cilindros, en su propia zona.
+- **Cada flecha va por donde va de verdad la llamada o el dato.** Un atajo, como una página que lee un archivo ajeno, enseña algo falso. Antes de dibujarla: quién llama a quién, y qué ya pasó cuando llega.
+- **Al entrar sin recorrido, la escena muestra el punto de partida**, no el final.
 
 ## La navegación
 

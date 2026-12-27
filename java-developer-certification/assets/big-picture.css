@@ -2074,6 +2074,11 @@ noscript .bp-noscript {
   fill: var(--green);
   opacity: 0.55;
 }
+.bp-disk {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bp-c4) 50%, var(--line));
+  stroke-width: 1.5;
+}
 .bp-node.bp-down {
   opacity: 0.32;
 }
