@@ -73,6 +73,7 @@ function bilingual(v, where) {
   assert.ok(!DASHES.test(v.en) && !DASHES.test(v.es), where + ' contains an en or em dash');
 }
 
+const reasons = new Set();
 let frames = 0,
   steps = 0,
   questions = 0,
@@ -97,7 +98,14 @@ for (const l of lessons) {
     frames++;
   }
   for (const s of l.lab) {
-    for (const key of ['title', 'text']) bilingual(s[key], l.slug + ' ' + key);
+    for (const key of ['title', 'text', 'why']) bilingual(s[key], l.slug + ' ' + key);
+    // The reason of a step is short and its own: not the text again, nor the reason of another step.
+    for (const lang of ['en', 'es']) {
+      const why = s.why[lang];
+      assert.ok(why.length >= 50 && why.length <= 260, `${l.slug}, "${s.title.en}": its reason takes ${why.length} characters (${lang})`);
+      assert.ok(!s.text[lang].includes(why) && !reasons.has(why), `${l.slug}, "${s.title.en}": its reason repeats another text (${lang})`);
+      reasons.add(why);
+    }
     assert.ok(s.observe.length > 0 && s.observe[0].where === 'terminal', l.slug + ' observes nothing in the terminal');
     for (const o of s.observe) {
       assert.ok(['terminal', 'visor', 'console'].includes(o.where), l.slug + ' observes in an unknown place');

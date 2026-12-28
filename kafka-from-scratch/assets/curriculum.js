@@ -2572,7 +2572,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Publish the input', 'Publicá la entrada'),
         B('Write three orders, the input of this lab. Each event has an event ID to make duplicates recognizable.', 'Escribí tres pedidos, la entrada de este laboratorio. Cada evento tiene un ID para poder reconocer duplicados.'),
         run('seed 17'),
-        B('Three input events.', 'Tres eventos de entrada.'),
+        B('Three ACK lines in partition 0, offsets 0 to 2: the events E1, E2 and E3.', 'Tres líneas ACK en la partición 0, offsets 0 a 2: los eventos E1, E2 y E3.'),
         V(
           'lab17 receives three records in P0, offsets 0 to 2.',
           'lab17 recibe tres mensajes en P0, offsets 0 a 2.',
@@ -4456,7 +4456,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
           M(
             'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding consumers.',
-            'Más consumidores no arreglan una partición caliente ni una base que falla: encontrá el recurso que limita antes de sumar trabajadores.',
+            'Más consumidores no arreglan una partición caliente ni una base que falla: encontrá el recurso que limita antes de sumar consumidores.',
             { go: [B('more consumers', 'más consumidores'), [748, 160], 'consumer', 'red'], mark: ['hot', 'dep'] },
           ),
         ],
@@ -4473,11 +4473,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         [null, B('More groups are more readers of everything, not help for one partition.', 'Más grupos son más lectores de todo, no ayuda para una partición.'), B('Replication affects durability, not how fast a group drains one partition.', 'La replicación afecta la durabilidad, no lo rápido que un grupo vacía una partición.')],
       ),
       Q(
-        B('Which question is the better starting point for an alert?', '¿Qué pregunta es mejor punto de partida para una alerta?'),
-        [B('Is the consumer process running?', '¿Está corriendo el proceso consumidor?'), B('Did this order arrive within our target?', '¿Llegó este pedido dentro del objetivo?'), B('Is the log of the broker quiet this morning?', '¿Está tranquilo esta mañana el log del broker?')],
+        B('Which of these is the best starting point for an alert?', '¿Cuál de estas preguntas es el mejor punto de partida para una alerta?'),
+        [B('Is the consumer process running?', '¿Está corriendo el proceso consumidor?'), B('Are the orders reaching the kitchen within our target?', '¿Los pedidos llegan a la cocina dentro de nuestra meta?'), B('Is the lag of the kitchen above zero at this moment?', '¿El lag de la cocina es mayor que cero en este momento?')],
         1,
-        B('Start from what the user sees, then use metrics and logs to explain it. A running process delivers nothing by itself.', 'Partí de lo que ve el usuario y después explicalo con métricas y logs. Un proceso vivo no entrega nada por sí solo.'),
-        [B('A process can be running and still stuck. Running is not the same as doing its job.', 'Un proceso puede estar corriendo y aun así trabado. Correr no es lo mismo que hacer su trabajo.'), null, B('A quiet log can mean that nothing is happening at all. Silence is no evidence of health.', 'Un log tranquilo puede querer decir que no pasa nada en absoluto. El silencio no prueba salud.')],
+        B('Start from what the customer notices: orders that arrive late. Then the metrics and the logs explain why.', 'Partí de lo que nota el cliente: los pedidos que llegan tarde. Después, las métricas y los logs explican por qué.'),
+        [B('A process can be running and still stuck. Running is not the same as doing its job.', 'Un proceso puede estar corriendo y aun así trabado. Correr no es lo mismo que hacer su trabajo.'), null, B('A lag above zero is normal while orders keep coming in, and it does not say whether any of them arrives late.', 'Un lag mayor que cero es normal mientras siguen entrando pedidos, y no dice si alguno llega tarde.')],
       ),
       Q(
         B('Lag grows on every partition and the consumer waits on a slow database. Adding consumers will...', 'El lag crece en todas las particiones y el consumidor espera a una base lenta. Agregar consumidores va a...'),
@@ -4490,30 +4490,30 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
     [
       prep(29),
       S(
-        B('Create observable work', 'Creá trabajo observable'),
-        B('Write three orders and register a group bookmark at the beginning.', 'Escribí tres pedidos y registrá el señalador del grupo al inicio.'),
+        B('Leave a group behind', 'Dejá un grupo atrasado'),
+        B('Write three orders and put the bookmark of the group ops at the beginning, as if it had read nothing yet.', 'Escribí tres pedidos y poné el señalador del grupo ops al principio, como si todavía no hubiera leído nada.'),
         run('seed 29') + '\n' + run('reset 29 ops'),
-        B('The group begins behind the log end.', 'El grupo queda detrás del final del log.'),
+        B('Three ACK lines, one order in partition 0 and two in partition 1. Then RESET ops, with offset 0 in the three partitions: the group has the three orders ahead of it.', 'Tres líneas ACK, un pedido en la partición 0 y dos en la partición 1. Después RESET ops, con offset 0 en las tres particiones: el grupo tiene los tres pedidos por delante.'),
         V(
           'lab29 receives three records, order-1 twice in the same partition, and the group ops appears with no members and its bookmarks at 0 in the three partitions.',
           'lab29 recibe tres mensajes, order-1 dos veces en la misma partición, y aparece el grupo ops sin miembros y con sus señaladores en 0 en las tres particiones.',
         ),
       ),
       S(
-        B('Read the backlog', 'Leé el trabajo pendiente'),
-        B('Compare each partition’s committed position, end and lag.', 'Compará por partición posición confirmada, fin y lag.'),
+        B('See how much is left to read', 'Mirá cuánto falta leer'),
+        B('Ask how many orders the group ops still has to read. The command reads none of them and moves nothing: it only looks.', 'Preguntá cuántos pedidos le falta leer al grupo ops. El comando no lee ninguno ni mueve nada: solo mira.'),
         run('lag 29 ops'),
-        B('A positive lag indicates unread positions. It does not measure elapsed seconds.', 'Un lag positivo indica posiciones pendientes. No mide segundos transcurridos.'),
+        B('One line per partition. committed is how far the group got, end is where the partition ends, and lag is the difference, what is left to read: 1 in P0, 2 in P1 and 0 in P2, which are the three orders. They are messages and not seconds: the number does not say how long they have been waiting.', 'Una línea por partición. committed es hasta dónde llegó el grupo, end es dónde termina la partición, y lag es la diferencia, lo que falta leer: 1 en P0, 2 en P1 y 0 en P2, que son los tres pedidos. Son mensajes y no segundos: el número no dice cuánto hace que esperan.'),
         V(
-          'Nothing changes: the lag is the distance between the bookmark of ops and the end of each partition, both drawn already.',
-          'No cambia nada: el lag es la distancia entre el señalador de ops y el final de cada partición, los dos ya dibujados.',
+          'Nothing changes, because the command only looks. The group ops, among the groups that read lab29, shows the same numbers, and Total lag: 3.',
+          'No cambia nada, porque el comando solo mira. El grupo ops, entre los grupos que leen lab29, muestra los mismos números, y Lag total: 3.',
         ),
       ),
       S(
-        B('Drain and verify', 'Vaciá el pendiente y verificá'),
-        B('Process the input, then inspect the metrics again.', 'Procesá la entrada y volvé a inspeccionar las métricas.'),
+        B('Let the group catch up, and check it', 'Poné el grupo al día y comprobalo'),
+        B('The group reads what it has pending and commits. Then ask for its lag again.', 'El grupo lee lo que tiene pendiente y confirma. Después volvé a preguntar por su lag.'),
         run('consume 29 ops') + '\n' + run('lag 29 ops'),
-        B('Lag reaches zero. Check actual printed events as well as the numeric result.', 'El lag llega a cero. Verificá los eventos impresos además del número.'),
+        B('First the three orders, one per line, and PROCESSED 3. Then the same three lines of before, now with committed equal to end and lag=0: the ends did not move, the bookmarks reached them.', 'Primero los tres pedidos, uno por línea, y PROCESSED 3. Después las mismas tres líneas de antes, ahora con committed igual a end y lag=0: los finales no se movieron, los señaladores los alcanzaron.'),
         V(
           'ops appears with one member and, when it finishes, moves each bookmark to the end of its partition.',
           'ops aparece con un miembro y, cuando termina, mueve cada señalador al final de su partición.',
@@ -4521,9 +4521,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Look at broker logs', 'Mirá los logs del broker'),
-        B('Inspect recent broker messages without assuming that every warning is an incident.', 'Inspeccioná mensajes recientes sin suponer que toda advertencia es un incidente.'),
+        B('Read the last 40 lines that the broker kafka1 wrote. Not every warning is a problem.', 'Leé las últimas 40 líneas que escribió el broker kafka1. No toda advertencia es un problema.'),
         'docker compose logs --tail 40 kafka1',
-        B('Relate messages to operations you performed. A healthy process alone proves little about delivery.', 'Relacioná los mensajes con lo que hiciste. Un proceso sano, solo, prueba poco sobre la entrega.'),
+        B('Lines with a time, a level such as INFO or WARN, and what happened. If kafka1 coordinates the group ops, its last lines tell how your consumer joined it, read and left. If ops is not there, look in kafka2 and kafka3.', 'Líneas con una hora, un nivel como INFO o WARN, y lo que pasó. Si kafka1 coordina el grupo ops, sus últimas líneas cuentan cómo tu consumidor entró, leyó y se fue. Si ops no aparece, buscá en kafka2 y en kafka3.'),
       ),
     ],
     'monitoring',
@@ -4617,8 +4617,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         [B('Lag is counted in offsets, not in seconds. Neither view shows time.', 'El lag se cuenta en offsets, no en segundos. Ninguna de las dos vistas muestra tiempo.'), B('Look at the numbers: 2, 2 and 2 against 6. Check how each view groups the partitions.', 'Mirá los números: 2, 2 y 2 contra 6. Fijate cómo agrupa las particiones cada vista.'), null],
       ),
       Q(
-        B('You browse the messages of lab30 in the console. What happens to the committed offsets of the group console?', 'Mirás los mensajes de lab30 en la consola. ¿Qué pasa con los committed offsets del grupo console?'),
-        [B('They stay the same: browsing joins no group and commits nothing', 'Quedan iguales: mirar no se une a ningún grupo ni confirma nada'), B('They move to the end, because the console read the messages', 'Avanzan al final, porque la consola leyó todos los mensajes'), B('They go back to the beginning, so the group can read again', 'Vuelven al principio, así el grupo puede leer otra vez')],
+        B('You look at the messages of lab30 in Kafbat UI. What happens to the committed offsets of the group kitchen?', 'Mirás los mensajes de lab30 en Kafbat UI. ¿Qué pasa con los committed offsets del grupo kitchen?'),
+        [B('They stay the same: browsing joins no group and commits nothing', 'Quedan iguales: mirar no se une a ningún grupo ni confirma nada'), B('They move to the end, because Kafbat UI has read the messages', 'Avanzan al final, porque Kafbat UI ya leyó los mensajes'), B('They go back to the beginning, so the group can read again', 'Vuelven al principio, así el grupo puede leer otra vez')],
         0,
         B('Only a member of a group commits that group’s offsets. Reading to inspect is not consuming on behalf of a team.', 'Solo un miembro del grupo confirma sus offsets. Leer para inspeccionar no es consumir en nombre de un equipo.'),
         [null, B('Offsets only move when a group commits. Ask whether browsing is done by a group at all.', 'Los offsets solo se mueven cuando un grupo confirma. Preguntate si navegar lo hace un grupo.'), B('Nothing resets the offsets of a group except a commit or an explicit reset. Browsing is neither.', 'Nada reinicia los offsets de un grupo salvo un commit o un reset explícito. Navegar no es ninguna de las dos cosas.')],
@@ -4628,12 +4628,12 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       prep(30),
       S(
         B('Leave a group behind', 'Dejá un grupo atrasado'),
-        B('Write six orders, two per partition, and place the bookmark of the group console at the beginning without consuming anything.', 'Escribí seis pedidos, dos por partición, y poné el señalador del grupo console al principio sin consumir nada.'),
-        run('seed 30') + '\n' + run('reset 30 console'),
-        B('Six ACK lines across partitions 0, 1 and 2, then RESET console with offset 0 on each partition.', 'Seis líneas ACK en las particiones 0, 1 y 2, y después RESET console con offset 0 en cada partición.'),
+        B('Write six orders, two per partition, and place the bookmark of the group kitchen at the beginning without consuming anything.', 'Escribí seis pedidos, dos por partición, y poné el señalador del grupo kitchen al principio sin consumir nada.'),
+        run('seed 30') + '\n' + run('reset 30 kitchen'),
+        B('Six ACK lines across partitions 0, 1 and 2, then RESET kitchen with offset 0 on each partition.', 'Seis líneas ACK en las particiones 0, 1 y 2, y después RESET kitchen con offset 0 en cada partición.'),
         V(
-          'lab30 receives six records, two per partition, and the group console appears with no members and its bookmarks at 0.',
-          'lab30 recibe seis mensajes, dos por partición, y aparece el grupo console sin miembros y con sus señaladores en 0.',
+          'lab30 receives six records, two per partition, and the group kitchen appears with no members and its bookmarks at 0.',
+          'lab30 recibe seis mensajes, dos por partición, y aparece el grupo kitchen sin miembros y con sus señaladores en 0.',
         ),
       ),
       S(
@@ -4651,19 +4651,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Compare the lag through two windows', 'Compará el lag por dos ventanas'),
-        B('In the console, open Consumers, then console, and expand lab30. Then ask the broker with the Kafka command-line tool.', 'En la consola, abrí Consumers, después console, y desplegá lab30. Después preguntale al broker con la herramienta de línea de comandos de Kafka.'),
-        'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group console',
+        B('In the console, open Consumers, then kitchen, and expand lab30. Then ask the broker with the Kafka command-line tool.', 'En la consola, abrí Consumers, después kitchen, y desplegá lab30. Después preguntale al broker con la herramienta de línea de comandos de Kafka.'),
+        'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group kitchen',
         T(
           'The tool says the group has no active members and shows LAG 2 on partitions 0, 1 and 2, with CURRENT-OFFSET 0 and LOG-END-OFFSET 2.',
           'La herramienta dice que el grupo no tiene miembros activos y muestra LAG 2 en las particiones 0, 1 y 2, con CURRENT-OFFSET 0 y LOG-END-OFFSET 2.',
         ),
         V(
-          'The viewer agrees: console has no members, and in each partition its bookmark is at 0 and the end at 2.',
-          'El visor coincide: console no tiene miembros, y en cada partición su señalador está en 0 y el final en 2.',
+          'The viewer agrees: kitchen has no members, and in each partition its bookmark is at 0 and the end at 2.',
+          'El visor coincide: kitchen no tiene miembros, y en cada partición su señalador está en 0 y el final en 2.',
         ),
         W(
-          'The console shows the group console EMPTY, with total lag 6.',
-          'La consola muestra el grupo console en EMPTY, con lag total 6.',
+          'The console shows the group kitchen EMPTY, with total lag 6.',
+          'La consola muestra el grupo kitchen en EMPTY, con lag total 6.',
         ),
       ),
       S(
@@ -4671,12 +4671,12 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('In the console, open Topics, then lab30, then Messages, and read the six records. Then list the groups and stop the console.', 'En la consola, abrí Topics, después lab30 y después Messages, y leé los seis registros. Después listá los grupos y detené la consola.'),
         'docker compose exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --list\ndocker compose stop kafbat',
         T(
-          'The list shows console and the groups of other lessons; the console added none.',
-          'La lista muestra console y los grupos de otras lecciones; la consola no agregó ninguno.',
+          'The list has only kitchen, the group you created: Kafbat UI added none.',
+          'La lista tiene solo kitchen, el grupo que creaste: Kafbat UI no agregó ninguno.',
         ),
         V(
-          'No group moved: console keeps its bookmarks at 0 while you browse.',
-          'Ningún grupo avanzó: console conserva sus señaladores en 0 mientras mirás.',
+          'No group moved: kitchen keeps its bookmarks at 0 while you browse.',
+          'Ningún grupo avanzó: kitchen conserva sus señaladores en 0 mientras mirás.',
         ),
         W(
           'lab30 shows its six records: reading them in the console does not consume them.',
@@ -5885,6 +5885,796 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   };
   for (const l of lessons) l.takeaway = takeaways[l.slug];
 
+  // Why each step of a lab is done, in one or two sentences: the reason and not what the command does,
+  // which is in its text. One per step, in the order of the lab.
+  const whys = {
+    'before-you-start': [
+      B(
+        'The brokers of this course run in Docker, so you install nothing else on your computer. An old version fails later, with an error that does not mention the version.',
+        'Los brokers de este curso corren en Docker, así que no instalás nada más en tu computadora. Una versión vieja falla más adelante, con un error que no nombra la versión.',
+      ),
+      B(
+        'Every command of the course looks for compose.yaml in the folder where you are. In another folder, Compose answers that there is no configuration file.',
+        'Todos los comandos del curso buscan compose.yaml en la carpeta en la que estás parado. En otra carpeta, Compose contesta que no hay archivo de configuración.',
+      ),
+      B(
+        'Starting empty gives you the results that the lesson describes, whatever you did before. And --wait gives the terminal back only when the brokers can answer.',
+        'Arrancar vacío te da los resultados que describe la lección, hayas hecho lo que hayas hecho antes. Y --wait devuelve la terminal recién cuando los brokers pueden contestar.',
+      ),
+      B(
+        'If something goes wrong in the build, you find out here, with a command that does not need Kafka. The next one already needs both things.',
+        'Si algo sale mal en la construcción, te enterás acá, con un comando que no necesita Kafka. El siguiente ya necesita las dos cosas.',
+      ),
+      B(
+        'It is the first command that goes all the way: your terminal, the client and the brokers. If it says READY, every lab of the course can run on this computer.',
+        'Es el primer comando que hace el camino entero: tu terminal, el cliente y los brokers. Si dice READY, todos los laboratorios del curso pueden correr en esta computadora.',
+      ),
+    ],
+    start: [
+      B(
+        'Three brokers need memory, and without a Server version no other command works. It is better to see it now than in the middle of a lab.',
+        'Tres brokers necesitan memoria, y sin una versión de Server no funciona ningún otro comando. Es mejor verlo ahora que en la mitad de un laboratorio.',
+      ),
+      B(
+        'The client is a Java program. Building it once leaves its image ready, and from here on each command starts in moments and not in minutes.',
+        'El cliente es un programa en Java. Construirlo una vez deja lista su imagen, y desde acá cada comando arranca en un momento y no en minutos.',
+      ),
+      B(
+        'With three brokers you can lose one and see another take its place, which is a good part of what Kafka is for. With a single one there would be nobody to do it.',
+        'Con tres brokers podés perder uno y ver cómo otro toma su lugar, que es buena parte de para qué sirve Kafka. Con uno solo no habría quien lo haga.',
+      ),
+      B(
+        'That three containers are running does not prove that they form a cluster. Here Kafka itself names its three brokers.',
+        'Que haya tres contenedores corriendo no prueba que formen un clúster. Acá es Kafka mismo el que nombra a sus tres brokers.',
+      ),
+      B(
+        'The terminal shows what a command answers, and the viewer shows what changes inside Kafka. With both in sight, each lab is easier to follow.',
+        'La terminal muestra lo que contesta un comando, y el visor muestra lo que cambia adentro de Kafka. Con los dos a la vista, cada laboratorio se sigue mejor.',
+      ),
+      B(
+        'To check that the two windows look at the same cluster: you act in the terminal, and the topic appears in the viewer.',
+        'Para comprobar que las dos ventanas miran el mismo clúster: actuás en la terminal, y el tópico aparece en el visor.',
+      ),
+      B(
+        'To see that the data lives in the volumes and not in the containers: the brokers go away and come back, and lab1 is still there.',
+        'Para ver que los datos viven en los volúmenes y no en los contenedores: los brokers se van y vuelven, y lab1 sigue ahí.',
+      ),
+    ],
+    'event-log': [
+      B(
+        'In a log that has just been created, the first record gets offset 0, and you can follow every number from there.',
+        'En un log recién creado, el primer mensaje recibe el offset 0, y podés seguir todos los números desde ahí.',
+      ),
+      B(
+        'Two of the three events are about order-1. You need a repeated key to see that Kafka keeps both and does not update the first one.',
+        'Dos de los tres eventos son de order-1. Hace falta una clave repetida para ver que Kafka guarda los dos y no actualiza el primero.',
+      ),
+      B(
+        'To see with your own eyes what a log holds: each event, in the order in which it arrived, with its number.',
+        'Para ver con tus propios ojos qué hay en un log: cada evento, en el orden en que llegó, con su número.',
+      ),
+      B(
+        'In many queues, what was read is gone. Repeating the read shows that here it is not, and that is why many applications can read the same events.',
+        'En muchas colas, lo que se leyó desaparece. Repetir la lectura muestra que acá no, y por eso muchas aplicaciones pueden leer los mismos eventos.',
+      ),
+    ],
+    record: [
+      B(
+        'With an empty topic, the records you are going to inspect are only the three you write.',
+        'Con un tópico vacío, los mensajes que vas a inspeccionar son solo los tres que escribas.',
+      ),
+      B(
+        'A record is more than its value. These carry headers too, so that the next step has every part of the envelope to show.',
+        'Un mensaje es más que su valor. Estos llevan también headers, así el próximo paso tiene todas las partes del sobre para mostrar.',
+      ),
+      B(
+        'Each field answers a different question: the key, what it is about; the timestamp, when; the headers, what kind of event it is without opening the value.',
+        'Cada campo contesta una pregunta distinta: la clave, de qué se trata; el timestamp, cuándo; los headers, qué clase de evento es sin abrir el valor.',
+      ),
+      B(
+        'It is natural to expect the same key to replace the earlier value, as in a table. This step shows that it does not: Kafka adds.',
+        'Es natural esperar que la misma clave reemplace el valor anterior, como en una tabla. Este paso muestra que no: Kafka agrega.',
+      ),
+    ],
+    partitions: [
+      B(
+        'Three empty partitions, so that each one starts counting from 0 and you can compare them.',
+        'Tres particiones vacías, así cada una empieza a contar desde 0 y las podés comparar.',
+      ),
+      B(
+        'Before writing, look at what a topic is made of: three separate logs, each with its leader. The topic is the name they share; the data lives in the partitions.',
+        'Antes de escribir, mirá de qué está hecho un tópico: tres logs separados, cada uno con su líder. El tópico es el nombre que comparten; los datos viven en las particiones.',
+      ),
+      B(
+        'Writing to the three on purpose lets you see that each one numbers its own records, without having to think yet about who chooses the partition.',
+        'Escribir en las tres a propósito te deja ver que cada una numera sus propios mensajes, sin tener que pensar todavía en quién elige la partición.',
+      ),
+      B(
+        'An offset alone does not identify a record: there are three with offset 0. You need the partition too, and between partitions there is no order.',
+        'Un offset solo no identifica un mensaje: hay tres con offset 0. Hace falta también la partición, y entre particiones no hay orden.',
+      ),
+    ],
+    'keys-order': [
+      B(
+        'Where each key goes depends on how many partitions there are, so the topic starts with a known number, three, and with no records.',
+        'A dónde va cada clave depende de cuántas particiones hay, así que el tópico arranca con una cantidad conocida, tres, y sin mensajes.',
+      ),
+      B(
+        'This is the rule that gives order in Kafka: same key, same partition. That is why the two events of order-1 can be read one after the other.',
+        'Esta es la regla que da orden en Kafka: misma clave, misma partición. Por eso los dos eventos de order-1 se pueden leer uno detrás del otro.',
+      ),
+      B(
+        'When a topic falls short, partitions are added. You do it here to find out what it costs, before you have to do it in production.',
+        'Cuando un tópico queda chico, se le agregan particiones. Lo hacés acá para saber qué cuesta, antes de tener que hacerlo en producción.',
+      ),
+      B(
+        'The partition comes from the key and from how many partitions there are. When that number changes, a key can start going to another one, and its history is split in two.',
+        'La partición sale de la clave y de cuántas particiones hay. Cuando esa cantidad cambia, una clave puede empezar a ir a otra, y su historia queda partida en dos.',
+      ),
+    ],
+    producer: [
+      B(
+        'The two measurements share a topic of their own that starts empty, so that at the end the count adds up.',
+        'Las dos mediciones comparten un tópico propio que arranca vacío, así al final la cuenta cierra.',
+      ),
+      B(
+        'You need a starting point to compare with. With batches this small the producer makes many trips to the broker, and each trip has its cost.',
+        'Hace falta un punto de partida para comparar. Con batches tan chicos el productor hace muchos viajes al broker, y cada viaje tiene su costo.',
+      ),
+      B(
+        'They are the same records, with permission to wait up to 20 ms to fill a bigger batch. Comparing the two runs shows what that wait gives you.',
+        'Son los mismos mensajes, con permiso para esperar hasta 20 ms y llenar un batch más grande. Comparar las dos corridas muestra qué te da esa espera.',
+      ),
+      B(
+        'A faster run is worth nothing if records were lost on the way. Counting them is what makes the comparison honest.',
+        'Una corrida más rápida no vale nada si se perdieron mensajes en el camino. Contarlos es lo que hace honesta la comparación.',
+      ),
+    ],
+    'producer-java': [
+      B(
+        'With an empty topic, at the end you can count exactly what the program sent.',
+        'Con un tópico vacío, al final podés contar exactamente lo que mandó el programa.',
+      ),
+      B(
+        'In the code the three ways look alike. They differ in when you find out that something failed: never, right away or a little later.',
+        'En el código las tres maneras se parecen. Se distinguen en cuándo te enterás de que algo falló: nunca, en el momento o un poco después.',
+      ),
+      B(
+        'This time the record whose result was ignored arrived too, but the program does not know it. If it had failed, nobody would have noticed.',
+        'Esta vez el mensaje cuyo resultado se ignoró también llegó, pero el programa no lo sabe. Si hubiera fallado, nadie se habría dado cuenta.',
+      ),
+      B(
+        'Waiting for each record before sending the next is safe and slow. This is the usual way out: send them all, and check every result at the end.',
+        'Esperar cada mensaje antes de mandar el siguiente es seguro y lento. Esta es la salida habitual: mandarlos todos, y revisar cada resultado al final.',
+      ),
+    ],
+    'consumer-groups': [
+      B(
+        'Three partitions and no group yet, so that you can see from the start who gets each one.',
+        'Tres particiones y todavía ningún grupo, así ves desde el principio quién se queda con cada una.',
+      ),
+      B(
+        'Two records in each partition, so that whoever gets a partition has something to print.',
+        'Dos mensajes en cada partición, así el que reciba una partición tiene algo para imprimir.',
+      ),
+      B(
+        'This is how work is shared out in Kafka: you start another copy of the same program, and nobody tells it what to read. The group divides the partitions by itself.',
+        'Así se reparte el trabajo en Kafka: arrancás otra copia del mismo programa, y nadie le dice qué leer. El grupo se divide las particiones solo.',
+      ),
+      B(
+        'The kitchen and billing need the same orders, and neither should take them from the other. A different group ID is enough for each to read everything.',
+        'La cocina y la facturación necesitan los mismos pedidos, y ninguna se los tiene que sacar a la otra. Con un group ID distinto alcanza para que cada una lea todo.',
+      ),
+    ],
+    offsets: [
+      B(
+        'A topic and a group with no history, so that the bookmark is born in this lab.',
+        'Un tópico y un grupo sin historia, así el señalador nace en este laboratorio.',
+      ),
+      B(
+        'A bookmark only makes sense when there is something to read. These three records are the work that the group has pending.',
+        'Un señalador solo tiene sentido cuando hay algo para leer. Estos tres mensajes son el trabajo que el grupo tiene pendiente.',
+      ),
+      B(
+        'The commit is how the group says how far it got. Look at the number: it is 3, the next one it will read, and not 2, the last one it read.',
+        'Con el commit el grupo dice hasta dónde llegó. Mirá el número: es 3, el próximo que va a leer, y no 2, el último que leyó.',
+      ),
+      B(
+        'It is what happens each time an application restarts. The bookmark is kept in Kafka and not in the program, and that is why it goes on without repeating.',
+        'Es lo que pasa cada vez que una aplicación se reinicia. El señalador se guarda en Kafka y no en el programa, y por eso sigue sin repetir.',
+      ),
+      B(
+        'Sometimes you do want to repeat: a bug was fixed, and the orders have to be processed again. The records are still there; all you move is the bookmark.',
+        'A veces sí querés repetir: se corrigió un error, y hay que procesar de nuevo los pedidos. Los mensajes siguen ahí; lo único que movés es el señalador.',
+      ),
+    ],
+    'consumer-loop': [
+      B(
+        'With no records and no group, the only thing that changes between the two runs that follow is the bookmark.',
+        'Sin mensajes y sin grupo, lo único que cambia entre las dos corridas que siguen es el señalador.',
+      ),
+      B(
+        'The loop needs something to find. With its code open beside the terminal, you can match each line it prints with the line that does it.',
+        'El ciclo necesita algo para encontrar. Con su código abierto al lado de la terminal, podés unir cada línea que imprime con la línea que lo hace.',
+      ),
+      B(
+        'Subscribing, polling and committing is what every consumer does. Running it twice shows what the commit is for: the second time there is nothing left to do.',
+        'Suscribirse, hacer poll y confirmar es lo que hace todo consumidor. Correrlo dos veces muestra para qué está el commit: la segunda vez no queda nada por hacer.',
+      ),
+      B(
+        'When you investigate a problem you want to read old records without disturbing the application. Here you choose where to read, and the bookmark of loop does not move.',
+        'Cuando investigás un problema querés leer mensajes viejos sin molestar a la aplicación. Acá elegís desde dónde leer, y el señalador de loop no se mueve.',
+      ),
+      B(
+        'A consumer that is cut off leaves its partitions without a reader until the group notices. One that says goodbye gives them back at once.',
+        'Un consumidor que se corta deja sus particiones sin lector hasta que el grupo se da cuenta. Uno que se despide las devuelve enseguida.',
+      ),
+    ],
+    rebalances: [
+      B(
+        'A group that does not exist yet, so that every rebalance you see is one you caused.',
+        'Un grupo que todavía no existe, así cada rebalance que veas es uno que provocaste vos.',
+      ),
+      B(
+        'With a single member there is no doubt: it has the three partitions. It is the picture to compare the next ones with.',
+        'Con un solo miembro no hay duda: tiene las tres particiones. Es la foto con la que vas a comparar las siguientes.',
+      ),
+      B(
+        'In production you add copies when work piles up. This shows what happens each time: the partitions change hands, and the group has to agree again.',
+        'En producción sumás copias cuando se junta trabajo. Esto muestra qué pasa cada vez: las particiones cambian de mano, y el grupo se tiene que volver a poner de acuerdo.',
+      ),
+      B(
+        'The same happens when a copy crashes or is deployed again: what it had goes back to the others, and no partition is left without a reader.',
+        'Lo mismo pasa cuando una copia se cae o se vuelve a desplegar: lo que tenía vuelve a las demás, y ninguna partición queda sin lector.',
+      ),
+    ],
+    replication: [
+      B(
+        'The three replicas have to start equal and in sync. Otherwise, the failure that comes next would prove nothing.',
+        'Las tres réplicas tienen que arrancar iguales y al día. Si no, la falla que viene después no probaría nada.',
+      ),
+      B(
+        'You are going to stop the leader. First you need to know which broker it is, and that there are copies ready to replace it.',
+        'Vas a parar al líder. Primero necesitás saber qué broker es, y que hay copias listas para reemplazarlo.',
+      ),
+      B(
+        'This is what replicas are for: a machine goes down and another one takes over, without anybody asking it to. The ISR says which copies still count.',
+        'Para esto están las réplicas: una máquina se cae y otra toma su lugar, sin que nadie se lo pida. El ISR dice qué copias siguen contando.',
+      ),
+      B(
+        'A new leader is not enough: what matters is that the orders are still there. And you bring the broker back to see that it catches up by itself.',
+        'Que haya un líder nuevo no alcanza: lo que importa es que los pedidos sigan ahí. Y volvés a levantar el broker para ver que se pone al día solo.',
+      ),
+    ],
+    durability: [
+      B(
+        'This topic asks for three replicas in sync before it accepts a write. It is a strict rule, chosen so that you can see what happens when it is not met.',
+        'Este tópico pide tres réplicas al día para aceptar una escritura. Es una regla estricta, elegida para que veas qué pasa cuando no se cumple.',
+      ),
+      B(
+        'First with everything in order. If the write works now, the refusal that comes later is due to the missing replica and to nothing else.',
+        'Primero con todo en orden. Si la escritura funciona ahora, el rechazo que viene después se debe a la réplica que falta y a nada más.',
+      ),
+      B(
+        'Two copies of each record are still alive, but the rule asked for three. Now Kafka has to choose: accept with fewer copies, or refuse.',
+        'Todavía quedan vivas dos copias de cada mensaje, pero la regla pedía tres. Ahora Kafka tiene que elegir: aceptar con menos copias, o rechazar.',
+      ),
+      B(
+        'It looks like a failure, and it is a promise being kept: Kafka prefers to say no rather than to say it is saved with fewer copies than you asked for.',
+        'Parece una falla, y es una promesa que se cumple: Kafka prefiere decir que no antes que decir que está guardado con menos copias de las que pediste.',
+      ),
+      B(
+        'The refusal lasted exactly as long as the problem. Nobody changed the configuration: the replica came back, and writes went on.',
+        'El rechazo duró exactamente lo que duró el problema. Nadie cambió la configuración: volvió la réplica, y se pudo seguir escribiendo.',
+      ),
+    ],
+    'errors-retries': [
+      B(
+        'You will put bad records in these topics on purpose. Since they start empty, you will know which ones are yours.',
+        'En estos tópicos vas a poner mensajes malos a propósito. Como arrancan vacíos, vas a saber cuáles son los tuyos.',
+      ),
+      B(
+        'Not every error is treated the same: with some, trying again helps; with others, it never will. The exception tells you which, and your code has to look at it.',
+        'No todos los errores se tratan igual: con algunos, volver a intentar sirve; con otros, no va a servir nunca. La excepción te dice cuál es, y tu código la tiene que mirar.',
+      ),
+      B(
+        'Sooner or later somebody writes in the wrong format to the wrong topic. You put the bad record there yourself, so that you know exactly where it is.',
+        'Tarde o temprano alguien escribe con el formato equivocado en el tópico equivocado. El mensaje malo lo ponés vos, así sabés exactamente dónde está.',
+      ),
+      B(
+        'A single bad record can stop a consumer for good: it fails, starts again and finds the same one. You have to decide what to do with it before it arrives.',
+        'Un solo mensaje malo puede frenar a un consumidor para siempre: falla, arranca de nuevo y encuentra el mismo. Hay que decidir qué hacer con él antes de que llegue.',
+      ),
+      B(
+        'Skipping a record without leaving a trace would be losing it. The copy lets somebody look at it later, and decide.',
+        'Saltear un mensaje sin dejar rastro sería perderlo. La copia deja que alguien lo mire después, y decida.',
+      ),
+    ],
+    retention: [
+      B(
+        'This topic keeps its records for 10 seconds. With the seven days that Kafka uses by default, you would not see the cleanup in this lab.',
+        'Este tópico guarda sus mensajes 10 segundos. Con los siete días que Kafka usa por defecto, no verías la limpieza en este laboratorio.',
+      ),
+      B(
+        'Write down where the log begins: that is the number that is going to move.',
+        'Anotá dónde empieza el log: ese es el número que se va a mover.',
+      ),
+      B(
+        'Kafka does not delete records one by one, but whole segments, and only once they are closed. Writing again is what closes the old one.',
+        'Kafka no borra los mensajes de a uno, sino segments enteros, y recién cuando están cerrados. Volver a escribir es lo que cierra el viejo.',
+      ),
+      B(
+        'If a consumer is down for longer than the retention, what it had not read is gone. This is how it looks from outside: the beginning of the log moves forward.',
+        'Si un consumidor está caído más tiempo que la retention, lo que no había leído ya no está. Así se ve desde afuera: el principio del log avanza.',
+      ),
+    ],
+    compaction: [
+      B(
+        'This topic is cleaned in another way: by key and not by age. That is why it needs a preparation of its own.',
+        'Este tópico se limpia de otra manera: por clave y no por antigüedad. Por eso necesita una preparación propia.',
+      ),
+      B(
+        'A changes its value and B is deleted. They are the two cases that compaction has to solve: keep the last value, and forget a key.',
+        'A cambia de valor y B se borra. Son los dos casos que la compaction tiene que resolver: quedarse con el último valor, y olvidar una clave.',
+      ),
+      B(
+        'It is what a program does when it starts: it reads the log and ends up with the current value of each key. The old values only make it read more.',
+        'Es lo que hace un programa cuando arranca: lee el log y termina con el valor actual de cada clave. Los valores viejos solo le hacen leer más.',
+      ),
+      B(
+        'The cleanup changes how much there is to read, and not the result. That is why your program must not depend on when it happens.',
+        'La limpieza cambia cuánto hay para leer, y no el resultado. Por eso tu programa no tiene que depender de cuándo pasa.',
+      ),
+    ],
+    delivery: [
+      B(
+        'The input, the effects and the bookmark start from zero, so that at the end you can count what was repeated.',
+        'La entrada, los efectos y el señalador arrancan de cero, así al final podés contar qué se repitió.',
+      ),
+      B(
+        'Each event has an ID of its own. Without it, at the end you could not tell a repeated effect from a new one.',
+        'Cada evento tiene un ID propio. Sin él, al final no podrías distinguir un efecto repetido de uno nuevo.',
+      ),
+      B(
+        'It is the worst possible moment: the work is done, and it has not been noted down yet. Sooner or later a real program stops right there.',
+        'Es el peor momento posible: el trabajo está hecho, y todavía no quedó anotado. Tarde o temprano un programa real se corta justo ahí.',
+      ),
+      B(
+        'For the group everything went well, and there is one effect too many. That is why the position of a group is not enough to know what was done.',
+        'Para el grupo salió todo bien, y sobra un efecto. Por eso la posición de un grupo no alcanza para saber qué se hizo.',
+      ),
+    ],
+    idempotence: [
+      B(
+        'With an empty topic, the two records you are going to see are the same event sent twice, and not the remains of another test.',
+        'Con un tópico vacío, los dos mensajes que vas a ver son el mismo evento enviado dos veces, y no restos de otra prueba.',
+      ),
+      B(
+        'It is easy to think that an idempotent producer avoids every duplicate. This puts it to the test with a common case: the program that sends twice.',
+        'Es fácil pensar que un productor idempotente evita todo duplicado. Esto lo pone a prueba con un caso común: el programa que envía dos veces.',
+      ),
+      B(
+        'The offsets say that they are two records, and the event ID says that they are the same fact. Kafka only takes care of the first.',
+        'Los offsets dicen que son dos mensajes, y el ID del evento dice que son el mismo hecho. Kafka solo se ocupa de lo primero.',
+      ),
+      B(
+        'If Kafka does not detect the repeated event, whoever applies it has to. The ID is what makes it possible to recognize it.',
+        'Si Kafka no detecta el evento repetido, lo tiene que detectar quien lo aplica. El ID es lo que permite reconocerlo.',
+      ),
+    ],
+    transactions: [
+      B(
+        'An empty input and an empty output, to see exactly what each transaction leaves.',
+        'Una entrada y una salida vacías, para ver exactamente qué deja cada transacción.',
+      ),
+      B(
+        'You need one of each kind to compare. Both get written to the log: aborting does not erase what was written, it marks it.',
+        'Hace falta una de cada clase para comparar. Las dos quedan escritas en el log: abortar no borra lo escrito, lo marca.',
+      ),
+      B(
+        'The same log gives two answers, according to what the reader asks for. A consumer that does not ask for read_committed also reads what was aborted.',
+        'El mismo log da dos respuestas, según lo que pida el lector. Un consumidor que no pide read_committed lee también lo que se abortó.',
+      ),
+      B(
+        'The output and the bookmark are saved together, or neither is. That is why the second time there is nothing left to do, and no result comes out twice.',
+        'La salida y el señalador se guardan juntos, o no se guarda ninguno. Por eso la segunda vez no queda nada por hacer, y ningún resultado sale dos veces.',
+      ),
+    ],
+    schemas: [
+      B(
+        'The last step writes to lab20. With the topic empty, there is no doubt about which value got in without following the contract.',
+        'El último paso escribe en lab20. Con el tópico vacío, no hay duda de qué valor entró sin cumplir el contrato.',
+      ),
+      B(
+        'Before you deploy a new version, you want to know whether it can read what is already written. Asking takes a moment; finding out in production costs much more.',
+        'Antes de desplegar una versión nueva, querés saber si puede leer lo que ya está escrito. Preguntarlo lleva un momento; enterarse en producción cuesta mucho más.',
+      ),
+      B(
+        'You also need to see the check say no. It is better for it to stop the change than for a consumer to discover it with real orders.',
+        'También hace falta ver que el control diga que no. Es mejor que frene él el cambio, y no que lo descubra un consumidor con pedidos de verdad.',
+      ),
+      B(
+        'It is easy to believe that Kafka looks after the contract. It does not: it stores bytes. If nobody checks before writing, nobody does.',
+        'Es fácil creer que Kafka cuida el contrato. No lo hace: guarda bytes. Si nadie controla antes de escribir, no controla nadie.',
+      ),
+    ],
+    connect: [
+      B(
+        'lab21 starts empty, so whatever appears in it was put there by Connect, and not by a program of yours.',
+        'lab21 arranca vacío, así que lo que aparezca ahí lo puso Connect, y no un programa tuyo.',
+      ),
+      B(
+        'Moving data from one system to another is almost always the same work. Connect has it already done: you only say from where to where, in a configuration.',
+        'Mover datos de un sistema a otro es casi siempre el mismo trabajo. Connect ya lo tiene hecho: vos solo decís de dónde a dónde, en una configuración.',
+      ),
+      B(
+        'The other system knows nothing about Kafka: it only writes to its file. That is what is useful about Connect, that nobody has to change it.',
+        'El otro sistema no sabe nada de Kafka: solo escribe en su archivo. Eso es lo útil de Connect, que nadie lo tiene que cambiar.',
+      ),
+      B(
+        'That the container is running does not say that the data arrives. You look at the state of the task, which is the one that does the work, and at the data.',
+        'Que el contenedor esté corriendo no dice que los datos lleguen. Mirás el estado de la tarea, que es la que trabaja, y los datos.',
+      ),
+      B(
+        'It takes up memory that the next labs need. And it shows that stopping it loses nothing: when it starts again, it does not copy the file from the beginning.',
+        'Ocupa memoria que necesitan los próximos laboratorios. Y muestra que detenerlo no pierde nada: cuando vuelve a arrancar, no copia el archivo desde el principio.',
+      ),
+    ],
+    'connect-deploy': [
+      B(
+        'In this lab you break a connector on purpose. With topics that hold nothing else, it is clear which record did it.',
+        'En este laboratorio rompés un connector a propósito. Con tópicos que no tienen nada más, queda claro qué mensaje lo hizo.',
+      ),
+      B(
+        'In production, the Connect worker is always on and connectors are added to it. Before adding one, you check that the plugin it needs is there.',
+        'En producción, el Connect worker está siempre prendido y se le van sumando connectors. Antes de sumar uno, revisás que tenga el plugin que necesita.',
+      ),
+      B(
+        'Over REST you add a connector without restarting anything or touching the others. And the same call serves to create it and to change it later.',
+        'Por REST sumás un connector sin reiniciar nada ni tocar los otros. Y la misma llamada sirve para crearlo y para cambiarlo después.',
+      ),
+      B(
+        'Small changes on the way, such as adding where each record came from, do not need a program. This is where you see that two transforms are enough.',
+        'Los cambios chicos en el camino, como agregar de dónde vino cada mensaje, no necesitan un programa. Acá se ve que alcanza con dos transforms.',
+      ),
+      B(
+        'When the system on the other side is under maintenance, you want to stop one connector without deleting it and without losing how far it got.',
+        'Cuando el sistema del otro lado está en mantenimiento, querés detener un connector sin borrarlo y sin perder hasta dónde llegó.',
+      ),
+      B(
+        'It is a confusing failure: the connector says RUNNING and nothing moves. You cause it to learn to look at the task, and to read why it stopped.',
+        'Es una falla que confunde: el connector dice RUNNING y no se mueve nada. La provocás para aprender a mirar la tarea, y a leer por qué se detuvo.',
+      ),
+      B(
+        'One bad record should not stop all the others. But skipping it without keeping it would be losing it in silence: that is why the two settings go together.',
+        'Un mensaje malo no debería frenar a todos los demás. Pero saltearlo sin guardarlo sería perderlo en silencio: por eso las dos opciones van juntas.',
+      ),
+    ],
+    'cdc-outbox': [
+      B(
+        'lab23 starts empty, so what appears in it is only what the relay publishes.',
+        'lab23 arranca vacío, así que lo que aparezca ahí es solo lo que publica el relay.',
+      ),
+      B(
+        'The problem of this lesson appears when there are two systems, a database and Kafka. To see it, you need a real database.',
+        'El problema de esta lección aparece cuando hay dos sistemas, una base de datos y Kafka. Para verlo hace falta una base de datos de verdad.',
+      ),
+      B(
+        'The order and the note that it has to be published are saved together. If the program crashed right now, the note would still be in the database.',
+        'El pedido y la nota de que hay que publicarlo se guardan juntos. Si el programa se cayera ahora, la nota seguiría en la base.',
+      ),
+      B(
+        'This is the gap that remains: the event was published, and nobody noted it down. The relay cannot know, so it will publish it again.',
+        'Este es el hueco que queda: el evento se publicó, y nadie lo anotó. El relay no lo puede saber, así que lo va a publicar otra vez.',
+      ),
+      B(
+        'Retrying is the right thing to do, and its price is a repeated event. It is better than a lost one, as long as the reader recognizes the ID.',
+        'Reintentar es lo correcto, y su precio es un evento repetido. Es mejor que uno perdido, siempre que el lector reconozca el ID.',
+      ),
+    ],
+    streams: [
+      B(
+        'The counts start from zero, so that you can check the totals by hand with three orders.',
+        'Los conteos arrancan de cero, así podés comprobar los totales a mano con tres pedidos.',
+      ),
+      B(
+        'This is not a query that ends: it is a program that keeps the count up to date. That is why you leave it running, and write from another terminal.',
+        'Esto no es una consulta que termina: es un programa que mantiene el conteo al día. Por eso lo dejás corriendo, y escribís desde otra terminal.',
+      ),
+      B(
+        'To see the table move with the stream: each order that arrives changes a total, and each change is one more record in the output.',
+        'Para ver que la tabla se mueve con el stream: cada pedido que llega cambia un total, y cada cambio es un mensaje más en la salida.',
+      ),
+      B(
+        'The count lives on the disk of the program, and that disk can be lost. This step loses it, to show that Kafka Streams builds it again from Kafka.',
+        'El conteo vive en el disco del programa, y ese disco se puede perder. Este paso lo pierde, para mostrar que Kafka Streams lo vuelve a armar desde Kafka.',
+      ),
+      B(
+        'Not everything needs memory. To decide whether an order goes on, it is enough to look at it: this topology has nothing to store, and nothing to restore.',
+        'No todo necesita memoria. Para decidir si un pedido sigue, alcanza con mirarlo: esta topología no tiene nada que guardar, ni nada que reconstruir.',
+      ),
+      B(
+        'With one of each you see the two answers of the filter. The pending one is not an error: it simply does not go on.',
+        'Con uno de cada uno ves las dos respuestas del filtro. El pendiente no es un error: simplemente no sigue.',
+      ),
+    ],
+    'streams-state': [
+      B(
+        'The totals are added up from what the topics hold. Starting empty, you can work them out by hand and compare.',
+        'Los totales se suman a partir de lo que hay en los tópicos. Si arrancás vacío, los podés calcular a mano y comparar.',
+      ),
+      B(
+        'The orders carry only the number of the customer; the name is in another topic, and they have to be joined. The order of c3 is there to see what happens when the name is missing.',
+        'Los pedidos llevan solo el número del cliente; el nombre está en otro tópico, y hay que unirlos. El pedido de c3 está para ver qué pasa cuando falta el nombre.',
+      ),
+      B(
+        'The same program joins, adds up and answers questions, with no other database. The answer to QUERY comes from its own disk.',
+        'El mismo programa une, suma y contesta preguntas, sin otra base de datos. La respuesta a QUERY sale de su propio disco.',
+      ),
+      B(
+        'The two outputs tell different things: one, which orders found their customer; the other, how each total changed. The order that is missing shows what an inner join leaves out.',
+        'Las dos salidas cuentan cosas distintas: una, qué pedidos encontraron a su cliente; la otra, cómo cambió cada total. El pedido que falta muestra lo que deja afuera un inner join.',
+      ),
+      B(
+        'You would expect the old order to be completed when its customer appears. It is not: the join happens when the order arrives, and this step shows it.',
+        'Uno esperaría que el pedido viejo se complete cuando aparece su cliente. No pasa: el join ocurre cuando llega el pedido, y este paso lo muestra.',
+      ),
+    ],
+    'time-windows': [
+      B(
+        'Windows go by the time that each order carries. With an empty topic, the only times are those of the five orders you are going to send.',
+        'Las ventanas se guían por la hora que lleva cada pedido. Con un tópico vacío, las únicas horas son las de los cinco pedidos que vas a mandar.',
+      ),
+      B(
+        '"How many orders?" has no answer until you say in which stretch of time. The grace period adds a second decision: how long to wait for the late ones.',
+        '«¿Cuántos pedidos?» no tiene respuesta hasta que decís en qué tramo de tiempo. El grace period agrega una segunda decisión: cuánto esperar a los que llegan tarde.',
+      ),
+      B(
+        'Writing it down first is how you find out whether you understood it: two of the five orders arrive late, and they do not end the same way.',
+        'Anotarlo antes es la forma de saber si lo entendiste: dos de los cinco pedidos llegan tarde, y no terminan igual.',
+      ),
+      B(
+        'The order of second 2 existed and is in no count. Nothing failed: that was the rule you chose, and that is why the grace period is a decision and not a detail.',
+        'El pedido del segundo 2 existió y no está en ningún conteo. No falló nada: esa era la regla que elegiste, y por eso el grace period es una decisión y no un detalle.',
+      ),
+      B(
+        'It is the other side of that decision. Waiting longer counts one more order, and in exchange each window takes longer to close.',
+        'Es la otra cara de esa decisión. Esperar más cuenta un pedido más, y a cambio cada ventana tarda más en cerrarse.',
+      ),
+    ],
+    'streams-internals': [
+      B(
+        'Three partitions will be three tasks. With the topics empty, each sum starts from zero.',
+        'Tres particiones van a ser tres tareas. Con los tópicos vacíos, cada suma arranca de cero.',
+      ),
+      B(
+        'Every task needs something to do, so that you can see which thread does it. Two records per partition are enough.',
+        'Cada tarea necesita algo para hacer, así ves qué hilo lo hace. Con dos mensajes por partición alcanza.',
+      ),
+      B(
+        'To see how the work is divided: the tasks are three because the partitions are three, and the threads only share them out. A fourth thread would have nothing to do.',
+        'Para ver cómo se divide el trabajo: las tareas son tres porque las particiones son tres, y los hilos solo se las reparten. Un cuarto hilo no tendría nada que hacer.',
+      ),
+      B(
+        'When an instance stops, another one needs its stores. A standby already has the copy made: here you see it being prepared before it is needed.',
+        'Cuando una instancia se detiene, otra necesita sus stores. Un standby ya tiene hecha la copia: acá ves cómo se prepara antes de que haga falta.',
+      ),
+      B(
+        'A value that cannot be read could stop the application each time it starts. Here you see the other way out: it is set aside, and the rest goes on.',
+        'Un valor que no se puede leer podría frenar la aplicación cada vez que arranca. Acá ves la otra salida: se deja aparte, y lo demás sigue.',
+      ),
+    ],
+    security: [
+      B(
+        'The usual cluster, without security, stays up so that you can compare: whoever reaches it can read and write everything.',
+        'El clúster de siempre, sin seguridad, queda levantado para que compares: quien llega a él puede leer y escribir todo.',
+      ),
+      B(
+        'Turning on security changes how every client connects. In a separate broker you can try it without touching the rest.',
+        'Activar la seguridad cambia cómo se conecta cada cliente. En un broker aparte lo podés probar sin tocar lo demás.',
+      ),
+      B(
+        'A permission that is not needed is an open door. With only its own, if somebody steals the password of kitchen, they cannot make up orders.',
+        'Un permiso que no hace falta es una puerta abierta. Si kitchen tiene solo el suyo, quien le robe la contraseña no puede inventar pedidos.',
+      ),
+      B(
+        'You know that a permission works when it says no. That is why, besides the two things that have to work, you try the one that must not.',
+        'Sabés que un permiso funciona cuando dice que no. Por eso, además de las dos cosas que tienen que andar, probás la que no tiene que andar.',
+      ),
+      B(
+        'Only this lesson needs it, and it takes up memory. Its permissions are not those of the three brokers, so stopping it changes nothing for them.',
+        'Solo lo necesita esta lección, y ocupa memoria. Sus permisos no son los de los tres brokers, así que detenerlo no les cambia nada.',
+      ),
+    ],
+    operations: [
+      B(
+        'The group does not exist yet. That way, the numbers of the next steps come only from the three orders you are going to write.',
+        'El grupo todavía no existe. Así, los números de los próximos pasos salen solo de los tres pedidos que vas a escribir.',
+      ),
+      B(
+        'To learn to read the lag you need a group that is behind. Here you cause the delay yourself, so you know how big it is: three orders.',
+        'Para aprender a leer el lag hace falta un grupo atrasado. Acá el atraso lo provocás vos, así que sabés de cuánto es: tres pedidos.',
+      ),
+      B(
+        'It is one of the first questions when orders take too long: is the group up to date, or is work piling up? The lag answers it, partition by partition.',
+        'Es una de las primeras preguntas cuando los pedidos tardan: ¿el grupo está al día, o se está juntando trabajo? El lag la contesta, partición por partición.',
+      ),
+      B(
+        'Lag 0 says that the group moved its bookmark, and not that it did its work well: a consumer that skipped every order would also reach 0. That is why you also look at what it printed.',
+        'Lag 0 dice que el grupo movió su señalador, y no que hizo bien su trabajo: un consumidor que salteara todos los pedidos también llegaría a 0. Por eso mirás también lo que imprimió.',
+      ),
+      B(
+        'When a number looks wrong, the next question is what happened, and the logs tell it. If you know how they look on a good day, the strange line stands out on a bad one.',
+        'Cuando un número se ve mal, la pregunta que sigue es qué pasó, y eso lo cuentan los logs. Si sabés cómo se ven un día bueno, en uno malo la línea rara salta a la vista.',
+      ),
+    ],
+    'admin-console': [
+      B(
+        'Kafbat UI shows whatever is in the cluster. If you start empty, everything you see in it is from this lab.',
+        'Kafbat UI muestra lo que haya en el clúster. Si arrancás vacío, todo lo que veas ahí es de este laboratorio.',
+      ),
+      B(
+        'You are going to look at the same group from two places. Since you caused its delay, six orders, you know what both have to say.',
+        'Vas a mirar el mismo grupo desde dos lugares. Como el atraso lo provocaste vos, seis pedidos, sabés qué tienen que decir los dos.',
+      ),
+      B(
+        'A console is for the whole team, and one wrong click can delete a topic. In read-only mode you can look without that fear.',
+        'Una consola es para todo el equipo, y un clic equivocado puede borrar un tópico. En modo solo lectura podés mirar sin ese miedo.',
+      ),
+      B(
+        'A screen deserves trust after you compare it with the source. If Kafbat UI and Kafka’s own tool give the same number, you know what the screen is telling you.',
+        'Una pantalla merece confianza después de compararla con la fuente. Si Kafbat UI y la herramienta de Kafka dan el mismo número, sabés qué te está diciendo la pantalla.',
+      ),
+      B(
+        'It is a common doubt: does looking at messages in a console take them away from the application? The list of groups answers it.',
+        'Es una duda común: ¿mirar los mensajes en una consola se los saca a la aplicación? La lista de grupos la contesta.',
+      ),
+    ],
+    'admin-cli': [
+      B(
+        'These scripts come with Kafka, and the client of this course does not. When you have to look at another cluster, they are what you will find there.',
+        'Estos scripts vienen con Kafka, y el cliente de este curso no. Cuando tengas que mirar otro clúster, son lo que vas a encontrar ahí.',
+      ),
+      B(
+        'It is the command for the bad days: it says who leads each partition, and whether any replica has fallen behind.',
+        'Es el comando de los días malos: dice quién lidera cada partición, y si alguna réplica quedó atrasada.',
+      ),
+      B(
+        'To try out a topic without writing a program. The keys are set on purpose: without them you could not check that order-1 keeps its order.',
+        'Para probar un tópico sin escribir un programa. Las claves se ponen a propósito: sin ellas no podrías comprobar que order-1 conserva su orden.',
+      ),
+      B(
+        'They are the questions you already asked with the client of the course, now with the tool of any cluster. And the reset is how a group reads again from the beginning.',
+        'Son las preguntas que ya hiciste con el cliente del curso, ahora con la herramienta de cualquier clúster. Y el reset es la forma de que un grupo vuelva a leer desde el principio.',
+      ),
+      B(
+        'One topic can need another rule than the rest, and it changes without restarting anything. Reading it back is how you confirm that it was saved.',
+        'Un tópico puede necesitar otra regla que los demás, y se cambia sin reiniciar nada. Volver a leerla es la forma de confirmar que quedó guardada.',
+      ),
+      B(
+        'What the scripts do, your program can do too, because both use the Admin API. And deleting what you created leaves the cluster as it was.',
+        'Lo que hacen los scripts lo puede hacer también tu programa, porque los dos usan la Admin API. Y borrar lo que creaste deja el clúster como estaba.',
+      ),
+    ],
+    testing: [
+      B(
+        'With no network there is no broker to talk to. If the tests pass, what they prove is your logic, and not the state of a cluster.',
+        'Sin red no hay broker con quien hablar. Si los tests pasan, lo que prueban es tu lógica, y no el estado de un clúster.',
+      ),
+      B(
+        'A failed send is hard to cause with a real broker. With a MockProducer it is one line, and you can test what your code does when it happens.',
+        'Un envío que falla es difícil de provocar con un broker real. Con un MockProducer es una línea, y podés probar qué hace tu código cuando pasa.',
+      ),
+      B(
+        'The risk of a loop is that it never ends, or that it ends too soon. Here the test decides what there is to read, and checks where the loop stops.',
+        'El riesgo de un ciclo es que no termine nunca, o que termine antes de tiempo. Acá el test decide qué hay para leer, y comprueba dónde se detiene el ciclo.',
+      ),
+      B(
+        'In a topology, records go in and records come out. TopologyTestDriver lets you check that without starting Kafka, and without waiting.',
+        'En una topología entran mensajes y salen mensajes. TopologyTestDriver te deja comprobarlo sin levantar Kafka, y sin esperar.',
+      ),
+      B(
+        'A test with a simulated broker says that your code does what you expect. Only a real broker says that Kafka accepts it. You need both.',
+        'Un test con un broker simulado dice que tu código hace lo que esperás. Solo un broker real dice que Kafka lo acepta. Hacen falta los dos.',
+      ),
+    ],
+    'deploy-clients': [
+      B(
+        'Three partitions and a group with no members. From there you can count what each instance gets.',
+        'Tres particiones y un grupo sin miembros. Desde ahí podés contar qué recibe cada instancia.',
+      ),
+      B(
+        'This is how an application is deployed: the same image several times, and only its environment changes. You check that the instances share out the work by themselves.',
+        'Así se despliega una aplicación: la misma imagen varias veces, y lo único que cambia es su entorno. Comprobás que las instancias se reparten el trabajo solas.',
+      ),
+      B(
+        'Adding instances helps up to a point, and that point is the number of partitions. The fourth one shows it: it runs, takes up memory and reads nothing.',
+        'Sumar instancias ayuda hasta un punto, y ese punto es la cantidad de particiones. La cuarta lo muestra: corre, ocupa memoria y no lee nada.',
+      ),
+      B(
+        'Each new version restarts the instances one by one. With static members, a quick restart does not move the partitions of all the others.',
+        'Cada versión nueva reinicia las instancias una por una. Con miembros estáticos, un reinicio rápido no mueve las particiones de todas las demás.',
+      ),
+      B(
+        'To see the other side of static members: the group waits for them in case they come back, and meanwhile nobody reads what they had.',
+        'Para ver la otra cara de los miembros estáticos: el grupo los espera por si vuelven, y mientras tanto nadie lee lo que tenían.',
+      ),
+    ],
+    capstone: [
+      B(
+        'In this lab you count every record, up to the last one. Nothing from before can get in.',
+        'En este laboratorio contás todos los mensajes, hasta el último. No puede entrar nada de antes.',
+      ),
+      B(
+        'The expected total, written down before, is what turns the next steps into a test. Without it, any number would look right.',
+        'El total esperado, anotado antes, es lo que convierte los próximos pasos en una prueba. Sin él, cualquier número parecería bueno.',
+      ),
+      B(
+        'The most delicate failure is the one halfway through: the output is already written, and the input is not noted down. A reader of read_committed must not see it.',
+        'La falla más delicada es la que pasa a mitad de camino: la salida ya está escrita, y la entrada no está anotada. Un lector con read_committed no la tiene que ver.',
+      ),
+      B(
+        'Recovering well is not only that the result comes out: it has to come out once. Running it again is how you find out.',
+        'Recuperarse bien no es solo que el resultado salga: tiene que salir una vez. Correrlo de nuevo es la forma de saberlo.',
+      ),
+      B(
+        'This time what fails is a machine, and not the program. It is another guarantee, that of the replicas, and it has to be tested apart.',
+        'Esta vez lo que falla es una máquina, y no el programa. Es otra garantía, la de las réplicas, y hay que probarla aparte.',
+      ),
+      B(
+        'If you can explain each setting with something you saw, you can defend it before your team, and you will notice when it is not the right one.',
+        'Si podés explicar cada opción con algo que viste, la podés defender ante tu equipo, y te vas a dar cuenta cuando no sea la correcta.',
+      ),
+      B(
+        'Kafka did its part, and the customer still has a problem. It is easy to believe that its guarantee reaches the printer of the kitchen: this case shows where it ends.',
+        'Kafka hizo su parte, y el cliente igual tiene un problema. Es fácil creer que su garantía llega hasta la impresora de la cocina: este caso muestra dónde termina.',
+      ),
+      B(
+        'What identifies something already done is a decision of every system, and nobody gives it to you written down. Here you can get it wrong at no cost.',
+        'Qué identifica algo que ya se hizo es una decisión de cada sistema, y nadie te la da escrita. Acá te podés equivocar sin costo.',
+      ),
+      B(
+        'A fix that works once can fail when two requests arrive at the same time. The kit tries precisely what is hard to try by hand.',
+        'Un arreglo que anda una vez puede fallar cuando llegan dos pedidos al mismo tiempo. El kit prueba justo lo que cuesta probar a mano.',
+      ),
+      B(
+        'Before giving money back, you have to know what each piece of evidence proves and what it does not. That is the work here, and not the command.',
+        'Antes de devolver plata, hay que saber qué prueba cada evidencia y qué no. Ese es el trabajo acá, y no el comando.',
+      ),
+    ],
+    'spring-java': [
+      B(
+        'The lab starts with the topic as the code declares it and with a group that has no history. That way, what you see comes from the application.',
+        'El laboratorio arranca con el tópico como lo declara el código y con un grupo sin historia. Así, lo que ves sale de la aplicación.',
+      ),
+      B(
+        'This is how many events are born: somebody calls your API, and your service publishes. The 202 arrives after Kafka has stored the event, and it is good to know what it promises.',
+        'Así nacen muchos eventos: alguien llama a tu API, y tu servicio publica. El 202 llega después de que Kafka guardó el evento, y conviene saber qué promete.',
+      ),
+      B(
+        'The 202 said that the event was stored. That somebody has read it is another fact, and it is checked on the side of the listener.',
+        'El 202 dijo que el evento quedó guardado. Que alguien lo haya leído es otro hecho, y se comprueba del lado del listener.',
+      ),
+      B(
+        'A customer presses the button twice, or the network retries. For Kafka they are two events: avoiding the second one is up to your application.',
+        'Un cliente aprieta el botón dos veces, o la red reintenta. Para Kafka son dos eventos: evitar el segundo le toca a tu aplicación.',
+      ),
+      B(
+        'The list in memory is only for watching; the bookmark in Kafka is what counts. If it were not up to date, the next step would confuse you.',
+        'La lista en memoria es solo para mirar; lo que cuenta es el señalador en Kafka. Si no estuviera al día, el próximo paso te confundiría.',
+      ),
+      B(
+        'Every deployment restarts the application. You want to be sure that it goes on from where it was, and does not process everything again.',
+        'Cada despliegue reinicia la aplicación. Querés estar seguro de que sigue desde donde estaba, y no procesa todo de nuevo.',
+      ),
+      B(
+        'After seeing it work, its code is easier to read: each thing you saw has its line, and the README takes you through them.',
+        'Después de verla andar, su código se lee mejor: cada cosa que viste tiene su línea, y el README te lleva por ellas.',
+      ),
+    ],
+  };
+  for (const l of lessons) l.lab.forEach((s, i) => (s.why = whys[l.slug]?.[i]));
+
   // What each seed command loads in each lab, for the words of the step that name it: [step, those
   // words, what it writes and what for].
   const seeds = {
@@ -6067,7 +6857,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       [
         2,
         B('six orders', 'seis pedidos'),
-        B('Six orders in lab30, with the keys order-0, order-1 and order-2: two on each partition. The group console is left behind on purpose, to compare what each tool says of it.', 'Seis pedidos en lab30, con las claves order-0, order-1 y order-2: dos en cada partición. El grupo console queda atrasado a propósito, para comparar qué dice de él cada herramienta.'),
+        B('Six orders in lab30, with the keys order-0, order-1 and order-2: two on each partition. The group kitchen is left behind on purpose, to compare what each tool says of it.', 'Seis pedidos en lab30, con las claves order-0, order-1 y order-2: dos en cada partición. El grupo kitchen queda atrasado a propósito, para comparar qué dice de él cada herramienta.'),
       ],
     ],
     testing: [
@@ -6276,5 +7066,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.27.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.28.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

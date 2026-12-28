@@ -54,6 +54,9 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 ## El laboratorio
 
 - **Cada paso dice qué hacer, qué predecir, qué mirar, por qué pasó y qué no prueba.** Una observación dice dónde se mira: la terminal, el visor, el navegador o el IDE.
+- **Todo paso dice por qué se hace**, en una o dos oraciones, a la vista y antes del comando: qué pregunta contesta, qué se quiere ver o qué pasaría sin él. Vale también para los que se repiten, como preparar o detener. No repite qué hace el comando.
+- **Lo que se observa se explica, no se nombra**: qué es cada número de la salida y qué quiere decir. "El lag llega a cero" no alcanza.
+- **Dos cosas de un mismo paso no se llaman igual**: un grupo `console` que se mira desde una consola se lee mal.
 - **Lo que un paso carga se dice en palabras.** "Escribí tres pedidos en lab19", nunca "cargá la entrada", con una nota que dice qué son y para qué.
 - **El código que corre un comando se ve al lado del comando**, tomado del kit por el build. Un archivo corto se muestra entero, arriba del comando que lo usa. Los comentarios del kit se escriben para quien lo lee.
 - **La evidencia va a pedido, con un clic.** Cuando lo que dice un paso también está en un disco o en un archivo: dónde está, un comando que solo lee y una sola cosa para mirar. El comando corre igual en cualquier máquina.

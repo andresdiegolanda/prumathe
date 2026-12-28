@@ -6,11 +6,15 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.28.0, kit sin cambios: cada uno de los 178 pasos de los laboratorios dice por qué se hace, y el laboratorio 29 explica qué quiere decir cada número del lag. `check.mjs` falla si a un paso le falta el porqué. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): todo paso dice por qué se hace, lo que se observa se explica, y dos cosas de un mismo paso no se llaman igual. [`scripts/check.mjs`](scripts/check.mjs) busca lo primero en cada curso, y las cards de [`tablero.md`](tablero.md) lo suman.
+- [`metodo/aprendizaje/laboratorios.md`](metodo/aprendizaje/laboratorios.md): un paso sin porqué se ejecuta y no se entiende.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.27.0, kit 3.6.0: el visor en vivo muestra los permisos del broker `secure` de la lección 28, cuyo laboratorio usa ahora `cashier` y `kitchen`: uno escribe, el otro lee, y se ve qué se le rechaza. La lección 35 tiene una cuarta escena, con Spring, Kafka Streams y Kafka Connect juntos, y las preguntas frecuentes suman para qué están los permisos si a un tópico lo pueden leer muchos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`metodo/aprendizaje/laboratorios.md`](metodo/aprendizaje/laboratorios.md): un nombre que promete una acción no la contradice, y una herramienta que mira un sistema se prueba con una parte caída.
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.28.0: en la lección 30 el grupo se llama `kitchen` y no `console`, como la herramienta con la que se lo mira, y la pregunta sobre las alertas de la 29 compara con el lag. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.27.0, kit 3.6.0: con un broker parado y dos en pie, el visor ya no dice que el clúster no contesta, y marca al que falta en unos tres segundos. "Para qué sirve" de la lección 28 habla de permisos y no de lo que es de cada programa, y el visor escribe bien los singulares. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-12-27]

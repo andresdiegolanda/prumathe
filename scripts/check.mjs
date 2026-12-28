@@ -110,6 +110,7 @@ const GUIDE_CARD = 'lo que le falta de la guía de estilo';
 const GUIDE = [
   ['el número de la lección en el encabezado', (a) => a.app.includes('lesson-here')],
   ['para qué sirve cada lección', (a) => a.app.includes('lesson-purpose')],
+  ['el porqué de cada paso del laboratorio', (a) => a.app.includes('step-why')],
   ['las escenas contadas paso por paso', (a) => a.app.includes('anim-bubble')],
   ['el cuadro que se mueve', (a) => !a.app.includes('anim-bubble') || a.app.includes('dragBubble')],
   ['la luz y el puntero de las escenas', (a) => !a.app.includes('anim-bubble') || a.app.includes('SceneFocus.show')],

@@ -343,3 +343,10 @@ Lo que falla no es solo lo que se cayó: una consulta que espera a todas las par
 
 Origen: Kafka desde cero 2.26.0. Con un broker parado y dos en pie, el visor decía durante seis segundos que el clúster no contestaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
 Control: la suite `visor` de Kafka falla si el visor lo dice una sola vez con dos brokers en pie.
+
+### Un paso sin porqué se ejecuta y no se entiende
+
+El texto de un paso dice qué hacer, y quien cursa lo hace, ve la salida que se le anunció y sigue sin saber para qué fue. El porqué va en su propio lugar, a la vista, para que no se pierda en la redacción y se pueda controlar que esté.
+
+Origen: Kafka desde cero 2.27.0, laboratorio 29. "Compará por partición posición confirmada, fin y lag" y "El lag llega a cero" se podían cumplir sin saber qué pregunta contestaba el comando ni qué no probaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: el `check.mjs` de Kafka exige un porqué en cada paso, que no repita otro texto; si explica o no, lo dice una revisión.

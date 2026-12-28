@@ -4,6 +4,24 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.28.0, 28 December 2026 / 2.28.0, 28 de diciembre de 2026
+
+**What changes.** Each of the 178 lab steps says why it is done, in one or two sentences, between what to do and the command: the question it answers, what it lets you see, or what would happen without it. Steps that repeat, such as preparing a lab or stopping a service, have a reason of their own. Lab 29 says what each number of the lag is, and what a lag of 0 does not prove. In lesson 30 the group that is left behind is called kitchen; it was called console, like the tool that shows it, and a sentence about one could be read as about the other. In lesson 29, the question about alerts speaks of the orders and not of one order, and its third option is now the lag, which is the one that tempts. The kit does not change.
+
+**Checked.** `npm run check` fails if a step has no reason, if it is too short or too long, or if it repeats the text of the step or the reason of another. Lab 29 was run step by step, and its numbers are those of that run. The suites `core` and `kafbat` pass, in Compose projects of their own, beside a lab in use; `kafbat` can now run on another port, with KAFBAT_URL. After lab 30, the list of groups has only kitchen.
+
+**In a browser.** The 178 steps in four combinations of language, skin and size of window, 712 views: the reason shows once in each step, whole, and nothing overflows sideways. `npm run build`, `npm run check` and `node scripts/test-visual.mjs kafka-from-scratch` pass.
+
+**Not run.** The other suites, since the kit did not change after 2.27.0; the `case` suite, the kit on macOS and Linux, a screen reader, and other browsers.
+
+**Qué cambia.** Cada uno de los 178 pasos de los laboratorios dice por qué se hace, en una o dos oraciones, entre lo que hay que hacer y el comando: la pregunta que contesta, lo que permite ver, o qué pasaría sin él. Los pasos que se repiten, como preparar un laboratorio o detener un servicio, tienen un porqué propio. El laboratorio 29 dice qué es cada número del lag, y qué no prueba un lag de 0. En la lección 30 el grupo que queda atrasado se llama kitchen; se llamaba console, como la herramienta que lo muestra, y una frase sobre uno se podía leer como sobre la otra. En la lección 29, la pregunta sobre las alertas habla de los pedidos y no de un pedido, y su tercera opción ahora es el lag, que es la que tienta. El kit no cambia.
+
+**Controlado.** `npm run check` falla si a un paso le falta el porqué, si es demasiado corto o largo, o si repite el texto del paso o el porqué de otro. El laboratorio 29 se corrió paso por paso, y sus números son los de esa corrida. Las suites `core` y `kafbat` pasan, en proyectos de Compose propios, al lado de un laboratorio en uso; `kafbat` ahora puede correr en otro puerto, con KAFBAT_URL. Después del laboratorio 30, la lista de grupos tiene solo kitchen.
+
+**En un navegador.** Los 178 pasos en cuatro combinaciones de idioma, apariencia y tamaño de ventana, 712 vistas: el porqué se ve una vez en cada paso, entero, y nada se desborda a lo ancho. `npm run build`, `npm run check` y `node scripts/test-visual.mjs kafka-from-scratch` pasan.
+
+**No ejecutado.** Las demás suites, porque el kit no cambió después de la 2.27.0; la suite `case`, el kit en macOS y Linux, un lector de pantalla, y otros navegadores.
+
 ## 2.27.0 and kit 3.6.0, 28 December 2026 / 2.27.0 y kit 3.6.0, 28 de diciembre de 2026
 
 **What changes.** Lesson 28 tells its story with two applications of the café: cashier, which takes the orders and may write them, and kitchen, which prepares them and may read them. The names before, writer and reader, said an action, and reader was the one that tried to write. Its second scene has a beat for the read that is allowed, and the model has three requests to compare. What the lesson is for speaks of permissions, and a new frequently asked question tells apart that many can read a topic from being allowed to. Lesson 35 has a fourth scene: Spring and Kafka Streams in one process, Kafka Connect in another, the topics where they meet, and the format they share.

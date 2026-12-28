@@ -662,6 +662,15 @@ header {
 .scene-navigation .btn {
   font-size: 0.6875rem;
 }
+/* Why a step is done: under what it says to do, and before the command. */
+.step-why {
+  padding-left: 12px;
+  border-left: 3px solid var(--green);
+}
+.step-why strong {
+  margin-right: 4px;
+  color: var(--green);
+}
 .lab-command {
   background: var(--terminal);
   color: var(--terminal-text);

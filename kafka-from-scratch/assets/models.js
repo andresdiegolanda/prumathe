@@ -1315,7 +1315,7 @@ window.KAFKA_MODELS = (() => {
       ['A trend with a symptom.', 'Una tendencia con un síntoma.'],
       ['Find what is slow before scaling.', 'Encontrá lo lento antes de escalar.'],
     ]);
-    s += k.box(200, 100, 360, 52, t('Probe: order-42, end to end', 'Sonda: order-42, de punta a punta'), t('target: 2 s', 'objetivo: 2 s'), C.blue, 'probe', t('A known order sent on purpose, timed from the producer to the kitchen.', 'Un pedido conocido mandado a propósito, medido del productor a la cocina.'));
+    s += k.box(200, 100, 360, 52, t('Probe: order-42, end to end', 'Sonda: order-42, de punta a punta'), t('target: 2 s', 'meta: 2 s'), C.blue, 'probe', t('A known order sent on purpose, timed from the producer to the kitchen.', 'Un pedido conocido mandado a propósito, medido del productor a la cocina.'));
     s += k.box(20, 190, 150, 80, t('Café', 'Café'), `${rate * 100}/s`, C.orange, 'producer', t('The producers: record-error-rate, record-retry-rate, request-latency-avg.', 'Los productores: record-error-rate, record-retry-rate, request-latency-avg.'));
     s += k.line(170, 230, 198, 230, C.orange);
     s += k.box(200, 190, 360, 80, 'orders', growth > 0 ? t(`lag grows ${growth}/s`, `el lag crece ${growth}/s`) : growth < 0 ? t(`lag drains ${-growth}/s`, `el lag baja ${-growth}/s`) : t('lag steady', 'lag estable'), growth > 0 ? C.red : C.green, 'topic', t('The brokers: under-replicated and offline partitions say whether the copies are healthy.', 'Los brokers: las particiones sub-replicadas y offline dicen si las copias están sanas.'));
