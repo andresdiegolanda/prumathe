@@ -46,13 +46,16 @@ final class Visor {
     int port = Integer.parseInt(System.getenv().getOrDefault("VISOR_PORT", "18090"));
     // The reader of the cluster: Admin API calls and a consumer without a group.
     ClusterWatch watch = new ClusterWatch(Kafka.BOOT);
+    // The separate broker of the security lesson, read apart while it is running.
+    SecureWatch secure = new SecureWatch();
+    secure.start();
     // The JDK's own HTTP server: the page, its files and /api/state.
     HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
     server.createContext("/", Visor::handle);
     server.setExecutor(Executors.newFixedThreadPool(4));
     server.start();
     CountDownLatch stop = new CountDownLatch(1);
-    Thread loop = new Thread(() -> poll(watch, stop), "visor-poll");
+    Thread loop = new Thread(() -> poll(watch, secure, stop), "visor-poll");
     loop.setDaemon(true);
     loop.start();
     // On Ctrl+C or docker compose stop: stop the loop, the server and the reader, in that order.
@@ -68,12 +71,13 @@ final class Visor {
     stop.await();
   }
 
-  private static void poll(ClusterWatch watch, CountDownLatch stop) {
+  private static void poll(ClusterWatch watch, SecureWatch secure, CountDownLatch stop) {
     String last = null;
     while (stop.getCount() > 0) {
       long started = System.currentTimeMillis();
       try {
-        String json = watch.read(0);
+        String cluster = watch.read(0);
+        String json = cluster.substring(0, cluster.length() - 1) + ",\"secure\":" + secure.json() + "}";
         // The reading time changes every cycle; the version changes only with the content.
         String content = json.replaceFirst("\"readAt\":\\d+", "");
         if (!content.equals(last)) {

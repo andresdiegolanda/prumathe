@@ -2,6 +2,17 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-28]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.27.0, kit 3.6.0: el visor en vivo muestra los permisos del broker `secure` de la lección 28, cuyo laboratorio usa ahora `cashier` y `kitchen`: uno escribe, el otro lee, y se ve qué se le rechaza. La lección 35 tiene una cuarta escena, con Spring, Kafka Streams y Kafka Connect juntos, y las preguntas frecuentes suman para qué están los permisos si a un tópico lo pueden leer muchos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/aprendizaje/laboratorios.md`](metodo/aprendizaje/laboratorios.md): un nombre que promete una acción no la contradice, y una herramienta que mira un sistema se prueba con una parte caída.
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.27.0, kit 3.6.0: con un broker parado y dos en pie, el visor ya no dice que el clúster no contesta, y marca al que falta en unos tres segundos. "Para qué sirve" de la lección 28 habla de permisos y no de lo que es de cada programa, y el visor escribe bien los singulares. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-27]
 
 ### Agregado

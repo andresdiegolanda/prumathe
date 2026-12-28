@@ -108,7 +108,7 @@ else if(suite==='integrations'){
       const after=others.map(moves);if(JSON.stringify(after)!==JSON.stringify(before))throw new Error('Restarting a static member moved partitions on the other instances: '+JSON.stringify({before,after}));
       const again=members();if(again.length!==4||again.map(r=>r[5]).sort().join('')!=='0111')throw new Error('Members after the restart: '+JSON.stringify(again));
     }finally{docker(['--profile','deploy','rm','-sf','worker']);}}
-  docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','writer'],/ACK/);failure(['acl','reader'],/TopicAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
+  docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');expect(['acl','write','cashier'],/ACK/);expect(['acl','read','kitchen'],/order-42[\s\S]*RECORDS [1-9]/);failure(['acl','write','kitchen'],/TopicAuthorizationException/);failure(['acl','read','cashier'],/GroupAuthorizationException/);}finally{docker(['--profile','security','stop','secure']);}
 }else if(suite==='evidence'){
   // Every "See the evidence" of the lessons: the steps before it, then its command as the page gives it, through a shell.
   const ctx={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/curriculum.js'),'utf8'),ctx);const lessons=ctx.window.KAFKA_COURSE.lessons,done=new Set();
@@ -132,7 +132,7 @@ else if(suite==='integrations'){
   lab('prepare',20);lab('put',20,'order-1','not-avro');proof('schemas',4,has(/payload: not-avro/));
   lab('prepare',23);docker(['--profile','database','up','-d','--wait','postgres'],{timeout:180000});try{lab('outbox','create');failure(['outbox','crash'],/INTENTIONAL CRASH/);lab('outbox','relay');proof('cdc-outbox',5,times(/"eventId":"outbox-E42"/g,2));}finally{docker(['--profile','database','stop','postgres']);}
   lab('prepare',24);{const name='kafka-course-qa-evidence';try{docker(['run','-d','--name',name,'lab','streams','24']);await pause(6000);lab('seed',24);await eventually(()=>lab('read-topic','lab24-counts','read_committed'),x=>/RECORDS 3/.test(x));proof('streams',3,has(/lab24-0/,/lab24-counts-0/,/course-count-24-order-counts-changelog-0/));}finally{spawnSync('docker',['stop',name],{encoding:'utf8',timeout:20000});spawnSync('docker',['rm','-f',name],{encoding:'utf8',timeout:10000});}}
-  docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');proof('security',3,has(/"principal":"User:writer"/,/"principal":"User:reader"/));}finally{docker(['--profile','security','stop','secure']);}
+  docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});try{lab('acl','setup');proof('security',3,has(/"principal":"User:cashier"/,/"principal":"User:kitchen"/));}finally{docker(['--profile','security','stop','secure']);}
   lab('prepare',34);lab('seed',34);lab('eos',34,'abort');proof('capstone',3,has(/payload: ready:/,/endTxnMarker: ABORT/));
   const all=lessons.flatMap(l=>l.lab.flatMap((x,i)=>x.evidence?[l.slug+(i+1)]:[])),missing=all.filter(x=>!done.has(x));if(missing.length)throw new Error('No test for the evidence of '+missing.join(', '));
   console.log('PASS: '+all.length+' evidences');
@@ -181,13 +181,26 @@ else if(suite==='integrations'){
     const groups=docker(['exec','kafka1','/opt/kafka/bin/kafka-consumer-groups.sh','--bootstrap-server','kafka1:9092','--list']);if(/visor/i.test(groups))throw new Error('The viewer created a consumer group');
     const topics=docker(['exec','kafka1','/opt/kafka/bin/kafka-topics.sh','--bootstrap-server','kafka1:9092','--list']);if(/visor/i.test(topics))throw new Error('The viewer created a topic');
     lab('prepare',12);lab('seed',12);
+    // While the broker is down the rest of the cluster answers, and the viewer has to say so.
+    const false_=[];let watching=true;const watch=(async()=>{while(watching){try{const s=await state();if(!s.ok)false_.push(s.error);}catch{}await pause(300);}})();
     try{docker(['stop','kafka1']);
       await until(s=>!s.brokers.find(b=>b.id===1).up&&s.events.some(e=>e.code==='brokerDown'&&e.broker===1));
       await until(s=>{const p=topic(s,'lab12').partitions[0];return p.leader>1&&!p.isr.includes(1)&&!p.copies[1]&&p.copies[p.leader]&&p.copies[p.leader][0]>0;});
-      expect(['read',12],/RECORDS 3/);
-    }finally{docker(['up','-d','--wait'],{timeout:180000});}
+      expect(['read',12],/RECORDS 3/);await pause(12000);
+      if(false_.length)throw new Error('With two brokers up, the viewer said that the cluster does not answer: '+false_.join(','));
+    }finally{watching=false;await watch;docker(['up','-d','--wait'],{timeout:180000});}
     await until(s=>s.brokers.every(b=>b.up)&&topic(s,'lab12').partitions[0].isr.length===3,120000);
-    console.log('PASS viewer page, read-only HTTP, brokers and controller, records with headers, the size and lag of each copy, the last fifty records, group bookmarks, no groups or topics of its own, broker failure, leader change and recovery');
+    // The separate broker of the security lesson: apart, only while it runs, with its permissions.
+    if((await state()).secure!==null)throw new Error('The viewer shows a secure broker that is not running');
+    docker(['--profile','security','up','-d','--wait','secure'],{timeout:180000});
+    try{
+      lab('acl','setup');
+      const kept=(await until(s=>s.ok&&s.brokers.length===3&&s.secure&&s.secure.topics.length===1&&s.secure.topics[0][0]==='lab28-secured'&&JSON.stringify(s.secure.acls)===JSON.stringify([['User:cashier','WRITE','TOPIC','lab28-secured','ALLOW'],['User:kitchen','READ','TOPIC','lab28-secured','ALLOW'],['User:kitchen','READ','GROUP','lab28-kitchen','ALLOW']]))).secure.topics[0][1];
+      expect(['acl','write','cashier'],/ACK/);failure(['acl','write','kitchen'],/TopicAuthorizationException/);
+      await until(s=>s.secure&&s.secure.topics[0][1]===kept+1);
+    }finally{docker(['--profile','security','stop','secure']);}
+    await until(s=>s.ok&&s.secure===null);
+    console.log('PASS viewer page, read-only HTTP, brokers and controller, records with headers, the size and lag of each copy, the last fifty records, group bookmarks, no groups or topics of its own, broker failure without a false alarm, leader change and recovery, and the permissions of the secure broker');
   }finally{docker(['stop','visor']);}
 }else if(suite==='kafbat'){
   // The console lesson (30): Kafbat UI in read-only mode reports the same lag as the Kafka tool,

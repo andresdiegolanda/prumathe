@@ -14,7 +14,7 @@
 
   // Lessons the texts of the detail point to, by slug. scripts/check.mjs compares it with the
   // curriculum too: a lesson that changes its number changes here and not in each sentence.
-  const REFS = {"keys-order":"05","consumer-groups":"08","offsets":"09","rebalances":"11","replication":"12","retention":"15","compaction":"16","transactions":"19"};
+  const REFS = {"keys-order":"05","consumer-groups":"08","offsets":"09","rebalances":"11","replication":"12","retention":"15","compaction":"16","transactions":"19","security":"28"};
 
   const store = {
     get(k) {
@@ -53,6 +53,7 @@
   const e = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const $ = (s) => document.querySelector(s);
+  const offsets = (n) => `${n} offset${n === 1 ? '' : 's'}`;
   const app = $('#app');
 
   // ------------------------------------------------------------------ data helpers
@@ -157,7 +158,7 @@
   function eventText(ev) {
     switch (ev.code) {
       case 'start':
-        return L(`The viewer started reading: ${ev.brokers} brokers, ${ev.topics} lesson topics.`, `El visor empezó a leer: ${ev.brokers} brokers, ${ev.topics} tópicos de lección.`);
+        return L(`The viewer started reading: ${ev.brokers} broker${ev.brokers === 1 ? '' : 's'}, ${ev.topics} lesson topic${ev.topics === 1 ? '' : 's'}.`, `El visor empezó a leer: ${ev.brokers} broker${ev.brokers === 1 ? '' : 's'}, ${ev.topics} tópico${ev.topics === 1 ? '' : 's'} de lección.`);
       case 'brokerDown':
         return L(`Broker ${ev.broker} stopped responding.`, `El broker ${ev.broker} dejó de responder.`);
       case 'brokerUp':
@@ -188,7 +189,7 @@
       case 'isr':
         return L(`${ev.topic} P${ev.p}: in-sync replicas went from ${list(ev.from)} to ${list(ev.to)}.`, `${ev.topic} P${ev.p}: el ISR pasó de ${list(ev.from)} a ${list(ev.to)}.`);
       case 'internalMoved':
-        return L(`${ev.topic}, Kafka’s internal topic: ${ev.leaders} partitions changed leader and ${ev.isr} changed in-sync replicas.`, `${ev.topic}, tópico interno de Kafka: ${ev.leaders} particiones cambiaron de líder y ${ev.isr} de ISR.`);
+        return L(`${ev.topic}, Kafka’s internal topic: ${ev.leaders} partition${ev.leaders === 1 ? '' : 's'} changed leader and ${ev.isr} changed in-sync replicas.`, `${ev.topic}, tópico interno de Kafka: ${ev.leaders} ${ev.leaders === 1 ? 'partición cambió' : 'particiones cambiaron'} de líder y ${ev.isr} de ISR.`);
       case 'groupCreated':
         return L(`Group ${ev.group} appeared.`, `Apareció el grupo ${ev.group}.`);
       case 'groupDeleted':
@@ -274,7 +275,7 @@
             : owner
               ? L(`One more topic of lesson ${owner.id}: ${owner.title}. Its main topic is lab${owner.n}.`, `Otro tópico de la lección ${owner.id}: ${owner.title}. Su tópico principal es lab${owner.n}.`)
               : '',
-          L(`${t.partitions.length} partition${t.partitions.length === 1 ? '' : 's'} · ${rf} replicas each · ${stored} offsets between start and end.`, `${t.partitions.length} partici${t.partitions.length === 1 ? 'ón' : 'ones'} · ${rf} réplicas cada una · ${stored} offsets entre inicio y fin.`),
+          L(`${t.partitions.length} partition${t.partitions.length === 1 ? '' : 's'} · ${rf} replicas each · ${offsets(stored)} between start and end.`, `${t.partitions.length} partici${t.partitions.length === 1 ? 'ón' : 'ones'} · ${rf} réplicas cada una · ${offsets(stored)} entre inicio y fin.`),
           cfg,
         ].filter(Boolean),
         actions: les
@@ -303,7 +304,7 @@
           what: L('An ordered log: each new record goes at the end and gets the next offset. Order holds inside a partition, not across partitions.', 'Un log ordenado: cada mensaje nuevo va al final y recibe el offset siguiente. El orden vale dentro de la partición, no entre particiones.'),
           why: L('It is the unit of parallelism: inside a group, each partition is read by a single consumer at a time.', 'Es la unidad de paralelismo: dentro de un grupo, cada partición la lee un solo consumidor a la vez.'),
           now: [
-            L(`Start ${p.start}, end ${p.end}: ${Math.max(0, p.end - p.start)} offsets. In a compacted topic or one with transactions not every offset holds a record.`, `Inicio ${p.start}, fin ${p.end}: ${Math.max(0, p.end - p.start)} offsets. En un tópico compactado o con transacciones no todos tienen mensaje.`),
+            L(`Start ${p.start}, end ${p.end}: ${offsets(Math.max(0, p.end - p.start))}. In a compacted topic or one with transactions not every offset holds a record.`, `Inicio ${p.start}, fin ${p.end}: ${offsets(Math.max(0, p.end - p.start))}. En un tópico compactado o con transacciones no todos tienen mensaje.`),
             p.leader < 0 ? L('No leader.', 'Sin líder.') : L(`Leader B${p.leader}; replicas ${list(p.replicas)}; in sync ${list(p.isr)}.`, `Líder B${p.leader}; réplicas ${list(p.replicas)}; en el ISR ${list(p.isr)}.`),
           ],
           actions: n
@@ -537,10 +538,39 @@
       .join('')}</section>${under ? `<div class="under-brokers">${under}</div>` : ''}`;
   }
 
+  // The separate broker of the security lesson, while it is running: who may do what, and how many
+  // records its topics keep.
+  function secure() {
+    const s = data.secure;
+    if (!s) return '';
+    const what = { READ: ['read', 'leer'], WRITE: ['write', 'escribir'], DESCRIBE: ['describe', 'describir'], CREATE: ['create', 'crear'], DELETE: ['delete', 'borrar'], ALTER: ['alter', 'modificar'], ALL: ['everything', 'todo'] };
+    const where = { TOPIC: ['topic', 'tópico'], GROUP: ['group', 'grupo'], CLUSTER: ['cluster', 'clúster'], TRANSACTIONAL_ID: ['transactional.id', 'transactional.id'] };
+    const rows = s.acls
+      .map(([who, op, type, name, may]) => {
+        const can = what[op] ? `${L(...what[op])} (${op})` : op;
+        const res = where[type] ? L(...where[type]) : type.toLowerCase();
+        return `<tr${may === 'DENY' ? ' class="deny"' : ''}><td><strong>${e(who.replace(/^User:/, ''))}</strong></td><td>${may === 'DENY' ? L('may not ', 'no puede ') : L('may ', 'puede ')}${e(can)}</td><td>${e(res)} <span class="mono">${e(name)}</span></td></tr>`;
+      })
+      .join('');
+    const topics = s.topics.map(([name, n]) => `<p class="kept"><span class="mono">${e(name)}</span> ${e(L(`keeps ${n} record${n === 1 ? '' : 's'}`, `guarda ${n} mensaje${n === 1 ? '' : 's'}`))}</p>`).join('');
+    return `<section class="secure" aria-label="${L('The secure broker', 'El broker secure')}">
+      <div class="secure-head">
+        <span class="eyebrow">${L('ANOTHER BROKER · LESSON ', 'OTRO BROKER · LECCIÓN ')}${REFS.security}</span>
+        <h2>secure</h2>
+        <p>${L('It is not part of the cluster above. It asks for a user and a password, and checks what each user may do.', 'No es parte del clúster de arriba. Pide usuario y contraseña, y revisa qué puede hacer cada usuario.')}</p>
+        ${topics}
+      </div>
+      <div class="secure-acls">
+        <span class="eyebrow">${L('PERMISSIONS (ACL)', 'PERMISOS (ACL)')}</span>
+        ${rows ? `<table><thead><tr><th>${L('Who', 'Quién')}</th><th>${L('May do', 'Qué puede hacer')}</th><th>${L('On what', 'Sobre qué')}</th></tr></thead><tbody>${rows}</tbody></table><p class="muted small">${L('What is not on this list is rejected. A rejected record is not stored: it changes nothing here.', 'Lo que no está en esta lista se rechaza. Un mensaje rechazado no se guarda: acá no cambia nada.')}</p>` : `<p class="muted">${L('None yet: only the administrator may do something. acl setup creates them.', 'Todavía ninguno: solo el administrador puede hacer algo. acl setup los crea.')}</p>`}
+      </div>
+    </section>`;
+  }
+
   function topicButton(t, current, les, sub) {
     const on = current && current.name === t.name;
     const stored = t.partitions.reduce((s, p) => s + Math.max(0, p.end - p.start), 0);
-    const meta = `${t.partitions.length} ${L(t.partitions.length === 1 ? 'partition' : 'partitions', t.partitions.length === 1 ? 'partición' : 'particiones')} · ${stored} offsets`;
+    const meta = `${t.partitions.length} ${L(t.partitions.length === 1 ? 'partition' : 'partitions', t.partitions.length === 1 ? 'partición' : 'particiones')} · ${offsets(stored)}`;
     const pin = pinned === t.name ? `<span class="pin">${L('pinned', 'fijado')}</span>` : '';
     const label = les
       ? `<strong>${les.id} · ${e(les.title)}</strong><small>${pin}<span class="mono">${e(t.name)}</span> · ${e(meta)}</small>`
@@ -707,7 +737,7 @@
       L(`${rf} replicas each`, `${rf} réplicas cada una`),
       t.config['min.insync.replicas'] ? 'min.insync.replicas ' + t.config['min.insync.replicas'] : '',
       t.config['cleanup.policy'] && t.config['cleanup.policy'] !== 'delete' ? 'cleanup.policy ' + t.config['cleanup.policy'] : '',
-      L(`${stored} offsets between start and end`, `${stored} offsets entre inicio y fin`),
+      L(`${offsets(stored)} between start and end`, `${offsets(stored)} entre inicio y fin`),
     ].filter(Boolean).join(' · ');
     return `<main class="main">
       ${banners(t)}
@@ -779,8 +809,8 @@
 
   function footer() {
     return `<footer class="foot">${L(
-      'The viewer reads the cluster every half second with the Admin API and a consumer without a group. It creates no topics or groups and saves no offsets: what you see in the terminal does not change because it is open. It shows the three-broker course cluster; the separate broker of the security lesson does not appear here.',
-      'El visor lee el clúster cada medio segundo con la Admin API y un consumidor sin grupo. No crea tópicos ni grupos ni guarda offsets: lo que ves en la terminal no cambia por tenerlo abierto. Muestra el clúster de tres brokers del curso; el broker aparte de la lección de seguridad no aparece acá.',
+      'The viewer reads the cluster every half second with the Admin API and a consumer without a group. It creates no topics or groups and saves no offsets: what you see in the terminal does not change because it is open. It shows the three-broker course cluster and, while it is running, the permissions of the separate broker of the security lesson.',
+      'El visor lee el clúster cada medio segundo con la Admin API y un consumidor sin grupo. No crea tópicos ni grupos ni guarda offsets: lo que ves en la terminal no cambia por tenerlo abierto. Muestra el clúster de tres brokers del curso y, mientras está levantado, los permisos del broker aparte de la lección de seguridad.',
     )}</footer>`;
   }
 
@@ -852,7 +882,7 @@
     const t = pinned && !topicByName(pinned) ? null : currentTopic();
     if (sel && !anchored(sel, t)) sel = null;
     keepScrolls();
-    app.innerHTML = header() + brokers() + `<div class="body">${nav(t)}${main(t)}${aside(t)}</div>` + footer();
+    app.innerHTML = header() + brokers() + secure() + `<div class="body">${nav(t)}${main(t)}${aside(t)}</div>` + footer();
     restoreScrolls();
     if (focused) {
       const again = app.querySelector(`[data-sel="${CSS.escape(focused)}"], [data-topic="${CSS.escape(focused)}"], [data-act="${CSS.escape(focused)}"]`);

@@ -1,5 +1,7 @@
 package course;
 
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -21,15 +23,22 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.Config;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
+import org.apache.kafka.clients.admin.DescribeConsumerGroupsOptions;
+import org.apache.kafka.clients.admin.DescribeMetadataQuorumOptions;
 import org.apache.kafka.clients.admin.GroupListing;
+import org.apache.kafka.clients.admin.ListConsumerGroupOffsetsOptions;
 import org.apache.kafka.clients.admin.ListConsumerGroupOffsetsSpec;
 import org.apache.kafka.clients.admin.ListGroupsOptions;
+import org.apache.kafka.clients.admin.ListOffsetsOptions;
 import org.apache.kafka.clients.admin.ListOffsetsResult;
 import org.apache.kafka.clients.admin.ListTopicsOptions;
 import org.apache.kafka.clients.admin.LogDirDescription;
@@ -44,6 +53,7 @@ import org.apache.kafka.common.Node;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.TopicPartitionInfo;
 import org.apache.kafka.common.config.ConfigResource;
+import org.apache.kafka.common.errors.GroupIdNotFoundException;
 import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 
@@ -61,6 +71,9 @@ final class ClusterWatch implements AutoCloseable {
   private static final int MAX_TEXT = 4000;
   private static final long CONFIG_EVERY_MS = 5000;
   private static final long COPIES_EVERY_MS = 1000;
+  /** For what one broker alone can hold up: the rest of the cluster keeps answering meanwhile. */
+  private static final int ONE_BROKER_MS = 1000;
+  private static final int CONNECT_MS = 300;
   private static final List<String> CONFIG_KEYS =
       List.of("cleanup.policy", "retention.ms", "min.insync.replicas");
 
@@ -77,6 +90,18 @@ final class ClusterWatch implements AutoCloseable {
   private Map<TopicPartition, Map<Integer, long[]>> copies = new HashMap<>();
   private long eventSeq;
   private Snapshot previous;
+
+  /** Something did not answer in the last reading: try the connection to every broker. */
+  private boolean doubt;
+  private Set<Integer> silent = Set.of();
+  private final Map<Integer, CompletableFuture<Boolean>> tries = new HashMap<>();
+  private final ExecutorService connections =
+      Executors.newCachedThreadPool(
+          r -> {
+            Thread t = new Thread(r, "visor-connect");
+            t.setDaemon(true);
+            return t;
+          });
 
   ClusterWatch(String bootstrap) {
     Properties a = new Properties();
@@ -111,8 +136,10 @@ final class ClusterWatch implements AutoCloseable {
         s.up.add(n.id());
         brokerHosts.put(n.id(), n.host() + ":" + n.port());
       }
+      silent = silent(s.up);
+      s.up.removeAll(silent);
       try {
-        s.controller = admin.describeMetadataQuorum().quorumInfo().get(4, TimeUnit.SECONDS).leaderId();
+        s.controller = admin.describeMetadataQuorum(new DescribeMetadataQuorumOptions().timeoutMs(ONE_BROKER_MS)).quorumInfo().get(4, TimeUnit.SECONDS).leaderId();
       } catch (Exception e) {
         s.controller = previous == null ? -1 : previous.controller;
       }
@@ -125,6 +152,7 @@ final class ClusterWatch implements AutoCloseable {
       readGroups(s);
       s.ok = true;
     } catch (Exception e) {
+      doubt = true;
       Throwable root = e.getCause() == null ? e : e.getCause();
       if (previous != null) {
         Snapshot last = previous;
@@ -148,6 +176,58 @@ final class ClusterWatch implements AutoCloseable {
     return s.json(version, brokerHosts, events);
   }
 
+  /**
+   * The brokers that the cluster still lists and that no longer take a connection. A broker that
+   * stops leaves its partitions at once, but the controller keeps it on the list for some seconds.
+   * The connection is tried only when there is a reason: a replica out of the ISR, a broker that was
+   * silent in the last reading, or a call that did not answer.
+   */
+  private Set<Integer> silent(Set<Integer> listed) {
+    Set<Integer> ask = new TreeSet<>(doubt ? listed : silent);
+    if (previous != null) {
+      for (Topic t : previous.topics.values()) {
+        for (Part p : t.parts) {
+          p.replicas.stream().filter(b -> !p.isr.contains(b)).forEach(ask::add);
+        }
+      }
+    }
+    ask.retainAll(listed);
+    doubt = false;
+    for (int b : ask) {
+      // A try that has not ended yet, because the name of the host takes long to resolve, stands.
+      tries.compute(
+          b,
+          (id, t) ->
+              t != null && !t.isDone()
+                  ? t
+                  : CompletableFuture.supplyAsync(() -> connects(brokerHosts.get(id)), connections));
+    }
+    Set<Integer> out = new TreeSet<>();
+    for (int b : ask) {
+      try {
+        if (!tries.get(b).get(2 * CONNECT_MS, TimeUnit.MILLISECONDS)) {
+          out.add(b);
+        }
+      } catch (Exception e) {
+        out.add(b);
+      }
+    }
+    return out;
+  }
+
+  private static boolean connects(String address) {
+    int colon = address.lastIndexOf(':');
+    try (Socket x = new Socket()) {
+      x.connect(
+          new InetSocketAddress(
+              address.substring(0, colon), Integer.parseInt(address.substring(colon + 1))),
+          CONNECT_MS);
+      return true;
+    } catch (Exception e) {
+      return false;
+    }
+  }
+
   private void readTopics(Snapshot s, Map<String, TopicDescription> described, long now)
       throws Exception {
     Map<TopicPartition, OffsetSpec> earliest = new HashMap<>();
@@ -166,7 +246,7 @@ final class ClusterWatch implements AutoCloseable {
         }
         t.parts.add(part);
         TopicPartition tp = new TopicPartition(d.name(), p.partition());
-        if (part.leader >= 0) {
+        if (part.leader >= 0 && !silent.contains(part.leader)) {
           earliest.put(tp, OffsetSpec.earliest());
           latest.put(tp, OffsetSpec.latest());
         }
@@ -223,6 +303,7 @@ final class ClusterWatch implements AutoCloseable {
             }
           } catch (Exception x) {
             // This broker did not answer in time: its copies keep no figures in this reading.
+            doubt = true;
           }
         }
         copies = fresh;
@@ -254,12 +335,13 @@ final class ClusterWatch implements AutoCloseable {
     if (specs.isEmpty()) {
       return out;
     }
-    ListOffsetsResult r = admin.listOffsets(specs);
+    ListOffsetsResult r = admin.listOffsets(specs, new ListOffsetsOptions().timeoutMs(2 * ONE_BROKER_MS));
     for (TopicPartition tp : specs.keySet()) {
       try {
         out.put(tp, r.partitionResult(tp).get(4, TimeUnit.SECONDS).offset());
       } catch (Exception e) {
         // A partition without a reachable leader keeps its last known offsets.
+        doubt = true;
       }
     }
     return out;
@@ -338,21 +420,47 @@ final class ClusterWatch implements AutoCloseable {
   }
 
   private void readGroups(Snapshot s) throws Exception {
-    Collection<GroupListing> listed =
-        admin.listGroups(ListGroupsOptions.forConsumerGroups()).all().get(4, TimeUnit.SECONDS);
-    List<String> ids = listed.stream().map(GroupListing::groupId).sorted().toList();
+    // Every broker is asked for the groups it coordinates. One that does not answer must not hide
+    // the groups of the others, so what the rest say counts, and the known groups stay.
+    var listing =
+        admin.listGroups(ListGroupsOptions.forConsumerGroups().timeoutMs(ONE_BROKER_MS));
+    Set<String> ids = new TreeSet<>();
+    for (GroupListing g : listing.valid().get(4, TimeUnit.SECONDS)) {
+      ids.add(g.groupId());
+    }
+    if (!listing.errors().get(4, TimeUnit.SECONDS).isEmpty()) {
+      doubt = true;
+      if (previous != null) {
+        ids.addAll(previous.groups.keySet());
+      }
+    }
     if (ids.isEmpty()) {
       return;
     }
-    Map<String, ConsumerGroupDescription> described =
-        admin.describeConsumerGroups(ids).all().get(4, TimeUnit.SECONDS);
+    var described =
+        admin
+            .describeConsumerGroups(
+                ids, new DescribeConsumerGroupsOptions().timeoutMs(2 * ONE_BROKER_MS))
+            .describedGroups();
     Map<String, ListConsumerGroupOffsetsSpec> specs = new LinkedHashMap<>();
     ids.forEach(id -> specs.put(id, new ListConsumerGroupOffsetsSpec()));
-    Map<String, Map<TopicPartition, OffsetAndMetadata>> committed =
-        admin.listConsumerGroupOffsets(specs).all().get(4, TimeUnit.SECONDS);
+    var bookmarks =
+        admin.listConsumerGroupOffsets(
+            specs, new ListConsumerGroupOffsetsOptions().timeoutMs(2 * ONE_BROKER_MS));
     for (String id : ids) {
-      ConsumerGroupDescription d = described.get(id);
-      if (d == null) {
+      ConsumerGroupDescription d;
+      Map<TopicPartition, OffsetAndMetadata> committed;
+      try {
+        d = described.get(id).get(4, TimeUnit.SECONDS);
+        committed = bookmarks.partitionsToOffsetAndMetadata(id).get(4, TimeUnit.SECONDS);
+      } catch (Exception e) {
+        // Its coordinator is moving to another broker: keep what was known, unless it is gone.
+        if (!(e.getCause() instanceof GroupIdNotFoundException)) {
+          doubt = true;
+          if (previous != null && previous.groups.containsKey(id)) {
+            s.groups.put(id, previous.groups.get(id));
+          }
+        }
         continue;
       }
       Group g = new Group(id);
@@ -367,7 +475,7 @@ final class ClusterWatch implements AutoCloseable {
         g.members.add(member);
       }
       g.members.sort((x, y) -> x.client.compareTo(y.client));
-      committed.getOrDefault(id, Map.of()).entrySet().stream()
+      committed.entrySet().stream()
           .filter(x -> x.getValue() != null)
           .sorted(
               Comparator.comparing((Map.Entry<TopicPartition, OffsetAndMetadata> x) -> x.getKey().topic())

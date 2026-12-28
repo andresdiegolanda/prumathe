@@ -142,11 +142,22 @@ window.KAFKA_COMMANDS = (() => {
     'send-errors': ([n]) => [B('send-errors: three sends that fail on purpose, to a topic that does not exist and with records too large for the client and for the broker, and one that works.', 'send-errors: tres envíos que fallan a propósito, a un tópico que no existe y con mensajes demasiado grandes para el cliente y para el broker, y uno que funciona.'), number(n)],
     'poison-seed': ([n]) => [B('poison-seed: writes three Integers to lab14-numbers and, third in the log, a text that is not an Integer.', 'poison-seed: escribe tres Integer en lab14-numbers y, tercero en el log, un texto que no es un Integer.'), number(n)],
     poison: ([n]) => [B('poison: reads Integers from lab14-numbers; at the record it cannot read it shows the failure, copies its bytes to lab14-dlq and seeks past it.', 'poison: lee Integer de lab14-numbers; en el mensaje que no puede leer muestra la falla, copia sus bytes a lab14-dlq y salta más allá con seek.'), number(n)],
-    acl: ([m]) => [({
-      setup: B('acl setup: the admin creates lab28-secured on the broker secure and gives WRITE to the principal writer and READ to reader.', 'acl setup: el admin crea lab28-secured en el broker secure y le da WRITE al principal writer y READ a reader.'),
-      writer: B('acl writer: one write to lab28-secured as writer, which has WRITE.', 'acl writer: una escritura en lab28-secured como writer, que tiene WRITE.'),
-      reader: B('acl reader: one write as reader, which has no WRITE: the broker denies it.', 'acl reader: una escritura como reader, que no tiene WRITE: el broker la rechaza.'),
-    })[m]],
+    acl: ([m, who]) => [
+      B('acl: works on the topic lab28-secured of the separate broker secure, which asks for an identity and checks its permissions.', 'acl: trabaja sobre el tópico lab28-secured del broker aparte secure, que pide una identidad y revisa sus permisos.'),
+      ({
+        setup: B('setup: the administrator creates the topic and gives WRITE to cashier and READ to kitchen.', 'setup: el administrador crea el tópico y le da WRITE a cashier y READ a kitchen.'),
+        write: B('write: writes one order.', 'write: escribe un pedido.'),
+        read: B('read: reads the topic as a member of its consumer group, up to the end.', 'read: lee el tópico como miembro de su consumer group, hasta el final.'),
+      })[m],
+      ...(who
+        ? [
+            ({
+              cashier: B('cashier: the identity it connects with. It may write, not read.', 'cashier: la identidad con la que se conecta. Puede escribir, no leer.'),
+              kitchen: B('kitchen: the identity it connects with. It may read, not write.', 'kitchen: la identidad con la que se conecta. Puede leer, no escribir.'),
+            })[who],
+          ]
+        : []),
+    ],
   };
 
   // ------------------------------------------------------------------ Kafka scripts and curl

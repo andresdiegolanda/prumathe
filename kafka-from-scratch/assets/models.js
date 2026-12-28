@@ -1272,33 +1272,35 @@ window.KAFKA_MODELS = (() => {
   // 28 Identity, permission, privacy: SASL says who, ACLs say what, TLS keeps it private.
   M['security-acl'] = (k) => {
     const { step, t, C } = k;
-    const asReader = !!k.value('toggle', false);
+    // Who asks for what: cashier writes, kitchen reads, or kitchen tries to write.
+    const ask = k.value('ask', 'cashier');
+    const kitchen = ask !== 'cashier', denied = ask === 'denied';
     let s = head(k, 'IDENTITY, PERMISSION, PRIVACY', 'IDENTIDAD, PERMISO, PRIVACIDAD', [
       ['Authentication asks who you are.', 'La autenticación pregunta quién sos.'],
       ['Authorization asks what you may do.', 'La autorización pregunta qué podés hacer.'],
       ['The client must match the listener.', 'El cliente tiene que coincidir con el listener.'],
     ]);
-    s += k.box(20, 120, 160, 60, 'writer', 'User:writer', C.orange, 'writer', t('A principal with WRITE on orders.', 'Un principal con WRITE sobre orders.'));
-    s += k.box(20, 210, 160, 60, 'reader', 'User:reader', C.purple, 'reader', t('A principal with READ on orders: a valid identity, without WRITE.', 'Un principal con READ sobre orders: una identidad válida, sin WRITE.'));
+    s += k.box(20, 120, 160, 60, 'cashier', 'User:cashier', C.orange, 'cashier', t('The application that takes the orders: a principal with WRITE on orders.', 'La aplicación que toma los pedidos: un principal con WRITE sobre orders.'));
+    s += k.box(20, 210, 160, 60, 'kitchen', 'User:kitchen', C.purple, 'kitchen', t('The application that prepares the orders: a principal with READ on orders, without WRITE.', 'La aplicación que prepara los pedidos: un principal con READ sobre orders, sin WRITE.'));
     s += k.zone(206, 100, 534, 192, 'BROKER');
-    s += k.arrow(180, 150, 226, 182, asReader ? C.muted : C.orange) + k.arrow(180, 240, 226, 198, asReader ? C.purple : C.muted);
+    s += k.arrow(180, 150, 226, 182, kitchen ? C.muted : C.orange) + k.arrow(180, 240, 226, 198, kitchen ? C.purple : C.muted);
     s += k.box(228, 150, 150, 80, 'SASL', t('who are you?', '¿quién sos?'), C.blue, 'authn', t('Authentication, with a mechanism such as SCRAM or OAUTHBEARER.', 'Autenticación, con un mecanismo como SCRAM u OAUTHBEARER.'));
     s += k.line(378, 190, 412, 190, C.blue);
     s += k.box(414, 150, 150, 80, 'ACLs', t('what may you do?', '¿qué podés hacer?'), C.blue, 'acl', t('Authorization: each ACL allows an operation on a resource to a principal.', 'Autorización: cada ACL le permite a un principal una operación sobre un recurso.'));
-    s += k.line(564, 190, 598, 190, asReader && step >= 1 ? C.red : C.green);
+    s += k.line(564, 190, 598, 190, denied && step >= 1 ? C.red : C.green);
     s += k.box(600, 150, 124, 80, 'orders', t('topic', 'tópico'), C.green, 'topic', t('The resource: the topic orders.', 'El recurso: el tópico orders.'));
-    if (asReader && step >= 1) s += k.cross(582, 190);
+    if (denied && step >= 1) s += k.cross(582, 190);
     if (step >= 1) {
       k.details('acltable', t('The ACLs of the cluster: principal, operation, resource.', 'Las ACLs del clúster: principal, operación, recurso.'));
       s += `<g class="selectable" tabindex="0" role="button" aria-label="ACLs" data-node="acltable"><rect x="414" y="304" width="326" height="96" rx="10" fill="${C.white}" stroke="${C.blue}"/></g>`;
-      [['User:writer', 'WRITE', 'topic orders'], ['User:reader', 'READ', 'topic orders'], ['User:reader', 'READ', 'group kitchen']].forEach((r, i) => (s += k.txt(428, 330 + 26 * i, r[0], 12, C.ink) + k.txt(530, 330 + 26 * i, r[1], 12, C.blue, 'start', 'font-weight="650"') + k.txt(600, 330 + 26 * i, r[2], 12, C.muted)));
-      s += k.box(20, 304, 370, 56, asReader ? 'TopicAuthorizationException' : t('write allowed', 'escritura permitida'), asReader ? t('reader is known, but may not write', 'reader es conocido, pero no puede escribir') : t('writer has WRITE on orders', 'writer tiene WRITE sobre orders'), asReader ? C.red : C.green, 'result', t('What the client gets for its write.', 'Lo que recibe el cliente por su escritura.'));
+      [['User:cashier', 'WRITE', 'topic orders'], ['User:kitchen', 'READ', 'topic orders'], ['User:kitchen', 'READ', 'group kitchen']].forEach((r, i) => (s += k.txt(428, 330 + 26 * i, r[0], 12, C.ink) + k.txt(530, 330 + 26 * i, r[1], 12, C.blue, 'start', 'font-weight="650"') + k.txt(600, 330 + 26 * i, r[2], 12, C.muted)));
+      s += k.box(20, 304, 370, 56, denied ? 'TopicAuthorizationException' : kitchen ? t('read allowed', 'lectura permitida') : t('write allowed', 'escritura permitida'), denied ? t('kitchen is known, but may not write', 'kitchen es conocido, pero no puede escribir') : kitchen ? t('kitchen has READ on orders and on its group', 'kitchen tiene READ sobre orders y sobre su grupo') : t('cashier has WRITE on orders', 'cashier tiene WRITE sobre orders'), denied ? C.red : C.green, 'result', t('What the client gets for its request.', 'Lo que recibe el cliente por su pedido.'));
     } else s += k.txt(380, 330, t('SASL authenticates; TLS encrypts. Two different layers.', 'SASL autentica; TLS cifra. Dos capas distintas.'), 13, C.muted, 'middle');
     if (step === 2) {
       s += k.box(20, 376, 370, 64, t('Client configuration', 'Configuración del cliente'), 'security.protocol · sasl.mechanism · truststore', C.ink, 'config', t('security.protocol picks PLAINTEXT, SSL, SASL_PLAINTEXT or SASL_SSL; SASL adds the mechanism and credentials, TLS a truststore.', 'security.protocol elige PLAINTEXT, SSL, SASL_PLAINTEXT o SASL_SSL; SASL agrega el mecanismo y las credenciales, TLS un truststore.'));
       s += k.txt(577, 428, t('lab: SASL_PLAINTEXT, demo credentials, no TLS', 'lab: SASL_PLAINTEXT, credenciales de demo, sin TLS'), 12, C.red, 'middle');
     }
-    k.toggle('toggle', 'Principal', 'Principal', [[false, 'Writer', 'Writer'], [true, 'Reader', 'Reader']], asReader);
+    k.toggle('ask', 'Request', 'Pedido', [['cashier', 'cashier writes', 'cashier escribe'], ['kitchen', 'kitchen reads', 'kitchen lee'], ['denied', 'kitchen writes', 'kitchen escribe']], ask);
     return s;
   };
 
@@ -1490,7 +1492,30 @@ window.KAFKA_MODELS = (() => {
       ['KafkaTemplate writes.', 'KafkaTemplate escribe.'],
       ['@KafkaListener reads, then commits.', '@KafkaListener lee, después confirma.'],
       ['Spring does not move the boundaries.', 'Spring no mueve los límites.'],
+      ['Three tools that meet in the topics.', 'Tres herramientas que se encuentran en los tópicos.'],
     ]);
+    if (step === 3) {
+      s += area(k, 20, 96, 268, 250, t('YOUR APPLICATION', 'TU APLICACIÓN'), 'app', t('One process: a Spring Boot application, with Kafka Streams inside it.', 'Un solo proceso: una aplicación Spring Boot, con Kafka Streams adentro.'));
+      s += k.box(34, 126, 240, 56, 'KafkaTemplate', t('Spring · writes one record', 'Spring · escribe un mensaje'), C.orange, 'write', t('Spring writes: a record for each order that arrives.', 'Spring escribe: un mensaje por cada pedido que llega.'));
+      s += k.box(34, 202, 240, 56, 'Kafka Streams', '@EnableKafkaStreams', C.blue, 'streams', t('A library inside the application: a @Bean receives the StreamsBuilder and says what to compute. spring.kafka.streams.application-id names it.', 'Una librería adentro de la aplicación: un @Bean recibe el StreamsBuilder y dice qué calcular. spring.kafka.streams.application-id le pone nombre.'));
+      s += k.box(34, 278, 240, 56, '@KafkaListener', t('Spring · handles one record', 'Spring · atiende un mensaje'), C.purple, 'listen', t('Spring reads: a method that handles each record, one at a time.', 'Spring lee: un método que atiende cada mensaje, de a uno.'));
+      const tp = [['orders', t('The orders that the application writes.', 'Los pedidos que escribe la aplicación.')], ['customers', t('The customers that Connect copies from the table.', 'Los clientes que Connect copia de la tabla.')], ['totals', t('What Kafka Streams worked out.', 'Lo que calculó Kafka Streams.')]];
+      tp.forEach(([name, info], n) => (s += k.box(372, 126 + 76 * n, 136, 56, name, t('topic', 'tópico'), C.green, name, info)));
+      s += k.line(274, 154, 370, 154, C.orange);
+      s += k.route([[372, 170], [322, 170], [322, 220], [276, 220]], C.purple);
+      s += k.line(372, 230, 276, 230, C.purple);
+      s += k.route([[274, 242], [322, 242], [322, 296], [370, 296]], C.orange);
+      s += k.line(372, 316, 276, 316, C.purple);
+      s += area(k, 580, 172, 160, 98, 'CONNECT WORKER', 'worker', t('Another process, apart from the application. It runs the connectors you configure.', 'Otro proceso, aparte de la aplicación. Corre los connectors que configurás.'));
+      s += k.box(592, 202, 136, 56, 'source connector', t('configured, no code', 'configurado, sin código'), C.blue, 'connector', t('A connector that reads a table and writes each row to a topic.', 'Un connector que lee una tabla y escribe cada fila en un tópico.'));
+      s += k.line(592, 230, 510, 230, C.orange);
+      s += k.cyl(592, 288, 136, 48, t('customers', 'clientes'), t('a table', 'una tabla'), C.muted, 'db', t('A table of a relational database.', 'Una tabla de una base de datos relacional.'));
+      s += k.line(660, 288, 660, 260, C.purple);
+      s += k.pill(20, 412, 232, t('One by one: Spring', 'De a uno: Spring'), C.amber);
+      s += k.pill(264, 412, 232, t('Combine, add up: Streams', 'Combinar, sumar: Streams'), C.panelAlt);
+      s += k.pill(508, 412, 232, t('Bring in, take out: Connect', 'Traer, llevar: Connect'), C.mint);
+      return s;
+    }
     s += k.box(20, 124, 150, 50, 'curl', 'POST /orders/order-42', C.ink, 'client', t('An HTTP request with a JSON event.', 'Un pedido HTTP con un evento JSON.'));
     s += k.line(170, 149, 204, 149, C.orange);
     s += k.zone(190, 92, 330, 340, 'SPRING BOOT');

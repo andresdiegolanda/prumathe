@@ -248,7 +248,7 @@ for (const l of lessons) {
 assert.equal(lessons[1].slug, 'start');
 assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
-assert.equal(frames, 109);
+assert.equal(frames, 110);
 // The scene of the five orders can be told with each grace period of its control.
 for (const grace of [0, 5, 25])
   for (const lang of ['en', 'es']) {
@@ -484,7 +484,7 @@ for (const name of ['index.html', 'visor.css', 'visor.js', 'favicon.svg']) {
 // Titles changed in the lessons after this kit came out: its viewer still has the ones before, { id: { en, es } },
 // until the next kit, which takes the new ones and empties this list.
 const KIT_TITLES = {};
-assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.5.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
+assert.ok(!Object.keys(KIT_TITLES).length || course.kit === '3.6.0', 'a new kit: put the new titles in visor.js and empty KIT_TITLES');
 const visorTable = JSON.parse(visorJs.match(/const LESSONS = (\{.*?\});/)[1]);
 const expectedTable = {};
 for (const l of lessons)

@@ -329,3 +329,17 @@ Un kit que recorta el log, fija un orden o protege una página cambia lo que ve 
 
 Origen: Spring desde cero 1.0.0. El kit muestra el log desde WARN, y la lección 14 decía que un error pasa inadvertido cuando Spring lo avisa en INFO. En la 51, un rechazo con 403 llegaba como 401 porque la página de error también pedía un usuario, y el paso daba el 401 sin decir por qué. La suite pasaba en los dos casos ([revisión](../../reviews/2026-12-26-spring-from-scratch-v1.0.0.md)).
 Control: ninguno automático. En la revisión, el experimento de cada resultado que sorprende se corre otra vez con el log en INFO y sin el ajuste del kit.
+
+### Un nombre que promete una acción no la contradice
+
+Una identidad, un proceso o un archivo se nombra por lo que es, y el comando dice la acción: `acl write kitchen`, y no `acl reader` para una escritura. Si el paso muestra un rechazo, muestra también a la misma identidad haciendo lo que sí puede.
+
+Origen: Kafka desde cero 2.26.0, lección 28. `acl reader` intentaba escribir, se entendía que el lector es el que escribe, y en ningún paso leía ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: revisión: por cada comando del kit, el nombre se lee sin conocer la lección.
+
+### Una herramienta que mira un sistema se prueba con una parte caída
+
+Lo que falla no es solo lo que se cayó: una consulta que espera a todas las partes, o un nombre que ya no se resuelve, traba la lectura de las que siguen en pie, y la herramienta termina diciendo que no contesta nada. Se prueba con una parte parada, desde el primer segundo y también después de un rato andando.
+
+Origen: Kafka desde cero 2.26.0. Con un broker parado y dos en pie, el visor decía durante seis segundos que el clúster no contestaba ([VALIDATION](../../kafka-from-scratch/docs/VALIDATION.md)).
+Control: la suite `visor` de Kafka falla si el visor lo dice una sola vez con dos brokers en pie.

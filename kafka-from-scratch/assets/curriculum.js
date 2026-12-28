@@ -267,7 +267,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Build the client once', 'Construí el cliente una vez'),
         B('The supplied Java client exposes small, readable experiments. Its entire source is included. No Java installation is needed on your computer.', 'El cliente Java incluido permite ejecutar experimentos chicos y legibles. Viene con todo su código. No necesitás instalar Java en tu computadora.'),
         'docker compose build lab',
-        B('The image kafka-course-lab:3.5.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.5.0. La primera compilación descarga dependencias de Maven.'),
+        B('The image kafka-course-lab:3.6.0 is built. The first build downloads Maven dependencies.', 'Se construye kafka-course-lab:3.6.0. La primera compilación descarga dependencias de Maven.'),
       ),
       S(
         B('Start three nodes', 'Levantá tres nodos'),
@@ -4255,19 +4255,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Know who is connecting', 'Sabé quién se conecta'),
         [
           M(
-            'writer connects and authenticates with SASL, with a mechanism such as SCRAM or OAuth: now the cluster knows who is asking.',
-            'writer se conecta y se autentica con SASL, con un mecanismo como SCRAM u OAuth: ahora el clúster sabe quién pide.',
-            { go: ['User:writer', 'writer', 'authn', 'blue'], mark: ['authn'] },
+            'cashier, the application that takes the orders, connects and authenticates with SASL, with a mechanism such as SCRAM or OAuth: now the cluster knows who is asking.',
+            'cashier, la aplicación que toma los pedidos, se conecta y se autentica con SASL, con un mecanismo como SCRAM u OAuth: ahora el clúster sabe quién pide.',
+            { go: ['User:cashier', 'cashier', 'authn', 'blue'], mark: ['authn'] },
           ),
           M(
             'TLS is a separate layer: it encrypts the connection, and it can also authenticate a client by its certificate.',
             'TLS es otra capa: cifra la conexión, y también puede autenticar a un cliente por su certificado.',
-            { mark: ['writer'], at: [380, 330] },
+            { mark: ['cashier'], at: [380, 330] },
           ),
           M(
             'A password sent over a plaintext connection travels in clear: authenticating is not keeping secrets.',
             'Una contraseña enviada por una conexión sin cifrar viaja en claro: autenticarse no es guardar secretos.',
-            { go: [B('password', 'contraseña'), 'writer', 'authn', 'red'], add: [['text', 100, 199, B('in clear', 'en claro'), 12, 'red']] },
+            { go: [B('password', 'contraseña'), 'cashier', 'authn', 'red'], add: [['text', 100, 199, B('in clear', 'en claro'), 12, 'red']] },
           ),
         ],
         B('Authentication asks “who are you?”', 'La autenticación pregunta «¿quién sos?».'),
@@ -4276,14 +4276,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Grant the smallest useful permission', 'Otorgá el permiso mínimo útil'),
         [
           M(
-            'The ACL gives writer WRITE on the topic orders: the write is allowed.',
-            'La ACL le da WRITE sobre el tópico orders a writer: la escritura se permite.',
+            'The ACL gives cashier WRITE on the topic orders: its write is allowed.',
+            'La ACL le da a cashier WRITE sobre el tópico orders: su escritura se permite.',
             { go: ['WRITE', 'acl', 'topic', 'green'], mark: ['acltable'] },
           ),
           M(
-            'reader authenticates too, with a valid identity, but has only READ: its write is denied with TopicAuthorizationException.',
-            'reader también se autentica, con una identidad válida, pero solo tiene READ: su escritura se rechaza con TopicAuthorizationException.',
-            { go: ['User:reader', 'reader', 'acl', 'red'], add: [['cross', 582, 190], ['card', 20, 304, 370, 56, 'TopicAuthorizationException', B('reader is known, but may not write', 'reader es conocido, pero no puede escribir'), 'red']] },
+            'kitchen, the application that prepares the orders, has READ on the topic and on its consumer group: it can read them.',
+            'kitchen, la aplicación que prepara los pedidos, tiene READ sobre el tópico y sobre su consumer group: puede leerlos.',
+            { go: ['READ', 'topic', 'kitchen', 'purple'], show: [['card', 20, 304, 370, 56, B('read allowed', 'lectura permitida'), B('kitchen has READ on orders and on its group', 'kitchen tiene READ sobre orders y sobre su grupo'), 'green']], mark: ['acltable'] },
+          ),
+          M(
+            'But kitchen has no WRITE. If it tries to write an order, the broker rejects it with TopicAuthorizationException, although its password is right.',
+            'Pero kitchen no tiene WRITE. Si intenta escribir un pedido, el broker lo rechaza con TopicAuthorizationException, aunque su contraseña sea correcta.',
+            { go: ['WRITE', 'kitchen', 'acl', 'red'], add: [['cross', 582, 190], ['card', 20, 304, 370, 56, 'TopicAuthorizationException', B('kitchen is known, but may not write', 'kitchen es conocido, pero no puede escribir'), 'red']] },
           ),
           M(
             'Each permission names an operation on a resource: read a topic, write a topic, use a group. Give each principal the smallest set it needs.',
@@ -4315,7 +4320,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('In production, encrypt the connection, keep and change the passwords safely, and give each one only the permissions it uses.', 'En producción, cifrá la conexión, guardá y cambiá las contraseñas de forma segura, y dale a cada uno solo los permisos que usa.'),
       ),
     ],
-    B('Switch from a writer to a reader principal and try a write. Identity stays valid while permission changes.', 'Pasá de un principal escritor a uno lector e intentá escribir. La identidad sigue siendo válida, pero cambia el permiso.'),
+    B('Try the three requests: cashier writes, kitchen reads, kitchen writes. In the three the identity is valid; only the permission changes.', 'Probá los tres pedidos: cashier escribe, kitchen lee, kitchen escribe. En los tres la identidad es válida; lo único que cambia es el permiso.'),
     [
       Q(
         B('A client is authenticated. Does that guarantee it can write any topic?', 'Un cliente está autenticado. ¿Eso garantiza que pueda escribir cualquier tópico?'),
@@ -4347,24 +4352,28 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         'docker compose --profile security up -d --wait secure',
         B('The secure service is healthy. It uses authentication plus ACLs, without TLS in this isolated demo.', 'El servicio secure está saludable. Usa autenticación y ACL, sin TLS en esta demo aislada.'),
         V(
-          'Nothing changes: the sandbox is a separate broker, which the viewer does not read.',
-          'No cambia nada: el sandbox es un broker aparte, que el visor no lee.',
+          'Under the three brokers there is a new box, secure. It is another broker, not a part of the cluster, and it has no permissions yet.',
+          'Debajo de los tres brokers aparece un recuadro nuevo, secure. Es otro broker, no parte del clúster, y todavía no tiene permisos.',
         ),
       ),
       S(
         B('Apply least privilege', 'Aplicá mínimo privilegio'),
-        B('The admin creates a topic, grants a writer permission to write, and grants a reader permission to read.', 'El administrador crea un tópico, permite escribir al escritor y leer al lector.'),
+        B('The administrator creates a topic and gives each application only what it needs: cashier, which takes the orders, may write them; kitchen, which prepares them, may read them.', 'El administrador crea un tópico y le da a cada aplicación solo lo que necesita: cashier, que toma los pedidos, puede escribirlos; kitchen, que los prepara, puede leerlos.'),
         run('acl setup'),
-        B('ACLs created for User:writer and User:reader.', 'ACL creadas para User:writer y User:reader.'),
+        B('Three lines, one per permission: WRITE for User:cashier on the topic, and READ for User:kitchen on the topic and on its consumer group.', 'Tres líneas, una por permiso: WRITE para User:cashier sobre el tópico, y READ para User:kitchen sobre el tópico y sobre su consumer group.'),
+        V(
+          'The box secure lists the same three permissions: who, what it may do and on what. lab28-secured keeps 0 records.',
+          'El recuadro secure muestra los mismos tres permisos: quién, qué puede hacer y sobre qué. lab28-secured guarda 0 mensajes.',
+        ),
       ),
       S(
         B('Compare authorized and denied', 'Compará permitido y denegado'),
-        B('Try one write as each principal. A denied write is the expected result. The client disables producer idempotence for this test on purpose: an idempotent producer first requests a producer id, and that request is authorized by IDEMPOTENT_WRITE on the cluster or WRITE on some topic, so the reader would fail earlier with ClusterAuthorizationException instead of reaching the topic permission check.', 'Probá una escritura con cada principal. El rechazo de una es el resultado esperado. El cliente desactiva la idempotencia del productor en esta prueba a propósito: un productor idempotente primero pide un producer ID, y ese pedido se autoriza con IDEMPOTENT_WRITE sobre el clúster o WRITE sobre algún tópico, así que el lector fallaría antes con ClusterAuthorizationException en vez de llegar al control de permisos del tópico.'),
-        run('acl writer') + '\n' + run('acl reader'),
-        B('Writer succeeds. Reader gets TopicAuthorizationException. Valid credentials do not imply write permission.', 'Writer puede escribir. Reader recibe TopicAuthorizationException. Credenciales válidas no implican permiso de escritura.'),
+        B('cashier writes an order and kitchen reads it. Then kitchen tries to write one, and that last command has to fail. The client disables producer idempotence for this test on purpose: an idempotent producer first requests a producer id, and that request is authorized by IDEMPOTENT_WRITE on the cluster or WRITE on some topic, so kitchen would fail earlier with ClusterAuthorizationException instead of reaching the topic permission check.', 'cashier escribe un pedido y kitchen lo lee. Después kitchen intenta escribir uno, y ese último comando tiene que fallar. El cliente desactiva la idempotencia del productor en esta prueba a propósito: un productor idempotente primero pide un producer ID, y ese pedido se autoriza con IDEMPOTENT_WRITE sobre el clúster o WRITE sobre algún tópico, así que kitchen fallaría antes con ClusterAuthorizationException en vez de llegar al control de permisos del tópico.'),
+        run('acl write cashier') + '\n' + run('acl read kitchen') + '\n' + run('acl write kitchen'),
+        B('The write of cashier prints ACK. The read of kitchen prints order-42 and RECORDS 1. The write of kitchen ends with TopicAuthorizationException: its password is right, but it has no permission to write.', 'La escritura de cashier imprime ACK. La lectura de kitchen imprime order-42 y RECORDS 1. La escritura de kitchen termina con TopicAuthorizationException: su contraseña es correcta, pero no tiene permiso para escribir.'),
         V(
-          'Nothing changes either: lab28-secured lives in the sandbox, not in this cluster, and lab28 stays empty.',
-          'Tampoco cambia nada: lab28-secured vive en el sandbox, no en este clúster, y lab28 sigue vacío.',
+          'In the box secure, lab28-secured keeps 1 record, the one of cashier: the rejected write added nothing. lab28 stays empty, because it is in the other cluster.',
+          'En el recuadro secure, lab28-secured guarda 1 mensaje, el de cashier: la escritura rechazada no agregó nada. lab28 sigue vacío, porque está en el otro clúster.',
         ),
       ),
       S(
@@ -4372,6 +4381,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Release its resources. The main course cluster remains running.', 'Liberá sus recursos. El clúster principal sigue funcionando.'),
         'docker compose --profile security stop secure',
         B('The optional broker stops.', 'El broker opcional se detiene.'),
+        V('The box secure disappears; the three brokers stay the same.', 'El recuadro secure desaparece; los tres brokers siguen igual.'),
       ),
     ],
     'security',
@@ -5366,6 +5376,37 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         ],
         B('Spring saves you code; Kafka still works the same way.', 'Spring te ahorra código; Kafka sigue funcionando igual.'),
       ),
+      F(
+        B('Put Spring, Kafka Streams and Kafka Connect together', 'Juntá Spring, Kafka Streams y Kafka Connect'),
+        [
+          M(
+            'Spring is the base of your application, and the lab runs only this part: KafkaTemplate writes order-42 to orders.',
+            'Spring es la base de tu aplicación, y el laboratorio corre solo esta parte: KafkaTemplate escribe order-42 en orders.',
+            { go: ['order-42', 'write', 'orders'], mark: ['app'] },
+          ),
+          M(
+            'Kafka Connect is another process. You do not program it, you configure it: here a source connector copies a table of customers to a topic.',
+            'Kafka Connect es otro proceso. No lo programás, lo configurás: acá un source connector copia una tabla de clientes a un tópico.',
+            { go: ['Ana', 'db', 'connector', 'purple'], also: [['Ana', 'connector', 'customers', 'orange', 1]], mark: ['worker'] },
+          ),
+          M(
+            'Kafka Streams is a library: it runs inside your application. @EnableKafkaStreams turns it on, and a @Bean with the StreamsBuilder says what to do: here, join each order with its customer and add up.',
+            'Kafka Streams es una librería: corre adentro de tu aplicación. @EnableKafkaStreams la activa, y un @Bean con el StreamsBuilder dice qué hacer: acá, unir cada pedido con su cliente y sumar.',
+            { go: ['order-42', 'orders', [92, 230], 'purple'], also: [['Ana', 'customers', [222, 230], 'purple'], ['Ana → 300', 'streams', 'totals', 'orange', 1]], mark: ['streams'], at: 'streams' },
+          ),
+          M(
+            '@KafkaListener receives the total and, for example, sends an email. No piece calls another: they meet in the topics, so you can add Connect without touching the code.',
+            '@KafkaListener recibe el total y, por ejemplo, manda un correo. Ninguna pieza llama a otra: se encuentran en los tópicos, así que podés sumar Connect sin tocar el código.',
+            { go: ['Ana → 300', 'totals', 'listen', 'purple'], mark: ['customers', 'totals'] },
+          ),
+          M(
+            'What they do share is the format. The JsonConverter of Connect wraps each value in schema and payload, unless schemas.enable is false. And its records do not name a Java class: you tell the deserializer of Spring.',
+            'Lo que sí comparten es el formato. El JsonConverter de Connect envuelve cada valor en schema y payload, salvo que schemas.enable sea false. Y sus mensajes no nombran una clase de Java: se la decís vos al deserializer de Spring.',
+            { show: [['card', 300, 346, 440, 52, 'schemas.enable=false', 'spring.json.value.default.type=...', 'orange']], mark: ['connector', 'customers', 'streams'], look: ['connector', 'customers', 'streams'] },
+          ),
+        ],
+        B('To handle records one by one, Spring. To combine them or add them up, Kafka Streams. To bring data in or take it out, Kafka Connect.', 'Para atender los mensajes de a uno, Spring. Para combinarlos o sumarlos, Kafka Streams. Para traer datos o llevarlos, Kafka Connect.'),
+      ),
     ],
     B('Select each Java component to see its code. Switch between a broker acknowledgment and a completed listener.', 'Seleccioná cada componente Java para ver su código. Alterná entre confirmación del broker y retorno del listener.'),
     [
@@ -5473,6 +5514,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         'Una clave nombra de qué trata un evento, por ejemplo order-42; Kafka no la toma como un ID único, así que muchos mensajes pueden llevar la misma clave. Viaja adentro del mensaje, guardada como bytes en el log, y Kafka la usa en dos lugares. El partitioner por defecto calcula su hash para elegir la partición, así que todos los mensajes con la misma clave caen en la misma partición y ahí conservan su orden. La compaction guarda solo el último mensaje de cada clave. Los mensajes sin clave se reparten entre las particiones, sin orden entre ellos.',
       ),
       see: ['record', 'keys-order', 'compaction'],
+    },
+    {
+      question: B('If any application can read a topic, what are the permissions for?', 'Si a un tópico lo puede leer cualquier aplicación, ¿para qué están los permisos?'),
+      answer: B(
+        'They are two different things. That many can read means that the producer does not need to know them: a new reader is added without changing anything in the producer or in the other readers. That does not make all of them authorized. The orders carry names, addresses and amounts, and someone decides which applications may see them. With authorization turned on, adding a reader is creating its identity and giving it READ on the topic and on its consumer group. Without it, whoever reaches the cluster reads and writes everything.',
+        'Son dos cosas distintas. Que puedan leer muchos quiere decir que el productor no necesita conocerlos: se suma un lector nuevo sin cambiar nada en el productor ni en los demás lectores. Eso no los hace a todos autorizados. Los pedidos llevan nombres, direcciones e importes, y alguien decide qué aplicaciones los pueden ver. Con la autorización activada, sumar un lector es crear su identidad y darle READ sobre el tópico y sobre su consumer group. Sin ella, cualquiera que llegue al clúster lee y escribe todo.',
+      ),
+      see: ['security', 'consumer-groups'],
     },
     {
       question: B('Many records carry order-42. How do I know what each one is for?', 'Muchos mensajes llevan order-42. ¿Cómo sé para qué es cada uno?'),
@@ -5652,8 +5701,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'Para saber cuántas instancias de tu aplicación sirven de algo, qué la hace volver antes después de una caída, y qué hace con un mensaje que no puede leer.',
     ),
     security: B(
-      'So that each program reads and writes only what is its own, and nobody reads the orders on the way. Without this, whoever reaches the cluster can do anything in it.',
-      'Para que cada programa lea y escriba solo lo suyo, y nadie lea los pedidos en el camino. Sin esto, cualquiera que llegue al clúster puede hacer cualquier cosa.',
+      'So that each application reads and writes only the topics it has permission for: the kitchen may read the orders, not write them. And so that nobody can spy on them in transit. Without this, whoever gets in can do anything.',
+      'Para que cada aplicación lea y escriba solo en los tópicos para los que tiene permiso: la cocina puede leer los pedidos, no escribirlos. Y para que nadie los espíe en la red. Sin esto, quien entre puede hacer cualquier cosa.',
     ),
     operations: B(
       'To find out about a problem before the customer does, and to look for its cause instead of adding machines blindly.',
@@ -5802,8 +5851,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'El trabajo se reparte según las particiones de la entrada: acá tres particiones dan tres tareas, y poner más hilos no crea otras. Una copia siempre lista deja que otra instancia siga enseguida. Y si decidís saltear un mensaje malo, guardalo en algún lado.',
     ),
     security: B(
-      'Knowing who you are and knowing what you may do are two different checks. With the right password, the broker can still refuse your write. Give each program only the permissions it uses, and in production encrypt the connection with TLS.',
-      'Saber quién sos y saber qué te dejan hacer son dos controles distintos. Con la contraseña correcta, el broker igual te puede rechazar una escritura. Dale a cada programa solo los permisos que usa, y en producción cifrá la conexión con TLS.',
+      'Knowing who you are and knowing what you may do are two different checks. With the right password, the broker can still refuse your write. Give each application only the permissions it uses, and in production encrypt the connection with TLS.',
+      'Saber quién sos y saber qué te dejan hacer son dos controles distintos. Con la contraseña correcta, el broker igual te puede rechazar una escritura. Dale a cada aplicación solo los permisos que usa, y en producción cifrá la conexión con TLS.',
     ),
     operations: B(
       'Brokers that are up do not tell you that orders arrive. Measure what matters to the user: how long an order takes from end to end. And if the lag grows, look first for what is slow: more consumers do not fix a stuck database.',
@@ -6227,5 +6276,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.26.0', kit: '3.5.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.27.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

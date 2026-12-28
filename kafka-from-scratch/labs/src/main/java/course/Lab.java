@@ -41,7 +41,7 @@ public final class Lab {
             + " schema compatible|incompatible, connect-status, outbox create|crash|relay,"
             + " streams 24, paid 24, windows 26 [GRACE], window-seed 26, join-seed 25 [more],"
             + " joins 25, task-seed 27, tasks 27 THREADS, dlq N, send-errors 14, poison-seed 14, poison 14,"
-            + " acl setup|writer|reader, visor.\n"
+            + " acl setup, acl write|read cashier|kitchen, visor.\n"
             + "Run prepare only after stopping this lesson's consumers. It resets only that"
             + " lesson's topics.");
   }
@@ -95,7 +95,7 @@ public final class Lab {
         case "send-errors" -> Errors.sendErrors(number(args));
         case "poison-seed" -> Errors.poisonSeed(number(args));
         case "poison" -> Errors.poison(number(args));
-        case "acl" -> Security.acl(args[1]);
+        case "acl" -> Security.acl(args[1], arg(args, 2, ""));
         case "visor" -> Visor.run();
         default -> throw new IllegalArgumentException("Unknown command: " + cmd);
       }

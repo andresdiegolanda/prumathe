@@ -359,18 +359,18 @@ window.KAFKA_CODE = {
  "lab:acl": {
   "file": "labs/src/main/java/course/Security.java",
   "name": "acl",
-  "from": 50,
-  "to": 87,
+  "from": 57,
+  "to": 68,
   "lang": "java",
-  "text": "/**\n * setup: the admin creates the topic and grants WRITE to writer and READ to reader. writer and\n * reader: one write each as that principal; the reader's is expected to be denied.\n */\nstatic void acl(String mode) throws Exception {\n  if (mode.equals(\"setup\")) {\n    try (Admin a = Admin.create(secured(\"admin\"))) {\n      ensure(a, \"lab28-secured\", 1, (short) 1, Map.of());\n      a.createAcls(\n              List.of(\n                  allow(\"writer\", ResourceType.TOPIC, \"lab28-secured\", AclOperation.WRITE),\n                  allow(\n                      \"writer\",\n                      ResourceType.CLUSTER,\n                      \"kafka-cluster\",\n                      AclOperation.IDEMPOTENT_WRITE),\n                  allow(\"reader\", ResourceType.TOPIC, \"lab28-secured\", AclOperation.READ),\n                  allow(\"reader\", ResourceType.GROUP, \"lab28-readers\", AclOperation.READ)))\n          .all()\n          .get(30, TimeUnit.SECONDS);\n      System.out.println(\"Created writer WRITE and reader READ ACLs.\");\n    }\n  } else if (Set.of(\"writer\", \"reader\").contains(mode)) {\n    var p = producerProps(\"secure:9092\");\n    p.putAll(secured(mode));\n    // Idempotence is disabled here on purpose. An idempotent producer first asks for a\n    // producer id, and that request is authorized by IDEMPOTENT_WRITE on the cluster or by\n    // WRITE on some topic, so the reader would fail there with ClusterAuthorizationException.\n    // Without idempotence the denied test reaches the TOPIC permission check and shows\n    // TopicAuthorizationException, which is the point of the lesson.\n    p.put(\"enable.idempotence\", \"false\");\n    try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {\n      send(producer, \"lab28-secured\", null, null, \"order-42\", \"ACL test\");\n    }\n  } else {\n    throw new IllegalArgumentException(\"acl setup|writer|reader\");\n  }\n}"
+  "text": "/**\n * setup: the admin creates the topic, gives cashier permission to write to it and kitchen\n * permission to read it. write WHO and read WHO: one write, or one read, with that identity.\n */\nstatic void acl(String action, String who) throws Exception {\n  switch (action) {\n    case \"setup\" -> setup();\n    case \"write\" -> write(who);\n    case \"read\" -> read(who);\n    default -> throw new IllegalArgumentException(\"acl setup | write WHO | read WHO\");\n  }\n}"
  },
  "lab:visor": {
   "file": "labs/src/main/java/course/Visor.java",
   "name": "run",
   "from": 41,
-  "to": 69,
+  "to": 72,
   "lang": "java",
-  "text": "/**\n * Serves the viewer page and its state on one port, and reads the cluster every half second in a\n * thread of its own. It only reads, so the lab commands print the same with the viewer open.\n */\nstatic void run() throws Exception {\n  int port = Integer.parseInt(System.getenv().getOrDefault(\"VISOR_PORT\", \"18090\"));\n  // The reader of the cluster: Admin API calls and a consumer without a group.\n  ClusterWatch watch = new ClusterWatch(Kafka.BOOT);\n  // The JDK's own HTTP server: the page, its files and /api/state.\n  HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);\n  server.createContext(\"/\", Visor::handle);\n  server.setExecutor(Executors.newFixedThreadPool(4));\n  server.start();\n  CountDownLatch stop = new CountDownLatch(1);\n  Thread loop = new Thread(() -> poll(watch, stop), \"visor-poll\");\n  loop.setDaemon(true);\n  loop.start();\n  // On Ctrl+C or docker compose stop: stop the loop, the server and the reader, in that order.\n  Runtime.getRuntime()\n      .addShutdownHook(\n          new Thread(\n              () -> {\n                stop.countDown();\n                server.stop(0);\n                watch.close();\n              }));\n  System.out.println(\"VISOR http://localhost:\" + port + \"  (Ctrl+C or docker compose stop visor)\");\n  stop.await();\n}"
+  "text": "/**\n * Serves the viewer page and its state on one port, and reads the cluster every half second in a\n * thread of its own. It only reads, so the lab commands print the same with the viewer open.\n */\nstatic void run() throws Exception {\n  int port = Integer.parseInt(System.getenv().getOrDefault(\"VISOR_PORT\", \"18090\"));\n  // The reader of the cluster: Admin API calls and a consumer without a group.\n  ClusterWatch watch = new ClusterWatch(Kafka.BOOT);\n  // The separate broker of the security lesson, read apart while it is running.\n  SecureWatch secure = new SecureWatch();\n  secure.start();\n  // The JDK's own HTTP server: the page, its files and /api/state.\n  HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);\n  server.createContext(\"/\", Visor::handle);\n  server.setExecutor(Executors.newFixedThreadPool(4));\n  server.start();\n  CountDownLatch stop = new CountDownLatch(1);\n  Thread loop = new Thread(() -> poll(watch, secure, stop), \"visor-poll\");\n  loop.setDaemon(true);\n  loop.start();\n  // On Ctrl+C or docker compose stop: stop the loop, the server and the reader, in that order.\n  Runtime.getRuntime()\n      .addShutdownHook(\n          new Thread(\n              () -> {\n                stop.countDown();\n                server.stop(0);\n                watch.close();\n              }));\n  System.out.println(\"VISOR http://localhost:\" + port + \"  (Ctrl+C or docker compose stop visor)\");\n  stop.await();\n}"
  },
  "service:kafka1": {
   "file": "labs/compose.yaml",
@@ -398,21 +398,21 @@ window.KAFKA_CODE = {
   "from": 65,
   "to": 72,
   "lang": "yaml",
-  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.5.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
+  "text": "lab:\n  profiles: [tools]\n  build: .\n  image: kafka-course-lab:3.6.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  stdin_open: true\n  init: true"
  },
  "service:tests": {
   "file": "labs/compose.yaml",
   "from": 76,
   "to": 83,
   "lang": "yaml",
-  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.5.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
+  "text": "tests:\n  profiles: [tests]\n  build:\n    context: .\n    target: build\n  image: kafka-course-tests:3.6.0\n  entrypoint: [\"mvn\", \"-o\", \"-B\", \"test\"]\n  network_mode: none"
  },
  "service:worker": {
   "file": "labs/compose.yaml",
   "from": 87,
   "to": 96,
   "lang": "yaml",
-  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.5.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
+  "text": "worker:\n  profiles: [deploy]\n  image: kafka-course-lab:3.6.0\n  command: [\"watch\", \"33\", \"workers\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    CLIENT_ID: \"worker-{host}\"\n    GROUP_INSTANCE_ID: \"worker-{host}\"\n  init: true\n  stop_grace_period: 15s"
  },
  "service:kitchen": {
   "file": "labs/compose.yaml",
@@ -424,58 +424,58 @@ window.KAFKA_CODE = {
  "service:visor": {
   "file": "labs/compose.yaml",
   "from": 111,
-  "to": 119,
+  "to": 122,
   "lang": "yaml",
-  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.5.0\n  command: [\"visor\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
+  "text": "visor:\n  profiles: [visor]\n  build: .\n  image: kafka-course-lab:3.6.0\n  command: [\"visor\"]\n  # The name of a broker that is stopped does not resolve, and by default that takes some seconds, in\n  # which the viewer would read nothing.\n  dns_opt: [\"timeout:1\", \"attempts:1\"]\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18090:18090\"]\n  init: true"
  },
  "service:kafbat": {
   "file": "labs/compose.yaml",
-  "from": 124,
-  "to": 132,
+  "from": 127,
+  "to": 135,
   "lang": "yaml",
   "text": "kafbat:\n  profiles: [kafbat]\n  image: ghcr.io/kafbat/kafka-ui:v1.5.0@sha256:7cda86a33344160309fdb65146332e4da65db81a945614f2fe32e210803f6fd1\n  environment:\n    KAFKA_CLUSTERS_0_NAME: course\n    KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n    KAFKA_CLUSTERS_0_READONLY: \"true\"\n    JAVA_OPTS: -Xmx256m\n  ports: [\"127.0.0.1:18081:8080\"]"
  },
  "service:spring": {
   "file": "labs/compose.yaml",
-  "from": 134,
-  "to": 146,
+  "from": 137,
+  "to": 149,
   "lang": "yaml",
-  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.5.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
+  "text": "spring:\n  profiles: [spring]\n  build: ./spring\n  image: kafka-course-spring:3.6.0\n  environment:\n    BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092\n  ports: [\"127.0.0.1:18080:8080\"]\n  healthcheck:\n    test: [\"CMD\", \"java\", \"-cp\", \"/app\", \"HealthProbe\"]\n    interval: 5s\n    timeout: 5s\n    start_period: 40s\n    retries: 20"
  },
  "service:http": {
   "file": "labs/compose.yaml",
-  "from": 148,
-  "to": 153,
+  "from": 151,
+  "to": 156,
   "lang": "yaml",
   "text": "http:\n  profiles: [spring, connect]\n  image: curlimages/curl:8.12.1\n  volumes:\n    - ./spring/requests:/requests:ro\n    - ./connect/requests:/connect:ro"
  },
  "service:connect": {
   "file": "labs/compose.yaml",
-  "from": 155,
-  "to": 164,
+  "from": 158,
+  "to": 167,
   "lang": "yaml",
   "text": "connect:\n  profiles: [connect]\n  image: apache/kafka:4.4.0\n  user: \"0:0\"\n  entrypoint: [\"sh\", \"/course/connect/start.sh\"]\n  environment:\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n  volumes:\n    - ./connect:/course/connect:ro\n    - connect-data:/data"
  },
  "service:workers": {
   "file": "labs/compose.yaml",
-  "from": 168,
-  "to": 177,
+  "from": 171,
+  "to": 180,
   "lang": "yaml",
   "text": "workers:\n  profiles: [connect]\n  image: apache/kafka:4.4.0\n  user: \"0:0\"\n  entrypoint: [\"sh\", \"/course/connect/start-distributed.sh\"]\n  environment:\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n  volumes:\n    - ./connect:/course/connect:ro\n    - workers-data:/data"
  },
  "service:postgres": {
   "file": "labs/compose.yaml",
-  "from": 179,
-  "to": 191,
+  "from": 182,
+  "to": 194,
   "lang": "yaml",
   "text": "postgres:\n  profiles: [database]\n  image: postgres:17.4\n  environment:\n    POSTGRES_USER: course\n    POSTGRES_PASSWORD: course-demo-only\n    POSTGRES_DB: course\n  volumes: [\"postgres-data:/var/lib/postgresql/data\"]\n  healthcheck:\n    test: [\"CMD-SHELL\", \"pg_isready -U course -d course\"]\n    interval: 5s\n    timeout: 5s\n    retries: 20"
  },
  "service:secure": {
   "file": "labs/compose.yaml",
-  "from": 193,
-  "to": 231,
+  "from": 196,
+  "to": 234,
   "lang": "yaml",
-  "text": "secure:\n  <<: *broker\n  profiles: [security]\n  environment:\n    CLUSTER_ID: \"U2VjdXJlQ291cnNlMDAwMQ\"\n    KAFKA_NODE_ID: 1\n    KAFKA_PROCESS_ROLES: broker,controller\n    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@secure:9093\n    KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://secure:9092\n    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:SASL_PLAINTEXT,CONTROLLER:SASL_PLAINTEXT\n    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER\n    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL\n    KAFKA_SASL_ENABLED_MECHANISMS: PLAIN\n    KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN\n    KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN\n    KAFKA_LISTENER_NAME_INTERNAL_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\" user_admin=\"admin-demo\" user_writer=\"writer-demo\" user_reader=\"reader-demo\";'\n    KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\";'\n    KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer\n    KAFKA_SUPER_USERS: \"User:broker;User:admin\"\n    KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: \"false\"\n    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1\n    KAFKA_DEFAULT_REPLICATION_FACTOR: 1\n    KAFKA_MIN_INSYNC_REPLICAS: 1\n    KAFKA_AUTO_CREATE_TOPICS_ENABLE: \"false\"\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n    KAFKA_LOG_DIRS: /var/lib/kafka/data\n  volumes:\n    - secure-data:/var/lib/kafka/data\n    - ./security:/course/security:ro\n  healthcheck:\n    test: [\"CMD-SHELL\", \"/opt/kafka/bin/kafka-topics.sh --bootstrap-server secure:9092 --command-config /course/security/admin.properties --list >/dev/null 2>&1\"]\n    interval: 30s\n    timeout: 10s\n    start_period: 60s\n    start_interval: 5s\n    retries: 6"
+  "text": "secure:\n  <<: *broker\n  profiles: [security]\n  environment:\n    CLUSTER_ID: \"U2VjdXJlQ291cnNlMDAwMQ\"\n    KAFKA_NODE_ID: 1\n    KAFKA_PROCESS_ROLES: broker,controller\n    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@secure:9093\n    KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093\n    KAFKA_ADVERTISED_LISTENERS: INTERNAL://secure:9092\n    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:SASL_PLAINTEXT,CONTROLLER:SASL_PLAINTEXT\n    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER\n    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL\n    KAFKA_SASL_ENABLED_MECHANISMS: PLAIN\n    KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN\n    KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN\n    KAFKA_LISTENER_NAME_INTERNAL_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\" user_admin=\"admin-demo\" user_cashier=\"cashier-demo\" user_kitchen=\"kitchen-demo\";'\n    KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username=\"broker\" password=\"broker-demo\" user_broker=\"broker-demo\";'\n    KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer\n    KAFKA_SUPER_USERS: \"User:broker;User:admin\"\n    KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: \"false\"\n    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1\n    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1\n    KAFKA_DEFAULT_REPLICATION_FACTOR: 1\n    KAFKA_MIN_INSYNC_REPLICAS: 1\n    KAFKA_AUTO_CREATE_TOPICS_ENABLE: \"false\"\n    KAFKA_HEAP_OPTS: \"-Xms128m -Xmx384m\"\n    KAFKA_LOG_DIRS: /var/lib/kafka/data\n  volumes:\n    - secure-data:/var/lib/kafka/data\n    - ./security:/course/security:ro\n  healthcheck:\n    test: [\"CMD-SHELL\", \"/opt/kafka/bin/kafka-topics.sh --bootstrap-server secure:9092 --command-config /course/security/admin.properties --list >/dev/null 2>&1\"]\n    interval: 30s\n    timeout: 10s\n    start_period: 60s\n    start_interval: 5s\n    retries: 6"
  },
  "service:brokers": {
   "file": "labs/compose.yaml",

@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: los permisos a la vista, el visor con un broker caído, y Spring, Streams y Connect juntos (28/12)**: Kafka 2.27.0, kit 3.6.0. Cambio mediano. La lección 28 con cashier y kitchen, sus permisos en el visor, y la cuarta escena de la lección 35. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: para qué sirve cada lección, las ventanas desde cero, y por qué Kafka y no una base de datos (27/12)**: Kafka 2.26.0, kit 3.5.0. Cambio grande. La lección 26 rehecha en cuatro escenas, con los cinco pedidos de su laboratorio y un grace period que se puede cambiar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: adónde mirar en cada paso, el repartition topic, Kafka Connect con su nombre y filter() en el laboratorio (27/12)**: Kafka 2.25.0, kit 3.4.0. Cambio grande. La luz y el puntero, la lección 25 animada, la comparación con SQL y una base relacional, el panorama general que dice qué es físicamente cada caja, y los términos del examen en inglés en el visor. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **El número de la lección a la vista, en los ocho cursos, y la guía de estilo con su control (27/12)**: cambio mediano. Lo que le falta a cada curso quedó en su card, y [`scripts/check.mjs`](scripts/check.mjs) lo compara. **Andrés**
