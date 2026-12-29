@@ -1,6 +1,7 @@
 /* Static validation of the course: curriculum shape and bilingual completeness, every diagram in
    every language and skin, the Murmur2 vectors, local links in the generated pages, the lab ZIP,
    lab command coverage against the Java client, version consistency and the no-dash rule. */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -507,6 +508,16 @@ for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'refe
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
+
+// The posters: the two PDFs are the ones that scripts/posters.mjs writes as it is now, with their nine
+// pages, and the course links them.
+const posterMark = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'scripts/posters.mjs'), 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 12);
+for (const lang of ['en', 'es']) {
+  const pdf = fs.readFileSync(path.join(root, 'posters', `kafka-posters-${lang}.pdf`), 'latin1');
+  assert.ok(pdf.startsWith('%PDF-') && (pdf.match(/\/Type \/Page\b(?!s)/g) || []).length === 9, 'posters ' + lang + ': not a PDF of nine pages');
+  assert.ok(pdf.includes(posterMark), 'posters ' + lang + ': scripts/posters.mjs changed after the PDF; run node scripts/posters.mjs');
+}
+assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('posters/kafka-posters-${l}.pdf'), 'the course links the posters');
 
 // The discussion of each lesson: configuration present, pages load it, the CSP allows giscus.
 const forum = ctx.window.KAFKA_FORUM;

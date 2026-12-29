@@ -137,7 +137,9 @@ for (const course of courses) {
 
 // One _headers file for the whole site: the home rules plus the download rule of every course.
 const headers = fs.readFileSync(path.join(site, '_headers'), 'utf8').trimEnd();
-const downloads = courses.map((c) => `\n\n/${c}/downloads/*\n  Content-Disposition: attachment`).join('');
+const downloads = courses
+  .flatMap((c) => ['downloads', 'posters'].filter((d) => d === 'downloads' || fs.existsSync(path.join(dist, c, d))).map((d) => `\n\n/${c}/${d}/*\n  Content-Disposition: attachment`))
+  .join('');
 fs.writeFileSync(path.join(dist, '_headers'), headers.replace(/\n\n\/downloads\/\*\n  Content-Disposition: attachment$/, '') + downloads + '\n');
 
 // robots.txt and sitemap.xml: every page may be read, and the sitemap lists every page of the

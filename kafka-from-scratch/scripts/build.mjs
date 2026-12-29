@@ -338,7 +338,7 @@ fs.writeFileSync(
 /** dist/ is the static site as Cloudflare Pages serves it. */
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
-for (const entry of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'big-picture.html', 'streams-picture.html', 'patterns.html', 'assets', 'lessons', 'downloads', '_headers', '404.html']) {
+for (const entry of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'big-picture.html', 'streams-picture.html', 'patterns.html', 'assets', 'lessons', 'downloads', 'posters', '_headers', '404.html']) {
   if (fs.existsSync(path.join(root, entry))) {
     fs.cpSync(path.join(root, entry), path.join(dist, entry), { recursive: true });
   }

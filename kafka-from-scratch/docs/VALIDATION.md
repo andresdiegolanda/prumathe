@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.32.0, 29 December 2026 / 2.32.0, 29 de diciembre de 2026
+
+**What changes.** Nine posters to print, in A2 or A3, in English and in Spanish, linked from the home page and from Go deeper. The kit does not change.
+
+**Checked.** `scripts/posters.mjs` measures every text of the 18 pages in Chrome: none is wider than its box, leaves the page, covers another or is under 10 mm, but the legend of the colors. The 18 pages were looked at one by one. Each PDF has nine pages of 594 by 420 mm, with its fonts inside. Defaults and rules are those of the lessons; the compatibility modes were compared again with the documentation of the schema registry of Confluent, and the operations of Kafka Streams that repartition, with its guide for 4.4. `npm run check` fails if the PDFs are not the ones the script writes, or have no link.
+
+**Not run.** A print on paper; the Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** Nueve pósters para imprimir, en A2 o A3, en español y en inglés, con su enlace en la portada y en Profundizá. El kit no cambia.
+
+**Controlado.** `scripts/posters.mjs` mide en Chrome cada texto de las 18 hojas: ninguno es más ancho que su caja, se sale de la hoja, tapa a otro o tiene menos de 10 mm, salvo la referencia de los colores. Las 18 hojas se miraron una por una. Cada PDF tiene nueve hojas de 594 por 420 mm, con sus tipografías adentro. Los valores por defecto y las reglas son los de las lecciones; los modos de compatibilidad se compararon otra vez con la documentación del schema registry de Confluent, y las operaciones de Kafka Streams que reparticionan, con su guía de 4.4. `npm run check` falla si los PDF no son los que escribe el script, o si no tienen enlace.
+
+**No ejecutado.** Una impresión en papel; las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.31.0, 29 December 2026 / 2.31.0, 29 de diciembre de 2026
 
 **What changes.** Each line of a command has a comment over it that says what it is for. The questions of a lab step are apart, numbered, each one with its answer closed: 14 questions in six steps; the six of step 6 of lab 34 and the ones of labs 18 and 23 had no answer. In lesson 31, each script says what it is for, and its detail adds the methods of Admin that do the same, an example and its code. The glossary has SMT. The kit does not change.
