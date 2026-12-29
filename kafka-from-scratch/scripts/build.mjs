@@ -138,7 +138,14 @@ for (const lang of ['en', 'es']) {
     const D = about.database;
     text += `${D.title[lang]}\n${[...D.one, ...D.many].map((x) => x[lang]).join('\n')}\n${D.rows.map((r) => `- ${r[0][lang]}. ${D.headers[1][lang]}: ${r[1][lang]} ${D.headers[2][lang]}: ${r[2][lang]}`).join('\n')}\n${D.after[lang]}\n→ ${D.rule[lang]}\n\n`;
   }
+  const spaces = () => {
+    const S = about.spaces, M = S.map, name = (k) => M[k].name[lang], some = (k) => M[k].items.map((x) => x[lang]).join('; ');
+    const both = [['kafka'], ['database'], ['queue'], ['kafka', 'database', 'kafkaDatabase'], ['kafka', 'queue', 'kafkaQueue'], ['database', 'queue', 'databaseQueue'], ['kafka', 'database', 'queue', 'all'], ['none']];
+    const map = both.map((k) => `- ${(k.length > 1 ? k.slice(0, -1) : k).map(name).join(' + ')}: ${some(k.at(-1))}`).join('\n');
+    return `${S.title[lang]}\n${S.text.map((x) => x[lang]).join('\n')}\n${map}\n${S.mapNote[lang]}\n${S.after.map((x) => x[lang]).join('\n')}\n${S.rows.map((r) => `- ${r[0][lang]}. ${S.headers[1][lang]}: ${r[1][lang]} ${S.headers[2][lang]}: ${r[2][lang]}`).join('\n')}\n→ ${S.rule[lang]}\n\n`;
+  };
   for (const part of [about.what, about.origin]) {
+    if (part === about.origin) text += spaces();
     text += `${part.title[lang]}\n${part.text.map((x) => x[lang]).join('\n')}\n`;
     if (part.rule) text += `→ ${part.rule[lang]}\n`;
     if (part.timeline)

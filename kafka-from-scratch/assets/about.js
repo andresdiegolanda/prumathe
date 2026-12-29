@@ -6,7 +6,7 @@
 window.KAFKA_ABOUT = (() => {
   const B = (en, es) => ({ en, es });
   return {
-    eyebrow: B('A SEVEN MINUTE READ', 'SIETE MINUTOS DE LECTURA'),
+    eyebrow: B('AN EIGHT MINUTE READ', 'OCHO MINUTOS DE LECTURA'),
     title: B('What Kafka is', 'Qué es Kafka'),
     lead: B(
       'What it is, where it came from, where it fits and where it does not. Read it once; the lessons do the rest.',
@@ -63,6 +63,54 @@ window.KAFKA_ABOUT = (() => {
         'The model from lesson 02. Select a shape to inspect it; the arrows read, the log keeps.',
         'El modelo de la lección 02. Seleccioná una figura para inspeccionarla; las flechas leen, el log conserva.',
       ),
+    },
+    // Two drawings that assets/app.js makes from these texts: which tool solves which problem, and what each
+    // one keeps of the same order as time goes by.
+    spaces: {
+      title: B('Three tools, three kinds of problem', 'Tres herramientas, tres clases de problema'),
+      text: [
+        B(
+          'Kafka, a database and a message queue all receive data and hand it over later, and that is why they get mixed up. They solve different problems. In the drawing, each problem is inside the tool that solves it well; where two areas cross, either of them will do.',
+          'Kafka, una base de datos y una cola de mensajes reciben datos y los entregan después, y por eso se confunden. Resuelven problemas distintos. En el dibujo, cada problema está adentro de la herramienta que lo resuelve bien; donde dos zonas se cruzan, sirve cualquiera de las dos.',
+        ),
+      ],
+      map: {
+        kafka: { name: B('KAFKA', 'KAFKA'), items: [B('many systems need the same fact', 'muchos sistemas necesitan el mismo hecho'), B('read the past again', 'volver a leer el pasado'), B('data that never stops arriving', 'datos que no paran de llegar'), B('each order, step by step and in order', 'cada pedido, paso a paso y en orden')] },
+        database: { name: B('A DATABASE', 'UNA BASE DE DATOS'), items: [B('how is order 42 now?', '¿cómo está ahora el pedido 42?'), B('search, cross data, report', 'buscar, cruzar datos, informar'), B('never sell a seat twice', 'no vender dos veces un asiento')] },
+        queue: { name: B('A MESSAGE QUEUE', 'UNA COLA DE MENSAJES'), items: [B('a job that goes away once done', 'una tarea que se va cuando está hecha'), B('the urgent one goes first', 'la urgente va primero'), B('in ten minutes, not now', 'en diez minutos, no ahora')] },
+        kafkaDatabase: { items: [B('keep all that happened', 'guardar todo lo que pasó'), B('hear of each change', 'enterarse de cada cambio')] },
+        kafkaQueue: { items: [B('share out the work', 'repartir el trabajo'), B('take in a sudden peak', 'aguantar un pico')] },
+        databaseQueue: { items: [B('a few pending jobs, in a table', 'unas pocas tareas pendientes, en una tabla')] },
+        all: { items: [B('take a little data to another program', 'llevar pocos datos a otro programa')] },
+        none: { name: B('NONE OF THE THREE', 'NINGUNA DE LAS TRES'), items: [B('an answer right now: an API', 'una respuesta ya mismo: una API'), B('a large file: object storage', 'un archivo grande: object storage')] },
+      },
+      mapNote: B(
+        'Which problem each tool solves well. In the middle, with little data, the best one is the one you already have.',
+        'Qué problema resuelve bien cada herramienta. En el medio, con pocos datos, la mejor es la que ya tenés.',
+      ),
+      after: [
+        B(
+          'The other difference shows over time. The same order leaves something in each of the three, and each one keeps it for a different while: the queue, the job, until someone does it; Kafka, what happened, for as long as you decide; the database, how the order is now, with each state over the one before.',
+          'La otra diferencia se ve con el tiempo. El mismo pedido deja algo en cada una de las tres, y cada una lo guarda un rato distinto: la cola, la tarea, hasta que alguien la hace; Kafka, lo que pasó, durante el tiempo que decidas; la base, cómo está el pedido ahora, con cada estado encima del anterior.',
+        ),
+      ],
+      life: {
+        ticks: [B('10:00', '10:00'), B('10:01', '10:01'), B('10:05', '10:05'), B('23:00', '23:00'), B('day 3', 'día 3'), B('day 7', 'día 7'), B('a year', 'un año')],
+        queue: { name: B('Queue', 'Cola'), what: B('the job', 'la tarea'), bar: B('print the ticket', 'imprimir'), end: B('done: it is deleted', 'hecha: se borra') },
+        kafka: { name: B('Kafka', 'Kafka'), what: B('what happened', 'lo que pasó'), bar: B('order 42: placed, ready, delivered', 'pedido 42: recibido, listo, entregado'), end: B('deleted at 7 days, or never', 'se borra a los 7 días, o nunca'), reads: [B('kitchen', 'cocina'), B('billing', 'facturación'), B('reports', 'informes'), B('a new system', 'un sistema nuevo')] },
+        database: { name: B('Database', 'Base'), what: B('how it is now', 'cómo está ahora'), states: [B('placed', 'recibido'), B('ready', 'listo'), B('delivered', 'entregado')] },
+      },
+      lifeNote: B(
+        'What each one keeps of order 42 as time goes by. The time is not to scale. The arrows are reads: in Kafka, each system reads when it wants, and the one that arrives on day 3 also sees it all.',
+        'Qué guarda cada una del pedido 42 a medida que pasa el tiempo. El tiempo no está a escala. Las flechas son lecturas: en Kafka cada sistema lee cuando quiere, y el que llega el día 3 también ve todo.',
+      ),
+      headers: [B('The tool', 'La herramienta'), B('Reach for it when', 'Usala cuando'), B('It is not for', 'No es para')],
+      rows: [
+        [B('Kafka', 'Kafka'), B('What happened matters to several systems, now or later, and each one reads it at its own pace.', 'Lo que pasó les importa a varios sistemas, ahora o después, y cada uno lo lee a su ritmo.'), B('Looking for one order, letting an urgent one through, or answering on the spot.', 'Buscar un pedido, dejar pasar uno urgente o contestar en el momento.')],
+        [B('A database', 'Una base de datos'), B('You need to know how things are now, to search among them, and to keep a rule while many write.', 'Necesitás saber cómo están las cosas ahora, buscar entre ellas y que se cumpla una regla mientras muchos escriben.'), B('Telling twenty systems about each change: each one would have to keep asking.', 'Avisarles a veinte sistemas de cada cambio: cada uno tendría que preguntar a cada rato.')],
+        [B('A message queue', 'Una cola de mensajes'), B('There is a job to do, whichever program is free takes it, and once done nobody needs it again.', 'Hay una tarea para hacer, la toma el programa que esté libre y, una vez hecha, nadie la necesita más.'), B('A second system that wants the same messages, or reading the ones of yesterday again.', 'Un segundo sistema que quiere los mismos mensajes, o volver a leer los de ayer.')],
+      ],
+      rule: B('Kafka: what happened. A database: how things are. A queue: what is left to do.', 'Kafka: qué pasó. Una base de datos: cómo están las cosas. Una cola: qué falta hacer.'),
     },
     origin: {
       title: B('Where it came from', 'De dónde salió'),

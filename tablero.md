@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: qué problema resuelve cada herramienta, y veinte pósters (29/12)**: Kafka 2.33.0, kit sin cambios. Cambio mediano. Dos dibujos y una tabla en «Qué es Kafka», once pósters nuevos y siete completados. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: nueve pósters para imprimir (29/12)**: Kafka 2.32.0, kit sin cambios. Cambio mediano. El panorama y sus partes en A2 o A3, en los dos idiomas. Cómo se hacen está en [`docs/TEACHING.md`](kafka-from-scratch/docs/TEACHING.md), y el detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: un comentario por comando, preguntas con su respuesta y los scripts por dentro (29/12)**: Kafka 2.31.0, kit sin cambios. Cambio mediano. Los 178 pasos de los laboratorios, las 14 preguntas de seis pasos, la lección 31 y SMT en el glosario. Las reglas están en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md). Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: los patrones (29/12)**: Kafka 2.30.0, kit sin cambios. Cambio grande. Diez patrones en una página, con el motor del panorama, desde la portada y desde cada lección. Cómo se cuentan está en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md). Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**

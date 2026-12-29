@@ -2827,6 +2827,20 @@ html[data-theme='reading'] .home-footnote {
 .about-model .diagram svg {
   height: auto;
 }
+/* A drawing that needs its width to be read: on a phone it scrolls inside its frame. */
+.about-wide {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  padding: 10px;
+}
+.about-wide svg {
+  display: block;
+  width: 100%;
+  min-width: 42rem;
+  height: auto;
+}
 .about-timeline svg {
   width: 100%;
   height: auto;

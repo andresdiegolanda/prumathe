@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.33.0, 29 December 2026 / 2.33.0, 29 de diciembre de 2026
+
+**What changes.** The “What Kafka is” page has a section on the problems that Kafka, a database and a message queue solve, with two drawings and a table: the areas of the three tools, with what each one solves well, what two of them do and what none does; and what each one keeps of the same order as time goes by. The posters go from nine to twenty: the record, the producer inside, the poll loop, what is beyond Kafka, Connect running, joins and time, Streams running, testing, metrics, security and administration, and the default values. The producer, the log, replication, the consumer group, delivery, Kafka Connect and schemas gain what they lacked. The kit does not change.
+
+**Checked.** `scripts/posters.mjs` measured every text of the 40 pages in Chrome, with the limits of 2.32.0, and the new and changed pages were looked at one by one. The defaults are those of the lessons. Pausing and stopping a connector, and `exactly.once.source.support`, were read in the documentation of Kafka Connect; the other names that no lesson uses come from a bank of questions already checked against the documentation of Apache Kafka 4.3.1, and were not read again. The two drawings, in the two languages, the four skins and two widths, 1366 and 390 px: no text over another nor out of the drawing, and each problem whole inside its area. `npm run check` passes.
+
+**Not run.** A print on paper; the Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** La página «Qué es Kafka» tiene una sección sobre los problemas que resuelven Kafka, una base de datos y una cola de mensajes, con dos dibujos y una tabla: las zonas de las tres herramientas, con lo que cada una resuelve bien, lo que hacen dos de ellas y lo que no hace ninguna; y qué guarda cada una del mismo pedido a medida que pasa el tiempo. Los pósters pasan de nueve a veinte: el mensaje, el productor por adentro, el bucle de poll(), lo que queda fuera de Kafka, Connect en marcha, los joins y el tiempo, Streams en marcha, las pruebas, las métricas, la seguridad y la administración, y los valores por defecto. El productor, el log, la replicación, el consumer group, la entrega, Kafka Connect y los schemas suman lo que les faltaba. El kit no cambia.
+
+**Controlado.** `scripts/posters.mjs` midió en Chrome cada texto de las 40 hojas, con los límites de la 2.32.0, y las hojas nuevas y las cambiadas se miraron una por una. Los valores por defecto son los de las lecciones. Pausar y detener un connector, y `exactly.once.source.support`, se leyeron en la documentación de Kafka Connect; los demás nombres que ninguna lección usa salen de un banco de preguntas ya contrastado con la documentación de Apache Kafka 4.3.1, y no se volvieron a leer. Los dos dibujos, en los dos idiomas, las cuatro apariencias y dos anchos, 1366 y 390 px: ningún texto encima de otro ni fuera del dibujo, y cada problema entero adentro de su zona. `npm run check` pasa.
+
+**No ejecutado.** Una impresión en papel; las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.32.0, 29 December 2026 / 2.32.0, 29 de diciembre de 2026
 
 **What changes.** Nine posters to print, in A2 or A3, in English and in Spanish, linked from the home page and from Go deeper. The kit does not change.

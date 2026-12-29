@@ -416,6 +416,8 @@ function walkAbout(node, where) {
 walkAbout(about, 'about');
 assert.equal(about.origin.timeline.length, 6);
 assert.equal(about.misfits.headers.length, 3);
+assert.ok(about.spaces.headers.length === 3 && about.spaces.rows.every((r) => r.length === 3) && about.spaces.life.ticks.length === 7 && about.spaces.life.kafka.reads.length === 4 && about.spaces.life.database.states.length === 3, 'about: the drawings of the three tools');
+assert.equal(Object.keys(about.spaces.map).sort().join(), 'all,database,databaseQueue,kafka,kafkaDatabase,kafkaQueue,none,queue', 'about: the areas of the three tools');
 assert.ok(about.database.headers.length === 3 && about.database.rows.every((r) => r.length === 3), 'about: a table has three columns');
 for (const theme of visuals.themes) for (const lang of ['en', 'es']) for (const step of [0, 1]) assert.ok(!/undefined|NaN/.test(visuals.render('why-kafka', step, {}, lang, theme).svg));
 for (const [name, url] of about.sources.items) assert.ok(name && /^https:\/\//.test(url), 'about source ' + name);
@@ -509,12 +511,12 @@ for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'refe
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
 
-// The posters: the two PDFs are the ones that scripts/posters.mjs writes as it is now, with their nine
+// The posters: the two PDFs are the ones that scripts/posters.mjs writes as it is now, with their twenty
 // pages, and the course links them.
 const posterMark = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'scripts/posters.mjs'), 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 12);
 for (const lang of ['en', 'es']) {
   const pdf = fs.readFileSync(path.join(root, 'posters', `kafka-posters-${lang}.pdf`), 'latin1');
-  assert.ok(pdf.startsWith('%PDF-') && (pdf.match(/\/Type \/Page\b(?!s)/g) || []).length === 9, 'posters ' + lang + ': not a PDF of nine pages');
+  assert.ok(pdf.startsWith('%PDF-') && (pdf.match(/\/Type \/Page\b(?!s)/g) || []).length === 20, 'posters ' + lang + ': not a PDF of twenty pages');
   assert.ok(pdf.includes(posterMark), 'posters ' + lang + ': scripts/posters.mjs changed after the PDF; run node scripts/posters.mjs');
 }
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('posters/kafka-posters-${l}.pdf'), 'the course links the posters');

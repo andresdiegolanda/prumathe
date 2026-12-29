@@ -1,12 +1,14 @@
-/* The posters of the course: nine A2 pages, one PDF for each language, to print in A2 or, with the
+/* The posters of the course: twenty A2 pages, one PDF for each language, to print in A2 or, with the
    same proportions, in A3. node scripts/posters.mjs measures every text and writes
    posters/kafka-posters-en.pdf and posters/kafka-posters-es.pdf; a file name after it, such as
    --shots ../tmp/posters, also saves a picture of each page there.
-   The colors are the ones of the course and mean the same in the nine: orange writes, green stores,
+   The colors are the ones of the course and mean the same in all of them: orange writes, green stores,
    blue coordinates, purple reads, red fails; yellow is what is outside Kafka. What the posters say
    is what the lessons say, in fewer words, for reading from a bed: no text under 10 mm but the legend.
-   Texts are written in English where they are drawn, and ES has their Spanish; the terms of the exam
-   stay in English. It needs puppeteer-core and Chrome, like scripts/test-visual.mjs of the root, and
+   Texts are written in English where they are drawn, and ES has their Spanish, or both are together,
+   as 'English¦Spanish'; the terms of the exam stay in English. mark() names the part of a page that
+   shows one concept: --pages <folder> writes there each page as a picture and posters.js, with
+   the place of every concept, so that a site of questions can show the answer on its poster. It needs puppeteer-core and Chrome, like scripts/test-visual.mjs of the root, and
    the fonts Bahnschrift and Cascadia Mono of Windows. The title of each PDF has a mark of this file:
    check.mjs fails while the PDFs are not the ones this file writes. */
 import crypto from 'node:crypto';
@@ -16,7 +18,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const file = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(file), '..');
-const mark = crypto.createHash('sha256').update(fs.readFileSync(file, 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 12);
+const sha = crypto.createHash('sha256').update(fs.readFileSync(file, 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 12);
 
 // The Spanish of each text. A text with no Spanish has to be a term, a name or a number of SAME.
 const ES = {
@@ -126,15 +128,12 @@ const ES = {
   "7 days": "7 días",
   "−1: no limit": "−1: sin límite",
   "Only **closed** segments are deleted": "Solo se borran segments **cerrados**",
-  "keeps the latest of each key": "guarda lo último de cada clave",
   "deletes the key,": "borra la clave,",
   "gone after 1 day": "se va en 1 día",
   "Offsets do not change: there are gaps": "Los offsets no cambian: quedan huecos",
-  "For tables: `__consumer_offsets`, changelogs": "Para tablas: `__consumer_offsets`, changelogs",
-  "Three brokers, three replicas": "Tres brokers, tres réplicas",
+  "Three replicas need three brokers": "Tres réplicas piden tres brokers",
   leader: "líder",
   "takes every write, and the reads by default": "recibe las escrituras y, por defecto, las lecturas",
-  "copies the leader": "copia al líder",
   "the leader and the followers that keep up": "el líder y los followers que están al día",
   "All up": "Los tres",
   "One down": "Cayó uno",
@@ -142,10 +141,7 @@ const ES = {
   "writes OK": "escribir OK",
   "reads OK": "leer OK",
   "NO writes": "NO escribir",
-  "KRaft controllers": "Controladores KRaft",
-  "a quorum: **3** stand 1 failure, **5** stand 2. No ZooKeeper.": "un quórum: **3** aguantan 1 caída, **5** aguantan 2. Sin ZooKeeper.",
   Careful: "Ojo",
-  "`min.insync.replicas` default: **1**": "`min.insync.replicas` default: **1**",
   Topic: "Tópico",
   "Member A": "Miembro A",
   "Member B": "Miembro B",
@@ -163,7 +159,6 @@ const ES = {
   "Is it making progress?": "¿Avanza?",
   "If either one runs out: rebalance": "Si se vence alguno: rebalance",
   "the partitions go to the other members": "las particiones pasan a los demás",
-  "used only if there is no valid offset": "solo si no hay un offset válido",
   process: "procesar",
   "may LOSE": "puede PERDER",
   "may REPEAT": "puede REPETIR",
@@ -247,11 +242,16 @@ const ES = {
   "1 partition = 1 **task**": "1 partición = 1 **tarea**"
 };
 const SAME = /^(?:[\d\s\-−+=.%()ABCDPXo∅]+|`?[\w.]+`?(?:=\w+`?)?|kafka\d|segment \d|order-42|\d+ (?:s|min|GiB|bytes?)|C = commit · A = abort|3 · 2 · all|(?:PID|seq|ISR) \d|∅ = tombstone:|send\(.*\)|\w+\(\)|murmur2\(key\)|`delivery\.timeout\.ms` \*\*2 min\*\*|`auto\.offset\.reset`: `latest`|subject: `orders-value`|replication factor \*\*3\*\* .*|ISR: in-sync replicas|(?:AT MOST|AT LEAST|EXACTLY) ONCE|P\d (?:líder|follower)|committed offset = 3|lag = 6 − 3 = 3|high watermark: 8|sendOffsets…|coordinator:|(?:source|Sink) connector|Schema Registry|schema ID|State store|Group coordinator|Connect worker|Kafka (?:Connect|Streams))$/;
-let lang = 'en', posters = [];
+// Terms, commands and values that are the same in Spanish, and any text that is only names of the code.
+const TERMS = new Set(["seat-12", "{ sold, 40 }", "10:42:07", "32 MB", "commitSync · commitAsync", "subscribe · assign", "2 `--reset-offsets --to-earliest`", "CDC: Debezium", "Dead letter topic", "PUT /connectors/x/config", "GET /connectors/x/status", "POST …/tasks/0/restart", "pause · stop", "sink: `__consumer_offsets`", "KStream + KStream", "KStream + KTable", "KStream + GlobalKTable", "Co-partitioning", "stream time", "Stream time", "build() → Topology", "kafka-topics", "kafka-configs", "kafka-consumer-groups", "kafka-acls", "kafka-console-consumer", "--from-beginning", "5 ms", "16 KB", "1 MB", "500 ms", "Range, Coop.", "10 MB", "Network · Timeout"]);
+const CODE = /^(?:`[^`]+`|[\s\d:,·↑*]|repartition)+$/;
+let lang = 'en', posters = [], titles = [];
+const concepts = {};
 const missing = new Set();
 function say(s) {
+  if (s && s.includes('¦')) return s.split('¦')[lang === 'en' ? 0 : 1];
   if (!s || lang === 'en' || s in ES) return !s || lang === 'en' ? s : ES[s];
-  if (!SAME.test(s) && !Object.values(ES).includes(s)) missing.add(s);
+  if (!SAME.test(s) && !TERMS.has(s) && !CODE.test(s) && !Object.values(ES).includes(s)) missing.add(s);
   return s;
 }
 
@@ -291,7 +291,23 @@ const badge = (x, y, s, fill, r = 8) => `<circle cx="${x}" cy="${y}" r="${r}" fi
 const cross = (x, y, k = 6, sw = 3) => `<path d="M${x - k} ${y - k}L${x + k} ${y + k}M${x + k} ${y - k}L${x - k} ${y + k}" stroke="${C.fail}" stroke-width="${sw}" stroke-linecap="round"/>`;
 const bolt = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M4 -13L-7 2L0 2L-4 13L8 -3L1 -3Z" fill="${C.fail}"/>`;
 
+/* a coloured box with its title and its lines, from the left */
+function panel(id, key, x, y, w, h, title, lines, o = {}) {
+  const ts = o.ts || 14, ls = o.ls || 11, step = ls * (o.tight ? 1.25 : 1.4), n = lines.length;
+  const total = ts * 0.74 + n * step, top = y + (h - total) / 2 - (o.tight ? 0 : 0.6);
+  mark(id, x, y, w, h, title);
+  return R(x, y, w, h, L[key], { r: 7, s: C[key], sw: 2.2 }) + T(x + 9, top + ts * 0.74, title, ts, key === 'out' ? C.ink : C[key], { w: 700, max: w - 15 })
+    + lines.map((l, i) => T(x + 9, top + ts * 0.74 + (i + 1) * step + 0.6, l, ls, C.ink, { max: w - 15 })).join('');
+}
+/* the part of the page being drawn that shows a concept */
+function mark(id, x, y, w, h, name) {
+  if (lang !== 'en') return;
+  if (concepts[id]) throw new Error('two concepts named ' + id);
+  const [en, es = en] = name.replace(/[`*]/g, '').split('¦');
+  concepts[id] = [posters.length + 1, x, y, w, h, en, es];
+}
 function poster(title, sub, color, remember, body) {
+  titles.push(say(title));
   const n = posters.length + 1, ink = color === C.out ? C.ink : C.white;
   const legend = [['write', 'writes'], ['store', 'stores'], ['coord', 'coordinates'], ['read', 'reads'], ['fail', 'fails'], ['out', 'outside']];
   posters.push(`<section><svg viewBox="0 0 594 420" xmlns="http://www.w3.org/2000/svg">${R(12, 12, 570, 46, color, { r: 8 })}<circle cx="37" cy="35" r="17" fill="${ink}"/>${T(37, 43.5, n, 24, color, { a: 'middle', w: 700 })}${T(62, 46, title, 30, ink, { w: 700, max: 300 })}${T(572, 43.5, sub, 15, ink, { a: 'end', w: 600, max: 220 })}${body}${R(12, 370, 570, 26, C.ink, { r: 6 })}${T(297, 388.2, remember, 15.5, C.white, { a: 'middle', w: 600, max: 556 })}${legend.map(([k, s], i) => `<rect x="${108 + i * 66}" y="400.5" width="7" height="7" rx="1.5" fill="${C[k]}"/>` + T(118 + i * 66, 407, s, 7.5, C.ink, { w: 600 })).join('')}</svg></section>`);
@@ -335,6 +351,17 @@ function draw() {
     s += A([[402, 134], [443, 134]], C.read, 5) + A([[402, 203], [443, 203]], C.read, 5);
     s += A([[444, 160], [418, 160], [418, 318], [403, 318]], C.coord, 2.6, { d: '6 3' });
     s += `<g data-turned="1" transform="translate(431.5 270) rotate(-90)">${T(0, 0, 'commit', 12, C.coord, { a: 'middle', w: 700 })}</g>`;
+    mark('big-write', 12, 66, 146, 296, 'Who writes¦Quién escribe');
+    mark('big-store', 180, 66, 232, 296, 'What the cluster keeps¦Lo que guarda el clúster');
+    mark('big-topic', 190, 98, 212, 128, 'A topic and its partitions¦Un tópico y sus particiones');
+    mark('big-keep', 194, 213, 204, 12, 'Reading does not delete¦Leer no borra');
+    mark('big-leader', 190, 234, 212, 40, 'Leader and followers¦Líder y followers');
+    mark('big-roles', 190, 282, 212, 70, 'The coordinators¦Los coordinadores');
+    mark('big-txn', 256, 282, 78, 70, 'The transaction coordinator¦El transaction coordinator');
+    mark('big-groups', 444, 98, 128, 127, 'Every group reads everything¦Cada grupo lee todo');
+    mark('big-streams', 444, 233, 128, 37, 'Kafka Streams');
+    mark('big-source', 22, 240, 126, 112, 'A source connector¦Un source connector');
+    mark('big-sink', 444, 278, 128, 76, 'A sink connector¦Un sink connector');
     poster('Kafka: the big picture', 'write once, read many times', C.ink, 'Every **group** reads everything. Inside a group, each **partition** has one reader.', s);
   }
   /* 2 ------------------------------------------------------------------ the producer */
@@ -359,8 +386,24 @@ function draw() {
     s += cell(24, 315, 62, 20, 'PID 7', C.coord) + cell(92, 315, 62, 20, 'seq 0', C.coord) + T(162, 329.5, '→ a retry: ignored', 13, C.fail, { w: 700, max: 126 });
     s += T(24, 352, 'A second `send()` is a new record: two copies', 11, C.ink, { max: 262 });
     s += R(302, 262, 280, 100, C.white, { r: 8, s: C.ink, sw: 2 }) + T(314, 281, 'Errors', 16, C.ink, { w: 700 }) + T(570, 281, '`delivery.timeout.ms` **2 min**', 11, C.ink, { a: 'end', max: 200 });
-    s += R(312, 288, 128, 68, L.store) + T(376, 303, 'Retried for you', 12.5, C.store, { a: 'middle', w: 700 }) + T(376, 318, 'NotEnoughReplicas', 10.5, C.ink, { a: 'middle' }) + T(376, 332, 'NotLeaderOrFollower', 10.5, C.ink, { a: 'middle', max: 124 }) + T(376, 346, 'Timeout', 10.5, C.ink, { a: 'middle' });
+    s += R(312, 288, 128, 68, L.store) + T(376, 303, 'Retried for you', 12.5, C.store, { a: 'middle', w: 700 }) + T(376, 318, 'NotEnoughReplicas', 10.5, C.ink, { a: 'middle' }) + T(376, 332, 'NotLeaderOrFollower', 10.5, C.ink, { a: 'middle', max: 124 }) + T(376, 346, 'Network · Timeout', 10.5, C.ink, { a: 'middle' });
     s += R(446, 288, 128, 68, L.fail) + T(510, 303, 'No point retrying', 12.5, C.fail, { a: 'middle', w: 700, max: 124 }) + T(510, 318, 'RecordTooLarge', 10.5, C.ink, { a: 'middle' }) + T(510, 332, 'Serialization', 10.5, C.ink, { a: 'middle' }) + T(510, 346, 'Authorization', 10.5, C.ink, { a: 'middle' });
+    mark('prod-steps', 12, 63, 570, 104, 'From send() to the ack¦De send() al ack');
+    mark('prod-send', 12, 63, 88, 78, 'send() returns a Future¦send() devuelve un Future');
+    mark('prod-serializer', 108.4, 63, 88, 78, 'The serializer¦El serializer');
+    mark('prod-partitioner', 204.8, 63, 88, 78, 'The partitioner¦El partitioner');
+    mark('prod-sender', 397.6, 63, 88, 78, 'The Sender thread¦El hilo Sender');
+    mark('prod-batch', 12, 148, 424, 18, 'When a batch leaves¦Cuándo sale un batch');
+    mark('prod-acks', 12, 172, 570, 82, 'acks');
+    mark('prod-acks-0', 12, 196, 186, 56, 'acks=0');
+    mark('prod-acks-1', 204, 196, 186, 56, 'acks=1');
+    mark('prod-acks-all', 396, 196, 186, 56, 'acks=all');
+    mark('prod-idem', 12, 262, 280, 100, 'Idempotence¦La idempotencia');
+    mark('prod-idem-send', 18, 341, 268, 16, 'A second send() is a new record¦Otro send() es otro mensaje');
+    mark('prod-errors', 302, 262, 280, 100, 'Which errors are retried¦Qué errores se reintentan');
+    mark('prod-retriable', 312, 288, 128, 68, 'Retriable errors¦Errores que se reintentan');
+    mark('prod-fatal', 446, 288, 128, 68, 'Errors with no point in retrying¦Errores que no vale la pena reintentar');
+    mark('prod-delivery-timeout', 408, 269, 168, 17, 'delivery.timeout.ms');
     poster('The producer', 'from send() to the ack', C.write, 'The **key** chooses the partition. **acks**: how safe. **linger** and **batch**: how fast.', s);
   }
   /* 3 ------------------------------------------------------------------ partitions and the log */
@@ -385,39 +428,63 @@ function draw() {
     [['segment 1', 1], ['segment 2', 1], ['active', 0]].forEach(([n, g], i) => { s += R(24 + i * 87, 262, 82, 30, g && !i ? L.fail : i === 2 ? C.store : L.store, { r: 3, s: i ? C.store : C.fail, sw: 1.6 }) + T(65 + i * 87, 281, n, 12, i === 2 ? C.white : C.ink, { a: 'middle', w: 700 }); });
     s += cross(65, 277, 11, 3.4);
     s += T(24, 312, '`retention.ms`', 11.5) + T(280, 312, '7 days', 13, C.fail, { a: 'end', w: 700 }) + T(24, 328, '`retention.bytes`', 11.5) + T(280, 328, '−1: no limit', 13, C.fail, { a: 'end', w: 700 }) + T(24, 344, '`segment.bytes`', 11.5) + T(280, 344, '1 GiB', 13, C.fail, { a: 'end', w: 700 }) + T(24, 357, 'Only **closed** segments are deleted', 11, C.ink, { max: 262 });
-    s += R(302, 220, 280, 142, C.white, { r: 8, s: C.coord, sw: 2 }) + T(314, 240, '`cleanup.policy=compact`', 15, C.coord, { w: 700, max: 260 }) + T(314, 254, 'keeps the latest of each key', 11.5, C.ink);
+    s += R(302, 220, 280, 142, C.white, { r: 8, s: C.coord, sw: 2 }) + T(314, 240, '`cleanup.policy=compact`', 15, C.coord, { w: 700, max: 260 }) + T(314, 254, 'in closed segments: the latest of each key¦en los segments cerrados: lo último por clave', 11.2, C.ink, { max: 262 });
     const before = [['A 1', 0], ['B 1', 0], ['A 2', 1], ['C 1', 1], ['B ∅', 2]];
     before.forEach(([k, m], i) => { s += cell(314 + i * 52, 262, 48, 24, k, m === 1 ? C.store : m === 2 ? C.ink : '#C5CBD8', m ? C.white : C.ink, 14); if (!m) s += cross(338 + i * 52, 274, 8, 2.6); });
     s += A([[442, 289], [442, 301]], C.ink, 2.6);
     s += cell(418, 303, 48, 24, 'A 2', C.store, C.white, 14) + cell(470, 303, 48, 24, 'C 1', C.store, C.white, 14);
     s += T(314, 304, '∅ = tombstone:', 11.5) + T(314, 317, 'deletes the key,', 11.5) + T(314, 330, 'gone after 1 day', 11.5);
-    s += T(314, 344, 'Offsets do not change: there are gaps', 11.5, C.ink, { max: 262 }) + T(314, 357, 'For tables: `__consumer_offsets`, changelogs', 10.5, C.ink, { max: 264 });
+    s += T(314, 344, 'Offsets do not change: there are gaps', 11.5, C.ink, { max: 262 }) + T(314, 357, '`compact,delete`: the latest can go too¦`compact,delete`: también se va lo último', 10.6, C.ink, { max: 264 });
+    mark('log-key', 12, 65, 570, 40, 'The key chooses the partition¦La clave elige la partición');
+    mark('log-order', 12, 108, 570, 104, 'Order inside a partition¦El orden adentro de una partición');
+    mark('log-start', 20, 134, 168, 64, 'Where the log starts¦Dónde empieza el log');
+    mark('log-hw', 353, 134, 174, 76, 'The high watermark¦El high watermark');
+    mark('log-lag', 210, 197, 180, 13, 'The lag¦El lag');
+    mark('log-delete', 12, 220, 280, 142, 'Retention: delete¦Retención: delete');
+    mark('log-segments', 18, 244, 268, 52, 'Whole segments go¦Se van segmentos enteros');
+    mark('log-retention', 18, 301, 268, 31, 'Time and size¦Tiempo y tamaño');
+    mark('log-closed', 18, 346.5, 268, 14, 'Only closed segments¦Solo los segmentos cerrados');
+    mark('log-compact', 302, 220, 280, 142, 'Compaction¦La compactación');
+    mark('log-tombstone', 310, 293, 104, 40, 'The tombstone¦El tombstone');
+    mark('log-gaps', 310, 334, 268, 14, 'Offsets do not change¦Los offsets no cambian');
+    mark('log-both', 310, 347.5, 268, 13, 'compact,delete');
+    mark('log-only-up', 12, 370, 570, 26, 'Partitions only go up¦Las particiones solo suben');
     poster('Partitions and the log', 'where records live', C.store, 'Partitions only go **up**. If you add them, a key can change its partition.', s);
   }
   /* 4 ------------------------------------------------------------------ replication */
   {
     let s = '';
-    s += T(12, 84, 'Three brokers, three replicas', 16, C.ink, { w: 700 });
+    s += T(12, 84, 'Three replicas need three brokers', 16, C.ink, { w: 700 });
     const grid = [['L', 'F', 'F'], ['F', 'L', 'F'], ['F', 'F', 'L']];
     for (let b = 0; b < 3; b++) {
       const x = 12 + b * 98;
       s += R(x, 92, 92, 124, L.store, { r: 6, s: C.store, sw: 2 }) + T(x + 46, 108, 'kafka' + (b + 1), 14, C.store, { a: 'middle', w: 700 });
       for (let p = 0; p < 3; p++) { const l = grid[p][b] === 'L'; s += R(x + 6, 115 + p * 33, 80, 28, l ? C.store : C.white, { r: 4, s: C.store, sw: 1.6 }) + T(x + 46, 134 + p * 33, `P${p} ${l ? say('leader') : 'follower'}`, 11.6, l ? C.white : C.ink, { a: 'middle', w: 700 }); }
     }
-    s += B(314, 76, 268, 44, 'Leader', ['takes every write, and the reads by default'], { fill: C.store, ts: 16, ls: 11 });
-    s += B(314, 126, 268, 42, 'Follower', ['copies the leader'], { s: C.store, ts: 16, ls: 11 });
-    s += B(314, 174, 268, 42, 'ISR: in-sync replicas', ['the leader and the followers that keep up'], { fill: C.coord, ts: 16, ls: 11 });
-    s += T(12, 241, '3 · 2 · all', 22, C.store, { w: 700 }) + T(132, 240, 'replication factor **3** · `min.insync.replicas` **2** · `acks` **all**', 14, C.ink, { max: 450 });
+    s += B(314, 73, 268, 34, 'Leader', ['takes every write, and the reads by default'], { fill: C.store, ts: 14, ls: 10.6, gap: 1.25 });
+    s += B(314, 110, 268, 34, 'Follower', ['fetches from the leader, as a consumer does¦le lee al líder, como hace un consumidor'], { s: C.store, ts: 14, ls: 10.6, gap: 1.25 });
+    s += B(314, 147, 268, 34, 'ISR: in-sync replicas', ['the leader and the followers that keep up'], { fill: C.coord, ts: 14, ls: 10.6, gap: 1.25 }) + B(314, 184, 268, 33, 'A write with acks=all¦Una escritura con acks=all', ['1 leader · 2 followers · 3 high watermark · 4 ack¦1 líder · 2 followers · 3 high watermark · 4 ack'], { fill: L.write, ink: C.ink, s: C.write, sw: 2, ts: 13.4, ls: 10.2, gap: 1.25 });
+    s += T(12, 236, '3 · 2 · all', 21, C.store, { w: 700 }) + T(132, 235, 'replication factor **3** · `min.insync.replicas` **2** · `acks` **all**', 14, C.ink, { max: 450 });
     const row = [[3, 'All up', 1, C.store, L.store, 'ISR 3'], [2, 'One down', 1, C.store, L.store, 'ISR 2'], [1, 'Two down', 0, C.fail, L.fail, 'ISR 1']];
     row.forEach(([n, a, b, c, l, d], i) => {
       const x = 12 + i * 192;
-      s += R(x, 250, 186, 66, l, { s: c, sw: 2.4 });
-      for (let k = 0; k < 3; k++) s += R(x + 8 + k * 20, 258, 17, 22, k < n ? C.store : C.white, { r: 3, s: k < n ? C.store : C.fail, sw: 1.6 }) + (k < n ? '' : cross(x + 16.5 + k * 20, 269, 5, 2.4));
-      s += T(x + 74, 275, a, 15, C.ink, { w: 700, max: 70 }) + T(x + 180, 275, d, 12.5, C.ink, { a: 'end' });
-      s += B(x + 8, 288, 82, 22, b ? 'writes OK' : 'NO writes', [], { fill: b ? C.store : C.fail, ts: 13 }) + B(x + 96, 288, 82, 22, 'reads OK', [], { fill: C.store, ts: 13 });
+      s += R(x, 243, 186, 62, l, { s: c, sw: 2.4 });
+      for (let k = 0; k < 3; k++) s += R(x + 8 + k * 20, 249, 17, 22, k < n ? C.store : C.white, { r: 3, s: k < n ? C.store : C.fail, sw: 1.6 }) + (k < n ? '' : cross(x + 16.5 + k * 20, 260, 5, 2.4));
+      s += T(x + 74, 266, a, 15, C.ink, { w: 700, max: 70 }) + T(x + 180, 266, d, 12.5, C.ink, { a: 'end' });
+      s += B(x + 8, 277, 82, 22, b ? 'writes OK' : 'NO writes', [], { fill: b ? C.store : C.fail, ts: 13 }) + B(x + 96, 277, 82, 22, 'reads OK', [], { fill: C.store, ts: 13 });
     });
-    s += R(12, 324, 372, 38, L.coord, { r: 6, s: C.coord, sw: 2 }) + T(22, 340, 'KRaft controllers', 14.5, C.coord, { w: 700 }) + T(22, 355, 'a quorum: **3** stand 1 failure, **5** stand 2. No ZooKeeper.', 11.5, C.ink, { max: 352 });
-    s += R(392, 324, 190, 38, L.out, { r: 6, s: C.out, sw: 2 }) + T(402, 340, 'Careful', 14.5, C.ink, { w: 700 }) + T(402, 355, '`min.insync.replicas` default: **1**', 10.5, C.ink, { max: 176 });
+    s += panel('rep-kraft', 'coord', 12, 311, 262, 52, 'KRaft: the active one chooses leaders¦KRaft: el activo elige los líderes', ['the metadata: `__cluster_metadata`¦los metadatos: `__cluster_metadata`', '**3** stand 1 failure, **5** stand 2 · no ZooKeeper¦**3** aguantan 1 falla, **5** aguantan 2 · sin ZooKeeper'], { ts: 13, ls: 10, tight: 1 });
+    s += panel('rep-noisr', 'fail', 280, 311, 148, 52, 'No ISR left?¦¿No queda ISR?', ['the partition **waits**:¦la partición **espera**:', 'no unclean election¦sin unclean election'], { ts: 13.5, ls: 10.8, tight: 1 });
+    s += panel('rep-default', 'out', 434, 311, 148, 52, 'Careful: the default¦Ojo: por defecto', ['`min.insync.replicas`: **1**', 'set it to **2**¦ponelo en **2**'], { ts: 13, ls: 10.4, tight: 1 });
+    mark('rep-copies', 12, 70, 294, 146, 'Each partition, three times¦Cada partición, tres veces');
+    mark('rep-leader', 314, 73, 268, 34, 'The leader¦El líder');
+    mark('rep-follower', 314, 110, 268, 34, 'The follower¦El follower');
+    mark('rep-isr', 314, 147, 268, 34, 'The ISR¦El ISR');
+    mark('rep-write', 314, 184, 268, 33, 'A write with acks=all¦Una escritura con acks=all');
+    mark('rep-three-two-all', 12, 219, 570, 86, '3 · 2 · all');
+    mark('rep-one-down', 204, 243, 186, 62, 'With one broker down¦Con un broker caído');
+    mark('rep-two-down', 396, 243, 186, 62, 'With two brokers down¦Con dos brokers caídos');
+    mark('rep-not-speed', 12, 370, 570, 26, 'Replicas are not for speed¦Las réplicas no son para ir rápido');
     poster('Replication', 'lose a broker, not the data', C.coord, '**Replicas** are for not losing. **Partitions** are for going faster.', s);
   }
   /* 5 ------------------------------------------------------------------ the consumer group */
@@ -437,7 +504,17 @@ function draw() {
     s += R(12, 248, 282, 62, L.coord, { r: 6, s: C.coord, sw: 2.4 }) + T(22, 265, 'Is it alive?', 16, C.coord, { w: 700 }) + T(22, 282, '`heartbeat.interval.ms`', 11.5) + T(284, 282, '3 s', 16, C.coord, { a: 'end', w: 700 }) + T(22, 300, '`session.timeout.ms`', 11.5) + T(284, 300, '45 s', 16, C.coord, { a: 'end', w: 700 });
     s += R(300, 248, 282, 62, L.read, { r: 6, s: C.read, sw: 2.4 }) + T(310, 265, 'Is it making progress?', 15, C.read, { w: 700, max: 262 }) + T(310, 282, '`max.poll.interval.ms`', 11.5) + T(572, 282, '5 min', 16, C.read, { a: 'end', w: 700 }) + T(310, 300, '`max.poll.records`', 11.5) + T(572, 300, '500', 16, C.read, { a: 'end', w: 700 });
     s += R(12, 318, 282, 44, L.fail, { r: 6, s: C.fail, sw: 2 }) + T(22, 335, 'If either one runs out: rebalance', 14, C.fail, { w: 700, max: 264 }) + T(22, 352, 'the partitions go to the other members', 11.5, C.ink, { max: 264 });
-    s += R(300, 318, 282, 44, L.out, { r: 6, s: C.out, sw: 2 }) + T(310, 335, '`auto.offset.reset`: `latest`', 14, C.ink, { w: 700, max: 264 }) + T(310, 352, 'used only if there is no valid offset', 11.5, C.ink, { max: 264 });
+    s += R(300, 318, 282, 44, L.out, { r: 6, s: C.out, sw: 2 }) + T(310, 335, '`auto.offset.reset`: `latest`', 14, C.ink, { w: 700, max: 264 }) + T(310, 352, 'only with no valid offset · also `earliest`, `none`¦solo sin offset válido · también `earliest`, `none`', 10.2, C.ink, { max: 264 });
+    mark('grp-share', 12, 70, 324, 146, 'A group shares the partitions¦El grupo se reparte las particiones');
+    mark('grp-idle', 182, 172, 148, 42, 'More members than partitions¦Más miembros que particiones');
+    mark('grp-coordinator', 346, 70, 236, 36, 'The group coordinator¦El group coordinator');
+    mark('grp-offset', 346, 106, 236, 85, 'The committed offset¦El committed offset');
+    mark('grp-lag', 402, 192, 124, 19, 'The lag¦El lag');
+    mark('grp-alive', 12, 248, 282, 62, 'Is it alive?¦¿Sigue vivo?');
+    mark('grp-progress', 300, 248, 282, 62, 'Is it making progress?¦¿Avanza?');
+    mark('grp-rebalance', 12, 318, 282, 44, 'What triggers a rebalance¦Qué dispara un rebalance');
+    mark('grp-reset', 300, 318, 282, 44, 'auto.offset.reset');
+    mark('grp-id', 12, 370, 570, 26, 'Same group.id, another group.id¦El mismo group.id, otro group.id');
     poster('The consumer group', 'who reads what, and how far', C.read, 'Same `group.id`: they **share**. Another `group.id`: it reads **everything** again.', s);
   }
   /* 6 ------------------------------------------------------------------ delivery and transactions */
@@ -464,8 +541,18 @@ function draw() {
     const log = [['1', C.store], ['2', C.store], ['C', C.coord], ['3', C.fail], ['A', C.coord], ['4', C.store], ['C', C.coord]];
     log.forEach(([k, c], i) => (s += cell(204 + i * 25, 277, 23, 18, k, c, C.white, 13)));
     s += T(22, 319, '`read_uncommitted`', 11.5, C.ink) + T(22, 331, 'the default', 10, C.fail, { w: 700 }) + ['1', '2', '3', '4'].map((k, i) => cell([204, 229, 279, 329][i], 308, 23, 18, k, k === '3' ? C.fail : C.store, C.white, 13)).join('');
-    s += T(22, 350, '`read_committed`', 11.5, C.ink) + ['1', '2', '4'].map((k, i) => cell([204, 229, 329][i], 337, 23, 18, k, C.store, C.white, 13)).join('');
+    s += T(22, 346, '`read_committed`', 11.5, C.ink) + T(22, 357, 'an open transaction: it stops there¦si hay una abierta, frena ahí', 10, C.coord, { w: 700, max: 176 }) + ['1', '2', '4'].map((k, i) => cell([204, 229, 329][i], 337, 23, 18, k, C.store, C.white, 13)).join('');
     s += R(392, 273, 190, 89, L.out, { r: 8, s: C.out, sw: 2.4 }) + T(402, 289, 'Outside Kafka', 14.5, C.ink, { w: 700 }) + T(402, 306, 'a payment, an email,', 11.5) + T(402, 319, 'a database: **not** in it', 11.5) + T(402, 339, 'Save the **event ID**', 12.5, C.ink) + T(402, 353, 'with the effect', 12.5, C.ink);
+    mark('del-most', 12, 68, 570, 40, 'At most once');
+    mark('del-least', 12, 113, 570, 40, 'At least once');
+    mark('del-exactly', 12, 158, 570, 52, 'Exactly once, inside Kafka¦Exactly once, adentro de Kafka');
+    mark('del-calls', 12, 236, 570, 32, 'The five calls¦Las cinco llamadas');
+    mark('del-fence', 136, 221, 446, 15, 'transactional.id');
+    mark('del-readers', 12, 273, 372, 89, 'What each reader sees¦Qué ve cada lector');
+    mark('del-markers', 16, 275, 364, 29, 'Commit and abort markers¦Las marcas de commit y abort');
+    mark('del-uncommitted', 16, 306, 364, 27, 'read_uncommitted');
+    mark('del-committed', 16, 335, 364, 25, 'read_committed');
+    mark('del-outside', 392, 273, 190, 89, 'Outside Kafka¦Fuera de Kafka');
     poster('Delivery', 'when do you commit?', C.fail, 'Commit **before**: you lose. **After**: you repeat. Inside a **transaction**: exactly once.', s);
   }
   /* 7 ------------------------------------------------------------------ Kafka Connect */
@@ -484,8 +571,19 @@ function draw() {
     const who = [['Connect worker', 'the **process**: it can crash', C.coord], ['Connector', 'the **configuration**: what to copy', C.coord], ['Task', 'does the **copying** (`tasks.max`: ceiling)', C.coord], ['Converter', '**format**: JSON, Avro, Protobuf', C.coord], ['SMT', '**one** record at a time, no memory', C.coord]];
     s += R(12, 240, 300, 122, C.white, { r: 8, s: C.coord, sw: 2.4 }) + T(24, 257, 'Five words that get mixed up', 14.5, C.coord, { w: 700 });
     who.forEach(([a, b], i) => (s += T(24, 276 + i * 19.5, a, a === 'Connect worker' ? 12 : 13, C.coord, { w: 700 }) + T(116, 276 + i * 19.5, b, 10.6, C.ink, { max: 192 })));
-    s += R(320, 240, 262, 62, C.white, { r: 8, s: C.ink, sw: 2 }) + T(330, 257, 'Where it keeps its state', 14, C.ink, { w: 700 }) + T(330, 275, '**standalone**: one worker, a local file', 12, C.ink, { max: 246 }) + T(330, 293, '**distributed**: 3 topics, REST **8083**', 12, C.ink, { max: 246 });
-    s += R(320, 308, 262, 54, L.fail, { r: 8, s: C.fail, sw: 2 }) + T(330, 325, '`errors.tolerance`', 13, C.fail, { w: 700 }) + T(330, 340, '`none` (default): the task **fails**', 11, C.ink, { max: 246 }) + T(330, 355, '`all`: skips it · dead letter queue: **sinks**', 10.6, C.ink, { max: 248 });
+    s += R(320, 240, 262, 55, C.white, { r: 8, s: C.ink, sw: 2 }) + T(330, 255, 'Where it keeps its state', 14, C.ink, { w: 700 }) + T(330, 271, '**standalone**: one worker, a local file', 12, C.ink, { max: 246 }) + T(330, 287, '**distributed**: 3 topics, REST **8083**', 12, C.ink, { max: 246 });
+    s += R(320, 300, 262, 62, L.fail, { r: 8, s: C.fail, sw: 2 }) + T(330, 315, '`errors.tolerance`', 13, C.fail, { w: 700 }) + T(330, 329, '`none` (default): the task **fails**', 11, C.ink, { max: 246 }) + T(330, 342.5, '`all`: skips it · dead letter queue: **sinks**', 10.6, C.ink, { max: 248 }) + T(330, 356, '**database down**: the sink itself retries¦**base caída**: reintenta el propio sink', 10.6, C.ink, { max: 248 });
+    mark('con-source', 12, 66, 570, 80, 'The path of a source¦El camino de un source');
+    mark('con-sink', 12, 152, 570, 80, 'The path of a sink¦El camino de un sink');
+    mark('con-words', 12, 240, 300, 122, 'Connect worker, connector, task…¦Connect worker, connector, tarea…');
+    mark('con-worker', 18, 263, 288, 18, 'Connect worker');
+    mark('con-connector', 18, 282.5, 288, 18, 'Connector');
+    mark('con-task', 18, 302, 288, 18, 'Task¦La tarea');
+    mark('con-converter', 18, 321.5, 288, 18, 'Converter');
+    mark('con-smt', 18, 341, 288, 18, 'SMT');
+    mark('con-state', 320, 240, 262, 55, 'Where it keeps its state¦Dónde guarda su estado');
+    mark('con-errors', 320, 300, 262, 47, 'errors.tolerance');
+    mark('con-retry', 324, 346, 254, 14, 'The destination is down¦El destino está caído');
     poster('Kafka Connect', 'copy data, with no code', C.out, 'Named from the side of Kafka: a **source** brings data in, a **sink** takes it out.', s);
   }
   /* 8 ------------------------------------------------------------------ schemas */
@@ -494,24 +592,33 @@ function draw() {
     const MAG = '#C2187A', LM = '#FBE0EF';
     const row = [['BACKWARD', 'looks back', 'NEW reader', 'OLD data', 'CONSUMERS', 'first', C.read, L.read, 1], ['FORWARD', 'looks ahead', 'OLD reader', 'NEW data', 'PRODUCERS', 'first', C.write, L.write, -1], ['FULL', 'both ways', 'any reader', 'any data', 'ANY ORDER', '', C.store, L.store, 0]];
     row.forEach(([n, sub, a, b, w, f, c, l, d], i) => {
-      const y = 68 + i * 54;
-      s += R(12, y, 570, 48, l, { r: 8, s: c, sw: 2.6 }) + T(24, y + 25, n, 21, c, { w: 700, max: 130 }) + T(24, y + 40, sub, 12, C.ink);
-      s += B(160, y + 8, 100, 32, a, [], { fill: C.read, ts: 13.5 }) + T(279, y + 29, 'reads', 11.5, C.ink, { a: 'middle' }) + B(298, y + 8, 88, 32, b, [], { fill: C.store, ts: 13.5 });
-      s += R(398, y + 5, 178, 38, c, { r: 6 }) + T(487, y + 31, f ? `${w} ${f}` : w, 18, C.white, { a: 'middle', w: 700, max: 172 });
+      const y = 66 + i * 44;
+      s += R(12, y, 570, 40, l, { r: 8, s: c, sw: 2.6 }) + T(24, y + 20, n, 20, c, { w: 700, max: 130 }) + T(24, y + 34, sub, 11.5, C.ink);
+      s += B(160, y + 5, 100, 30, a, [], { fill: C.read, ts: 13.5 }) + T(279, y + 24, 'reads', 11.5, C.ink, { a: 'middle' }) + B(298, y + 5, 88, 30, b, [], { fill: C.store, ts: 13.5 });
+      s += R(398, y + 4, 178, 32, c, { r: 6 }) + T(487, y + 27, f ? `${w} ${f}` : w, 18, C.white, { a: 'middle', w: 700, max: 172 });
+      mark('sch-' + n.toLowerCase(), 12, y, 570, 40, `${n}`);
     });
-    s += R(12, 232, 344, 130, C.white, { r: 8, s: MAG, sw: 2.4 }) + T(24, 250, 'Can I change this field?', 16, MAG, { w: 700 });
-    ['BACK', 'FORW', 'FULL'].forEach((h, i) => (s += T(222 + i * 50, 250, h, 11.5, [C.read, C.write, C.store][i], { a: 'middle', w: 700 })));
-    const tab = [['add, with a default', 1, 1, 1], ['add, no default', 0, 1, 0], ['remove, had a default', 1, 1, 1], ['remove, no default', 1, 0, 0], ['from int to string', 0, 0, 0]];
-    tab.forEach(([n, ...v], i) => {
-      const y = 258 + i * 20;
+    s += R(12, 200, 344, 124, C.white, { r: 8, s: MAG, sw: 2.4 }) + T(24, 217, 'Can I change this field?', 16, MAG, { w: 700 });
+    mark('sch-table', 12, 200, 344, 124, 'Can I change this field?¦¿Puedo cambiar este campo?');
+    ['BACK', 'FORW', 'FULL'].forEach((h, i) => (s += T(222 + i * 50, 217, h, 11.5, [C.read, C.write, C.store][i], { a: 'middle', w: 700 })));
+    const tab = [['add, with a default', 1, 1, 1, 'add-default', 'Add a field with a default¦Agregar un campo con default'], ['add, no default', 0, 1, 0, 'add', 'Add a field with no default¦Agregar un campo sin default'], ['remove, had a default', 1, 1, 1, 'remove-default', 'Remove a field that had a default¦Quitar un campo que tenía default'], ['remove, no default', 1, 0, 0, 'remove', 'Remove a field with no default¦Quitar un campo sin default'], ['from int to string', 0, 0, 0, 'type', 'Change the type of a field¦Cambiar el tipo de un campo']];
+    tab.forEach(([n, v1, v2, v3, id, name], i) => {
+      const y = 223 + i * 19.6;
       if (i % 2 === 0) s += R(18, y, 332, 19, LM, { r: 3 });
       s += T(24, y + 14, n, 13, C.ink, { max: 176 });
-      v.forEach((k, j) => (s += R(208 + j * 50, y + 2, 28, 15, k ? C.store : C.fail, { r: 3 }) + T(222 + j * 50, y + 13.4, k ? 'yes' : 'NO', 11, C.white, { a: 'middle', w: 700 })));
+      mark('sch-' + id, 16, y - 1, 336, 20.5, name);
+      [v1, v2, v3].forEach((k, j) => (s += R(208 + j * 50, y + 2, 28, 15, k ? C.store : C.fail, { r: 3 }) + T(222 + j * 50, y + 13.4, k ? 'yes' : 'NO', 11, C.white, { a: 'middle', w: 700 })));
     });
-    s += R(364, 232, 218, 62, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(374, 249, 'Schema Registry', 15, C.coord, { w: 700 }) + T(374, 265, 'default: **BACKWARD**', 12) + T(374, 279, 'subject: `orders-value`', 11.2, C.ink, { max: 204 }) + T(374, 290, 'it is **not** in the brokers', 10.5);
-    s += R(364, 300, 218, 62, C.white, { r: 8, s: C.ink, sw: 2 }) + T(374, 316, 'What travels in the value', 13.5, C.ink, { w: 700, max: 200 });
-    s += R(374, 322, 40, 22, C.ink, { r: 3 }) + T(394, 337, '0', 14, C.white, { a: 'middle', w: 700, m: 1 }) + R(416, 322, 72, 22, C.coord, { r: 3 }) + T(452, 337, 'schema ID', 12, C.white, { a: 'middle', w: 700 }) + R(490, 322, 82, 22, C.store, { r: 3 }) + T(531, 337, 'data', 13, C.white, { a: 'middle', w: 700 });
-    s += T(394, 356, '1 byte', 10, C.ink, { a: 'middle' }) + T(452, 356, '4 bytes', 10, C.ink, { a: 'middle' });
+    s += R(364, 200, 218, 60, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(374, 216, 'Schema Registry', 15, C.coord, { w: 700 }) + T(374, 231, 'default: **BACKWARD**', 12) + T(374, 244.5, 'subject: `orders-value`', 11.2, C.ink, { max: 204 }) + T(374, 256, 'it is **not** in the brokers', 10.5);
+    mark('sch-registry', 364, 200, 218, 60, 'Schema Registry');
+    s += R(364, 264, 218, 60, C.white, { r: 8, s: C.ink, sw: 2 }) + T(374, 279, 'What travels in the value', 13.5, C.ink, { w: 700, max: 200 });
+    mark('sch-wire', 364, 264, 218, 60, 'The bytes that travel¦Los bytes que viajan');
+    s += R(374, 285, 40, 21, C.ink, { r: 3 }) + T(394, 299.5, '0', 14, C.white, { a: 'middle', w: 700, m: 1 }) + R(416, 285, 72, 21, C.coord, { r: 3 }) + T(452, 299.5, 'schema ID', 12, C.white, { a: 'middle', w: 700 }) + R(490, 285, 82, 21, C.store, { r: 3 }) + T(531, 299.5, 'data', 13, C.white, { a: 'middle', w: 700 });
+    s += T(394, 318, '1 byte', 10, C.ink, { a: 'middle' }) + T(452, 318, '4 bytes', 10, C.ink, { a: 'middle' });
+    s += panel('sch-protobuf', 'write', 12, 329, 180, 34, 'Protobuf: field numbers¦Protobuf: los números', ['never reuse or change one¦nunca reuses ni cambies uno'], { ts: 12.4, ls: 10.4, tight: 1 });
+    s += panel('sch-types', 'store', 198, 329, 190, 34, 'Several types in one topic¦Varios tipos en un tópico', ['`RecordNameStrategy`'], { ts: 12.4, ls: 10.4, tight: 1 });
+    s += panel('sch-build', 'coord', 394, 329, 188, 34, 'Check it in the build¦Probalo en el build', ['before the new version runs¦antes de desplegar la versión'], { ts: 12.4, ls: 10.4, tight: 1 });
+    mark('sch-transitive', 12, 370, 570, 26, 'Who upgrades first, and transitive¦Quién va primero, y transitive');
     poster('Schemas', 'who upgrades first?', MAG, '**B**ackward: **C**onsumers. **F**orward: **P**roducers. Transitive: against **all** versions.', s);
   }
   /* 9 ------------------------------------------------------------------ Kafka Streams */
@@ -545,11 +652,270 @@ function draw() {
       s += T(x, 343, n, 13, C.ink, { w: 700 }) + T(x, 356, d, 10, C.ink, { max: 89 });
     });
     s += R(396, 286, 186, 76, L.ink, { r: 8, s: C.ink, sw: 2 }) + T(405, 302, '`application.id`', 13, C.ink, { w: 700 }) + T(405, 316, 'is also the `group.id`', 10.8, C.ink, { max: 172 }) + T(405, 334, '1 partition = 1 **task**', 12.5, C.ink) + T(405, 352, '`exactly_once_v2`', 11.5, C.ink);
+    mark('str-flow', 12, 66, 570, 102, 'From a topic to another¦De un tópico a otro');
+    mark('str-library', 12, 116, 570, 52, 'A library in your program¦Una biblioteca en tu programa');
+    mark('str-repartition', 8, 176, 324, 32, 'The repartition topic¦El repartition topic');
+    mark('str-store', 340, 176, 124, 34, 'The state store¦El state store');
+    mark('str-changelog', 468, 177, 114, 32, 'The changelog¦El changelog');
+    mark('str-kstream', 12, 214, 186, 64, 'KStream');
+    mark('str-ktable', 204, 214, 186, 64, 'KTable');
+    mark('str-globalktable', 396, 214, 186, 64, 'GlobalKTable');
+    mark('str-windows', 12, 286, 376, 76, 'The four windows¦Las cuatro ventanas');
+    mark('str-tumbling', 18, 305, 91, 55, 'Tumbling window');
+    mark('str-hopping', 109, 305, 91, 55, 'Hopping window');
+    mark('str-session', 200, 305, 91, 55, 'Session window');
+    mark('str-sliding', 291, 305, 91, 55, 'Sliding window');
+    mark('str-grace', 226, 289, 158, 16, 'The grace period¦El grace period');
+    mark('str-appid', 396, 286, 186, 35, 'application.id');
+    mark('str-task', 400, 323, 178, 16, 'One partition, one task¦Una partición, una tarea');
+    mark('str-eos', 400, 341, 178, 16, 'exactly_once_v2');
+    mark('str-stateful', 12, 370, 570, 26, 'Stateless or stateful¦Con estado o sin estado');
     poster('Kafka Streams', 'a library in your program', TEAL, '**Stateless**: filter, map. **Stateful**, with a store: count, aggregate, join.', s);
+  }
+  /* From here on a text is written 'English¦Spanish'. */
+  /* 10 ----------------------------------------------------------------- the record */
+  {
+    let s = '';
+    const parts = [['key', 'KEY¦CLAVE', 'who it is about¦de quién habla', 'seat-12'], ['value', 'VALUE¦VALOR', 'what happened¦qué pasó', '{ sold, 40 }'], ['headers', 'HEADERS', 'context: trace ID¦contexto: trace ID', 'trace=a71f'], ['timestamp', 'TIMESTAMP', 'CreateTime: when¦CreateTime: cuándo', '10:42:07']];
+    s += T(12, 82, 'What you send¦Lo que mandás', 17, C.ink, { w: 700 }) + T(582, 82, 'the consumer group is **not** in it¦el consumer group **no** está adentro', 12.5, C.ink, { a: 'end' });
+    parts.forEach(([id, n, d, v], i) => {
+      const x = 12 + i * 144;
+      s += R(x, 90, 138, 78, L.write, { r: 6, s: C.write, sw: 2.4 }) + T(x + 69, 109, n, 16, C.write, { a: 'middle', w: 700, max: 130 }) + B(x + 10, 116, 118, 24, v, [], { fill: C.write, mono: 1, ts: 13 }) + T(x + 69, 158, d, 11.5, C.ink, { a: 'middle', max: 132 });
+      mark('rec-' + id, x, 90, 138, 78, `The ${id} of a record¦${{ key: 'La clave', value: 'El valor', headers: 'Los headers', timestamp: 'El timestamp' }[id]} de un mensaje`);
+    });
+    mark('rec-parts', 12, 70, 570, 98, 'What a record has¦Qué tiene un mensaje');
+    s += panel('rec-address', 'store', 12, 178, 281, 86, 'Where it is: the address¦Dónde está: la dirección', ['topic + partition + offset¦tópico + partición + offset', '**Offset 18** alone says nothing¦**Offset 18** solo no dice nada', 'the leader gives it when it appends¦lo da el líder cuando lo agrega'], { ts: 16, ls: 13 });
+    s += panel('rec-event-id', 'write', 301, 178, 281, 86, 'Which one it is: the event ID¦Cuál es: el ID del evento', ['your application puts it inside¦lo pone adentro tu aplicación', 'sent twice: **2** offsets, **1** event ID¦mandado dos veces: **2** offsets, **1** ID', 'it travels to every system¦viaja a todos los sistemas'], { ts: 16, ls: 13 });
+    s += panel('rec-event', 'ink', 12, 272, 185, 90, 'An event is a fact¦Un evento es un hecho', ['**OrderPlaced**: it happened¦**OrderPlaced**: ya pasó', 'PlaceOrder is a request¦PlaceOrder es un pedido', 'the same key in many events¦la misma clave en muchos'], { ts: 14, ls: 12 });
+    s += panel('rec-bytes', 'fail', 204.5, 272, 185, 90, 'The broker sees bytes¦El broker ve bytes', ['it checks nothing: bad data¦no revisa nada: lo que está', 'is stored too¦mal también lo guarda'], { ts: 14, ls: 12 });
+    s += panel('rec-serializer', 'coord', 397, 272, 185, 90, 'Another serializer¦Otro serializer', ['other bytes for the same key:¦otros bytes, misma clave:', 'it may go to **another**¦puede ir a **otra**', 'partition¦partición'], { ts: 14, ls: 12 });
+    poster('The record¦El mensaje', 'what travels, and its name¦qué viaja, y cómo se llama', '#2F6F3E', 'The **offset** says where it is. The **event ID** says which one it is.¦El **offset** dice dónde está. El **ID del evento** dice cuál es.', s);
+  }
+  /* 11 ----------------------------------------------------------------- the producer, inside */
+  {
+    let s = '';
+    s += R(12, 65, 570, 70, L.write, { r: 8, s: C.write, sw: 2.4 });
+    s += B(22, 82, 92, 31, 'send()', ['returns now¦vuelve ya'], { fill: C.write, ts: 15, ls: 10.5 }) + A([[114, 97.5], [128, 97.5]], C.ink, 2.6) + B(128, 82, 130, 31, 'buffer.memory', ['32 MB'], { fill: C.write, ts: 13, ls: 11, mono: 1 }) + A([[258, 97.5], [272, 97.5]], C.ink, 2.6) + B(272, 82, 88, 31, 'Broker', [], { fill: C.store, ts: 15 }) + A([[360, 97.5], [374, 97.5]], C.ink, 2.6) + B(374, 82, 198, 31, 'Future or callback¦Future o callback', ['here is the result¦acá está el resultado'], { fill: C.coord, ts: 14, ls: 11 });
+    s += T(22, 77.5, 'send() returned: it was accepted, not written¦volvió send(): se aceptó, no se escribió', 12.5, C.ink, { w: 700, max: 340 });
+    s += `<path d="M110 114.5v4H470v-4" fill="none" stroke="${C.ink}" stroke-width="1.6"/>` + T(290, 129.6, '`delivery.timeout.ms`, **2 min**: from here to here, retries and all¦`delivery.timeout.ms`, **2 min**: de acá hasta acá, con reintentos y todo', 10.6, C.ink, { a: 'middle', max: 540 });
+    mark('prod-timeout', 18, 82, 560, 51, 'delivery.timeout.ms');
+    mark('prod-result', 12, 65, 570, 70, 'send() is not the result¦send() no es el resultado');
+    s += panel('prod-async', 'coord', 12, 141, 185, 70, 'Do not wait on each one¦No esperes cada uno', ['send all, check **every** callback¦mandá todo, revisá **cada** uno', 'it runs on the I/O thread: be brief¦corre en el hilo de I/O: corto'], { ts: 13.5, ls: 11 });
+    s += panel('prod-buffer', 'fail', 204.5, 141, 185, 70, 'The buffer is full¦Se llenó el buffer', ['send() **blocks**: `max.block.ms`¦send() se **frena**: `max.block.ms`', '**60 s**, and then an exception¦**60 s**, y después una excepción'], { ts: 13.5, ls: 11 });
+    s += panel('prod-shared', 'store', 397, 141, 185, 70, 'One for every thread¦Uno para todos los hilos', ['KafkaProducer: **shared**¦KafkaProducer: se **comparte**', 'KafkaConsumer: one thread¦KafkaConsumer: un solo hilo'], { ts: 13.5, ls: 11 });
+    s += panel('prod-fast', 'write', 12, 218, 281, 68, 'More per second, a little later¦Más por segundo, un poco después', ['`linger.ms` ↑  `batch.size` ↑  `compression.type`', 'fuller batches, fewer requests¦batches más llenos, menos viajes'], { ts: 14, ls: 11.5 });
+    s += panel('prod-compression', 'store', 301, 218, 281, 68, 'Compression¦Compresión', ['the **producer** compresses the batch¦el **productor** comprime el batch', 'the broker keeps it so; the consumer opens it¦el broker lo guarda así; el consumidor lo abre'], { ts: 14, ls: 11.5 });
+    s += panel('prod-idem-rules', 'coord', 12, 293, 185, 70, 'Idempotence asks for¦La idempotencia pide', ['`acks=all` · up to **5** in flight¦`acks=all` · hasta **5** en vuelo', 'with `acks=1` it goes off, silently¦con `acks=1` se apaga, sin avisar'], { ts: 13.5, ls: 10.6 });
+    s += panel('prod-size', 'fail', 204.5, 293, 185, 70, 'Too large: two limits¦Muy grande: dos límites', ['topic: `max.message.bytes`¦tópico: `max.message.bytes`', 'producer: `max.request.size` **1 MB**¦productor: `max.request.size` **1 MB**'], { ts: 13.5, ls: 10 });
+    s += panel('prod-unknown', 'out', 397, 293, 185, 70, 'It timed out: who knows¦Venció: no se sabe', ['it may be written, or not¦puede estar escrito, o no', 'look for its event ID¦buscá el ID del evento'], { ts: 13.5, ls: 11.5 });
+    poster('The producer, inside¦Adentro del productor', 'what it does not say¦lo que no avisa', '#B23F00', '**send()** promises nothing. The **callback** tells you what happened.¦**send()** no promete nada. El **callback** te dice qué pasó.', s);
+  }
+  /* 12 ----------------------------------------------------------------- the poll loop */
+  {
+    let s = '';
+    s += R(12, 66, 281, 92, L.read, { r: 8, s: C.read, sw: 2.4 }) + T(22, 83, 'One thread, one loop¦Un hilo, un bucle', 15, C.read, { w: 700 });
+    s += B(22, 92, 76, 30, 'poll()', [], { fill: C.read, ts: 15 }) + A([[98, 107], [114, 107]], C.ink, 2.8) + B(114, 92, 76, 30, 'process', [], { fill: C.read, ts: 14 }) + A([[190, 107], [206, 107]], C.ink, 2.8) + B(206, 92, 76, 30, 'commit', [], { fill: C.coord, ts: 15 }) + A([[244, 122], [244, 134], [60, 134], [60, 123]], C.ink, 2.8);
+    s += T(152, 150, 'two threads on one consumer: **error**¦dos hilos en un consumidor: **error**', 11.5, C.fail, { a: 'middle', max: 270 });
+    mark('loop-thread', 12, 66, 281, 92, 'One thread, one loop¦Un hilo, un bucle');
+    s += R(301, 66, 281, 92, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(311, 83, 'Commit only what has no holes¦Commit solo hasta el hueco', 15, C.coord, { w: 700, max: 264 });
+    [['12', 1], ['13', 1], ['14', 0], ['15', 1]].forEach(([k, d], i) => (s += cell(311 + i * 58, 92, 54, 24, k, d ? C.store : C.out, d ? C.white : C.ink, 15)));
+    s += T(454, 131, '14 is still running¦el 14 sigue en curso', 11, C.ink, { a: 'middle', max: 120 }) + T(311, 149, 'commit **14**, not 16¦commit **14**, no 16', 14.5, C.coord, { w: 700 });
+    mark('loop-safe', 301, 66, 281, 92, 'Which offset is safe to commit¦Hasta qué offset se puede confirmar');
+    s += panel('loop-sync', 'coord', 12, 165, 185, 62, 'commitSync · commitAsync', ['sync: waits and retries¦sync: espera y reintenta', 'async: neither. Do not retry an old one¦async: no. No reintentes uno viejo'], { ts: 12.6, ls: 10 });
+    s += panel('loop-assign', 'read', 204.5, 165, 185, 62, 'subscribe · assign', ['`subscribe`: group, rebalances¦`subscribe`: grupo, rebalances', '`assign` + `seek`: you choose¦`assign` + `seek`: elegís vos'], { ts: 13.5, ls: 11 });
+    s += panel('loop-seek', 'read', 397, 165, 185, 62, 'seek(): only the reading¦seek(): solo la lectura', ['the next poll() reads there¦el próximo poll() lee ahí', 'the committed offset stays¦el committed offset no cambia'], { ts: 13, ls: 11 });
+    s += panel('loop-pause', 'read', 12, 234, 185, 62, 'pause(partition)¦pause(partición)', ['stop fetching, stay in the group:¦no leer, y seguir en el grupo:', 'keep calling poll()¦seguí llamando a poll()'], { ts: 13.5, ls: 11 });
+    s += panel('reb-static', 'store', 204.5, 234, 185, 62, 'group.instance.id', ['static member: back before 45 s¦miembro estático: vuelve en 45 s', 'and there is **no** rebalance¦y **no** hay rebalance'], { ts: 13.5, ls: 11 });
+    s += panel('loop-reset', 'fail', 397, 234, 185, 62, 'Read it all again¦Leer todo de nuevo', ['1 stop the group¦1 detené el grupo', '2 `--reset-offsets --to-earliest`'], { ts: 13.5, ls: 10.2 });
+    s += panel('reb-cooperative', 'coord', 12, 303, 281, 60, 'Rebalance: eager or cooperative¦Rebalance: eager o cooperative', ['eager (Range): **all** stop¦eager (Range): paran **todos**', 'CooperativeSticky: only what moves stops¦CooperativeSticky: para solo lo que cambia'], { ts: 13.5, ls: 11.4 });
+    s += panel('reb-protocol', 'coord', 301, 303, 150, 60, 'group.protocol', ['`consumer`: the **broker**¦`consumer`: reparte', 'assigns, bit by bit¦el **broker**, de a poco'], { ts: 13, ls: 10.8 });
+    s += panel('loop-handoff', 'out', 458, 303, 124, 60, 'Hand it over¦Al entregarla', ['stop → finish →¦parar → terminar →', 'commit → release¦commit → soltar'], { ts: 13, ls: 10.8 });
+    poster('The poll loop¦El bucle de poll()', 'read, process, commit¦leer, procesar, confirmar', '#5A1E99', 'Commit the **next** offset, and only when everything before it is done.¦Confirmá el **próximo** offset, y solo si todo lo anterior terminó.', s);
+  }
+  /* 13 ----------------------------------------------------------------- outside Kafka */
+  {
+    let s = '';
+    s += R(12, 66, 570, 74, L.store, { r: 8, s: C.store, sw: 2.4 }) + T(22, 84, 'Outbox: one transaction, in your database¦Outbox: una transacción, en tu base', 16, C.store, { w: 700 });
+    s += R(22, 92, 200, 40, C.white, { s: C.coord, sw: 2, d: '6 3' }) + B(27, 97, 92, 30, 'orders', [], { fill: C.out, ink: C.ink, ts: 13.5 }) + B(125, 97, 92, 30, 'outbox', [], { fill: C.out, ink: C.ink, ts: 13.5 });
+    s += A([[222, 112], [238, 112]], C.ink, 2.8) + B(238, 97, 80, 30, 'relay', [], { fill: C.write, ts: 14 }) + A([[318, 112], [334, 112]], C.ink, 2.8) + B(334, 97, 74, 30, 'topic¦tópico', [], { fill: C.store, ts: 14 });
+    s += T(418, 108, 'both rows, or neither¦las dos filas, o ninguna', 12, C.ink, { w: 700, max: 158 }) + T(418, 125, 'two separate writes: one is lost¦dos escrituras sueltas: falta una', 10, C.fail, { max: 160 });
+    mark('out-outbox', 12, 66, 570, 74, 'The outbox¦El outbox');
+    s += panel('out-relay', 'fail', 12, 147, 185, 66, 'The relay crashes¦Se cae el relay', ['published, not marked as sent:¦publicó y no lo marcó:', 'it publishes **again**, same ID¦publica **otra vez**, mismo ID'], { ts: 14, ls: 11.5 });
+    s += panel('out-cdc', 'write', 204.5, 147, 185, 66, 'CDC: Debezium', ['reads the **log** of the database:¦lee el **log** de la base:', 'one event per change¦un evento por cambio'], { ts: 14, ls: 11.5 });
+    s += panel('out-ack', 'out', 397, 147, 185, 66, 'Kafka is done. The bank?¦Kafka terminó. ¿El banco?', ['committed is not paid:¦confirmado no es pagado:', 'measure the **effect**¦medí el **efecto**'], { ts: 13, ls: 11.5 });
+    s += R(12, 220, 281, 74, L.read, { r: 8, s: C.read, sw: 2.4 }) + T(22, 238, 'Idempotent consumer¦Consumidor idempotente', 15.5, C.read, { w: 700 }) + R(22, 245, 178, 32, C.white, { s: C.coord, sw: 2, d: '6 3' }) + B(27, 249, 82, 24, 'event ID¦ID', [], { fill: C.read, ts: 13 }) + B(113, 249, 82, 24, 'effect¦efecto', [], { fill: C.out, ink: C.ink, ts: 13 }) + T(207, 260, 'saved¦se guardan', 11.5, C.ink, {}) + T(207, 273, '**together**¦**juntos**', 11.5, C.ink, {}) + T(22, 289, 'Is the ID there? Skip it¦¿El ID ya está? Se saltea', 11.5, C.ink, { max: 262 });
+    mark('out-idempotent', 12, 220, 281, 74, 'The idempotent consumer¦El consumidor idempotente');
+    s += panel('out-increment', 'read', 301, 220, 281, 74, 'What can be repeated¦Qué se puede repetir', ['stock **= 5**: twice is the same¦stock **= 5**: dos veces da igual', 'stock **+ 2**: twice is wrong. It needs the ID¦stock **+ 2**: dos veces está mal. Pide el ID'], { ts: 15.5, ls: 12 });
+    s += panel('out-poison', 'fail', 12, 301, 185, 62, 'A poison record¦Un mensaje venenoso', ['poll() fails at the **same** offset¦poll() falla en el **mismo** offset', 'copy it aside and `seek` past it¦copialo aparte y saltealo con `seek`'], { ts: 13.5, ls: 10.4 });
+    s += panel('out-dlt', 'out', 204.5, 301, 185, 62, 'Dead letter topic', ['someone has to own it and replay¦alguien lo tiene que atender', 'it breaks the order of the key¦rompe el orden de la clave'], { ts: 13.5, ls: 11 });
+    s += panel('out-reconcile', 'coord', 397, 301, 185, 62, 'In doubt: the event ID¦Ante la duda: el ID', ['ask the destination if it has it¦preguntale al destino si lo tiene', 'before doing it again¦antes de repetir'], { ts: 13.5, ls: 11 });
+    poster('Beyond Kafka¦Más allá de Kafka', 'databases, banks, emails¦bases, bancos, correos', '#9E0F2B', 'Outside Kafka, **repeats** are normal. The **event ID** makes them harmless.¦Fuera de Kafka, **repetir** es normal. El **ID del evento** lo vuelve inofensivo.', s);
+  }
+  /* 14 ----------------------------------------------------------------- Connect, running */
+  {
+    let s = '';
+    s += R(12, 66, 342, 98, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(22, 84, 'REST, port **8083**¦REST, puerto **8083**', 15.5, C.coord, { w: 700 });
+    [['PUT /connectors/x/config', 'creates or changes¦crea o cambia'], ['GET /connectors/x/status', 'state and error¦estado y error'], ['POST …/tasks/0/restart', 'a FAILED task¦una tarea FAILED'], ['pause · stop', 'keeps · releases tasks¦conserva · suelta']].forEach(([a, b], i) => (s += T(22, 102 + i * 17, a, 11.6, C.ink, { m: 1, w: 700, max: 172 }) + T(346, 102 + i * 17, b, 11, C.ink, { a: 'end', max: 142 })));
+    mark('conn-rest', 12, 66, 342, 98, 'The REST API of Connect¦La API REST de Connect');
+    s += panel('conn-running', 'fail', 362, 66, 220, 98, 'RUNNING is not enough¦RUNNING no alcanza', ['the connector: RUNNING¦el connector: RUNNING', 'its task: **FAILED**¦su tarea: **FAILED**', 'look at the tasks and their trace¦mirá las tareas y su error'], { ts: 15, ls: 12 });
+    s += R(12, 171, 281, 72, L.store, { r: 8, s: C.store, sw: 2.4 }) + T(22, 188, 'One cluster: same `group.id`, 3 topics¦Un clúster: mismo `group.id`, 3 tópicos', 12.6, C.store, { w: 700, max: 264 });
+    ['config', 'offset', 'status'].forEach((n, i) => (s += B(22 + i * 88, 195, 84, 24, n, [], { fill: C.store, mono: 1, ts: 13 })));
+    s += T(22, 235, '`config`: **1** partition, compacted¦`config`: **1** partición, compactado', 11.5, C.ink, { max: 262 });
+    mark('conn-cluster', 12, 171, 281, 72, 'A distributed Connect cluster¦Un clúster distribuido de Connect');
+    s += panel('conn-failover', 'coord', 301, 171, 281, 72, 'A Connect worker dies¦Se cae un Connect worker', ['the others take its connectors and tasks¦los otros toman sus connectors y tareas', '`plugin.path`: the plugin folder, on **all**¦`plugin.path`: la carpeta de plugins, en **todos**'], { ts: 14, ls: 11.6 });
+    s += panel('conn-tasks', 'write', 12, 250, 185, 54, 'How many tasks¦Cuántas tareas', ['one per file, table, partition¦una por archivo, tabla, partición', 'up to `tasks.max`¦hasta `tasks.max`'], { ts: 13, ls: 10.6, tight: 1 });
+    s += panel('conn-offsets', 'read', 204.5, 250, 185, 54, 'Whose offsets¦De quién es el offset', ['sink: `__consumer_offsets`', 'source: the `offset` topic¦source: el tópico `offset`'], { ts: 13, ls: 10.6, tight: 1 });
+    s += panel('conn-eos', 'coord', 397, 250, 185, 54, 'Exactly once, source¦Exactly once, source', ['`exactly.once.source.support`', 'on **every** Connect worker¦en **cada** Connect worker'], { ts: 13, ls: 10.4, tight: 1 });
+    s += panel('conn-dlq', 'fail', 12, 311, 185, 52, 'Why did it fail?¦¿Por qué falló?', ['DLQ with `context.headers.enable`¦DLQ con `context.headers.enable`'], { ts: 13.5, ls: 10 });
+    s += panel('conn-smt', 'write', 204.5, 311, 185, 52, 'SMT with a predicate¦SMT con predicate', ['some records. `RegexRouter`: topic¦solo algunos. `RegexRouter`: tópico'], { ts: 13.5, ls: 10 });
+    s += panel('conn-converter', 'store', 397, 311, 185, 52, 'The converter must match¦El converter tiene que ser', ['Avro stored: Avro converter¦el del dato: Avro con Avro', 'types from JSON: `schemas.enable`¦JSON con tipos: `schemas.enable`'], { ts: 12.4, ls: 10.2, tight: 1 });
+    poster('Connect, running¦Connect en marcha', 'who does what, and what fails¦quién hace qué, y qué falla', '#F5B700', 'The **connector** says what. The **tasks** do it. Always look at the tasks.¦El **connector** dice qué. Las **tareas** lo hacen. Mirá siempre las tareas.', s);
+  }
+  /* 15 ----------------------------------------------------------------- Streams: joins and time */
+  {
+    let s = '';
+    const row = [['join-window', 'KStream + KStream', 'needs a **window**¦pide una **ventana**', 'both sides trigger it¦lo disparan los dos', C.read, L.read], ['join-table', 'KStream + KTable', '**no** window¦**sin** ventana', 'only the stream triggers it¦lo dispara solo el stream', C.store, L.store], ['join-global', 'KStream + GlobalKTable', '**no** co-partitioning¦**sin** co-partitioning', 'a full copy on each instance¦una copia entera en cada una', C.coord, L.coord]];
+    row.forEach(([id, a, b, c, k, l], i) => {
+      const y = 66 + i * 40;
+      s += R(12, y, 570, 35, l, { r: 6, s: k, sw: 2.2 }) + T(22, y + 23, a, 15, k, { w: 700, max: 190 }) + T(222, y + 23, b, 14, C.ink, { max: 150 }) + T(572, y + 23, c, 12.5, C.ink, { a: 'end', max: 196 });
+      mark(id, 12, y, 570, 35, a + ' join¦Join de ' + a);
+    });
+    s += panel('join-late', 'fail', 12, 188, 281, 58, 'The table changed later¦La tabla cambió después', ['what was already joined does **not** change¦lo que ya se unió **no** cambia'], { ts: 14.5, ls: 12 });
+    s += panel('join-copart', 'store', 301, 188, 281, 58, 'Co-partitioning', ['same key, same number of partitions¦misma clave, misma cantidad de particiones'], { ts: 14.5, ls: 12 });
+    // the window and its grace
+    s += R(12, 253, 370, 110, C.white, { r: 8, s: '#05606C', sw: 2.4 }) + T(22, 270, 'Window of 10 s, grace of 5 s¦Ventana de 10 s, grace de 5 s', 14.5, '#05606C', { w: 700 });
+    s += B(24, 278, 210, 24, 'window: 0 to 10¦ventana: 0 a 10', [], { fill: '#077D8C', ts: 12.5, r: 3 }) + B(236, 278, 68, 24, 'grace', [], { fill: C.out, ink: C.ink, ts: 12.5, r: 3 }) + B(306, 278, 66, 24, 'closed¦cerrada', [], { fill: C.fail, ts: 12, r: 3 });
+    s += T(24, 314, '0', 11, C.ink) + T(234, 314, '10', 11, C.ink, { a: 'middle' }) + T(305, 314, '15', 11, C.ink, { a: 'middle' }) + T(372, 314, 'stream time', 10.5, C.ink, { a: 'end' });
+    s += T(22, 334, 'at **12** arrives one of second 4: it **counts**¦en el **12** llega uno del segundo 4: **cuenta**', 12, C.store, { max: 354 }) + T(22, 352, 'at **16** arrives another one: **dropped**¦en el **16** llega otro igual: se **descarta**', 12, C.fail, { max: 354 });
+    mark('time-grace', 12, 253, 370, 110, 'The grace period¦El grace period');
+    s += panel('time-stream', 'ink', 390, 253, 192, 62, 'Stream time', ['only **records** move it. The clock¦lo mueven los **mensajes**. El reloj', 'on the wall does not¦de la pared no'], { ts: 14, ls: 11 });
+    s += panel('time-suppress', 'store', 390, 321, 192, 42, 'One final result¦Un solo resultado', ['`suppress(untilWindowCloses)`'], { ts: 12.6, ls: 10.2, tight: 1 });
+    mark('time-record', 12, 370, 570, 26, 'The time inside the record¦La hora adentro del mensaje');
+    poster('Joins and time¦Joins y tiempo', 'Kafka Streams', '#05606C', 'The time is the one **inside the record**, not the one on the wall.¦La hora es la que está **en el mensaje**, no la de la pared.', s);
+  }
+  /* 16 ----------------------------------------------------------------- Streams, running */
+  {
+    let s = '';
+    s += T(12, 81, 'Start it, in order¦Para arrancar, en orden', 15, C.ink, { w: 700 });
+    ['StreamsBuilder', 'DSL', 'build() → Topology', 'KafkaStreams', 'start()'].forEach((n, i) => {
+      const w = [124, 56, 160, 118, 72][i], x = [12, 146, 212, 382, 510][i];
+      s += B(x, 88, w, 28, n, [], { fill: C.read, ts: 13 });
+      if (i < 4) s += A([[x + w, 102], [x + w + 10, 102]], C.ink, 2.4);
+    });
+    mark('st-start', 12, 66, 570, 52, 'The order to start an application¦El orden para arrancar una aplicación');
+    s += panel('st-keys', 'read', 12, 125, 281, 68, 'Who touches the key¦Quién toca la clave', ['`mapValues`, `filter`: the key stays¦`mapValues`, `filter`: la clave queda', '`map`, `selectKey`, `groupBy`: it can change¦`map`, `selectKey`, `groupBy`: puede cambiar', 'a new key, to group or join: **repartition**¦clave nueva, para agrupar o unir: **repartition**'], { ts: 14, ls: 11.4, tight: 1 });
+    s += panel('st-agg', 'store', 301, 125, 137, 68, 'Adding up¦Acumular', ['`count`: a number¦`count`: un número', '`reduce`: same type¦`reduce`: mismo tipo', '`aggregate`: any¦`aggregate`: otro'], { ts: 14, ls: 11, tight: 1 });
+    s += panel('st-split', 'write', 445, 125, 137, 68, '`split()`', ['one stream into¦un stream en', 'several, one for¦varios, uno por', 'each `branch()`¦cada `branch()`'], { ts: 14, ls: 11, tight: 1 });
+    s += R(12, 200, 281, 92, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(22, 218, '3 partitions = 3 tasks¦3 particiones = 3 tareas', 15, C.coord, { w: 700 });
+    for (let i = 0; i < 4; i++) s += R(22 + i * 67, 226, 62, 40, i < 3 ? C.white : L.fail, { r: 4, s: i < 3 ? C.coord : C.fail, sw: 1.8 }) + (i < 3 ? cell(29 + i * 67, 234, 48, 24, 'P' + i, C.coord, C.white, 14) : T(253.5 - 0.5, 251, 'idle¦nada', 13, C.fail, { a: 'middle', w: 700 }));
+    s += T(22, 284, '4 instances: one has nothing to do¦4 instancias: una no tiene qué hacer', 11.8, C.ink, { max: 262 });
+    mark('st-tasks', 12, 200, 281, 92, 'Partitions, tasks and instances¦Particiones, tareas e instancias');
+    s += panel('st-standby', 'out', 301, 200, 137, 92, 'Standby¦Standby', ['a warm copy of¦una copia lista', 'the store: quick¦del store: volver', 'to take over¦es rápido'], { ts: 14, ls: 11.6 });
+    s += panel('st-cache', 'store', 445, 200, 137, 92, 'Cache¦Caché', ['5 updates of one¦5 cambios de una', 'key: one goes¦clave: sale', 'out, the last¦uno, el último'], { ts: 14, ls: 11.6 });
+    s += panel('st-badrecord', 'fail', 12, 299, 185, 64, 'It cannot be read¦No se puede leer', ['LogAndContinue: it skips it¦LogAndContinue: lo saltea', '`dropped-records-total`'], { ts: 13.5, ls: 11 });
+    s += panel('st-thread', 'fail', 204.5, 299, 185, 64, 'A thread dies¦Se muere un hilo', ['REPLACE_THREAD', 'or SHUTDOWN: client, application¦o SHUTDOWN: cliente, aplicación'], { ts: 13.5, ls: 10.8 });
+    s += panel('st-appid', 'ink', 397, 299, 104, 64, 'application.id', ['changed: it is¦si cambia:', 'a new app¦otra aplicación'], { ts: 12.4, ls: 10.8 });
+    s += panel('st-iq', 'coord', 508, 299, 74, 64, 'Queries¦Consultas', ['read the¦leer el', 'store¦store'], { ts: 12, ls: 11 });
+    poster('Streams, running¦Streams en marcha', 'tasks, threads and errors¦tareas, hilos y errores', '#0B4F6C', 'The **partitions** say how many tasks there are, and no instance adds one.¦Las **particiones** dicen cuántas tareas hay, y ninguna instancia suma otra.', s);
+  }
+  /* 17 ----------------------------------------------------------------- testing */
+  {
+    let s = '';
+    const tool = [['test-producer', 'MockProducer', ['`history()`: what it sent¦`history()`: qué mandó', '`transactionCommitted()`', 'your code asks for `Producer`¦tu código pide `Producer`'], 'write'], ['test-consumer', 'MockConsumer', ['1 assign the partitions¦1 asigná las particiones', '2 set the beginning offsets¦2 fijá los offsets iniciales', '3 `addRecord()`, and poll()¦3 `addRecord()`, y poll()'], 'read']];
+    tool.forEach(([id, n, l, k], i) => (s += panel(id, k, 12 + i * 192.5, 66, 185, 88, n, l, { ts: 16, ls: 11.2 })));
+    s += panel('test-broker', 'fail', 397, 66, 185, 88, 'Testcontainers', ['a **real** broker, for:¦un broker **de verdad**, para:', 'rebalances, transactions,¦rebalances, transacciones,', 'permissions, failures¦permisos, fallas'], { ts: 16, ls: 11.2 });
+    s += R(12, 161, 570, 72, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(22, 180, 'TopologyTestDriver', 17, C.coord, { w: 700 }) + T(572, 179, '`kafka-streams-test-utils` · **no** broker¦`kafka-streams-test-utils` · **sin** broker', 12, C.ink, { a: 'end', max: 330 });
+    s += B(22, 188, 106, 26, 'pipeInput()', [], { fill: C.write, ts: 13 }) + A([[128, 201], [142, 201]], C.ink, 2.6) + B(142, 188, 100, 26, 'topology¦topología', [], { fill: C.coord, ts: 13 }) + A([[242, 201], [256, 201]], C.ink, 2.6) + B(256, 188, 126, 26, 'readKeyValue()', [], { fill: C.store, ts: 13 }) + T(392, 205, 'the output is there **at once**¦la salida está **en el acto**', 12.5, C.ink, { max: 182 });
+    s += T(22, 227, '`advanceWallClockTime()` for the clock · `close()` at the end¦`advanceWallClockTime()` para el reloj · `close()` al final', 11.4, C.ink, { max: 548 });
+    s += T(572, 227, '`MockProcessorContext`: one processor¦`MockProcessorContext`: un procesador', 11, C.ink, { a: 'end', max: 230 });
+    mark('test-context', 352, 215, 226, 17, 'MockProcessorContext');
+    mark('test-driver', 12, 161, 570, 72, 'TopologyTestDriver');
+    s += panel('test-time', 'ink', 12, 240, 185, 58, 'You choose the time¦La hora la elegís vos', ['one just inside, one just outside¦una justo adentro, otra justo afuera'], { ts: 13.5, ls: 10.2 });
+    s += panel('test-crash', 'fail', 204.5, 240, 185, 58, 'Crash it in the middle¦Cortalo en el medio', ['restart: the effect, **once**?¦reiniciá: ¿el efecto, **una** vez?'], { ts: 13.5, ls: 11 });
+    s += panel('test-schema', 'store', 397, 240, 185, 58, 'Old bytes, new reader¦Bytes viejos, lector nuevo', ['the test that a replay needs¦la prueba que pide un replay'], { ts: 13, ls: 11 });
+    s += panel('test-keys', 'read', 12, 305, 185, 58, 'Two keys, two totals¦Dos claves, dos totales', ['and with the real deserializers¦y con los deserializers reales'], { ts: 13.5, ls: 11 });
+    s += panel('test-registry', 'store', 204.5, 305, 185, 58, 'Schemas, in the build¦Schemas, en el build', ['`mock://` · check compatibility¦`mock://` · probá la compatibilidad'], { ts: 13.5, ls: 10.4 });
+    s += panel('test-limits', 'out', 397, 305, 185, 58, 'What it does not prove¦Lo que no prueba', ['a mock: permissions. 1 broker: failover¦un mock: permisos. 1 broker: failover'], { ts: 13.5, ls: 9.9 });
+    mark('test-rule', 12, 370, 570, 26, 'A mock or a real broker¦Un mock o un broker de verdad');
+    poster('Testing¦Las pruebas', 'what each tool can show¦qué puede mostrar cada una', '#3E4C63', 'A **mock** for your logic. A **real broker** for what Kafka does.¦Un **mock** para tu lógica. Un **broker de verdad** para lo que hace Kafka.', s);
+  }
+  /* 18 ----------------------------------------------------------------- metrics */
+  {
+    let s = '';
+    s += R(12, 66, 281, 104, L.store, { r: 8, s: C.store, sw: 2.4 }) + T(22, 84, 'In a healthy cluster¦En un clúster sano', 15.5, C.store, { w: 700 });
+    [['UnderReplicatedPartitions', '0', 'a late copy¦copia atrasada'], ['UnderMinIsrPartitionCount', '0', 'writes fail¦no se escribe'], ['OfflinePartitionsCount', '0', 'no leader¦sin líder'], ['ActiveControllerCount', '1', 'one in all¦uno en total']].forEach(([a, b, c], i) => { s += T(22, 104 + i * 18, a, 12.4, C.ink, { max: 160 }) + T(262, 104 + i * 18, c, 10.6, C.ink, { a: 'end', max: 78 }) + T(280, 104 + i * 18, b, 17, i === 3 ? C.coord : C.store, { a: 'end', w: 700 }); });
+    mark('met-broker', 12, 66, 281, 104, 'The metrics of the brokers¦Las métricas de los brokers');
+    ['urp', 'minisr', 'offline', 'controller'].forEach((k, i) => mark('met-' + k, 16, 91 + i * 18, 272, 17, ['UnderReplicatedPartitions', 'UnderMinIsrPartitionCount', 'OfflinePartitionsCount', 'ActiveControllerCount'][i]));
+    s += R(301, 66, 281, 104, L.write, { r: 8, s: C.write, sw: 2.4 }) + T(311, 84, 'In the producer¦En el productor', 15.5, C.write, { w: 700 });
+    [['`record-error-rate`', 'sends that fail¦envíos que fallan'], ['`record-retry-rate`', 'hiccups: more latency¦tropiezos: más latencia'], ['`buffer-available-bytes`', 'near 0: brokers slow¦en 0: broker lento'], ['same load, to compare¦la misma carga, para comparar', '']].forEach(([a, b], i) => (s += T(311, 104 + i * 18, a, 11.6, C.ink, { max: 262 }) + T(574, 104 + i * 18, b, 11, C.ink, { a: 'end', max: 124 })));
+    mark('met-producer', 301, 66, 281, 104, 'The metrics of the producer¦Las métricas del productor');
+    s += T(12, 189, 'The lag grows. Where?¦Crece el lag. ¿Dónde?', 16, C.ink, { w: 700 });
+    s += panel('met-hot', 'fail', 12, 196, 185, 58, 'In one partition¦En una partición', ['a **key** with too much work¦una **clave** con demasiado trabajo'], { ts: 14, ls: 10.8 });
+    s += panel('met-slow', 'fail', 204.5, 196, 185, 58, 'In all of them¦En todas', ['what is slow outside? A database¦¿qué es lento afuera? La base'], { ts: 14, ls: 10.8 });
+    s += panel('met-rebalance', 'fail', 397, 196, 185, 58, 'Rebalances, all the time¦Rebalances a cada rato', ['poll() comes too late:¦poll() llega tarde:', '`max.poll.interval.ms`'], { ts: 13.2, ls: 10.8 });
+    s += panel('met-lag', 'read', 12, 261, 185, 50, 'Lag: what is not committed¦Lag: lo no confirmado', ['`records-lag-max`: what is not read¦`records-lag-max`: lo no leído'], { ts: 12.4, ls: 10, tight: 1 });
+    s += panel('met-age', 'out', 204.5, 261, 185, 50, 'Lag is not age¦Lag no es demora', ['how old is the oldest one?¦¿de cuándo es el más viejo?'], { ts: 13.5, ls: 11, tight: 1 });
+    s += panel('met-alert', 'store', 397, 261, 185, 50, 'What to alert on¦Sobre qué alertar', ['do the orders arrive in time?¦¿llegan a tiempo los pedidos?'], { ts: 13.5, ls: 11, tight: 1 });
+    s += panel('met-jmx', 'coord', 12, 317, 185, 46, 'JMX', ['`-rate` and `-total`. Streams: `debug`¦`-rate` y `-total`. Streams: `debug`'], { ts: 13, ls: 10, tight: 1 });
+    s += panel('met-trace', 'write', 204.5, 317, 185, 46, 'Follow the event ID¦Seguí el ID del evento', ['with the time at each step¦con la hora de cada paso'], { ts: 13, ls: 10.8, tight: 1 });
+    s += panel('met-recovered', 'store', 397, 317, 185, 46, 'Recovered?¦¿Se recuperó?', ['the event that failed **arrived**¦el evento que falló **llegó**'], { ts: 13, ls: 10.8, tight: 1 });
+    poster('Metrics¦Las métricas', 'what to look at first¦qué se mira primero', '#7A6200', 'First **what the user feels**. Then the partition, the key and what is slow.¦Primero **lo que siente el usuario**. Después la partición, la clave y lo lento.', s);
+  }
+  /* 19 ----------------------------------------------------------------- security and administration */
+  {
+    let s = '';
+    const lay = [['sec-tls', 'TLS', 'nobody reads it on the way¦nadie lo lee en el camino', 'coord'], ['sec-sasl', 'SASL', 'who are you?¦¿quién sos?', 'write'], ['sec-acl', 'ACL', 'are you allowed to?¦¿tenés permiso?', 'store']];
+    lay.forEach(([id, n, d, k], i) => {
+      const x = 12 + i * 192.5;
+      s += B(x, 66, 185, 52, n, [d], { fill: C[k], ts: 21, ls: 12 }) + (i < 2 ? A([[x + 185, 92], [x + 192.5, 92]], C.ink, 2) : '');
+      mark(id, x, 66, 185, 52, ['Encryption: TLS¦El cifrado: TLS', 'Authentication: SASL¦La autenticación: SASL', 'Authorization: ACL¦La autorización: ACL'][i]);
+    });
+    s += panel('sec-plain', 'fail', 12, 125, 281, 54, 'SASL/PLAIN with no TLS¦SASL/PLAIN sin TLS', ['the password travels **in the clear**¦la contraseña viaja **a la vista**'], { ts: 14, ls: 12 });
+    s += panel('sec-read-write', 'fail', 301, 125, 281, 54, 'READ is not WRITE¦READ no es WRITE', ['`TopicAuthorizationException`: look at its ACLs¦`TopicAuthorizationException`: mirá sus ACL'], { ts: 14, ls: 11 });
+    s += R(12, 186, 570, 60, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(22, 203, 'Finding the brokers¦Encontrar a los brokers', 14.5, C.coord, { w: 700 });
+    s += B(22, 211, 150, 27, 'bootstrap.servers', [], { fill: C.coord, ts: 12.6 }) + A([[172, 224], [186, 224]], C.ink, 2.6) + B(186, 211, 92, 27, 'metadata', [], { fill: C.coord, ts: 13 }) + A([[278, 224], [292, 224]], C.ink, 2.6) + B(292, 211, 160, 27, 'advertised.listeners', [], { fill: C.store, ts: 12.4 }) + T(460, 221, 'you must be able¦tenés que poder', 11, C.ink, { max: 116 }) + T(460, 235, 'to reach **this** one¦llegar a **esta**', 11, C.ink, { max: 116 });
+    s += T(572, 203, '`client.id`: its name in logs, metrics and quotas¦`client.id`: su nombre en logs, métricas y cuotas', 10.8, C.ink, { a: 'end', max: 330 });
+    mark('net-client-id', 290, 191, 288, 17, 'client.id');
+    mark('net-listeners', 12, 186, 570, 60, 'From the bootstrap to the leader¦Del bootstrap al líder');
+    s += R(12, 253, 281, 110, C.white, { r: 8, s: C.ink, sw: 2.2 }) + T(22, 270, 'In the terminal¦En la terminal', 14.5, C.ink, { w: 700 });
+    [['kafka-topics', 'create, grow¦crear, agrandar'], ['kafka-configs', 'settings¦opciones'], ['kafka-consumer-groups', 'lag, reset¦lag, reset'], ['kafka-acls', 'permissions¦permisos'], ['kafka-console-consumer', 'only what is new¦solo lo nuevo']].forEach(([a, b], i) => (s += T(22, 288 + i * 16.5, a, 11.8, C.ink, { m: 1, w: 700 }) + T(284, 288 + i * 16.5, b, 11, C.ink, { a: 'end' })));
+    mark('adm-tools', 12, 253, 281, 110, 'The scripts of Kafka¦Los scripts de Kafka');
+    mark('adm-groups', 16, 310, 273, 16, 'kafka-consumer-groups.sh');
+    mark('adm-console', 16, 343, 273, 16, 'kafka-console-consumer.sh');
+    s += panel('adm-partitions', 'store', 301, 253, 137, 52, 'Partitions: only +¦Particiones: solo +', ['`createPartitions()`', 'old records stay¦los viejos no se van'], { ts: 12.6, ls: 10.6, tight: 1 });
+    s += panel('adm-futures', 'coord', 445, 253, 137, 52, 'createTopics()', ['one Future per topic¦un Future por tópico'], { ts: 12.8, ls: 11, tight: 1 });
+    s += panel('adm-readonly', 'out', 301, 311, 137, 52, 'Read-only console¦Consola de solo leer', ['it is not a permission¦no es un permiso'], { ts: 12, ls: 10.8, tight: 1 });
+    s += panel('adm-disk', 'store', 445, 311, 137, 52, 'A stopped broker¦Un broker detenido', ['its disk keeps the log¦su disco guarda el log'], { ts: 12.4, ls: 10.4, tight: 1 });
+    poster('Getting in¦Entrar y administrar', 'security and administration¦seguridad y herramientas', '#123C91', '**TLS** hides it. **SASL** says who you are. **ACL** says what you may do.¦**TLS** lo oculta. **SASL** dice quién sos. **ACL** dice qué podés hacer.', s);
+  }
+  /* 20 ----------------------------------------------------------------- the defaults */
+  {
+    let s = '';
+    const M = (k) => '`' + k + '`';
+    const groups = [
+      ['Producer¦Productor', 'write', [['acks', 'all'], ['enable.idempotence', 'true'], ['retries', '2147483647'], ['delivery.timeout.ms', '2 min'], ['linger.ms', '5 ms'], ['batch.size', '16 KB'], ['max.in.flight.req…', '5', 'max.in.flight.requests.per.connection'], ['compression.type', 'none', 'compression.type (productor)'], ['buffer.memory', '32 MB'], ['max.block.ms', '1 min'], ['max.request.size', '1 MB'], ['transaction.timeout.ms', '1 min']]],
+      ['Consumer¦Consumidor', 'read', [['auto.offset.reset', 'latest'], ['enable.auto.commit', 'true'], ['auto.commit.interval.ms', '5 s'], ['max.poll.records', '500'], ['max.poll.interval.ms', '5 min'], ['session.timeout.ms', '45 s'], ['heartbeat.interval.ms', '3 s'], ['fetch.min.bytes', '1'], ['fetch.max.wait.ms', '500 ms'], ['isolation.level', 'uncommitted'], ['group.protocol', 'classic'], ['assignors', 'Range, Coop.', 'partition.assignment.strategy']]],
+      ['Topic¦Tópico', 'store', [['cleanup.policy', 'delete'], ['retention.ms', '7 days¦7 días'], ['segment.bytes', '1 GiB'], ['min.insync.replicas', '1'], ['max.message.bytes', '1 MB'], ['delete.retention.ms', '1 day¦1 día'], ['unclean.leader…', 'false', 'unclean.leader.election.enable'], ['message.timestamp…', 'CreateTime', 'message.timestamp.type'], ['compression.type', 'producer', 'compression.type (tópico)']]],
+      ['Broker', 'coord', [['num.partitions', '1'], ['default.replication…', '1', 'default.replication.factor'], ['auto.create.topics…', 'true', 'auto.create.topics.enable'], ['offsets.topic.repl…', '3', 'offsets.topic.replication.factor'], ['offsets.retention…', '7 days¦7 días', 'offsets.retention.minutes'], ['transaction…min.isr', '2', 'transaction.state.log.min.isr']]],
+      ['Streams', 'out', [['processing.guar…', 'at_least_once', 'processing.guarantee'], ['commit.interval.ms', '30 s'], ['num.stream.threads', '1'], ['num.standby.replicas', '0'], ['statestore.cache…', '10 MB', 'statestore.cache.max.bytes'], ['metrics.recording…', 'info', 'metrics.recording.level']]],
+      ['Connect', 'fail', [['errors.tolerance', 'none'], ['REST', '8083', 'Puerto de la API REST de Connect']]],
+    ];
+    const at = [[12, 66, 187], [203.5, 66, 187], [395, 66, 187], [12, 268, 187], [203.5, 268, 187], [395, 268, 187]];
+    groups.forEach(([n, k, rows], g) => {
+      const [x, y, w] = at[g], st = g < 2 ? 14.6 : g === 2 ? 19 : g < 5 ? 12.4 : 17, h = g < 3 ? 196 : 96;
+      s += R(x, y, w, h, L[k], { r: 8, s: C[k], sw: 2.2 }) + R(x, y, w, 17, C[k], { r: 6 }) + T(x + w / 2, y + 13, n, 12.5, k === 'out' ? C.ink : C.white, { a: 'middle', w: 700 });
+      rows.forEach(([a, b, key], i) => {
+        const yy = y + 17 + st * (i + 0.8) + (g < 3 ? 2 : 1);
+        s += T(x + 6, yy, M(a), 10, C.ink, { max: 126 }) + T(x + w - 6, yy, b, g === 2 ? 13 : 11.5, k === 'out' ? C.ink : C[k], { a: 'end', w: 700, max: 78 });
+        mark('def:' + (key || a), x + 2, yy - st * 0.72, w - 4, st - 0.6, `The default of ${a}¦El valor por defecto de ${a}`);
+      });
+    });
+    s += T(488, 338, 'the first error¦al primer error,', 12, C.ink, { a: 'middle', max: 176 }) + T(488, 354, 'stops the task¦la tarea se detiene', 12, C.ink, { a: 'middle', max: 176 });
+    poster('The defaults¦Valores por defecto', 'the numbers to know¦los números para saber', C.ink, 'Three to remember: **acks=all**, **latest** and **min.insync.replicas=1**.¦Tres para recordar: **acks=all**, **latest** y **min.insync.replicas=1**.', s);
   }
 }
 
-const html = () => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Kafka from scratch, posters (${mark})</title><style>@page{size:594mm 420mm;margin:0}*{margin:0;padding:0}body{background:#fff}section{width:594mm;height:420mm;overflow:hidden;break-after:page}section:last-child{break-after:auto}svg{display:block;width:594mm;height:420mm;font-family:Bahnschrift,'Segoe UI',sans-serif}.m{font-family:'Cascadia Mono',Consolas,monospace;font-size:.93em}text.m{font-size:revert-layer}</style></head><body>${posters.join('')}</body></html>`;
+const html = () => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Kafka from scratch, posters (${sha})</title><style>@page{size:594mm 420mm;margin:0}*{margin:0;padding:0}body{background:#fff}section{width:594mm;height:420mm;overflow:hidden;break-after:page}section:last-child{break-after:auto}svg{display:block;width:594mm;height:420mm;font-family:Bahnschrift,'Segoe UI',sans-serif}.m{font-family:'Cascadia Mono',Consolas,monospace;font-size:.93em}text.m{font-size:revert-layer}</style></head><body>${posters.join('')}</body></html>`;
 
 // In the page: texts wider than their box, outside the page, too small or over another one.
 const measure = () => {
@@ -574,11 +940,14 @@ const tools = process.env.PRUMATHE_TOOLS || path.resolve(root, '..', 'tmp', 'her
 const puppeteer = createRequire(path.join(tools, 'package.json'))('puppeteer-core');
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const shots = process.argv.includes('--shots') ? path.resolve(process.argv[process.argv.indexOf('--shots') + 1]) : '';
+const pages = process.argv.includes('--pages') ? path.resolve(process.argv[process.argv.indexOf('--pages') + 1]) : '', names = {};
 let bad = 0;
 fs.mkdirSync(path.join(root, 'posters'), { recursive: true });
 for (lang of ['en', 'es']) {
   posters = [];
+  titles = [];
   draw();
+  names[lang] = titles;
   const page = await browser.newPage();
   await page.setViewport({ width: 2246, height: 1588 });
   await page.setContent(html(), { waitUntil: 'load' });
@@ -589,8 +958,14 @@ for (lang of ['en', 'es']) {
   bad += found.length;
   if (found.length) console.log(lang + '\n  ' + found.join('\n  '));
   if (shots) for (const [i, s] of (await page.$$('section')).entries()) await s.screenshot({ path: path.join(shots, `${lang}${i + 1}.jpg`), type: 'jpeg', quality: 82 });
+  if (pages) {
+    fs.mkdirSync(pages, { recursive: true });
+    await page.setViewport({ width: 2246, height: 1588, deviceScaleFactor: 0.75 });
+    for (const [i, s] of (await page.$$('section')).entries()) await s.screenshot({ path: path.join(pages, `${lang}-${i + 1}.webp`), type: 'webp', quality: 78 });
+  }
   if (!found.length) await page.pdf({ path: path.join(root, 'posters', `kafka-posters-${lang}.pdf`), width: '594mm', height: '420mm', printBackground: true, preferCSSPageSize: true });
 }
 await browser.close();
+if (pages) fs.writeFileSync(path.join(pages, 'posters.js'), '// The posters of the course and where each concept is: page, x, y, width, height and its name. Written by scripts/posters.mjs of the Kafka course of Prumathe, with --pages.\nwindow.POSTERS = ' + JSON.stringify({ folder: 'posters/', made: sha, size: [594, 420], titles: names.en.map((t, i) => [t, names.es[i]]), concepts }).replace(/\],"/g, '],\n"').replace('"concepts":{', '"concepts":{\n') + ';\n');
 if (bad) process.exit(1);
 console.log('Written: posters/kafka-posters-en.pdf and posters/kafka-posters-es.pdf');

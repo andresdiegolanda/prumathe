@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.33.0, kit sin cambios: la página «Qué es Kafka» muestra, con dos dibujos y una tabla, qué problemas resuelven Kafka, una base de datos y una cola de mensajes. Los pósters pasan de nueve a veinte, y [`scripts/posters.mjs`](kafka-from-scratch/scripts/posters.mjs) puede escribir además cada hoja como imagen con el lugar de cada concepto. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.32.0, kit sin cambios: nueve pósters para imprimir en A2 o A3, en español y en inglés, con enlace en la portada y en Profundizá. Los escribe [`scripts/posters.mjs`](kafka-from-scratch/scripts/posters.mjs), y `check.mjs` falla si los PDF quedan viejos. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.31.0, kit sin cambios: cada comando de los laboratorios lleva un comentario que dice para qué es, las preguntas van numeradas con su respuesta cerrada, los scripts de la lección 31 muestran para qué sirven y su código, y SMT está en el glosario. `check.mjs` falla si a un comando le falta el comentario o si un paso pregunta sin contestar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): el comentario de cada comando, las preguntas de un paso con su respuesta, y qué dice el detalle de una pieza.
