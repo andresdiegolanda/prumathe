@@ -151,6 +151,67 @@ html[data-theme='reading'] body {
   grid-template-columns: minmax(0, 1fr) clamp(19rem, 27vw, 27rem);
   min-height: 0;
 }
+/* A page with several scenes: the list of them, on the left. */
+.bp-has-menu {
+  grid-template-columns: 13.5rem minmax(0, 1fr) clamp(18rem, 25vw, 26rem);
+}
+.bp-has-menu .bp-jchip {
+  max-width: none;
+}
+.bp-menu {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 14px 10px 20px;
+  border-right: 1px solid var(--line);
+  background: var(--white);
+}
+.bp-menu h2 {
+  margin: 16px 8px 4px;
+  font: 600 0.625rem var(--mono);
+  letter-spacing: 1.2px;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.bp-menu h2:first-child {
+  margin-top: 0;
+}
+.bp-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bp-menu a,
+.bp-menu li > span {
+  display: block;
+  padding: 6px 8px;
+  border-left: 3px solid transparent;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+}
+.bp-menu a:hover {
+  background: var(--soft);
+}
+.bp-menu a[aria-current] {
+  border-left-color: var(--green);
+  background: var(--mint);
+  font-weight: 600;
+}
+.bp-menu li > span {
+  color: var(--muted);
+}
+.bp-menu small {
+  font: 0.625rem var(--mono);
+}
+.bp-lead {
+  margin-bottom: 14px;
+}
+.bp-lead h4:first-child {
+  margin-top: 4px;
+}
 .bp-stage {
   position: relative;
   display: grid;
@@ -1630,6 +1691,12 @@ noscript .bp-noscript {
     display: flex;
     flex-direction: column;
     flex: 1 0 auto;
+  }
+  .bp-menu {
+    order: 3;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
   }
   .bp-stage {
     height: 62dvh;

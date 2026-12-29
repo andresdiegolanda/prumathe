@@ -72,6 +72,7 @@ window.BIG_PICTURE = (() => {
       itemsIntro: B('Seven things travel or wait in this picture. Each letter rides on the dot when a journey carries it; "Where it lives" marks the pieces that keep them.', 'Siete cosas viajan o esperan en este dibujo. Cada letra va con el punto cuando un recorrido la lleva; «Dónde vive» marca las piezas que las guardan.'),
     },
     title: B('Big picture', 'Panorama'),
+    links: [{ href: 'patterns.html', text: B('Patterns: how the pieces are put together to solve a problem', 'Patrones: cómo se combinan las piezas para resolver un problema') }],
     subtitle: B('One order, from the producer to every reader', 'Un pedido, del productor a cada lector'),
     intro: [
       B('The café publishes each order once. Kafka keeps it in a partitioned, replicated log, and every team reads it at its own pace. This picture puts every piece of the course on one scene.', 'El café publica cada pedido una vez. Kafka lo guarda en un log particionado y replicado, y cada equipo lo lee a su ritmo. Este dibujo pone en una escena todas las piezas del curso.'),

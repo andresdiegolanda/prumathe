@@ -1665,6 +1665,16 @@ html[data-theme='projector'] .glossary-art svg {
     display: none;
   }
 }
+@media (max-width: 1120px) {
+  html[data-theme='reading'] .header-actions .patterns-btn {
+    display: none;
+  }
+}
+@media (max-width: 1260px) {
+  html[data-theme='projector'] .header-actions .patterns-btn {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .shell {
     grid-template-rows: auto 1fr auto;

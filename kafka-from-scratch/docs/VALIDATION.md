@@ -4,6 +4,24 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.30.0, 29 December 2026 / 2.30.0, 29 de diciembre de 2026
+
+**What changes.** A page of patterns, `patterns.html`: ten ways of putting the pieces of Kafka together to solve a problem, each one with its scene, its card and its journeys, 29 in all, with 152 stops. The home page, the header of every lesson, the course map and the big picture lead to it, and from nine lessons it opens on the pattern that is built with what they teach. The kit does not change.
+
+**Checked.** `npm run check` validates each scene like the big picture (both languages, lines that do not cross pieces, journeys that move along lines, commands that belong to the lesson named) and requires the six entries of each card. What each pattern says of Kafka is what the lessons say, which were checked against its documentation. The saga, the view of your own and the retry topic are drawn as they are usually described: the lab does not run them, and their stops say Model.
+
+**In a browser.** Every stop of every journey, one after another, in English at 1600 by 950 and in Spanish at 1366 by 768, 304 views: no error, and the box of the text never covers the piece it speaks about or leaves the scene. Twenty-four stops were looked at one by one. `node scripts/test-visual.mjs` measures the ten scenes in both languages. The header of a lesson does not overflow at any width at which it did not overflow before, in the four skins and the two languages. `npm run build`, `npm run check` and `node scripts/test-visual.mjs kafka-from-scratch` pass.
+
+**Not run.** The Docker suites, since neither the kit nor any command changed; a screen reader, and other browsers.
+
+**Qué cambia.** Una página de patrones, `patterns.html`: diez formas de combinar las piezas de Kafka para resolver un problema, cada una con su escena, su ficha y sus recorridos, 29 en total, con 152 paradas. Llevan a ella la portada, el encabezado de cada lección, el mapa del curso y el panorama, y desde nueve lecciones se abre en el patrón que se arma con lo que enseñan. El kit no cambia.
+
+**Controlado.** `npm run check` valida cada escena como el panorama (los dos idiomas, líneas que no cruzan piezas, recorridos que van por las líneas, comandos que son de la lección que nombran) y exige las seis entradas de cada ficha. Lo que cada patrón dice de Kafka es lo que dicen las lecciones, que se compararon con su documentación. La saga, la vista propia y el tópico de reintentos están dibujados como se los describe habitualmente: el laboratorio no los ejecuta, y sus paradas dicen Modelo.
+
+**En un navegador.** Cada parada de cada recorrido, una después de otra, en inglés a 1600 por 950 y en español a 1366 por 768, 304 vistas: ningún error, y la caja del texto nunca tapa la pieza de la que habla ni se sale de la escena. Veinticuatro paradas se miraron una por una. `node scripts/test-visual.mjs` mide las diez escenas en los dos idiomas. El encabezado de una lección no se desborda en ningún ancho en el que antes no se desbordara, en las cuatro apariencias y los dos idiomas. `npm run build`, `npm run check` y `node scripts/test-visual.mjs kafka-from-scratch` pasan.
+
+**No ejecutado.** Las suites de Docker, porque no cambió ni el kit ni ningún comando; un lector de pantalla, y otros navegadores.
+
 ## 2.29.0, 29 December 2026 / 2.29.0, 29 de diciembre de 2026
 
 **What changes.** In the big picture, the group coordinator and the transaction coordinator are inside the cluster, under the topic. They are roles of its brokers, and they were drawn in an area of their own, on the other side of the readers, where they looked like other servers. The readers are now on the right of everything, the scene reads as write, keep and read, and each group has two lines: the read, from the topic, and the commit, dashed, to the coordinator. The consumer offsets are a table with one row per group and one column per partition. The text of the tables is larger. The kit does not change.

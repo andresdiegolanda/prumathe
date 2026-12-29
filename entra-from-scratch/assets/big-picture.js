@@ -5,7 +5,8 @@
    links, from the course object. An optional glossary turns the words of every text into terms:
    a summary when pointed at, a card when clicked, and a dialog with all of them. Optional
    magnifiers open a piece and show how it works inside, step by step. Optionally, a stop changes
-   what the pieces hold, and a piece or a stop shows the code that it runs. The page keeps
+   what the pieces hold, and a piece or a stop shows the code that it runs. Optionally, a page has
+   several scenes: a list on the left goes from one to another, and a card says what each one is for. The page keeps
    its state (journey, stop, card, camera) in the address, draws with the variables of the active
    skin and never writes inline styles, so it works under a CSP without 'unsafe-inline'. The same
    file serves every course; validate() and outline() also run in Node, for check.mjs and for the
@@ -205,7 +206,8 @@
     }
     return d + ` L${pts.at(-1)[0]} ${pts.at(-1)[1]}`;
   }
-  // The edge between two consecutive stops, in either direction.
+  // The edge between two consecutive stops, in either direction. A stop with jump: true has no edge
+  // from the one before; with jump: 'cut' it has one, and nothing went along it.
   function link(D, a, b) {
     const i = D.edges.findIndex((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
     return i < 0 ? null : { index: i, reverse: D.edges[i].from !== a };
@@ -248,6 +250,18 @@
     text(D.title, 'title');
     text(D.subtitle, 'subtitle');
     D.intro.forEach((p, i) => text(p, 'intro ' + i));
+    if (D.menu) {
+      for (const k of ['label', 'soon']) text(D.menu[k], 'menu.' + k);
+      const all = D.menu.groups.flatMap((g) => g.items);
+      D.menu.groups.forEach((g, i) => text(g.label, `menu group ${i + 1}`));
+      all.forEach((x) => text(x.label, 'menu ' + x.id));
+      if (new Set(all.map((x) => x.id)).size !== all.length) fail('the menu repeats an id');
+      if (!all.some((x) => x.id === D.menu.current && x.ready)) fail('the menu does not have the scene of the page');
+    }
+    if (D.card) {
+      for (const [k, v] of [...D.card.lead, ...D.card.rows]) { text(k, 'card'); text(v, 'card ' + L(k, langs[0])); }
+      for (const l of D.card.lessons || []) if (!lessons.has(l)) fail(`card: unknown lesson ${l}`);
+    }
     for (const z of D.zones) {
       text(z.label, 'zone ' + z.id);
       if (z.note) text(z.note, `zone ${z.id}.note`);
@@ -479,7 +493,7 @@
       return l ? `<a href="${lessonsPath}${esc(l.slug)}.html${q}">${u.lesson} ${pad(l.id)} · ${esc(L(l.title, lang))}</a>` : '';
     };
     const items = Object.entries(D.items);
-    let h = `<h2>${esc(L(D.title, lang))}</h2><p>${esc(L(D.subtitle, lang))}</p>${D.intro.map((p) => `<p>${esc(L(p, lang))}</p>`).join('')}`;
+    let h = `<h2>${esc(L(D.title, lang))}</h2><p>${esc(L(D.subtitle, lang))}</p>${D.card ? `<dl>${[...D.card.lead, ...D.card.rows].map(([k, v]) => `<dt>${esc(L(k, lang))}</dt><dd>${esc(L(v, lang))}</dd>`).join('')}</dl>` : D.intro.map((p) => `<p>${esc(L(p, lang))}</p>`).join('')}`;
     if (D.story) h += `<section><h3>${esc(L(D.story.title, lang))}</h3>${D.story.views.map((v) => `<h4>${esc(L(v.name, lang))}</h4><p>${esc(L(v.intro, lang))}</p><ol>${v.steps.map((s) => `<li>${esc(L(s, lang))}</li>`).join('')}</ol>`).join('')}</section>`;
     for (const j of D.journeys) {
       h += `<section class="bp-text-journey"><h3>${esc(j.id)} · ${esc(L(j.title, lang))}</h3><p>${esc(L(j.summary, lang))}</p><ol>`;
@@ -724,7 +738,7 @@ ${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</
 <button type="button" class="btn" data-act="text">${U.text}</button>
 <button type="button" class="btn" data-act="how">${U.howTo}</button>
 <label class="bp-skin"><span class="sr-only">${U.skin}</span><select data-skin aria-label="${U.skin}">${THEMES.map((x) => `<option value="${x}" ${x === theme ? 'selected' : ''}>${names[x]}</option>`).join('')}</select></label>${langs}</div></header>
-<div class="bp-main"><section class="bp-stage" aria-label="${esc(T(D.title))}">
+<div class="bp-main${D.menu ? ' bp-has-menu' : ''}">${menu()}<section class="bp-stage" aria-label="${esc(T(D.title))}">
 <nav class="bp-strip" aria-label="${U.journeys}">${D.story ? `<button type="button" class="btn bp-story-btn" data-act="story">${esc(T(D.story.title))}</button>` : ''}<span class="bp-strip-label">${U.journeys}</span><div class="bp-strip-list">${D.journeys.map((j, i) => `<button type="button" class="bp-jchip" data-journey="${i}" aria-label="${esc(j.id + ' · ' + T(j.title))}" title="${esc(j.id + ' · ' + T(j.title))}"><b>${esc(j.id)}</b><span>${esc(T(j.title))}</span></button>`).join('')}</div></nav>
 <div class="bp-view" tabindex="-1"><svg class="bp-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(T(D.title))}"></svg>
 <div class="bp-bubble" hidden></div>
@@ -747,6 +761,13 @@ ${GLOSS ? `<button type="button" class="btn" data-act="glossary">${U.glossary}</
     document.title = `${T(D.title)} · ${T(D.config.name)} | Prumathe`;
     scene();
     bindView();
+  }
+
+  // The list of the scenes of the page, when it has more than one. Each one is an address of its own.
+  function menu() {
+    const M = D.menu;
+    if (!M) return '';
+    return `<nav class="bp-menu" aria-label="${esc(T(M.label))}">${M.groups.map((g) => `<h2>${esc(T(g.label))}</h2><ul>${g.items.map((x) => `<li>${x.ready ? `<a href="${esc(D.config.page)}?lang=${lang}&amp;theme=${theme}&amp;p=${esc(x.id)}"${x.id === M.current ? ' aria-current="page"' : ''}>${esc(T(x.label))}</a>` : `<span>${esc(T(x.label))} <small>${esc(T(M.soon))}</small></span>`}</li>`).join('')}</ul>`).join('')}</nav>`;
   }
 
   /* The scene: zones, lines, pieces, then the layers that change: trail, stamps and the dot. */
@@ -1062,7 +1083,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     if (j) for (let k = 1; k < j.stops.length; k++) for (const [a, b] of hops(j, k)) {
       const l = link(D, a, b);
       if (l) inJ.add(l.index);
-      if (k > S.s) continue;
+      if (k > S.s || j.stops[k].jump === 'cut') continue;
       const pts = l ? route(NODES, D.edges[l.index]) : [dotSpot(a), dotSpot(b)];
       const key = l ? l.index + (l.reverse ? 'r' : 'f') : a + '>' + b;
       drawn.set(key, `<path class="bp-trail-path${k === S.s ? ' bp-trail-last' : ''}${l ? '' : ' bp-jump'}" d="${rounded(l?.reverse ? pts.slice().reverse() : pts)}" marker-end="url(#bp-a-trail)"/>`);
@@ -1394,10 +1415,10 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     return `<div class="bp-panel-head">${backable ? `<button type="button" class="btn bp-icon-btn" data-act="panel-back"><span aria-hidden="true">←</span></button>` : ''}<h2>${title}</h2>${journey() && S.view !== 'stop' ? `<button type="button" class="btn bp-small" data-act="to-stop">${u().current}</button>` : ''}</div>`;
   }
   function overview() {
-    const U = u(), [a, b] = D.journeys;
+    const U = u(), [a, b] = D.journeys, card = (list) => list.map(([k, v]) => `<h4>${esc(T(k))}</h4><p>${termed(v)}</p>`).join('');
     return `${panelHead(esc(T(D.subtitle)), false)}<div class="bp-panel-body">
-${D.story ? `<div class="bp-start bp-start-story"><button type="button" class="btn primary" data-act="story">${esc(T(D.story.title))}</button><p class="bp-muted">${esc(T(D.story.why))}</p></div>` : ''}<div class="bp-start">${a ? `<button type="button" class="btn${D.story ? '' : ' primary'}" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
-<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>${(D.links || []).map(linkView).join('')}
+${D.card ? `<div class="bp-shows bp-lead">${card(D.card.lead)}</div>` : ''}${D.story ? `<div class="bp-start bp-start-story"><button type="button" class="btn primary" data-act="story">${esc(T(D.story.title))}</button><p class="bp-muted">${esc(T(D.story.why))}</p></div>` : ''}<div class="bp-start">${a ? `<button type="button" class="btn${D.story ? '' : ' primary'}" data-journey="0"><span aria-hidden="true">▶</span> ${U.startWith} ${esc(a.id)}: ${esc(T(a.title))}</button>` : ''}${b ? `<button type="button" class="btn" data-journey="1"><span aria-hidden="true">▶</span> ${U.thenWith} ${esc(b.id)}: ${esc(T(b.title))}</button>` : ''}</div>
+${D.card ? card(D.card.rows) + (D.card.lessons || []).map(lessonLink).join('') : `<div class="bp-shows"><h3>${U.shows}</h3>${D.intro.map((p) => `<p>${termed(p)}</p>`).join('')}</div>`}${(D.links || []).map(linkView).join('')}
 <h3 class="bp-eyebrow">${U.journeys}</h3><ol class="bp-journeys">${D.journeys.map((j, i) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${j.stops.length} ${U.stops} · ${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>
 <h3 class="bp-eyebrow">${esc(T(D.config.itemsTable || D.config.items))}</h3>${itemsTable()}</div>`;
   }
@@ -1612,7 +1633,7 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
 
   /* State changes. */
   function syncURL() {
-    const q = new URLSearchParams();
+    const q = new URLSearchParams(D.config.keep || {});
     if (D.config.langs.length > 1) q.set('lang', lang);
     q.set('theme', theme);
     if (journey()) { q.set('j', journey().id); q.set('s', String(S.s + 1)); }
@@ -1659,7 +1680,7 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     const from = stop().node;
     S.view = 'stop';
     S.bubble = true;
-    if (animate && k === S.s + 1 && !reduced && (from !== j.stops[k].node || j.stops[k].via?.length || j.stops[k].lane !== j.stops[S.s].lane)) return travel(from, k);
+    if (animate && k === S.s + 1 && !reduced && j.stops[k].jump !== 'cut' && (from !== j.stops[k].node || j.stops[k].via?.length || j.stops[k].lane !== j.stops[S.s].lane)) return travel(from, k);
     S.s = k;
     update();
     announce();

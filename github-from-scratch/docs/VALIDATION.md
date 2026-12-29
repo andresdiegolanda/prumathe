@@ -8,7 +8,7 @@ En Windows 11 con Chrome, en dos lecciones, en las cuatro apariencias, los dos i
 
 ## Motor del panorama, 29/12/2026
 
-El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma.
+El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma. Ese mismo día suma también, todo opcional y sin usar acá, una lista de escenas a la izquierda, una ficha para cada escena, y una parada a la que no viajó nada.
 
 En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: en reposo, con una ficha abierta y en la primera parada del primer recorrido, en los dos idiomas, claro y oscuro. `npm run check` pasa.
 

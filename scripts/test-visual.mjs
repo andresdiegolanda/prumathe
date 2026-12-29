@@ -572,13 +572,19 @@ try {
     let lupas = null;
     const before = failures.length;
     for (const file of pages) {
-      const big = /(?:^|-)picture\.html$/.test(file);
+      const big = /(?:(?:^|-)picture|^patterns)\.html$/.test(file);
       const first = file === 'index.html';
       const configs = [DESK, PHONE, ...(folder !== 'site' && (big || first) ? OTHER : []), ...(big ? SCENE : [])];
+      // A page with several scenes measures each one, in both languages: its address names it with p.
+      if (file === 'patterns.html') {
+        await page.goto(pathToFileURL(path.join(repo, folder, file)).href, { waitUntil: 'load' });
+        const ids = await page.evaluate(() => window.BIG_PICTURE.menu.groups.flatMap((g) => g.items).filter((x) => x.ready).map((x) => x.id));
+        configs.push(...ids.flatMap((p) => SCENE.map((c) => ({ ...c, p }))));
+      }
       for (const cfg of configs) {
         errors.length = 0;
         await page.setViewport({ width: cfg.width, height: cfg.height });
-        await page.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?lang=${cfg.lang}&theme=${cfg.theme}`, { waitUntil: 'load' });
+        await page.goto(`${pathToFileURL(path.join(repo, folder, file)).href}?lang=${cfg.lang}&theme=${cfg.theme}${cfg.p ? `&p=${cfg.p}` : ''}`, { waitUntil: 'load' });
         const rendered = await page
           .waitForFunction((b) => (b ? document.querySelectorAll('.bp-svg g.bp-node').length > 0 : document.body && document.body.innerText.trim().length > 40), { timeout: 8000 }, big)
           .then(() => true, () => false);
@@ -609,9 +615,9 @@ try {
           found.problems.push(...lupas.problems);
         }
         loads++;
-        if (big && SCENE.includes(cfg)) pieces = found.pieces;
+        if (big && SCENE.includes(cfg) && file !== 'patterns.html') pieces = found.pieces;
         const problems = [...new Set([...errors.map((e) => 'console error: ' + e), ...found.problems])];
-        const where = `${folder}/${file} [${label(cfg)}]`;
+        const where = `${folder}/${file}${cfg.p ? ' ' + cfg.p : ''} [${label(cfg)}]`;
         if (problems.length > 0) {
           for (const p of problems.slice(0, 6)) failures.push(`${where}: ${p}`);
           if (problems.length > 6) failures.push(`${where}: and ${problems.length - 6} more`);

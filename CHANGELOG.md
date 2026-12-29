@@ -4,6 +4,12 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ## [2026-12-29]
 
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.30.0, kit sin cambios: una página de patrones, con diez formas de combinar las piezas de Kafka para resolver un problema. Cada una dice cuándo conviene, cuándo no y qué cuesta, y muestra qué pasa sin ella. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma, todo opcional, una lista de escenas, una ficha para cada una y una parada a la que no viajó nada; en los otros siete cursos las capturas siguieron iguales byte a byte. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide cada escena de una página que tiene varias.
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se cuentan los patrones de un curso.
+
 ### Cambiado
 
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.29.0, kit sin cambios: en el panorama, los coordinadores y los consumer offsets están adentro del clúster, y los lectores a la derecha de todo. Cada grupo tiene dos líneas, la lectura y el commit. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).

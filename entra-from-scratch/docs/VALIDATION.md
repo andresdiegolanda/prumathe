@@ -10,7 +10,7 @@ On Windows 11 with Chrome, in two lessons, under the four skins, in the two lang
 
 ## Big picture engine, 29 December 2026
 
-The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same.
+The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same. That same day it also gains, all optional and not used here, a list of scenes on the left, a card for each scene, and a stop to which nothing travelled.
 
 On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and animations off, the big picture gave the same screenshots byte for byte: at rest, with a card open and on the first stop of the first journey, in the two languages, light and dark. `npm run check` passes.
 

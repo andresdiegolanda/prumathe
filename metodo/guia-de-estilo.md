@@ -88,6 +88,13 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Al entrar sin recorrido, la escena muestra el punto de partida**, no el final.
 - **Dónde está cada cosa y qué le pasa al dato son dos dibujos.** El panorama contesta lo primero; si el tema transforma datos, una imagen aparte sigue uno solo de punta a punta, con el dato en las cajas y las funciones en las flechas, y se ofrece antes que el panorama. Cada imagen cuenta un solo resultado: el segundo va en otra. En los datos: `story`.
 
+## Los patrones
+
+- **Un curso que enseña piezas muestra también cómo se combinan.** El panorama dice qué hay y cómo se mueve; una página de patrones dice qué problema resuelve cada combinación. En Kafka: `patterns.html`, con el motor del panorama.
+- **Cada patrón contesta siempre lo mismo**: el problema, la idea, cuándo conviene, cuándo no, qué cuesta y el error típico. Un patrón sin costo está mal contado.
+- **Primero se ve qué sale mal sin él**, después cómo funciona, y al final qué no resuelve, con un enlace al patrón que sí.
+- **Todos usan el mismo ejemplo**, para que lo único que cambie sea la solución.
+
 ## La navegación
 
 - **El encabezado de una lección dice dónde se está**, en un solo renglón sobre el título: unidad, nombre de la unidad y número de la lección, también en un teléfono.

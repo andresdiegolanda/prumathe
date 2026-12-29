@@ -4,11 +4,11 @@ What was run, on what, and what was not. A drawing is illustrative: what a lab c
 
 ## Big picture engine, 29 December 2026 / Motor del panorama, 29 de diciembre de 2026
 
-The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same.
+The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same. That same day it also gains, all optional and not used here, a list of scenes on the left, a card for each scene, and a stop to which nothing travelled.
 
 On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and animations off, the big picture gave the same screenshots byte for byte: at rest, with a card open and on the first stop of the first journey, in the two languages, light and dark. `npm run check` passes.
 
-El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma.
+El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma. Ese mismo día suma también, todo opcional y sin usar acá, una lista de escenas a la izquierda, una ficha para cada escena, y una parada a la que no viajó nada.
 
 En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: en reposo, con una ficha abierta y en la primera parada del primer recorrido, en los dos idiomas, claro y oscuro. `npm run check` pasa.
 

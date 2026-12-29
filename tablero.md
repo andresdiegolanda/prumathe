@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: los patrones (29/12)**: Kafka 2.30.0, kit sin cambios. Cambio grande. Diez patrones en una página, con el motor del panorama, desde la portada y desde cada lección. Cómo se cuentan está en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md). Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: los coordinadores adentro del clúster, en el panorama (29/12)**: Kafka 2.29.0, kit sin cambios. Cambio mediano. La escena se lee como escribir, guardar y leer, y los consumer offsets son una tabla por grupo y partición. La regla está en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md). Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: el porqué de cada paso de los laboratorios (28/12)**: Kafka 2.28.0, kit sin cambios. Cambio mediano. Los 178 pasos, con su control; el laboratorio 29 explicado, y el grupo de la lección 30 con otro nombre. La regla está en [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md), y a los demás cursos les quedó en su card. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
 - [x] **Kafka: los permisos a la vista, el visor con un broker caído, y Spring, Streams y Connect juntos (28/12)**: Kafka 2.27.0, kit 3.6.0. Cambio mediano. La lección 28 con cashier y kitchen, sus permisos en el visor, y la cuarta escena de la lección 35. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**

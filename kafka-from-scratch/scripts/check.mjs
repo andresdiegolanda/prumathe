@@ -469,7 +469,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -656,6 +656,22 @@ for (const [id, c] of Object.entries(streamsPicture.code)) {
   assert.deepEqual(c.text.split('\n').map((l) => l.trim()), kit, `the code ${id} of the Streams picture is not the one of the kit: build again`);
 }
 for (const l of lessons.filter((x) => x.primer)) assert.ok(streamsPicture.journeys.some((j) => j.stops.some((s) => s.lesson === l.slug)), `no journey of the Streams picture explains ${l.slug}`);
+// The patterns: each scene follows the rules of the big picture, has its card, and its first journey shows
+// what goes wrong without the pattern before the one that shows how it works.
+const pt = { window: {}, Object };
+for (const name of ['curriculum', 'figures', 'glossary', 'patterns-data', 'big-picture']) {
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), pt);
+}
+const patterns = pt.window.KAFKA_PATTERNS;
+for (const id of patterns.ids) {
+  const p = patterns.page(id), wrong = BigPicture.validate(p, bp.window.KAFKA_COURSE, { icons: BigPicture.icons(), lab: (c) => lessonCommands.has(c) });
+  assert.equal(wrong.length, 0, `pattern ${id}: ${wrong.join('\n')}`);
+  assert.ok(patterns.names[id], `pattern ${id} is not in the list`);
+  assert.ok(p.card.lead.length === 2 && p.card.rows.length === 4 && p.card.lessons.length, `the card of the pattern ${id}`);
+  assert.ok(p.journeys.length >= 2, `pattern ${id}: without it, and with it`);
+  for (const j of p.journeys) for (const [i, s] of j.stops.entries()) if (s.lab) assert.ok(commandsOf(s.lesson).has(s.lab), `pattern ${id}, journey ${j.id} stop ${i + 1} shows a command of another lesson: ${s.lab}`);
+}
+assert.ok(fs.readFileSync(path.join(root, 'patterns.html'), 'utf8').includes('assets/patterns-data.js'), 'patterns.html');
 const streamsHtml = fs.readFileSync(path.join(root, 'streams-picture.html'), 'utf8');
 assert.ok(streamsHtml.includes('assets/streams-picture-data.js') && streamsHtml.includes('<noscript>'), 'streams-picture.html');
 
