@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.34.0, 29 December 2026 / 2.34.0, 29 de diciembre de 2026
+
+**What changes.** The posters go from twenty to twenty-four: the broker up close, the clients up close, Kafka Connect and its contracts, and Kafka Streams and tests, with fifteen concepts each. The poster on security says that a consumer needs READ on the topic and on the group. The kit does not change.
+
+**Checked.** `scripts/posters.mjs` measured every text of the 48 pages in Chrome, with the limits of 2.32.0, and the four new pages were looked at in both languages. What they say was read in the documentation and the source code of Apache Kafka 4.3, and what is about schemas, in the documentation of Schema Registry. `npm run check` passes.
+
+**Not run.** A print on paper; a comparison of those names with Apache Kafka 4.4, the version of the course; the Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** Los pósters pasan de veinte a veinticuatro: el broker de cerca, los clientes de cerca, Kafka Connect y sus contratos, y Kafka Streams y las pruebas, con quince conceptos cada uno. El póster de seguridad dice que un consumidor necesita READ sobre el tópico y sobre el grupo. El kit no cambia.
+
+**Controlado.** `scripts/posters.mjs` midió en Chrome cada texto de las 48 hojas, con los límites de la 2.32.0, y las cuatro hojas nuevas se miraron en los dos idiomas. Lo que dicen se leyó en la documentación y el código fuente de Apache Kafka 4.3, y lo que es de schemas, en la documentación de Schema Registry. `npm run check` pasa.
+
+**No ejecutado.** Una impresión en papel; una comparación de esos nombres con Apache Kafka 4.4, la versión del curso; las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.33.0, 29 December 2026 / 2.33.0, 29 de diciembre de 2026
 
 **What changes.** The “What Kafka is” page has a section on the problems that Kafka, a database and a message queue solve, with two drawings and a table: the areas of the three tools, with what each one solves well, what two of them do and what none does; and what each one keeps of the same order as time goes by. The posters go from nine to twenty: the record, the producer inside, the poll loop, what is beyond Kafka, Connect running, joins and time, Streams running, testing, metrics, security and administration, and the default values. The producer, the log, replication, the consumer group, delivery, Kafka Connect and schemas gain what they lacked. The kit does not change.

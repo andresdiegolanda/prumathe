@@ -1,4 +1,4 @@
-/* The posters of the course: twenty A2 pages, one PDF for each language, to print in A2 or, with the
+/* The posters of the course: twenty-four A2 pages, one PDF for each language, to print in A2 or, with the
    same proportions, in A3. node scripts/posters.mjs measures every text and writes
    posters/kafka-posters-en.pdf and posters/kafka-posters-es.pdf; a file name after it, such as
    --shots ../tmp/posters, also saves a picture of each page there.
@@ -243,7 +243,7 @@ const ES = {
 };
 const SAME = /^(?:[\d\s\-−+=.%()ABCDPXo∅]+|`?[\w.]+`?(?:=\w+`?)?|kafka\d|segment \d|order-42|\d+ (?:s|min|GiB|bytes?)|C = commit · A = abort|3 · 2 · all|(?:PID|seq|ISR) \d|∅ = tombstone:|send\(.*\)|\w+\(\)|murmur2\(key\)|`delivery\.timeout\.ms` \*\*2 min\*\*|`auto\.offset\.reset`: `latest`|subject: `orders-value`|replication factor \*\*3\*\* .*|ISR: in-sync replicas|(?:AT MOST|AT LEAST|EXACTLY) ONCE|P\d (?:líder|follower)|committed offset = 3|lag = 6 − 3 = 3|high watermark: 8|sendOffsets…|coordinator:|(?:source|Sink) connector|Schema Registry|schema ID|State store|Group coordinator|Connect worker|Kafka (?:Connect|Streams))$/;
 // Terms, commands and values that are the same in Spanish, and any text that is only names of the code.
-const TERMS = new Set(["seat-12", "{ sold, 40 }", "10:42:07", "32 MB", "commitSync · commitAsync", "subscribe · assign", "2 `--reset-offsets --to-earliest`", "CDC: Debezium", "Dead letter topic", "PUT /connectors/x/config", "GET /connectors/x/status", "POST …/tasks/0/restart", "pause · stop", "sink: `__consumer_offsets`", "KStream + KStream", "KStream + KTable", "KStream + GlobalKTable", "Co-partitioning", "stream time", "Stream time", "build() → Topology", "kafka-topics", "kafka-configs", "kafka-consumer-groups", "kafka-acls", "kafka-console-consumer", "--from-beginning", "5 ms", "16 KB", "1 MB", "500 ms", "Range, Coop.", "10 MB", "Network · Timeout"]);
+const TERMS = new Set(["Preferred leader", "Tiered storage", "`offsetsForTimes` + `seek`", "position · committed", "config: `${file:db.txt:pass}`", "`stop` → DELETE `/offsets`", "→ `resume`", "Foreign-key join", "seat-12", "{ sold, 40 }", "10:42:07", "32 MB", "commitSync · commitAsync", "subscribe · assign", "2 `--reset-offsets --to-earliest`", "CDC: Debezium", "Dead letter topic", "PUT /connectors/x/config", "GET /connectors/x/status", "POST …/tasks/0/restart", "pause · stop", "sink: `__consumer_offsets`", "KStream + KStream", "KStream + KTable", "KStream + GlobalKTable", "Co-partitioning", "stream time", "Stream time", "build() → Topology", "kafka-topics", "kafka-configs", "kafka-consumer-groups", "kafka-acls", "kafka-console-consumer", "--from-beginning", "5 ms", "16 KB", "1 MB", "500 ms", "Range, Coop.", "10 MB", "Network · Timeout"]);
 const CODE = /^(?:`[^`]+`|[\s\d:,·↑*]|repartition)+$/;
 let lang = 'en', posters = [], titles = [];
 const concepts = {};
@@ -299,6 +299,8 @@ function panel(id, key, x, y, w, h, title, lines, o = {}) {
   return R(x, y, w, h, L[key], { r: 7, s: C[key], sw: 2.2 }) + T(x + 9, top + ts * 0.74, title, ts, key === 'out' ? C.ink : C[key], { w: 700, max: w - 15 })
     + lines.map((l, i) => T(x + 9, top + ts * 0.74 + (i + 1) * step + 0.6, l, ls, C.ink, { max: w - 15 })).join('');
 }
+/* fifteen boxes in five rows, for the details of a subject */
+const grid = (list) => list.map(([id, key, title, lines], i) => panel(id, key, 12 + (i % 3) * 192.5, 66 + Math.floor(i / 3) * 59.6, 185, 55, title, lines, { ts: 13, ls: 10.6, tight: 1 })).join('');
 /* the part of the page being drawn that shows a concept */
 function mark(id, x, y, w, h, name) {
   if (lang !== 'en') return;
@@ -871,7 +873,7 @@ function draw() {
       mark(id, x, 66, 185, 52, ['Encryption: TLS¦El cifrado: TLS', 'Authentication: SASL¦La autenticación: SASL', 'Authorization: ACL¦La autorización: ACL'][i]);
     });
     s += panel('sec-plain', 'fail', 12, 125, 281, 54, 'SASL/PLAIN with no TLS¦SASL/PLAIN sin TLS', ['the password travels **in the clear**¦la contraseña viaja **a la vista**'], { ts: 14, ls: 12 });
-    s += panel('sec-read-write', 'fail', 301, 125, 281, 54, 'READ is not WRITE¦READ no es WRITE', ['`TopicAuthorizationException`: look at its ACLs¦`TopicAuthorizationException`: mirá sus ACL'], { ts: 14, ls: 11 });
+    s += panel('sec-read-write', 'fail', 301, 125, 281, 54, 'READ is not WRITE¦READ no es WRITE', ['`TopicAuthorizationException`: look at its ACLs¦`TopicAuthorizationException`: mirá sus ACL', 'to consume: READ on the topic **and on the group**¦para leer: READ en el tópico **y en el grupo**'], { ts: 13.5, ls: 10.8, tight: 1 });
     s += R(12, 186, 570, 60, L.coord, { r: 8, s: C.coord, sw: 2.4 }) + T(22, 203, 'Finding the brokers¦Encontrar a los brokers', 14.5, C.coord, { w: 700 });
     s += B(22, 211, 150, 27, 'bootstrap.servers', [], { fill: C.coord, ts: 12.6 }) + A([[172, 224], [186, 224]], C.ink, 2.6) + B(186, 211, 92, 27, 'metadata', [], { fill: C.coord, ts: 13 }) + A([[278, 224], [292, 224]], C.ink, 2.6) + B(292, 211, 160, 27, 'advertised.listeners', [], { fill: C.store, ts: 12.4 }) + T(460, 221, 'you must be able¦tenés que poder', 11, C.ink, { max: 116 }) + T(460, 235, 'to reach **this** one¦llegar a **esta**', 11, C.ink, { max: 116 });
     s += T(572, 203, '`client.id`: its name in logs, metrics and quotas¦`client.id`: su nombre en logs, métricas y cuotas', 10.8, C.ink, { a: 'end', max: 330 });
@@ -913,6 +915,78 @@ function draw() {
     s += T(488, 338, 'the first error¦al primer error,', 12, C.ink, { a: 'middle', max: 176 }) + T(488, 354, 'stops the task¦la tarea se detiene', 12, C.ink, { a: 'middle', max: 176 });
     poster('The defaults¦Valores por defecto', 'the numbers to know¦los números para saber', C.ink, 'Three to remember: **acks=all**, **latest** and **min.insync.replicas=1**.¦Tres para recordar: **acks=all**, **latest** y **min.insync.replicas=1**.', s);
   }
+  /* 21 ----------------------------------------------------------------- the broker, up close */
+  poster('The broker, up close¦El broker, de cerca', 'safe, fast, and measured¦seguro, rápido y medido', '#0A6B40', 'A **replica** that falls behind leaves the ISR. A **topic** can have rules of its own.¦Una **réplica** atrasada sale del ISR. Un **tópico** puede tener sus propias reglas.', grid([
+    ['brk-min-rf', 'fail', 'Min ISR 3, of 3¦Min ISR 3, de 3', ['one broker down:¦se cae un broker:', '**nobody** can write¦**nadie** puede escribir']],
+    ['brk-lag-time', 'coord', 'Out of the ISR¦Afuera del ISR', ['30 s without catching up:¦30 s sin ponerse al día:', '`replica.lag.time.max.ms`']],
+    ['brk-unclean', 'fail', 'Unclean election, on¦Unclean election activada', ['it comes back sooner,¦vuelve antes,', 'and it can **lose** records¦y puede **perder** mensajes']],
+    ['brk-preferred', 'store', 'Preferred leader', ['the **first** of the replica list¦la **primera** de la lista', 'the lead goes back to it¦el liderazgo vuelve a ella']],
+    ['brk-rack', 'coord', '`broker.rack`', ['each copy in another zone:¦cada copia en otra zona:', 'one zone can fail¦puede caer una zona']],
+    ['brk-new', 'store', 'A new broker is empty¦Un broker nuevo está vacío', ['until you move partitions:¦hasta que le muevas algo:', '`kafka-reassign-partitions`']],
+    ['brk-index', 'store', 'Find offset 5170¦Buscar el offset 5170', ['the name of the file: 5000¦el nombre del archivo: 5000', 'its index says how far in¦su índice dice a qué altura']],
+    ['brk-dirty', 'store', 'When does it compact?¦¿Cuándo compacta?', ['when half of it is dirty:¦con la mitad sucia:', '`min.cleanable.dirty.ratio`']],
+    ['brk-tiered', 'out', 'Tiered storage', ['old segments: object storage¦segments viejos: object storage', 'on disk: `local.retention.ms`¦en disco: `local.retention.ms`']],
+    ['brk-override', 'ink', 'The topic wins¦Gana el tópico', ['broker 7 days, topic 30:¦broker 7 días, tópico 30:', 'that topic keeps **30**¦ese tópico guarda **30**']],
+    ['brk-append-time', 'ink', 'LogAppendTime', ['the broker puts its own time¦el broker pone su hora', 'over the one you sent¦encima de la que mandaste']],
+    ['brk-quota', 'fail', 'Quota', ['too fast? It makes you wait¦¿muy rápido? Te hace esperar', 'throttle time, and no error¦throttle time, y ningún error']],
+    ['met-queue', 'write', 'Waiting, or travelling?¦¿Espera, o viaja?', ['`record-queue-time`: in here¦`record-queue-time`: acá', '`request-latency`: out there¦`request-latency`: allá']],
+    ['met-perf', 'coord', 'Measure your cluster¦Medí tu clúster', ['`kafka-producer-perf-test`', 'before you choose a number¦antes de elegir un número']],
+    ['met-cli', 'ink', '`kafka-topics --describe`', ['`--under-replicated-partitions`', '`--unavailable-partitions`']],
+  ]));
+  /* 22 ----------------------------------------------------------------- the clients, up close */
+  poster('Clients, up close¦Los clientes, de cerca', 'to write, to read, to leave¦escribir, leer y salir', '#4A2A8C', 'Leave with **close()**: the producer sends what is left, the consumer leaves.¦Salí con **close()**: el productor manda lo que falta, el consumidor deja su lugar.', grid([
+    ['cli-partition', 'write', 'You name the partition¦Vos decís la partición', ['the key no longer decides¦la clave ya no decide']],
+    ['cli-close', 'write', 'Before the program ends¦Antes de que termine', ['`close()`, or `flush()`¦`close()`, o `flush()`', 'or the last ones are lost¦o se pierden los últimos']],
+    ['cli-interceptor', 'write', 'ProducerInterceptor', ['a header on every record,¦un header en cada mensaje,', 'and the same code¦y el mismo código']],
+    ['cli-order', 'coord', 'Without idempotence¦Sin idempotencia', ['retries and order need¦reintentos y orden piden', '**1** request in flight¦**1** pedido en vuelo']],
+    ['cli-fine-key', 'store', 'The finest key¦La clave más fina', ['order within a trip: trip ID¦orden por viaje: ID del viaje', 'not the ID of the company¦no el de la empresa']],
+    ['cli-heartbeat', 'read', 'A third, at most¦Un tercio, como mucho', ['heartbeat 3 s, session 45 s:¦heartbeat 3 s, session 45 s:', 'one can be missed¦se puede perder alguno']],
+    ['cli-bye', 'read', 'How it leaves the group¦Cómo sale del grupo', ['`close()`: rebalance **now**¦`close()`: rebalance **ya**', 'killed: up to **45 s** later¦de golpe: hasta **45 s**']],
+    ['cli-fetch-min', 'read', '`fetch.min.bytes`', ['more: fewer, fuller fetches¦más: menos viajes, más llenos', 'and up to 500 ms of wait¦y hasta 500 ms de espera']],
+    ['cli-big-batch', 'read', 'A batch over the limit¦Un batch pasado del límite', ['`max.partition.fetch.bytes`', 'the first one comes **anyway**¦el primero llega **igual**']],
+    ['cli-revoked', 'coord', 'onPartitionsRevoked', ['the last moment to commit¦el último momento para el', 'what is done¦commit de lo hecho']],
+    ['cli-wakeup', 'read', '`wakeup()`', ['the only call that another¦lo único que otro hilo', 'thread may make¦puede llamar']],
+    ['cli-time', 'read', 'Since 09:00¦Desde las 09:00', ['`offsetsForTimes` + `seek`', 'or `--to-datetime`, stopped¦o `--to-datetime`, detenido']],
+    ['cli-position', 'read', 'position · committed', ['position: the next `poll()`¦position: el próximo `poll()`', 'committed: the next start¦committed: el próximo inicio']],
+    ['cli-rack', 'out', '`client.rack`', ['read from the copy nearby,¦leer de la copia cercana,', 'if the broker allows it¦si el broker lo permite']],
+    ['met-between', 'fail', '`time-between-poll-max`', ['close to 5 min: soon it will¦cerca de 5 min: pronto lo', 'be out of the group¦sacan del grupo']],
+  ]));
+  /* 23 ----------------------------------------------------------------- Connect and contracts, up close */
+  poster('Connect, contracts¦Connect y contratos', 'up close¦de cerca', '#8A4B00', 'The **name** of a sink is its place in the topic. Another name starts again.¦El **nombre** de un sink es su lugar en el tópico. Con otro, empieza de nuevo.', grid([
+    ['cx-regex', 'read', '`topics.regex`', ['every topic that matches,¦todo tópico que coincide,', 'the future ones too¦también los futuros']],
+    ['cx-override', 'coord', '`consumer.override.`', ['a setting for **one** sink,¦una opción para **un** sink,', 'and not for the others¦y no para los demás']],
+    ['cx-retry', 'fail', '`errors.retry.timeout`', ['**0** by default: no retry¦**0** por defecto: no reintenta', 'to convert, to transform¦al convertir, al transformar']],
+    ['cx-secrets', 'ink', 'No password inside¦Sin la contraseña adentro', ['config: `${file:db.txt:pass}`', 'each Connect worker reads it¦la lee cada Connect worker']],
+    ['cx-validate', 'store', 'Try it before¦Probala antes', ['`PUT …/config/validate`', 'it creates nothing¦no crea nada']],
+    ['cx-rename', 'fail', 'The sink has another name¦El sink cambió de nombre', ['another group: `connect-<name>`¦otro grupo: `connect-<nombre>`', 'it reads from the start¦lee desde el principio']],
+    ['cx-reset', 'read', 'To read it all again¦Para leer todo otra vez', ['`stop` → DELETE `/offsets`', '→ `resume`']],
+    ['cx-polling', 'write', 'Polling by a growing ID¦Consultar por ID creciente', ['it sees only new rows¦ve solo filas nuevas', 'updates and deletes: CDC¦cambios y bajas: CDC']],
+    ['cx-forward', 'coord', 'Any Connect worker¦Cualquier Connect worker', ['takes your request, and¦recibe tu pedido, y', 'passes it to the leader¦se lo pasa al líder']],
+    ['cx-header', 'store', '`header.converter`', ['the headers have their own¦los headers tienen el suyo,', 'one, apart from the value¦aparte del valor']],
+    ['sch-storage', 'store', 'Where a schema is¦Dónde está un schema', ['in Kafka: `_schemas`¦en Kafka: `_schemas`', 'and in the memory of the client¦y en la memoria del cliente']],
+    ['sch-subject', 'coord', 'A rule for one subject¦Una regla para un subject', ['it wins over the global one¦le gana a la general']],
+    ['sch-register', 'fail', '`auto.register.schemas`', ['`false`: a new schema comes¦`false`: un schema nuevo entra', 'in by review¦por revisión']],
+    ['txn-id', 'coord', '`transactional.id`', ['**one** for each instance¦**uno** para cada instancia', 'the same after a restart¦el mismo al reiniciar']],
+    ['txn-abort', 'fail', 'Something failed inside¦Algo falló adentro', ['`abortTransaction()`, and then¦`abortTransaction()`, y después', 'read again from the last commit¦releer desde el último commit']],
+  ]));
+  /* 24 ----------------------------------------------------------------- Streams and tests, up close */
+  poster('Streams and tests¦Streams y pruebas', 'up close¦de cerca', '#0E5C73', 'Give a **name** to each store, and to each repartition: they are topics.¦Ponele **nombre** a cada store y a cada repartition: son tópicos.', grid([
+    ['hop-count', 'read', 'In how many windows?¦¿En cuántas ventanas?', ['size ÷ advance: 30 ÷ 10¦tamaño ÷ avance: 30 ÷ 10', 'each record is in **3**¦cada mensaje está en **3**']],
+    ['st-most', 'coord', 'Two topics: 8 and 3¦Dos tópicos: 8 y 3', ['tasks: the larger number, **8**¦tareas: el número mayor, **8**']],
+    ['st-foreign', 'store', 'Foreign-key join', ['KTable + KTable, by a field¦KTable + KTable, por un campo', 'no co-partitioning¦sin co-partitioning']],
+    ['st-extractor', 'ink', 'TimestampExtractor', ['the time is inside the value:¦la hora está en el valor:', 'you say where¦vos decís dónde']],
+    ['st-production', 'fail', 'It cannot be written¦No se puede escribir', ['`production.exception.handler`', 'by default, it fails¦por defecto, falla']],
+    ['st-reset', 'fail', 'Start again from zero¦Empezar de cero', ['1 stop them all · 2 reset tool¦1 detené todas · 2 reset tool', '3 `cleanUp()` · 4 `start()`']],
+    ['st-serde', 'write', 'New type, its serde¦Otro tipo, su serde', ['after a change of type, say it:¦si cambia el tipo, decilo:', '`Grouped`, `Produced`']],
+    ['st-name', 'store', 'Name your stores¦Nombrá tus stores', ['no name: they are numbered,¦sin nombre: van numerados,', 'and a change moves them¦y un cambio los corre']],
+    ['st-peek', 'read', '`peek` · `foreach`', ['`peek`: looks, and it goes on¦`peek`: mira, y sigue', '`foreach`: it ends there¦`foreach`: termina ahí']],
+    ['st-source', 'store', 'Whose topic is it?¦¿De quién es el tópico?', ['input and output: you create it¦entrada y salida: lo creás vos', 'internal: Kafka Streams¦interno: Kafka Streams']],
+    ['test-fail', 'write', 'MockProducer, failing¦MockProducer, que falla', ['`autoComplete` in `false`¦`autoComplete` en `false`', 'and `errorNext(…)`¦y `errorNext(…)`']],
+    ['test-rebalance', 'read', 'MockConsumer', ['`rebalance(…)` calls your¦`rebalance(…)` llama a tu', 'rebalance listener¦rebalance listener']],
+    ['test-store', 'coord', 'Look into the store¦Mirá adentro del store', ['`getKeyValueStore(…)`', 'in TopologyTestDriver¦en TopologyTestDriver']],
+    ['test-smt', 'write', 'An SMT is a class¦Un SMT es una clase', ['call `apply()` with a record¦llamá a `apply()` con un mensaje']],
+    ['test-twice', 'fail', 'Send it twice¦Mandalo dos veces', ['the same event ID:¦el mismo ID del evento:', 'the effect, once¦el efecto, una vez']],
+  ]));
 }
 
 const html = () => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Kafka from scratch, posters (${sha})</title><style>@page{size:594mm 420mm;margin:0}*{margin:0;padding:0}body{background:#fff}section{width:594mm;height:420mm;overflow:hidden;break-after:page}section:last-child{break-after:auto}svg{display:block;width:594mm;height:420mm;font-family:Bahnschrift,'Segoe UI',sans-serif}.m{font-family:'Cascadia Mono',Consolas,monospace;font-size:.93em}text.m{font-size:revert-layer}</style></head><body>${posters.join('')}</body></html>`;
