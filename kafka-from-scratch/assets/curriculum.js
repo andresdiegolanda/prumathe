@@ -2590,7 +2590,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Restart and inspect', 'Reiniciá e inspeccioná'),
-        B('Run without the injected crash, then compare three things: the input events, the effects and the position of the group. Before you run it: three events went in; how many effects will there be?', 'Ejecutá sin la caída inyectada y compará tres cosas: los eventos de entrada, los efectos y la posición del grupo. Antes de correrlo: entraron tres eventos; ¿cuántos efectos va a haber?'),
+        B('Run without the injected crash, then compare three things: the input events, the effects and the position of the group. Before you run it, answer the question.', 'Ejecutá sin la caída inyectada y compará tres cosas: los eventos de entrada, los efectos y la posición del grupo. Antes de correrlo, contestá la pregunta.'),
         run('delivery resume') + '\n' + run('read 17') + '\n' + run('read-topic lab17-effects') + '\n' + run('lag 17 delivery-demo'),
         B('read 17: three input events, RECORDS 3. read-topic lab17-effects: four effects, RECORDS 4, with E1 twice. lag: committed=3 end=3 lag=0, so the position alone does not show the duplicate. At-least-once delivery needs duplicate handling.', 'read 17: tres eventos de entrada, RECORDS 3. read-topic lab17-effects: cuatro efectos, RECORDS 4, con E1 dos veces. lag: committed=3 end=3 lag=0, así que la posición sola no muestra el duplicado. La entrega at-least-once necesita manejar duplicados.'),
         V(
@@ -2728,7 +2728,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Demonstrate application deduplication', 'Probá deduplicar en la aplicación'),
         B('The client builds a transient set of event IDs. This illustrates the decision; it is not a durable sink implementation.', 'El cliente arma un set transitorio de IDs. Ilustra la decisión; no implementa un sink durable.'),
         run('dedup 18'),
-        B('One APPLY and one SKIP. Explain why production needs atomic persistent storage.', 'Un APPLY y un SKIP. Explicá por qué producción necesita almacenamiento persistente y atómico.'),
+        B('One APPLY and one SKIP: the second copy has an ID that was already in the set.', 'Un APPLY y un SKIP: la segunda copia trae un ID que ya estaba en el set.'),
         V(
           'Nothing changes: the deduplication happens in the memory of the client.',
           'No cambia nada: la deduplicación pasa en la memoria del cliente.',
@@ -2852,7 +2852,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Compare isolation', 'Compará el isolation level'),
-        B('Read first without transaction filtering, then with read_committed. Before you run them: one transaction committed and one aborted; what will each reader print?', 'Leé primero sin filtrar transacciones y después con read_committed. Antes de correrlos: una transacción se confirmó y otra se abortó; ¿qué va a imprimir cada lector?'),
+        B('Read first without transaction filtering, then with read_committed. Before you run them, answer the question.', 'Leé primero sin filtrar transacciones y después con read_committed. Antes de correrlos, contestá la pregunta.'),
         run('read 19 read_uncommitted') + '\n' + run('read 19 read_committed'),
         B('Uncommitted sees both values. Committed sees only COMMITTED. Offsets may have gaps from control records.', 'Uncommitted ve ambos valores. Committed solo ve COMMITTED. Puede haber huecos de offsets por control records.'),
         V(
@@ -3219,8 +3219,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['task'], at: 'task' },
           ),
           M(
-            'Each line goes through the transforms, in order: HoistField wraps it in a field, line, and InsertField adds another, origin.',
-            'Cada línea pasa por las transformaciones, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin.',
+            'Each line goes through the SMTs, small changes to one record at a time, in order: HoistField wraps it in a field, line, and InsertField adds another, origin.',
+            'Cada línea pasa por los SMT, cambios chicos de a un mensaje por vez, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin.',
             { go: ['{ line, origin }', 'task', 'converter'], mark: ['smt'] },
           ),
           M(
@@ -3479,7 +3479,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Retry and inspect', 'Reintentá e inspeccioná'),
         B('Retry the relay and inspect stable event IDs. Stop PostgreSQL when done.', 'Reintentá el relay e inspeccioná los IDs estables. Al terminar, detené PostgreSQL.'),
         run('outbox relay') + '\n' + run('read 23') + '\n' + 'docker compose --profile database stop postgres',
-        B('Two copies can share one event ID. Explain how an idempotent sink would apply it once.', 'Dos copias pueden compartir un ID. Explicá cómo un sink idempotente lo aplicaría una vez.'),
+        B('Two copies can share one event ID.', 'Dos copias pueden compartir un ID.'),
         V(
           'lab23 receives the same event again, at offset 1; hover both records: the same eventId, outbox-E42.',
           'lab23 recibe otra vez el mismo evento, en el offset 1; pasá el mouse por los dos mensajes: el mismo eventId, outbox-E42.',
@@ -5269,9 +5269,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Defend the design', 'Defendé el diseño'),
-        B('Explain: why this key, why three replicas, why min ISR 2, why read_committed, what happens if the kitchen API times out, and what evidence would trigger an alert.', 'Explicá: por qué esa clave, tres réplicas, min ISR 2 y read_committed; qué pasa si la API de cocina da timeout; qué evidencia dispara una alerta.'),
+        B('Answer these six questions as if you were in front of your team, and only then open each answer. The two commands give you the evidence.', 'Contestá estas seis preguntas como si estuvieras frente a tu equipo, y recién después abrí cada respuesta. Los dos comandos te dan la evidencia.'),
         run('describe 34') + '\n' + run('lag 34 eos-34'),
-        B('Your explanation connects configuration, observed evidence and the limits of the guarantee.', 'Tu explicación conecta configuración, evidencia observada y límites de la garantía.'),
+        B('describe: three partitions, each with its leader, its three replicas and its ISR, and min.insync.replicas=2. lag: committed=2 end=2 lag=0 in each partition.', 'describe: tres particiones, cada una con su líder, sus tres réplicas y su ISR, y min.insync.replicas=2. lag: committed=2 end=2 lag=0 en cada partición.'),
       ),
       // The case: no guide for the fix, and its solution is not published in the lesson (docs/TEACHING.md).
       S(
@@ -5298,9 +5298,9 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       ),
       S(
         B('Before the refund', 'Antes de devolver la plata'),
-        B('Explain three things. Do two tickets prove two charges? Would your fix prevent two tickets if the till sent the same sale twice, as two different events? What does the kitchen remember after it restarts? Then stop the kitchen. Mark the lab complete only after you can explain each.', 'Explicá tres cosas. ¿Dos tickets prueban dos cobros? ¿Tu arreglo evitaría dos tickets si la caja mandara la misma venta dos veces, como dos eventos distintos? ¿Qué recuerda la cocina después de reiniciarse? Después detené la cocina. Marcá el laboratorio completo solo cuando puedas explicar cada punto.'),
+        B('Answer these three questions, and only then open each answer. Then stop the kitchen. Mark the lab as done when you can explain each one.', 'Contestá estas tres preguntas, y recién después abrí cada respuesta. Después detené la cocina. Marcá el laboratorio como hecho cuando puedas explicar cada una.'),
         'docker compose --profile case rm -sf kitchen',
-        B('No: the charge is another effect, with its own record; ask for the payment ledger before refunding. No: two different event IDs are two events for the kitchen; that duplicate is fixed where the event is born (lesson 18). Nothing: the tickets live in memory; a real service stores the event ID and its effect together, in one transaction of its own database.', 'No: el cobro es otro efecto, con su propio registro; antes de devolver se pide el registro de pagos. No: dos IDs de evento distintos son dos eventos para la cocina; ese duplicado se arregla donde nace el evento (lección 18). Nada: los tickets viven en memoria; un servicio real guarda el ID del evento y su efecto juntos, en una transacción de su propia base.'),
+        B('Compose stops the container of the kitchen and removes it, with the tickets it had in memory.', 'Compose detiene el contenedor de la cocina y lo borra, con los tickets que tenía en memoria.'),
       ),
     ],
     'transactions',
@@ -7053,6 +7053,110 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   };
   for (const [slug, list] of Object.entries(evidence)) for (const [n, [service, file], command, look] of list) lessons.find((l) => l.slug === slug).lab[n - 1].evidence = { service, file, command, look };
 
+  // The questions of a step: each one with its answer, which stays closed until it is asked for, and
+  // the lessons that explain it. [step, question, answer, lessons].
+  const asks = {
+    delivery: [
+      [
+        4,
+        B('Three events went in. How many effects will there be?', 'Entraron tres eventos. ¿Cuántos efectos va a haber?'),
+        B('Four. Before the crash the processor had already written the effect of E1, but it had not saved its bookmark. When it comes back it starts from the same place, so it does E1 again, and then E2 and E3. Nothing was lost, and one effect is there twice: that is at-least-once.', 'Cuatro. Antes de la caída el procesador ya había escrito el efecto de E1, pero no había guardado su señalador. Cuando vuelve arranca del mismo lugar, así que hace E1 otra vez, y después E2 y E3. No se perdió nada, y hay un efecto de más: eso es at-least-once.'),
+        ['delivery', 'consumer-loop'],
+      ],
+    ],
+    idempotence: [
+      [
+        4,
+        B('The IDs already seen are in the memory of the program. What happens if it restarts?', 'Los IDs ya vistos están en la memoria del programa. ¿Qué pasa si se reinicia?'),
+        B('It forgets them all. If a copy of E42 arrives after the restart, the program takes it for new and applies it again. That is why in production the IDs are kept in something that survives a restart, such as a table of the database.', 'Se los olvida todos. Si después del reinicio llega una copia de E42, el programa la toma por nueva y la aplica otra vez. Por eso en producción los IDs se guardan en algo que sobreviva al reinicio, como una tabla de la base.'),
+        ['delivery'],
+      ],
+      [
+        4,
+        B('Why do the ID and the effect have to be saved in one single step?', '¿Por qué el ID y el efecto se tienen que guardar en un solo paso?'),
+        B('Because the program can crash between the two. If the effect was saved and the ID was not, the event is applied twice. If the ID was saved and the effect was not, it is never applied. In one transaction of the database, either both are saved or neither is.', 'Porque el programa se puede caer entre los dos. Si se guardó el efecto y no el ID, el evento se aplica dos veces. Si se guardó el ID y no el efecto, no se aplica nunca. En una sola transacción de la base, o se guardan los dos o no se guarda ninguno.'),
+        ['delivery', 'cdc-outbox'],
+      ],
+    ],
+    transactions: [
+      [
+        3,
+        B('One transaction committed and the other aborted. What will each reader print?', 'Una transacción se confirmó y la otra se abortó. ¿Qué va a imprimir cada lector?'),
+        B('read_uncommitted prints both, because both are written in the log: aborting does not erase. read_committed prints only COMMITTED: the mark at the end of the other transaction tells it to skip it. Each mark takes an offset too, and that is why the numbers may jump.', 'read_uncommitted imprime los dos, porque los dos están escritos en el log: abortar no borra. read_committed imprime solo COMMITTED: la marca del final de la otra transacción le dice que la saltee. Cada marca ocupa también un offset, y por eso los números pueden saltar.'),
+        ['transactions'],
+      ],
+    ],
+    'cdc-outbox': [
+      [
+        5,
+        B('The topic has two copies of the same event. How does a reader apply it only once?', 'El tópico tiene dos copias del mismo evento. ¿Cómo hace un lector para aplicarlo una sola vez?'),
+        B('With the event ID. Before applying an event it looks for its ID among the ones already applied, and if it is there it skips it. It saves the ID together with the effect, in one transaction of its own database. A reader that does this is an idempotent consumer.', 'Con el ID del evento. Antes de aplicar un evento busca su ID entre los ya aplicados y, si está, lo saltea. Guarda el ID junto con el efecto, en una sola transacción de su propia base. Un lector que hace esto es un consumidor idempotente.'),
+        ['idempotence'],
+      ],
+    ],
+    capstone: [
+      [
+        6,
+        B('Why is the order the key?', '¿Por qué la clave es el pedido?'),
+        B('Because Kafka keeps the order only inside a partition, and the same key always goes to the same partition. With the order as the key, what happens to one order is read in the order in which it happened. Without a key, its payment could be read before it was placed.', 'Porque Kafka conserva el orden solo adentro de una partición, y la misma clave va siempre a la misma partición. Con el pedido como clave, lo que le pasa a un pedido se lee en el orden en que pasó. Sin clave, su pago se podría leer antes que el pedido.'),
+        ['keys-order'],
+      ],
+      [
+        6,
+        B('Why three replicas?', '¿Por qué tres réplicas?'),
+        B('To lose a broker and go on. With three copies, when one falls there are two left, and with two you can keep reading and also writing with min ISR 2. With only two copies, one failure would already stop the writes. In step 5 you stopped kafka1 and the results were still there.', 'Para perder un broker y seguir. Con tres copias, cuando cae una quedan dos, y con dos se puede seguir leyendo y también escribiendo con min ISR 2. Con solo dos copias, una falla ya frenaría las escrituras. En el paso 5 detuviste kafka1 y los resultados seguían ahí.'),
+        ['replication'],
+      ],
+      [
+        6,
+        B('Why min ISR 2?', '¿Por qué min ISR 2?'),
+        B('So that an acknowledged record is always on at least two brokers. With acks=all, if only one replica is up to date, the leader rejects the write: the producer gets an error, and not a confirmation that the next failure could erase. The cost is that sometimes you cannot write.', 'Para que un mensaje confirmado esté siempre en dos brokers por lo menos. Con acks=all, si queda una sola réplica al día, el líder rechaza la escritura: el productor recibe un error, y no una confirmación que la próxima falla podría borrar. El costo es que a veces no se puede escribir.'),
+        ['durability'],
+      ],
+      [
+        6,
+        B('Why does the reader ask for read_committed?', '¿Por qué el lector pide read_committed?'),
+        B('Because the run of step 3 was aborted, but its six outputs are still written in the log. A reader without read_committed would hand them to the kitchen as if they were good. The default is read_uncommitted, so each reader has to ask for it.', 'Porque la corrida del paso 3 se abortó, pero sus seis salidas siguen escritas en el log. Un lector sin read_committed se las daría a la cocina como si fueran buenas. El valor por defecto es read_uncommitted, así que cada lector lo tiene que pedir.'),
+        ['transactions'],
+      ],
+      [
+        6,
+        B('The kitchen is outside Kafka. What happens if it takes too long to answer?', 'La cocina está fuera de Kafka. ¿Qué pasa si tarda demasiado en contestar?'),
+        B('You do not know whether it printed the ticket: a timeout says that the answer did not arrive, not that the work was not done. If you do not try again, the order can be lost; if you do, it can be printed twice. The transaction of Kafka does not reach the kitchen, so it does not solve it. Steps 7 to 9 are this problem.', 'No sabés si imprimió el ticket: un timeout dice que no llegó la respuesta, no que el trabajo no se hizo. Si no volvés a intentar, el pedido se puede perder; si volvés, se puede imprimir dos veces. La transacción de Kafka no llega hasta la cocina, así que no lo resuelve. Los pasos 7 a 9 son este problema.'),
+        ['delivery', 'idempotence'],
+      ],
+      [
+        6,
+        B('What would you put an alert on?', '¿Sobre qué pondrías una alerta?'),
+        B('On two things that the commands of this step show. The lag of the group, if it keeps growing instead of going up and down: the processor stopped or cannot keep up. And the ISR: with fewer than three replicas there is less protection, and with fewer than two nobody can write. A single number says little; what matters is where it is going.', 'Sobre dos cosas que muestran los comandos de este paso. El lag del grupo, si crece sin parar en vez de subir y bajar: el procesador se detuvo o no da abasto. Y el ISR: con menos de tres réplicas hay menos protección, y con menos de dos no se puede escribir. Un número suelto dice poco; importa hacia dónde va.'),
+        ['operations', 'durability'],
+      ],
+      [
+        10,
+        B('Do two tickets prove two charges?', '¿Dos tickets prueban dos cobros?'),
+        B('No. The charge is another effect, with its own record: the sale may have been charged once and printed twice. Before giving money back, you look at the record of payments.', 'No. El cobro es otro efecto, con su propio registro: la venta se pudo cobrar una vez e imprimir dos. Antes de devolver plata se mira el registro de pagos.'),
+        ['delivery'],
+      ],
+      [
+        10,
+        B('Would your fix avoid two tickets if the till sent the same sale twice, as two different events?', '¿Tu arreglo evitaría dos tickets si la caja mandara la misma venta dos veces, como dos eventos distintos?'),
+        B('No. Two different event IDs are two events for the kitchen, and it cannot know that they are the same sale. That duplicate is fixed where the event is born: the till has to give the same ID to the same sale.', 'No. Dos IDs de evento distintos son dos eventos para la cocina, y no puede saber que son la misma venta. Ese duplicado se arregla donde nace el evento: la caja le tiene que dar el mismo ID a la misma venta.'),
+        ['idempotence'],
+      ],
+      [
+        10,
+        B('What does the kitchen remember after it restarts?', '¿Qué recuerda la cocina después de reiniciarse?'),
+        B('Nothing: in this lab its tickets live in memory. A real service keeps the event ID and its effect together, in one transaction of its own database, and that way it also recognizes what it did before it restarted.', 'Nada: en este laboratorio sus tickets viven en memoria. Un servicio real guarda el ID del evento y su efecto juntos, en una transacción de su propia base, y así reconoce también lo que hizo antes de reiniciarse.'),
+        ['cdc-outbox'],
+      ],
+    ],
+  };
+  for (const [slug, list] of Object.entries(asks))
+    for (const [n, question, answer, see] of list) {
+      const s = lessons.find((l) => l.slug === slug).lab[n - 1];
+      (s.asks ??= []).push({ question, answer, see });
+    }
+
   // The file of the kit that a step shows, from assets/code.js: [lesson, step, its key].
   for (const [slug, n, key] of [['connect', 2, 'file:source.properties']]) lessons.find((l) => l.slug === slug).lab[n - 1].shows = key;
 
@@ -7066,5 +7170,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.30.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.31.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

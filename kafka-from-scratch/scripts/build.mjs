@@ -12,6 +12,7 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/curriculum.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about-streams.js'), 'utf8'), context);
+for (const name of ['figures', 'commands']) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), context);
 const course = context.window.KAFKA_COURSE;
 const about = context.window.KAFKA_ABOUT;
 const aboutStreams = context.window.KAFKA_ABOUT_STREAMS;
@@ -38,7 +39,7 @@ const html = (lesson, page = null) => {
       ? `${READING[page][0].lead.en} English and Rioplatense Spanish.`
       : `Learn Apache Kafka from zero through ${course.lessons.length} interactive visual lessons and Docker activities. English and Rioplatense Spanish. Works offline.`;
   const bodyAttr = lesson ? ` data-lesson="${lesson.id}"` : page ? ` data-page="${page}"` : '';
-  const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
+  const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/scripts.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
 <body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script><script src="${p}assets/scene-focus.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
@@ -153,7 +154,10 @@ for (const lang of ['en', 'es']) {
     for (const f of l.frames) text += `${f.title[lang]}\n${f.text[lang]}\n→ ${f.rule[lang]}\n\n`;
     text += lang === 'en' ? 'DOCKER ACTIVITY\n' : 'ACTIVIDAD DOCKER\n';
     for (const [i, s] of l.lab.entries()) {
-      text += `${i + 1}. ${s.title[lang]}\n${s.text[lang]}\n${lang === 'en' ? 'Why' : 'Por qué'}: ${s.why[lang]}\n\n${s.command}\n\n${s.observe.map((o) => `${{ terminal: lang === 'en' ? 'Observe in the terminal' : 'Observá en la terminal', visor: lang === 'en' ? 'Observe in the viewer' : 'Observá en el visor', console: lang === 'en' ? 'Observe in the console' : 'Observá en la consola' }[o.where]}: ${o[lang]}`).join('\n')}\n${s.evidence ? `${lang === 'en' ? 'The evidence' : 'La evidencia'}: ${s.evidence.file}, ${lang === 'en' ? 'inside the container' : 'adentro del contenedor'} ${s.evidence.service}\n${s.evidence.command}\n${s.evidence.look[lang]}\n` : ''}\n`;
+      const notes = context.window.KAFKA_COMMANDS.notes(s.command);
+      const commented = s.command.split('\n').map((x, k) => (notes[k] ? '# ' + notes[k][lang] + '\n' : '') + x).join('\n');
+      const asked = s.asks ? s.asks.map((x, k) => `${k + 1}. ${x.question[lang]}\n   ${lang === 'en' ? 'Answer' : 'Respuesta'}: ${x.answer[lang]}`).join('\n') + '\n' : '';
+      text += `${i + 1}. ${s.title[lang]}\n${s.text[lang]}\n${asked}${lang === 'en' ? 'Why' : 'Por qué'}: ${s.why[lang]}\n\n${commented}\n\n${s.observe.map((o) => `${{ terminal: lang === 'en' ? 'Observe in the terminal' : 'Observá en la terminal', visor: lang === 'en' ? 'Observe in the viewer' : 'Observá en el visor', console: lang === 'en' ? 'Observe in the console' : 'Observá en la consola' }[o.where]}: ${o[lang]}`).join('\n')}\n${s.evidence ? `${lang === 'en' ? 'The evidence' : 'La evidencia'}: ${s.evidence.file}, ${lang === 'en' ? 'inside the container' : 'adentro del contenedor'} ${s.evidence.service}\n${s.evidence.command}\n${s.evidence.look[lang]}\n` : ''}\n`;
     }
     text += `${lang === 'en' ? 'THE WHOLE LESSON, IN PLAIN WORDS' : 'PARA LLEVARTE'}\n${l.takeaway[lang]}\n\n`;
     text += lang === 'en' ? 'CHECKPOINT\n' : 'CONTROL\n';

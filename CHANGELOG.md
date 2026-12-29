@@ -6,6 +6,8 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.31.0, kit sin cambios: cada comando de los laboratorios lleva un comentario que dice para qué es, las preguntas van numeradas con su respuesta cerrada, los scripts de la lección 31 muestran para qué sirven y su código, y SMT está en el glosario. `check.mjs` falla si a un comando le falta el comentario o si un paso pregunta sin contestar. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): el comentario de cada comando, las preguntas de un paso con su respuesta, y qué dice el detalle de una pieza.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.30.0, kit sin cambios: una página de patrones, con diez formas de combinar las piezas de Kafka para resolver un problema. Cada una dice cuándo conviene, cuándo no y qué cuesta, y muestra qué pasa sin ella. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - El motor del panorama suma, todo opcional, una lista de escenas, una ficha para cada una y una parada a la que no viajó nada; en los otros siete cursos las capturas siguieron iguales byte a byte. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) mide cada escena de una página que tiene varias.
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): cómo se cuentan los patrones de un curso.

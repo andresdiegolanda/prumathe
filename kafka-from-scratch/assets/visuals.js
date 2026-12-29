@@ -128,6 +128,8 @@ window.KafkaVisuals = (() => {
     const f = C[fill] || fill;
     return `<g ${id ? `class="selectable record-token" tabindex="0" role="button" aria-label="${esc(label)}" data-node="${id}"` : ''}><rect x="${x}" y="${y}" width="59" height="43" rx="6" fill="${f}" stroke="${stroke ? C[stroke] || stroke : C.line}" ${stroke ? 'stroke-width="2"' : ''}/>${txt(x + 29.5, y + 19, label, 12, C.ink, 'middle')}${sub !== '' ? txt(x + 29.5, y + 34, sub, 10, C.muted, 'middle') : ''}</g>`;
   }
+  // What a record of a log says when it is selected, unless its model has something better to say.
+  const recordInfo = (label, offset) => (offset === '' ? t(`The record ${label}.`, `El mensaje ${label}.`) : t(`The record ${label}, at offset ${offset}.`, `El mensaje ${label}, en el offset ${offset}.`));
   // A log drawn as a lane: a title above it and its records from x on, 69 apart.
   function log(x, y, w, title, records, id = '', info = '') {
     let s = (title ? txt(x, y - 8, title, 12, C.muted, 'start', 'font-weight="600"') : '') + `<g ${id ? `data-node="${id}" class="selectable" tabindex="0" role="button" aria-label="${esc(title)}"` : ''}><rect x="${x}" y="${y}" width="${w}" height="61" rx="9" fill="${C.panel}" stroke="${C.line}"/></g>`;
@@ -137,7 +139,7 @@ window.KafkaVisuals = (() => {
       const v = typeof r === 'object' ? r : { label: r };
       s += v.gone
         ? `<rect x="${x + 12 + 69 * i}" y="${y + 9}" width="59" height="43" rx="6" fill="${C.ghost}" opacity="0.85"/>${txt(x + 41.5 + 69 * i, y + 28, v.label, 12, C.muted, 'middle')}<path d="M${x + 18 + 69 * i} ${y + 30.5}H${x + 65 + 69 * i}" stroke="${C.red}" stroke-width="2"/>`
-        : rec(x + 12 + 69 * i, y + 9, v.label, v.offset === undefined ? i : v.offset, v.fill || 'mint', v.id || '', v.info || '', v.stroke || '');
+        : rec(x + 12 + 69 * i, y + 9, v.label, v.offset === undefined ? i : v.offset, v.fill || 'mint', v.id || '', v.info || recordInfo(v.label, v.offset === undefined ? i : v.offset), v.stroke || '');
     });
     return s;
   }
@@ -202,6 +204,8 @@ window.KafkaVisuals = (() => {
     let s = '',
       controls = [],
       story = null;
+    // The boxes that are a script of Kafka, with more to show in their detail (assets/scripts.js).
+    const scripts = {};
     // The state a model of assets/models.js starts from in each scene; the buttons of the app move from it.
     const values = {};
     const value = (key, v) => (values[key] = state[key] !== undefined ? state[key] : v);
@@ -218,7 +222,7 @@ window.KafkaVisuals = (() => {
         controls.push({ kind: 'toggle', key, label: t(en, es), options: options.map(([v, oen, oes]) => ({ value: v, label: t(oen, oes) })), value });
       // A model can tell its scene over the state the reader chose: k.story(beats), with the same
       // shape as the beats of curriculum.js and the values of that state in its texts.
-      s = own({ step, state, value, t, C, box, rec, log, slotOf, cyl, chip, marker, pill, arrow, line, route, zone, ghost, cross, txt, heading, metric, button, range, field, choice, toggle, murmur2, details: (id, text) => (details[id] = text), story: (list) => (story = list) });
+      s = own({ step, state, value, t, C, box, rec, log, slotOf, cyl, chip, marker, pill, arrow, line, route, zone, ghost, cross, txt, heading, metric, button, range, field, choice, toggle, murmur2, details: (id, text) => (details[id] = text), script: (id) => (scripts[id] = true), story: (list) => (story = list) });
     }
     const defs = Object.values(C)
       .filter((x) => /^#[0-9a-f]{6}$/i.test(x))
@@ -231,6 +235,7 @@ window.KafkaVisuals = (() => {
       svg: `<svg viewBox="0 0 760 460" role="group" aria-label="${esc(t('Interactive teaching model. Select labeled objects for details.', 'Modelo didáctico interactivo. Seleccioná objetos para ver detalles.'))}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${s}</svg>`,
       controls,
       details,
+      scripts,
       values,
       story,
     };

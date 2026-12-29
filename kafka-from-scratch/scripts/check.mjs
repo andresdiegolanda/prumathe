@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'forum']) {
+for (const name of ['curriculum', 'scripts', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -76,6 +76,8 @@ function bilingual(v, where) {
 const reasons = new Set();
 let frames = 0,
   steps = 0,
+  comments = 0,
+  asked = 0,
   questions = 0,
   feedbacks = 0;
 const rightAt = [0, 0, 0], rightIsLongest = { en: 0, es: 0 };
@@ -119,6 +121,25 @@ for (const l of lessons) {
     for (const x of explained) {
       for (const p of x.parts) bilingual(p.about, l.slug + ' part ' + p.text);
       for (const lang of ['en', 'es']) assert.ok(x.figure[lang].includes('<svg') && !/undefined|NaN/.test(x.figure[lang]), l.slug + ' drawing of ' + x.line);
+    }
+    // Every line has its comment, short, and none is written twice in a step.
+    const notes = ctx.window.KAFKA_COMMANDS.notes(s.command);
+    lines.forEach((x, i) => {
+      if (x.startsWith('#')) return;
+      assert.ok(notes[i], l.slug + ' has a command line without its comment: ' + x);
+      bilingual(notes[i], l.slug + ' comment of ' + x);
+      for (const lang of ['en', 'es']) assert.ok(notes[i][lang].length <= 100 && !/undefined|\.$/.test(notes[i][lang]), l.slug + ': the comment of "' + x + '" is too long or ends with a period: ' + notes[i][lang]);
+      comments++;
+    });
+    for (const lang of ['en', 'es']) assert.equal(new Set(notes.filter(Boolean).map((n) => n[lang])).size, notes.filter(Boolean).length, l.slug + ', "' + s.title.en + '": two lines have the same comment');
+    // A question goes with its answer: neither the text nor what to observe leaves one open.
+    for (const lang of ['en', 'es']) for (const x of [s.text, ...s.observe]) assert.ok(!/\?|\bExplain\b|\bExplicá\b/.test(x[lang]), `${l.slug}, "${s.title.en}": it asks without answering (${lang}): ${x[lang]}`);
+    for (const x of s.asks || []) {
+      bilingual(x.question, l.slug + ' question of a step');
+      bilingual(x.answer, l.slug + ' answer of a step');
+      for (const lang of ['en', 'es']) assert.ok(x.question[lang].endsWith('?') && x.answer[lang].length >= 80, l.slug + ': a question of a step without a question mark, or an answer without its reason');
+      assert.ok(x.see.length && x.see.every((slug) => lessons.some((o) => o.slug === slug)), l.slug + ': a question of a step names an unknown lesson');
+      asked++;
     }
     // Windows PowerShell rejects a bare argument that begins with @: it has to be quoted.
     assert.ok(!/(^|\s)@\S/m.test(s.command), l.slug + ' has an unquoted @ argument: ' + s.command);
@@ -291,6 +312,19 @@ for (const lang of ['en', 'es']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/code.js'), 'utf8'), box);
   for (const [command, word] of [['joins', '.aggregate('], ['tasks', '.reduce(']])
     assert.ok(box.window.KAFKA_CODE[box.window.KAFKA_CODE['lab:' + command].first]?.text.includes(word), `the code of ${command} shows its topology`);
+}
+// What a piece of a drawing says when it is selected is more than its own label.
+for (const l of lessons)
+  l.frames.forEach((f, i) => {
+    for (const lang of ['en', 'es']) {
+      const v = visuals.render(l.visual, i, {}, lang, 'light');
+      for (const [, label, id] of v.svg.matchAll(/aria-label="([^"]*)" data-node="([^"]*)"/g)) assert.notEqual(v.details[id], label, `${l.slug}, scene ${i + 1}: the detail of ${id} only repeats its label (${lang})`);
+    }
+  });
+// The scripts of lesson 31: what each one is for, an example that runs it, and its text.
+for (const [id, x] of Object.entries(ctx.window.KAFKA_SCRIPTS)) {
+  for (const key of ['use', 'about', 'how']) bilingual(x[key], 'script ' + id + ' ' + key);
+  assert.ok(x.example.includes(x.name) && x.text.includes('org.apache.kafka.tools.' + x.cls + ' "$@"') && (x.admin?.length || x.client), 'script ' + id + ' is incomplete');
 }
 // The glossary: every term names the lesson that teaches it, by slug. The engine of the big picture
 // checks the rest of each entry further down, with the picture that uses it.
@@ -469,7 +503,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'scripts.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -676,5 +710,5 @@ const streamsHtml = fs.readFileSync(path.join(root, 'streams-picture.html'), 'ut
 assert.ok(streamsHtml.includes('assets/streams-picture-data.js') && streamsHtml.includes('<noscript>'), 'streams-picture.html');
 
 console.log(
-  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps (${proofs} with their evidence on disk, ${seeds} with their sample data explained), ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the big picture of Kafka Streams (${streamsPicture.journeys.length} journeys, ${streamsPicture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${Object.keys(streamsPicture.code).length} functions with their code), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
+  `PASS: ${lessons.length} pages, ${frames} bilingual scenes (${storied} told in beats), ${steps} bilingual lab steps (${comments} command lines with their comment, ${asked} questions with their answer, ${proofs} with their evidence on disk, ${seeds} with their sample data explained), ${questions} checkpoint questions (${feedbacks} wrong options explained), ${course.faq.length} frequently asked questions, the What Kafka is page, all diagram variants in ${visuals.themes.length} skins, local links, real Murmur2 vectors, lab command coverage, the live viewer, the console lesson, the big picture (${picture.journeys.length} journeys, ${picture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${drawn.reduce((n, l) => n + l.cells.length, 0)} records drawn where the partitioner puts them), the big picture of Kafka Streams (${streamsPicture.journeys.length} journeys, ${streamsPicture.journeys.reduce((n, j) => n + j.stops.length, 0)} stops, ${Object.keys(streamsPicture.code).length} functions with their code), the glossary (${glossary.length} terms, ${glossary.filter((g) => g.figure).length} with a figure, ${linked.size} named by the stops), the magnifiers (${lupas.length}, ${lupas.reduce((n, [, m]) => n + m.steps.length, 0)} steps, opened by ${opening.length} stops) and version consistency.`,
 );

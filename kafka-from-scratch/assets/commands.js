@@ -474,10 +474,154 @@ window.KAFKA_COMMANDS = (() => {
     return { en: draw((en) => en), es: draw((en, es) => es) };
   }
 
+  // ------------------------------------------------------------------ one comment per line
+
+  /* What each line of a step is for, in a few words: the comment the page writes over it. It says
+     what the line does and not what it is going to print, because the step may ask for a prediction. */
+  const orders = (n) => (EXPLICIT.includes(Number(n)) ? B('six orders', 'seis pedidos') : B('three orders', 'tres pedidos'));
+  const committed = (iso) => (iso === 'read_committed' ? B(', only what was committed', ', solo lo confirmado') : iso ? B(', committed or not', ', confirmado o no') : B('', ''));
+  const BAD = { 'not-avro': B('text that is not Avro', 'un texto que no es Avro'), 'not-json': B('text that is not JSON', 'un texto que no es JSON'), 'not-a-number': B('a value that is not a number', 'un valor que no es un número') };
+  const NOTE = {
+    help: () => B('List what the lab client can do', 'Listá lo que sabe hacer el cliente del laboratorio'),
+    cluster: () => B('Ask the brokers for the ID of the cluster and who is in it', 'Preguntales a los brokers el ID del clúster y quiénes lo forman'),
+    prepare: ([n]) => (Number(n) === 31 ? B('Leave this lesson with no topic: you will create it', 'Dejá esta lección sin tópico: lo vas a crear vos') : B('Create the topics of this lesson, empty', 'Creá los tópicos de esta lección, vacíos')),
+    seed: ([n]) => B(`Write ${orders(n).en} to lab${n}`, `Escribí ${orders(n).es} en lab${n}`),
+    read: ([n, iso]) => B(`Read lab${n} from the beginning, with no group${committed(iso).en}`, `Leé lab${n} desde el principio, sin grupo${committed(iso).es}`),
+    'read-topic': ([name, iso]) => B(`Read ${name} from the beginning${committed(iso).en}`, `Leé ${name} desde el principio${committed(iso).es}`),
+    describe: () => B('See the leader, the replicas and the ISR of each partition', 'Mirá el líder, las réplicas y el ISR de cada partición'),
+    put: ([n, k, v]) => (BAD[v] ? B(`Write ${BAD[v].en}, with the key ${k}`, `Escribí ${BAD[v].es}, con la clave ${k}`) : B(`Write one record: key ${k}, value ${v}`, `Escribí un mensaje: clave ${k}, valor ${v}`)),
+    'send-modes': () => B('Send in the three ways that send() allows', 'Mandá mensajes de las tres formas que permite send()'),
+    offsets: () => B('See where each partition begins and where it ends', 'Mirá dónde empieza y dónde termina cada partición'),
+    expand: ([n, c]) => B(`Take lab${n} to ${c} partitions`, `Llevá lab${n} a ${c} particiones`),
+    consume: ([, g]) => B(`Read as the group ${g}, from its bookmark on`, `Leé como el grupo ${g}, desde su señalador`),
+    seek: ([, o]) => B(`Read partition 0 from offset ${o}, with no group`, `Leé la partición 0 desde el offset ${o}, sin grupo`),
+    watch: ([, g]) => B(`Join the group ${g} and keep reading, until Ctrl+C`, `Entrá al grupo ${g} y quedate leyendo, hasta Ctrl+C`),
+    reset: ([, g]) => B(`Take the bookmarks of the group ${g} back to the beginning`, `Llevá los señaladores del grupo ${g} al principio`),
+    lag: ([, g]) => B(`See how much the group ${g} has left to read`, `Mirá cuánto le falta leer al grupo ${g}`),
+    'describe-group': ([g]) => B(`See the members of the group ${g} and the partitions of each one`, `Mirá los miembros del grupo ${g} y las particiones de cada uno`),
+    benchmark: ([, l, s]) => (l === '0' ? B(`Send 2,000 records without waiting to fill the batch (up to ${s} bytes)`, `Mandá 2000 mensajes sin esperar a llenar el batch (hasta ${s} bytes)`) : B(`Send 2,000 records, waiting up to ${l} ms to fill the batch (up to ${s} bytes)`, `Mandá 2000 mensajes, esperando hasta ${l} ms para llenar el batch (hasta ${s} bytes)`)),
+    'compact-seed': ([n]) => B(`Write changes of two keys to lab${n}, and a delete`, `Escribí cambios de dos claves en lab${n}, y un borrado`),
+    table: () => B('Rebuild the table from the log', 'Reconstruí la tabla a partir del log'),
+    delivery: ([m]) => (m === 'crash' ? B('Process, and crash on purpose before saving the bookmark', 'Procesá, y caete a propósito antes de guardar el señalador') : B('Start the processor again, with no crash this time', 'Volvé a arrancar el procesador, esta vez sin caída')),
+    duplicate: () => B('Send the same event twice, with two calls to send()', 'Mandá el mismo evento dos veces, con dos llamadas a send()'),
+    dedup: () => B('Read and apply each event ID only once', 'Leé y aplicá cada ID de evento una sola vez'),
+    transactions: () => B('Commit one transaction and abort another', 'Confirmá una transacción y abortá otra'),
+    eos: ([, a]) => (a === 'abort' ? B('Process in a transaction, and abort it when the output is already written', 'Procesá en una transacción, y abortala con la salida ya escrita') : B('Process in a transaction: the output and the bookmark commit together', 'Procesá en una transacción: la salida y el señalador se confirman juntos')),
+    verify: () => B('Check it: one committed output per input, and nothing left to read', 'Comprobalo: una salida confirmada por entrada, y nada pendiente'),
+    tickets: ([m]) => ({
+      crash: B('Ask the kitchen for the first ticket, and crash before saving the bookmark', 'Pedile a la cocina el primer ticket, y caete antes de guardar el señalador'),
+      resume: B('Start again from the same bookmark', 'Arrancá de nuevo desde el mismo señalador'),
+      list: B('See the tickets the kitchen printed', 'Mirá los tickets que imprimió la cocina'),
+      verify: B('Test your kitchen: a crash, a repeated event and eight requests at once', 'Probá tu cocina: una caída, un evento repetido y ocho pedidos a la vez'),
+    })[m],
+    schema: ([m]) => (m === 'compatible' ? B('Compare the schema with a version that adds a field with a default', 'Compará el schema con una versión que suma un campo con valor por defecto') : B('Compare the schema with a version that changes the type of amount', 'Compará el schema con una versión que cambia el tipo de amount')),
+    'connect-status': () => B('Ask the Connect worker for the state of its connector', 'Preguntale al Connect worker el estado de su connector'),
+    outbox: ([m]) => ({
+      create: B('Save the order and its pending event in one transaction of the database', 'Guardá el pedido y su evento pendiente en una sola transacción de la base'),
+      crash: B('Publish the event, and crash before marking it as sent', 'Publicá el evento, y caete antes de marcarlo como enviado'),
+      relay: B('Publish what is still pending and mark it as sent', 'Publicá lo que sigue pendiente y marcalo como enviado'),
+    })[m],
+    streams: () => B('Run the Streams application that counts per key, until Ctrl+C', 'Corré la aplicación de Streams que cuenta por clave, hasta Ctrl+C'),
+    paid: () => B('Run the one that lets only the paid orders through, until Ctrl+C', 'Corré la que deja pasar solo los pedidos pagados, hasta Ctrl+C'),
+    windows: ([, grace]) => B(`Count per key in windows of 10 seconds, waiting ${grace || 5} more for the late ones, until Ctrl+C`, `Contá por clave en ventanas de 10 segundos, esperando ${grace || 5} más a los que llegan tarde, hasta Ctrl+C`),
+    'window-seed': () => B('Write five orders with chosen times, some of them late', 'Escribí cinco pedidos con horas elegidas, algunos tarde'),
+    'join-seed': ([, more]) => (more ? B('Write the missing customer and, after it, another order of the same customer', 'Escribí el cliente que faltaba y, después, otro pedido suyo') : B('Write two customers and four orders', 'Escribí dos clientes y cuatro pedidos')),
+    joins: () => B('Run the application that adds the name and sums per customer, until Ctrl+C', 'Corré la aplicación que agrega el nombre y suma por cliente, hasta Ctrl+C'),
+    'task-seed': () => B('Write six numbers, two to each partition', 'Escribí seis números, dos en cada partición'),
+    tasks: ([, t]) => (t === '1' ? B('Run the same sum with one thread, until Ctrl+C', 'Corré la misma suma con un hilo, hasta Ctrl+C') : B(`Run a sum per key with ${t} threads, until Ctrl+C`, `Corré una suma por clave con ${t} hilos, hasta Ctrl+C`)),
+    dlq: ([n]) => B(`Read lab${n}-dlq: each skipped record, and why it failed`, `Leé lab${n}-dlq: cada mensaje salteado, y por qué falló`),
+    'send-errors': () => B('Three sends that fail on purpose, and one that works', 'Tres envíos que fallan a propósito, y uno que anda'),
+    'poison-seed': () => B('Write three numbers and, in between, a text that is not one', 'Escribí tres números y, en el medio, un texto que no lo es'),
+    poison: () => B('Read numbers; copy the one it cannot read to lab14-dlq and go on', 'Leé números; el que no se puede leer se copia a lab14-dlq, y sigue'),
+    acl: ([m, who]) => (m === 'setup' ? B('Create the topic, and let cashier write and kitchen read', 'Creá el tópico, y dejá que cashier escriba y kitchen lea') : m === 'write' ? B(`Try to write as ${who}`, `Intentá escribir como ${who}`) : B(`Try to read as ${who}`, `Intentá leer como ${who}`)),
+  };
+  // The lines that are not commands of the lab client, whole.
+  const KAFKA_BIN = 'docker compose exec kafka1 /opt/kafka/bin/';
+  const LINE = {
+    'docker compose version': B('Check that Compose is installed', 'Comprobá que Compose está instalado'),
+    'docker version': B('Check that Docker is running: the part Server has to answer', 'Comprobá que Docker está corriendo: tiene que contestar la parte Server'),
+    'cd labs': B('Enter the folder of the kit', 'Entrá a la carpeta del kit'),
+    'docker compose --profile "*" down --volumes --remove-orphans': B('Erase what the course left in Docker: containers, network and data', 'Borrá lo que el curso dejó en Docker: contenedores, red y datos'),
+    'docker compose up -d --wait': B('Start the three brokers and wait until they are ready', 'Levantá los tres brokers y esperá a que estén listos'),
+    'docker compose build lab': B('Build the image of the lab client', 'Construí la imagen del cliente del laboratorio'),
+    'docker compose up -d visor': B('Start the live viewer, at localhost:18090', 'Levantá el visor en vivo, en localhost:18090'),
+    'docker compose stop': B('Stop the three brokers, without erasing their data', 'Detené los tres brokers, sin borrar sus datos'),
+    'docker compose stop kafka1': B('Make a broker fail: stop kafka1', 'Hacé fallar un broker: detené kafka1'),
+    'docker compose stop kafka3': B('Make a broker fail: stop kafka3', 'Hacé fallar un broker: detené kafka3'),
+    'docker compose --profile connect up -d connect': B('Start a Connect worker with its connector, which reads a file', 'Levantá un Connect worker con su connector, que lee un archivo'),
+    'docker compose exec connect sh /course/connect/append.sh': B('Add a line to the file that the connector reads', 'Agregá una línea al archivo que lee el connector'),
+    'docker compose --profile connect stop connect': B('Stop the Connect worker', 'Detené el Connect worker'),
+    'docker compose --profile connect up -d workers': B('Start a Connect worker in distributed mode, with no connector yet', 'Levantá un Connect worker en modo distribuido, todavía sin connectors'),
+    'docker compose run --rm http -s --retry 20 --retry-connrefused --retry-delay 3 http://workers:8083/connector-plugins': B('Wait until it answers, and ask which connectors it can run', 'Esperá a que conteste, y preguntale qué connectors puede correr'),
+    'docker compose run --rm http -s -X PUT -H Content-Type:application/json --data "@/connect/file-source.json" http://workers:8083/connectors/orders-file/config': B('Create the connector orders-file, which takes a file to the topic', 'Creá el connector orders-file, que lleva un archivo al tópico'),
+    'docker compose run --rm http -s http://workers:8083/connectors/orders-file/status': B('Ask for the state of orders-file and its task', 'Preguntá el estado de orders-file y de su tarea'),
+    'docker compose exec workers sh /course/connect/append-orders.sh': B('Add a line to the file that orders-file reads', 'Agregá una línea al archivo que lee orders-file'),
+    'docker compose run --rm http -s -X PUT http://workers:8083/connectors/orders-file/pause': B('Pause orders-file', 'Pausá orders-file'),
+    'docker compose run --rm http -s -X PUT http://workers:8083/connectors/orders-file/resume': B('Let it go on', 'Dejá que siga'),
+    'docker compose run --rm http -s -X PUT -H Content-Type:application/json --data "@/connect/file-sink.json" http://workers:8083/connectors/orders-sink/config': B('Create the connector orders-sink, which takes the topic to a file', 'Creá el connector orders-sink, que lleva el tópico a un archivo'),
+    'docker compose run --rm http -s http://workers:8083/connectors/orders-sink/status': B('Ask for the state of orders-sink and its task', 'Preguntá el estado de orders-sink y de su tarea'),
+    'docker compose run --rm http -s -X PUT -H Content-Type:application/json --data "@/connect/file-sink-tolerant.json" http://workers:8083/connectors/orders-sink/config': B('Change orders-sink: what it cannot read goes to a dead letter topic', 'Cambiá orders-sink: lo que no puede leer va a un dead letter topic'),
+    'docker compose --profile connect stop workers': B('Stop the Connect worker', 'Detené el Connect worker'),
+    'docker compose --profile database up -d --wait postgres': B('Start the database and wait until it is ready', 'Levantá la base de datos y esperá a que esté lista'),
+    'docker compose --profile database stop postgres': B('Stop the database', 'Detené la base de datos'),
+    'docker compose --profile security up -d --wait secure': B('Start a separate broker, which asks for a user and checks permissions', 'Levantá un broker aparte, que pide usuario y revisa permisos'),
+    'docker compose --profile security stop secure': B('Stop that broker', 'Detené ese broker'),
+    'docker compose logs --tail 40 kafka1': B('See the last 40 lines that kafka1 wrote', 'Mirá las últimas 40 líneas que escribió kafka1'),
+    'docker compose up -d kafbat': B('Start Kafbat UI, at localhost:18081', 'Levantá Kafbat UI, en localhost:18081'),
+    'docker compose stop kafbat': B('Stop Kafbat UI', 'Detené Kafbat UI'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group kitchen']: B('Ask Kafka itself for the lag of the group kitchen', 'Preguntale a Kafka mismo el lag del grupo kitchen'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --list']: B('List every group of the cluster', 'Listá todos los grupos del clúster'),
+    [KAFKA_BIN + 'kafka-topics.sh --bootstrap-server kafka1:9092 --create --if-not-exists --topic lab31 --partitions 3 --replication-factor 3']: B('Create lab31, with three partitions and three copies of each', 'Creá lab31, con tres particiones y tres copias de cada una'),
+    [KAFKA_BIN + 'kafka-topics.sh --bootstrap-server kafka1:9092 --describe --topic lab31']: B('See the leader, the replicas and the ISR of each partition', 'Mirá el líder, las réplicas y el ISR de cada partición'),
+    [KAFKA_BIN + 'kafka-console-consumer.sh --bootstrap-server kafka1:9092 --topic lab31 --group cli-readers --from-beginning --max-messages 3 --formatter-property print.key=true']: B('Read three records as the group cli-readers, showing the key', 'Leé tres mensajes como el grupo cli-readers, mostrando la clave'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group cli-readers']: B('See how far the group cli-readers read', 'Mirá hasta dónde leyó el grupo cli-readers'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --group cli-readers --topic lab31 --reset-offsets --to-earliest --execute']: B('Take its bookmarks back to the beginning', 'Llevá sus señaladores al principio'),
+    [KAFKA_BIN + 'kafka-configs.sh --bootstrap-server kafka1:9092 --entity-type topics --entity-name lab31 --alter --add-config retention.ms=3600000']: B('Keep the records of lab31 for one hour, and only of lab31', 'Guardá los mensajes de lab31 durante una hora, y solo los de lab31'),
+    [KAFKA_BIN + 'kafka-configs.sh --bootstrap-server kafka1:9092 --entity-type topics --entity-name lab31 --describe']: B('See the settings that lab31 has of its own', 'Mirá las opciones propias de lab31'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --delete --group cli-readers']: B('Delete the group, with its bookmarks', 'Borrá el grupo, con sus señaladores'),
+    [KAFKA_BIN + 'kafka-topics.sh --bootstrap-server kafka1:9092 --delete --topic lab31']: B('Delete the topic, with its records', 'Borrá el tópico, con sus mensajes'),
+    'docker compose run --rm tests': B('Run all the unit tests, with no cluster', 'Corré todos los tests unitarios, sin clúster'),
+    'docker compose run --rm tests -Dtest=ProducerTest': B('Only the ones of the producer', 'Solo los del productor'),
+    'docker compose run --rm tests -Dtest=ConsumerTest': B('Only the ones of the consumer', 'Solo los del consumidor'),
+    'docker compose run --rm tests -Dtest=TopologyTest': B('Only the ones of the topology of Streams', 'Solo los de la topología de Streams'),
+    'docker compose --profile deploy up -d --scale worker=2 worker': B('Start two instances of the same application', 'Levantá dos instancias de la misma aplicación'),
+    'docker compose --profile deploy logs worker': B('See which partitions each instance got', 'Mirá qué particiones le tocaron a cada instancia'),
+    'docker compose --profile deploy up -d --scale worker=4 worker': B('Go up to four instances', 'Subí a cuatro instancias'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --describe --group workers --members']: B('See how many partitions each member has', 'Mirá cuántas particiones tiene cada miembro'),
+    'docker restart kafka-from-scratch-worker-1': B('Restart one of the four instances', 'Reiniciá una de las cuatro instancias'),
+    'docker compose --profile deploy logs --tail 4 worker': B('See the last lines of each instance', 'Mirá las últimas líneas de cada instancia'),
+    'docker compose --profile deploy rm -sf worker': B('Stop and remove the four instances', 'Detené y borrá las cuatro instancias'),
+    'docker compose --profile case up -d kitchen': B('Start the kitchen, a service outside Kafka', 'Levantá la cocina, un servicio fuera de Kafka'),
+    'docker compose --profile case up -d --force-recreate kitchen': B('Create the kitchen again, with your change', 'Creá de nuevo la cocina, con tu cambio'),
+    'docker compose logs kitchen': B('See whether it compiled and started', 'Mirá si compiló y arrancó'),
+    'docker compose --profile case rm -sf kitchen': B('Stop and remove the kitchen', 'Detené y borrá la cocina'),
+    'docker compose --profile spring up -d --build --wait spring': B('Build the Spring application, start it and wait until it is ready', 'Construí la aplicación Spring, levantala y esperá a que esté lista'),
+    'docker compose run --rm http --fail-with-body -i -X POST http://spring:8080/orders/order-42 -H Content-Type:application/json --data-binary "@/requests/order.json"': B('Send an order to the application, by HTTP', 'Mandale un pedido a la aplicación, por HTTP'),
+    'docker compose run --rm http --fail-with-body -X POST http://spring:8080/orders/order-42 -H Content-Type:application/json --data-binary "@/requests/order.json"': B('Send the same order again', 'Mandá otra vez el mismo pedido'),
+    'docker compose run --rm http --fail-with-body http://spring:8080/received': B('Ask it for the list of what its listener received', 'Pedile la lista de lo que recibió su listener'),
+    'docker compose logs --tail 15 spring': B('See the last lines that the application wrote', 'Mirá las últimas líneas que escribió la aplicación'),
+    [KAFKA_BIN + 'kafka-consumer-groups.sh --bootstrap-server kafka1:9092 --group spring-kitchen --describe']: B('See how far the group of the application read', 'Mirá hasta dónde leyó el grupo de la aplicación'),
+    'docker compose restart spring': B('Restart the application', 'Reiniciá la aplicación'),
+    'docker compose --profile spring up -d --wait spring': B('Wait until it is ready again', 'Esperá a que vuelva a estar lista'),
+    'docker compose --profile spring stop spring': B('Stop the application', 'Detené la aplicación'),
+  };
+  const AGAIN = B('The same command, once more', 'El mismo comando, una vez más');
+  function noteOf(line) {
+    const lab = /^docker compose run --rm lab (\S+)(.*)$/.exec(line);
+    if (lab) return NOTE[lab[1]] ? NOTE[lab[1]](lab[2].trim().split(/\s+/).filter(Boolean)) : null;
+    if (line.includes('kafka-console-producer.sh')) return B('Write three records, one per line, with the key before the colon', 'Escribí tres mensajes, uno por línea, con la clave antes de los dos puntos');
+    return LINE[line] || null;
+  }
+  // The comment of each line of a step; null for a line that already is a comment, such as "# Terminal C".
+  function notes(command) {
+    const lines = command.split('\n').map((l) => l.trim());
+    return lines.map((l, i) => (l.startsWith('#') ? null : lines.indexOf(l) < i ? AGAIN : noteOf(l)));
+  }
+
   // Every line of a step, read and drawn.
   function explainCommand(command) {
     return command.split('\n').map(explain).filter(Boolean).map((x) => ({ ...x, figure: figure(x.scene, x.line) }));
   }
 
-  return { explain, explainCommand, figure, B };
+  return { explain, explainCommand, notes, figure, B };
 })();

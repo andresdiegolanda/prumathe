@@ -4,6 +4,28 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.31.0, 29 December 2026 / 2.31.0, 29 de diciembre de 2026
+
+**What changes.** Each line of a command has a comment over it that says what it is for. The questions of a lab step are apart, numbered, each one with its answer closed: 14 questions in six steps; the six of step 6 of lab 34 and the ones of labs 18 and 23 had no answer. In lesson 31, each script says what it is for, and its detail adds the methods of Admin that do the same, an example and its code. The glossary has SMT. The kit does not change.
+
+**Checked.** `npm run check` requires a comment for each of the 361 command lines, short, in both languages and not repeated in a step; no question in the text of a step or in what to observe; an answer and its lessons for each question; and a detail that says more than the label for each piece of the 110 scenes. The methods of Admin that each script uses were read in its class, in the 4.4.0 tag of the Apache Kafka repository, and the SMTs against the user guide of Kafka Connect 4.4.
+
+**Run.** `node scripts/test-labs.mjs scripts`: the text of the six scripts is the one of the image `apache/kafka:4.4.0`.
+
+**In a browser.** The 178 steps, in Spanish and in English, in three skins and at four sizes, down to 390 by 800, 712 views: every comment in its place, Copy and a selection by hand take only the commands, and nothing overflows. `node scripts/test-visual.mjs` passes.
+
+**Not run.** The other Docker suites, since neither the kit nor any command changed; the example of `kafka-acls.sh`, which the detail marks as only an example; a screen reader, and other browsers.
+
+**Qué cambia.** Cada línea de un comando lleva arriba un comentario que dice para qué es. Las preguntas de un paso del laboratorio van aparte, numeradas, cada una con su respuesta cerrada: 14 preguntas en seis pasos; las seis del paso 6 del laboratorio 34 y las de los laboratorios 18 y 23 no tenían respuesta. En la lección 31, cada script dice para qué sirve, y su detalle suma los métodos de Admin que hacen lo mismo, un ejemplo y su código. El glosario tiene SMT. El kit no cambia.
+
+**Controlado.** `npm run check` exige un comentario para cada una de las 361 líneas de comando, corto, en los dos idiomas y sin repetirse en un paso; ninguna pregunta en el texto de un paso ni en lo que hay que observar; una respuesta y sus lecciones para cada pregunta; y un detalle que diga más que el nombre para cada pieza de las 110 escenas. Los métodos de Admin que usa cada script se leyeron en su clase, en la etiqueta 4.4.0 del repositorio de Apache Kafka, y los SMT, en la guía de uso de Kafka Connect 4.4.
+
+**Ejecutado.** `node scripts/test-labs.mjs scripts`: el texto de los seis scripts es el de la imagen `apache/kafka:4.4.0`.
+
+**En un navegador.** Los 178 pasos, en español y en inglés, en tres apariencias y cuatro tamaños, hasta 390 por 800, 712 vistas: cada comentario en su lugar, Copiar y una selección a mano llevan solo los comandos, y nada se desborda. `node scripts/test-visual.mjs` pasa.
+
+**No ejecutado.** Las demás suites de Docker, porque no cambió ni el kit ni ningún comando; el ejemplo de `kafka-acls.sh`, que el detalle marca como solo un ejemplo; un lector de pantalla, y otros navegadores.
+
 ## 2.30.0, 29 December 2026 / 2.30.0, 29 de diciembre de 2026
 
 **What changes.** A page of patterns, `patterns.html`: ten ways of putting the pieces of Kafka together to solve a problem, each one with its scene, its card and its journeys, 29 in all, with 152 stops. The home page, the header of every lesson, the course map and the big picture lead to it, and from nine lessons it opens on the pattern that is built with what they teach. The kit does not change.

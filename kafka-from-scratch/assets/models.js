@@ -868,7 +868,7 @@ window.KAFKA_MODELS = (() => {
     s += k.line(98, 198, 98, 211, C.blue) + k.txt(105, 209, t('creates', 'crea'), 10, C.blue);
     const taskFailed = failed && step < 2;
     s += k.box(52, 212, 92, 56, t('Task 0', 'Tarea 0'), taskFailed ? 'FAILED' : 'RUNNING', taskFailed ? C.red : C.orange, 'task', t('The only task of this connector.', 'La única tarea de este connector.'));
-    s += k.box(152, 212, 96, 56, 'SMTs', 'Hoist · Insert', C.orange, 'smt', t('The transforms, in order: HoistField wraps the line in a field, InsertField adds origin.', 'Las transformaciones, en orden: HoistField envuelve la línea en un campo, InsertField agrega origin.'));
+    s += k.box(152, 212, 96, 56, 'SMTs', 'Hoist · Insert', C.orange, 'smt', t('The SMTs, single message transforms, in order: HoistField wraps the line in a field, InsertField adds origin.', 'Los SMT, single message transforms, en orden: HoistField envuelve la línea en un campo, InsertField agrega origin.'));
     s += k.box(256, 212, 94, 56, 'JSON', t('converter', 'converter'), C.orange, 'converter', t('The converter of this connector: it turns the record into bytes for Kafka.', 'El converter de este connector: convierte el mensaje en bytes para Kafka.'));
     if (step === 2) {
       s += k.box(410, 148, 298, 50, 'orders-sink', 'errors.tolerance=all · RUNNING', C.purple, 'sink', t('A sink connector: it exports a topic. With errors.tolerance=all it skips a record it cannot convert.', 'Un sink connector: exporta un tópico. Con errors.tolerance=all saltea un mensaje que no puede convertir.'));
@@ -1100,7 +1100,7 @@ window.KAFKA_MODELS = (() => {
       return s;
     }
     s += area(k, 12, 84, 248, 364, t('KAFKA · TOPICS', 'KAFKA · TÓPICOS'), 'kafka', t('The records already grouped by customer, in their partitions.', 'Los mensajes ya agrupados por cliente, en sus particiones.'));
-    s += k.log(24, 134, 224, 'repartition topic · P1', [{ label: 'c2', offset: 50, id: 'q0' }], 'lane1', t('Partition P1: instance A reads it.', 'Partición P1: la lee la instancia A.'));
+    s += k.log(24, 134, 224, 'repartition topic · P1', [{ label: 'c2', offset: 50, id: 'q0', info: t('An order of the customer c2: here the key is the customer, and its amount is 50.', 'Un pedido del cliente c2: acá la clave es el cliente, y su monto es 50.') }], 'lane1', t('Partition P1: instance A reads it.', 'Partición P1: la lee la instancia A.'));
     s += k.log(24, 372, 224, 'repartition topic · P2', [['c1', 100], ['c1', 200], ['c3', 70]].map(([label, offset], i) => ({ label, offset, id: 'r' + i })), 'lane2', t('Partition P2: instance B reads it.', 'Partición P2: la lee la instancia B.'));
     s += area(k, 312, 84, 436, 364, t('YOUR APPLICATION · TWO INSTANCES', 'TU APLICACIÓN · DOS INSTANCIAS'), 'app', t('The same program, started twice. They share the partitions between them.', 'El mismo programa, levantado dos veces. Se reparten las particiones.'));
     // The topology writes the state store; your code only reads it. ya and yc: the rows of aggregate() and of your code.
@@ -1371,12 +1371,13 @@ window.KAFKA_MODELS = (() => {
       ['Console clients for a quick look.', 'Clientes de consola para mirar rápido.'],
       ['The same operations from Java.', 'Las mismas operaciones desde Java.'],
     ]);
-    s += k.zone(20, 100, 260, 260, t('TERMINAL · bin/', 'TERMINAL · bin/'));
-    const scripts = [['topics', 'kafka-topics.sh'], ['configs', 'kafka-configs.sh'], ['groups', 'kafka-consumer-groups.sh'], ['acls', 'kafka-acls.sh'], ['cprod', 'kafka-console-producer.sh'], ['ccons', 'kafka-console-consumer.sh']];
-    scripts.forEach(([id, name], i) => {
-      const y = 132 + 36 * i;
-      k.details(id, name);
-      s += `<g class="selectable" tabindex="0" role="button" aria-label="${name}" data-node="${id}"><rect x="34" y="${y}" width="232" height="28" rx="7" fill="${C.white}" stroke="${(step === 1) === i >= 4 ? C.blue : C.line}"/></g>` + k.txt(46, y + 18, name, 12, C.ink);
+    s += k.zone(20, 92, 260, 296, 'TERMINAL · bin/');
+    // Each script with what it is for; its detail has an example and its code, from assets/scripts.js.
+    ['topics', 'configs', 'groups', 'acls', 'cprod', 'ccons'].forEach((id, i) => {
+      const y = 122 + 43 * i, x = window.KAFKA_SCRIPTS[id];
+      k.details(id, t(x.about.en, x.about.es));
+      k.script(id);
+      s += `<g class="selectable" tabindex="0" role="button" aria-label="${x.name}" data-node="${id}"><rect x="32" y="${y}" width="236" height="38" rx="7" fill="${C.white}" stroke="${(step === 1) === i >= 4 ? C.blue : C.line}"/>${k.txt(44, y + 16, x.name, 12, C.ink, 'start', 'font-weight="600"')}${k.txt(44, y + 31, t(x.use.en, x.use.es), 11, C.muted)}</g>`;
     });
     s += k.route([[280, 147], [358, 147]], C.blue, true);
     for (let i = 0; i < 3; i++) s += k.box(360, 120 + 70 * i, 150, 54, 'kafka' + (i + 1), i === 0 ? '--bootstrap-server' : 'broker', C.green, 'node' + i, t('A node of the cluster. Any one of them answers with the metadata of the whole cluster: one address in --bootstrap-server is enough.', 'Un nodo del clúster. Cualquiera responde con los metadatos de todo el clúster: una dirección en --bootstrap-server alcanza.'));
@@ -1386,7 +1387,7 @@ window.KAFKA_MODELS = (() => {
     ['createTopics', 'describeTopics', 'createPartitions', 'alterConsumerGroupOffsets'].forEach((m, i) => (s += k.txt(576, 216 + 20 * i, m, 12, step === 2 ? C.blue : C.muted)));
     if (step >= 1) s += k.line(435, 316, 435, 338, C.purple);
     if (step >= 1) s += k.box(360, 340, 380, 70, t('Console consumer output', 'Salida del consumidor de consola'), 'order-1    created', C.purple, 'output', t('What kafka-console-consumer.sh prints. With print.key it shows the key too.', 'Lo que imprime kafka-console-consumer.sh. Con print.key muestra también la clave.'));
-    if (step === 2) s += k.chip(20, 380, t('partitions: added, never removed', 'particiones: se agregan, nunca se quitan'), C.amber);
+    if (step === 2) s += k.chip(20, 398, t('partitions: added, never removed', 'particiones: se agregan, nunca se quitan'), C.amber);
     return s;
   };
 

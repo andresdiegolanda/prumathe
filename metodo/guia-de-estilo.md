@@ -35,6 +35,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - Lo que está adentro de algo se dibuja adentro. Si una pieza crea a otra, hay una flecha que lo dice.
 - **Una función y sus datos llevan ida y vuelta**: una flecha de lo que lee y otra de lo que guarda. El resultado sale de la función, no de donde están guardados los datos.
 - **Dos nombres de una misma cosa no son dos cajas con una flecha**: se lee como una copia. Se dibuja la cosa una vez, con su otro nombre al lado y un signo igual.
+- **El detalle de una pieza dice qué es y para qué sirve**, nunca solo el nombre que ya está en la caja. Si la pieza es un programa o un script, desde ahí se ve un ejemplo y su código.
 - Un dato lleva su tipo escrito en todas sus versiones, no solo en la que cambia.
 - **En cada paso, los números del dibujo son los del texto.** Si algo entra en una cuenta, la cuenta cambia a la vista.
 - **Cuando importa el orden, se dibujan los dos órdenes**: aquel en que las cosas pasaron y aquel en que llegaron. Uno solo no deja ver qué es llegar tarde.
@@ -59,6 +60,8 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Dos cosas de un mismo paso no se llaman igual**: un grupo `console` que se mira desde una consola se lee mal.
 - **Lo que un paso carga se dice en palabras.** "Escribí tres pedidos en lab19", nunca "cargá la entrada", con una nota que dice qué son y para qué.
 - **El código que corre un comando se ve al lado del comando**, tomado del kit por el build. Un archivo corto se muestra entero, arriba del comando que lo usa. Los comentarios del kit se escriben para quien lo lee.
+- **Cada comando lleva arriba un comentario que dice para qué es**, en pocas palabras, en el renglón de antes. No adelanta lo que va a imprimir. Copiar lleva solo los comandos.
+- **Las preguntas de un paso van aparte y numeradas, cada una con su respuesta cerrada.** Primero se piensa y después se abre. La respuesta dice por qué y en qué lección está: quien no la sabía la tiene que poder aprender ahí. Un paso nunca pregunta sin contestar.
 - **La evidencia va a pedido, con un clic.** Cuando lo que dice un paso también está en un disco o en un archivo: dónde está, un comando que solo lee y una sola cosa para mirar. El comando corre igual en cualquier máquina.
 - Si un comando no termina, el paso avisa que es así y cómo se corta.
 - Un botón que depende del kit dice qué hacer si el kit no está levantado. Todo mensaje de error lleva rojo y se ve sin desplazar la página.

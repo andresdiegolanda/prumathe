@@ -341,7 +341,7 @@
   }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${labText(s)}</p>${stepWhy(s)}${kitFile(s)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}${labStep === lesson.lab.length - 1 ? takeaway() : ''}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${labText(s)}</p>${stepAsks(s)}${stepWhy(s)}${kitFile(s)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${commandLines(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}${labStep === lesson.lab.length - 1 ? takeaway() : ''}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
   }
   // The lesson in plain words, closing its lab.
   // The last lesson before Kafka Streams says that the subject changes (lesson.bridge).
@@ -413,6 +413,22 @@
     if (at < 0) return gloss(text);
     const seen = new Set();
     return gloss(text.slice(0, at), { seen }) + `<span class="term" data-seed="${lesson.lab.indexOf(s)}" role="button" tabindex="0">${e(words)}</span>` + gloss(text.slice(at + words.length), { seen });
+  }
+  // The lines of a command, each one under a comment that says what it is for. The comment is only to
+  // read: selecting or copying takes the commands alone, since not every shell takes a line with #.
+  function commandLines(command) {
+    const notes = window.KAFKA_COMMANDS ? window.KAFKA_COMMANDS.notes(command) : [];
+    return command
+      .split('\n')
+      .map((l, i) => `${notes[i] ? `<span class="cmd-note"># ${e(L(notes[i]))}</span>` : ''}<span class="cmd-text">${e(l)}</span>`)
+      .join('');
+  }
+  const commandOnly = (command) => command.split('\n').filter((l) => !l.startsWith('#')).join('\n');
+  // The questions of a step, numbered, each one with its answer closed: first think it, then see it.
+  function stepAsks(s) {
+    if (!s.asks) return '';
+    const see = (slugs) => slugs.map((slug) => course.lessons.find((l) => l.slug === slug)).map((l) => `<a href="${link(l)}">${String(l.id).padStart(2, '0')} ${e(L(l.title))}</a>`).join(' · ');
+    return `<ol class="step-asks${s.asks.length === 1 ? ' one' : ''}">${s.asks.map((x) => `<li><span class="ask-question">${gloss(L(x.question))}</span><details><summary>${t('See the answer', 'Ver la respuesta')}</summary><p>${gloss(L(x.answer))}</p><p class="ask-see">${x.see.length === 1 ? t('Lesson', 'Lección') : t('Lessons', 'Lecciones')}: ${see(x.see)}</p></details></li>`).join('')}</ol>`;
   }
   // Why the step is done, right after what it says to do.
   const stepWhy = (s) => `<p class="step-why"><strong>${t('Why', 'Por qué')}</strong> ${gloss(L(s.why))}</p>`;
@@ -506,7 +522,7 @@
     const heading = `<div class="lesson-heading"><div><span class="eyebrow">${t('UNIT', 'UNIDAD')} ${unit} / ${e(L(course.units[lesson.unit]))} / <strong class="lesson-here">${t('LESSON', 'LECCIÓN')} ${String(lesson.id).padStart(2, '0')}</strong></span><h1>${e(L(lesson.title))}</h1>${intro()}</div></div>${purpose('')}<nav class="doc-nav" aria-label="${t('Lesson sections', 'Secciones de la lección')}">${sections.map(([a, b]) => `<a href="#doc-${a}">${b}</a>`).join('')}</nav>`;
     const model = `<section class="doc-section doc-model" id="doc-model" aria-label="${t('Interactive model', 'Modelo interactivo')}"><div class="scene-top"><span><i class="live-dot"></i>${t('ILLUSTRATIVE MODEL', 'MODELO ILUSTRATIVO')}</span><span>${t('Select an object to inspect', 'Seleccioná un objeto para inspeccionar')}</span></div><div class="diagram" id="diagram">${data.svg}</div><div class="diagram-tools">${controlsHTML(data.controls)}<button class="btn" data-action="animate" title="${t('Watch the model tell this scene, beat by beat', 'Mirá cómo el modelo cuenta esta escena, paso a paso')}">▶ ${playLabel()}</button>${restoreButton()}<button class="btn" data-action="expand" aria-label="${t('Expand the visual model', 'Ampliá el modelo visual')}" title="${t('Expand the visual model', 'Ampliá el modelo visual')}">⤢</button><button class="btn" data-action="reset-model" title="${t('Reset visual model', 'Reiniciá el modelo visual')}">↺</button></div><div class="doc-scenes"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / ${lesson.frames.length}</span>${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}<span>${e(L(lesson.frames[frame].title))}</span></div><p class="model-note">${t('This model runs in your browser. The Docker lab is a separate, real experiment.', 'Este modelo corre en tu navegador. El laboratorio Docker es un experimento real y separado.')}</p></section>`;
     const learn = `<section class="doc-section" id="doc-learn"><h2 class="doc-title">${t('Understand', 'Entendé')}</h2>${lesson.frames.map((f, i) => `<article class="doc-frame"><span class="eyebrow">${t('SCENE', 'ESCENA')} ${i + 1} / ${lesson.frames.length}</span><h3>${e(L(f.title))}</h3>${f.beats ? `<button class="btn play-scene" data-play-scene="${i}">▶ ${t('Watch the scene', 'Mirá la escena')}</button>` : ''}${story(f, i)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div></article>`).join('')}<div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div></section>`;
-    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${labText(st)}</p>${stepWhy(st)}${kitFile(st)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${e(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}${takeaway()}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
+    const lab = `<section class="doc-section" id="doc-lab"><h2 class="doc-title">${t('Docker lab', 'Laboratorio Docker')}</h2><div class="lab-context">${labContext()} <a href="${prefix}downloads/kafka-labs.zip" download>${t('Download kit', 'Descargá el kit')} ↓</a> ${visorLink()}</div>${visorHint()}${lesson.lab.map((st, i) => `<article class="doc-step"><span class="eyebrow">${t('STEP', 'PASO')} ${i + 1} / ${lesson.lab.length}</span><h3>${e(L(st.title))}</h3><p>${labText(st)}</p>${stepAsks(st)}${stepWhy(st)}${kitFile(st)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-copy="${i}">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${commandLines(st.command)}</code></pre></div>${observeBlock(st)}${commandParts(st)}</article>`).join('')}${takeaway()}<div class="lab-done">${progress[lesson.slug]?.lab ? labMarked() : `<button class="btn primary" data-action="lab-done">${t('I ran & understood it', 'Lo ejecuté y entendí')} ✓</button>`}${markNote()}</div>${askLab()}</section>`;
     const check = `<section class="doc-section" id="doc-check"><h2 class="doc-title">${t('Checkpoint', 'Control')}</h2>${quizView()}</section>`;
     const sources = `<section class="doc-section" id="doc-sources"><h2 class="doc-title">${t('Go deeper', 'Profundizá')}</h2><div class="reference-wrap">${sourcesView()}</div></section>`;
     const forum = forumOn ? `<section class="doc-section" id="doc-forum"><h2 class="doc-title">${t('Discussion', 'Discusión')}</h2><div class="reference-wrap">${forumView()}</div></section>` : '';
@@ -583,7 +599,7 @@
       .forEach((el) => (el.onchange = () => setTheme(el.value)));
     document
       .querySelectorAll('[data-copy]')
-      .forEach((el) => (el.onclick = () => copyText(lesson.lab[+el.dataset.copy].command)));
+      .forEach((el) => (el.onclick = () => copyText(commandOnly(lesson.lab[+el.dataset.copy].command))));
     document.querySelectorAll('[data-copy-evidence]').forEach((el) => (el.onclick = () => copyText(lesson.lab[+el.dataset.copyEvidence].evidence.command)));
     document.querySelectorAll('[data-copy-code]').forEach((el) => (el.onclick = () => copyText(window.KAFKA_CODE[el.dataset.copyCode].text)));
     // The link opens the viewer in a new tab as usual; the page only adds the hint beside it.
@@ -991,7 +1007,7 @@
     target.querySelector('.object-info')?.remove();
     const div = document.createElement('div');
     div.className = 'object-info';
-    div.innerHTML = `${gloss(text)}<button aria-label="${t('Close details', 'Cerrá los detalles')}">×</button>`;
+    div.innerHTML = `${v.scripts?.[key] ? `<strong class="script-name">${e(window.KAFKA_SCRIPTS[key].name)}</strong>` : ''}${gloss(text)}${v.scripts?.[key] ? scriptDetail(window.KAFKA_SCRIPTS[key]) : ''}<button aria-label="${t('Close details', 'Cerrá los detalles')}">×</button>`;
     target.appendChild(div);
     // The text goes at the bottom of the model, or at the top when the bottom would cover the object it describes.
     if (el) {
@@ -1012,6 +1028,18 @@
     }
     div.querySelector('button').onclick = () => div.remove();
     $('#announce').textContent = text;
+  }
+  // What the detail of a script of Kafka adds to its text: what does the same from Java, an example,
+  // and the code, which is one line that starts a Java program.
+  function scriptDetail(s) {
+    const java = s.cls.split('.').pop(), code = (x) => `<code>${e(x)}</code>`;
+    const same = s.admin
+      ? `${t('From Java, with Admin:', 'Desde Java, con Admin:')} ${s.admin.map((m) => code(m + '()')).join(', ')}.`
+      : `${t('From Java:', 'Desde Java:')} ${code(s.client)}.`;
+    const says = s.admin
+      ? t(`The script only starts a Java program, ${java}, and that program uses the same Admin client that you can use from your code. That is why the terminal and Java do the same.`, `El script solo arranca un programa Java, ${java}, y ese programa usa el mismo cliente Admin que podés usar desde tu código. Por eso la terminal y Java hacen lo mismo.`)
+      : t(`The script only starts a Java program, ${java}, which uses a ${s.client} like the one of your code. KAFKA_HEAP_OPTS is the memory it can take: up to 512 MB.`, `El script solo arranca un programa Java, ${java}, que usa un ${s.client} como el de tu código. KAFKA_HEAP_OPTS es la memoria que puede ocupar: hasta 512 MB.`);
+    return `<p>${same}</p><details class="cmd-code"><summary>${t('See an example', 'Ver un ejemplo')}</summary><div class="cmd-code-body"><pre><code>${e(s.example)}</code></pre></div><p>${gloss(L(s.how))}</p></details><details class="cmd-code"><summary>${t('See the code', 'Ver el código')} · <code>${e(s.name)}</code></summary><div class="cmd-code-body"><pre><code>${e(s.text)}</code></pre></div><p>${says} <a href="https://github.com/apache/kafka/blob/${course.kafka}/tools/src/main/java/org/apache/kafka/tools/${s.cls.replaceAll('.', '/')}.java" target="_blank" rel="noopener noreferrer">${java}.java ↗</a></p></details>`;
   }
   async function copyText(text) {
     try {
@@ -1089,7 +1117,7 @@
       stopAnimation();
       updatePanel();
     } else if (a === 'copy') {
-      copyText(lesson.lab[labStep].command);
+      copyText(commandOnly(lesson.lab[labStep].command));
     } else if (a === 'glossary') {
       glossaryIndex = 0;
       glossarySearch = '';

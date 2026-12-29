@@ -136,6 +136,11 @@ else if(suite==='integrations'){
   lab('prepare',34);lab('seed',34);lab('eos',34,'abort');proof('capstone',3,has(/payload: ready:/,/endTxnMarker: ABORT/));
   const all=lessons.flatMap(l=>l.lab.flatMap((x,i)=>x.evidence?[l.slug+(i+1)]:[])),missing=all.filter(x=>!done.has(x));if(missing.length)throw new Error('No test for the evidence of '+missing.join(', '));
   console.log('PASS: '+all.length+' evidences');
+}else if(suite==='scripts'){
+  // The text of the scripts of lesson 31 against the ones of the image, without license header or empty lines. It needs no cluster.
+  const ctx={window:{}};for(const f of ['curriculum','scripts'])vm.runInNewContext(fs.readFileSync(path.join(root,'assets',f+'.js'),'utf8'),ctx);
+  const image='apache/kafka:'+ctx.window.KAFKA_COURSE.kafka,clean=s=>s.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#')).join('\n');
+  for(const s of Object.values(ctx.window.KAFKA_SCRIPTS)){const r=spawnSync('docker',['run','--rm','--entrypoint','cat',image,'/opt/kafka/bin/'+s.name],{encoding:'utf8',timeout:60000});if(r.status!==0||clean(r.stdout)!==clean(s.text))throw new Error(s.name+' is not the one of '+image+':\n'+r.stdout+(r.stderr||''));console.log('PASS '+s.name);}
 }else if(suite==='spring'){
   expect(['prepare',35],/READY lab35 partitions=3/);
   docker(['--profile','spring','up','-d','--wait','spring'],{timeout:180000});
