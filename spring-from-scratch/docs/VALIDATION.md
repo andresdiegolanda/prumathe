@@ -2,6 +2,16 @@
 
 What was run, on what, and what was not. A drawing is illustrative: what a lab claims is proved by its experiment. / Qué se corrió, sobre qué, y qué no. Un dibujo es ilustrativo: lo que afirma un laboratorio lo prueba su experimento.
 
+## Big picture engine, 29 December 2026 / Motor del panorama, 29 de diciembre de 2026
+
+The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same.
+
+On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and animations off, the big picture gave the same screenshots byte for byte: at rest, with a card open and on the first stop of the first journey, in the two languages, light and dark. `npm run check` passes.
+
+El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma.
+
+En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: en reposo, con una ficha abierta y en la primera parada del primer recorrido, en los dos idiomas, claro y oscuro. `npm run check` pasa.
+
 ## 1.2.0, 27 December 2026 / 27 de diciembre de 2026
 
 In every beat of a scene, what it names keeps its color and the rest fades; when nothing travels, a pointer goes over it. It is `assets/scene-focus.js`, a file that the courses with scenes share. And the line over the title says the unit and the number of the lesson, also on a phone. / En cada paso de una escena, lo que nombra conserva su color y lo demás se atenúa; cuando nada viaja, un puntero lo recorre. Es `assets/scene-focus.js`, un archivo que comparten los cursos con escenas. Y el renglón sobre el título dice la unidad y el número de la lección, también en un teléfono.

@@ -851,8 +851,8 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const top = last ? last.y + last.h + 8 : insideTop(n) + laneTextH(n) + 8;
     const at = (dy) => (top + dy + TABLE.size - 1).toFixed(1);
     const kind = (r, k) => (r.head ? ' bp-table-head' : k === 0 && s.xs.length > 1 ? ' bp-table-key' : t.mono ? ' bp-table-mono' : '');
-    const rows = s.rows.map((r) => `${r.cells.map((c, k) => `<text class="bp-table-text${kind(r, k)}" x="${(x + s.xs[k]).toFixed(1)}" y="${at(r.y)}">${esc(c)}</text>`).join('')}${r.lines.map((line, k) => `<text class="bp-table-text${kind(r, s.xs.length - 1)}" x="${(x + s.xs.at(-1)).toFixed(1)}" y="${at(r.y + k * TABLE.line)}">${esc(line)}</text>`).join('')}`).join('');
-    return `<g class="bp-table${t.mark ? ' bp-table-mark' : ''}${pid ? ' bp-part' : ''}"${pid ? ` data-part="${esc(pid)}"` : ''}>${t.what ? partTitle(t) : ''}<rect class="bp-table-bg" x="${x}" y="${top.toFixed(1)}" width="${n.w - 24}" height="${s.h.toFixed(1)}" rx="6"/>${t.title ? `<text class="bp-table-title" x="${x + TABLE.pad}" y="${at(TABLE.pad)}">${esc(T(t.title))}</text>` : ''}${rows}${t.bars ? barsOf(n, s, x, top) : ''}</g>`;
+    const rows = s.rows.map((r) => `${r.cells.map((c, k) => `<text class="bp-table-text${kind(r, k)}" font-size="${TABLE.size}" x="${(x + s.xs[k]).toFixed(1)}" y="${at(r.y)}">${esc(c)}</text>`).join('')}${r.lines.map((line, k) => `<text class="bp-table-text${kind(r, s.xs.length - 1)}" font-size="${TABLE.size}" x="${(x + s.xs.at(-1)).toFixed(1)}" y="${at(r.y + k * TABLE.line)}">${esc(line)}</text>`).join('')}`).join('');
+    return `<g class="bp-table${t.mark ? ' bp-table-mark' : ''}${pid ? ' bp-part' : ''}"${pid ? ` data-part="${esc(pid)}"` : ''}>${t.what ? partTitle(t) : ''}<rect class="bp-table-bg" x="${x}" y="${top.toFixed(1)}" width="${n.w - 24}" height="${s.h.toFixed(1)}" rx="6"/>${t.title ? `<text class="bp-table-title" font-size="${TABLE.size}" x="${x + TABLE.pad}" y="${at(TABLE.pad)}">${esc(T(t.title))}</text>` : ''}${rows}${t.bars ? barsOf(n, s, x, top) : ''}</g>`;
   }
   // A bar after each row that ends in a number, all on one scale: bars is the largest value of the table.
   function barsOf(n, s, x, top) {
@@ -1257,10 +1257,15 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
       lupaBox.hidden = true;
       cone.classList.remove('bp-on');
       cone.innerHTML = '';
+      // The camera that made room for the box goes back, unless the reader has moved it since.
+      const c = S.lupaCam, mid = (v) => v.y + v.h / 2, near = (a, b) => Math.abs(a - b) < 1;
+      S.lupaCam = null;
+      if (c && !S.follow && near(S.cam.x, c.x) && near(S.cam.w, c.w) && near(mid(S.cam), mid(c))) { S.fitted = true; moveCam(fitCam()); }
       if (journey()) showBubble();
       return;
     }
     const U = u(), k = S.lupa.k, n = m.steps.length, st = m.steps[k];
+    S.lupaAt = stopKey();
     // A step changed from inside the box keeps the keyboard there, on the same control if it can.
     const had = lupaBox.contains(document.activeElement) ? document.activeElement : null;
     const keep = had?.dataset.act ? `[data-act="${had.dataset.act}"]` : had?.dataset.lupaStep != null ? `[data-lupa-step="${k}"]` : null;
@@ -1351,7 +1356,7 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     });
     const plan = plans.find((p) => p.whole) || plans[0] || { ax: 0, ay: 0 };
     if (plan.still) return;
-    if (plan.got) { S.fitted = false; moveCam(plan.got); }
+    if (plan.got) { S.lupaCam = S.fitted || S.lupaCam ? plan.got : null; S.fitted = false; moveCam(plan.got); }
     if (plan.whole) return;
     const { ax, ay } = plan;
     const side = Math.floor(Math.max(n.x + ax - gap - m, vr.width - m - n.r - ax - gap)), least = 18 * parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -1627,7 +1632,8 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     if (p) renderPanel();
     renderPlayer();
     if (b) showBubble(); else bubble.hidden = true;
-    if (lupa) renderLupa();
+    // The same step can go on at another stop, on another piece: its box goes beside that piece.
+    if (lupa || (S.lupa?.auto && !S.moving && S.lupaAt !== stopKey())) renderLupa();
     syncURL();
   }
   function announce() {

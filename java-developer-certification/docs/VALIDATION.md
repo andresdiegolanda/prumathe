@@ -4,6 +4,16 @@ What was executed, when and on what, and what was not. Each entry names its vers
 
 Qué se ejecutó, cuándo y sobre qué, y qué no. Cada entrada nombra sus versiones; una verificación que no corrió figura como tal.
 
+## Big picture engine, 29 December 2026 / Motor del panorama, 29 de diciembre de 2026
+
+The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same.
+
+On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and animations off, the big picture gave the same screenshots byte for byte: at rest, with a card open and on the first stop of the first journey, in the two languages, light and dark. `npm run check` passes.
+
+El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma.
+
+En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: en reposo, con una ficha abierta y en la primera parada del primer recorrido, en los dos idiomas, claro y oscuro. `npm run check` pasa.
+
 ## 0.27.1 and kit 0.11.0, 27 December 2026 / 0.27.1 y kit 0.11.0, 27 de diciembre de 2026
 
 The line over the title of a lesson says its unit, the name of the unit and the number of the lesson, also on a phone. Before, the number stood apart on the right, very pale, and in a narrow window it did not show.

@@ -6,6 +6,12 @@ El renglón sobre el título de una lección dice su unidad, el nombre de la uni
 
 En Windows 11 con Chrome, en dos lecciones, en las cuatro apariencias, los dos idiomas y tres anchos, 1366, 1024 y 390 px: el número es el de la lección y el renglón entra en la página. `npm run build`, `npm run check` y `node scripts/test-visual.mjs` pasan. El cambio no toca las actividades, que no se corrieron.
 
+## Motor del panorama, 29/12/2026
+
+El tamaño de la letra de una tabla, que un curso pone en sus datos, ahora cambia la letra y no solo el lugar de cada renglón. Este curso no pone ninguno, así que nada cambia a la vista, y la versión del curso es la misma.
+
+En Windows 11 con Chrome, con el motor del commit anterior y con el nuevo, y las animaciones apagadas, el panorama dio capturas iguales byte a byte: en reposo, con una ficha abierta y en la primera parada del primer recorrido, en los dos idiomas, claro y oscuro. `npm run check` pasa.
+
 ## Motor del panorama, 27/12/2026
 
 El motor común del panorama suma funciones que este curso no usa: lo que guardan las piezas puede cambiar en cada parada, una tabla puede tener barras, una pieza o una parada puede mostrar el código que corre, y una ficha puede llevar a otra página del curso o decir qué es físicamente la pieza; y el panorama puede abrir una imagen de lo que le pasa a un dato. Nada cambia a la vista, y la versión del curso es la misma.

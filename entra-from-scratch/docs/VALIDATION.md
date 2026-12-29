@@ -8,6 +8,12 @@ The line over the title of a lesson says its unit, the name of the unit and the 
 
 On Windows 11 with Chrome, in two lessons, under the four skins, in the two languages and at three widths, 1366, 1024 and 390 px: the number is the one of the lesson and the line fits in the page. `npm run build`, `npm run check` and `node scripts/test-visual.mjs` pass. The change does not touch the labs, which did not run.
 
+## Big picture engine, 29 December 2026
+
+The size of the text of a table, which a course sets in its data, now changes the text and not only the room of each row. This course sets none, so nothing changes to the eye, and the version of the course is the same.
+
+On Windows 11 with Chrome, with the engine of the previous commit and with the new one, and animations off, the big picture gave the same screenshots byte for byte: at rest, with a card open and on the first stop of the first journey, in the two languages, light and dark. `npm run check` passes.
+
 ## Big picture engine, 27 December 2026
 
 The shared engine of the big picture gains features that this course does not use: what the pieces hold can change at each stop, a table can have bars, a piece or a stop can show the code that it runs, and a card can lead to another page of the course or say what the piece physically is; and the picture can open an image of what happens to a datum. Nothing changes to the eye, and the version of the course is the same.

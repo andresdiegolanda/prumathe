@@ -2,6 +2,17 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-29]
+
+### Cambiado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.29.0, kit sin cambios: en el panorama, los coordinadores y los consumer offsets están adentro del clúster, y los lectores a la derecha de todo. Cada grupo tiene dos líneas, la lectura y el commit. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): en un panorama, una zona es un lugar físico, y las zonas se ordenan como viaja el dato.
+
+### Corregido
+
+- El motor del panorama dibuja la letra de una tabla del tamaño que piden los datos del curso; antes solo cambiaba el lugar de cada renglón. Una lupa que sigue abierta en la parada siguiente va al lado de la pieza nueva, y ya no la tapa, y al cerrarse devuelve la escena a su lugar. Se nota en los dos panoramas de Kafka; en los otros siete cursos las capturas siguieron iguales byte a byte, y lo registra el VALIDATION de cada uno.
+
 ## [2026-12-28]
 
 ### Agregado
