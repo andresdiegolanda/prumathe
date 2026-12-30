@@ -4868,8 +4868,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['mmin', 'moff', 'mctl'], at: 'moff' },
           ),
           M(
-            'In a producer, compare two. If request-latency-avg is steady and record-queue-time-avg goes up, the time goes in its own memory: it produces more than it manages to send. bufferpool-wait-ratio says whether send() waits for room, and batch-size-avg, whether the batches leave full.',
-            'En un productor, compará dos. Si request-latency-avg está estable y record-queue-time-avg sube, el tiempo se va en su propia memoria: produce más de lo que llega a mandar. bufferpool-wait-ratio dice si send() espera lugar, y batch-size-avg, si los batches salen llenos.',
+            'In a producer, compare two. If request-latency-avg is steady and record-queue-time-avg goes up, the time goes in its own memory, before the batches leave. The cause can be a high linger.ms, more records than it manages to send, or a quota. bufferpool-wait-ratio says whether send() waits for room, and batch-size-avg, whether the batches leave full.',
+            'En un productor, compará dos. Si request-latency-avg está estable y record-queue-time-avg sube, el tiempo se va en su propia memoria, antes de que salgan los batches. La causa puede ser un linger.ms alto, más mensajes de los que llega a mandar, o una cuota. bufferpool-wait-ratio dice si send() espera lugar, y batch-size-avg, si los batches salen llenos.',
             { mark: ['mqueue', 'mpool'], at: 'mqueue' },
           ),
           M(
@@ -7660,5 +7660,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.37.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.38.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

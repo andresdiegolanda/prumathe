@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.38.0, 30 December 2026 / 2.38.0, 30 de diciembre de 2026
+
+**What changes.** The magnifier of the producer, in its second step, names the two metrics that tell the wait from the trip: `record-queue-time-avg` and `request-latency-avg`. The lesson on operations no longer gives a single cause when only the first one goes up: it can be a high `linger.ms`, more records than the producer manages to send, or a quota. The kit does not change.
+
+**Checked.** In the source code of Apache Kafka 4.3: `record-queue-time` goes from the creation of a batch to the moment when it is taken out of the buffer, so it counts the wait of `linger.ms`, and `request-latency` goes from the request to its answer. The step and the scene were looked at in Chrome, in both languages. `npm run check` and the visual check of the site pass.
+
+**Not run.** The Docker suites, since neither the kit nor any command changed. The three causes were not reproduced on a cluster.
+
+**Qué cambia.** La lupa del productor, en su segundo paso, nombra las dos métricas que separan la espera del viaje: `record-queue-time-avg` y `request-latency-avg`. La lección de operaciones ya no da una sola causa cuando sube solo la primera: puede ser un `linger.ms` alto, más mensajes de los que el productor llega a mandar, o una cuota. El kit no cambia.
+
+**Controlado.** En el código fuente de Apache Kafka 4.3: `record-queue-time` va desde que se crea un batch hasta que se saca del buffer, así que cuenta la espera de `linger.ms`, y `request-latency` va desde el pedido hasta su respuesta. El paso y la escena se miraron en Chrome, en los dos idiomas. `npm run check` y el control visual del sitio pasan.
+
+**No ejecutado.** Las suites de Docker, porque no cambió ni el kit ni ningún comando. Las tres causas no se reprodujeron en un clúster.
+
 ## 2.37.0, 30 December 2026 / 2.37.0, 30 de diciembre de 2026
 
 **What changes.** Nine lessons gain a fourth scene. The producer in Java: the interceptors, and a partition named by hand. The consumer loop: how much a fetch brings, and reading from the copy in the same zone. Offsets: going back to an hour, and a bookmark that expires. Rebalances: how each assignor deals, and the two rounds of the cooperative one. Schemas: the registry day by day, with its REST API, the names of the subjects and the references. Kafka Streams: the Processor API, the punctuators, the prefixes and the reset. State: the cache, the iterators, the retention of a window and a new version of what is stored. Operations: what each metric says, in the brokers and in the clients. Tests: a serializer, a Processor, an SMT and a connector with no cluster, and what exactly once needs to be shown. Other scenes gain a sentence or a step, on `kafka-producer-perf-test.sh`, `abortTransaction()`, AvroConverter, TimestampExtractor, the foreign-key join, warmup replicas, `dropped-records-total`, `alive-stream-threads`, idle connections, two options of `kafka-topics.sh` and the calls of the test classes. The kit does not change.

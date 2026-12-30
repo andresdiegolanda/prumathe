@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: la espera en el buffer del productor y el viaje al broker (30/12)**: Kafka 2.38.0, kit sin cambios. Cambio chico. Las dos métricas en la lupa del productor, y las causas en la lección de operaciones ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: una cuarta escena en nueve lecciones más (30/12)**: Kafka 2.37.0, kit sin cambios. Cambio mediano. Lo que faltaba de los clientes, el schema registry, Kafka Streams, las métricas y las pruebas ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: una cuarta escena en seis lecciones (30/12)**: Kafka 2.36.0, kit sin cambios. Cambio mediano. Lo que faltaba de Kafka Connect, y de los brokers y la seguridad ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis pósters más, y lo que faltaba en tres lecciones (30/12)**: Kafka 2.35.0, kit sin cambios. Cambio chico. Los detalles de cada tema en los pósters, y `broker.rack`, las tareas con dos tópicos y el consumidor lento en las lecciones. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md). **Andrés**
