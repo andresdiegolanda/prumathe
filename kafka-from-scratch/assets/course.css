@@ -1407,6 +1407,17 @@ html[data-theme='projector'] .glossary-art svg {
 }
 /* A term with a figure of its own shows it at the width it was drawn for, so its labels keep the
    size of the text around them. */
+/* The notes of a term: a title and its paragraph, such as where a metric is read. */
+.glossary-notes {
+  margin: 14px 0;
+}
+.glossary-notes dt {
+  font-weight: 600;
+}
+.glossary-notes dd {
+  margin: 2px 0 10px;
+  overflow-wrap: anywhere;
+}
 .glossary-figure svg {
   max-width: 34rem;
 }

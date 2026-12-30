@@ -5,7 +5,8 @@
    summary of the big picture; more, what follows from it; match, the words that name it in each
    language, its own name among them (a word with a capital letter matches only as written); skip,
    phrases that contain one of those words and mean something else; see, related terms; lessons,
-   the lesson that teaches it, by slug; figure, a drawing for the concepts that need one.
+   the lesson that teaches it, by slug; figure, a drawing for the concepts that need one; notes,
+   more paragraphs with a title each, such as where a metric is read.
    Figures are drawn with the helpers of assets/figures.js, shared with the magnifiers of the big
    picture. Their numbers come from the real partitioner: check.mjs compares them with murmur2.
    Defaults are those of Apache Kafka 4.4 and Spring for Apache Kafka, from their reference
@@ -273,6 +274,266 @@ window.KAFKA_GLOSSARY = (() => {
      Spanish too; their entry says once what they are called in Spanish. */
   const T = (id, term, short, more, match, rest = {}) => ({ id, term, short, ...(more ? { more } : {}), match, ...rest });
   const same = (...w) => ({ en: w, es: w });
+  /* The metrics: one entry each, all with the same drawing. Above, the stretch that the metric looks
+     at, lit in the path of a record or in the cluster; below, how its line looks on a good day and
+     with a problem. The numbers of the lines are an example, and the drawing says so. An entry has
+     two notes more than the others: where the metric is read, and what it is confused with. Names,
+     units and MBeans are those of the source code of Apache Kafka 4.3. */
+  const PATHS = {
+    produce: (t) => ['send()', t('batch waits', 'batch espera'), t('network', 'red'), 'broker'],
+    consume: (t) => ['broker', t('network', 'red'), 'poll()', t('your code', 'tu código'), 'commit'],
+    group: (t) => [t('consumer', 'consumidor'), 'heartbeat', 'group coordinator'],
+    rebalance: (t) => [t('a member changes', 'cambia un miembro'), 'rebalance', t('back to reading', 'vuelve a leer')],
+    streams: (t) => [t('input topic', 'tópico de entrada'), t('stream thread', 'hilo de Streams'), t('output topic', 'tópico de salida')],
+    sink: (t) => [t('topic', 'tópico'), t('sink task', 'tarea del sink'), t('other system', 'otro sistema')],
+    replicas: (t) => [t('broker 1: leader', 'broker 1: leader'), t('broker 2: follower', 'broker 2: follower'), t('broker 3: follower', 'broker 3: follower')],
+    controllers: (t) => [t('controller 1: active', 'controller 1: activo'), t('controller 2: standby', 'controller 2: en espera'), t('controller 3: standby', 'controller 3: en espera')],
+  };
+  // path: a row of PATHS; at: the first and the last box that the metric looks at; what: the words
+  // under them; good and bad: the values of each line, the figure of its title and its reason.
+  const metricFigure = ({ path, at, what, good, bad }) => fig((t) => {
+    const names = PATHS[path](t), n = names.length, gap = n > 4 ? 9 : 14, w = (338 - gap * (n - 1)) / n, x = (i) => 11 + i * (w + gap);
+    const top = Math.max(...good.v, ...bad.v), x1 = x(at[0]), x2 = x(at[1]) + w;
+    let s = names.map((name, i) => box(x(i), 8, w, 24, [[name, 'gl-s']], i >= at[0] && i <= at[1] ? 'gl-hot' : 'gl-dim') + (i && !['replicas', 'controllers'].includes(path) ? arrow(x(i) - gap + 1, 20, x(i) - 1, 20, 'gl-plain') : '')).join('');
+    s += under(x1, x2, 41);
+    const anchor = at[0] === 0 && at[1] < n - 1 ? 'start' : at[1] === n - 1 && at[0] > 0 ? 'end' : 'middle';
+    s += label(anchor === 'start' ? x1 : anchor === 'end' ? x2 : (x1 + x2) / 2, 54, t(what.en, what.es), 'gl-s', anchor);
+    for (const [k, c, x0] of [['ok', good, 11], ['warn', bad, 189]]) {
+      s += label(x0, 78, `${k === 'ok' ? t('Healthy', 'Sano') : t('Problem', 'Problema')}: ${t(c.at.en, c.at.es)}`, `gl-b gl-t-${k}`);
+      s += line(x0, 86, x0, 132) + line(x0, 132, x0 + 160, 132);
+      const p = c.v.map((v, i) => [x0 + 3 + (i * 154) / (c.v.length - 1), 130 - (v / (top || 1)) * 40]);
+      for (let i = 1; i < p.length; i++) s += line(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], `gl-line ${k === 'ok' ? 'gl-tick' : 'gl-mark'}`);
+      s += label(x0, 145, t(c.why.en, c.why.es), 'gl-s');
+    }
+    return svg(360, 164, s + label(180, 160, t('Time goes to the right. Example numbers.', 'El tiempo va hacia la derecha. Números de ejemplo.'), 'gl-s', 'middle'));
+  }, B(`What the metric looks at, and how its line looks when all is well (${good.at.en}) and with a problem (${bad.at.en}: ${bad.why.en}). Example numbers.`,
+    `Qué mira la métrica, y cómo se ve su línea cuando está todo bien (${good.at.es}) y con un problema (${bad.at.es}: ${bad.why.es}). Números de ejemplo.`));
+  // Where a client, a broker, Kafka Streams or a sink task publishes its metrics.
+  const APP = B('in the process of your application', 'en el proceso de tu aplicación');
+  const MBEANS = {
+    producer: ['kafka.producer:type=producer-metrics,client-id=…', APP],
+    fetch: ['kafka.consumer:type=consumer-fetch-manager-metrics,client-id=…', APP],
+    consumer: ['kafka.consumer:type=consumer-metrics,client-id=…', APP],
+    coordinator: ['kafka.consumer:type=consumer-coordinator-metrics,client-id=…', APP],
+    replicas: ['kafka.server:type=ReplicaManager,name=…', B('in each broker', 'en cada broker')],
+    controller: ['kafka.controller:type=KafkaController,name=…', B('in the controllers', 'en los controllers')],
+    streams: ['kafka.streams:type=stream-metrics,client-id=…', APP],
+    thread: ['kafka.streams:type=stream-thread-metrics,thread-id=…', APP],
+    task: ['kafka.streams:type=stream-task-metrics,thread-id=…,task-id=…', APP],
+    sink: ['kafka.connect:type=sink-task-metrics,connector=…,task=…', B('in the Connect worker', 'en el Connect worker')],
+  };
+  const metric = (names, from, figure, short, more, mix, see, lessons = ['operations']) => {
+    const name = names[0], [bean, where] = MBEANS[from], full = bean.includes('name=…') ? bean.replace('…', name) : bean;
+    return { id: 'metric-' + name.toLowerCase(), term: B(name, name), short, more, match: { en: names, es: names },
+      notes: [[B('Where it is read', 'Dónde se lee'), B(`By JMX, ${where.en}: ${full}`, `Por JMX, ${where.es}: ${full}`)], [B('Do not confuse it', 'Con qué se confunde'), mix]],
+      figure: metricFigure(figure), see: ['jmx', ...see.map((s) => (s[0] === '=' ? s.slice(1) : 'metric-' + s))], lessons };
+  };
+  // A line: its values, the figure of its title and its reason.
+  const L = (v, en, es, whyEn, whyEs) => ({ v, at: B(en, es), why: B(whyEn, whyEs) });
+  const METRICS = [
+    { id: 'jmx', term: B('JMX', 'JMX'),
+      short: B('The way a Java process publishes its metrics. Kafka uses it in brokers, clients, Kafka Streams and Connect workers. Each group of metrics is an MBean, with a name that says whose they are.', 'La forma en que un proceso Java publica sus métricas. Kafka la usa en los brokers, los clientes, Kafka Streams y los Connect workers. Cada grupo de métricas es un MBean, con un nombre que dice de quién son.'),
+      more: B('A name that ends in -avg, -max or -rate covers about the last minute; one that ends in -total only grows. A metric belongs to one process: for the whole application, add up or compare its instances.', 'Un nombre que termina en -avg, -max o -rate cubre más o menos el último minuto; uno que termina en -total solo crece. Una métrica es de un proceso: para toda la aplicación, sumá o compará sus instancias.'),
+      match: { en: ['JMX', 'MBean', 'MBeans'], es: ['JMX', 'MBean', 'MBeans'] },
+      notes: [
+        [B('With a tool', 'Con una herramienta'), B('Open the port of JMX when the process starts (JMX_PORT, in the scripts of Kafka). Then use JConsole, or the script of Kafka: kafka-jmx.sh --jmx-url service:jmx:rmi:///jndi/rmi://localhost:9999/jmxrmi --object-name "kafka.server:type=ReplicaManager,name=UnderReplicatedPartitions" --one-time', 'Abrí el puerto de JMX cuando arranca el proceso (JMX_PORT, en los scripts de Kafka). Después usá JConsole, o el script de Kafka: kafka-jmx.sh --jmx-url service:jmx:rmi:///jndi/rmi://localhost:9999/jmxrmi --object-name "kafka.server:type=ReplicaManager,name=UnderReplicatedPartitions" --one-time')],
+        [B('In your code', 'En tu código'), B('The method metrics() of KafkaProducer, KafkaConsumer and KafkaStreams returns the same numbers, with no port to open. For a trial, kafka-producer-perf-test.sh has --print-metrics.', 'El método metrics() de KafkaProducer, KafkaConsumer y KafkaStreams devuelve los mismos números, sin abrir ningún puerto. Para una prueba, kafka-producer-perf-test.sh tiene --print-metrics.')],
+        [B('In production', 'En producción'), B('An agent or an exporter reads the MBeans all the time and sends them to the monitoring system, which keeps the history, draws the lines and raises the alerts.', 'Un agente o un exportador lee los MBeans todo el tiempo y los manda al sistema de monitoreo, que guarda la historia, dibuja las líneas y dispara las alertas.')],
+        [B('Without JMX', 'Sin JMX'), B('kafka-consumer-groups.sh --describe shows the lag of a group, and kafka-topics.sh --describe --under-replicated-partitions the partitions with a copy that is behind.', 'kafka-consumer-groups.sh --describe muestra el lag de un grupo, y kafka-topics.sh --describe --under-replicated-partitions las particiones con una copia atrasada.')],
+      ],
+      figure: fig((t) => svg(360, 118,
+        box(8, 20, 104, 76, [], 'gl-frame') + label(60, 14, t('any Kafka process', 'cualquier proceso de Kafka'), 'gl-s', 'middle') +
+        box(18, 30, 84, 24, [['MBean', 'gl-s']], 'gl-hot') + box(18, 62, 84, 24, [['MBean', 'gl-s']], 'gl-hot') +
+        arrow(114, 42, 168, 24) + arrow(114, 58, 168, 58) + arrow(114, 74, 168, 94) +
+        box(172, 10, 86, 26, [[t('kafka-jmx.sh', 'kafka-jmx.sh'), 'gl-s']]) + label(266, 26, t('look once', 'mirar una vez'), 'gl-s') +
+        box(172, 45, 86, 26, [[t('exporter', 'exportador'), 'gl-s']]) + arrow(260, 58, 280, 58) + box(284, 45, 68, 26, [[t('monitoring', 'monitoreo'), 'gl-s']], 'gl-hot') +
+        box(172, 80, 86, 26, [['metrics()', 'gl-m gl-s']]) + label(266, 96, t('from your code', 'desde tu código'), 'gl-s')),
+        B('A Kafka process publishes MBeans. A tool looks at them once, an exporter reads them all the time for the monitoring system, and your code has them in metrics().', 'Un proceso de Kafka publica MBeans. Una herramienta los mira una vez, un exportador los lee todo el tiempo para el sistema de monitoreo, y tu código los tiene en metrics().')),
+      see: ['metric-records-lag-max', 'metric-underreplicatedpartitions', 'lag'], lessons: ['operations'] },
+
+    // The producer.
+    metric(['record-queue-time-avg'], 'producer',
+      { path: 'produce', at: [1, 1], what: B('from the batch opened to the batch sent', 'desde que se abre el batch hasta que sale'), good: L([5, 6, 5, 7, 5, 6, 5], '6 ms', '6 ms', 'close to linger.ms', 'cerca de linger.ms'), bad: L([5, 6, 20, 60, 120, 200, 300], '300 ms, and up', '300 ms, y sube', 'more comes in than goes out', 'entra más de lo que sale') },
+      B('How long a batch waits in the memory of the producer before it is sent, in milliseconds.', 'Cuánto espera un batch en la memoria del productor antes de salir, en milisegundos.'),
+      B('Read it next to request-latency-avg: this one is the wait before leaving, that one is the trip. If only this one goes up, look at the producer: a high linger.ms, more records than it manages to send, or a quota.', 'Leela al lado de request-latency-avg: esta es la espera antes de salir, la otra es el viaje. Si sube solo esta, mirá el productor: un linger.ms alto, más mensajes de los que llega a mandar, o una cuota.'),
+      B('A slow consumer does not move it: the consumer reads later, from the log. Neither do acks nor the replicas, whose time is inside request-latency-avg.', 'Un consumidor lento no la mueve: el consumidor lee después, del log. Tampoco acks ni las réplicas, cuyo tiempo está dentro de request-latency-avg.'),
+      ['request-latency-avg', 'bufferpool-wait-ratio', '=linger-ms', '=batch']),
+    metric(['request-latency-avg'], 'producer',
+      { path: 'produce', at: [2, 3], what: B('there and back, with the wait for the replicas', 'ida y vuelta, con la espera de las réplicas'), good: L([4, 5, 4, 5, 4, 5, 4], '5 ms', '5 ms', 'brokers and network are fine', 'brokers y red andan bien'), bad: L([4, 5, 40, 70, 80, 75, 80], '80 ms', '80 ms', 'slow broker, network or replica', 'lentos el broker, la red o una réplica') },
+      B('How long a request of the producer takes, from the moment it is sent to the answer of the broker, in milliseconds.', 'Cuánto tarda un pedido del productor, desde que sale hasta que el broker contesta, en milisegundos.'),
+      B('With acks=all it includes the wait for the replicas in sync. If it goes up, the time goes to the brokers or to the network.', 'Con acks=all incluye la espera de las réplicas en sincronía. Si sube, el tiempo se va en los brokers o en la red.'),
+      B('It does not start at send(): what the record waits before leaving is record-queue-time-avg.', 'No empieza en send(): lo que el mensaje espera antes de salir es record-queue-time-avg.'),
+      ['record-queue-time-avg', '=acks', '=isr']),
+    metric(['batch-size-avg'], 'producer',
+      { path: 'produce', at: [1, 1], what: B('how many bytes each batch takes', 'cuántos bytes lleva cada batch'), good: L([14, 15, 14, 15, 15, 14, 15], '15 KB of 16', '15 KB de 16', 'batches leave almost full', 'salen casi llenos'), bad: L([14, 13, 5, 1, 1, 1, 1], '1 KB of 16', '1 KB de 16', 'many small requests', 'muchos pedidos chicos') },
+      B('The average bytes of a batch, for each partition and request. It is compared with batch.size, 16384 by default.', 'Los bytes de un batch, en promedio, por partición y por pedido. Se compara con batch.size, 16384 por defecto.'),
+      B('Far below batch.size, the batches leave half empty: with a longer linger.ms they fill more, in exchange for a small wait. It is measured after compression.', 'Muy por debajo de batch.size, los batches salen medio vacíos: con un linger.ms más largo se llenan más, a cambio de esperar un poco. Se mide después de comprimir.'),
+      B('batch.size is the limit that you set; this is what really leaves. Raising batch.size does nothing if the batches are not filling.', 'batch.size es el límite que ponés; esto es lo que sale de verdad. Subir batch.size no cambia nada si los batches no se llenan.'),
+      ['records-per-request-avg', '=batch-size', '=linger-ms']),
+    metric(['records-per-request-avg'], 'producer',
+      { path: 'produce', at: [2, 2], what: B('how many records travel in each request', 'cuántos mensajes viajan en cada pedido'), good: L([90, 100, 95, 100, 98, 100, 100], '100', '100', 'the trip is shared', 'el viaje se reparte'), bad: L([90, 60, 20, 2, 1, 1, 1], '1', '1', 'one trip for each record', 'un viaje por mensaje') },
+      B('How many records go in each request, on average.', 'Cuántos mensajes van en cada pedido, en promedio.'),
+      B('Close to 1, each record pays for a whole trip. Look for a flush() or a get() after each send(), or for a very short linger.ms.', 'Cerca de 1, cada mensaje paga un viaje entero. Buscá un flush() o un get() después de cada send(), o un linger.ms muy corto.'),
+      B('batch-size-avg counts bytes, and this counts records: with large records, a full batch may have only a few.', 'batch-size-avg cuenta bytes, y esta cuenta mensajes: con mensajes grandes, un batch lleno puede tener pocos.'),
+      ['batch-size-avg', '=batch', '=linger-ms']),
+    metric(['bufferpool-wait-ratio'], 'producer',
+      { path: 'produce', at: [0, 0], what: B('send() waits for room', 'send() espera lugar'), good: L([0, 0, 0, 0, 0, 0, 0], '0', '0', 'there is always room', 'siempre hay lugar'), bad: L([0, 0, 0.1, 0.3, 0.6, 0.7, 0.8], '0.8', '0,8', 'the buffer is full', 'el buffer está lleno') },
+      B('The part of the time that send() spends waiting for free memory, from 0 to 1.', 'La parte del tiempo que send() pasa esperando memoria libre, de 0 a 1.'),
+      B('Above 0, the memory of buffer.memory is full: records come in faster than they leave. After max.block.ms of waiting, the send fails with a TimeoutException.', 'Si pasa de 0, la memoria de buffer.memory está llena: los mensajes entran más rápido de lo que salen. Después de max.block.ms esperando, el envío falla con una TimeoutException.'),
+      B('Here your thread waits, before the record enters the buffer. In record-queue-time-avg the one that waits is a batch that is already inside.', 'Acá espera tu hilo, antes de que el mensaje entre en el buffer. En record-queue-time-avg espera un batch que ya está adentro.'),
+      ['buffer-available-bytes', 'record-queue-time-avg']),
+    metric(['buffer-available-bytes'], 'producer',
+      { path: 'produce', at: [1, 1], what: B('free memory for the batches', 'memoria libre para los batches'), good: L([30, 31, 30, 32, 31, 32, 31], '31 MB of 32', '31 MB de 32', 'plenty of room', 'sobra lugar'), bad: L([30, 26, 20, 12, 5, 1, 0], '0 of 32 MB', '0 de 32 MB', 'send() is about to wait', 'send() está por esperar') },
+      B('How many bytes of buffer.memory are free. The default is 32 MB.', 'Cuántos bytes de buffer.memory están libres. Por defecto son 32 MB.'),
+      B('It goes down before send() starts to wait, so it warns earlier than bufferpool-wait-ratio.', 'Baja antes de que send() empiece a esperar, así que avisa antes que bufferpool-wait-ratio.'),
+      B('Here low is bad: it counts what is free, not what is used.', 'Acá lo malo es que baje: cuenta lo libre, no lo usado.'),
+      ['bufferpool-wait-ratio']),
+    metric(['record-error-rate', 'record-error-total'], 'producer',
+      { path: 'produce', at: [0, 3], what: B('sends that ended in an error', 'envíos que terminaron en error'), good: L([0, 0, 0, 0, 0, 0, 0], '0 per second', '0 por segundo', 'nothing was lost', 'no se perdió nada'), bad: L([0, 0, 0, 12, 14, 13, 14], '14 per second', '14 por segundo', 'records that did not arrive', 'mensajes que no llegaron') },
+      B('How many records per second failed for good. record-error-total is the count since the producer started.', 'Cuántos mensajes por segundo fallaron del todo. record-error-total es la cuenta desde que arrancó el productor.'),
+      B('Above 0, there are records that did not reach the topic: the callback or the future of each one has the reason.', 'Si pasa de 0, hay mensajes que no llegaron al tópico: el callback o el future de cada uno tiene el motivo.'),
+      B('record-retry-rate counts attempts that may still end well. This one counts those that ended badly.', 'record-retry-rate cuenta intentos que todavía pueden salir bien. Esta cuenta los que terminaron mal.'),
+      ['record-retry-rate', '=delivery-timeout-ms', '=retriable-error']),
+    metric(['record-retry-rate'], 'producer',
+      { path: 'produce', at: [2, 3], what: B('sends that are tried again', 'envíos que se intentan de nuevo'), good: L([0, 0, 0, 1, 0, 0, 0], 'almost 0', 'casi 0', 'one now and then is normal', 'alguno suelto es normal'), bad: L([0, 5, 30, 50, 60, 55, 60], '60 per second', '60 por segundo', 'something fails and comes back', 'algo falla y vuelve') },
+      B('How many records per second the producer sends again after a temporary error.', 'Cuántos mensajes por segundo manda otra vez el productor después de un error pasajero.'),
+      B('A short rise is normal when a leader changes. If it stays high, look at the brokers and at the network: each record has until delivery.timeout.ms.', 'Que suba un rato es normal cuando cambia un leader. Si se queda alta, mirá los brokers y la red: cada mensaje tiene tiempo hasta delivery.timeout.ms.'),
+      B('Retries are not losses. The ones that were lost are in record-error-rate.', 'Los reintentos no son pérdidas. Lo perdido está en record-error-rate.'),
+      ['record-error-rate', '=retriable-error', '=delivery-timeout-ms']),
+    metric(['produce-throttle-time-avg'], 'producer',
+      { path: 'produce', at: [3, 3], what: B('the broker asks for a pause', 'el broker pide una pausa'), good: L([0, 0, 0, 0, 0, 0, 0], '0 ms', '0 ms', 'below the quota', 'por debajo de la cuota'), bad: L([0, 0, 100, 300, 400, 400, 400], '400 ms', '400 ms', 'above the quota', 'por encima de la cuota') },
+      B('How long the broker held this producer back because of a quota, in milliseconds.', 'Cuánto frenó el broker a este productor por una cuota, en milisegundos.'),
+      B('Above 0, somebody set a quota for this client and it goes over it. More linger.ms or more memory do not help: write less, or raise the quota.', 'Si pasa de 0, alguien le puso una cuota a este cliente y la pasa. Más linger.ms o más memoria no ayudan: escribí menos, o subí la cuota.'),
+      B('A slow broker shows in request-latency-avg. This one is a pause that the cluster asks for on purpose.', 'Un broker lento se ve en request-latency-avg. Esta es una pausa que el clúster pide a propósito.'),
+      ['request-latency-avg', 'fetch-throttle-time-avg']),
+
+    // The consumer.
+    metric(['records-lag-max'], 'fetch',
+      { path: 'consume', at: [0, 2], what: B('what is in the log and was not read yet', 'lo que está en el log y no se leyó'), good: L([20, 60, 30, 50, 20, 40, 30], '30, up and down', '30, sube y baja', 'it catches up', 'se pone al día'), bad: L([20, 100, 250, 400, 600, 800, 1000], '1000, and up', '1000, y sube', 'reads less than what is written', 'lee menos de lo que se escribe') },
+      B('The lag of the partition that is furthest behind, among those of this consumer, in records.', 'El lag de la partición más atrasada, entre las de este consumidor, en mensajes.'),
+      B('What matters is the slope: a peak that comes down is fine; a line that only goes up means it reads less than what is written.', 'Lo que importa es la pendiente: un pico que baja está bien; una línea que solo sube quiere decir que lee menos de lo que se escribe.'),
+      B('It counts from the position of the consumer, and kafka-consumer-groups.sh from the committed offset. And if the consumer is dead it publishes nothing: that is why the lag is also watched from outside.', 'Cuenta desde la posición del consumidor, y kafka-consumer-groups.sh desde el committed offset. Y si el consumidor está muerto no publica nada: por eso el lag se mira también desde afuera.'),
+      ['records-consumed-rate', 'poll-idle-ratio-avg', '=lag']),
+    metric(['records-consumed-rate'], 'fetch',
+      { path: 'consume', at: [2, 2], what: B('records that poll() delivers', 'mensajes que entrega poll()'), good: L([950, 1000, 980, 1000, 1010, 990, 1000], '1000 per second', '1000 por segundo', 'the same as is written', 'lo mismo que se escribe'), bad: L([950, 1000, 700, 400, 200, 100, 80], '80 per second', '80 por segundo', 'the rest waits in the log', 'el resto espera en el log') },
+      B('How many records per second this consumer reads.', 'Cuántos mensajes por segundo lee este consumidor.'),
+      B('Compare it with what the producers write to the topic. records-consumed-total is the same, counted since the start.', 'Compará con lo que los productores escriben en el tópico. records-consumed-total es lo mismo, contado desde el arranque.'),
+      B('Low is not always bad: with nothing new in the topic it is 0. The one that says whether it is behind is records-lag-max.', 'Que sea baja no siempre es malo: sin nada nuevo en el tópico es 0. La que dice si está atrasado es records-lag-max.'),
+      ['records-lag-max', 'fetch-rate']),
+    metric(['fetch-latency-avg'], 'fetch',
+      { path: 'consume', at: [0, 1], what: B('from the fetch to its answer', 'del fetch a su respuesta'), good: L([8, 10, 9, 10, 8, 9, 10], '10 ms, with data', '10 ms, con datos', 'Kafka answers fast', 'Kafka contesta rápido'), bad: L([8, 10, 80, 200, 300, 280, 300], '300 ms, with data', '300 ms, con datos', 'broker or network are slow', 'lentos el broker o la red') },
+      B('How long a fetch takes: from the request of the consumer to the answer of the broker, in milliseconds.', 'Cuánto tarda un fetch: desde el pedido del consumidor hasta la respuesta del broker, en milisegundos.'),
+      B('If the lag grows and this one is high, look at the brokers and the network. If the lag grows and this one is low, the slow part is your code.', 'Si crece el lag y esta está alta, mirá los brokers y la red. Si crece el lag y esta está baja, lo lento es tu código.'),
+      B('With a quiet topic it goes up and nothing is wrong: the broker waits for data, up to fetch.max.wait.ms (500 ms).', 'Con un tópico tranquilo sube y no hay ningún problema: el broker espera a que haya datos, hasta fetch.max.wait.ms (500 ms).'),
+      ['poll-idle-ratio-avg', 'records-lag-max', '=poll']),
+    metric(['fetch-rate'], 'fetch',
+      { path: 'consume', at: [0, 1], what: B('how many fetches it asks for', 'cuántos fetches pide'), good: L([4, 5, 4, 5, 5, 4, 5], '5 per second', '5 por segundo', 'each one brings a lot', 'cada uno trae bastante'), bad: L([4, 20, 80, 150, 200, 190, 200], '200 per second', '200 por segundo', 'each one brings very little', 'cada uno trae muy poco') },
+      B('How many fetches per second the consumer sends.', 'Cuántos fetches por segundo manda el consumidor.'),
+      B('Many fetches with few records in each one load the brokers for nothing. fetch.min.bytes makes the broker wait until it has more to give.', 'Muchos fetches con pocos mensajes en cada uno cargan a los brokers para nada. fetch.min.bytes hace que el broker espere hasta tener más para dar.'),
+      B('It counts requests, not records: those are in records-consumed-rate.', 'Cuenta pedidos, no mensajes: esos están en records-consumed-rate.'),
+      ['records-consumed-rate', 'fetch-latency-avg']),
+    metric(['fetch-throttle-time-avg'], 'fetch',
+      { path: 'consume', at: [0, 0], what: B('the broker asks for a pause', 'el broker pide una pausa'), good: L([0, 0, 0, 0, 0, 0, 0], '0 ms', '0 ms', 'below the quota', 'por debajo de la cuota'), bad: L([0, 0, 200, 500, 600, 600, 600], '600 ms', '600 ms', 'above the quota', 'por encima de la cuota') },
+      B('How long the broker held this consumer back because of a quota, in milliseconds.', 'Cuánto frenó el broker a este consumidor por una cuota, en milisegundos.'),
+      B('Above 0 with a growing lag, the limit is the quota, and not your code.', 'Si pasa de 0 y el lag crece, el límite es la cuota, y no tu código.'),
+      B('It is not fetch-latency-avg: that is how long the answer takes, and this is a pause asked for on purpose.', 'No es fetch-latency-avg: esa es cuánto tarda la respuesta, y esta es una pausa pedida a propósito.'),
+      ['produce-throttle-time-avg', 'fetch-latency-avg']),
+    metric(['poll-idle-ratio-avg'], 'consumer',
+      { path: 'consume', at: [2, 3], what: B('how the time is split: poll() or your code', 'cómo se reparte el tiempo: poll() o tu código'), good: L([0.8, 0.7, 0.8, 0.75, 0.8, 0.7, 0.8], '0.8', '0,8', 'it has time to spare', 'le sobra tiempo'), bad: L([0.8, 0.7, 0.4, 0.2, 0.05, 0.03, 0.02], '0.02', '0,02', 'your code takes it all', 'tu código se lleva todo') },
+      B('The part of the time that the consumer spends inside poll(), waiting for records, from 0 to 1.', 'La parte del tiempo que el consumidor pasa adentro de poll(), esperando mensajes, de 0 a 1.'),
+      B('Close to 1, it waits for work. Close to 0, almost all the time goes to processing: make that faster, or add consumers if there are partitions for them.', 'Cerca de 1, espera trabajo. Cerca de 0, casi todo el tiempo se va en procesar: hacé eso más rápido, o sumá consumidores si hay particiones para ellos.'),
+      B('Idle sounds bad, and here high is good: it means that it keeps up.', 'Idle quiere decir ocioso y suena mal, pero acá alto es bueno: quiere decir que da abasto.'),
+      ['fetch-latency-avg', 'time-between-poll-avg', '=poll']),
+    metric(['time-between-poll-avg', 'time-between-poll-max'], 'consumer',
+      { path: 'consume', at: [2, 4], what: B('from one poll() to the next', 'de un poll() al siguiente'), good: L([1, 1, 2, 1, 1, 2, 1], '1 s', '1 s', 'far from the limit, 5 min', 'lejos del límite, 5 min'), bad: L([1, 40, 100, 180, 250, 290, 299], '299 s', '299 s', 'about to leave the group', 'a punto de salir del grupo') },
+      B('How much time passes between one call to poll() and the next, in milliseconds: the average, and the longest one in time-between-poll-max.', 'Cuánto tiempo pasa entre una llamada a poll() y la siguiente, en milisegundos: el promedio, y la más larga en time-between-poll-max.'),
+      B('Compare the maximum with max.poll.interval.ms, 5 minutes by default: if it goes over it, the consumer leaves the group and there is a rebalance.', 'Compará la máxima con max.poll.interval.ms, 5 minutos por defecto: si lo pasa, el consumidor sale del grupo y hay un rebalance.'),
+      B('Heartbeats go in another thread: heartbeat-rate can be perfect while the processing is stuck.', 'Los heartbeats van en otro hilo: heartbeat-rate puede estar perfecta mientras el procesamiento está trabado.'),
+      ['heartbeat-rate', 'rebalance-rate-per-hour', '=max-poll-interval-ms']),
+    metric(['heartbeat-rate'], 'coordinator',
+      { path: 'group', at: [0, 1], what: B('signs of life that it sends', 'señales de vida que manda'), good: L([0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33], '1 every 3 s', '1 cada 3 s', 'the default interval', 'el intervalo por defecto'), bad: L([0.33, 0.33, 0.3, 0.15, 0.05, 0, 0], '0', '0', 'the group thinks it is dead', 'el grupo lo da por muerto') },
+      B('How many heartbeats per second the consumer sends to its group coordinator.', 'Cuántos heartbeats por segundo le manda el consumidor a su group coordinator.'),
+      B('With heartbeat.interval.ms at 3 seconds it is about 0.33. If they stop for session.timeout.ms, 45 seconds by default, the group takes its partitions away.', 'Con heartbeat.interval.ms en 3 segundos ronda 0,33. Si faltan durante session.timeout.ms, 45 segundos por defecto, el grupo le saca las particiones.'),
+      B('It says that the process is alive, not that it makes progress. For that, look at time-between-poll-max and the lag.', 'Dice que el proceso está vivo, no que avanza. Para eso, mirá time-between-poll-max y el lag.'),
+      ['time-between-poll-avg', '=heartbeat', '=session-timeout-ms']),
+    metric(['commit-latency-avg'], 'coordinator',
+      { path: 'consume', at: [4, 4], what: B('how long a commit takes', 'cuánto tarda un commit'), good: L([4, 5, 4, 5, 5, 4, 5], '5 ms', '5 ms', 'the coordinator is fine', 'el coordinador anda bien'), bad: L([4, 5, 50, 120, 200, 180, 200], '200 ms', '200 ms', 'slow coordinator', 'coordinador lento') },
+      B('How long the group coordinator takes to answer a commit of offsets, in milliseconds.', 'Cuánto tarda el group coordinator en contestar un commit de offsets, en milisegundos.'),
+      B('With commitSync() your code waits all that time. If you commit after each record, it is paid once for each record.', 'Con commitSync() tu código espera todo ese tiempo. Si confirmás después de cada mensaje, se paga una vez por mensaje.'),
+      B('It does not include processing: only the trip to the coordinator and its write to __consumer_offsets.', 'No incluye el procesamiento: solo el viaje al coordinador y su escritura en __consumer_offsets.'),
+      ['commit-rate', '=committed-offset', '=group-coordinator']),
+    metric(['commit-rate'], 'coordinator',
+      { path: 'consume', at: [4, 4], what: B('how many commits it makes', 'cuántos commits hace'), good: L([0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], '1 every 5 s', '1 cada 5 s', 'the default auto commit', 'el auto commit por defecto'), bad: L([0.2, 100, 300, 500, 500, 480, 500], '500 per second', '500 por segundo', 'one for each record', 'uno por mensaje') },
+      B('How many commits per second the consumer makes.', 'Cuántos commits por segundo hace el consumidor.'),
+      B('Very high, it commits too often, and the coordinator pays for it. At 0 while it reads, nothing is being saved: a restart goes back to the last commit.', 'Muy alta, confirma demasiado seguido, y lo paga el coordinador. En 0 mientras lee, no se está guardando nada: un reinicio vuelve al último commit.'),
+      B('More commits do not mean less lag. They mean fewer repeated records after a crash.', 'Más commits no quieren decir menos lag. Quieren decir menos mensajes repetidos después de una caída.'),
+      ['commit-latency-avg', '=auto-commit', '=committed-offset']),
+    metric(['rebalance-rate-per-hour'], 'coordinator',
+      { path: 'rebalance', at: [1, 1], what: B('how many in an hour', 'cuántos en una hora'), good: L([0, 0, 1, 0, 0, 0, 0], 'almost 0', 'casi 0', 'only when you deploy', 'solo cuando desplegás'), bad: L([0, 5, 15, 25, 30, 28, 30], '30 per hour', '30 por hora', 'members come and go', 'miembros que entran y salen') },
+      B('How many rebalances per hour this consumer takes part in.', 'En cuántos rebalances por hora participa este consumidor.'),
+      B('If it does not come down, some member keeps leaving: it takes too long between polls, it restarts, or its heartbeats do not arrive.', 'Si no baja, algún miembro sale todo el tiempo: tarda demasiado entre polls, se reinicia, o sus heartbeats no llegan.'),
+      B('This says how often; rebalance-latency-avg says how long each one takes. A few long ones and many short ones are different problems.', 'Esta dice cada cuánto; rebalance-latency-avg, cuánto dura cada uno. Pocos y largos o muchos y cortos son problemas distintos.'),
+      ['rebalance-latency-avg', 'time-between-poll-avg', '=rebalance'], ['operations', 'rebalances']),
+    metric(['rebalance-latency-avg'], 'coordinator',
+      { path: 'rebalance', at: [1, 1], what: B('how long each one takes', 'cuánto dura cada uno'), good: L([1, 1, 1, 2, 1, 1, 1], '1 s', '1 s', 'all answer at once', 'todos contestan enseguida'), bad: L([1, 5, 15, 30, 45, 40, 45], '45 s', '45 s', 'one member is late to join', 'un miembro tarda en sumarse') },
+      B('How long the group takes to complete a rebalance, in milliseconds.', 'Cuánto tarda el grupo en completar un rebalance, en milisegundos.'),
+      B('With an eager assignor nobody reads during all that time. CooperativeStickyAssignor stops only the partitions that move.', 'Con un assignor eager nadie lee durante todo ese tiempo. CooperativeStickyAssignor frena solo las particiones que se mueven.'),
+      B('It is not how often they happen: that is rebalance-rate-per-hour.', 'No es cada cuánto ocurren: eso es rebalance-rate-per-hour.'),
+      ['rebalance-rate-per-hour', '=rebalance', '=partition-assignment-strategy'], ['operations', 'rebalances']),
+
+    // The brokers and the controllers.
+    metric(['UnderReplicatedPartitions'], 'replicas',
+      { path: 'replicas', at: [2, 2], what: B('a copy that is behind', 'una copia atrasada'), good: L([0, 0, 0, 0, 0, 0, 0], '0', '0', 'all the copies are up to date', 'todas las copias al día'), bad: L([0, 0, 25, 25, 25, 25, 25], '25, and it stays', '25, y se queda', 'a broker is down or slow', 'un broker caído o lento') },
+      B('How many partitions have fewer replicas in sync than they should. Healthy: 0.', 'Cuántas particiones tienen menos réplicas en sincronía de las que deberían. Sano: 0.'),
+      B('Everything still works, but there is less margin. If it goes up and stays, look for a broker that is down, a slow disk or the network. In a restart it goes up for a moment.', 'Todo sigue andando, pero queda menos margen. Si sube y se queda, buscá un broker caído, un disco lento o la red. En un reinicio sube un momento.'),
+      B('It does not mean that writes fail: that is UnderMinIsrPartitionCount. Each broker counts the partitions that it leads, so add up all the brokers.', 'No quiere decir que las escrituras fallen: eso es UnderMinIsrPartitionCount. Cada broker cuenta las particiones que lidera, así que sumá todos los brokers.'),
+      ['underminisrpartitioncount', 'offlinepartitionscount', '=isr'], ['operations', 'replication']),
+    metric(['UnderMinIsrPartitionCount'], 'replicas',
+      { path: 'replicas', at: [1, 2], what: B('fewer copies in sync than the minimum', 'menos copias en sincronía que el mínimo'), good: L([0, 0, 0, 0, 0, 0, 0], '0', '0', 'acks=all is accepted', 'se acepta acks=all'), bad: L([0, 0, 0, 8, 8, 8, 8], '8', '8', 'acks=all is rejected there', 'ahí se rechaza acks=all') },
+      B('How many partitions have fewer replicas in sync than min.insync.replicas asks for. Healthy: 0.', 'Cuántas particiones tienen menos réplicas en sincronía de las que pide min.insync.replicas. Sano: 0.'),
+      B('Above 0, the writes with acks=all to those partitions fail with NotEnoughReplicasException. Consumers can still read what is there.', 'Si pasa de 0, las escrituras con acks=all en esas particiones fallan con NotEnoughReplicasException. Los consumidores todavía pueden leer lo que hay.'),
+      B('UnderReplicatedPartitions warns before: with three replicas and a minimum of two, one broker down moves that one, and two move this one.', 'UnderReplicatedPartitions avisa antes: con tres réplicas y un mínimo de dos, un broker caído mueve aquella, y dos mueven esta.'),
+      ['underreplicatedpartitions', '=min-insync-replicas', '=acks'], ['operations', 'durability']),
+    metric(['OfflinePartitionsCount'], 'controller',
+      { path: 'replicas', at: [0, 2], what: B('no copy can lead', 'ninguna copia puede liderar'), good: L([0, 0, 0, 0, 0, 0, 0], '0', '0', 'all have a leader', 'todas tienen leader'), bad: L([0, 0, 0, 3, 3, 3, 3], '3', '3', 'nobody reads or writes there', 'ahí nadie lee ni escribe') },
+      B('How many partitions have no leader. Healthy: 0.', 'Cuántas particiones no tienen leader. Sano: 0.'),
+      B('It is the most urgent of the three: those partitions neither read nor write until a replica that can lead comes back.', 'Es la más urgente de las tres: en esas particiones no se lee ni se escribe hasta que vuelva una réplica que pueda liderar.'),
+      B('It is read in the controller, and the other two in the brokers.', 'Se lee en el controller, y las otras dos en los brokers.'),
+      ['underminisrpartitioncount', 'activecontrollercount', '=leader'], ['operations', 'replication']),
+    metric(['ActiveControllerCount'], 'controller',
+      { path: 'controllers', at: [0, 2], what: B('the sum of all has to be 1', 'la suma de todos tiene que dar 1'), good: L([1, 1, 1, 1, 1, 1, 1], '1', '1', 'one, and only one, decides', 'decide uno, y uno solo'), bad: L([1, 1, 1, 0, 0, 0, 0], '0, and it stays', '0, y se queda', 'nobody decides on changes', 'nadie decide los cambios') },
+      B('It is 1 in the controller that is active and 0 in the others. Healthy: the sum of the cluster is exactly 1.', 'Vale 1 en el controller activo y 0 en los demás. Sano: la suma del clúster es exactamente 1.'),
+      B('At 0 for more than a moment, leaders are not elected and topics cannot be created or changed.', 'En 0 por más de un momento, no se eligen leaders y no se pueden crear ni cambiar tópicos.'),
+      B('A 0 in one process is normal: it is on standby. The alert goes on the sum.', 'Un 0 en un proceso es normal: está en espera. La alerta va sobre la suma.'),
+      ['offlinepartitionscount', '=kraft'], ['operations', 'replication']),
+
+    // Kafka Streams and Kafka Connect.
+    metric(['alive-stream-threads'], 'streams',
+      { path: 'streams', at: [1, 1], what: B('how many threads are still alive', 'cuántos hilos siguen vivos'), good: L([4, 4, 4, 4, 4, 4, 4], '4 of 4', '4 de 4', 'as many as you set', 'los que configuraste'), bad: L([4, 4, 3, 3, 1, 0, 0], '0 of 4', '0 de 4', 'it is running and does nothing', 'está prendida y no hace nada') },
+      B('How many stream threads of this instance are running or taking part in a rebalance.', 'Cuántos hilos de Kafka Streams de esta instancia están corriendo o participando de un rebalance.'),
+      B('Compare it with num.stream.threads. If it goes down, a thread died from an exception. At 0 the process may still be up, and nobody processes.', 'Compará con num.stream.threads. Si baja, un hilo murió por una excepción. En 0 el proceso puede seguir prendido, y nadie procesa.'),
+      B('That the process answers is not enough: a health check of Kafka Streams looks at this or at the state of the client.', 'Que el proceso conteste no alcanza: el health check de una aplicación de Kafka Streams mira esto o el estado del cliente.'),
+      ['process-rate', '=kafka-streams'], ['streams-internals']),
+    metric(['process-rate'], 'thread',
+      { path: 'streams', at: [1, 1], what: B('records that go through the topology', 'mensajes que pasan por la topología'), good: L([480, 500, 490, 500, 510, 495, 500], '500 per second', '500 por segundo', 'the same as comes in', 'lo mismo que entra'), bad: L([480, 500, 300, 150, 60, 40, 40], '40 per second', '40 por segundo', 'a slow step, or a store', 'un paso lento, o un store') },
+      B('How many records per second a stream thread processes.', 'Cuántos mensajes por segundo procesa un hilo de Kafka Streams.'),
+      B('Compare it with what enters the topic. To know which step is the slow one, set metrics.recording.level=debug: the metrics of each processor and each store appear.', 'Compará con lo que entra al tópico. Para saber qué paso es el lento, poné metrics.recording.level=debug: aparecen las métricas de cada procesador y cada store.'),
+      B('At 0 it can be that nothing comes in, or that the thread died: alive-stream-threads tells them apart.', 'En 0 puede ser que no entre nada, o que el hilo se haya muerto: alive-stream-threads los distingue.'),
+      ['alive-stream-threads', 'records-lag-max', '=topology'], ['streams-internals']),
+    metric(['dropped-records-total'], 'task',
+      { path: 'streams', at: [1, 1], what: B('records skipped, without a result', 'mensajes salteados, sin resultado'), good: L([0, 0, 0, 0, 0, 0, 0], '0, flat', '0, plana', 'nothing is skipped', 'no se saltea nada'), bad: L([0, 0, 40, 90, 150, 220, 300], '300, and up', '300, y sube', 'data is lost in silence', 'se pierden datos en silencio') },
+      B('How many records Kafka Streams has skipped since the task started.', 'Cuántos mensajes salteó Kafka Streams desde que empezó la tarea.'),
+      B('Usual reasons: it cannot be read and the handler says to go on, it arrived after the grace of its window, or it has no key where one is needed.', 'Motivos comunes: no se puede leer y el handler dice que siga, llegó después del grace de su ventana, o no tiene clave donde hace falta.'),
+      B('It is a total, so it never goes down. What matters is whether it grows; dropped-records-rate shows that directly.', 'Es un total, así que nunca baja. Lo que importa es si crece; dropped-records-rate lo muestra directo.'),
+      ['alive-stream-threads', '=grace', '=window'], ['streams-internals']),
+    metric(['put-batch-avg-time-ms'], 'sink',
+      { path: 'sink', at: [1, 2], what: B('how long the other system takes with a batch', 'cuánto tarda el otro sistema con un lote'), good: L([30, 35, 30, 40, 35, 30, 35], '35 ms', '35 ms', 'the database keeps up', 'la base da abasto'), bad: L([30, 60, 200, 500, 800, 900, 900], '900 ms', '900 ms', 'the slow one is the database', 'la lenta es la base') },
+      B('How long a sink task takes to write a batch of records in the other system, in milliseconds.', 'Cuánto tarda la tarea de un sink en escribir un lote de mensajes en el otro sistema, en milisegundos.'),
+      B('If the lag of the connector grows and this one goes up, the slow part is the destination, and not Kafka.', 'Si crece el lag del connector y sube esta, lo lento es el destino, y no Kafka.'),
+      B('The lag of a sink says that it is behind; this one says where. The group to look at is connect- plus the name of the connector.', 'El lag de un sink dice que está atrasado; esta dice dónde. El grupo que hay que mirar es connect- más el nombre del connector.'),
+      ['records-lag-max', '=sink', '=connect-task'], ['connect']),
+  ];
+
   return [
     T('event', B('Event', 'Evento'),
       B('A fact that happened, with its identity and context: order 42 was placed. In Kafka an event travels as a record, and nobody changes it afterwards.', 'Un hecho que ocurrió, con su identidad y su contexto: se hizo el pedido 42. En Kafka un evento viaja como un mensaje, y después nadie lo cambia.'),
@@ -836,5 +1097,6 @@ window.KAFKA_GLOSSARY = (() => {
       B('A rule that allows or denies a principal an operation on a resource, such as reading a topic or writing to it. With authentication, ACLs are what protect the cluster.', 'Una regla que permite o rechaza una operación de un principal sobre un recurso, como leer un tópico o escribir en él. Junto con la autenticación, las ACLs son lo que protege el clúster.'),
       null, same('ACL', 'ACLs'),
       { see: ['cluster'], lessons: ['security'] }),
+    ...METRICS,
   ];
 })();

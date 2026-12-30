@@ -443,6 +443,7 @@
         text(g.term, where);
         text(g.short, where + '.short');
         if (g.more) text(g.more, where + '.more');
+        for (const [k, v] of g.notes || []) { text(k, where + '.notes'); text(v, where + '.notes'); }
         for (const l of langs) {
           const own = g.match?.[l];
           if (!Array.isArray(own) || !own.length) { fail(`${where}: no ${l} words`); continue; }
@@ -525,7 +526,7 @@
     }
     if (D.glossary?.length) {
       h += `<section><h3>${u.glossary}</h3><dl>`;
-      for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.notes || []).map(([k, v]) => ` ${esc(L(k, lang))}: ${esc(L(v, lang))}`).join('')}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
       h += '</dl></section>';
     }
     return h;
@@ -715,6 +716,8 @@
     const other = D.config.langs.find((l) => l !== lang);
     return other && L(g.term, other).toLowerCase() !== T(g.term).toLowerCase() ? L(g.term, other) : '';
   };
+  // More about a term, each paragraph with its title: where a metric is read, what it is confused with.
+  const notes = (g) => (g.notes ? `<dl class="bp-term-notes">${g.notes.map(([k, v]) => `<dt>${esc(T(k))}</dt><dd>${termed(v, g.id)}</dd>`).join('')}</dl>` : '');
   const figure = (g, small = false) => (g.figure ? `<figure class="bp-figure${small ? ' bp-figure-small' : ''}" role="img" aria-label="${esc(T(g.figure.caption))}">${T(g.figure.svg)}${small ? '' : `<figcaption aria-hidden="true">${esc(T(g.figure.caption))}</figcaption>`}</figure>` : '');
   const LUPAS = D.lupas || {}, IDS_LUPA = Object.keys(LUPAS);
   // The stops whose text names a term, by journey.
@@ -1530,7 +1533,7 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     return `${panelHead(U.term, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-plain" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-doc"/></svg><div><h3>${esc(T(g.term))}</h3>${other ? `<p lang="${D.config.langs.find((l) => l !== lang)}">${esc(other)}</p>` : ''}<button type="button" class="bp-zone-link" data-act="glossary">${U.glossary}</button></div></div>
 <p class="bp-term-short">${termed(g.short, id)}</p>${g.more ? `<p>${termed(g.more, id)}</p>` : ''}
-${figure(g)}
+${figure(g)}${notes(g)}
 ${g.see?.length ? `<h4>${U.related}</h4><div class="bp-chips">${g.see.map((r) => `<button type="button" class="bp-chip" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join('')}</div>` : ''}
 ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.appears}</h4>${where.length ? `<ul class="bp-term-where">${where.map(({ j, ji, ks }) => `<li><span><b>${esc(j.id)}</b> ${esc(T(j.title))}</span><span class="bp-term-stops">${ks.map((k) => `<button type="button" class="bp-stopchip" data-goto="${ji}:${k}" aria-label="${esc(j.id)} · ${U.stop} ${k + 1}">${k + 1}</button>`).join('')}</span></li>`).join('')}</ul>` : `<p class="bp-muted">${U.appearsNone}</p>`}</div>`;
@@ -1545,7 +1548,7 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     return `<p class="bp-muted">${U.termIntro}</p><div class="bp-gloss-tools"><input type="search" class="bp-gloss-find" placeholder="${U.find}" aria-label="${U.find}" autocomplete="off"><nav class="bp-gloss-letters" aria-label="${U.glossary}">${letters.map((c) => `<button type="button" class="btn bp-small" data-gloss-letter="${c}">${c}</button>`).join('')}</nav></div><p class="bp-muted bp-gloss-none" hidden>${U.noTerm}</p>
 <div class="bp-gloss">${list.map((g) => {
       const other = aka(g), find = fold(D.config.langs.flatMap((l) => [L(g.term, l), ...(g.match?.[l] || [])]).join(' '));
-      return `<article class="bp-gloss-entry" data-gloss="${esc(g.id)}" data-letter="${initial(g)}" data-find="${esc(find)}"><h3>${esc(T(g.term))}${other ? ` <small>${esc(other)}</small>` : ''}</h3><p>${termed(g.short, g.id)}</p>${g.more ? `<p>${termed(g.more, g.id)}</p>` : ''}${figure(g)}<div class="bp-gloss-foot">${g.see?.length ? `<span>${U.related}: ${g.see.map((r) => `<button type="button" class="bp-term" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join(', ')}</span>` : ''}${(g.lessons || []).map(lessonLink).join('')}<button type="button" class="btn bp-small" data-term-card="${esc(g.id)}">${U.openCard} →</button></div></article>`;
+      return `<article class="bp-gloss-entry" data-gloss="${esc(g.id)}" data-letter="${initial(g)}" data-find="${esc(find)}"><h3>${esc(T(g.term))}${other ? ` <small>${esc(other)}</small>` : ''}</h3><p>${termed(g.short, g.id)}</p>${g.more ? `<p>${termed(g.more, g.id)}</p>` : ''}${figure(g)}${notes(g)}<div class="bp-gloss-foot">${g.see?.length ? `<span>${U.related}: ${g.see.map((r) => `<button type="button" class="bp-term" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join(', ')}</span>` : ''}${(g.lessons || []).map(lessonLink).join('')}<button type="button" class="btn bp-small" data-term-card="${esc(g.id)}">${U.openCard} →</button></div></article>`;
     }).join('')}</div>`;
   }
   function findTerms(q) {

@@ -1647,6 +1647,9 @@ noscript .bp-noscript {
 
 /* Smaller screens: the panel goes under the scene, and the page scrolls. */
 @media (max-width: 1180px) {
+  .bp-title {
+    min-width: max-content;
+  }
   .bp-title p {
     display: none;
   }
@@ -1661,6 +1664,7 @@ noscript .bp-noscript {
     padding: 6px 12px;
   }
   .bp-title {
+    min-width: 0;
     border-left: 0;
     padding-left: 0;
   }
@@ -1836,6 +1840,16 @@ noscript .bp-noscript {
 }
 .bp-figure-small {
   margin: 8px 0 2px;
+}
+.bp-term-notes {
+  margin: 12px 0;
+}
+.bp-term-notes dt {
+  font-weight: 600;
+}
+.bp-term-notes dd {
+  margin: 2px 0 10px;
+  overflow-wrap: anywhere;
 }
 .bp-term-short {
   font-weight: 500;

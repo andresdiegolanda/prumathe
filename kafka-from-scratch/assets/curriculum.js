@@ -3134,8 +3134,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['sreg', 'rest'], at: 'sreg' },
           ),
           M(
-            'By default a producer registers the schema that it brings. With auto.register.schemas=false it only looks for it, and the pipeline registers it after the review. Before that, POST /compatibility tries it out and stores nothing.',
-            'Por defecto un productor registra el schema que trae. Con auto.register.schemas=false solo lo busca, y lo registra el pipeline después de la revisión. Antes de eso, POST /compatibility lo prueba y no guarda nada.',
+            'By default a producer registers the schema that it brings. With auto.register.schemas=false it only looks for it, and the pipeline registers it after the review. Before that, POST /compatibility tries it out and stores nothing. That check covers every case of the format, but it does not run your consumer: for that, a test reads saved bytes of each old version.',
+            'Por defecto un productor registra el schema que trae. Con auto.register.schemas=false solo lo busca, y lo registra el pipeline después de la revisión. Antes de eso, POST /compatibility lo prueba y no guarda nada. Esa revisión cubre todos los casos del formato, pero no corre tu consumidor: para eso, una prueba lee bytes guardados de cada versión vieja.',
             { mark: ['sauto', 'rest'], at: 'sauto' },
           ),
           M(
@@ -7660,5 +7660,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.38.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.39.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

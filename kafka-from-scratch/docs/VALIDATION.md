@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.39.0, 30 December 2026 / 2.39.0, 30 de diciembre de 2026
+
+**What changes.** The glossary gains thirty terms: JMX, and twenty-nine cards for the thirty-one metrics that the course names or that are read next to them, of the producer, the consumer, the brokers, the controllers, Kafka Streams and Kafka Connect. Each card says what the metric measures, what it means that it goes up or down, where it is read and what it is confused with, and has a drawing: the stretch that it looks at, and its line on a good day and with a problem, with numbers that the drawing calls an example. A term may now have notes, paragraphs with a title of their own. The lesson on schemas tells the check of the registry from a test with bytes saved from an old version. In a window of about 1100 px, the buttons of the big picture no longer cover its title, in all the courses. The kit does not change.
+
+**Checked.** Every name, unit and description, in the source code of Apache Kafka 4.3. On a separate broker of Kafka 4.4.0, with `kafka-jmx.sh`: the four metrics of the brokers and the controller, and thirteen of a consumer; with `--print-metrics`, ten of a producer. In Chrome, the thirty drawings in both languages: each text inside its box and with none on top of another; the card in the light and dark skins and on a phone, and the header at 1100 and 1000 px. `npm run check` passes, and counts 160 terms, 106 with a figure.
+
+**Not run.** The metrics of Kafka Streams and Kafka Connect were read in the source code, and not on a running application. The lines of the drawings are an example, and were not measured. The Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** El glosario suma treinta términos: JMX, y veintinueve fichas para las treinta y una métricas que el curso nombra o que se leen al lado de ellas, del productor, el consumidor, los brokers, los controllers, Kafka Streams y Kafka Connect. Cada ficha dice qué mide la métrica, qué quiere decir que suba o baje, dónde se lee y con qué se confunde, y tiene un dibujo: el tramo que mira, y su línea en un día bueno y con un problema, con números que el dibujo llama de ejemplo. Un término ahora puede tener notas, párrafos con un título propio. La lección de schemas distingue el control del registry de una prueba con bytes guardados de una versión vieja. En una ventana de unos 1100 px, los botones del panorama ya no tapan su título, en todos los cursos. El kit no cambia.
+
+**Controlado.** Cada nombre, unidad y descripción, en el código fuente de Apache Kafka 4.3. En un broker aparte de Kafka 4.4.0, con `kafka-jmx.sh`: las cuatro métricas de los brokers y el controller, y trece de un consumidor; con `--print-metrics`, diez de un productor. En Chrome, los treinta dibujos en los dos idiomas: cada texto dentro de su caja y ninguno encima de otro; la ficha en las apariencias clara y oscura y en un teléfono, y el encabezado a 1100 y a 1000 px. `npm run check` pasa, y cuenta 160 términos, 106 con figura.
+
+**No ejecutado.** Las métricas de Kafka Streams y de Kafka Connect se leyeron en el código fuente, y no en una aplicación en marcha. Las líneas de los dibujos son un ejemplo, y no se midieron. Las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.38.0, 30 December 2026 / 2.38.0, 30 de diciembre de 2026
 
 **What changes.** The magnifier of the producer, in its second step, names the two metrics that tell the wait from the trip: `record-queue-time-avg` and `request-latency-avg`. The lesson on operations no longer gives a single cause when only the first one goes up: it can be a high `linger.ms`, more records than the producer manages to send, or a quota. The kit does not change.
