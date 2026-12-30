@@ -203,8 +203,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['kafka1:9092', 'client', 'node0', 'green'] },
           ),
           M(
-            'That first address only finds the cluster, the bootstrap. The broker answers with the address it advertises for each broker, and the client connects to those next.',
-            'Esa primera dirección solo encuentra el clúster, el bootstrap. El broker responde con la dirección que anuncia cada broker, y el cliente se conecta a esas después.',
+            'That first address only finds the cluster, the bootstrap. The broker answers with the address of each broker, the one in advertised.listeners, and the client connects to those next. If it cannot reach them, the first contact works and the next one fails.',
+            'Esa primera dirección solo encuentra el clúster, el bootstrap. El broker responde con la dirección de cada broker, la de advertised.listeners, y el cliente se conecta a esas después. Si no puede llegar a ellas, el primer contacto anda y el siguiente falla.',
             { go: [B('metadata', 'metadatos'), 'node0', 'client', 'blue'], mark: ['node1', 'node2'] },
           ),
         ],
@@ -1836,6 +1836,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         ],
         B('Changing the leader takes a moment: meanwhile, the clients try again.', 'Cambiar de líder lleva un momento: mientras tanto, los clientes vuelven a probar.'),
       ),
+      F(
+        B('Share the work among the brokers', 'Repartí el trabajo entre los brokers'),
+        [
+          M(
+            'Broker 3 comes back after a restart. It catches up and returns to the ISR, but it leads nothing: the others took its partitions, and all the writes go to them.',
+            'El Broker 3 vuelve después de un reinicio. Se pone al día y entra otra vez en el ISR, pero no lidera nada: los otros tomaron sus particiones, y todas las escrituras van a ellos.',
+            { mark: ['b3'], at: 'b3' },
+          ),
+          M(
+            'The first replica of the list of each partition is its preferred leader. A preferred leader election gives it the lead back. Kafka looks every five minutes, and does it on its own.',
+            'La primera réplica de la lista de cada partición es su preferred leader. Una elección de preferred leader le devuelve el liderazgo. Kafka mira cada cinco minutos, y la hace por su cuenta.',
+            { go: [B('leader of P2', 'líder de P2'), 'b1', [511, 109], 'blue'], mark: ['b1', 'b3', 'pref'], at: 'pref' },
+          ),
+          M(
+            'Now Broker 4 joins, because the disks are full. It starts empty, and it stays empty: the partitions that exist do not move on their own.',
+            'Ahora entra el Broker 4, porque los discos están llenos. Empieza vacío, y sigue vacío: las particiones que ya existen no se mueven solas.',
+            { mark: ['b4'], at: 'b4' },
+          ),
+          M(
+            'kafka-reassign-partitions.sh moves them. You say which partitions go to which brokers, and the new replica copies the whole log before the old one goes.',
+            'kafka-reassign-partitions.sh las mueve. Vos decís qué particiones van a qué brokers, y la réplica nueva copia todo el log antes de que se vaya la vieja.',
+            { go: [B('copy of P5', 'copia de P5'), 'b1', [655, 150], 'green'], mark: ['b1', 'b4', 'move'], at: 'move' },
+          ),
+        ],
+        B('The leads go back on their own; the partitions stay where they are until you move them.', 'Los liderazgos vuelven solos; las particiones se quedan donde están hasta que las movés.'),
+      ),
     ],
     B('Fail one broker. Observe the leader and the surviving copies. Restore it before failing another.', 'Hacé caer un broker. Observá el líder y las copias restantes. Recuperalo antes de hacer caer otro.'),
     [
@@ -2225,6 +2251,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['active'], at: 'active' },
           ),
           M(
+            'A segment is a few files, called by its first offset: .log has the records; .index says where each offset is; .timeindex, from which offset a time starts; and .txnindex, which transactions were aborted. That is how a broker finds an offset without reading them all.',
+            'Un segment son unos pocos archivos, con el nombre de su primer offset: .log tiene los mensajes; .index dice dónde está cada offset; .timeindex, desde qué offset empieza una hora; y .txnindex, qué transacciones se abortaron. Así un broker encuentra un offset sin leerlos todos.',
+            { mark: ['closed', 'active'], at: 'closed' },
+          ),
+          M(
             'Retention looks only at closed segments, by time, retention.ms, or by size, retention.bytes, which counts per partition. It deletes whole segments, not single records.',
             'La retention mira solo segments cerrados, por tiempo, retention.ms, o por tamaño, retention.bytes, que cuenta por partición. Borra segments enteros, no mensajes sueltos.',
             { mark: ['closed'], at: 'closed' },
@@ -2273,6 +2304,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
         ],
         B('You have to fix the problem and catch up before Kafka deletes what you have not read.', 'Tenés que arreglar el problema y ponerte al día antes de que Kafka borre lo que te falta leer.'),
+      ),
+      F(
+        B('Keep more than the disk holds', 'Guardá más de lo que entra en el disco'),
+        [
+          M(
+            'The broker has a value for the topics that say nothing: log.retention.ms, minutes or hours. If there are several, the smallest unit rules. A topic with its own retention.ms does not look at them.',
+            'El broker tiene un valor para los tópicos que no dicen nada: log.retention.ms, minutes u hours. Si hay varios, manda la unidad más chica. Un tópico con su propio retention.ms no los mira.',
+            { go: [B('no value', 'sin valor'), 'rtopic', [316, 146], 'blue'], mark: ['rbroker', 'rtopic'], at: 'rbroker' },
+          ),
+          M(
+            'Two years do not fit in the disk. With tiered storage, remote.storage.enable=true, the closed segments are copied to a cheaper place, such as S3. The disk keeps those of local.retention.ms, and retention.ms is the total.',
+            'Dos años no entran en el disco. Con tiered storage, remote.storage.enable=true, los segments cerrados se copian a un lugar más barato, como S3. El disco guarda los de local.retention.ms, y retention.ms es el total.',
+            { go: ['segment', 'disk', [414, 212]], mark: ['disk', 'remote'], at: 'remote' },
+          ),
+          M(
+            'The consumer changes nothing. It asks for an offset as always, and the broker brings it from wherever it is. What is far away takes longer.',
+            'El consumidor no cambia nada. Pide un offset como siempre, y el broker lo trae de donde esté. Lo que está lejos tarda más.',
+            { go: ['offset 12', 'remote', [336, 286], 'green'], also: [['offset 12', [336, 286], [316, 358], 'purple', 1]], mark: ['disk', 'remote', 'reader'], at: 'reader' },
+          ),
+          M(
+            'The beginning can also be moved by hand: kafka-delete-records.sh deletes all that is before the offset you give it.',
+            'El comienzo también se puede mover a mano: kafka-delete-records.sh borra todo lo anterior al offset que le des.',
+            { mark: ['cut', 'disk'], at: 'cut' },
+          ),
+        ],
+        B('The topic says for how long; tiered storage, where.', 'El tópico dice cuánto tiempo; tiered storage, dónde.'),
       ),
     ],
     B('Lower the retention below the age of the closed segment. It is deleted whole, the log start moves, and the surviving offsets keep their numbers.', 'Bajá la retention por debajo de la edad del segment cerrado. Se borra entero, el inicio del log se mueve y los offsets restantes conservan su número.'),
@@ -3056,8 +3113,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('creates', 'crea'), 'connector', 'task', 'blue'], mark: ['connector'], at: 'connector' },
           ),
           M(
-            'The task is the one that moves data. Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka.',
-            'La tarea es la que mueve los datos. La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka.',
+            'The task is the one that moves data. Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka. There is one converter for the key, one for the value and one for the headers.',
+            'La tarea es la que mueve los datos. La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka. Hay un converter para la clave, uno para el valor y uno para los headers.',
             { go: ['line 1', 'file', 'task'], mark: ['converter'] },
           ),
           M(
@@ -3077,9 +3134,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['line 1', 'task', 'offsets', 'blue'] },
           ),
           M(
-            'Distributed Connect workers keep it in internal Kafka topics, with the configurations and the statuses of the connectors. Standalone mode, the one of this lab, keeps it in a local file.',
-            'Los Connect workers distribuidos lo guardan en tópicos internos de Kafka, con las configuraciones y los estados de los connectors. El modo standalone, el de este laboratorio, lo guarda en un archivo local.',
+            'Distributed Connect workers keep it in internal Kafka topics, with the configurations and the statuses of the connectors. Standalone mode, the one of this lab, keeps it in a local file, offset.storage.file.filename.',
+            'Los Connect workers distribuidos lo guardan en tópicos internos de Kafka, con las configuraciones y los estados de los connectors. El modo standalone, el de este laboratorio, lo guarda en un archivo local, offset.storage.file.filename.',
             { mark: ['offsets'], at: 'offsets' },
+          ),
+          M(
+            'In a distributed cluster, exactly.once.source.support=enabled, in every Connect worker, writes the records and their source offset in one transaction. If the connector supports it, a crash repeats nothing.',
+            'En un clúster distribuido, exactly.once.source.support=enabled, en todos los Connect workers, escribe los mensajes y su source offset en una sola transacción. Si el connector lo admite, una caída no repite nada.',
+            { go: [B('one transaction', 'una transacción'), 'offsets', 'lab21', 'blue'], mark: ['task'] },
           ),
           M(
             'A sink, instead, tracks its progress as the offsets of a consumer group: the position in the source and the offset in Kafka are two different coordinates.',
@@ -3109,6 +3171,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
         ],
         B('A green connector is not proof that records are moving.', 'Un connector en verde no prueba que estén pasando mensajes.'),
+      ),
+      F(
+        B('A sink goes the other way', 'Un sink va al revés'),
+        [
+          M(
+            'The task of a sink reads a topic and writes to another system. It reads as a consumer group, called connect- and the name of the connector. With another name it is another group, and it starts from the beginning.',
+            'La tarea de un sink lee un tópico y escribe en otro sistema. Lee como un consumer group, que se llama connect- más el nombre del connector. Con otro nombre es otro grupo, y empieza desde el principio.',
+            { go: ['orders', 'src', [270, 132], 'purple'], mark: ['src', 'stask'], at: 'stask' },
+          ),
+          M(
+            'It writes in batches, and commits after that. If it crashes in between, it writes those 200 rows again. With an upsert by key, the table stays the same.',
+            'Escribe en lotes, y después confirma. Si se cae en el medio, escribe otra vez esas 200 filas. Con un upsert por clave, la tabla queda igual.',
+            { go: [B('200 rows', '200 filas'), 'stask', [535, 132]], mark: ['stask', 'sdb', 'supsert'], at: 'supsert' },
+          ),
+          M(
+            'If its lag grows, look at put-batch-avg-time-ms: how long the other system takes to accept a batch. If it goes up, the slow one is the database, and not Kafka.',
+            'Si su lag crece, mirá put-batch-avg-time-ms: cuánto tarda el otro sistema en aceptar un lote. Si sube, la lenta es la base, y no Kafka.',
+            { mark: ['sslow', 'sdb'], at: 'sslow' },
+          ),
+          M(
+            'If the database can take more, raise tasks.max, up to the number of partitions. Each partition goes to one task only, so the order of a key is kept.',
+            'Si la base puede recibir más, subí tasks.max, hasta la cantidad de particiones. Cada partición va a una sola tarea, así que el orden de una clave se conserva.',
+            { mark: ['stasks', 'src'], at: 'stasks' },
+          ),
+        ],
+        B('A sink can write the same thing twice: the other system has to stand it.', 'Un sink puede escribir lo mismo dos veces: el otro sistema lo tiene que soportar.'),
       ),
     ],
     B('Select the Connect worker, the connector, the task and the converter, one by one. Then fail the task and compare its state with the state of the connector.', 'Seleccioná el Connect worker, el connector, la tarea y el converter, de a uno. Después hacé fallar la tarea y compará su estado con el del connector.'),
@@ -3203,6 +3291,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('Task 0', 'Tarea 0'), 'task', 'worker2', 'blue'] },
           ),
           M(
+            'They wait a while first, in case it comes back: scheduled.rebalance.max.delay.ms, five minutes by default. Until then, its tasks run nowhere.',
+            'Antes esperan un rato, por si vuelve: scheduled.rebalance.max.delay.ms, cinco minutos por defecto. Hasta entonces, sus tareas no corren en ningún lado.',
+            { mark: ['worker1', 'worker2'], at: 'worker2' },
+          ),
+          M(
             'A connector is no longer a local file: its configuration goes to the REST API of the cluster.',
             'Un connector ya no es un archivo local: su configuración va a la API REST del clúster.',
             { go: ['PUT /config', 'rest', 'connector', 'blue'] },
@@ -3227,6 +3320,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Each line goes through the SMTs, small changes to one record at a time, in order: HoistField wraps it in a field, line, and InsertField adds another, origin.',
             'Cada línea pasa por los SMT, cambios chicos de a un mensaje por vez, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin.',
             { go: ['{ line, origin }', 'task', 'converter'], mark: ['smt'] },
+          ),
+          M(
+            'The order is the one of the list, transforms=wrap,tag: the second one sees what the first one left. A predicate applies an SMT to some records only, and with negate=true, to all the others.',
+            'El orden es el de la lista, transforms=wrap,tag: el segundo ve lo que dejó el primero. Un predicado aplica un SMT solo a algunos mensajes, y con negate=true, a todos los demás.',
+            { mark: ['smt'], at: 'smt' },
           ),
           M(
             'Then the converter, set in the configuration of this connector, turns the record into bytes for Kafka.',
@@ -3254,8 +3352,49 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Con errors.tolerance=all la tarea saltea el mensaje y sigue. En un sink, errors.deadletterqueue.topic.name además copia cada mensaje salteado a un tópico, así nada se pierde en silencio.',
             { go: ['not-json', 'sinktask', 'dlq'], add: [['card', 410, 212, 298, 56, B('Sink task 0', 'Tarea 0 del sink'), 'RUNNING', 'purple']], mark: ['dlq'] },
           ),
+          M(
+            'With errors.deadletterqueue.context.headers.enable=true, each copy also says why it failed, in its headers.',
+            'Con errors.deadletterqueue.context.headers.enable=true, cada copia dice además por qué falló, en sus headers.',
+            { mark: ['dlq'], at: 'dlq' },
+          ),
+          M(
+            'Some errors go away on their own, such as a Schema Registry that takes a moment to answer. errors.retry.timeout says for how long to try again. By default it is 0: no retry.',
+            'Algunos errores se van solos, como un Schema Registry que tarda un momento en contestar. errors.retry.timeout dice durante cuánto tiempo probar otra vez. Por defecto es 0: no reintenta.',
+            { mark: ['sinktask'], at: 'sinktask' },
+          ),
         ],
         B('Tolerating errors without a dead letter topic loses records in silence.', 'Tolerar errores sin un dead letter topic pierde mensajes en silencio.'),
+      ),
+      F(
+        B('Whose setting is it?', '¿De quién es cada opción?'),
+        [
+          M(
+            'Each Connect worker has a file. It has the group.id and the names of the three topics: config.storage.topic, offset.storage.topic and status.storage.topic. Another cluster on the same Kafka needs others. With ACLs, its user reads and writes those topics, and reads its group.',
+            'Cada Connect worker tiene un archivo. Ahí están el group.id y los nombres de los tres tópicos: config.storage.topic, offset.storage.topic y status.storage.topic. Otro clúster en el mismo Kafka necesita otros. Con ACL, su usuario lee y escribe esos tópicos, y lee su grupo.',
+            { mark: ['wcluster'], at: 'wcluster' },
+          ),
+          M(
+            'plugin.path says where the plugins are, and each plugin has to be in every Connect worker. To change its version with no outage: copy it to all of them, restart one, check its tasks, and go on with the next.',
+            'plugin.path dice dónde están los plugins, y cada plugin tiene que estar en todos los Connect workers. Para cambiar su versión sin cortes: copialo en todos, reiniciá uno, mirá sus tareas, y seguí con el próximo.',
+            { mark: ['wplugin', 'wnext'], at: 'wplugin' },
+          ),
+          M(
+            'What is of one connector goes in its configuration. topics.regex takes every topic that matches, the future ones too. consumer.override. changes the consumer of that sink, and of no other.',
+            'Lo que es de un connector va en su configuración. topics.regex toma todos los tópicos que coinciden, también los futuros. consumer.override. cambia el consumidor de ese sink, y de ningún otro.',
+            { mark: ['ctopics', 'cover'], at: 'cover' },
+          ),
+          M(
+            'A password does not go there: whoever can call the REST API would read it. A config provider leaves a reference, and each Connect worker reads the value from its place.',
+            'Una contraseña no va ahí: la leería quien pueda llamar a la API REST. Un config provider deja una referencia, y cada Connect worker lee el valor de su lugar.',
+            { mark: ['csecret'], at: 'csecret' },
+          ),
+          M(
+            'Before you deploy it, validate tries the configuration out, says what is wrong and creates nothing.',
+            'Antes de desplegarla, validate prueba la configuración, dice qué está mal y no crea nada.',
+            { mark: ['validate', 'cfile'], at: 'validate' },
+          ),
+        ],
+        B('What is of the whole cluster goes in the Connect worker; what is of one job, in its connector.', 'Lo de todo el clúster va en el Connect worker; lo de un trabajo, en su connector.'),
       ),
     ],
     B('Select the Connect workers, the connector, the task and the converter, one by one. Then fail the task and compare its state with the state of the connector: the REST API reports those same two states.', 'Seleccioná los Connect workers, el connector, la tarea y el converter, de a uno. Después hacé fallar la tarea y compará su estado con el del connector: la API REST informa esos mismos dos estados.'),
@@ -3367,6 +3506,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'A CDC connector, a source of Kafka Connect, reads that log: first a snapshot of the table, then every change, and writes them to topics.',
             'Un connector de CDC, un source de Kafka Connect, lee ese log: primero una foto de la tabla, después cada cambio, y los escribe en tópicos.',
             { go: [B('change', 'cambio'), 'wal', 'relay', 'purple'] },
+          ),
+          M(
+            'Another kind of connector asks the table every minute for the rows with a higher ID. It is simpler, but it sees only new rows. The log also has the updates and the deletions, and a deletion brings a null value after it, for compaction.',
+            'Otro tipo de connector le pide a la tabla, cada minuto, las filas con un ID más alto. Es más simple, pero ve solo filas nuevas. El log tiene también los cambios y los borrados, y un borrado trae después un valor null, para la compaction.',
+            { mark: ['order', 'wal'], at: 'wal' },
           ),
           M(
             'But an insert, an update or a delete is a fact of the database, not always a well designed business event: a changed status column is not an OrderAccepted.',
@@ -4329,6 +4473,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         ],
         B('In production, encrypt the connection, keep and change the passwords safely, and give each one only the permissions it uses.', 'En producción, cifrá la conexión, guardá y cambiá las contraseñas de forma segura, y dale a cada uno solo los permisos que usa.'),
       ),
+      F(
+        B('TLS, with nobody left outside', 'TLS, sin dejar a nadie afuera'),
+        [
+          M(
+            'The broker shows its certificate. The truststore of the client says whether to believe it. And its name has to be the one that the client called: with an IP address that is not in it, the connection fails.',
+            'El broker muestra su certificado. El truststore del cliente dice si le cree. Y su nombre tiene que ser el que llamó el cliente: con una dirección IP que no está ahí, la conexión falla.',
+            { go: [B('certificate', 'certificado'), 'tbroker', [270, 124], 'green'], mark: ['tbroker', 'tclient'], at: 'tclient' },
+          ),
+          M(
+            'With ssl.client.auth=required, the broker asks the client for its own too: it is in its keystore. That is mutual TLS. By default the value is none, and the broker does not ask.',
+            'Con ssl.client.auth=required, el broker también le pide el suyo al cliente: está en su keystore. Eso es TLS mutuo. Por defecto el valor es none, y el broker no lo pide.',
+            { go: [B('certificate', 'certificado'), 'tclient', [490, 170], 'orange'], mark: ['tbroker', 'tclient'], at: 'tbroker' },
+          ),
+          M(
+            'To go from PLAINTEXT to TLS with no outage: open a second port in the brokers, one by one; move the clients to it; move the traffic between the brokers; and close the old port last.',
+            'Para pasar de PLAINTEXT a TLS sin cortes: abrí un segundo puerto en los brokers, uno por uno; pasá los clientes; pasá el tráfico entre los brokers; y cerrá el puerto viejo al final.',
+            { mark: ['p1', 'p2', 'p3', 'p4'], at: 'p4' },
+          ),
+          M(
+            'It has a cost. With no TLS, the broker sends what is in the page cache straight to the network: zero-copy. With TLS it has to encrypt it first, and that takes processor.',
+            'Tiene un costo. Sin TLS, el broker manda lo que está en el page cache directo a la red: zero-copy. Con TLS primero lo tiene que cifrar, y eso lleva procesador.',
+            { mark: ['zero'], at: 'zero' },
+          ),
+        ],
+        B('Open the new door first, and close the old one last.', 'Abrí primero la puerta nueva, y cerrá la vieja al final.'),
+      ),
     ],
     B('Try the three requests: cashier writes, kitchen reads, kitchen writes. In the three the identity is valid; only the permission changes.', 'Probá los tres pedidos: cashier escribe, kitchen lee, kitchen escribe. En los tres la identidad es válida; lo único que cambia es el permiso.'),
     [
@@ -4772,6 +4942,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         ],
         B('Scripts for people; Admin for programs.', 'Scripts para personas; Admin para programas.'),
       ),
+      F(
+        B('Change a cluster that is running', 'Cambiá un clúster que está andando'),
+        [
+          M(
+            'kafka-configs.sh changes an option in all the brokers at once, with --entity-type brokers and --entity-default. For the options that can change while they run, such as message.max.bytes, no restart is needed.',
+            'kafka-configs.sh cambia una opción en todos los brokers a la vez, con --entity-type brokers y --entity-default. Para las opciones que se pueden cambiar en marcha, como message.max.bytes, no hace falta reiniciar.',
+            { mark: ['c1', 'r1'], at: 'r1' },
+          ),
+          M(
+            'The same script sets a quota, such as producer_byte_rate, for a user, for a client.id or for both. When it goes over, the client gets no error: the broker makes it wait, and its throttle time goes up.',
+            'El mismo script fija una cuota, como producer_byte_rate, para un usuario, para un client.id o para los dos. Cuando se pasa, el cliente no recibe un error: el broker lo hace esperar, y sube su throttle time.',
+            { mark: ['c2', 'r2'], at: 'r2' },
+          ),
+          M(
+            'auto.create.topics.enable is true by default. With a typo, the broker creates an empty topic with that name, and nobody gets an error. In production it is usually turned off.',
+            'auto.create.topics.enable es true por defecto. Con un error de tipeo, el broker crea un tópico vacío con ese nombre, y nadie recibe un error. En producción se suele apagar.',
+            { mark: ['c3', 'r3'], at: 'r3' },
+          ),
+          M(
+            'Deleting a topic also deletes the offsets that its groups had. If you create it again with the same name, it is another topic, from offset 0, and auto.offset.reset says where each group starts.',
+            'Borrar un tópico borra también los offsets que tenían sus grupos. Si lo creás de nuevo con el mismo nombre, es otro tópico, desde el offset 0, y auto.offset.reset dice dónde empieza cada grupo.',
+            { mark: ['c4', 'r4'], at: 'r4' },
+          ),
+        ],
+        B('An option can be changed back; a topic that was deleted does not come back.', 'Una opción se puede volver a cambiar; un tópico borrado no vuelve.'),
+      ),
     ],
     B('Select a node to inspect its role. Every tool in this lesson starts by connecting to one of them.', 'Seleccioná un nodo para ver su función. Todas las herramientas de esta lección empiezan conectándose a uno de ellos.'),
     [
@@ -5020,6 +5216,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'client.id is a name the brokers attach to each request and each metric, so every instance should carry its own: kitchen-1, kitchen-2.',
             'client.id es un nombre que los brokers ponen en cada pedido y cada métrica, así que cada instancia tendría que llevar el suyo: kitchen-1, kitchen-2.',
             { go: ['client.id kitchen-2', 'env', 'member1', 'blue'] },
+          ),
+          M(
+            'The version of its Kafka library matters too. A client and a broker agree on the versions of each request, so they need not be equal. But Kafka 4 took away the oldest ones: a Java client older than 2.1 can no longer connect.',
+            'También importa la versión de su biblioteca de Kafka. Un cliente y un broker se ponen de acuerdo en la versión de cada pedido, así que no tienen que ser iguales. Pero Kafka 4 sacó las más viejas: un cliente Java anterior a 2.1 ya no puede conectarse.',
+            { mark: ['image'], at: 'image' },
           ),
         ],
         B('Build once; configure at start.', 'Construí una vez; configurá al arrancar.'),
@@ -7185,5 +7386,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.35.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.36.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

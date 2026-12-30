@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-30]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.36.0, kit sin cambios: seis lecciones suman una cuarta escena, sobre un sink, de quién es cada opción de Kafka Connect, el reparto del trabajo entre brokers, tiered storage, los cambios en un clúster en marcha y el paso a TLS. Otras escenas suman un paso sobre Kafka Connect, los brokers y los clientes. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-29]
 
 ### Agregado

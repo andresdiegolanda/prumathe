@@ -18,6 +18,11 @@ window.KAFKA_MODELS = (() => {
     k.details(id, info);
     return `<g class="selectable" tabindex="0" role="button" aria-label="${title}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${k.C.glass}" stroke="${k.C.line}" stroke-dasharray="6 6"/></g>${k.txt(x + 14, y + 20, title, 11, k.C.muted, 'start', 'letter-spacing="1.5" font-weight="700"')}`;
   };
+  // A box of words: its title on the left, and under it one or more lines, 16 apart.
+  const note = (k, x, y, w, h, title, lines, color, id, info) => {
+    k.details(id, info);
+    return `<g class="selectable" tabindex="0" role="button" aria-label="${title.replace(/"/g, '')}" data-node="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${k.C.white}" stroke="${color}" stroke-width="1.5"/>${k.txt(x + 14, y + 23, title, 13, color, 'start', 'font-weight="650"')}${lines.map((l, i) => k.txt(x + 14, y + 42 + 16 * i, l, 12, k.C.ink)).join('')}</g>`;
+  };
   // The three partitions of orders, one under the other from y 112, 80 apart: lane0..2, records g<p>-<i>.
   const topic = (k, x, w, count = 3) => {
     let s = '';
@@ -424,6 +429,24 @@ window.KAFKA_MODELS = (() => {
   // 12 Copies that follow a leader: three replicas of P0, the ISR, the high watermark, a new leader.
   M['replica-set'] = (k) => {
     const { step, t, C } = k;
+    // Scene 4: six partitions of three replicas. Who leads each one, after Broker 3 came back, and a broker that is new.
+    if (step === 3) {
+      let s = k.heading(t('COPIES THAT FOLLOW A LEADER', 'COPIAS QUE SIGUEN A UN LÍDER'), t('The leads go back; the partitions do not move.', 'Los liderazgos vuelven; las particiones no se mueven.'));
+      const lead = [0, 1, 0, 0, 1, 1], first = [0, 1, 2, 0, 1, 2];
+      for (let b = 0; b < 4; b++) {
+        const x = 20 + 183 * b, n = lead.filter((l) => l === b).length;
+        s += area(k, x, 92, 171, 176, 'BROKER ' + (b + 1), 'b' + (b + 1), b === 3 ? t('A new broker: it has no partition until you move one to it.', 'Un broker nuevo: no tiene ninguna partición hasta que le muevas una.') : t(`Broker ${b + 1} has a replica of the six partitions, and leads ${n}.`, `El Broker ${b + 1} tiene una réplica de las seis particiones, y lidera ${n}.`));
+        if (b === 3) { s += k.txt(x + 85, 190, t('empty', 'vacío'), 15, C.muted, 'middle'); continue; }
+        for (let p = 0; p < 6; p++) {
+          const cx = x + 13 + 50 * (p % 3), cy = 126 + 54 * Math.floor(p / 3), l = lead[p] === b, want = !l && first[p] === b;
+          s += `<rect x="${cx}" y="${cy}" width="45" height="44" rx="7" fill="${l ? C.mint : C.white}" stroke="${l ? C.green : want ? C.blue : C.line}" stroke-width="${l || want ? 2 : 1}"${want ? ' stroke-dasharray="4 3"' : ''}/>` + k.txt(cx + 22.5, cy + 19, 'P' + p, 13, l ? C.green : C.muted, 'middle', 'font-weight="650"') + k.txt(cx + 22.5, cy + 34, l ? t('leads', 'lidera') : want ? t('first', 'primera') : t('copy', 'copia'), 10, want ? C.blue : C.muted, 'middle');
+        }
+        s += k.txt(x + 85, 255, t(`leads ${n}`, `lidera ${n}`), 12, n ? C.green : C.red, 'middle', 'font-weight="650"');
+      }
+      s += note(k, 20, 290, 352, 90, 'Preferred leader', [t('the first in the list of replicas', 'la primera en la lista de réplicas'), t('P2: 3, 1, 2. Its lead goes back to Broker 3', 'P2: 3, 1, 2. Su liderazgo vuelve al Broker 3')], C.blue, 'pref', t('auto.leader.rebalance.enable is true by default. kafka-leader-election.sh does it at once.', 'auto.leader.rebalance.enable es true por defecto. kafka-leader-election.sh lo hace en el momento.'));
+      s += note(k, 388, 290, 352, 90, 'kafka-reassign-partitions.sh', [t('you say which replica goes to which broker', 'vos decís qué réplica va a qué broker'), t('it copies the log, and then lets the old one go', 'copia el log, y después suelta la vieja')], C.green, 'move', t('It can be limited, so that the copy does not take the whole network.', 'Se puede limitar, para que la copia no ocupe toda la red.'));
+      return s;
+    }
     const none = t('none', 'ninguno');
     const fail = ['Broker 1', 'Broker 2', 'Broker 3'].indexOf(k.value('fail', none));
     // Scene by scene: the copies each broker holds, and who left the ISR in the scene before.
@@ -578,7 +601,21 @@ window.KAFKA_MODELS = (() => {
       ['Records go into segments.', 'Los mensajes van a segments.'],
       ['Retention deletes whole segments.', 'La retention borra segments enteros.'],
       ['Recovery must fit inside retention.', 'La recuperación tiene que entrar en la retention.'],
+      ['The old segments, in a cheaper place.', 'Los segments viejos, en un lugar más barato.'],
     ]);
+    if (step === 3) {
+      s += note(k, 20, 88, 352, 76, t('The broker, for who says nothing', 'El broker, para quien no dice nada'), [t('log.retention.hours=168: seven days', 'log.retention.hours=168: siete días'), 'ms > minutes > hours'], C.muted, 'rbroker', t('Three ways to say the same thing. If there are several, the smallest unit rules.', 'Tres formas de decir lo mismo. Si hay varias, manda la unidad más chica.'));
+      s += note(k, 388, 88, 352, 76, t('The topic readings', 'El tópico readings'), [t('retention.ms: two years', 'retention.ms: dos años'), t('it rules over the broker', 'le gana al broker')], C.green, 'rtopic', t('What a topic sets for itself rules over the value of the broker.', 'Lo que un tópico fija para sí le gana al valor del broker.'));
+      s += area(k, 20, 184, 352, 124, t('DISK OF THE BROKER', 'DISCO DEL BROKER'), 'disk', t('Fast, and expensive. It keeps the active segment and the closed ones of local.retention.ms.', 'Rápido, y caro. Guarda el active segment y los cerrados de local.retention.ms.'));
+      [[t('closed', 'cerrado'), C.white, C.muted], [t('closed', 'cerrado'), C.white, C.muted], [t('active', 'activo'), C.mint, C.green]].forEach(([n, f, c], i) => (s += `<rect x="${36 + 108 * i}" y="214" width="100" height="44" rx="7" fill="${f}" stroke="${c}" stroke-width="1.5"/>` + k.txt(86 + 108 * i, 241, n, 12, C.ink, 'middle')));
+      s += k.txt(196, 288, t('local.retention.ms: two weeks', 'local.retention.ms: dos semanas'), 12, C.muted, 'middle');
+      s += k.line(372, 236, 452, 236, C.orange);
+      s += k.cyl(456, 184, 284, 124, t('Remote storage', 'Almacenamiento remoto'), t('closed segments, up to two years', 'segments cerrados, hasta dos años'), C.orange, 'remote', t('Cheap and slower: S3 or something like it. Only closed segments go there. The brokers need remote.log.storage.system.enable=true, and the topic remote.storage.enable=true.', 'Barato y más lento: S3 o algo así. Ahí van solo segments cerrados. Los brokers necesitan remote.log.storage.system.enable=true, y el tópico remote.storage.enable=true.'));
+      s += k.line(196, 336, 196, 310, C.purple);
+      s += k.box(20, 338, 352, 60, t('Consumer', 'Consumidor'), t('it asks for any offset, as always', 'pide cualquier offset, como siempre'), C.purple, 'reader', t('It does not know where the record was.', 'No sabe dónde estaba el mensaje.'));
+      s += note(k, 388, 338, 352, 60, 'kafka-delete-records.sh', [t('all that is before an offset goes', 'se va todo lo anterior a un offset')], C.red, 'cut', t('It moves the log start offset by hand. It does not come back.', 'Mueve el log start offset a mano. No se deshace.'));
+      return s;
+    }
     const count = step === 0 ? 6 : 7;
     s += k.log(30, 130, 500, '', Array.from({ length: count }, (_, i) => ({ label: 'E' + i, gone: expired && i < 3 })), 'p0', t('Partition P0 of orders, stored as segment files.', 'La partición P0 de orders, guardada en archivos de segment.'));
     const seg = (x, w, title, id, info, color) => {
@@ -833,7 +870,19 @@ window.KAFKA_MODELS = (() => {
       ['A program already written, in four pieces.', 'Un programa ya escrito, en cuatro piezas.'],
       ['A source remembers where it read.', 'Un source recuerda hasta dónde leyó.'],
       ['Look at the tasks too.', 'Mirá también las tareas.'],
+      ['A sink reads a topic and writes to another system.', 'Un sink lee un tópico y escribe en otro sistema.'],
     ]);
+    if (step === 3) {
+      s += k.log(20, 124, 219, 'orders · P0', [{ label: 'order-1' }, { label: 'order-2' }, { label: 'order-3' }], 'src', t('A topic that the sink reads.', 'Un tópico que lee el sink.'));
+      s += k.line(241, 155, 297, 155, C.purple);
+      s += k.box(300, 114, 200, 82, t('Sink task 0', 'Tarea 0 del sink'), 'group connect-orders-db', C.purple, 'stask', t('The task of the connector orders-db. It reads as the consumer group connect-orders-db, so its lag is seen like the one of any group.', 'La tarea del connector orders-db. Lee como el consumer group connect-orders-db, así que su lag se ve como el de cualquier grupo.'));
+      s += k.line(500, 155, 566, 155, C.orange);
+      s += k.cyl(570, 104, 170, 102, 'PostgreSQL', t('table orders', 'tabla orders'), C.ink, 'sdb', t('The other system: here, a table of a database.', 'El otro sistema: acá, una tabla de una base.'));
+      s += note(k, 20, 234, 350, 80, t('Written, and not committed', 'Escrito, y sin confirmar'), [t('it writes the same rows again', 'escribe otra vez las mismas filas'), t('upsert by key: the table stays the same', 'upsert por clave: la tabla queda igual')], C.red, 'supsert', t('The sink commits its offsets after it writes. A crash in between repeats the batch.', 'El sink confirma sus offsets después de escribir. Una caída en el medio repite el lote.'));
+      s += note(k, 390, 234, 350, 80, 'put-batch-avg-time-ms', [t('it goes up: the database is slow', 'sube: la lenta es la base'), t('it is steady: look at the tasks', 'está estable: mirá las tareas')], C.blue, 'sslow', t('The average time that the other system takes to accept a batch.', 'El tiempo medio que tarda el otro sistema en aceptar un lote.'));
+      s += note(k, 20, 334, 720, 80, t('tasks.max, up to the number of partitions', 'tasks.max, hasta la cantidad de particiones'), [t('with 5 partitions and tasks.max=12, five tasks have work', 'con 5 particiones y tasks.max=12, cinco tareas tienen trabajo'), t('a partition goes to one task: the order of a key is kept', 'una partición va a una sola tarea: el orden de una clave se conserva')], C.green, 'stasks', t('The tasks of a sink share the partitions, like the members of any consumer group.', 'Las tareas de un sink se reparten las particiones, como los miembros de cualquier consumer group.'));
+      return s;
+    }
     s += k.box(20, 214, 130, 70, 'input.txt', t('a text file', 'un archivo de texto'), C.ink, 'file', t('The source: a file, one record per line.', 'El source: un archivo, un mensaje por línea.'));
     s += area(k, 170, 100, 400, 210, 'KAFKA CONNECT · CONNECT WORKER · STANDALONE', 'worker', t('Kafka Connect running: a process apart from the brokers. It is started, stopped, and it can crash. The connector and its tasks run in it.', 'Kafka Connect andando: un proceso aparte de los brokers. Se arranca, se detiene, y se puede caer. El connector y sus tareas corren en él.'));
     s += k.box(190, 132, 360, 54, t('Connector', 'Connector'), `FileStreamSource · RUNNING`, C.blue, 'connector', t('A configuration with a name: read this file and write it to lab21. It creates the tasks, here one, and moves no data itself.', 'Una configuración con un nombre: leé este archivo y escribilo en lab21. Crea las tareas, acá una, y no mueve datos.'));
@@ -860,7 +909,20 @@ window.KAFKA_MODELS = (() => {
       ['Many Connect workers, one cluster.', 'Muchos Connect workers, un clúster.'],
       ['A connector is a configuration.', 'Un connector es una configuración.'],
       ['Decide what a failed record does.', 'Decidí qué hace un mensaje que falla.'],
+      ['Each setting has its place.', 'Cada opción tiene su lugar.'],
     ]);
+    if (step === 3) {
+      s += area(k, 20, 88, 350, 272, t('CONNECT WORKER · ITS FILE', 'CONNECT WORKER · SU ARCHIVO'), 'wfile', t('What is of the whole cluster. All the Connect workers have the same.', 'Lo que es de todo el clúster. Todos los Connect workers tienen lo mismo.'));
+      s += note(k, 34, 118, 322, 100, t('group.id, and three topics', 'group.id, y tres tópicos'), ['config.storage.topic', 'offset.storage.topic', 'status.storage.topic'], C.blue, 'wcluster', t('What makes them one cluster. The topic of the configurations has a single partition, and the three are compacted.', 'Lo que los hace un solo clúster. El tópico de las configuraciones tiene una sola partición, y los tres son compactados.'));
+      s += note(k, 34, 228, 322, 56, 'plugin.path', [t('the plugins, in every Connect worker', 'los plugins, en todos los Connect workers')], C.blue, 'wplugin', t('The folders where each Connect worker looks for its plugins: connectors, converters and SMTs.', 'Las carpetas donde cada Connect worker busca sus plugins: connectors, converters y SMT.'));
+      s += note(k, 34, 294, 322, 56, t('A new version of a plugin', 'Una versión nueva de un plugin'), [t('copy to all, restart one, check, next', 'copiar en todos, reiniciar uno, mirar, seguir')], C.muted, 'wnext', t('One Connect worker at a time: the others go on with the tasks.', 'De a un Connect worker por vez: los otros siguen con las tareas.'));
+      s += area(k, 390, 88, 350, 272, t('CONNECTOR · ITS CONFIGURATION', 'CONNECTOR · SU CONFIGURACIÓN'), 'cfile', t('What is of one job. It goes through the REST API.', 'Lo que es de un trabajo. Va por la API REST.'));
+      s += note(k, 404, 118, 322, 70, 'topics.regex=audit-.*', [t('all that match, the future ones too', 'todos los que coinciden, también los futuros')], C.orange, 'ctopics', t('Instead of topics, a pattern.', 'En vez de topics, un patrón.'));
+      s += note(k, 404, 198, 322, 70, 'consumer.override.max.poll.records=50', [t('only for the consumer of this sink', 'solo para el consumidor de este sink')], C.orange, 'cover', t('The prefix says for which client it is. In a source, producer.override.', 'El prefijo dice para qué cliente es. En un source, producer.override.'));
+      s += note(k, 404, 278, 322, 70, '${file:db.txt:pass}', [t('a reference, and not the password', 'una referencia, y no la contraseña')], C.orange, 'csecret', t('A config provider, FileConfigProvider: it reads the value of pass from the file db.txt of each Connect worker.', 'Un config provider, FileConfigProvider: lee el valor de pass del archivo db.txt de cada Connect worker.'));
+      s += note(k, 190, 376, 400, 60, 'PUT /connector-plugins/…/config/validate', [t('it says what is wrong, and creates nothing', 'dice qué está mal, y no crea nada')], C.blue, 'validate', t('A request to the REST API that only tries a configuration out.', 'Un pedido a la API REST que solo prueba una configuración.'));
+      return s;
+    }
     s += k.zone(20, 92, 720, 206, t('CONNECT CLUSTER · group.id = connect', 'CLÚSTER DE CONNECT · group.id = connect'));
     s += area(k, 36, 120, 330, 164, 'CONNECT WORKER 1', 'worker1', t('A Connect worker of the cluster: a process.', 'Un Connect worker del clúster: un proceso.'));
     s += area(k, 394, 120, 330, 164, 'CONNECT WORKER 2', 'worker2', t('Another Connect worker with the same group.id: if one dies, the other takes its tasks.', 'Otro Connect worker con el mismo group.id: si uno se cae, el otro toma sus tareas.'));
@@ -1279,7 +1341,22 @@ window.KAFKA_MODELS = (() => {
       ['Authentication asks who you are.', 'La autenticación pregunta quién sos.'],
       ['Authorization asks what you may do.', 'La autorización pregunta qué podés hacer.'],
       ['The client must match the listener.', 'El cliente tiene que coincidir con el listener.'],
+      ['Two certificates, and four steps.', 'Dos certificados, y cuatro pasos.'],
     ]);
+    if (step === 3) {
+      s += k.box(20, 100, 200, 92, t('Client', 'Cliente'), 'truststore · keystore', C.orange, 'tclient', t('Its truststore says whom it believes. Its keystore has its own certificate and its private key.', 'Su truststore dice a quién le cree. Su keystore tiene su propio certificado y su clave privada.'));
+      s += k.box(540, 100, 200, 92, 'kafka1.internal', t('its certificate has that name', 'su certificado tiene ese nombre'), C.green, 'tbroker', t('The name in the certificate has to be the one that the client called, or another one that is written in it.', 'El nombre del certificado tiene que ser el que llamó el cliente, u otro que esté escrito ahí.'));
+      s += k.line(538, 124, 223, 124, C.green) + k.txt(402, 116, t('this is me: do you believe it?', 'soy yo: ¿me creés?'), 12, C.green, 'middle');
+      s += k.line(223, 170, 537, 170, C.orange, true) + k.txt(380, 188, 'ssl.client.auth=required', 12, C.orange, 'middle');
+      s += k.txt(20, 228, t('FROM PLAINTEXT TO TLS, WITH NO OUTAGE', 'DE PLAINTEXT A TLS, SIN CORTES'), 11, C.muted, 'start', 'letter-spacing="1.5" font-weight="700"');
+      [[t('Open 9093', 'Abrir 9093'), t('broker by broker', 'broker por broker')], [t('The clients', 'Los clientes'), t('go to 9093', 'pasan a 9093')], [t('The brokers', 'Los brokers'), t('talk through 9093', 'se hablan por 9093')], [t('Close 9092', 'Cerrar 9092'), t('nobody is left there', 'ya no queda nadie')]].forEach(([a, b], i) => {
+        const x = 20 + 184 * i;
+        s += k.box(x, 242, 168, 70, i + 1 + '. ' + a, b, i === 3 ? C.red : C.blue, 'p' + (i + 1), t('For a while both ports are open, so nobody is left outside.', 'Por un rato los dos puertos están abiertos, así nadie queda afuera.'));
+        if (i < 3) s += k.line(x + 168, 277, x + 182, 277, C.line);
+      });
+      s += note(k, 20, 336, 720, 82, t('What it costs', 'Lo que cuesta'), [t('with no TLS: from the page cache to the network, with no copy in between. That is zero-copy', 'sin TLS: del page cache a la red, sin una copia en el medio. Eso es zero-copy'), t('with TLS: the broker encrypts first, and that takes processor', 'con TLS: el broker cifra primero, y eso lleva procesador')], C.muted, 'zero', t('It is the price of nobody reading it on the way.', 'Es el precio de que nadie lo lea en el camino.'));
+      return s;
+    }
     s += k.box(20, 120, 160, 60, 'cashier', 'User:cashier', C.orange, 'cashier', t('The application that takes the orders: a principal with WRITE on orders.', 'La aplicación que toma los pedidos: un principal con WRITE sobre orders.'));
     s += k.box(20, 210, 160, 60, 'kitchen', 'User:kitchen', C.purple, 'kitchen', t('The application that prepares the orders: a principal with READ on orders, without WRITE.', 'La aplicación que prepara los pedidos: un principal con READ sobre orders, sin WRITE.'));
     s += k.zone(206, 100, 534, 192, 'BROKER');
@@ -1370,7 +1447,22 @@ window.KAFKA_MODELS = (() => {
       ['One script per resource.', 'Un script por recurso.'],
       ['Console clients for a quick look.', 'Clientes de consola para mirar rápido.'],
       ['The same operations from Java.', 'Las mismas operaciones desde Java.'],
+      ['What each change does to a cluster that is running.', 'Qué le hace cada cambio a un clúster en marcha.'],
     ]);
+    if (step === 3) {
+      [
+        ['kafka-configs.sh --entity-default', '--entity-type brokers · message.max.bytes', t('All the brokers, with no restart', 'Todos los brokers, sin reiniciar'), t('only the options that can change while they run', 'solo las opciones que cambian en marcha'), C.green],
+        ['kafka-configs.sh · producer_byte_rate', '--entity-type clients --entity-name reports', t('A quota: the client waits', 'Una cuota: el cliente espera'), t('no error, and its throttle time goes up', 'sin error, y sube su throttle time'), C.blue],
+        [t('A producer writes to ordrs', 'Un productor escribe en ordrs'), 'auto.create.topics.enable=true', t('An empty topic, with that name', 'Un tópico vacío, con ese nombre'), t('no error: who reads orders goes on waiting', 'sin error: quien lee orders sigue esperando'), C.red],
+        ['kafka-topics.sh --delete, --create', t('the same name: orders', 'el mismo nombre: orders'), t('Another topic, from offset 0', 'Otro tópico, desde el offset 0'), t('the offsets of its groups went too', 'también se fueron los offsets de sus grupos'), C.red],
+      ].forEach(([a, b, c, d, color], i) => {
+        const y = 92 + 86 * i;
+        s += note(k, 20, y, 338, 66, a, [b], C.ink, 'c' + (i + 1), t('What someone does.', 'Lo que alguien hace.'));
+        s += k.line(358, y + 33, 398, y + 33, color);
+        s += note(k, 402, y, 338, 66, c, [d], color, 'r' + (i + 1), t('What happens in the cluster.', 'Lo que pasa en el clúster.'));
+      });
+      return s;
+    }
     s += k.zone(20, 92, 260, 296, 'TERMINAL · bin/');
     // Each script with what it is for; its detail has an example and its code, from assets/scripts.js.
     ['topics', 'configs', 'groups', 'acls', 'cprod', 'ccons'].forEach((id, i) => {
