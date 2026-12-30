@@ -1802,6 +1802,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Y dónde viven las copias decide qué fallas sobrevivís: tres copias en una sola laptop comparten la suerte de esa laptop.',
             { mark: ['replica0', 'replica1', 'replica2'], at: [380, 420] },
           ),
+          M(
+            'In a cluster with several zones, broker.rack tells Kafka in which one each broker is. It then puts the copies in as many zones as it can, and a whole zone can fail. Without it, two copies may share a zone.',
+            'En un clúster con varias zonas, broker.rack le dice a Kafka en cuál está cada broker. Así reparte las copias en todas las zonas que puede, y puede caer una zona entera. Sin eso, dos copias pueden compartir zona.',
+            { mark: ['broker0', 'broker1', 'broker2'], at: 'broker1' },
+          ),
         ],
         B('Three copies on one laptop still share one laptop’s fate.', 'Tres copias en una laptop comparten el destino de esa laptop.'),
       ),
@@ -4119,6 +4124,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['task0', 'store0', 'task1', 'store1', 'task2', 'store2'], at: 'task1' },
           ),
           M(
+            'If the same topology also read a topic with two partitions, the tasks would still be three, as many as the topic with more. Task 0_0 reads partition 0 of both, 0_1 reads partition 1 of both, and 0_2 reads only the larger one. A join is another matter: both topics need the same number of partitions.',
+            'Si la misma topología leyera también un tópico de dos particiones, las tareas seguirían siendo tres, tantas como las del tópico que tiene más. La tarea 0_0 lee la partición 0 de los dos, la 0_1 la partición 1 de los dos, y la 0_2 solo la del más grande. Un join es otra cosa: los dos tópicos necesitan la misma cantidad de particiones.',
+            { mark: ['task0', 'task1', 'task2'], at: 'task2' },
+          ),
+          M(
             'Stream threads run the tasks; num.stream.threads sets how many each instance has. Here each strip is a thread: thread 1 runs 0_0 and 0_2, and thread 2 runs 0_1.',
             'Los hilos de Streams corren las tareas; num.stream.threads dice cuántos tiene cada instancia. Acá cada franja es un hilo: el hilo 1 corre 0_0 y 0_2, y el hilo 2 corre 0_1.',
             { mark: ['thread0', 'thread1'], at: 'thread0' },
@@ -4453,6 +4463,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'It can be a slow dependency, like the database of the kitchen; a hot partition that gets most of the keys; or records that keep failing.',
             'Puede ser una dependencia lenta, como la base de la cocina; una partición caliente que recibe la mayoría de las claves; o mensajes que fallan una y otra vez.',
             { mark: ['dep', 'hot', 'fail'], at: 'hot' },
+          ),
+          M(
+            'Two metrics of the consumer say whether the slow one is it or Kafka. fetch-latency-avg is how long Kafka takes to answer. poll-idle-ratio-avg is the part of the time that poll() spends waiting: near 0, nearly all of it goes to its own work.',
+            'Dos métricas del consumidor dicen si el lento es él o es Kafka. fetch-latency-avg es cuánto tarda Kafka en contestar. poll-idle-ratio-avg es la parte del tiempo que poll() pasa esperando: cerca de 0, casi todo se va en su propio trabajo.',
+            { mark: ['consumer'], at: 'consumer' },
           ),
           M(
             'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding consumers.',
@@ -5665,8 +5680,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'Un pedido repetido puede ser un cobro repetido. Acá ves qué duplicados evita Kafka por su cuenta, y cuáles tenés que reconocer vos.',
     ),
     transactions: B(
-      'For a program that reads from Kafka, works something out and writes to Kafka: if it crashes, the result and its progress are both kept, or neither is. And to know what is left out, such as an email.',
-      'Para un programa que lee de Kafka, calcula algo y escribe en Kafka: si se cae, quedan guardados el resultado y su avance, o ninguno de los dos. Y para saber qué queda afuera, como un email.',
+      'For a program that reads from Kafka and writes to Kafka: if it crashes, its result and its progress are both kept, or neither is. It covers only Kafka: an email sent before the crash is not undone, and may be sent again.',
+      'Para un programa que lee de Kafka y escribe en Kafka: si se cae, quedan guardados su resultado y su avance, o ninguno de los dos. Cubre solo Kafka: un email que salió antes de la caída no se deshace, y puede mandarse otra vez.',
     ),
     schemas: B(
       'The team that writes and the one that reads are often different, and they change at different times. A schema, with its rules, tells you which change would break whoever has not been updated yet.',
@@ -5709,16 +5724,16 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
       'Para enterarte de un problema antes que el cliente, y para buscar su causa en vez de agregar máquinas a ciegas.',
     ),
     'admin-console': B(
-      'To look at topics, records and groups without writing commands, with the whole team seeing the same thing. And to know what a read-only console does not protect.',
-      'Para mirar tópicos, mensajes y grupos sin escribir comandos, con todo el equipo viendo lo mismo. Y para saber qué no protege una consola de solo lectura.',
+      'To look at topics, records and groups without commands, with the whole team seeing the same. Read-only is not a permission: whoever reaches the brokers another way can still write.',
+      'Para mirar tópicos, mensajes y grupos sin comandos, con todo el equipo viendo lo mismo. Solo lectura no es un permiso: quien llegue a los brokers por otro lado puede escribir igual.',
     ),
     'admin-cli': B(
       'It is what you will use to create a topic, to see why a group does not move forward or to give a permission. And it is what there is when you have no console at hand.',
       'Es lo que vas a usar para crear un tópico, ver por qué un grupo no avanza o dar un permiso. Y es lo que hay cuando no tenés una consola a mano.',
     ),
     testing: B(
-      'To know in seconds, and without Docker, whether your logic is right. And to know what that test cannot tell you, and has to be tried against a broker.',
-      'Para saber en segundos, y sin Docker, si tu lógica está bien. Y para saber qué no te puede decir esa prueba, y hay que probar contra un broker.',
+      'To know in seconds, and without Docker, whether your logic is right. That test cannot show a rebalance, a permission or a broker that falls: those are tried against a real broker.',
+      'Para saber en segundos, y sin Docker, si tu lógica está bien. Esa prueba no muestra un rebalance, un permiso ni la caída de un broker: eso se prueba contra un broker de verdad.',
     ),
     'deploy-clients': B(
       'To take your application to production: running more copies when there is more work, and restarting one without the whole group sharing out the partitions again.',
@@ -7170,5 +7185,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.34.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.35.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

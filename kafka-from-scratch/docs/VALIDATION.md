@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.35.0, 30 December 2026 / 2.35.0, 30 de diciembre de 2026
+
+**What changes.** The posters go from twenty-four to thirty: the clients in the code, the broker at work, Kafka Connect and Kafka Streams day by day, what to watch and to test, and the detail that tells two similar answers apart, with fifteen concepts each. The one on the inside of the producer says which compression to choose. The lesson on replication says what `broker.rack` does; the one on the inside of Kafka Streams, how many tasks there are when two topics have different numbers of partitions; and the one on operations, how to tell a slow consumer from a slow Kafka, with `fetch-latency-avg` and `poll-idle-ratio-avg`. In the big picture, journey 5 shows `position()` beside `committed()`, and journey 12 says that each instance has its own `transactional.id`. What three lessons are for ends in a sentence that can be understood on its own. The kit does not change.
+
+**Checked.** `scripts/posters.mjs` measured every text of the 58 pages in Chrome, with the limits of 2.32.0, and the six new pages were looked at in both languages, as were the scenes and the stops that changed. The two metrics, `broker.rack` and `ssl.client.auth` were read in the documentation of Apache Kafka 4.3, and the number of tasks in the one of Confluent on Kafka Streams. Defaults, metric names, group states and settings were read in the source code of Apache Kafka 4.3; what is about schemas follows the documentation of Schema Registry. `npm run check` passes.
+
+**Not run.** A print on paper; a comparison of those names with Apache Kafka 4.4, the version of the course; the Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** Los pósters pasan de veinticuatro a treinta: los clientes en el código, el broker en marcha, Kafka Connect y Kafka Streams día a día, qué mirar y qué probar, y el detalle que distingue dos respuestas parecidas, con quince conceptos cada uno. El del productor por adentro dice qué compresión elegir. La lección de replicación dice para qué es `broker.rack`; la de Kafka Streams por adentro, cuántas tareas hay cuando dos tópicos tienen distinta cantidad de particiones; y la de operaciones, cómo distinguir un consumidor lento de un Kafka lento, con `fetch-latency-avg` y `poll-idle-ratio-avg`. En el panorama, el recorrido 5 muestra `position()` al lado de `committed()`, y el 12 dice que cada instancia tiene su propio `transactional.id`. Para qué sirven tres lecciones termina en una frase que se entiende sola. El kit no cambia.
+
+**Controlado.** `scripts/posters.mjs` midió en Chrome cada texto de las 58 hojas, con los límites de la 2.32.0, y las seis hojas nuevas se miraron en los dos idiomas, igual que las escenas y las paradas que cambiaron. Las dos métricas, `broker.rack` y `ssl.client.auth` se leyeron en la documentación de Apache Kafka 4.3, y la cantidad de tareas, en la de Confluent sobre Kafka Streams. Los valores por defecto, los nombres de las métricas, los estados de un grupo y las opciones se leyeron en el código fuente de Apache Kafka 4.3; lo que es de schemas sigue la documentación de Schema Registry. `npm run check` pasa.
+
+**No ejecutado.** Una impresión en papel; una comparación de esos nombres con Apache Kafka 4.4, la versión del curso; las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.34.0, 29 December 2026 / 2.34.0, 29 de diciembre de 2026
 
 **What changes.** The posters go from twenty to twenty-four: the broker up close, the clients up close, Kafka Connect and its contracts, and Kafka Streams and tests, with fifteen concepts each. The poster on security says that a consumer needs READ on the topic and on the group. The kit does not change.

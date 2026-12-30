@@ -511,12 +511,12 @@ for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'refe
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
 
-// The posters: the two PDFs are the ones that scripts/posters.mjs writes as it is now, with their twenty-four
+// The posters: the two PDFs are the ones that scripts/posters.mjs writes as it is now, with their thirty
 // pages, and the course links them.
 const posterMark = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'scripts/posters.mjs'), 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 12);
 for (const lang of ['en', 'es']) {
   const pdf = fs.readFileSync(path.join(root, 'posters', `kafka-posters-${lang}.pdf`), 'latin1');
-  assert.ok(pdf.startsWith('%PDF-') && (pdf.match(/\/Type \/Page\b(?!s)/g) || []).length === 24, 'posters ' + lang + ': not a PDF of twenty-four pages');
+  assert.ok(pdf.startsWith('%PDF-') && (pdf.match(/\/Type \/Page\b(?!s)/g) || []).length === 30, 'posters ' + lang + ': not a PDF of thirty pages');
   assert.ok(pdf.includes(posterMark), 'posters ' + lang + ': scripts/posters.mjs changed after the PDF; run node scripts/posters.mjs');
 }
 assert.ok(fs.readFileSync(path.join(root, 'assets/app.js'), 'utf8').includes('posters/kafka-posters-${l}.pdf'), 'the course links the posters');
