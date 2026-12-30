@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.37.0, kit sin cambios: nueve lecciones más suman una cuarta escena, sobre los clientes, el schema registry, Kafka Streams, las métricas y las pruebas. Otras escenas suman una frase o un paso sobre los mismos temas. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.36.0, kit sin cambios: seis lecciones suman una cuarta escena, sobre un sink, de quién es cada opción de Kafka Connect, el reparto del trabajo entre brokers, tiered storage, los cambios en un clúster en marcha y el paso a TLS. Otras escenas suman un paso sobre Kafka Connect, los brokers y los clientes. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 
 ## [2026-12-29]

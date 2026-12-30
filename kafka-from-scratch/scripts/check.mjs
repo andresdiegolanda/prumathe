@@ -278,7 +278,7 @@ for (const l of lessons) {
 assert.equal(lessons[1].slug, 'start');
 assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
-assert.equal(frames, 116);
+assert.equal(frames, 125);
 // The scene of the five orders can be told with each grace period of its control.
 for (const grace of [0, 5, 25])
   for (const lang of ['en', 'es']) {
