@@ -1877,6 +1877,19 @@ noscript .bp-noscript {
   margin: 2px 0 10px;
   overflow-wrap: anywhere;
 }
+.bp-term-notes pre {
+  margin: 6px 0 2px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: #17332f;
+  color: #f3f6ee;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.bp-term-notes pre code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
 .bp-term-short {
   font-weight: 500;
 }

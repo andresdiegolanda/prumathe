@@ -6,7 +6,7 @@
    language, its own name among them (a word with a capital letter matches only as written); skip,
    phrases that contain one of those words and mean something else; see, related terms; lessons,
    the lesson that teaches it, by slug; figure, a drawing for the concepts that need one; notes,
-   more paragraphs with a title each, such as where a metric is read; at, where each big picture
+   more paragraphs with a title each, such as where a metric is read, and its lines of code if it has any; at, where each big picture
    draws it, from the list AT.
    Figures are drawn with the helpers of assets/figures.js, shared with the magnifiers of the big
    picture. Their numbers come from the real partitioner: check.mjs compares them with murmur2.
@@ -235,6 +235,32 @@ window.KAFKA_GLOSSARY = (() => {
     label(8, 113, t('changelog topic', 'tópico changelog'), 'gl-s gl-b') +
     box(140, 98, 64, 22, [['A=1', 'gl-m']]) + box(210, 98, 64, 22, [['B=1', 'gl-m']]) + box(280, 98, 64, 22, [['A=2', 'gl-m']])),
   B('A count turns a stream of events into a table with one row per key. The table lives in a local state store, and every change also goes to a changelog topic.', 'Un conteo convierte un stream de eventos en una tabla con una fila por clave. La tabla vive en un state store local, y cada cambio también va a un tópico changelog.'));
+  /* Where the data of a stream and of a table is: on the left what Kafka keeps, on the disk of the
+     brokers; then what your application keeps, each instance on its own disk. */
+  const kept = (x, y, k, v, cls = '') => box(x, y, 30, 22, [[k, 'gl-s gl-m']], cls) + box(x + 30, y, 40, 22, [[v, 'gl-s gl-m']], cls);
+  F.kstream = fig((t) => svg(360, 118,
+    label(8, 11, t('Kafka: its disk', 'Kafka: su disco'), 'gl-s gl-b') + label(128, 11, t('your application: memory', 'tu aplicación: memoria'), 'gl-s gl-b') +
+    box(8, 18, 86, 96, [], 'gl-frame') + label(16, 32, t('topic', 'tópico'), 'gl-s') + kept(16, 38, 'o1', '100', 'gl-hot') + kept(16, 62, 'o2', '50', 'gl-hot') + kept(16, 86, 'o3', '200', 'gl-hot') +
+    arrow(96, 66, 126, 66) + box(128, 18, 224, 96, [], 'gl-frame') + box(138, 48, 62, 36, [['stream()', 'gl-s gl-m']], 'gl-dark') + arrow(202, 66, 216, 66) + kept(218, 55, 'o2', '50', 'gl-next') + arrow(290, 66, 304, 66) +
+    label(328, 63, t('next', 'próxima'), 'gl-s', 'middle') + label(328, 76, t('function', 'función'), 'gl-s', 'middle') + label(253, 100, t('it goes by, and nothing is kept', 'pasa, y no queda nada'), 'gl-s', 'middle')),
+  B('The three orders are in the topic, and they are still there after they are read. Through the application they only go by.', 'Los tres pedidos están en el tópico, y ahí siguen después de leerlos. Por la aplicación solo pasan.'));
+  F.ktable = fig((t) => svg(360, 138,
+    label(8, 11, t('Kafka: its disk', 'Kafka: su disco'), 'gl-s gl-b') + label(180, 11, t('your application: its disk', 'tu aplicación: su disco'), 'gl-s gl-b', 'middle') + label(352, 11, t('Kafka: its disk', 'Kafka: su disco'), 'gl-s gl-b', 'end') +
+    box(8, 18, 86, 96, [], 'gl-frame') + label(16, 32, t('topic', 'tópico'), 'gl-s') + kept(16, 38, 'c1', '100') + kept(16, 62, 'c2', '50') + kept(16, 86, 'c1', '200') +
+    arrow(96, 52, 126, 42) + arrow(96, 80, 126, 92) +
+    box(128, 18, 104, 46, [], 'gl-frame') + label(136, 32, t('instance 1', 'instancia 1'), 'gl-s') + kept(136, 38, 'c2', '50', 'gl-hot') +
+    box(128, 68, 104, 46, [], 'gl-frame') + label(136, 82, t('instance 2', 'instancia 2'), 'gl-s') + kept(136, 88, 'c1', '300', 'gl-hot') +
+    arrow(234, 42, 264, 52) + arrow(234, 92, 264, 80) +
+    box(266, 18, 86, 96, [], 'gl-frame') + label(274, 32, 'changelog', 'gl-s') + kept(274, 50, 'c2', '50') + kept(274, 74, 'c1', '300') +
+    label(180, 130, t('the table is here, split between the two', 'la tabla está acá, repartida entre las dos'), 'gl-s', 'middle')),
+  B('A total by customer. Each instance keeps on its disk the customers of its partitions, and the changelog has the copy with which a lost disk is rebuilt.', 'Un total por cliente. Cada instancia guarda en su disco los clientes de sus particiones, y el changelog tiene la copia con la que se rehace un disco perdido.'));
+  F.globaltable = fig((t) => svg(360, 118,
+    label(8, 11, t('Kafka: its disk', 'Kafka: su disco'), 'gl-s gl-b') + label(240, 11, t('your application: its disk', 'tu aplicación: su disco'), 'gl-s gl-b', 'middle') +
+    box(8, 18, 86, 96, [], 'gl-frame') + label(16, 32, t('topic', 'tópico'), 'gl-s') + kept(16, 50, 'c1', 'Ana') + kept(16, 74, 'c2', 'Beto') +
+    arrow(96, 52, 126, 42) + arrow(96, 80, 126, 92) +
+    box(128, 18, 224, 46, [], 'gl-frame') + label(136, 32, t('instance 1', 'instancia 1'), 'gl-s') + kept(136, 38, 'c1', 'Ana', 'gl-hot') + kept(212, 38, 'c2', 'Beto', 'gl-hot') +
+    box(128, 68, 224, 46, [], 'gl-frame') + label(136, 82, t('instance 2', 'instancia 2'), 'gl-s') + kept(136, 88, 'c1', 'Ana', 'gl-hot') + kept(212, 88, 'c2', 'Beto', 'gl-hot')),
+  B('Each instance has the two customers on its own disk, whichever partition they are in.', 'Cada instancia tiene los dos clientes en su propio disco, estén en la partición que estén.'));
   // The two orders of c1 in two partitions, and together after the repartition topic.
   F.repartition = fig((t) => svg(360, 124,
     label(8, 12, t('key: the order', 'clave: el pedido'), 'gl-s gl-b') + label(352, 12, t('key: the customer', 'clave: el cliente'), 'gl-s gl-b', 'end') +
@@ -584,7 +610,8 @@ window.KAFKA_GLOSSARY = (() => {
   at('kafka-streams application-id metric-alive-stream-threads metric-process-rate', ['processor', 'store'], ['area:inst1', 'area:inst2'], 'streams');
   at('processor-api', ['processor'], ['area:inst1', 'area:inst2'], 'streams');
   at('topology', ['processor'], ['read1', 'join1', 'group1', 'sum1', 'read2', 'join2', 'group2', 'sum2'], 'streams');
-  at('kstream metric-dropped-records-total', ['processor'], ['read1', 'read2'], 'streams');
+  at('kstream', ['orders', 'processor'], ['orders', 'read1', 'read2'], 'streams');
+  at('metric-dropped-records-total', ['processor'], ['read1', 'read2'], 'streams');
   at('ktable', ['store'], ['sum1', 'store1', 'sum2', 'store2'], 'streams');
   at('state-store', ['store'], ['names1', 'store1', 'names2', 'store2'], 'streams');
   at('repartition-topic', ['output'], ['repart'], 'streams');
@@ -617,8 +644,8 @@ window.KAFKA_GLOSSARY = (() => {
       step('stream()', ['bytes into data', 'bytes a datos'], [['6f31', '63 31 …'], ['6f32', '63 32 …']], [['o1', 'c1 100', 'gl-hot'], ['o2', 'c2 50', 'gl-hot']], B('The topic keeps bytes. What comes out is an order with its customer and its amount.', 'El tópico guarda bytes. Lo que sale es un pedido con su cliente y su monto.')),
       ['kstream', 'topology', 'deserializer'], 'streams', ['read1', 'read2']],
     ['fn-table', 'table()', ['table()'],
-      B('The function of Kafka Streams that opens a topic as a KTable: of each key it keeps the latest value, in a state store, and a null value deletes the key.', 'La función de Kafka Streams que abre un tópico como una KTable: de cada clave guarda el último valor, en un state store, y un valor null borra la clave.'),
-      B('Each instance keeps only the keys of its partitions. A record with no key is dropped.', 'Cada instancia guarda solo las claves de sus particiones. Un mensaje sin clave se descarta.'),
+      B('The function of Kafka Streams that opens a topic as a KTable: of each key only the latest value counts, and a null value deletes the key.', 'La función de Kafka Streams que abre un tópico como una KTable: de cada clave vale solo el último valor, y un valor null borra la clave.'),
+      B('It keeps them in a state store only when something needs it, such as a join, and each instance only the keys of its partitions. A record with no key is dropped.', 'Los guarda en un state store solo cuando algo lo necesita, como un join, y cada instancia solo las claves de sus particiones. Un mensaje sin clave se descarta.'),
       step('table()', ['the latest one', 'el último'], [['c1', 'Ana'], ['c2', 'Beto'], ['c1', 'Eva']], [['c1', 'Eva', 'gl-hot'], ['c2', 'Beto']], B('Eva takes the place of Ana, because both have the key c1.', 'Eva ocupa el lugar de Ana, porque las dos tienen la clave c1.')),
       ['ktable', 'fn-global-table', 'state-store'], 'streams', null],
     ['fn-global-table', 'globalTable()', ['globalTable()', 'globalTable'],
@@ -1126,15 +1153,35 @@ window.KAFKA_GLOSSARY = (() => {
     T('kstream', B('KStream', 'KStream'),
       B('In Kafka Streams, a sequence of events: each record is a new fact, and two records with the same key are two events.', 'En Kafka Streams, una secuencia de eventos: cada mensaje es un hecho nuevo, y dos mensajes con la misma clave son dos eventos.'),
       null, same('KStream'),
-      { figure: F.stream, see: ['ktable', 'kafka-streams', 'fn-stream', 'fn-to-table'], lessons: ['streams'] }),
+      { figure: F.kstream, notes: [
+        [B('How it is created', 'Cómo se crea'), B('In your code, while you put the topology together: stream() opens a topic as a KStream, and functions such as filter() or toStream() give back another one. These lines read nothing yet, they describe the steps. The records start to move with start().', 'En tu código, mientras armás la topología: stream() abre un tópico como un KStream, y funciones como filter() o toStream() devuelven otro. Estas líneas todavía no leen nada, describen los pasos. Los mensajes empiezan a moverse con start().'),
+          `KStream<String, String> orders =
+    builder.stream("orders");
+
+KStream<String, String> paid =
+    orders.filter((id, v) ->
+        v.startsWith("PAID"));`],
+        [B('Where its data is', 'Dónde están sus datos'), B('In the topic, on the disk of the brokers. A KStream is a Java object that says how to read them, and it keeps none: each record goes through the memory of your application, from one function to the next, and is gone. To see it again, the topic has to be read again.', 'En el tópico, en el disco de los brokers. Un KStream es un objeto de Java que dice cómo leerlos, y no guarda ninguno: cada mensaje pasa por la memoria de tu aplicación, de una función a la siguiente, y sigue de largo. Para verlo de nuevo hay que leer otra vez el tópico.')],
+      ],
+        see: ['ktable', 'kafka-streams', 'fn-stream', 'fn-to-table'], lessons: ['streams'] }),
     T('ktable', B('KTable', 'KTable'),
       B('In Kafka Streams, a table built from a keyed stream: each record updates the row of its key, and a null value deletes it.', 'En Kafka Streams, una tabla armada a partir de un stream con clave: cada mensaje actualiza la fila de su clave, y un valor null la borra.'),
       null, same('KTable'),
-      { figure: F.stream, see: ['kstream', 'compaction', 'state-store', 'fn-table', 'fn-to-stream'], lessons: ['streams'] }),
+      { figure: F.ktable, notes: [
+        [B('How it is created', 'Cómo se crea'), B('In your code, in two ways: from a topic, with table(), or as the result of a calculation. count(), reduce and aggregate give back a KTable. These lines describe a step, and the table fills up when the application starts and reads.', 'En tu código, de dos formas: desde un tópico, con table(), o como resultado de un cálculo. count(), reduce y aggregate devuelven una KTable. Estas líneas describen un paso, y la tabla se llena cuando la aplicación arranca y lee.'),
+          `KTable<String, String> customers =
+    builder.table("customers");
+
+KTable<String, Long> counts =
+    orders.groupByKey().count();`],
+        [B('Where its data is', 'Dónde están sus datos'), B('In a state store: files on the disk of each instance of your application, RocksDB by default. No place has the whole table, because each instance keeps the keys of its partitions. Each change also goes to a changelog, in Kafka, with which the table is rebuilt if that disk is lost.', 'En un state store: archivos en el disco de cada instancia de tu aplicación, RocksDB por defecto. En ningún lado está la tabla entera, porque cada instancia guarda las claves de sus particiones. Cada cambio va también a un changelog, en Kafka, con el que se rehace la tabla si se pierde ese disco.')],
+        [B('When it keeps nothing', 'Cuándo no guarda nada'), B('A count, a reduce and an aggregate always have their state store. A table that comes from table(), from toTable() or from another table has one only when something needs it: a join, a group, or a name that you give it with Materialized. Otherwise its changes go by, and nothing is kept.', 'Un count, un reduce y un aggregate siempre tienen su state store. Una tabla que sale de table(), de toTable() o de otra tabla tiene uno solo cuando algo lo necesita: un join, un agrupamiento o un nombre que le ponés con Materialized. Si no, sus cambios pasan y no se guarda nada.')],
+      ],
+        see: ['kstream', 'compaction', 'state-store', 'fn-table', 'fn-to-stream'], lessons: ['streams'] }),
     T('state-store', B('State store', 'State store'),
       B('The local storage of a Kafka Streams task, on its own disk, for counts, aggregations or joins. Every change also goes to a changelog topic, so a lost store can be rebuilt.', 'El almacenamiento local de una tarea de Kafka Streams, en su propio disco, para conteos, agregaciones o joins. Cada cambio también va a un tópico changelog, así un store perdido se puede reconstruir. En español, «almacén de estado».'),
-      null, { en: ['state store', 'state stores', 'store'], es: ['state store', 'state stores', 'store'] },
-      { figure: F.stream, see: ['changelog', 'kafka-streams'], lessons: ['streams'] }),
+      B('They are files that the same Java program opens, RocksDB by default, in the folder of state.dir, with one folder for each task. By default that folder is a temporary one of the system: in production it goes on a disk that is still there after a restart. It is not a server, and only your application reads it.', 'Son archivos que abre el mismo programa Java, RocksDB por defecto, en la carpeta de state.dir, con una carpeta por cada tarea. Por defecto esa carpeta es una temporal del sistema: en producción va en un disco que siga ahí después de reiniciar. No es un servidor, y solo lo lee tu aplicación.'), { en: ['state store', 'state stores', 'store'], es: ['state store', 'state stores', 'store'] },
+      { figure: F.stream, see: ['changelog', 'ktable', 'interactive-query', 'kafka-streams'], lessons: ['streams'] }),
     T('repartition-topic', B('Repartition topic', 'Repartition topic'),
       B('A topic that Kafka Streams creates when you change the key of the records and then group or join them. A new key does not move a record from its partition, so it writes them there with that key and reads them back: those of one key are together, and one instance adds them up.', 'Un tópico que Kafka Streams crea cuando cambiás la clave de los mensajes y después los agrupás o hacés un join. Una clave nueva no mueve un mensaje de su partición, así que los escribe ahí con esa clave y los vuelve a leer: los de una misma clave quedan juntos, y una sola instancia los suma. En español, «tópico de reparticionado».'),
       B('It costs one more write and one more read of each record. With the key that the records already had, or after filter or mapValues, which do not touch it, there is none.', 'Cuesta una escritura y una lectura más de cada mensaje. Con la clave que los mensajes ya tenían, o después de filter o mapValues, que no la tocan, no hay ninguno.'), { en: ['repartition topic', 'repartition topics'], es: ['repartition topic', 'repartition topics'] },
@@ -1169,7 +1216,13 @@ window.KAFKA_GLOSSARY = (() => {
     T('globalktable', B('GlobalKTable', 'GlobalKTable'),
       B('A table that every instance of the application keeps whole, with all the partitions of its topic. A join with it needs no co-partitioning; in return, it takes more disk and more reading.', 'Una tabla que cada instancia de la aplicación guarda entera, con todas las particiones de su tópico. Un join con ella no necesita co-partitioning; a cambio, ocupa más disco y hay que leer más.'),
       null, same('GlobalKTable'),
-      { see: ['ktable', 'join', 'co-partitioning'], lessons: ['streams-state'] }),
+      { figure: F.globaltable, notes: [
+        [B('How it is created', 'Cómo se crea'), B('In your code, with globalTable(), and always from a topic: a calculation gives a KTable, and never a GlobalKTable.', 'En tu código, con globalTable(), y siempre desde un tópico: un cálculo da una KTable, y nunca una GlobalKTable.'),
+          `GlobalKTable<String, String> customers =
+    builder.globalTable("customers");`],
+        [B('Where its data is', 'Dónde están sus datos'), B('In a state store on the disk of each instance, and each one has the whole table. It has no changelog: to rebuild it, the application reads its topic again.', 'En un state store en el disco de cada instancia, y cada una tiene la tabla entera. No tiene changelog: para rehacerla, la aplicación lee otra vez su tópico.')],
+      ],
+        see: ['ktable', 'fn-global-table', 'join', 'co-partitioning'], lessons: ['streams-state'] }),
     T('interactive-query', B('Interactive query', 'Interactive query'),
       B('A read of a state store from your own code, without an output topic. It is read only, and each instance answers only for the keys of its partitions.', 'Una lectura de un state store desde tu propio código, sin un tópico de salida. Es de solo lectura, y cada instancia contesta solo por las claves de sus particiones. En español, «consulta interactiva».'),
       null, { en: ['interactive query', 'interactive queries'], es: ['interactive query', 'interactive queries'] },

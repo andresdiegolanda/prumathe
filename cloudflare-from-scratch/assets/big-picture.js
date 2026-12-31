@@ -452,7 +452,7 @@
         text(g.term, where);
         text(g.short, where + '.short');
         if (g.more) text(g.more, where + '.more');
-        for (const [k, v] of g.notes || []) { text(k, where + '.notes'); text(v, where + '.notes'); }
+        for (const [k, v, code] of g.notes || []) { text(k, where + '.notes'); text(v, where + '.notes'); if (code !== undefined && typeof code !== 'string') fail(`${where}.notes: the code is not text`); }
         for (const l of langs) {
           const own = g.match?.[l];
           if (!Array.isArray(own) || !own.length) { fail(`${where}: no ${l} words`); continue; }
@@ -543,7 +543,7 @@
     }
     if (D.glossary?.length) {
       h += `<section><h3>${u.glossary}</h3><dl>`;
-      for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.notes || []).map(([k, v]) => ` ${esc(L(k, lang))}: ${esc(L(v, lang))}`).join('')}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
+      for (const g of sortedTerms(D, lang)) h += `<dt id="bp-text-term-${esc(g.id)}">${esc(L(g.term, lang))}</dt><dd>${esc(L(g.short, lang))}${g.more ? ' ' + esc(L(g.more, lang)) : ''}${(g.notes || []).map(([k, v, code]) => ` ${esc(L(k, lang))}: ${esc(L(v, lang))}${code ? ` <code>${esc(code)}</code>` : ''}`).join('')}${(g.lessons || []).length ? ' ' + g.lessons.map(lessonLink).join(', ') : ''}</dd>`;
       h += '</dl></section>';
     }
     return h;
@@ -733,8 +733,8 @@
     const other = D.config.langs.find((l) => l !== lang);
     return other && L(g.term, other).toLowerCase() !== T(g.term).toLowerCase() ? L(g.term, other) : '';
   };
-  // More about a term, each paragraph with its title: where a metric is read, what it is confused with.
-  const notes = (g) => (g.notes ? `<dl class="bp-term-notes">${g.notes.map(([k, v]) => `<dt>${esc(T(k))}</dt><dd>${termed(v, g.id)}</dd>`).join('')}</dl>` : '');
+  // More about a term, each paragraph with its title: where a metric is read, what it is confused with. A paragraph can bring its lines of code.
+  const notes = (g) => (g.notes ? `<dl class="bp-term-notes">${g.notes.map(([k, v, code]) => `<dt>${esc(T(k))}</dt><dd>${termed(v, g.id)}${code ? `<pre><code>${esc(code)}</code></pre>` : ''}</dd>`).join('')}</dl>` : '');
   const figure = (g, small = false) => (g.figure ? `<figure class="bp-figure${small ? ' bp-figure-small' : ''}" role="img" aria-label="${esc(T(g.figure.caption))}">${T(g.figure.svg)}${small ? '' : `<figcaption aria-hidden="true">${esc(T(g.figure.caption))}</figcaption>`}</figure>` : '');
   const LUPAS = D.lupas || {}, IDS_LUPA = Object.keys(LUPAS);
   // The stops whose text names a term, by journey.
