@@ -185,6 +185,11 @@ window.BIG_PICTURE = (() => {
     glossary: window.KAFKA_GLOSSARY,
     config: {
       course: 'KAFKA_COURSE', name: B('Kafka from scratch', 'Kafka desde cero'), langs: ['en', 'es'], themeKey: 'kafka-course-theme', langKey: 'kafka-course-language', home: 'index.html', table: { size: 13, line: 17 },
+      scene: 'streams',
+      scenes: {
+        big: { href: 'big-picture.html', text: B('See it in the big picture of Kafka', 'Verlo en el panorama de Kafka') },
+        streams: { href: 'streams-picture.html', text: B('See it in the big picture of Kafka Streams', 'Verlo en el panorama de Kafka Streams') },
+      },
       items: B('What travels', 'Qué viaja'), item: B('Item', 'Elemento'), held: B('Where it lives', 'Dónde vive'),
     },
     title: B('Kafka Streams, the big picture', 'Panorama de Kafka Streams'),

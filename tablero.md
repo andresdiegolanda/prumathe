@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: un término resalta su pieza en el panorama, y las funciones de Kafka Streams en el glosario (31/12)**: Kafka 2.40.0, kit sin cambios. Cambio mediano. En los dos panoramas, con un enlace de uno al otro, y veintitrés fichas nuevas ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: qué borra la retention (31/12)**: Kafka 2.39.1, kit sin cambios. Cambio chico. También se va el active segment, cuando vencieron todos sus mensajes ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: las métricas en el glosario (30/12)**: Kafka 2.39.0, kit sin cambios. Cambio mediano. JMX y veintinueve fichas, cada una con su dibujo, y el título del panorama a la vista en ventanas medianas ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: la espera en el buffer del productor y el viaje al broker (30/12)**: Kafka 2.38.0, kit sin cambios. Cambio chico. Las dos métricas en la lupa del productor, y las causas en la lección de operaciones ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**

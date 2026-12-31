@@ -6,7 +6,8 @@
    language, its own name among them (a word with a capital letter matches only as written); skip,
    phrases that contain one of those words and mean something else; see, related terms; lessons,
    the lesson that teaches it, by slug; figure, a drawing for the concepts that need one; notes,
-   more paragraphs with a title each, such as where a metric is read.
+   more paragraphs with a title each, such as where a metric is read; at, where each big picture
+   draws it, from the list AT.
    Figures are drawn with the helpers of assets/figures.js, shared with the magnifiers of the big
    picture. Their numbers come from the real partitioner: check.mjs compares them with murmur2.
    Defaults are those of Apache Kafka 4.4 and Spring for Apache Kafka, from their reference
@@ -534,6 +535,194 @@ window.KAFKA_GLOSSARY = (() => {
       ['records-lag-max', '=sink', '=connect-task'], ['connect']),
   ];
 
+  /* Where each term is drawn: in the big picture, big, and in the one of Kafka Streams, streams. Each
+     name is a piece, a part of a piece (piece.part) or an area (area:id), as in the data of each picture.
+     The first picture is the one that draws it best, and the card links to it from the other. A term
+     that no picture draws, such as the schema registry, has no entry. */
+  const AT = {}, lanes = ['orders.p0', 'orders.p1', 'orders.p2'], clients = ['kitchen', 'billing', 'listener'], split = ['kitchen', 'billing', 'groupcoord'];
+  const at = (ids, big, streams, home = 'big') => ids.split(' ').forEach((id) => {
+    AT[id] = Object.fromEntries((home === 'big' ? [['big', big], ['streams', streams]] : [['streams', streams], ['big', big]]).filter(([, l]) => l));
+  });
+  at('event record key value header timestamp schema avro protobuf json-schema schema-id', ['orders.p0.3']);
+  at('topic', ['orders', 'output'], ['area:kafka']);
+  at('partition', lanes, ['orders.p0', 'orders.p1', 'orders.p2', 'repart.p0', 'repart.p1', 'repart.p2']);
+  at('offset log', lanes);
+  at('broker', ['orders', 'followers', 'groupcoord', 'txcoord']);
+  at('cluster advertised-listener acl', ['area:cluster']);
+  at('producer serializer partitioner murmur2 hash modulo batch linger-ms batch-size acks delivery-timeout-ms retriable-error enable-idempotence metric-record-queue-time-avg metric-batch-size-avg metric-records-per-request-avg metric-bufferpool-wait-ratio metric-buffer-available-bytes metric-record-error-rate metric-record-retry-rate metric-produce-throttle-time-avg', ['producer']);
+  at('acknowledgment idempotence producer-id sequence-number metric-request-latency-avg', ['producer', 'orders']);
+  at('consumer deserializer max-poll-interval-ms poll seek auto-offset-reset auto-commit consumer-record metric-records-lag-max metric-records-consumed-rate metric-fetch-latency-avg metric-fetch-rate metric-fetch-throttle-time-avg metric-poll-idle-ratio-avg metric-time-between-poll-avg', clients);
+  at('bootstrap-servers', ['producer', ...clients, 'processor']);
+  at('leader metric-offlinepartitionscount', ['orders']);
+  at('follower metric-underreplicatedpartitions', ['followers']);
+  at('replica replication-factor isr min-insync-replicas metric-underminisrpartitioncount', ['orders', 'followers']);
+  at('high-watermark log-end-offset', ['orders.p0.next', 'orders.p1.next', 'orders.p2.next']);
+  at('log-start-offset', ['orders.p0.0', 'orders.p1.0', 'orders.p2.0']);
+  at('kraft metadata metric-activecontrollercount', ['controllers']);
+  at('segment segment-bytes segment-ms', ['orders.p0']);
+  at('active-segment', ['orders.p0.2', 'orders.p0.3', 'orders.p0.next']);
+  at('retention retention-ms retention-bytes cleanup-policy compaction tombstone delete-retention-ms', ['orders']);
+  at('consumer-group partition-owner group-id', clients, ['area:inst1', 'area:inst2']);
+  at('partition-assignment-strategy rebalance heartbeat heartbeat-interval-ms session-timeout-ms classic-protocol metric-heartbeat-rate metric-commit-latency-avg metric-commit-rate metric-rebalance-rate-per-hour metric-rebalance-latency-avg', split);
+  at('group-coordinator', ['groupcoord']);
+  at('committed-offset consumer-offsets', ['groupcoord.table']);
+  at('lag', ['orders.p0.next', 'orders.p1.next', 'orders.p2.next', 'groupcoord.table']);
+  at('at-most-once at-least-once', ['processor', 'output', 'effects', 'groupcoord']);
+  at('exactly-once transaction', ['processor', 'txcoord', 'output', 'groupcoord']);
+  at('transactional-id fencing', ['processor', 'txcoord']);
+  at('transaction-coordinator transaction-state', ['txcoord']);
+  at('transaction-marker', ['output', 'groupcoord']);
+  at('read-committed last-stable-offset', ['output']);
+  at('dead-letter-topic', ['output'], ['dlq']);
+  at('event-id', ['db', 'orders.p0.3']);
+  at('outbox cdc', ['db', 'relay']);
+  at('kafka-connect connector connect-worker connect-task source smt metric-put-batch-avg-time-ms', ['connect']);
+  at('sink', ['effects']);
+  at('mirrormaker', ['mirror']);
+  at('kafkatemplate', ['springout']);
+  at('kafka-listener ackmode', ['listener']);
+  at('kafka-streams application-id metric-alive-stream-threads metric-process-rate', ['processor', 'store'], ['area:inst1', 'area:inst2'], 'streams');
+  at('processor-api', ['processor'], ['area:inst1', 'area:inst2'], 'streams');
+  at('topology', ['processor'], ['read1', 'join1', 'group1', 'sum1', 'read2', 'join2', 'group2', 'sum2'], 'streams');
+  at('kstream metric-dropped-records-total', ['processor'], ['read1', 'read2'], 'streams');
+  at('ktable', ['store'], ['sum1', 'store1', 'sum2', 'store2'], 'streams');
+  at('state-store', ['store'], ['names1', 'store1', 'names2', 'store2'], 'streams');
+  at('repartition-topic', ['output'], ['repart'], 'streams');
+  at('changelog', ['output'], ['changelog'], 'streams');
+  at('aggregate initializer reduce grace stream-time', ['processor'], ['sum1', 'sum2'], 'streams');
+  at('window', ['processor', 'store'], ['sum1', 'store1', 'sum2', 'store2'], 'streams');
+  at('join', ['processor'], ['join1', 'join2'], 'streams');
+  at('co-partitioning', ['processor']);
+  at('globalktable', ['store'], ['names1', 'names2'], 'streams');
+  at('interactive-query', ['store'], ['api1', 'store1', 'api2', 'store2'], 'streams');
+
+  /* The functions of Kafka Streams: one entry each, all with the same drawing. On the left, the records
+     that come in, with their key and their value; in the middle, the function and what it does here; on
+     the right, what goes out. A record that does not go on is faded. The orders are those of the
+     big picture of Kafka Streams. What each one says is in the Javadoc of Apache Kafka 4.3. */
+  const step = (name, what, ins, outs, caption) => fig((t) => {
+    const say = (v) => (Array.isArray(v) ? t(...v) : v), rows = Math.max(ins.length, outs.length, 2), h = rows * 28;
+    const side = (list, x) => list.map(([k, v, cls = ''], i) => {
+      const y = 18 + (h - list.length * 28) / 2 + i * 28;
+      return box(x, y, 34, 22, [[say(k), 'gl-s gl-m']], cls) + box(x + 34, y, 64, 22, [[say(v), 'gl-s gl-m']], cls);
+    }).join('');
+    const mid = 18 + (h - 6) / 2;
+    return svg(360, h + 20, label(8, 11, t('comes in', 'llega'), 'gl-s gl-b') + label(352, 11, t('goes out', 'sale'), 'gl-s gl-b', 'end') +
+      side(ins, 8) + arrow(109, mid, 126, mid) + box(128, mid - 21, 104, 42, [[name, 'gl-s gl-m gl-b'], [t(...what), 'gl-s']], 'gl-dark') + (outs.length ? arrow(234, mid, 251, mid) + side(outs, 254) : label(303, mid + 4, t('nothing', 'nada'), 'gl-s', 'middle')));
+  }, caption);
+  const FN = [
+    ['fn-stream', 'stream()', ['stream()'],
+      B('The function of Kafka Streams that opens a topic as a KStream: it reads each record and turns its bytes into data that the next functions can use.', 'La función de Kafka Streams que abre un tópico como un KStream: lee cada mensaje y convierte sus bytes en datos que las funciones siguientes pueden usar.'),
+      B('A topology starts with stream(), table() or globalTable(). A record whose bytes it cannot read stops the application by default, unless a handler decides something else.', 'Una topología empieza con stream(), table() o globalTable(). Un mensaje cuyos bytes no puede leer detiene la aplicación por defecto, salvo que un handler decida otra cosa.'),
+      step('stream()', ['bytes into data', 'bytes a datos'], [['6f31', '63 31 …'], ['6f32', '63 32 …']], [['o1', 'c1 100', 'gl-hot'], ['o2', 'c2 50', 'gl-hot']], B('The topic keeps bytes. What comes out is an order with its customer and its amount.', 'El tópico guarda bytes. Lo que sale es un pedido con su cliente y su monto.')),
+      ['kstream', 'topology', 'deserializer'], 'streams', ['read1', 'read2']],
+    ['fn-table', 'table()', ['table()'],
+      B('The function of Kafka Streams that opens a topic as a KTable: of each key it keeps the latest value, in a state store, and a null value deletes the key.', 'La función de Kafka Streams que abre un tópico como una KTable: de cada clave guarda el último valor, en un state store, y un valor null borra la clave.'),
+      B('Each instance keeps only the keys of its partitions. A record with no key is dropped.', 'Cada instancia guarda solo las claves de sus particiones. Un mensaje sin clave se descarta.'),
+      step('table()', ['the latest one', 'el último'], [['c1', 'Ana'], ['c2', 'Beto'], ['c1', 'Eva']], [['c1', 'Eva', 'gl-hot'], ['c2', 'Beto']], B('Eva takes the place of Ana, because both have the key c1.', 'Eva ocupa el lugar de Ana, porque las dos tienen la clave c1.')),
+      ['ktable', 'fn-global-table', 'state-store'], 'streams', null],
+    ['fn-global-table', 'globalTable()', ['globalTable()', 'globalTable'],
+      B('The function of Kafka Streams that opens a topic as a GlobalKTable: every instance reads the whole topic and keeps it on its own disk.', 'La función de Kafka Streams que abre un tópico como una GlobalKTable: cada instancia lee el tópico entero y lo guarda en su propio disco.'),
+      B('A join with it needs no co-partitioning. It has no changelog: the topic itself serves to rebuild it.', 'Un join con ella no necesita co-partitioning. No tiene changelog: para rehacerla alcanza con el mismo tópico.'), null,
+      ['globalktable', 'fn-table', 'join'], 'streams-state', ['names1', 'names2']],
+    ['fn-filter', 'filter()', ['filter()', 'filterNot()', 'filterNot'],
+      B('The function of Kafka Streams that lets a record go on only if it meets a condition. The others are dropped. filterNot() does the opposite.', 'La función de Kafka Streams que deja seguir a un mensaje solo si cumple una condición. Los demás se descartan. filterNot() hace lo contrario.'),
+      B('It does not touch the key and keeps nothing, so it needs neither a repartition topic nor a state store.', 'No toca la clave y no guarda nada, así que no necesita ni repartition topic ni state store.'),
+      step('filter()', ['amount over 60', 'monto mayor a 60'], [['o1', 'c1 100'], ['o2', 'c2 50'], ['o3', 'c1 200']], [['o1', 'c1 100', 'gl-hot'], ['o2', 'c2 50', 'gl-gone'], ['o3', 'c1 200', 'gl-hot']], B('o2 is under the limit and does not go on.', 'o2 no llega al límite y no sigue.')),
+      ['fn-split', 'fn-map-values'], 'streams', null],
+    ['fn-map', 'map()', ['map()'],
+      B('The function of Kafka Streams that makes one new record out of each one, with another key, another value or both.', 'La función de Kafka Streams que arma un mensaje nuevo a partir de cada uno, con otra clave, otro valor o las dos cosas.'),
+      B('Since it may change the key, a group or a join after it goes through a repartition topic. When only the value changes, mapValues() is enough and avoids it.', 'Como puede cambiar la clave, agrupar o hacer un join después pasa por un repartition topic. Si cambia solo el valor, mapValues() alcanza y lo evita.'),
+      step('map()', ['key and value', 'clave y valor'], [['o1', 'c1 100'], ['o2', 'c2 50']], [['c1', '100', 'gl-hot'], ['c2', '50', 'gl-hot']], B('The key was the order and now it is the customer. The value keeps only the amount.', 'La clave era el pedido y ahora es el cliente. En el valor queda solo el monto.')),
+      ['fn-map-values', 'fn-select-key', 'repartition-topic'], 'streams', null],
+    ['fn-map-values', 'mapValues()', ['mapValues()', 'mapValues'],
+      B('The function of Kafka Streams that changes the value of each record and leaves its key as it was. One record comes in, one goes out.', 'La función de Kafka Streams que cambia el valor de cada mensaje y deja su clave como estaba. Entra un mensaje, sale uno.'),
+      B('With the same key, each record is still in its partition, so there is no repartition topic after it. It can read the key, and cannot change it.', 'Con la misma clave, cada mensaje sigue en su partición, así que después no hay repartition topic. Puede leer la clave, y no cambiarla.'),
+      step('mapValues()', ['only the value', 'solo el valor'], [['o1', 'c1 100'], ['o2', 'c2 50']], [['o1', '100', 'gl-hot'], ['o2', '50', 'gl-hot']], B('The keys are the same. Of the value, only the amount is left.', 'Las claves son las mismas. Del valor queda solo el monto.')),
+      ['fn-map', 'fn-flat-map', 'repartition-topic'], 'streams', null],
+    ['fn-flat-map', 'flatMap()', ['flatMap()', 'flatMapValues()', 'flatMapValues'],
+      B('The function of Kafka Streams that makes zero, one or several records out of each one. flatMapValues() does the same without touching the key.', 'La función de Kafka Streams que saca cero, uno o varios mensajes de cada uno. flatMapValues() hace lo mismo sin tocar la clave.'),
+      B('flatMap() may change the key, so a group or a join after it goes through a repartition topic. After flatMapValues() it does not.', 'flatMap() puede cambiar la clave, así que agrupar o hacer un join después pasa por un repartition topic. Después de flatMapValues(), no.'),
+      step('flatMapValues()', ['one per item', 'uno por ítem'], [['o1', ['tea, bun', 'té, pan']], ['o2', ['tea', 'té']]], [['o1', ['tea', 'té'], 'gl-hot'], ['o1', ['bun', 'pan'], 'gl-hot'], ['o2', ['tea', 'té'], 'gl-hot']], B('The order with two items gives two records, both with its key.', 'El pedido con dos ítems da dos mensajes, los dos con su clave.')),
+      ['fn-map', 'fn-map-values'], 'streams', null],
+    ['fn-select-key', 'selectKey()', ['selectKey()', 'selectKey'],
+      B('The function of Kafka Streams that gives each record a new key, often taken out of its value, and leaves the value as it was.', 'La función de Kafka Streams que le pone a cada mensaje una clave nueva, muchas veces sacada de su valor, y deja el valor como estaba.'),
+      B('It does not move the record, which is still in the partition of the old key. The group or the join that comes after moves it, through a repartition topic.', 'No mueve el mensaje, que sigue en la partición de la clave vieja. Lo mueve el agrupamiento o el join que viene después, por un repartition topic.'),
+      step('selectKey()', ['only the key', 'solo la clave'], [['o1', 'c1 100'], ['o2', 'c2 50']], [['c1', 'c1 100', 'gl-hot'], ['c2', 'c2 50', 'gl-hot']], B('The value is the same. The key was the order and now it is the customer.', 'El valor es el mismo. La clave era el pedido y ahora es el cliente.')),
+      ['fn-map', 'fn-group-by', 'repartition-topic'], 'streams', null],
+    ['fn-peek', 'peek()', ['peek()'],
+      B('The function of Kafka Streams that runs an action of yours on each record, such as writing a log, and lets the record go on unchanged.', 'La función de Kafka Streams que ejecuta una acción tuya con cada mensaje, como escribir un log, y lo deja seguir sin cambios.'),
+      B('The action is outside exactly-once: after a failure it may run more than once for the same record. foreach() does the same and ends there.', 'La acción queda afuera del exactly-once: después de una falla se puede ejecutar más de una vez con el mismo mensaje. foreach() hace lo mismo y termina ahí.'),
+      step('peek()', ['writes a log', 'escribe un log'], [['o1', 'c1 100'], ['o2', 'c2 50']], [['o1', 'c1 100'], ['o2', 'c2 50']], B('What goes out is what came in. The log is an effect on the side.', 'Sale lo mismo que llegó. El log es un efecto aparte.')),
+      ['fn-foreach', 'exactly-once'], 'streams', null],
+    ['fn-foreach', 'foreach()', ['foreach()'],
+      B('The function of Kafka Streams that runs an action of yours on each record and ends there: it gives back no stream, so no other function can follow.', 'La función de Kafka Streams que ejecuta una acción tuya con cada mensaje y termina ahí: no devuelve un stream, así que no puede seguir otra función.'),
+      B('The action is outside exactly-once, and may run more than once after a failure. To look at a record and let it go on, there is peek().', 'La acción queda afuera del exactly-once, y se puede ejecutar más de una vez después de una falla. Para mirar un mensaje y dejarlo seguir está peek().'),
+      step('foreach()', ['prints a ticket', 'imprime un ticket'], [['o1', 'c1 100'], ['o2', 'c2 50']], [], B('The records end here. What is left is the effect.', 'Los mensajes terminan acá. Lo que queda es el efecto.')),
+      ['fn-peek', 'fn-to', 'exactly-once'], 'streams', null],
+    ['fn-group-by-key', 'groupByKey()', ['groupByKey()', 'groupByKey'],
+      B('The function of Kafka Streams that groups the records by the key that they already have. It is the step before a count, a reduce or an aggregate.', 'La función de Kafka Streams que agrupa los mensajes por la clave que ya tienen. Es el paso anterior a un count, un reduce o un aggregate.'),
+      B('It adds a repartition topic only when a function before it may have changed the key, such as map() or selectKey(). A record with no key is dropped.', 'Suma un repartition topic solo si una función anterior pudo cambiar la clave, como map() o selectKey(). Un mensaje sin clave se descarta.'),
+      step('groupByKey()', ['by its own key', 'por su clave'], [['o1', 'A'], ['o2', 'B'], ['o1', 'C']], [['o1', 'A, C', 'gl-hot'], ['o2', 'B']], B('The two events of o1 end up in the same group.', 'Los dos eventos de o1 quedan en el mismo grupo.')),
+      ['fn-group-by', 'fn-count', 'repartition-topic'], 'streams', ['group1', 'group2']],
+    ['fn-group-by', 'groupBy()', ['groupBy()', 'groupBy'],
+      B('The function of Kafka Streams that groups the records by a new key, which you choose. It is the same as selectKey() followed by groupByKey().', 'La función de Kafka Streams que agrupa los mensajes por una clave nueva, que elegís vos. Es lo mismo que selectKey() seguido de groupByKey().'),
+      B('It always goes through a repartition topic, because the records of the new key may be in different partitions.', 'Siempre pasa por un repartition topic, porque los mensajes de la clave nueva pueden estar en particiones distintas.'),
+      step('groupBy()', ['by the customer', 'por el cliente'], [['o1', 'c1 100'], ['o2', 'c2 50'], ['o3', 'c1 200']], [['c1', '100, 200', 'gl-hot'], ['c2', '50']], B('The two orders of c1 had different keys. With the customer as the key they are together.', 'Los dos pedidos de c1 tenían claves distintas. Con el cliente como clave quedan juntos.')),
+      ['fn-group-by-key', 'fn-select-key', 'repartition-topic'], 'streams', ['group1', 'repart', 'group2']],
+    ['fn-count', 'count()', ['count()'],
+      B('The function of Kafka Streams that counts the records of each key, after they are grouped. Its result is a KTable, and the number is kept in a state store.', 'La función de Kafka Streams que cuenta los mensajes de cada clave, después de agruparlos. Su resultado es una KTable, y el número se guarda en un state store.'),
+      B('Each record gives a new number, unless the cache joins several changes into one. A record with no key or no value does not count.', 'Cada mensaje da un número nuevo, salvo que el cache junte varios cambios en uno. Un mensaje sin clave o sin valor no cuenta.'),
+      step('count()', ['adds one', 'suma uno'], [['c1', '100'], ['c2', '50'], ['c1', '200']], [['c1', '1'], ['c2', '1'], ['c1', '2', 'gl-hot']], B('The second order of c1 finds the 1 in the state store, and gives 2.', 'El segundo pedido de c1 encuentra el 1 en el state store, y da 2.')),
+      ['fn-group-by-key', 'aggregate', 'reduce', 'state-store'], 'streams', ['sum1', 'store1', 'sum2', 'store2']],
+    ['fn-windowed-by', 'windowedBy()', ['windowedBy()', 'windowedBy'],
+      B('The function of Kafka Streams that splits each group into windows of time, so a count or an aggregate gives one result for each key and each window.', 'La función de Kafka Streams que parte cada grupo en ventanas de tiempo, así un count o un aggregate da un resultado por cada clave y cada ventana.'),
+      B('It goes between the group and the count. The key of the result brings its window too.', 'Va entre el agrupamiento y el conteo. La clave del resultado trae también su ventana.'), 'window',
+      ['window', 'grace', 'fn-suppress'], 'time-windows', ['sum1', 'sum2']],
+    ['fn-suppress', 'suppress()', ['suppress()'],
+      B('The function of Kafka Streams that holds back the updates of a KTable. With untilWindowCloses() it gives a single result for each key and window, once the window has closed.', 'La función de Kafka Streams que retiene las actualizaciones de una KTable. Con untilWindowCloses() da un solo resultado por clave y ventana, cuando la ventana ya cerró.'),
+      B('The window closes by stream time, with its grace period: if no new records arrive, that result does not come out.', 'La ventana cierra según el stream time, con su grace period: si no llegan mensajes nuevos, ese resultado no sale.'),
+      step('suppress()', ['until it closes', 'hasta que cierra'], [['c1', '1'], ['c1', '2'], ['c1', '3']], [['c1', '3', 'gl-hot']], B('The count of a window went through 1, 2 and 3. Only the last number goes out.', 'La cuenta de una ventana pasó por 1, 2 y 3. Sale solo el último número.')),
+      ['window', 'stream-time', 'grace', 'fn-windowed-by'], 'time-windows', null],
+    ['fn-left-join', 'leftJoin()', ['leftJoin()', 'leftJoin', 'outerJoin()', 'outerJoin'],
+      B('A join that loses no record of the left side: the ones with no match go out too, with null in the place of the other one. outerJoin() does it with both sides.', 'Un join que no pierde ningún mensaje del lado izquierdo: los que no encuentran pareja también salen, con null en el lugar del otro. outerJoin() hace eso con los dos lados.'),
+      B('Between two streams, the one with no match goes out when the window of the join closes. outerJoin() exists between two streams or two tables, and not between a stream and a table.', 'Entre dos streams, el que no encontró pareja sale cuando cierra la ventana del join. outerJoin() existe entre dos streams o entre dos tablas, y no entre un stream y una tabla.'),
+      step('leftJoin()', ['c1 is Ana', 'c1 es Ana'], [['o1', 'c1 100'], ['o4', 'c3 70']], [['o1', 'Ana 100', 'gl-hot'], ['o4', 'null 70', 'gl-warn']], B('c3 has no name yet, and its order goes out all the same. With join() it would not go out.', 'c3 todavía no tiene nombre, y su pedido sale igual. Con join() no saldría.')),
+      ['join', 'window', 'co-partitioning'], 'streams-state', ['join1', 'join2']],
+    ['fn-merge', 'merge()', ['merge()'],
+      B('The function of Kafka Streams that puts two streams together into one, with the records of both and no change in any.', 'La función de Kafka Streams que junta dos streams en uno, con los mensajes de los dos y sin cambiar ninguno.'),
+      B('It is not a join: it does not look at the keys nor pair anything. The order holds within each stream, and not between the two.', 'No es un join: no mira las claves ni arma parejas. El orden vale adentro de cada stream, y no entre los dos.'),
+      step('merge()', ['web and shop', 'web y local'], [['o1', ['web', 'web']], ['o2', ['shop', 'local']], ['o3', ['web', 'web']]], [['o1', ['web', 'web'], 'gl-hot'], ['o2', ['shop', 'local'], 'gl-hot'], ['o3', ['web', 'web'], 'gl-hot']], B('The orders of the web and those of the shop were two streams, and now they are one.', 'Los pedidos de la web y los del local eran dos streams, y ahora son uno.')),
+      ['fn-split', 'join'], 'streams', null],
+    ['fn-split', 'split()', ['split()', 'branch()'],
+      B('The function of Kafka Streams that sends each record to one branch out of several: the first one whose condition it meets. Each branch() is a stream of its own.', 'La función de Kafka Streams que manda cada mensaje a una rama entre varias: la primera cuya condición cumple. Cada branch() es un stream aparte.'),
+      B('A record goes to one branch at most. The ones that meet no condition go to defaultBranch(), if there is one.', 'Un mensaje va a una sola rama como máximo. Los que no cumplen ninguna condición van a defaultBranch(), si está.'),
+      step('split()', ['over 60, or not', 'más de 60, o no'], [['o1', '100'], ['o2', '50'], ['o3', '200']], [['o1', '100', 'gl-hot'], ['o3', '200', 'gl-hot'], ['o2', '50']], B('o1 and o3 go to one branch, and o2 to the other. None of them goes to both.', 'o1 y o3 van a una rama, y o2 a la otra. Ninguno va a las dos.')),
+      ['fn-filter', 'fn-merge'], 'streams', null],
+    ['fn-repartition', 'repartition()', ['repartition()'],
+      B('The function of Kafka Streams that sends the stream through a repartition topic because you ask for it: to give it another number of partitions, for example.', 'La función de Kafka Streams que pasa el stream por un repartition topic porque se lo pedís: para darle otra cantidad de particiones, por ejemplo.'),
+      B('groupBy() and the joins do it by themselves when the key has changed.', 'groupBy() y los joins lo hacen solos cuando la clave cambió.'), 'repartition',
+      ['repartition-topic', 'fn-group-by', 'co-partitioning'], 'streams-internals', ['repart']],
+    ['fn-to-stream', 'toStream()', ['toStream()', 'toStream'],
+      B('The function of Kafka Streams that reads a KTable as a stream: each change of the table is one more record. It copies nothing: only the way to read it changes.', 'La función de Kafka Streams que lee una KTable como un stream: cada cambio de la tabla es un mensaje más. No copia nada: cambia solo la forma de leerla.'),
+      B('It goes between a count and to(), since what is written to a topic is a stream.', 'Va entre un count y to(), porque lo que se escribe en un tópico es un stream.'),
+      step('toStream()', ['each change', 'cada cambio'], [['c1', '100'], ['c2', '50'], ['c1', '300']], [['c1', '100', 'gl-hot'], ['c2', '50', 'gl-hot'], ['c1', '300', 'gl-hot']], B('In the table, 300 took the place of 100. In the stream, both are there.', 'En la tabla, 300 ocupó el lugar de 100. En el stream están los dos.')),
+      ['fn-to-table', 'ktable', 'kstream', 'fn-to'], 'streams', ['totals']],
+    ['fn-to-table', 'toTable()', ['toTable()', 'toTable'],
+      B('The function of Kafka Streams that reads a stream as a KTable: each record replaces the one before it with the same key.', 'La función de Kafka Streams que lee un stream como una KTable: cada mensaje reemplaza al anterior de su misma clave.'),
+      B('If the key changed before, it goes through a repartition topic. A record with no key is dropped.', 'Si la clave cambió antes, pasa por un repartition topic. Un mensaje sin clave se descarta.'),
+      step('toTable()', ['the latest one', 'el último'], [['c1', '100'], ['c2', '50'], ['c1', '300']], [['c1', '300', 'gl-hot'], ['c2', '50']], B('Of c1 only 300 is left, which came last.', 'De c1 queda solo 300, que llegó último.')),
+      ['fn-to-stream', 'ktable', 'fn-table'], 'streams', null],
+    ['fn-to', 'to()', ['to()'],
+      B('The function of Kafka Streams that writes the stream to a topic, and ends there.', 'La función de Kafka Streams que escribe el stream en un tópico, y termina ahí.'),
+      B('The topic has to exist before the application starts: Kafka Streams creates only its internal ones.', 'El tópico tiene que existir antes de que arranque la aplicación: Kafka Streams crea solo los internos.'),
+      step('to()', ['data into bytes', 'datos a bytes'], [['o1', 'Ana 100'], ['o2', 'Beto 50']], [['6f31', '41 6e …', 'gl-hot'], ['6f32', '42 65 …', 'gl-hot']], B('What stream() did when reading, to() does the other way round when writing.', 'Lo que hizo stream() al leer, to() lo hace al revés al escribir.')),
+      ['fn-stream', 'fn-to-stream', 'serializer'], 'streams', ['enriched', 'totals']],
+  ].map(([id, name, words, short, more, figure, see, lesson, streams]) => {
+    at(id, ['processor'], streams || ['area:inst1', 'area:inst2'], 'streams');
+    return T(id, B(name, name), short, more, same(...words), { ...(figure ? { figure: typeof figure === 'string' ? F[figure] : figure } : {}), see, lessons: [lesson] });
+  });
+
   return [
     T('event', B('Event', 'Evento'),
       B('A fact that happened, with its identity and context: order 42 was placed. In Kafka an event travels as a record, and nobody changes it afterwards.', 'Un hecho que ocurrió, con su identidad y su contexto: se hizo el pedido 42. En Kafka un evento viaja como un mensaje, y después nadie lo cambia.'),
@@ -937,11 +1126,11 @@ window.KAFKA_GLOSSARY = (() => {
     T('kstream', B('KStream', 'KStream'),
       B('In Kafka Streams, a sequence of events: each record is a new fact, and two records with the same key are two events.', 'En Kafka Streams, una secuencia de eventos: cada mensaje es un hecho nuevo, y dos mensajes con la misma clave son dos eventos.'),
       null, same('KStream'),
-      { figure: F.stream, see: ['ktable', 'kafka-streams'], lessons: ['streams'] }),
+      { figure: F.stream, see: ['ktable', 'kafka-streams', 'fn-stream', 'fn-to-table'], lessons: ['streams'] }),
     T('ktable', B('KTable', 'KTable'),
       B('In Kafka Streams, a table built from a keyed stream: each record updates the row of its key, and a null value deletes it.', 'En Kafka Streams, una tabla armada a partir de un stream con clave: cada mensaje actualiza la fila de su clave, y un valor null la borra.'),
       null, same('KTable'),
-      { figure: F.stream, see: ['kstream', 'compaction', 'state-store'], lessons: ['streams'] }),
+      { figure: F.stream, see: ['kstream', 'compaction', 'state-store', 'fn-table', 'fn-to-stream'], lessons: ['streams'] }),
     T('state-store', B('State store', 'State store'),
       B('The local storage of a Kafka Streams task, on its own disk, for counts, aggregations or joins. Every change also goes to a changelog topic, so a lost store can be rebuilt.', 'El almacenamiento local de una tarea de Kafka Streams, en su propio disco, para conteos, agregaciones o joins. Cada cambio también va a un tópico changelog, así un store perdido se puede reconstruir. En español, «almacén de estado».'),
       null, { en: ['state store', 'state stores', 'store'], es: ['state store', 'state stores', 'store'] },
@@ -957,7 +1146,8 @@ window.KAFKA_GLOSSARY = (() => {
     T('aggregate', B('aggregate', 'aggregate'),
       B('The Kafka Streams step that folds the records of each key into one value, such as a total. It starts from an initializer, and its result can be of another type than the records: text comes in, a number comes out.', 'El paso de Kafka Streams que junta los mensajes de cada clave en un solo valor, como un total. Arranca de un initializer, y su resultado puede ser de otro tipo que los mensajes: entra texto, sale un número. En español, «agregar».'),
       B('count and reduce are shorter versions of it. The values are kept in a state store.', 'count y reduce son versiones más cortas. Los valores se guardan en un state store.'), same('aggregate', 'aggregate()'),
-      { see: ['initializer', 'reduce', 'state-store', 'repartition-topic'], lessons: ['streams-state'] }),
+      { figure: step('aggregate()', ['from 0, adds up', 'desde 0, suma'], [['c1', '100'], ['c2', '50'], ['c1', '200']], [['c1', '100'], ['c2', '50'], ['c1', '300', 'gl-hot']], B('c1 starts at 0 and gets to 100. Its second order takes it to 300.', 'c1 arranca en 0 y llega a 100. Su segundo pedido lo lleva a 300.')),
+        see: ['initializer', 'reduce', 'fn-count', 'fn-group-by-key', 'state-store', 'repartition-topic'], lessons: ['streams-state'] }),
     T('initializer', B('Initializer', 'Initializer'),
       B('The value from which an aggregate starts for a key it had never seen: 0 for a total.', 'El valor desde el que arranca un aggregate para una clave que nunca había visto: 0 para un total. En español, «inicializador».'),
       null, same('initializer'),
@@ -965,11 +1155,13 @@ window.KAFKA_GLOSSARY = (() => {
     T('reduce', B('reduce', 'reduce'),
       B('The Kafka Streams step that joins the values of each key two at a time, and gives back a value of the same type. The first value of a key is where it starts, so it has no initializer.', 'El paso de Kafka Streams que junta de a dos los valores de cada clave, y devuelve un valor del mismo tipo. Arranca del primer valor de la clave, así que no tiene initializer.'),
       null, same('reduce', 'reduce()'),
-      { skip: { en: ['Reduce many records', 'Reduce the lag'], es: ['reduce los rebalances'] }, see: ['aggregate'], lessons: ['streams-state'] }),
+      { skip: { en: ['Reduce many records', 'Reduce the lag'], es: ['reduce los rebalances'] }, figure: step('reduce()', ['two at a time', 'de a dos'], [['c1', '100'], ['c2', '50'], ['c1', '200']], [['c1', '100'], ['c2', '50'], ['c1', '300', 'gl-hot']], B('The first value of c1 is the 100. The second one is joined to it, and gives 300.', 'El primer valor de c1 es el 100. El segundo se junta con él, y da 300.')),
+        see: ['aggregate', 'fn-count', 'fn-group-by-key'], lessons: ['streams-state'] }),
     T('join', B('Join', 'Join'),
       B('The Kafka Streams step that completes the records of one stream with those of a table, or of another stream, by their key: an order with the name of its customer.', 'El paso de Kafka Streams que completa los mensajes de un stream con los de una tabla, o de otro stream, por su clave: un pedido con el nombre de su cliente. En español, «unión».'),
       B('With a table, only a record of the stream triggers it. With another stream, both have to fall inside a window.', 'Con una tabla, lo dispara solo un mensaje del stream. Con otro stream, los dos tienen que caer adentro de una ventana.'), { en: ['join', 'join()'], es: ['join', 'joins', 'join()'] },
-      { skip: { en: ['another team join', 'does not join', 'Join, leave', 'members join', 'Transform, join and aggregate'] }, see: ['co-partitioning', 'globalktable', 'ktable', 'window'], lessons: ['streams-state'] }),
+      { skip: { en: ['another team join', 'does not join', 'Join, leave', 'members join', 'Transform, join and aggregate'] }, figure: step('join()', ['c1 is Ana', 'c1 es Ana'], [['o1', 'c1 100'], ['o4', 'c3 70']], [['o1', 'Ana 100', 'gl-hot'], ['o4', 'c3 70', 'gl-gone']], B('c3 has no name yet, and its order does not go out. With leftJoin() it would.', 'c3 todavía no tiene nombre, y su pedido no sale. Con leftJoin() saldría.')),
+        see: ['fn-left-join', 'co-partitioning', 'globalktable', 'ktable', 'window'], lessons: ['streams-state'] }),
     T('co-partitioning', B('Co-partitioning', 'Co-partitioning'),
       B('Two topics with the same key, the same number of partitions and the same partitioner. So the records of one key are in the same partition number in both, and one task reads them together. A join needs it, unless the table is a GlobalKTable.', 'Dos tópicos con la misma clave, la misma cantidad de particiones y el mismo partitioner. Así los mensajes de una clave están en el mismo número de partición en los dos, y una sola tarea los lee juntos. Un join lo necesita, salvo que la tabla sea una GlobalKTable. En español, «co-particionado».'),
       B('Kafka Streams checks the number of partitions when it starts. It cannot check the partitioner.', 'Kafka Streams revisa la cantidad de particiones cuando arranca. El partitioner no lo puede revisar.'), { en: ['co-partitioning', 'co-partitioned'], es: ['co-partitioning'] },
@@ -1097,6 +1289,12 @@ window.KAFKA_GLOSSARY = (() => {
       B('A rule that allows or denies a principal an operation on a resource, such as reading a topic or writing to it. With authentication, ACLs are what protect the cluster.', 'Una regla que permite o rechaza una operación de un principal sobre un recurso, como leer un tópico o escribir en él. Junto con la autenticación, las ACLs son lo que protege el clúster.'),
       null, same('ACL', 'ACLs'),
       { see: ['cluster'], lessons: ['security'] }),
+    T('processor-api', B('Processor API', 'Processor API'),
+      B('The lower level of Kafka Streams: you write the code that handles each record, with its timestamp, its headers, the state stores and actions that run from time to time.', 'El nivel más bajo de Kafka Streams: escribís vos el código que atiende cada mensaje, con su timestamp, sus headers, los state stores y acciones que se ejecutan cada tanto.'),
+      B('process() puts it into a topology and may change the key. processValues() cannot, so there is no repartition topic after it.', 'process() la mete en una topología y puede cambiar la clave. processValues() no puede, así que después no hay repartition topic.'),
+      same('Processor API', 'process()', 'processValues()'),
+      { see: ['topology', 'state-store', 'kafka-streams'], lessons: ['streams-internals'] }),
+    ...FN,
     ...METRICS,
-  ];
+  ].map((g) => (AT[g.id] ? { ...g, at: AT[g.id] } : g));
 })();

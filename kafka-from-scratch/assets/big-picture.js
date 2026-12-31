@@ -3,7 +3,8 @@
    what it keeps (lanes with their records, a table), and each of those has its card. The scene and the
    journeys come from assets/big-picture-data.js (window.BIG_PICTURE); the lesson titles and
    links, from the course object. An optional glossary turns the words of every text into terms:
-   a summary when pointed at, a card when clicked, and a dialog with all of them. Optional
+   a summary when pointed at, a card when clicked, and a dialog with all of them; a term that says
+   where it is drawn lights its pieces while its card is open. Optional
    magnifiers open a piece and show how it works inside, step by step. Optionally, a stop changes
    what the pieces hold, and a piece or a stop shows the code that it runs. Optionally, a page has
    several scenes: a list on the left goes from one to another, and a card says what each one is for. The page keeps
@@ -40,7 +41,7 @@
       stampText: 'A stamp marks a decision at a piece: green lets it pass, orange stops it, grey only notes.',
       allStops: 'All stops of this journey', journey: 'Journey', textIntro: 'The same picture as text: every journey, stop by stop, and every piece.',
       keys: 'Keyboard', mouse: 'Mouse and touch', current: 'Current stop', visited: 'visited',
-      glossary: 'Glossary', term: 'Term', related: 'Related', appears: 'Where it appears', appearsNone: 'No stop of a journey names it.',
+      glossary: 'Glossary', term: 'Term', drawn: 'In the picture', notDrawn: 'No piece of this picture shows it.', related: 'Related', appears: 'Where it appears', appearsNone: 'No stop of a journey names it.',
       find: 'Find a term', noTerm: 'No term matches.', openCard: 'Its card', termHint: 'Click the word for its card',
       termIntro: 'Every concept that the picture names, with what it means. In the texts of the picture, a word with a dotted underline is here: point at it for a summary, click it for its card.',
       howTerms: 'A word with a dotted underline is in the glossary: point at it, or reach it with Tab, for a summary, and click it for its card. G opens the whole glossary.',
@@ -86,7 +87,7 @@
       stampText: 'Un sello marca una decisión en una pieza: verde deja pasar, naranja frena, gris solo anota.',
       allStops: 'Todas las paradas del recorrido', journey: 'Recorrido', textIntro: 'El mismo panorama en texto: cada recorrido, parada por parada, y cada pieza.',
       keys: 'Teclado', mouse: 'Mouse y pantalla táctil', current: 'Parada actual', visited: 'visitada',
-      glossary: 'Glosario', term: 'Término', related: 'Relacionados', appears: 'Dónde aparece', appearsNone: 'Ninguna parada de un recorrido lo nombra.',
+      glossary: 'Glosario', term: 'Término', drawn: 'En el dibujo', notDrawn: 'Ninguna pieza de este dibujo lo muestra.', related: 'Relacionados', appears: 'Dónde aparece', appearsNone: 'Ninguna parada de un recorrido lo nombra.',
       find: 'Buscá un término', noTerm: 'Ningún término coincide.', openCard: 'Su ficha', termHint: 'Hacé clic en la palabra para ver su ficha',
       termIntro: 'Cada concepto que nombra el panorama, con lo que significa. En los textos del panorama, una palabra subrayada con puntos está acá: pasá el mouse por encima para ver un resumen, o hacé clic para ver su ficha.',
       howTerms: 'Una palabra subrayada con puntos está en el glosario: pasá el mouse por encima, o llegá con Tab, para ver un resumen, y hacé clic para ver su ficha. G abre el glosario entero.',
@@ -229,6 +230,14 @@
     });
     if (n.table?.what) out.push({ id: n.table.id || 'table', card: n.table });
     return out;
+  }
+  /* Where the scene draws a term: its pieces, the parts of a piece and the areas. The glossary names
+     them in at, by scene (D.config.scene), as piece, piece.part or area:id. */
+  function placesOf(D, g) {
+    return (g?.at?.[D.config.scene] || []).map((x) => {
+      const zone = x.startsWith('area:') ? x.slice(5) : null, [node, ...part] = zone ? [] : x.split('.');
+      return { zone, node, part: part.join('.') || null };
+    });
   }
   // The pieces the dot crosses to reach stop k: from the previous stop, through via, to this one.
   function hops(j, k) {
@@ -455,6 +464,14 @@
           }
         }
         for (const x of g.lessons || []) if (!lessons.has(x)) fail(`${where}: unknown lesson ${x}`);
+        // Where it is drawn: scenes that the data knows, and in this one, pieces, parts and areas that exist.
+        if (g.at && D.config.scene) {
+          for (const k of Object.keys(g.at)) if (!D.config.scenes[k] || !g.at[k].length) fail(`${where}: unknown scene ${k}`);
+          for (const q of placesOf(D, g)) {
+            const ok = q.zone ? D.zones.some((z) => z.id === q.zone && z.what) : nodes[q.node] && (!q.part || partsOf(nodes[q.node]).some((p) => p.id === q.part));
+            if (!ok) fail(`${where}: the scene has no ${q.zone || q.node}${q.part ? '.' + q.part : ''}`);
+          }
+        }
         if (g.figure) {
           text(g.figure.caption, where + '.figure caption');
           for (const l of langs) {
@@ -1057,13 +1074,21 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
     const gone = new Set(j ? j.stops.slice(0, S.s + 1).flatMap((s) => (s.gone || []).map((g) => `${s.node}:${g[0]}:${g[1]}`)) : []);
     svg.classList.toggle('bp-active', !!j);
     paintState(j);
-    for (const g of svg.querySelectorAll('.bp-zone-card')) g.classList.toggle('bp-selected', S.view === 'zone' && S.zone === g.dataset.zone);
+    // An open term lights the pieces that draw it. With no journey under way, the rest goes to the shade.
+    const spots = S.view === 'term' ? placesOf(D, GLOSS?.[S.term]) : [];
+    svg.classList.toggle('bp-term-open', spots.length > 0 && !j);
+    for (const g of svg.querySelectorAll('.bp-zone-card')) {
+      g.classList.toggle('bp-selected', S.view === 'zone' && S.zone === g.dataset.zone);
+      g.classList.toggle('bp-term-here', spots.some((q) => q.zone === g.dataset.zone));
+    }
     for (const g of svg.querySelectorAll('.bp-node')) {
       const id = g.dataset.node;
       g.classList.toggle('bp-in', inJourney.has(id));
       g.classList.toggle('bp-visited', visited.has(id));
       g.classList.toggle('bp-current', !!cur && cur.node === id && !S.moving);
       g.classList.toggle('bp-selected', (S.view === 'piece' || S.view === 'part') && S.piece === id);
+      g.classList.toggle('bp-term-here', spots.some((q) => (q.node === id && !q.part)));
+      g.classList.toggle('bp-term-in', spots.some((q) => (q.node === id && q.part) || (q.zone && within(NODES[id].zone, q.zone))));
       for (const lane of g.querySelectorAll('.bp-lane')) {
         const on = !!cur && cur.node === id && cur.lane === Number(lane.dataset.lane);
         lane.classList.toggle('bp-lane-on', on);
@@ -1074,7 +1099,10 @@ ${['call', 'read', 'async', 'admin', 'risk', 'trail'].map((k) => `<marker id="bp
           c.classList.toggle('bp-rec-gone', gone.has(`${id}:${lane.dataset.lane}:${k}`));
         });
       }
-      for (const p of g.querySelectorAll('.bp-part')) p.classList.toggle('bp-selected', S.view === 'part' && S.piece === id && S.part === p.dataset.part);
+      for (const p of g.querySelectorAll('.bp-part')) {
+        p.classList.toggle('bp-selected', S.view === 'part' && S.piece === id && S.part === p.dataset.part);
+        p.classList.toggle('bp-term-here', spots.some((q) => q.node === id && q.part === p.dataset.part));
+      }
       const holds = g.querySelector('.bp-holds'), n = NODES[id];
       holds.innerHTML = S.held && n.holds?.length
         ? n.holds.map((i, k) => `<g class="bp-hold" transform="translate(${n.w - 9 - k * 17} -1)"><circle r="8" class="bp-${ITEMS[i].color}"/><text text-anchor="middle" y="3.6">${esc(ITEMS[i].letter)}</text></g>`).join('')
@@ -1510,12 +1538,13 @@ ${it.lessons?.length ? `<h4>${U.deeper}</h4>${it.lessons.map(lessonLink).join(''
 <h4>${U.carriedIn}</h4>${passList(passes((s) => s.carries?.includes(id)))}</div>`;
   }
 
+  // Whether an area is another one, or is inside it.
+  const within = (zid, id) => zid === id || D.zones.some((x) => x.id === zid && x.parent && within(x.parent, id));
   // An area: what it is, what it does not do, what is inside it and the journeys that cross it.
   function zoneView(id) {
     const U = u(), z = D.zones.find((x) => x.id === id), parent = D.zones.find((x) => x.id === z.parent);
-    const within = (zid) => zid === id || D.zones.some((x) => x.id === zid && x.parent && within(x.parent));
     const inner = D.zones.filter((x) => x.parent === id), pieces = IDS.filter((n) => NODES[n].zone === id);
-    const crossing = D.journeys.map((j, i) => ({ j, i })).filter(({ j }) => j.stops.some((s) => within(NODES[s.node].zone)));
+    const crossing = D.journeys.map((j, i) => ({ j, i })).filter(({ j }) => j.stops.some((s) => within(NODES[s.node].zone, id)));
     return `${panelHead(U.zone, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-${z.tone || 'plain'}" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"${z.parent ? ' stroke-dasharray="3 2"' : ''}/></svg><div><h3>${esc(T(z.label))}</h3>${z.note ? `<p>${esc(T(z.note))}</p>` : ''}${parent ? (parent.what ? `<button type="button" class="bp-zone-link" data-zone="${esc(parent.id)}">${esc(T(parent.label))}</button>` : `<small>${esc(T(parent.label))}</small>`) : ''}</div></div>
 ${z.is ? `<h4>${U.is}</h4><p>${termed(z.is)}</p>` : ''}<h4>${z.is ? U.use : U.what}</h4><p>${termed(z.what)}</p>
@@ -1525,7 +1554,19 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
 <h4>${U.zoneJourneys}</h4>${crossing.length ? `<ol class="bp-journeys">${crossing.map(({ j, i }) => `<li><button type="button" data-journey="${i}"><span class="bp-jletter">${esc(j.id)}</span><span><strong>${esc(T(j.title))}</strong><small>${esc(T(j.summary))}</small></span></button></li>`).join('')}</ol>` : `<p class="bp-muted">${U.noneCross}</p>`}</div>`;
   }
 
-  // A term: what it means, its figure, the terms around it, the lesson that teaches it and the
+  // Where a term is drawn: its pieces in this scene, and the scene that draws it best when it is another one.
+  function drawnIn(g) {
+    if (!D.config.scene) return '';
+    const U = u(), best = Object.keys(g.at || {})[0], named = new Set();
+    // Two pieces with the same name, one in each copy of a program, are named once.
+    const nameOf = (q) => T(q.zone ? D.zones.find((z) => z.id === q.zone).label : q.part ? partsOf(NODES[q.node]).find((p) => p.id === q.part).card.label : NODES[q.node].label);
+    const here = placesOf(D, g).filter((q) => !named.has(nameOf(q)) && named.add(nameOf(q)));
+    const chips = here.map((q) => (q.zone ? `<button type="button" class="bp-chip bp-chip-zone" data-zone="${esc(q.zone)}">${esc(nameOf(q))}</button>`
+      : q.part ? partChip(q.node, partsOf(NODES[q.node]).find((p) => p.id === q.part)) : `<button type="button" class="bp-chip" data-piece="${esc(q.node)}">${esc(nameOf(q))}</button>`)).join('');
+    return `<h4>${U.drawn}</h4>${chips ? `<div class="bp-chips">${chips}</div>` : `<p class="bp-muted">${U.notDrawn}</p>`}${best && best !== D.config.scene ? linkView({ ...D.config.scenes[best], query: 'term=' + g.id }) : ''}`;
+  }
+
+  // A term: what it means, where it is drawn, its figure, the terms around it, the lesson that teaches it and the
   // stops that name it, by journey.
   function termView(id) {
     const U = u(), g = GLOSS[id], other = aka(g);
@@ -1533,7 +1574,7 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     return `${panelHead(U.term, true)}<div class="bp-panel-body">
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-plain" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-doc"/></svg><div><h3>${esc(T(g.term))}</h3>${other ? `<p lang="${D.config.langs.find((l) => l !== lang)}">${esc(other)}</p>` : ''}<button type="button" class="bp-zone-link" data-act="glossary">${U.glossary}</button></div></div>
 <p class="bp-term-short">${termed(g.short, id)}</p>${g.more ? `<p>${termed(g.more, id)}</p>` : ''}
-${figure(g)}${notes(g)}
+${drawnIn(g)}${figure(g)}${notes(g)}
 ${g.see?.length ? `<h4>${U.related}</h4><div class="bp-chips">${g.see.map((r) => `<button type="button" class="bp-chip" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join('')}</div>` : ''}
 ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.appears}</h4>${where.length ? `<ul class="bp-term-where">${where.map(({ j, ji, ks }) => `<li><span><b>${esc(j.id)}</b> ${esc(T(j.title))}</span><span class="bp-term-stops">${ks.map((k) => `<button type="button" class="bp-stopchip" data-goto="${ji}:${k}" aria-label="${esc(j.id)} · ${U.stop} ${k + 1}">${k + 1}</button>`).join('')}</span></li>`).join('')}</ul>` : `<p class="bp-muted">${U.appearsNone}</p>`}</div>`;
@@ -1622,8 +1663,16 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     S.view = 'term';
     S.term = id;
     update({ bubble: !!journey() });
+    showSpots();
     panel.querySelector('h3')?.setAttribute('tabindex', '-1');
     panel.querySelector('h3')?.focus({ preventScroll: true });
+  }
+
+  // With the scene moved or enlarged, the pieces of a term may be out of sight: then the whole scene comes back.
+  function showSpots() {
+    const spots = placesOf(D, GLOSS[S.term]).map((q) => (q.zone ? D.zones.find((z) => z.id === q.zone) : NODES[q.node]));
+    const c = S.cam, seen = (r) => r.x + r.w / 2 > c.x && r.x + r.w / 2 < c.x + c.w && r.y + r.h / 2 > c.y && r.y + r.h / 2 < c.y + c.h;
+    if (spots.length && c && !S.fitted && !(S.follow && journey()) && !spots.every(seen)) { S.fitted = true; moveCam(fitCam()); }
   }
 
   function renderPlayer() {

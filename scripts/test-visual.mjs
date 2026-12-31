@@ -4,7 +4,7 @@
    another, every zone label inside its zone and clear of the pieces, and what a piece shows
    inside (rows, cells, tables) with every text in its own frame and clear of the name of the
    piece. A big picture with a glossary also opens it: every text of every figure inside its box
-   and its drawing, and the summary of a term, under the mouse, inside the window and clear of
+   and its drawing, the pieces that a term lights, and the summary of a term, under the mouse, inside the window and clear of
    its word. A big picture with magnifiers opens each one and walks its steps: every text of
    every drawing inside its box and its drawing, and the box inside the scene and clear of the
    piece it magnifies, once the camera is still. In one lesson of each course, with an empty
@@ -186,6 +186,22 @@ const measureGlossary = async () => {
   }
   document.querySelector('.bp-dialog').close();
   return { problems: [...new Set(problems)], terms: entries.length, figures };
+};
+
+// A term that says where the scene draws it lights those pieces, those parts and those areas, and nothing else, while its card is open.
+const litTerms = () => {
+  const D = window.BIG_PICTURE, scene = D.config.scene, problems = [];
+  if (!scene) return problems;
+  const svg = document.querySelector('.bp-svg'), panel = document.querySelector('.bp-panel');
+  const open = (id) => { const b = document.createElement('button'); b.dataset.term = id; panel.append(b); b.click(); };
+  const at = (e) => (e.dataset.zone ? 'area:' + e.dataset.zone : e.dataset.part ? e.closest('.bp-node').dataset.node + '.' + e.dataset.part : e.dataset.node);
+  for (const g of D.glossary) {
+    open(g.id);
+    const want = [...new Set(g.at?.[scene] || [])].sort().join(' '), lit = [...new Set([...svg.querySelectorAll('.bp-term-here')].map(at))].sort().join(' ');
+    if (want !== lit) problems.push(`term ${g.id}: it lights "${lit}" and not "${want}"`);
+    if (svg.classList.contains('bp-term-open') !== !!want) problems.push(`term ${g.id}: the rest of the scene`);
+  }
+  return problems;
 };
 
 // Runs in the page: every magnifier of a big picture, opened from its badge and walked step by step.
@@ -609,6 +625,7 @@ try {
             await page.mouse.move(0, 0);
             await new Promise((r) => setTimeout(r, 300));
           }
+          found.problems.push(...(await page.evaluate(litTerms)));
         }
         if (rendered && big && SCENE.includes(cfg) && (await page.$('.bp-lupa-badge'))) {
           lupas = await page.evaluate(measureLupas);

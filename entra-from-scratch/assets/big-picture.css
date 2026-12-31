@@ -582,6 +582,32 @@ html[data-theme='reading'] body {
   stroke-opacity: 1;
   animation: none;
 }
+/* The pieces that draw the term whose card is open, and the rest in the shade. */
+.bp-term-open .bp-node:not(.bp-term-here):not(.bp-term-in) {
+  opacity: 0.3;
+}
+.bp-term-open .bp-edge[data-edge] path {
+  opacity: 0.2;
+}
+.bp-active .bp-node.bp-term-here,
+.bp-active .bp-node.bp-term-in {
+  opacity: 1;
+}
+.bp-node.bp-term-here .bp-box {
+  stroke: var(--green);
+  stroke-width: 3;
+}
+.bp-node.bp-term-here .bp-halo {
+  stroke: var(--green);
+  stroke-width: 6;
+  stroke-opacity: 0.3;
+  animation: none;
+}
+.bp-zone-card.bp-term-here > rect,
+.bp-part.bp-term-here > rect {
+  stroke: var(--green);
+  stroke-width: 3;
+}
 @keyframes bp-pulse {
   50% {
     stroke-opacity: 0.1;

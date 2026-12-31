@@ -4,6 +4,12 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ## [2026-12-31]
 
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.40.0, kit sin cambios: en los dos panoramas, un término del glosario resalta las piezas que lo dibujan mientras su ficha está abierta, y lleva al otro panorama si ahí se ve mejor. El glosario suma las funciones de Kafka Streams, como `mapValues()` y `peek()`, cada una con su dibujo. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma, todo opcional, los lugares de cada término; en los otros siete cursos no cambia nada a la vista. [`scripts/test-visual.mjs`](scripts/test-visual.mjs) compara lo que se resalta con lo que dice el glosario.
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): en un panorama, un término del glosario dice dónde está dibujado.
+
 ### Corregido
 
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.39.1, kit sin cambios: la retention también borra el active segment cuando vencieron todos sus mensajes, y el curso decía que nunca. Lo dicen bien la lección, su modelo, la lupa de la partición en disco, el panorama, el glosario y el tercer póster. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).

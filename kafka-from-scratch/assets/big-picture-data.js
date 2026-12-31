@@ -62,6 +62,12 @@ window.BIG_PICTURE = (() => {
       course: 'KAFKA_COURSE',
       name: B('Kafka from scratch', 'Kafka desde cero'),
       langs: ['en', 'es'],
+      // The pictures that draw the terms of the glossary, and which one this is.
+      scene: 'big',
+      scenes: {
+        big: { href: 'big-picture.html', text: B('See it in the big picture of Kafka', 'Verlo en el panorama de Kafka') },
+        streams: { href: 'streams-picture.html', text: B('See it in the big picture of Kafka Streams', 'Verlo en el panorama de Kafka Streams') },
+      },
       themeKey: 'kafka-course-theme',
       langKey: 'kafka-course-language',
       home: 'index.html',
