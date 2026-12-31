@@ -682,7 +682,7 @@ window.KAFKA_MODELS = (() => {
       return `<g class="selectable" tabindex="0" role="button" aria-label="${title}" data-node="${id}"><rect x="${x}" y="134" width="${w}" height="53" rx="8" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/></g>` + k.txt(x, 122, title, 12, color, 'start', 'font-weight="650"');
     };
     s += seg(36, 209, expired ? t('closed segment: deleted', 'segment cerrado: borrado') : t('closed segment', 'segment cerrado'), 'closed', t('Full or old enough, so it was rolled: retention may delete it, whole.', 'Lleno o con la edad suficiente, así que se cerró: la retention lo puede borrar, entero.'), expired ? C.red : C.muted);
-    s += seg(243, 280, t('active segment', 'active segment'), 'active', t('Where new records are appended. Retention never deletes it.', 'Donde se agregan los mensajes nuevos. La retention nunca lo borra.'), C.green);
+    s += seg(243, 280, t('active segment', 'active segment'), 'active', t('Where new records are appended. Retention deletes it only when all its records have expired.', 'Donde se agregan los mensajes nuevos. La retention lo borra solo cuando vencieron todos sus mensajes.'), C.green);
     const start = expired ? 3 : 0;
     s += k.marker(at(start), 200, `${t('log start', 'inicio del log')} ${start}`, C.blue);
     if (step === 1) s += k.marker(at(1), 246, t('slow group: 1', 'grupo lento: 1'), C.purple);

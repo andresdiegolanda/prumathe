@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.39.1, 31 December 2026 / 2.39.1, 31 de diciembre de 2026
+
+**What changes.** A correction on retention. The course said that it deletes only closed segments and never the active one. It deletes a segment when its newest record is past `retention.ms`, and that includes the active one: when all its records have expired, the broker opens an empty segment and deletes the old one. In a topic that receives data the active segment always has a recent record, so it is the last to go. The lesson on retention and its model, the magnifier of the partition on disk, a stop of the big picture, four cards of the glossary and the third poster, in both languages, say it like this now. Compaction is as it was: it never touches the active segment. The kit does not change.
+
+**Checked.** In the source code of Apache Kafka 4.3, `UnifiedLog`: which segments can be deleted, and the new one that is opened when all of them can. On a separate broker of Kafka 4.4.0: a topic with `retention.ms` of 20 seconds, the default `segment.ms` and `segment.bytes`, and three records in its only segment; when they expired, the earliest offset went from 0 to 3 and the file of the log from `00000000000000000000.log` to `00000000000000000003.log`. The poster that changed was read on its page in both languages. `npm run check` passes.
+
+**Not run.** The Docker suites, since neither the kit nor any command changed.
+
+**Qué cambia.** Una corrección sobre la retention. El curso decía que borra solo segments cerrados y nunca el activo. Borra un segment cuando su mensaje más nuevo pasó `retention.ms`, y eso incluye al activo: cuando vencieron todos sus mensajes, el broker abre un segment vacío y borra el viejo. En un tópico que recibe datos, el active segment siempre tiene un mensaje reciente, así que es el último en irse. La lección de retention y su modelo, la lupa de la partición en disco, una parada del panorama, cuatro fichas del glosario y el tercer póster, en los dos idiomas, ahora lo dicen así. La compaction queda como estaba: nunca toca el active segment. El kit no cambia.
+
+**Controlado.** En el código fuente de Apache Kafka 4.3, `UnifiedLog`: qué segments se pueden borrar, y el nuevo que se abre cuando se pueden borrar todos. En un broker aparte de Kafka 4.4.0: un tópico con `retention.ms` de 20 segundos, `segment.ms` y `segment.bytes` por defecto, y tres mensajes en su único segment; cuando vencieron, el offset más viejo pasó de 0 a 3 y el archivo del log, de `00000000000000000000.log` a `00000000000000000003.log`. El póster que cambió se leyó en su página en los dos idiomas. `npm run check` pasa.
+
+**No ejecutado.** Las suites de Docker, porque no cambió ni el kit ni ningún comando.
+
 ## 2.39.0, 30 December 2026 / 2.39.0, 30 de diciembre de 2026
 
 **What changes.** The glossary gains thirty terms: JMX, and twenty-nine cards for the thirty-one metrics that the course names or that are read next to them, of the producer, the consumer, the brokers, the controllers, Kafka Streams and Kafka Connect. Each card says what the metric measures, what it means that it goes up or down, where it is read and what it is confused with, and has a drawing: the stretch that it looks at, and its line on a good day and with a problem, with numbers that the drawing calls an example. A term may now have notes, paragraphs with a title of their own. The lesson on schemas tells the check of the registry from a test with bytes saved from an old version. In a window of about 1100 px, the buttons of the big picture no longer cover its title, in all the courses. The kit does not change.

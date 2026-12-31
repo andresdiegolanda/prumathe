@@ -2,6 +2,12 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2026-12-31]
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.39.1, kit sin cambios: la retention también borra el active segment cuando vencieron todos sus mensajes, y el curso decía que nunca. Lo dicen bien la lección, su modelo, la lupa de la partición en disco, el panorama, el glosario y el tercer póster. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+
 ## [2026-12-30]
 
 ### Agregado

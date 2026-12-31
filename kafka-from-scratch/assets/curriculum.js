@@ -2350,8 +2350,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['closed', 'active'], at: 'closed' },
           ),
           M(
-            'Retention looks only at closed segments, by time, retention.ms, or by size, retention.bytes, which counts per partition. It deletes whole segments, not single records.',
-            'La retention mira solo segments cerrados, por tiempo, retention.ms, o por tamaño, retention.bytes, que cuenta por partición. Borra segments enteros, no mensajes sueltos.',
+            'Retention goes by time, retention.ms, or by size, retention.bytes, which counts per partition. It deletes whole segments, not single records: by time, when the newest record of the segment expires. The active one keeps getting new records, so it is the last to go.',
+            'La retention va por tiempo, retention.ms, o por tamaño, retention.bytes, que cuenta por partición. Borra segments enteros, no mensajes sueltos: por tiempo, cuando vence el mensaje más nuevo del segment. El activo sigue recibiendo mensajes, así que es el último en irse.',
             { mark: ['closed'], at: 'closed' },
           ),
         ],
@@ -7660,5 +7660,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.39.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.39.1', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

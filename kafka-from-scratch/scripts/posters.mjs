@@ -127,7 +127,7 @@ const ES = {
   active: "activo",
   "7 days": "7 días",
   "−1: no limit": "−1: sin límite",
-  "Only **closed** segments are deleted": "Solo se borran segments **cerrados**",
+  "It goes when its **newest** record expires": "Se va cuando vence su mensaje **más nuevo**",
   "deletes the key,": "borra la clave,",
   "gone after 1 day": "se va en 1 día",
   "Offsets do not change: there are gaps": "Los offsets no cambian: quedan huecos",
@@ -429,7 +429,7 @@ function draw() {
     s += R(12, 220, 280, 142, C.white, { r: 8, s: C.fail, sw: 2 }) + T(24, 240, '`cleanup.policy=delete`', 15, C.fail, { w: 700, max: 260 }) + T(24, 254, 'the default: whole old segments go', 11.5, C.ink, { max: 262 });
     [['segment 1', 1], ['segment 2', 1], ['active', 0]].forEach(([n, g], i) => { s += R(24 + i * 87, 262, 82, 30, g && !i ? L.fail : i === 2 ? C.store : L.store, { r: 3, s: i ? C.store : C.fail, sw: 1.6 }) + T(65 + i * 87, 281, n, 12, i === 2 ? C.white : C.ink, { a: 'middle', w: 700 }); });
     s += cross(65, 277, 11, 3.4);
-    s += T(24, 312, '`retention.ms`', 11.5) + T(280, 312, '7 days', 13, C.fail, { a: 'end', w: 700 }) + T(24, 328, '`retention.bytes`', 11.5) + T(280, 328, '−1: no limit', 13, C.fail, { a: 'end', w: 700 }) + T(24, 344, '`segment.bytes`', 11.5) + T(280, 344, '1 GiB', 13, C.fail, { a: 'end', w: 700 }) + T(24, 357, 'Only **closed** segments are deleted', 11, C.ink, { max: 262 });
+    s += T(24, 312, '`retention.ms`', 11.5) + T(280, 312, '7 days', 13, C.fail, { a: 'end', w: 700 }) + T(24, 328, '`retention.bytes`', 11.5) + T(280, 328, '−1: no limit', 13, C.fail, { a: 'end', w: 700 }) + T(24, 344, '`segment.bytes`', 11.5) + T(280, 344, '1 GiB', 13, C.fail, { a: 'end', w: 700 }) + T(24, 357, 'It goes when its **newest** record expires', 11, C.ink, { max: 262 });
     s += R(302, 220, 280, 142, C.white, { r: 8, s: C.coord, sw: 2 }) + T(314, 240, '`cleanup.policy=compact`', 15, C.coord, { w: 700, max: 260 }) + T(314, 254, 'in closed segments: the latest of each key¦en los segments cerrados: lo último por clave', 11.2, C.ink, { max: 262 });
     const before = [['A 1', 0], ['B 1', 0], ['A 2', 1], ['C 1', 1], ['B ∅', 2]];
     before.forEach(([k, m], i) => { s += cell(314 + i * 52, 262, 48, 24, k, m === 1 ? C.store : m === 2 ? C.ink : '#C5CBD8', m ? C.white : C.ink, 14); if (!m) s += cross(338 + i * 52, 274, 8, 2.6); });
@@ -445,7 +445,7 @@ function draw() {
     mark('log-delete', 12, 220, 280, 142, 'Retention: delete¦Retención: delete');
     mark('log-segments', 18, 244, 268, 52, 'Whole segments go¦Se van segmentos enteros');
     mark('log-retention', 18, 301, 268, 31, 'Time and size¦Tiempo y tamaño');
-    mark('log-closed', 18, 346.5, 268, 14, 'Only closed segments¦Solo los segmentos cerrados');
+    mark('log-closed', 18, 346.5, 268, 14, 'What makes a segment go¦Qué hace que se vaya un segmento');
     mark('log-compact', 302, 220, 280, 142, 'Compaction¦La compactación');
     mark('log-tombstone', 310, 293, 104, 40, 'The tombstone¦El tombstone');
     mark('log-gaps', 310, 334, 268, 14, 'Offsets do not change¦Los offsets no cambian');
