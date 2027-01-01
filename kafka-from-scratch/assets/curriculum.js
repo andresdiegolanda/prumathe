@@ -214,14 +214,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Make the experiment repeatable', 'Hacé que el experimento se pueda repetir'),
         [
           M(
-            'The three nodes run Kafka 4.4.0 and are brokers and controllers at once: they copy partitions among themselves and agree on the metadata of the cluster.',
-            'Los tres nodos corren Kafka 4.4.0 y son brokers y controladores a la vez: se copian particiones entre ellos y se ponen de acuerdo en los metadatos del clúster.',
+            'The three nodes run Kafka 4.4.0 and are brokers and controllers at once: they copy partitions among themselves and agree on the metadata of the cluster. Two of three make a majority, so one can fail.',
+            'Los tres nodos corren Kafka 4.4.0 y son brokers y controladores a la vez: se copian particiones entre ellos y se ponen de acuerdo en los metadatos del clúster. Dos de tres hacen mayoría, así que puede caer uno.',
             { go: [B('copy', 'copia'), 'node0', 'node2', 'blue'], mark: ['node1'] },
           ),
           M(
             'Combining both roles keeps the lab small; in production the controllers usually run apart.',
             'Juntar los dos roles achica el laboratorio; en producción los controladores suelen correr aparte.',
             { mark: ['node0', 'node1', 'node2'], at: 'node2' },
+          ),
+          M(
+            'The metadata is a log too, __cluster_metadata: which topics and partitions there are, who leads each one, the configurations, the permissions (ACLs) and the quotas. Your records are not in it, and neither are the offsets of the consumer groups, which are in the topic __consumer_offsets.',
+            'Los metadatos también son un log, __cluster_metadata: qué tópicos y particiones hay, quién lidera cada una, las configuraciones, los permisos (ACLs) y las cuotas. Ahí no están tus mensajes, ni los offsets de los consumer groups, que están en el tópico __consumer_offsets.',
+            { mark: ['node0', 'node1', 'node2'], at: 'node0' },
           ),
           M(
             'Each node writes to its own named volume, so stopping the lab erases nothing. Every sample in it is fictional.',
@@ -376,8 +381,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['p0'], at: [450, 145] },
           ),
           M(
-            'The kitchen, already at offset 4, reads the same history at another speed. Consuming and deleting are separate decisions.',
-            'La cocina, que ya está en el offset 4, lee la misma historia a otra velocidad. Consumir y borrar son decisiones distintas.',
+            'The kitchen, already at offset 4, reads the same history at another speed. Consuming and deleting are separate decisions: a record goes by age, by size or by key, as its topic says, and never because someone has read it.',
+            'La cocina, que ya está en el offset 4, lee la misma historia a otra velocidad. Consumir y borrar son decisiones distintas: un mensaje se va por edad, por tamaño o por clave, como diga su tópico, y nunca porque alguien lo leyó.',
             { go: [B('kitchen', 'cocina'), [517.5, 198], [586.5, 198], 'purple'] },
           ),
         ],
@@ -663,8 +668,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('in parallel', 'en paralelo'), 'cafe', 'broker1'] },
           ),
           M(
-            'But each partition is also files, metadata, and replicas to copy and to recover after a failure: more partitions mean more of all that.',
-            'Pero cada partición también son archivos, metadatos, y réplicas que copiar y recuperar después de una falla: más particiones son más de todo eso.',
+            'But each partition is also files, metadata, and replicas to copy and to recover after a failure: more partitions mean more of all that, and more time when their leaders change. Choose them for the members that will read at once, with some room to grow, and not thousands just in case.',
+            'Pero cada partición también son archivos, metadatos, y réplicas que copiar y recuperar después de una falla: más particiones son más de todo eso, y más tiempo cuando cambian sus líderes. Elegilas según los miembros que van a leer a la vez, con algo de margen, y no miles por las dudas.',
             { mark: ['lane0', 'lane1', 'lane2'], at: [380, 440] },
           ),
         ],
@@ -918,8 +923,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['E3', 'send', [329, 167]], add: [['card', 309, 152, 40, 30, 'E3', '', 'orange']] },
           ),
           M(
-            'The buffer has a limit, buffer.memory: when it is full, send() blocks for up to max.block.ms and then fails.',
-            'El buffer tiene un límite, buffer.memory: cuando se llena, send() se bloquea hasta max.block.ms y después falla.',
+            'The buffer has a limit, buffer.memory: when it is full, send() blocks for up to max.block.ms and then fails with a TimeoutException.',
+            'El buffer tiene un límite, buffer.memory: cuando se llena, send() se bloquea hasta max.block.ms y después falla con una TimeoutException.',
             { mark: ['batch', 'batch1', 'send'], at: 'batch' },
           ),
           M(
@@ -949,8 +954,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('compressed', 'comprimido'), 'batch', 'broker'] },
           ),
           M(
-            'A fuller batch compresses better, but waiting to fill it adds latency. Move the slider: fewer requests, longer waits. Measure with your own events and a latency target.',
-            'Un batch más lleno comprime mejor, pero esperar a llenarlo suma latencia. Mové el control: menos pedidos, más espera. Medí con tus eventos y una meta de latencia.',
+            'A fuller batch, with a higher batch.size and linger.ms, compresses better, but waiting to fill it adds latency. Move the slider: fewer requests, longer waits. Measure with your own events and a latency target.',
+            'Un batch más lleno, con batch.size y linger.ms más altos, comprime mejor, pero esperar a llenarlo suma latencia. Mové el control: menos pedidos, más espera. Medí con tus eventos y una meta de latencia.',
             { mark: ['batch', 'batch1'], at: [380, 410] },
           ),
           M(
@@ -1065,8 +1070,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Configure once, share it', 'Configuralo una vez y compartilo'),
         [
           M(
-            'The application creates one KafkaProducer, with bootstrap.servers, key.serializer and value.serializer.',
-            'La aplicación crea un KafkaProducer, con bootstrap.servers, key.serializer y value.serializer.',
+            'The application creates one KafkaProducer. Three settings are required: bootstrap.servers, key.serializer and value.serializer. They have no default, and without one of them it fails with a ConfigException. The rest has one, such as acks=all.',
+            'La aplicación crea un KafkaProducer. Hay tres configuraciones obligatorias: bootstrap.servers, key.serializer y value.serializer. No tienen valor por defecto, y si falta una falla con una ConfigException. Las demás tienen uno, como acks=all.',
             { mark: ['producer'], at: 'producer' },
           ),
           M(
@@ -1075,8 +1080,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['order-42', 'record', 'producer'] },
           ),
           M(
-            'The producer is thread safe: every thread of the application shares that one instance, which is usually faster than several producers.',
-            'El productor es seguro entre hilos: todos los hilos de la aplicación comparten esa única instancia, que suele ser más rápido que varios productores.',
+            'The producer is thread safe, and the consumer is not: every thread of the application shares that one instance, which is usually faster than several producers.',
+            'El productor es seguro entre hilos, y el consumidor no: todos los hilos de la aplicación comparten esa única instancia, que suele ser más rápido que varios productores.',
             { go: [B('thread 2', 'hilo 2'), 'thread2', 'producer'], mark: ['thread1', 'thread2'] },
           ),
         ],
@@ -1086,8 +1091,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Three ways to send', 'Tres formas de enviar'),
         [
           M(
-            'send() puts the record in the buffer and returns a Future at once. Code that ignores it never learns of a failure.',
-            'send() deja el mensaje en el buffer y devuelve un Future enseguida. El código que lo ignora nunca se entera de una falla.',
+            'send() puts the record in the buffer and returns a Future at once. Code that ignores it never learns of a failure. If it knows nothing of the topic, for example because it does not exist, send() waits first: up to max.block.ms, 60 seconds by default, and then a TimeoutException.',
+            'send() deja el mensaje en el buffer y devuelve un Future enseguida. El código que lo ignora nunca se entera de una falla. Si no sabe nada del tópico, por ejemplo porque no existe, send() espera antes: hasta max.block.ms, 60 segundos por defecto, y después una TimeoutException.',
             { go: ['order-42', 'producer', 'buffer'], mark: ['future'] },
           ),
           M(
@@ -1112,8 +1117,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['P0 · offset 7', 'broker', 'meta', 'green'] },
           ),
           M(
-            'On failure it is an exception, for the Future or the callback to handle.',
-            'Si falla, es una excepción, que tienen que manejar el Future o el callback.',
+            'On failure it is an exception, for the Future or the callback to handle. If the brokers do not answer within delivery.timeout.ms, 2 minutes by default, it is a TimeoutException.',
+            'Si falla, es una excepción, que tienen que manejar el Future o el callback. Si los brokers no contestan dentro de delivery.timeout.ms, 2 minutos por defecto, es una TimeoutException.',
             { go: [B('exception', 'excepción'), 'broker', 'callback', 'red'] },
           ),
           M(
@@ -1128,8 +1133,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Before the record leaves', 'Antes de que salga el mensaje'),
         [
           M(
-            'send() does several things before the record leaves. First come the interceptors, the classes in interceptor.classes: each one gets the record, and can return it with one more header. That way forty services add a header and nobody touches the code that sends.',
-            'send() hace varias cosas antes de que salga el mensaje. Primero van los interceptors, las clases de interceptor.classes: cada uno recibe el mensaje, y lo puede devolver con un header más. Así cuarenta servicios suman un header y nadie toca el código que envía.',
+            'send() does several things before the record leaves. First come the interceptors, the classes in interceptor.classes that implement ProducerInterceptor: each one gets the record, and can return it with one more header. That way forty services add a header and nobody touches the code that sends.',
+            'send() hace varias cosas antes de que salga el mensaje. Primero van los interceptors, las clases de interceptor.classes que implementan ProducerInterceptor: cada uno recibe el mensaje, y lo puede devolver con un header más. Así cuarenta servicios suman un header y nadie toca el código que envía.',
             { go: [B('record', 'mensaje'), [74, 214], [198, 214]], mark: ['bsend', 'iaudit', 'itracing', 'nint'], at: 'nint' },
           ),
           M(
@@ -1361,9 +1366,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['commit 3', [278.5, 242], 'offsets', 'green'] },
           ),
           M(
-            'Commit 3 means resume at 3, not that E3 is done: after processing offset 2, a consumer commits 3, the next one.',
-            'Commit 3 significa seguí en 3, no que E3 está terminado: después de procesar el offset 2, un consumidor confirma 3, el siguiente.',
+            'Commit 3 means resume at 3, not that E3 is done: after processing offset 2, a consumer commits 3, the next one. With several threads, commit up to the first one that is missing: with 50, 51 and 53 done, that is 52.',
+            'Commit 3 significa seguí en 3, no que E3 está terminado: después de procesar el offset 2, un consumidor confirma 3, el siguiente. Con varios hilos, confirmá hasta el primero que falta: con 50, 51 y 53 terminados, es el 52.',
             { mark: ['r2', 'r3'], at: [278.5, 142.5] },
+          ),
+          M(
+            'With enable.auto.commit=true, the default, nobody calls commit: poll() does it, every auto.commit.interval.ms, 5 seconds, with what the poll before it gave you. If you crash in the middle of a round, you read that round again.',
+            'Con enable.auto.commit=true, el valor por defecto, nadie llama a commit: lo hace poll(), cada auto.commit.interval.ms, 5 segundos, con lo que te dio el poll anterior. Si te caés en medio de una vuelta, esa vuelta se lee otra vez.',
+            { mark: ['offsets'], at: 'offsets' },
           ),
         ],
         B('You commit the next offset to read: if you finished 2, you commit 3.', 'Se confirma el próximo offset a leer: si terminaste el 2, confirmás 3.'),
@@ -1377,8 +1387,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['lag 3', [278.5, 300], [485.5, 300], 'blue'] },
           ),
           M(
-            'It counts offsets, not seconds: a lag of 3 can be a second of work or an hour, depending on how fast the group drains it.',
-            'Cuenta offsets, no segundos: un lag de 3 puede ser un segundo de trabajo o una hora, según qué tan rápido lo baje el grupo.',
+            'It counts offsets, not seconds: a lag of 3 can be a second of work or an hour, depending on how fast the group drains it. For the delay in time, compare the timestamp of each record with the moment when its work ends.',
+            'Cuenta offsets, no segundos: un lag de 3 puede ser un segundo de trabajo o una hora, según qué tan rápido lo baje el grupo. Para la demora en tiempo, compará el timestamp de cada mensaje con el momento en que termina su trabajo.',
             { at: [650, 250] },
           ),
           M(
@@ -1403,8 +1413,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('restart', 'reinicio'), 'offsets', [278.5, 188], 'green'] },
           ),
           M(
-            'To replay on purpose, stop the members of the group and reset its offsets, for example to the earliest.',
-            'Para repasar a propósito, detené los miembros del grupo y reiniciá sus offsets, por ejemplo al más antiguo.',
+            'To replay on purpose, stop the members of the group and reset its offsets with kafka-consumer-groups.sh, for example to the earliest.',
+            'Para repasar a propósito, detené los miembros del grupo y reiniciá sus offsets con kafka-consumer-groups.sh, por ejemplo al más antiguo.',
             { go: ['reset', [278.5, 242], [71.5, 242], 'blue'] },
           ),
         ],
@@ -1527,6 +1537,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Subscribe, then loop', 'Suscribite y entrá al ciclo'),
         [
           M(
+            'The kitchen creates one KafkaConsumer. Three settings are required, because they have no default: bootstrap.servers, key.deserializer and value.deserializer. To use subscribe(), or to commit, it also needs a group.id.',
+            'La cocina crea un KafkaConsumer. Hay tres configuraciones obligatorias, porque no tienen valor por defecto: bootstrap.servers, key.deserializer y value.deserializer. Para usar subscribe(), o para confirmar, necesita además un group.id.',
+            { mark: ['thread'], at: 'thread' },
+          ),
+          M(
             'The kitchen consumer subscribes to orders with subscribe(), and the group assigns it partitions. With assign() it would name them itself, with no balancing; the two do not mix.',
             'El consumidor de la cocina se suscribe a orders con subscribe(), y el grupo le asigna particiones. Con assign() las nombraría él mismo, sin reparto; las dos formas no se mezclan.',
             { go: ['subscribe()', 'subscribe', 'p0', 'blue'] },
@@ -1542,8 +1557,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['commit 3', 'commit', 'offsets', 'green'], mark: ['process'] },
           ),
           M(
-            'And around again: poll, process, commit. If the group moves partitions, its callbacks run inside poll().',
-            'Y otra vuelta: poll, procesar, commit. Si el grupo mueve particiones, sus callbacks corren adentro de poll().',
+            'And around again: poll, process, commit. If the group moves partitions, its callbacks, such as onPartitionsRevoked(), run inside poll().',
+            'Y otra vuelta: poll, procesar, commit. Si el grupo mueve particiones, sus callbacks, como onPartitionsRevoked(), corren adentro de poll().',
             { go: ['poll()', 'commit', 'poll', 'purple'] },
           ),
         ],
@@ -1563,9 +1578,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['wakeup()', 'other', 'poll', 'blue'] },
           ),
           M(
-            'If processing takes longer than max.poll.interval.ms between two polls, the consumer leaves the group and loses its partitions: slow looks like dead.',
-            'Si procesar tarda más que max.poll.interval.ms entre dos polls, el consumidor sale del grupo y pierde sus particiones: lento parece muerto.',
+            'If processing takes longer than max.poll.interval.ms between two polls, the consumer leaves the group and loses its partitions: slow looks like dead. Its metric time-between-poll-max warns you before, and a lower max.poll.records gives it less work between polls.',
+            'Si procesar tarda más que max.poll.interval.ms entre dos polls, el consumidor sale del grupo y pierde sus particiones: lento parece muerto. Su métrica time-between-poll-max te avisa antes, y un max.poll.records más bajo le da menos trabajo entre polls.',
             { add: [['cross', 245, 297], ['text', 245, 445, B('max.poll.interval.ms passed', 'pasó max.poll.interval.ms'), 13, 'red']], mark: ['process'], at: 'process' },
+          ),
+          M(
+            'To stop reading one partition for a while, call pause() and go on with poll(): the member stays in the group. resume() takes it up again.',
+            'Para dejar de leer una partición por un rato, llamá a pause() y seguí con poll(): el miembro se queda en el grupo. resume() la retoma.',
+            { mark: ['poll'], at: 'poll' },
           ),
         ],
         B('Slow processing looks like a dead consumer.', 'Un procesamiento lento se ve igual que un consumidor muerto.'),
@@ -1579,8 +1599,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['commitSync 3', 'commit', 'offsets', 'green'] },
           ),
           M(
-            'commitAsync() returns at once; if it fails, its callback hears about it, or nobody does. A later commit usually covers it.',
-            'commitAsync() vuelve enseguida; si falla, se entera su callback, o nadie. Un commit posterior suele cubrirlo.',
+            'commitAsync() returns at once; if it fails, its callback hears about it, or nobody does. A later commit usually covers it, and the last one has none after it: use commitAsync() in the loop and commitSync() before close().',
+            'commitAsync() vuelve enseguida; si falla, se entera su callback, o nadie. Un commit posterior suele cubrirlo, y el último no tiene ninguno después: usá commitAsync() en el bucle y commitSync() antes de close().',
             { go: ['commitAsync', 'commit', 'offsets', 'green'] },
           ),
           M(
@@ -1704,14 +1724,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('joins', 'entra'), 'member2', 'coordinator', 'blue'], mark: ['member2'] },
           ),
           M(
-            'partition.assignment.strategy decides who gets what: range goes topic by topic, round robin deals in turn, sticky keeps what it can. Here P2 moves to the new member.',
-            'partition.assignment.strategy decide quién recibe qué: range va tópico por tópico, round robin reparte por turno, sticky conserva lo que puede. Acá P2 pasa al miembro nuevo.',
+            'partition.assignment.strategy decides who gets what: range goes topic by topic, round robin deals in turn, sticky keeps what it can. Here P2 moves to the new member. Its old owner can still commit in onPartitionsRevoked(), just before it lets go.',
+            'partition.assignment.strategy decide quién recibe qué: range va tópico por tópico, round robin reparte por turno, sticky conserva lo que puede. Acá P2 pasa al miembro nuevo. El dueño anterior todavía puede confirmar en onPartitionsRevoked(), justo antes de soltarla.',
             { go: ['P2', 'lane2', 'member2', 'blue'] },
           ),
           M(
             'With cooperative sticky, the members keep reading the partitions that do not move, while only P2 changes owner.',
             'Con cooperative sticky, los miembros siguen leyendo las particiones que no se mueven, mientras solo P2 cambia de dueño.',
             { mark: ['lane0', 'lane1', 'member0', 'member1'], at: 'member0' },
+          ),
+          M(
+            'Other things start a rebalance too. A member that leaves: with close(), at once; if it dies, when its session.timeout.ms runs out. One that takes longer than max.poll.interval.ms. And partitions added to the topic, which need an owner. Adding a broker does not.',
+            'Hay otras cosas que disparan un rebalance. Un miembro que se va: con close(), enseguida; si se muere, cuando se agota su session.timeout.ms. Uno que tarda más que max.poll.interval.ms. Y agregar particiones al tópico, porque necesitan un dueño. Sumar un broker, no.',
+            { mark: ['coordinator'], at: 'coordinator' },
           ),
         ],
         B('Your program can keep running and still lose a partition.', 'Tu programa puede seguir andando y aun así perder una partición.'),
@@ -1887,8 +1912,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['high watermark', [563, 104], [632, 104], 'blue'], at: [632, 230] },
           ),
           M(
-            'A follower that falls behind or stops leaves the ISR: here, Broker 3.',
-            'Un follower que se atrasa o se detiene sale del ISR: acá, el Broker 3.',
+            'A follower that stops, or that falls behind for longer than replica.lag.time.max.ms, 30 seconds by default, leaves the ISR: here, Broker 3. If it is alive it goes on copying, and comes back when it catches up.',
+            'Un follower que se detiene, o que queda atrasado más de replica.lag.time.max.ms, 30 segundos por defecto, sale del ISR: acá, el Broker 3. Si está vivo sigue copiando, y vuelve cuando se pone al día.',
             { add: [['cross', 244, 332]], mark: ['broker2'], at: 'broker2' },
           ),
           M(
@@ -1918,8 +1943,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('leader', 'líder'), 'broker0', 'broker1', 'blue'], mark: ['controller'] },
           ),
           M(
-            'The clients refresh their metadata and retry against Broker 2: failover is a protocol, not an instant switch.',
-            'Los clientes actualizan sus metadatos y reintentan contra el Broker 2: el cambio de líder es un protocolo, no un interruptor instantáneo.',
+            'Whoever writes to a broker that no longer leads gets an error. The clients refresh their metadata and retry against Broker 2: failover is a protocol, not an instant switch.',
+            'El que escribe en un broker que ya no lidera recibe un error. Los clientes actualizan sus metadatos y reintentan contra el Broker 2: el cambio de líder es un protocolo, no un interruptor instantáneo.',
             { go: ['E6', 'cafe', [666.5, 240.5]], add: [['rec', 637, 219, 'E6', '5', 'orange']] },
           ),
           M(
@@ -2034,8 +2059,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Choose the acknowledgment', 'Elegí la confirmación'),
         [
           M(
-            'With acks=0 the producer waits for no answer: E5 leaves, and nobody confirms it.',
-            'Con acks=0 el productor no espera ninguna respuesta: E5 sale, y nadie lo confirma.',
+            'With acks=0 the producer waits for no answer: E5 leaves, and nobody confirms it. It fits only what can be lost, such as a reading every second.',
+            'Con acks=0 el productor no espera ninguna respuesta: E5 sale, y nadie lo confirma. Sirve solo para lo que se puede perder, como una medición por segundo.',
             { go: ['acks=0', 'producer', 'broker0', 'red'] },
           ),
           M(
@@ -2070,8 +2095,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['E6', 'producer', 'broker0'], mark: ['broker2'] },
           ),
           M(
-            'If Broker 2 stops too, one copy is left: a write with acks=all fails with NotEnoughReplicas.',
-            'Si también se detiene el Broker 2, queda una copia: una escritura con acks=all falla con NotEnoughReplicas.',
+            'If Broker 2 stops too, one copy is left: a write with acks=all fails with NotEnoughReplicasException.',
+            'Si también se detiene el Broker 2, queda una copia: una escritura con acks=all falla con NotEnoughReplicasException.',
             { go: ['E7', 'producer', 'broker0', 'red'], add: [['cross', 478, 240], ['card', 550, 290, 190, 70, 'NotEnoughReplicas', B('refused, and visible', 'rechazada, y visible'), 'red']] },
           ),
           M(
@@ -2194,8 +2219,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Transient or permanent', 'Transitoria o permanente'),
         [
           M(
-            'The kitchen app sends E42 while its partition is electing a new leader. That error is retriable: trying again later can work.',
-            'La app de la cocina manda E42 mientras su partición elige un líder nuevo. Ese error es retriable: probar más tarde puede funcionar.',
+            'The kitchen app sends E42 while its partition is electing a new leader. That error, NotLeaderOrFollowerException, is retriable: trying again later can work. NetworkException and NotEnoughReplicasException are too.',
+            'La app de la cocina manda E42 mientras su partición elige un líder nuevo. Ese error, NotLeaderOrFollowerException, es retriable: probar más tarde puede funcionar. NetworkException y NotEnoughReplicasException también lo son.',
             { go: ['E42', 'app', 'producer'], add: [['text', 475, 100, B('retriable: leader election', 'retriable: elección de líder'), 12, 'blue']], mark: ['leader'] },
           ),
           M(
@@ -2204,8 +2229,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('E42 · retry', 'E42 · reintento'), 'producer', [438.5, 256.5]], add: [['rec', 409, 235, 'E42', '3', 'orange']] },
           ),
           M(
-            'Other errors never improve: a record that is too large, a missing permission, a value that cannot be serialized. The producer does not retry them, and the error reaches your callback at once.',
-            'Otros errores nunca mejoran: un mensaje demasiado grande, un permiso que falta, un valor que no se puede serializar. El productor no los reintenta, y el error llega enseguida a tu callback.',
+            'Other errors never improve: a record that is too large, RecordTooLargeException; a missing permission, TopicAuthorizationException; or a value that cannot be serialized. The producer does not retry them, and the error reaches your callback at once.',
+            'Otros errores nunca mejoran: un mensaje demasiado grande, RecordTooLargeException; un permiso que falta, TopicAuthorizationException; o un valor que no se puede serializar. El productor no los reintenta, y el error llega enseguida a tu callback.',
             { go: [B('permanent', 'permanente'), 'producer', 'callback', 'red'], add: [['cross', 374, 144]] },
           ),
         ],
@@ -2511,6 +2536,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Nada se limpia al escribir un mensaje: los valores viejos siguen en el log, hasta que corre el limpiador, más tarde.',
             { mark: ['c0', 'cleaner'], at: 'cleaner' },
           ),
+          M(
+            'A service that keeps the table in memory reads to the end offsets that it saw when it started, and only then answers. A null value takes the row out.',
+            'Un servicio que tiene la tabla en memoria lee hasta los offsets finales que vio al arrancar, y recién entonces contesta. Un valor null saca la fila.',
+            { mark: ['table'], at: 'table' },
+          ),
         ],
         B('The old value does not disappear when you write the new one: the cleaner takes it out, later.', 'El valor viejo no desaparece al escribir el nuevo: lo saca el limpiador, más tarde.'),
       ),
@@ -2552,6 +2582,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'With cleanup.policy=compact,delete, retention also deletes old segments, even the latest value of a key: the log is a change history with a time limit.',
             'Con cleanup.policy=compact,delete, la retention también borra segments viejos, incluso el último valor de una clave: el log es una historia de cambios con límite de tiempo.',
             { add: [['gone', 180, 139, 59, 43]], mark: ['c3'], at: [210, 160] },
+          ),
+          M(
+            'The cleaner does not run at once. It waits until at least half of the log is dirty, min.cleanable.dirty.ratio=0.5, and it never touches the active segment. In a topic with few records, a lower segment.ms closes it earlier.',
+            'El limpiador no corre enseguida. Espera a que al menos la mitad del log esté sucia, min.cleanable.dirty.ratio=0.5, y nunca toca el active segment. En un tópico con pocos mensajes, un segment.ms más bajo lo cierra antes.',
+            { mark: ['cleaner'], at: 'cleaner' },
           ),
         ],
         B('Cleaning leaves gaps, but no record changes its offset or its order.', 'La limpieza deja huecos, pero ningún mensaje cambia de offset ni de orden.'),
@@ -2784,8 +2819,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('retry · seq 0', 'reintento · seq 0'), 'sequence', 'broker'], mark: ['r2'], at: 'stored' },
           ),
           M(
-            'enable.idempotence is on by default. It needs acks=all, retries above 0 and at most 5 requests in flight per connection; without it, a retry can even reorder records.',
-            'enable.idempotence está activo por defecto. Necesita acks=all, retries mayor que 0 y como mucho 5 pedidos en vuelo por conexión; sin él, un reintento puede hasta desordenar mensajes.',
+            'enable.idempotence is on by default. It needs acks=all, retries above 0 and at most 5 requests in flight per connection; without it, a retry can even reorder records. If you have to turn it off, max.in.flight.requests.per.connection=1 keeps the order: one request at a time.',
+            'enable.idempotence está activo por defecto. Necesita acks=all, retries mayor que 0 y como mucho 5 pedidos en vuelo por conexión; sin él, un reintento puede hasta desordenar mensajes. Si lo tenés que apagar, max.in.flight.requests.per.connection=1 conserva el orden: un pedido por vez.',
             { mark: ['sequence'], at: 'sequence' },
           ),
         ],
@@ -2905,18 +2940,18 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Begin, write, commit or abort', 'Abrir, escribir, confirmar o abortar'),
         [
           M(
-            'The kitchen processor begins a transaction and writes E1 to two partitions of its output: they become visible together, or not at all.',
-            'El procesador de la cocina empieza una transacción y escribe E1 en dos particiones de su salida: se vuelven visibles juntas, o ninguna.',
+            'When it starts, the kitchen processor calls initTransactions(), once. Then it begins a transaction and writes E1 to two partitions of its output: they become visible together, or not at all.',
+            'Al arrancar, el procesador de la cocina llama a initTransactions(), una sola vez. Después empieza una transacción y escribe E1 en dos particiones de su salida: se vuelven visibles juntas, o ninguna.',
             { go: ['E1', 'tx', 'output'], mark: ['output1'] },
           ),
           M(
-            'Its transactional.id is stable: if an old instance with the same ID wakes up, the broker fences it off, and its writes are refused.',
-            'Su transactional.id es estable: si se despierta una instancia vieja con el mismo ID, el broker la deja afuera, y sus escrituras se rechazan.',
+            'Each instance has its own transactional.id, and has the same one after it restarts. If an old copy with the same ID wakes up, the broker fences it off, and its writes are refused with ProducerFencedException.',
+            'Cada instancia tiene su propio transactional.id, y tiene el mismo después de reiniciar. Si se despierta una copia vieja con el mismo ID, el broker la deja afuera, y sus escrituras se rechazan con ProducerFencedException.',
             { go: [B('old instance', 'instancia vieja'), [370, 440], 'tx', 'red'], add: [['cross', 370, 218]], mark: ['coordinator'] },
           ),
           M(
-            'If a transaction aborts, its records stay on disk, but read_committed consumers skip them: being there is not being visible.',
-            'Si una transacción se aborta, sus mensajes quedan en disco, pero los consumidores read_committed los saltean: estar no es ser visible.',
+            'If a transaction aborts, its records stay on disk, but read_committed consumers skip them: being there is not being visible. Each commit or abort also writes a marker, which takes an offset: a jump from 202 to 204 is not a lost record.',
+            'Si una transacción se aborta, sus mensajes quedan en disco, pero los consumidores read_committed los saltean: estar no es ser visible. Cada commit o abort escribe además una marca, que ocupa un offset: un salto de 202 a 204 no es un mensaje perdido.',
             { mark: ['output', 'output1', 'reader'], at: 'reader' },
           ),
           M(
@@ -2931,13 +2966,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Commit progress with output', 'Confirmá avance junto con salida'),
         [
           M(
-            'The processor reads E1 from the input, inside the transaction. The auto-commit of the input is off.',
-            'El procesador lee E1 de la entrada, adentro de la transacción. El auto-commit de la entrada está apagado.',
+            'The processor reads E1 from the input and calls beginTransaction(). The auto-commit of the input is off: enable.auto.commit=false.',
+            'El procesador lee E1 de la entrada y llama a beginTransaction(). El auto-commit de la entrada está apagado: enable.auto.commit=false.',
             { go: ['E1', 'input', 'tx', 'purple'] },
           ),
           M(
-            'It writes its output, still invisible to read_committed readers.',
-            'Escribe su salida, todavía invisible para los lectores read_committed.',
+            'It writes its output with send(). Readers with isolation.level=read_committed do not see it yet; those with the default, read_uncommitted, do.',
+            'Escribe su salida con send(). Los lectores con isolation.level=read_committed todavía no la ven; los que usan el valor por defecto, read_uncommitted, sí.',
             { go: [B('output', 'salida'), 'tx', 'output1'] },
           ),
           M(
@@ -2946,8 +2981,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['next = 1', 'tx', 'offsets', 'green'] },
           ),
           M(
-            'The commit makes the output and the bookmark visible together; an abort discards both. That whole read, process and write protocol is what makes the processing exactly once.',
-            'El commit hace visibles juntos la salida y el señalador; un abort descarta los dos. Todo ese protocolo de leer, procesar y escribir es lo que hace que el procesamiento sea exactly-once.',
+            'commitTransaction() makes the output and the bookmark visible together; an abort discards both. That whole read, process and write protocol is what makes the processing exactly once. Kafka Streams does it for you with processing.guarantee=exactly_once_v2; the older value, exactly_once, no longer exists in Kafka 4.',
+            'commitTransaction() hace visibles juntos la salida y el señalador; un abort descarta los dos. Todo ese protocolo de leer, procesar y escribir es lo que hace que el procesamiento sea exactly-once. Kafka Streams lo hace por vos con processing.guarantee=exactly_once_v2; el valor viejo, exactly_once, ya no existe en Kafka 4.',
             { go: ['commit', 'tx', 'coordinator', 'blue'], mark: ['output', 'offsets'] },
           ),
         ],
@@ -3087,8 +3122,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('v2 data', 'datos v2'), 'writer', 'kafka'], mark: ['writer'] },
           ),
           M(
-            'Full compatibility asks for both. And the transitive modes compare with every earlier version, not only the last one: that matters to whoever reads a topic from its beginning.',
-            'La full compatibility pide las dos. Y los modos transitivos comparan con todas las versiones anteriores, no solo con la última: eso le importa a quien lee un tópico desde el principio.',
+            'Full compatibility asks for both. And the transitive modes, such as BACKWARD_TRANSITIVE, compare with every earlier version, not only the last one: that matters to whoever reads a topic from its beginning.',
+            'La full compatibility pide las dos. Y los modos transitivos, como BACKWARD_TRANSITIVE, comparan con todas las versiones anteriores, no solo con la última: eso le importa a quien lee un tópico desde el principio.',
             { mark: ['check'], at: 'check' },
           ),
           M(
@@ -3243,8 +3278,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('creates', 'crea'), 'connector', 'task', 'blue'], mark: ['connector'], at: 'connector' },
           ),
           M(
-            'The task is the one that moves data. Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka. There is one converter for the key, one for the value and one for the headers. For Avro it is AvroConverter, made by Confluent, and it also needs value.converter.schema.registry.url.',
-            'La tarea es la que mueve los datos. La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka. Hay un converter para la clave, uno para el valor y uno para los headers. Para Avro es AvroConverter, que es de Confluent, y necesita además value.converter.schema.registry.url.',
+            'The task is the one that moves data. Task 0 reads a new line of the file, and the converter turns it into bytes for Kafka. There is one converter for the key, one for the value and one for the headers, header.converter. JsonConverter wraps each record in an object with schema and payload, unless schemas.enable is false: a sink that needs the type of each field needs that schema. For Avro it is AvroConverter, made by Confluent, and it also needs value.converter.schema.registry.url.',
+            'La tarea es la que mueve los datos. La tarea 0 lee una línea nueva del archivo, y el converter la transforma en bytes para Kafka. Hay un converter para la clave, uno para el valor y uno para los headers, header.converter. JsonConverter envuelve cada mensaje en un objeto con schema y payload, salvo que schemas.enable sea false: un sink que necesita el tipo de cada campo necesita ese schema. Para Avro es AvroConverter, que es de Confluent, y necesita además value.converter.schema.registry.url.',
             { go: ['line 1', 'file', 'task'], mark: ['converter'] },
           ),
           M(
@@ -3274,8 +3309,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('one transaction', 'una transacción'), 'offsets', 'lab21', 'blue'], mark: ['task'] },
           ),
           M(
-            'A sink, instead, tracks its progress as the offsets of a consumer group: the position in the source and the offset in Kafka are two different coordinates.',
-            'Un sink, en cambio, registra su avance como los offsets de un consumer group: la posición en el source y el offset en Kafka son dos coordenadas distintas.',
+            'A sink, instead, tracks its progress as the offsets of a consumer group, in __consumer_offsets: the position in the source and the offset in Kafka are two different coordinates.',
+            'Un sink, en cambio, registra su avance como los offsets de un consumer group, en __consumer_offsets: la posición en el source y el offset en Kafka son dos coordenadas distintas.',
             { go: [B('group offset', 'offset de grupo'), 'lab21', [620, 412], 'purple'], add: [['text', 620, 432, B('a sink: offsets of a consumer group', 'un sink: offsets de un grupo'), 12, 'purple']] },
           ),
         ],
@@ -3295,8 +3330,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['line 2', 'file', 'task', 'red'], add: [['card', 190, 214, 160, 70, B('Task 0', 'Tarea 0'), 'FAILED', 'red'], ['cross', 334, 230]] },
           ),
           M(
-            'So check the tasks too: their status, their error traces, the progress in the source, and whether records really arrive in lab21.',
-            'Así que mirá también las tareas: su estado, sus trazas de error, el avance del source, y si de verdad llegan mensajes a lab21.',
+            'So check the tasks too, with GET /connectors/{name}/status: their state, their error traces, the progress in the source, and whether records really arrive in lab21.',
+            'Así que mirá también las tareas, con GET /connectors/{name}/status: su estado, sus trazas de error, el avance del source, y si de verdad llegan mensajes a lab21.',
             { mark: ['task', 'connector'], at: 'task' },
           ),
         ],
@@ -3306,8 +3341,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('A sink goes the other way', 'Un sink va al revés'),
         [
           M(
-            'The task of a sink reads a topic and writes to another system. It reads as a consumer group, called connect- and the name of the connector. With another name it is another group, and it starts from the beginning.',
-            'La tarea de un sink lee un tópico y escribe en otro sistema. Lee como un consumer group, que se llama connect- más el nombre del connector. Con otro nombre es otro grupo, y empieza desde el principio.',
+            'The task of a sink reads a topic and writes to another system. It reads as a consumer group, called connect- and the name of the connector. With another name it is another group, and it starts from the beginning. To load it all again with the same name: PUT /stop, DELETE /offsets and PUT /resume.',
+            'La tarea de un sink lee un tópico y escribe en otro sistema. Lee como un consumer group, que se llama connect- más el nombre del connector. Con otro nombre es otro grupo, y empieza desde el principio. Para cargar todo de nuevo con el mismo nombre: PUT /stop, DELETE /offsets y PUT /resume.',
             { go: ['orders', 'src', [270, 132], 'purple'], mark: ['src', 'stask'], at: 'stask' },
           ),
           M(
@@ -3321,8 +3356,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['sslow', 'sdb'], at: 'sslow' },
           ),
           M(
-            'If the database can take more, raise tasks.max, up to the number of partitions. Each partition goes to one task only, so the order of a key is kept.',
-            'Si la base puede recibir más, subí tasks.max, hasta la cantidad de particiones. Cada partición va a una sola tarea, así que el orden de una clave se conserva.',
+            'If the database can take more, raise tasks.max, up to the number of partitions. Each partition goes to one task only, so the order of a key is kept. A higher consumer.override.max.poll.records makes each batch larger.',
+            'Si la base puede recibir más, subí tasks.max, hasta la cantidad de particiones. Cada partición va a una sola tarea, así que el orden de una clave se conserva. Un consumer.override.max.poll.records más alto agranda cada lote.',
             { mark: ['stasks', 'src'], at: 'stasks' },
           ),
         ],
@@ -3411,8 +3446,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('joins', 'entra'), [748, 110], 'worker2', 'blue'], mark: ['worker2'] },
           ),
           M(
-            'They keep the configurations, the source offsets and the statuses of the connectors in three Kafka topics.',
-            'Guardan las configuraciones, los source offsets y los estados de los connectors en tres tópicos de Kafka.',
+            'They keep the configurations, the source offsets and the statuses of the connectors in three Kafka topics. The three are compacted, and the one of the configurations has a single partition.',
+            'Guardan las configuraciones, los source offsets y los estados de los connectors en tres tópicos de Kafka. Los tres son compactados, y el de las configuraciones tiene una sola partición.',
             { go: [B('state', 'estado'), 'connector', 'internal', 'green'], mark: ['internal'] },
           ),
           M(
@@ -3437,8 +3472,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('A connector is a configuration', 'Un connector es una configuración'),
         [
           M(
-            'PUT /connectors/orders-file/config creates the connector, or updates it; connector.class chooses the plugin.',
-            'PUT /connectors/orders-file/config crea el connector, o lo actualiza; connector.class elige el plugin.',
+            'PUT /connectors/orders-file/config creates the connector, or updates it; connector.class chooses the plugin. If it was running, its tasks restart with the new configuration and go on from where they were.',
+            'PUT /connectors/orders-file/config crea el connector, o lo actualiza; connector.class elige el plugin. Si ya corría, sus tareas se reinician con la configuración nueva y siguen desde donde estaban.',
             { go: ['PUT', 'rest', 'connector', 'blue'] },
           ),
           M(
@@ -3447,13 +3482,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['task'], at: 'task' },
           ),
           M(
-            'Each line goes through the SMTs, small changes to one record at a time, in order: HoistField wraps it in a field, line, and InsertField adds another, origin.',
-            'Cada línea pasa por los SMT, cambios chicos de a un mensaje por vez, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin.',
+            'Each line goes through the SMTs, small changes to one record at a time, in order: HoistField wraps it in a field, line, and InsertField adds another, origin. Other SMTs: RegexRouter changes the topic by a regular expression, ReplaceField drops or renames fields, and MaskField hides a value.',
+            'Cada línea pasa por los SMT, cambios chicos de a un mensaje por vez, en orden: HoistField la envuelve en un campo, line, e InsertField agrega otro, origin. Otros SMT: RegexRouter cambia el tópico según una expresión regular, ReplaceField saca o renombra campos, y MaskField tapa un valor.',
             { go: ['{ line, origin }', 'task', 'converter'], mark: ['smt'] },
           ),
           M(
-            'The order is the one of the list, transforms=wrap,tag: the second one sees what the first one left. A predicate applies an SMT to some records only, and with negate=true, to all the others.',
-            'El orden es el de la lista, transforms=wrap,tag: el segundo ve lo que dejó el primero. Un predicado aplica un SMT solo a algunos mensajes, y con negate=true, a todos los demás.',
+            'The order is the one of the list, transforms=wrap,tag: the second one sees what the first one left. A predicate, such as RecordIsTombstone, applies an SMT to some records only, and with negate=true, to all the others.',
+            'El orden es el de la lista, transforms=wrap,tag: el segundo ve lo que dejó el primero. Un predicado, como RecordIsTombstone, aplica un SMT solo a algunos mensajes, y con negate=true, a todos los demás.',
             { mark: ['smt'], at: 'smt' },
           ),
           M(
@@ -3478,8 +3513,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { add: [['card', 410, 212, 298, 56, B('Sink task 0', 'Tarea 0 del sink'), 'FAILED', 'red'], ['cross', 690, 240]], at: 'sinktask' },
           ),
           M(
-            'With errors.tolerance=all the task skips the record and goes on. In a sink, errors.deadletterqueue.topic.name also copies each skipped record to a topic, so nothing is lost in silence.',
-            'Con errors.tolerance=all la tarea saltea el mensaje y sigue. En un sink, errors.deadletterqueue.topic.name además copia cada mensaje salteado a un tópico, así nada se pierde en silencio.',
+            'With errors.tolerance=all the task skips the record and goes on. In a sink, errors.deadletterqueue.topic.name also copies each skipped record to a topic, so nothing is lost in silence. Try it before production: send a record that cannot be converted, and look for it there.',
+            'Con errors.tolerance=all la tarea saltea el mensaje y sigue. En un sink, errors.deadletterqueue.topic.name además copia cada mensaje salteado a un tópico, así nada se pierde en silencio. Probalo antes de producción: mandá un mensaje que no se pueda convertir y buscalo ahí.',
             { go: ['not-json', 'sinktask', 'dlq'], add: [['card', 410, 212, 298, 56, B('Sink task 0', 'Tarea 0 del sink'), 'RUNNING', 'purple']], mark: ['dlq'] },
           ),
           M(
@@ -3509,8 +3544,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['wplugin', 'wnext'], at: 'wplugin' },
           ),
           M(
-            'What is of one connector goes in its configuration. topics.regex takes every topic that matches, the future ones too. consumer.override. changes the consumer of that sink, and of no other.',
-            'Lo que es de un connector va en su configuración. topics.regex toma todos los tópicos que coinciden, también los futuros. consumer.override. cambia el consumidor de ese sink, y de ningún otro.',
+            'What is of one connector goes in its configuration. topics.regex takes every topic that matches, the future ones too. consumer.override.max.poll.records changes the consumer of that sink, and of no other.',
+            'Lo que es de un connector va en su configuración. topics.regex toma todos los tópicos que coinciden, también los futuros. consumer.override.max.poll.records cambia el consumidor de ese sink, y de ningún otro.',
             { mark: ['ctopics', 'cover'], at: 'cover' },
           ),
           M(
@@ -3519,8 +3554,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['csecret'], at: 'csecret' },
           ),
           M(
-            'Before you deploy it, validate tries the configuration out, says what is wrong and creates nothing.',
-            'Antes de desplegarla, validate prueba la configuración, dice qué está mal y no crea nada.',
+            'Before you deploy it, PUT /connector-plugins/{class}/config/validate tries the configuration out, says what is wrong and creates nothing.',
+            'Antes de desplegarla, PUT /connector-plugins/{class}/config/validate prueba la configuración, dice qué está mal y no crea nada.',
             { mark: ['validate', 'cfile'], at: 'validate' },
           ),
         ],
@@ -3784,18 +3819,18 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['s0', 's1', 's2'], at: 's1' },
           ),
           M(
-            'Your Java application does it, with Kafka Streams inside. You write the steps that each record goes through, and that chain of steps is the topology. The broker runs none of them.',
-            'Lo hace tu aplicación Java, con Kafka Streams adentro. Vos escribís los pasos por los que pasa cada mensaje, y esa cadena de pasos es la topología. El broker no ejecuta ninguno.',
+            'Your Java application does it, with Kafka Streams inside. You write the steps that each record goes through, and that chain of steps is the topology. In Java: a StreamsBuilder, its build(), a KafkaStreams with that topology, and start(). The broker runs none of them.',
+            'Lo hace tu aplicación Java, con Kafka Streams adentro. Vos escribís los pasos por los que pasa cada mensaje, y esa cadena de pasos es la topología. En Java: un StreamsBuilder, su build(), un KafkaStreams con esa topología, y start(). El broker no ejecuta ninguno.',
             { go: ['A', 's1', 'op1', 'purple'], mark: ['op1', 'op2', 'op3'] },
           ),
           M(
-            'Some steps look at a record and forget it, like filter or map: they are stateless. count() does remember: it reads the count of that key from the state store, adds one and saves it again: A → 2.',
-            'Algunos pasos miran un mensaje y lo olvidan, como filter o map: son los que no tienen estado. count() sí se acuerda: lee del state store la cuenta de esa clave, suma uno y la vuelve a guardar: A → 2.',
+            'Some steps look at a record and forget it: they are stateless. filter() lets some go by; mapValues() changes the value, and selectKey(), the key; peek() looks and lets the record go on, and foreach() ends there; split() with branch() makes several streams out of one. count() does remember: it reads the count of that key from the state store, adds one and saves it again: A → 2.',
+            'Algunos pasos miran un mensaje y lo olvidan: son los que no tienen estado. filter() deja pasar algunos; mapValues() cambia el valor, y selectKey(), la clave; peek() mira y deja seguir el mensaje, y foreach() termina ahí; split() con branch() hace varios streams de uno. count() sí se acuerda: lee del state store la cuenta de esa clave, suma uno y la vuelve a guardar: A → 2.',
             { go: ['A → 2', 'op2', 'store', 'green'], mark: ['store'] },
           ),
           M(
-            'In your code that table is called KTable. It is not another copy: the data stays in the state store. What comes out is each change: toStream() turns it into an event, and to() writes it to a topic. And any topic can be read both ways: stream() gives you every change, and table(), the last value of each key.',
-            'En tu código, esa tabla se llama KTable. No es otra copia: los datos siguen en el state store. Lo que sale es cada cambio: toStream() lo convierte en un evento, y to() lo escribe en un tópico. Y cualquier tópico se puede leer de las dos formas: stream() te da cada cambio, y table(), el último valor de cada clave.',
+            'In your code that table is called KTable. It is not another copy: the data stays in the state store. What comes out is each change: toStream() turns it into an event, and to() writes it to a topic. And any topic can be read both ways: stream() gives you every change, and table(), the last value of each key. A small table that every instance needs whole, such as the names of the countries, is a GlobalKTable.',
+            'En tu código, esa tabla se llama KTable. No es otra copia: los datos siguen en el state store. Lo que sale es cada cambio: toStream() lo convierte en un evento, y to() lo escribe en un tópico. Y cualquier tópico se puede leer de las dos formas: stream() te da cada cambio, y table(), el último valor de cada clave. Una tabla chica que cada instancia necesita entera, como los nombres de los países, es una GlobalKTable.',
             { go: ['A → 2', 'op2', 'op3', 'blue'], mark: ['table', 'out'] },
           ),
           M(
@@ -3825,9 +3860,14 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('restore', 'restaurar'), 'changelog', 'store', 'purple'] },
           ),
           M(
-            'application.id names the group of the application and prefixes its internal topics, like course-count-24-order-counts-changelog.',
-            'application.id le da nombre al grupo de la aplicación y prefijo a sus tópicos internos, como course-count-24-order-counts-changelog.',
+            'application.id names the group of the application and prefixes its internal topics, like course-count-24-order-counts-changelog. It creates those; its input and its output have to exist before it starts. In a cluster with ACLs, the application needs READ on that group, and to create, read and write the topics that start with that name.',
+            'application.id le da nombre al grupo de la aplicación y prefijo a sus tópicos internos, como course-count-24-order-counts-changelog. Esos los crea ella; su entrada y su salida tienen que existir antes de que arranque. En un clúster con ACLs, la aplicación necesita READ sobre ese grupo, y crear, leer y escribir los tópicos que empiezan con ese nombre.',
             { mark: ['changelog'], at: 'changelog' },
+          ),
+          M(
+            'Give a name to your stores and your repartition topics. Without one, Kafka Streams numbers them by their place in the topology: with a new step in the middle, the numbers change, and the counts start from zero.',
+            'Ponele nombre a tus stores y a tus repartition topics. Sin nombre, Kafka Streams los numera según su lugar en la topología: con un paso nuevo en el medio, los números cambian y las cuentas arrancan de cero.',
+            { mark: ['store', 'changelog'], at: 'store' },
           ),
         ],
         B('The count lives on your machine; if you lose it, it is rebuilt from the changelog.', 'La cuenta vive en tu máquina; si la perdés, se rehace desde el changelog.'),
@@ -3856,8 +3896,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['c1 · c1', 'keyedP2', 'countB', 'purple'], also: [['c1 → 2', 'countB', 'totalB', 'green', 1]], mark: ['totalB'] },
           ),
           M(
-            'It is needed only when you change the key and then group or join. groupByKey with the key that the record already had does not need it, and neither do filter or mapValues, which do not touch the key.',
-            'Hace falta solo cuando cambiás la clave y después agrupás o hacés un join. groupByKey con la clave que el mensaje ya tenía no lo necesita, y tampoco filter ni mapValues, que no tocan la clave.',
+            'It is needed only when you change the key and then group or join. groupByKey with the key that the record already had does not need it, and neither do filter or mapValues, which do not touch the key. groupBy always goes through that topic, even if it gives back the same key: Kafka Streams cannot know.',
+            'Hace falta solo cuando cambiás la clave y después agrupás o hacés un join. groupByKey con la clave que el mensaje ya tenía no lo necesita, y tampoco filter ni mapValues, que no tocan la clave. groupBy pasa siempre por ese tópico, aunque devuelva la misma clave: Kafka Streams no lo puede saber.',
             { look: ['selectA', 'keyedP1'], mark: ['selectA', 'selectB', 'keyedP1', 'keyedP2'], at: 'keyedP2' },
           ),
         ],
@@ -3882,8 +3922,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['pprefix'], at: 'pprefix' },
           ),
           M(
-            'To process the input again from the beginning, stop every instance. The reset script takes the offsets back and deletes the internal topics, but it does not touch the disk of each instance: cleanUp() does that. Then start them.',
-            'Para procesar la entrada otra vez desde el principio, detené todas las instancias. El script de reset lleva los offsets al comienzo y borra los tópicos internos, pero no toca el disco de cada instancia: de eso se ocupa cleanUp(). Después levantalas.',
+            'To process the input again from the beginning, stop every instance. kafka-streams-application-reset.sh takes the offsets back and deletes the internal topics, but it does not touch the disk of each instance: cleanUp() does that. Then start them.',
+            'Para procesar la entrada otra vez desde el principio, detené todas las instancias. kafka-streams-application-reset.sh lleva los offsets al comienzo y borra los tópicos internos, pero no toca el disco de cada instancia: de eso se ocupa cleanUp(). Después levantalas.',
             { mark: ['preset'], at: 'preset' },
           ),
         ],
@@ -4074,8 +4114,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['c1 → 300', [340, 90], [615, 90], 'orange'], mark: ['cagg', 'ccache', 'cout'], at: 'ccache' },
           ),
           M(
-            'Others read the current total in the output topic. Create it with cleanup.policy=compact, so that the last one of each customer stays, however old it is. With delete, whoever does not buy for a while would disappear.',
-            'Otros leen el total actual en el tópico de salida. Crealo con cleanup.policy=compact, así queda el último de cada cliente, por viejo que sea. Con delete, el que no compra por un tiempo desaparecería.',
+            'Others read the current total in the output topic. Create it with cleanup.policy=compact, so that the last one of each customer stays, however old it is. With delete, whoever does not buy for a while would disappear. To take a key out of the store and of the topic, write it with a null value.',
+            'Otros leen el total actual en el tópico de salida. Crealo con cleanup.policy=compact, así queda el último de cada cliente, por viejo que sea. Con delete, el que no compra por un tiempo desaparecería. Para sacar una clave del store y del tópico, escribila con un valor null.',
             { mark: ['cout'], at: 'cout' },
           ),
           M(
@@ -4259,8 +4299,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           { go: token(4, fifth.counted ? 'orange' : 'red'), add: [...state(fifth), ...line(4)], mark: ['row4', 'w0'], at: 'row4' },
         ),
         M(
-          `What comes out? In this lab, a new count for each order that got in: ${outputs} in all. ${grace ? `That of [0, 10) comes out ${third.counted && fifth.counted ? 'three times' : 'twice'}, each one correcting the one before.` : 'Two orders were lost.'} If you only want the last one, suppress() keeps it until the window closes.`,
-          `¿Qué sale? En este laboratorio, un conteo nuevo por cada pedido que entró: ${outputs} en total. ${grace ? `El de [0, 10) sale ${third.counted && fifth.counted ? 'tres veces' : 'dos veces'}, y cada uno corrige al anterior.` : 'Se perdieron dos pedidos.'} Si querés solo el último, suppress() lo guarda hasta que la ventana cierra.`,
+          `What comes out? In this lab, a new count for each order that got in: ${outputs} in all. ${grace ? `That of [0, 10) comes out ${third.counted && fifth.counted ? 'three times' : 'twice'}, each one correcting the one before.` : 'Two orders were lost.'} If you only want the last one, suppress(Suppressed.untilWindowCloses(...)) keeps it until the window closes.`,
+          `¿Qué sale? En este laboratorio, un conteo nuevo por cada pedido que entró: ${outputs} en total. ${grace ? `El de [0, 10) sale ${third.counted && fifth.counted ? 'tres veces' : 'dos veces'}, y cada uno corrige al anterior.` : 'Se perdieron dos pedidos.'} Si querés solo el último, suppress(Suppressed.untilWindowCloses(...)) lo guarda hasta que la ventana cierra.`,
           {
             go: ['→', 'row0', [440, row(0) + 14], 'purple'],
             also: [1, 2, 3, 4].filter((i) => all[i].counted).map((i, k) => ['→', 'row' + i, [440, row(i) + 14], 'purple', k + 1]),
@@ -4469,6 +4509,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Más hilos o más instancias se reparten esas mismas tres tareas y nunca crean nuevas: un cuarto hilo no tendría nada que hacer.',
             { add: [['card', 34, 366, 692, 46, B('Thread 4 · no task', 'Hilo 4 · sin tarea'), '', 'red']], at: [380, 389] },
           ),
+          M(
+            'Its internal topics have as many partitions as the tasks that use them. A -repartition only passes records on. A -changelog is compacted: it keeps the last value of each key, and whoever deletes it deletes the state.',
+            'Sus tópicos internos tienen tantas particiones como las tareas que los usan. Un -repartition solo pasa mensajes. Un -changelog es compactado: guarda el último valor de cada clave, y quien lo borra, borra el estado.',
+            { mark: ['store0', 'store1', 'store2'], at: 'store1' },
+          ),
         ],
         B('The partitions set how much can run at the same time; more threads do not raise it.', 'Las particiones ponen el máximo que puede correr a la vez; más hilos no lo suben.'),
       ),
@@ -4481,8 +4526,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['0_2', 'thread0', 'task2', 'blue'], mark: ['task2'] },
           ),
           M(
-            'There its store has to be rebuilt, by replaying the changelog topic, and that takes time.',
-            'Ahí su store se tiene que reconstruir, repasando el tópico changelog, y eso lleva tiempo.',
+            'There its store has to be rebuilt, by replaying the changelog topic, and that takes time: until it ends, the state of the client is REBALANCING. If the disk of state.dir is still there after a restart, there is hardly anything to replay.',
+            'Ahí su store se tiene que reconstruir, repasando el tópico changelog, y eso lleva tiempo: hasta que termina, el estado del cliente es REBALANCING. Si el disco de state.dir sigue ahí después de un reinicio, no hay casi nada que repasar.',
             { go: [B('restore', 'restaurar'), 'changelog', 'store2', 'green'], mark: ['store2'] },
           ),
           M(
@@ -4522,8 +4567,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['task0'], at: 'task0' },
           ),
           M(
-            'And a process that is up does not say that it works. With all its threads dead, alive-stream-threads is 0 and the state of the client is ERROR. That is what a health check has to look at.',
-            'Y que el proceso esté prendido no dice que trabaje. Con todos sus hilos muertos, alive-stream-threads vale 0 y el estado del cliente es ERROR. Eso es lo que tiene que mirar un health check.',
+            'An exception that none of them covers kills its thread. An uncaught exception handler that answers REPLACE_THREAD starts another one. And a process that is up does not say that it works: with all its threads dead, alive-stream-threads is 0 and the state of the client is ERROR. That is what a health check has to look at.',
+            'Una excepción que ninguno de ellos cubre mata a su hilo. Un uncaught exception handler que contesta REPLACE_THREAD arranca otro. Y que el proceso esté prendido no dice que trabaje: con todos sus hilos muertos, alive-stream-threads vale 0 y el estado del cliente es ERROR. Eso es lo que tiene que mirar un health check.',
             { mark: ['instA', 'instB'], at: 'instB' },
           ),
         ],
@@ -4647,8 +4692,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['WRITE', 'kitchen', 'acl', 'red'], add: [['cross', 582, 190], ['card', 20, 304, 370, 56, 'TopicAuthorizationException', B('kitchen is known, but may not write', 'kitchen es conocido, pero no puede escribir'), 'red']] },
           ),
           M(
-            'Each permission names an operation on a resource: read a topic, write a topic, use a group. Give each principal the smallest set it needs.',
-            'Cada permiso nombra una operación sobre un recurso: leer un tópico, escribir un tópico, usar un grupo. Dale a cada principal el conjunto más chico que necesite.',
+            'Each permission names an operation on a resource: read a topic, write a topic, use a group. Give each principal the smallest set it needs. With --resource-pattern-type prefixed, one ACL covers every topic whose name starts the same way, the future ones too.',
+            'Cada permiso nombra una operación sobre un recurso: leer un tópico, escribir un tópico, usar un grupo. Dale a cada principal el conjunto más chico que necesite. Con --resource-pattern-type prefixed, una sola ACL cubre todos los tópicos cuyo nombre empieza igual, también los futuros.',
             { mark: ['acltable'], at: 'acltable' },
           ),
         ],
@@ -4816,8 +4861,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['consumer'], at: 'consumer' },
           ),
           M(
-            'On the brokers, under-replicated and offline partitions say whether the copies are healthy. A trend with a symptom tells you more than one threshold.',
-            'En los brokers, las particiones subreplicadas y fuera de línea dicen si las copias están sanas. Una tendencia con un síntoma dice más que un umbral.',
+            'On the brokers, under-replicated and offline partitions say whether the copies are healthy. A trend with a symptom tells you more than one threshold: sound the alarm when the lag keeps growing for a while, and not when it passes a number.',
+            'En los brokers, las particiones subreplicadas y fuera de línea dicen si las copias están sanas. Una tendencia con un síntoma dice más que un umbral: que suene la alarma cuando el lag crece durante un rato, y no cuando pasa un número.',
             { mark: ['topic'], at: 'topic' },
           ),
           M(
@@ -4842,14 +4887,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['dep', 'hot', 'fail'], at: 'hot' },
           ),
           M(
-            'Two metrics of the consumer say whether the slow one is it or Kafka. fetch-latency-avg is how long Kafka takes to answer. poll-idle-ratio-avg is the part of the time that poll() spends waiting: near 0, nearly all of it goes to its own work.',
-            'Dos métricas del consumidor dicen si el lento es él o es Kafka. fetch-latency-avg es cuánto tarda Kafka en contestar. poll-idle-ratio-avg es la parte del tiempo que poll() pasa esperando: cerca de 0, casi todo se va en su propio trabajo.',
+            'Two metrics of the consumer say whether the slow one is it or Kafka. fetch-latency-avg is how long Kafka takes to answer. poll-idle-ratio-avg is the part of the time that poll() spends waiting: near 0, nearly all of it goes to its own work. And records-lag-max counts from what it has read, not from its last commit, as the command does.',
+            'Dos métricas del consumidor dicen si el lento es él o es Kafka. fetch-latency-avg es cuánto tarda Kafka en contestar. poll-idle-ratio-avg es la parte del tiempo que poll() pasa esperando: cerca de 0, casi todo se va en su propio trabajo. Y records-lag-max cuenta desde lo que leyó, no desde su último commit, como hace el comando.',
             { mark: ['consumer'], at: 'consumer' },
           ),
           M(
             'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding consumers.',
             'Más consumidores no arreglan una partición caliente ni una base que falla: encontrá el recurso que limita antes de sumar consumidores.',
             { go: [B('more consumers', 'más consumidores'), [748, 160], 'consumer', 'red'], mark: ['hot', 'dep'] },
+          ),
+          M(
+            'Look at the group too, with --describe --state. Stable: its members read. PreparingRebalance: it waits for all of them to join again. Empty: no members, but its offsets are kept. Dead: nothing is left. If it stops several times an hour, rebalance-rate-per-hour says how often and rebalance-latency-avg, for how long.',
+            'Mirá también el grupo, con --describe --state. Stable: sus miembros leen. PreparingRebalance: espera a que se sumen todos de nuevo. Empty: sin miembros, pero sus offsets siguen. Dead: no queda nada. Si se frena varias veces por hora, rebalance-rate-per-hour dice cada cuánto y rebalance-latency-avg, cuánto dura.',
+            { mark: ['consumer'], at: 'consumer' },
           ),
         ],
         B('Before you add consumers, find what is slow.', 'Antes de agregar consumidores, encontrá qué está lento.'),
@@ -5121,8 +5171,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('One script per resource', 'Un script por recurso'),
         [
           M(
-            'Kafka ships its scripts in the bin folder of each broker. kafka-topics.sh creates, describes, changes and deletes topics.',
-            'Kafka trae sus scripts en la carpeta bin de cada broker. kafka-topics.sh crea, describe, cambia y borra tópicos.',
+            'Kafka ships its scripts in the bin folder of each broker. kafka-topics.sh creates, describes, changes and deletes topics; with --create --if-not-exists it does not fail if the topic is already there.',
+            'Kafka trae sus scripts en la carpeta bin de cada broker. kafka-topics.sh crea, describe, cambia y borra tópicos; con --create --if-not-exists no falla si el tópico ya está.',
             { go: ['kafka-topics.sh', 'topics', 'node0', 'blue'] },
           ),
           M(
@@ -5147,8 +5197,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Console clients for a quick look', 'Clientes de consola para mirar rápido'),
         [
           M(
-            'kafka-console-producer.sh sends each line you type as a record; with parse.key, order-1:created goes with the key order-1.',
-            'kafka-console-producer.sh manda cada línea que escribís como un mensaje; con parse.key, order-1:created va con la clave order-1.',
+            'kafka-console-producer.sh sends each line you type as a record; with parse.key=true and key.separator=:, order-1:created goes with the key order-1.',
+            'kafka-console-producer.sh manda cada línea que escribís como un mensaje; con parse.key=true y key.separator=:, order-1:created va con la clave order-1.',
             { go: ['order-1:created', 'cprod', 'node0'] },
           ),
           M(
@@ -5313,13 +5363,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['code'], at: 'code' },
           ),
           M(
-            'MockProducer takes the place of the real producer, with the same interface: what your code sends stays in history(), and the test decides when each send completes or fails. It also follows the transactions: transactionCommitted() says whether your code committed.',
-            'MockProducer ocupa el lugar del productor real, con la misma interfaz: lo que manda tu código queda en history(), y el test decide cuándo cada envío termina o falla. También sigue las transacciones: transactionCommitted() dice si tu código confirmó.',
+            'MockProducer takes the place of the real producer, with the same interface: what your code sends stays in history(), and with autoComplete=false the test decides when each send completes, completeNext(), or fails, errorNext(). It also follows the transactions: transactionCommitted() says whether your code committed.',
+            'MockProducer ocupa el lugar del productor real, con la misma interfaz: lo que manda tu código queda en history(), y con autoComplete=false el test decide cuándo cada envío termina, completeNext(), o falla, errorNext(). También sigue las transacciones: transactionCommitted() dice si tu código confirmó.',
             { go: ['send()', 'code', 'mockp'], mark: ['mockp'] },
           ),
           M(
-            'On a MockConsumer the test assigns partitions, sets offsets and adds records. Your code only has to accept the Producer and Consumer interfaces. With rebalance(), the test takes partitions away and your listener is called.',
-            'En un MockConsumer el test asigna particiones, fija offsets y agrega mensajes. Tu código solo tiene que aceptar las interfaces Producer y Consumer. Con rebalance(), el test le saca particiones y se llama a tu listener.',
+            'On a MockConsumer the test assigns partitions, sets the beginning offsets and adds records with addRecord(): those are what poll() gives back. Your code only has to accept the Producer and Consumer interfaces. With rebalance(), the test takes partitions away and your listener is called.',
+            'En un MockConsumer el test asigna particiones, fija los offsets iniciales y agrega mensajes con addRecord(): esos son los que devuelve poll(). Tu código solo tiene que aceptar las interfaces Producer y Consumer. Con rebalance(), el test le saca particiones y se llama a tu listener.',
             { go: [B('records', 'mensajes'), 'mockc', 'code', 'purple'], mark: ['mockc'] },
           ),
         ],
@@ -5329,8 +5379,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Drive the topology', 'Manejá la topología'),
         [
           M(
-            'TopologyTestDriver runs a Kafka Streams topology with no broker: the test pipes records into a TestInputTopic, one at a time. createInputTopic() asks for serializers: they have to be those of the data that the topology expects.',
-            'TopologyTestDriver corre una topología de Kafka Streams sin broker: el test mete mensajes en un TestInputTopic, de a uno. createInputTopic() pide serializers: tienen que ser los de los datos que espera la topología.',
+            'TopologyTestDriver runs a Kafka Streams topology with no broker: the test pipes records into a TestInputTopic with pipeInput(), one at a time, and when it returns the output is ready. createInputTopic() asks for serializers: they have to be those of the data that the topology expects.',
+            'TopologyTestDriver corre una topología de Kafka Streams sin broker: el test mete mensajes en un TestInputTopic con pipeInput(), de a uno, y cuando vuelve la salida ya está lista. createInputTopic() pide serializers: tienen que ser los de los datos que espera la topología.',
             { go: ['o1', 'tin', 'topo'] },
           ),
           M(
@@ -5355,8 +5405,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['docker'], at: 'docker' },
           ),
           M(
-            'So rebalances, timeouts, authorization and delivery under failure need a real broker.',
-            'Así que los rebalances, los timeouts, la autorización y la entrega cuando algo falla necesitan un broker real.',
+            'So use the lightest one that can show it: MockProducer for what you send, MockConsumer for your poll() loop, TopologyTestDriver for a topology. Rebalances, timeouts, authorization and delivery under failure need a real broker, for example with Testcontainers.',
+            'Así que usá lo más liviano que lo pueda mostrar: MockProducer para lo que mandás, MockConsumer para tu bucle de poll(), TopologyTestDriver para una topología. Los rebalances, los timeouts, la autorización y la entrega cuando algo falla necesitan un broker real, por ejemplo con Testcontainers.',
             { mark: ['coord', 'net'], at: 'net' },
           ),
           M(
@@ -5371,8 +5421,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Your own pieces, and a real broker', 'Tus propias piezas, y un broker real'),
         [
           M(
-            'The Avro serializers need a registry. With an address that starts with mock://, they use one in memory, shared by those that give the same name, and there is no server to start.',
-            'Los serializers de Avro necesitan un registry. Con una dirección que empieza con mock://, usan uno en memoria, que comparten los que dan el mismo nombre, y no hay ningún servidor que levantar.',
+            'The Avro serializers need a registry. With an address that starts with mock://, they use one in memory, shared by those that give the same name, and there is no server to start. Writing with your serializer and reading with your deserializer shows only that the two agree, for the objects that you tried.',
+            'Los serializers de Avro necesitan un registry. Con una dirección que empieza con mock://, usan uno en memoria, que comparten los que dan el mismo nombre, y no hay ningún servidor que levantar. Escribir con tu serializer y leer con tu deserializer muestra solo que los dos coinciden, con los objetos que probaste.',
             { mark: ['umock'], at: 'umock' },
           ),
           M(
@@ -7660,5 +7710,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.43.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.44.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

@@ -1526,4 +1526,14 @@
   });
   window.addEventListener('scroll', hideTerm, true);
   render();
+  // videos.html?t=95#the-group-changes opens that video at that second, and plays it if the browser lets it start alone.
+  const second = Number(query.get('t')), film = page === 'videos' && second > 0 && document.getElementById(location.hash.slice(1))?.querySelector('video');
+  if (film) {
+    film.addEventListener('loadedmetadata', () => {
+      if (second < film.duration) film.currentTime = second;
+      film.play().catch(() => {});
+    }, { once: true });
+    film.preload = 'metadata';
+    film.scrollIntoView({ block: 'center' });
+  }
 })();

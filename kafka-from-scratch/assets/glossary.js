@@ -145,6 +145,31 @@ window.KAFKA_GLOSSARY = (() => {
     box(8, 92, 100, 32, [[t('member 1', 'miembro 1')], ['P0', 'gl-s gl-m']]) + box(116, 92, 100, 32, [[t('member 2', 'miembro 2')], ['P2', 'gl-s gl-m']]) +
     box(224, 92, 128, 32, [[t('member 3', 'miembro 3')], ['P1', 'gl-s gl-m']], 'gl-hot')),
   B('A member joins and the group splits its partitions again. P1 moves to member 3, which starts reading it at the committed offset.', 'Entra un miembro y el grupo vuelve a repartir sus particiones. P1 pasa al miembro 3, que empieza a leerla en el committed offset.'));
+  // The round trip of the classic protocol: the coordinator asks, the group leader decides.
+  F.glead = fig((t) => svg(360, 146,
+    box(106, 4, 148, 32, [['group coordinator', 'gl-b'], [t('a broker', 'un broker'), 'gl-s']], 'gl-key') +
+    box(8, 92, 108, 34, [[t('member 1', 'miembro 1')], [t('the group leader', 'el líder del grupo'), 'gl-s']], 'gl-hot') + box(128, 92, 104, 34, [t('member 2', 'miembro 2')]) + box(244, 92, 108, 34, [t('member 3', 'miembro 3')]) +
+    arrow(124, 38, 32, 90) + label(68, 62, t('1 the members', '1 los miembros'), 'gl-s', 'end') +
+    arrow(70, 90, 150, 38, 'gl-ok') + label(114, 78, t('2 the plan', '2 el reparto'), 'gl-s gl-b') +
+    arrow(184, 38, 184, 90) + arrow(216, 38, 298, 90) + label(272, 62, t('3 to each one', '3 a cada uno'), 'gl-s') +
+    label(62, 141, 'P0', 'gl-s gl-m', 'middle') + label(180, 141, 'P1', 'gl-s gl-m', 'middle') + label(298, 141, 'P2', 'gl-s gl-m', 'middle')),
+  B('The coordinator gives the group leader the list of members. The leader works out who gets what and sends it back, and the coordinator hands it out.', 'El coordinador le pasa al líder del grupo la lista de los miembros. El líder calcula quién se queda con qué y lo devuelve, y el coordinador lo reparte.'));
+  // The two rounds of a cooperative rebalance: first the partition is let go, then it is given.
+  F.coop = fig((t) => {
+    const row = (y, name, cells) => label(8, y - 6, name, 'gl-s gl-b') + cells.map(([who, what, cls], i) => box(8 + i * 118, y, 108, 34, [[t(`member ${who}`, `miembro ${who}`)], [what, 'gl-s gl-m']], cls)).join('');
+    return svg(360, 174,
+      row(18, t('before: member 3 joins', 'antes: entra el miembro 3'), [[1, 'P0, P1', ''], [2, 'P2', ''], [3, '', 'gl-next']]) +
+      row(76, t('first rebalance: member 1 lets P1 go', 'primer rebalance: el miembro 1 suelta P1'), [[1, 'P0', 'gl-warn'], [2, 'P2', ''], [3, '', 'gl-next']]) +
+      row(134, t('second rebalance: member 3 gets P1', 'segundo rebalance: el miembro 3 recibe P1'), [[1, 'P0', ''], [2, 'P2', ''], [3, 'P1', 'gl-hot']]));
+  }, B('P0 and P2 are read all the time: only P1 changes owner. If no partition had to change owner, there would be no second rebalance.', 'P0 y P2 se leen todo el tiempo: solo P1 cambia de dueño. Si ninguna partición tuviera que cambiar de dueño, no habría un segundo rebalance.'));
+  // Two instances of one application, with their threads and their tasks.
+  F.inst = fig((t) => {
+    const one = (x, n, threads) => box(x, 6, 166, 104, [], 'gl-frame') + label(x + 8, 20, t(`instance ${n}: a process`, `instancia ${n}: un proceso`), 'gl-s gl-b') +
+      threads.map(([name, tasks], i) => label(x + 8, 42 + i * 34, name, 'gl-s') + tasks.map((k, j) => box(x + 62 + j * 50, 28 + i * 34, 44, 24, [[k, 'gl-s gl-m']], 'gl-hot')).join('')).join('') +
+      label(x + 8, 103, t('its disk: the state of its tasks', 'su disco: el estado de sus tareas'), 'gl-s');
+    return svg(360, 130, one(8, 1, [[t('thread 1', 'hilo 1'), ['0_0', '0_3']], [t('thread 2', 'hilo 2'), ['0_1']]]) + one(186, 2, [[t('thread 1', 'hilo 1'), ['0_2']], [t('thread 2', 'hilo 2'), ['0_4']]]) +
+      label(180, 125, t('the same application.id: one application', 'el mismo application.id: una sola aplicación'), 'gl-s', 'middle'));
+  }, B('One Kafka Streams application in two instances, with two threads each. The five tasks are shared out among the four threads.', 'Una aplicación de Kafka Streams en dos instancias, con dos hilos cada una. Las cinco tareas se reparten entre los cuatro hilos.'));
   // Heartbeats, a crash and the session timeout.
   F.hb = fig((t) => {
     const x = (s) => 14 + s * 5.6;
@@ -597,7 +622,7 @@ window.KAFKA_GLOSSARY = (() => {
   at('active-segment', ['orders.p0.2', 'orders.p0.3', 'orders.p0.next']);
   at('retention retention-ms retention-bytes cleanup-policy compaction tombstone delete-retention-ms', ['orders']);
   at('consumer-group partition-owner group-id', clients, ['area:inst1', 'area:inst2']);
-  at('partition-assignment-strategy rebalance heartbeat heartbeat-interval-ms session-timeout-ms classic-protocol metric-heartbeat-rate metric-commit-latency-avg metric-commit-rate metric-rebalance-rate-per-hour metric-rebalance-latency-avg', split);
+  at('partition-assignment-strategy rebalance cooperative-rebalance group-leader heartbeat heartbeat-interval-ms session-timeout-ms classic-protocol metric-heartbeat-rate metric-commit-latency-avg metric-commit-rate metric-rebalance-rate-per-hour metric-rebalance-latency-avg', split);
   at('group-coordinator', ['groupcoord']);
   at('committed-offset consumer-offsets', ['groupcoord.table']);
   at('lag', ['orders.p0.next', 'orders.p1.next', 'orders.p2.next', 'groupcoord.table']);
@@ -615,7 +640,7 @@ window.KAFKA_GLOSSARY = (() => {
   at('mirrormaker', ['mirror']);
   at('kafkatemplate', ['springout']);
   at('kafka-listener ackmode', ['listener']);
-  at('kafka-streams application-id metric-alive-stream-threads metric-process-rate', ['processor', 'store'], ['area:inst1', 'area:inst2'], 'streams');
+  at('kafka-streams application-id instance metric-alive-stream-threads metric-process-rate', ['processor', 'store'], ['area:inst1', 'area:inst2'], 'streams');
   at('processor-api', ['processor'], ['area:inst1', 'area:inst2'], 'streams');
   at('topology', ['processor'], ['read1', 'join1', 'group1', 'sum1', 'read2', 'join2', 'group2', 'sum2'], 'streams');
   at('kstream', ['orders', 'processor'], ['orders', 'read1', 'read2'], 'streams');
@@ -826,13 +851,13 @@ window.KAFKA_GLOSSARY = (() => {
       { en: ['consumer', 'consumers'], es: ['consumidor', 'consumidores'] },
       { figure: F.groups, see: ['poll', 'consumer-group', 'committed-offset'], lessons: ['consumer-groups'] }),
     T('serializer', B('Serializer', 'Serializer'),
-      B('Turns the key or the value into bytes before the producer sends them, for example as JSON or Avro. The reader needs the matching deserializer.', 'Convierte la clave o el valor en bytes antes de que el productor los mande, por ejemplo como JSON o Avro. Quien lee necesita el deserializer que corresponde. En español, «serializador».'),
-      null, { en: ['serializer', 'serializers', 'JacksonJsonSerializer', 'serializes', 'serialized'], es: ['serializer', 'serializers', 'JacksonJsonSerializer', 'serializa', 'serializado'] },
+      B('Turns the key or the value into bytes before the producer sends them, for example as JSON or Avro. The reader needs the matching deserializer. A producer does not start without one for the key and one for the value: key.serializer and value.serializer have no default.', 'Convierte la clave o el valor en bytes antes de que el productor los mande, por ejemplo como JSON o Avro. Quien lee necesita el deserializer que corresponde. Un productor no arranca sin uno para la clave y otro para el valor: key.serializer y value.serializer no tienen valor por defecto. En español, «serializador».'),
+      null, { en: ['serializer', 'serializers', 'key.serializer', 'value.serializer', 'JacksonJsonSerializer', 'serializes', 'serialized'], es: ['serializer', 'serializers', 'key.serializer', 'value.serializer', 'JacksonJsonSerializer', 'serializa', 'serializado'] },
       { see: ['deserializer', 'schema', 'value'], lessons: ['schemas'] }),
     T('deserializer', B('Deserializer', 'Deserializer'),
-      B('Turns the bytes of a key or a value back into an object when a consumer reads. If it fails, poll() throws RecordDeserializationException, and the position stays on that record.', 'Vuelve a convertir en objeto los bytes de una clave o de un valor cuando un consumidor lee. Si falla, poll() lanza RecordDeserializationException, y la posición queda en ese mensaje. En español, «deserializador».'),
+      B('Turns the bytes of a key or a value back into an object when a consumer reads. Both are required: key.deserializer and value.deserializer have no default. If it fails, poll() throws RecordDeserializationException, and the position stays on that record.', 'Vuelve a convertir en objeto los bytes de una clave o de un valor cuando un consumidor lee. Los dos son obligatorios: key.deserializer y value.deserializer no tienen valor por defecto. Si falla, poll() lanza RecordDeserializationException, y la posición queda en ese mensaje. En español, «deserializador».'),
       B('Every later poll() fails the same way until the application decides: stop, or seek past the record, usually after copying it to a dead letter topic.', 'Cada poll() siguiente falla igual hasta que la aplicación decide: parar, o hacer seek más allá del mensaje, en general después de copiarlo a un dead letter topic.'),
-      { en: ['deserializer', 'deserializers', 'deserialization', 'deserialized', 'RecordDeserializationException'], es: ['deserializer', 'deserializers', 'deserialización', 'deserializar', 'RecordDeserializationException'] },
+      { en: ['deserializer', 'deserializers', 'key.deserializer', 'value.deserializer', 'deserialization', 'deserialized', 'RecordDeserializationException'], es: ['deserializer', 'deserializers', 'key.deserializer', 'value.deserializer', 'deserialización', 'deserializar', 'RecordDeserializationException'] },
       { figure: F.dlt, see: ['dead-letter-topic', 'seek', 'serializer'], lessons: ['errors-retries'] }),
     T('partitioner', B('Partitioner', 'Partitioner'),
       B('The part of the producer that picks the partition of each record. With a key: murmur2 of the key\'s bytes, made positive, modulo the number of partitions. The same key lands in the same partition while that number holds.', 'La parte del productor que elige la partición de cada mensaje. Con clave: murmur2 de los bytes de la clave, hecho positivo, módulo la cantidad de particiones. La misma clave cae en la misma partición mientras esa cantidad no cambie. En español, «particionador».'),
@@ -945,7 +970,7 @@ window.KAFKA_GLOSSARY = (() => {
       { figure: F.seg, see: ['retention', 'segment', 'auto-offset-reset'], lessons: ['retention'] }),
     T('kraft', B('KRaft controller', 'Controlador KRaft'),
       B('A node that keeps the cluster metadata: topics, partitions, leaders and configuration. The controllers replicate it in a log and agree by majority; one of them, the active controller, makes the changes.', 'Un nodo que guarda los metadatos del clúster: tópicos, particiones, líderes y configuración. Los controladores los replican en un log y acuerdan por mayoría; uno de ellos, el controlador activo, hace los cambios.'),
-      B('With three controllers, two make a majority, so one can fail. They keep no records of your topics. In the lab each node is a broker and a controller.', 'Con tres controladores, dos forman mayoría, así que uno puede caer. No guardan mensajes de tus tópicos. En el laboratorio cada nodo es broker y controlador.'),
+      B('With three controllers, two make a majority, so one can fail. Their log, __cluster_metadata, also keeps the ACLs and the quotas. It has no records of your topics, and no offsets of the groups: those are in __consumer_offsets. In the lab each node is a broker and a controller.', 'Con tres controladores, dos forman mayoría, así que uno puede caer. Su log, __cluster_metadata, guarda también las ACLs y las cuotas. No tiene mensajes de tus tópicos, ni los offsets de los grupos: esos están en __consumer_offsets. En el laboratorio cada nodo es broker y controlador.'),
       { en: ['KRaft controller', 'KRaft controllers', 'KRaft', 'controller', 'controllers', 'active controller', 'quorum'], es: ['controlador KRaft', 'controladores KRaft', 'KRaft', 'controlador', 'controladores', 'controlador activo', 'quórum'] },
       { figure: F.kraft, see: ['metadata', 'cluster', 'leader'], lessons: ['start'] }),
     T('metadata', B('Metadata', 'Metadatos'),
@@ -1023,16 +1048,31 @@ window.KAFKA_GLOSSARY = (() => {
     T('partition-assignment-strategy', B('partition.assignment.strategy', 'partition.assignment.strategy'),
       B('Consumer setting with the assignors that decide which member gets which partitions in the classic protocol. The default list is Range, then CooperativeSticky.', 'Configuración del consumidor con los asignadores que deciden qué miembro se queda con qué particiones en el protocolo clásico. La lista por defecto es Range y después CooperativeSticky.'),
       null, same('partition.assignment.strategy'),
-      { figure: F.reb, see: ['rebalance', 'classic-protocol'], lessons: ['rebalances'] }),
+      { figure: F.reb, see: ['rebalance', 'group-leader', 'cooperative-rebalance', 'classic-protocol'], lessons: ['rebalances'] }),
     T('rebalance', B('Rebalance', 'Rebalance'),
-      B('The group splits its partitions again because a member joined, left or failed, or the topic changed. The new owner of each partition starts at its committed offset, so what was read and not committed is read again.', 'El grupo vuelve a repartir sus particiones porque un miembro entró, salió o cayó, o porque cambió el tópico. El dueño nuevo de cada partición empieza en su committed offset, así que lo que se leyó y no se confirmó se vuelve a leer. En español, «rebalanceo».'),
+      B('The group splits its partitions again because a member joined, left or failed, or because the topic has more partitions. The new owner of each partition starts at its committed offset, so what was read and not committed is read again.', 'El grupo vuelve a repartir sus particiones porque un miembro entró, salió o cayó, o porque al tópico le agregaron particiones. El dueño nuevo de cada partición empieza en su committed offset, así que lo que se leyó y no se confirmó se vuelve a leer. En español, «rebalanceo».'),
       B('A member that gives up a partition can commit first, in its rebalance callback. A rebalance starts when heartbeats stop for session.timeout.ms, or when a member does not call poll() within max.poll.interval.ms and leaves.', 'Un miembro que deja una partición puede confirmar antes, en su callback de rebalance. Un rebalance arranca cuando faltan heartbeats durante session.timeout.ms, o cuando un miembro no llama a poll() dentro de max.poll.interval.ms y se va.'),
       { en: ['rebalance', 'rebalances', 'rebalancing', 'rebalanced'], es: ['rebalance', 'rebalances', 'rebalancear', 'rebalancea'] },
-      { figure: F.reb, see: ['heartbeat', 'max-poll-interval-ms', 'committed-offset', 'partition-assignment-strategy'], lessons: ['rebalances'] }),
+      { figure: F.reb, see: ['cooperative-rebalance', 'group-leader', 'heartbeat', 'max-poll-interval-ms', 'committed-offset'], lessons: ['rebalances'] }),
+    T('cooperative-rebalance', B('Cooperative rebalance', 'Rebalance cooperativo'),
+      B('A rebalance in which each member gives up only the partitions that change owner, and goes on reading the rest. CooperativeStickyAssignor works this way. With an eager assignor, such as RangeAssignor, every member gives up all its partitions first.', 'Un rebalance en el que cada miembro suelta solo las particiones que cambian de dueño, y sigue leyendo las demás. Así trabaja CooperativeStickyAssignor. Con un asignador eager, como RangeAssignor, cada miembro suelta antes todas sus particiones.'),
+      B('That is why two rebalances in a row are normal: in the first one the owner lets the partition go, and in the second one the new member gets it. If no partition changes owner, there is only one. Every member of the group has to use it; the default, RangeAssignor, is eager.', 'Por eso es normal ver dos rebalances seguidos: en el primero el dueño suelta la partición, y en el segundo la recibe el miembro nuevo. Si ninguna partición cambia de dueño, hay uno solo. Lo tienen que usar todos los miembros del grupo; el que viene por defecto, RangeAssignor, es eager.'),
+      { en: ['cooperative rebalance', 'cooperative rebalances', 'CooperativeStickyAssignor', 'cooperative sticky', 'cooperative assignment', 'eager'], es: ['rebalance cooperativo', 'rebalances cooperativos', 'CooperativeStickyAssignor', 'cooperative sticky', 'asignación cooperativa', 'eager'] },
+      { figure: F.coop, see: ['rebalance', 'partition-assignment-strategy', 'group-leader'], lessons: ['rebalances'] }),
     T('group-coordinator', B('Group coordinator', 'Group coordinator'),
       B('A role of one broker for each group: it tracks the members, runs the rebalances and stores the group\'s committed offsets in __consumer_offsets.', 'Un rol de un broker para cada grupo: sigue a los miembros, lleva los rebalances y guarda los committed offsets del grupo en __consumer_offsets. En español, «coordinador del grupo».'),
-      null, { en: ['group coordinator'], es: ['group coordinator'] },
-      { see: ['consumer-group', 'consumer-offsets', 'heartbeat'], lessons: ['rebalances'] }),
+      B('In the classic protocol it does not decide who gets which partition: it asks a member, the group leader, and hands out the answer. With group.protocol=consumer it decides itself.', 'En el protocolo clásico no decide quién se queda con qué partición: se lo pregunta a un miembro, el líder del grupo, y reparte la respuesta. Con group.protocol=consumer decide él mismo.'), { en: ['group coordinator'], es: ['group coordinator', 'coordinador del grupo'] },
+      { figure: F.glead, see: ['group-leader', 'consumer-group', 'consumer-offsets', 'heartbeat'], lessons: ['rebalances'] }),
+    T('group-leader', B('Group leader', 'Líder del grupo'),
+      B('In the classic protocol, the member that works out who gets which partition. The group coordinator picks it, usually the first one that joined, and gives it the subscriptions of all the members.', 'En el protocolo clásico, el miembro que calcula quién se queda con qué partición. Lo elige el group coordinator, en general el primero que entró, y le pasa las suscripciones de todos los miembros.'),
+      B('It is one of your consumers, and it runs the assignor of partition.assignment.strategy. It is not the leader of a partition, which is a replica in a broker. With group.protocol=consumer there is no group leader: the coordinator works it out.', 'Es uno de tus consumidores, y corre el asignador de partition.assignment.strategy. No es el líder de una partición, que es una réplica en un broker. Con group.protocol=consumer no hay líder del grupo: lo calcula el coordinador.'),
+      { en: ['group leader'], es: ['líder del grupo'] },
+      { figure: F.glead, see: ['group-coordinator', 'partition-assignment-strategy', 'rebalance', 'classic-protocol'], lessons: ['rebalances'] }),
+    T('instance', B('Instance', 'Instancia'),
+      B('One running copy of your program: a process. It is not a machine, which can run several, nor a thread, nor a task. To share out the work, you start more instances with the same group.id or, in Kafka Streams, with the same application.id.', 'Una copia de tu programa que está corriendo: un proceso. No es una máquina, que puede correr varias, ni un hilo, ni una tarea. Para repartir el trabajo arrancás más instancias con el mismo group.id o, en Kafka Streams, con el mismo application.id.'),
+      B('In Kafka Streams each instance has one or more threads, num.stream.threads, and the tasks are shared out among the threads of all the instances. On its disk it keeps only the state of its own tasks. If it stops, the others take them.', 'En Kafka Streams cada instancia tiene uno o más hilos, num.stream.threads, y las tareas se reparten entre los hilos de todas las instancias. En su disco guarda solo el estado de sus propias tareas. Si se cae, las toman las demás.'),
+      { en: ['instance', 'instances'], es: ['instancia', 'instancias'] },
+      { skip: { en: ['KafkaProducer instances', 'that one instance', 'Sharing one instance'], es: ['instancias de KafkaProducer', 'esa única instancia', 'Compartir una instancia'] }, figure: F.inst, notes: [[B('In a setting', 'En una configuración'), B('group.instance.id gives a member a fixed name, so a quick restart causes no rebalance. transactional.id has to be different in each instance, and the same one after it restarts.', 'group.instance.id le da a un miembro un nombre fijo, así un reinicio corto no causa un rebalance. transactional.id tiene que ser distinto en cada instancia, y el mismo después de reiniciarla.')]], see: ['application-id', 'consumer-group', 'state-store', 'transactional-id'], lessons: ['consumer-groups', 'streams'] }),
     T('heartbeat', B('Heartbeat', 'Heartbeat'),
       B('A small request that each member sends to the group coordinator to say it is alive, every 3 seconds by default (heartbeat.interval.ms). Without heartbeats for session.timeout.ms, the member is removed.', 'Un aviso chico que cada miembro le manda al group coordinator para decir que está vivo, cada 3 segundos por defecto (heartbeat.interval.ms). Sin heartbeats durante session.timeout.ms, el miembro queda afuera. En español, «latido».'),
       B('Heartbeats come from a background thread: they show that the process lives, not that it makes progress. Progress is what max.poll.interval.ms watches.', 'Los heartbeats salen de un hilo aparte: muestran que el proceso vive, no que avanza. El avance es lo que vigila max.poll.interval.ms.'),

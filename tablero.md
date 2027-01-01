@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: cada escena nombra lo que explica (1/1)**: Kafka 2.44.0, kit sin cambios. Cambio mediano. La configuración, el método o el estado, por su nombre; quién reparte las particiones; tres términos en el glosario; y enlaces a un segundo de un video ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis videos más y las cuotas (1/1)**: Kafka 2.43.0, kit sin cambios. Cambio mediano. Un video para cada tema que se confunde, y a quién frena una cuota ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis videos (1/1)**: Kafka 2.42.0, kit sin cambios. Cambio mediano. Un escenario por video, desde la portada, con subtítulos en los dos idiomas, y el Worker que contesta una parte de un archivo ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: dónde están un KStream y una KTable (31/12)**: Kafka 2.41.0, kit sin cambios. Cambio chico. Cómo se crean y dónde están sus datos, en sus fichas del glosario ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**

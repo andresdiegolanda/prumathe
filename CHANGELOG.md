@@ -6,12 +6,14 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.44.0, kit sin cambios: unas cincuenta escenas dicen por su nombre la configuración, el método o el estado que antes solo explicaban, y el glosario suma el líder del grupo, el rebalance cooperativo y la instancia. Un enlace puede abrir un video en un segundo dado. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.43.0, kit sin cambios: seis videos más, para los temas que se confunden, y las cuotas en la lección de la línea de comandos y en el glosario, con un dibujo de a quién frena cada una. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.42.0, kit sin cambios: una página con seis videos de unos tres minutos, cada uno un escenario de punta a punta, con voz en español y subtítulos en los dos idiomas. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - El Worker del sitio contesta una parte de un video, para que el navegador pueda saltar hacia adelante ([`site/worker/index.js`](site/worker/index.js), [`wrangler.jsonc`](wrangler.jsonc)). Detalle en [`site/README.md`](site/README.md).
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.44.0: en el protocolo clásico, las particiones las reparte el líder del grupo, un miembro, y no el coordinador, como decía el panorama. La lupa dibuja la ida y la vuelta entre los dos.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.42.0: en una ventana baja, el encabezado ya no tapa el principio de la portada.
 
 ## [2026-12-31]
