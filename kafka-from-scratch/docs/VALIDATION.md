@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.42.0, 1 January 2027 / 2.42.0, 1 de enero de 2027
+
+**What changes.** A page of six videos, from the home page, each one a scenario told from beginning to end in about three minutes: a record from the HTTP call to the commit, a consumer group that changes, a line of a file through Kafka Connect, a lag that grows, a sum with Kafka Streams and its tests without a cluster. The voice is in Spanish; the subtitles, in both languages, and in English they show from the start. In a window of up to 800 px of height the home page scrolls from its first line: at 1280 by 720 the header covered the title of the learning path. The Worker of the site answers a part of a video, which the assets layer does not do. The kit does not change.
+
+**Checked.** What each video says was compared with the lessons, the big pictures and the patterns that it shows. `npm run check` looks for the four files of each video, the size that Cloudflare accepts, the order of the subtitles and the lessons that it names. The function that answers a part of a file ran against 20 requests: from the start, from the middle, the last bytes, past the end, several ranges, badly written ones, and with a condition. In Chrome, with that function in front: a video plays, jumps to the middle, shows its subtitles and stops when another one starts; the page, in both languages, in the classic, dark and reading skins and on a phone. The visual check of the site passes.
+
+**Not run.** The Docker suites, since neither the kit nor any command changed. The videos were not played in Safari nor in Firefox.
+
+**Qué cambia.** Una página con seis videos, desde la portada, cada uno un escenario contado de punta a punta en unos tres minutos: un mensaje, desde la llamada HTTP hasta el commit; un consumer group que cambia; una línea de un archivo por Kafka Connect; un lag que crece; una suma con Kafka Streams, y sus pruebas sin clúster. La voz está en español; los subtítulos, en los dos idiomas, y en inglés se ven desde el principio. En una ventana de hasta 800 px de alto la portada se desplaza desde su primera línea: a 1280 por 720 el encabezado tapaba el título del recorrido. El Worker del sitio contesta una parte de un video, que la capa de archivos no hace. El kit no cambia.
+
+**Controlado.** Lo que dice cada video se comparó con las lecciones, los panoramas y los patrones que muestra. `npm run check` busca los cuatro archivos de cada video, el tamaño que acepta Cloudflare, el orden de los subtítulos y las lecciones que nombra. La función que contesta una parte de un archivo corrió contra 20 pedidos: desde el principio, desde el medio, los últimos bytes, más allá del final, varios rangos, mal escritos y con una condición. En Chrome, con esa función adelante: un video se reproduce, salta a la mitad, muestra sus subtítulos y se detiene cuando arranca otro; la página, en los dos idiomas, en las apariencias clásica, oscura y de lectura y en un teléfono. El control visual del sitio pasa.
+
+**No ejecutado.** Las suites de Docker, porque no cambió ni el kit ni ningún comando. Los videos no se reprodujeron en Safari ni en Firefox.
+
 ## 2.41.0, 31 December 2026 / 2.41.0, 31 de diciembre de 2026
 
 **What changes.** The cards of KStream, KTable and GlobalKTable say how each one is created, with its lines of Java, and where its data is, with a drawing of the disk of Kafka and the disk of the application. The one of KTable also says when it keeps nothing. The card of the state store says in which folder it is. The card of `table()`, new in 2.40.0, said that it always keeps the values in a state store, and it does so only when something needs it: it is corrected. A paragraph of a card can now bring its lines of code, in the lessons and in the big pictures. The kit does not change.

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'scripts', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'forum']) {
+for (const name of ['curriculum', 'scripts', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'videos', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -444,8 +444,29 @@ const beforeStreams = lessons[streamsUnit[0].id - 1];
 bilingual(beforeStreams.bridge, beforeStreams.slug + ' bridge');
 assert.ok(fs.readFileSync(path.join(root, 'what-kafka-streams-is.html'), 'utf8').includes('assets/about-streams.js'));
 
+// The page of the videos: its texts, the lessons it names and, for each video, the four files. Cloudflare serves
+// no file over 25 MiB. The subtitles say the same in both languages: they go in order, and end with the video.
+const videos = ctx.window.KAFKA_VIDEOS;
+walkAbout(videos, 'videos');
+assert.equal(new Set(videos.items.map((v) => v.slug)).size, 6, 'videos: six of them');
+assert.ok(fs.readFileSync(path.join(root, 'videos.html'), 'utf8').includes('assets/videos.js'));
+for (const v of videos.items) {
+  for (const slug of v.see) assert.ok(lessons.some((l) => l.slug === slug), v.slug + ': no lesson ' + slug);
+  const file = (ext) => path.join(root, 'videos', v.slug + '.' + ext);
+  const size = fs.statSync(file('mp4')).size;
+  assert.ok(size > 1e6 && size < 25 * 1024 * 1024, v.slug + ': the size of the video');
+  assert.ok(fs.statSync(file('jpg')).size > 5000, v.slug + ': its picture');
+  for (const lang of ['en', 'es']) {
+    const text = fs.readFileSync(file(lang + '.vtt'), 'utf8');
+    assert.ok(text.startsWith('WEBVTT\n') && !DASHES.test(text), `${v.slug}: the subtitles in ${lang}`);
+    const at = [...text.matchAll(/^(\d\d):(\d\d):(\d\d\.\d{3}) --> (\d\d):(\d\d):(\d\d\.\d{3})$/gm)].map((m) => [m[1] * 3600 + m[2] * 60 + +m[3], m[4] * 3600 + m[5] * 60 + +m[6]]);
+    assert.ok(at.length > 30 && at.every(([a, b], i) => a < b && (!i || a >= at[i - 1][1] - 0.001)), `${v.slug}: the subtitles in ${lang} go in order`);
+    assert.ok(at.at(-1)[1] < v.seconds + 1 && at.at(-1)[1] > v.seconds - 8, `${v.slug}: the subtitles in ${lang} end with the video`);
+  }
+}
+
 // Every local reference in the generated pages points to a real file.
-for (const filename of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', ...lessons.map((l) => 'lessons/' + l.slug + '.html')]) {
+for (const filename of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'videos.html', ...lessons.map((l) => 'lessons/' + l.slug + '.html')]) {
   const text = fs.readFileSync(path.join(root, filename), 'utf8');
   for (const [, url] of text.matchAll(/(?:src|href)="([^"?#]+)[^"]*"/g)) {
     if (url.startsWith('http') || url.startsWith('#')) continue;
@@ -509,7 +530,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'scripts.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'scripts.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'videos.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }

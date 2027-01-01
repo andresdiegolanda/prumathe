@@ -1,0 +1,209 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.295
+A consumer read three orders, and crashed.
+
+00:00:04.335 --> 00:00:07.560
+When another one takes its
+place, does it read them again?
+
+00:00:07.600 --> 00:00:11.950
+It depends on one thing:
+how far it had committed.
+
+00:00:12.933 --> 00:00:15.123
+The consumer reads three records.
+
+00:00:15.163 --> 00:00:17.678
+Now there are two different numbers.
+
+00:00:17.718 --> 00:00:21.238
+The position is where the consumer
+itself is, in its memory.
+
+00:00:21.278 --> 00:00:22.633
+It already says three.
+
+00:00:22.673 --> 00:00:27.478
+Committed is how far the group has
+committed, and it is stored in Kafka.
+
+00:00:27.518 --> 00:00:29.233
+It has not moved yet.
+
+00:00:29.273 --> 00:00:33.933
+If the consumer crashes at this
+moment, the three are read again.
+
+00:00:34.933 --> 00:00:37.868
+Now it commits, and stores offset 3.
+
+00:00:37.908 --> 00:00:41.743
+That means: next time, start at 3.
+
+00:00:41.783 --> 00:00:46.133
+And that number survives the consumer,
+because it is not on its disk.
+
+00:00:46.173 --> 00:00:48.373
+It is in an internal topic of Kafka.
+
+00:00:49.367 --> 00:00:54.607
+The consumer restarts, asks for its
+committed offset, and goes on from there.
+
+00:00:54.647 --> 00:00:56.952
+And auto.offset.reset?
+
+00:00:56.992 --> 00:00:58.387
+Here it does nothing.
+
+00:00:58.427 --> 00:01:01.467
+It is used only when the
+group has no valid offset:
+
+00:01:01.507 --> 00:01:05.212
+because it is new, or because
+that record was already deleted.
+
+00:01:05.252 --> 00:01:08.487
+With earliest, it starts at the
+first record that there is.
+
+00:01:08.527 --> 00:01:11.882
+With latest, it reads only
+what arrives from now on.
+
+00:01:11.922 --> 00:01:14.107
+And with none, it fails with an error.
+
+00:01:15.100 --> 00:01:16.580
+Now, the group.
+
+00:01:16.620 --> 00:01:20.150
+Kitchen has two consumers
+for three partitions.
+
+00:01:20.190 --> 00:01:23.170
+And a third one starts,
+with the same group ID.
+
+00:01:24.167 --> 00:01:27.858
+A broker, the group coordinator,
+starts a rebalance:
+
+00:01:27.898 --> 00:01:30.442
+the partitions are shared out again.
+
+00:01:30.482 --> 00:01:32.592
+Each one gets one.
+
+00:01:32.632 --> 00:01:35.453
+A fourth consumer would have nothing to do,
+
+00:01:35.493 --> 00:01:39.447
+because inside a group only one
+member reads each partition.
+
+00:01:40.433 --> 00:01:44.348
+The one that hands over a partition
+has one last chance to commit.
+
+00:01:44.388 --> 00:01:47.243
+It is the method onPartitionsRevoked.
+
+00:01:47.283 --> 00:01:50.688
+It runs inside poll, while
+it is still the owner.
+
+00:01:50.728 --> 00:01:54.962
+If it does not commit there, the new
+owner starts at the last commit,
+
+00:01:55.002 --> 00:01:57.378
+and repeats work that was already done.
+
+00:01:57.418 --> 00:02:00.578
+There is another method, onPartitionsLost.
+
+00:02:00.618 --> 00:02:03.966
+That one tells you when it is too
+late: the partition may belong
+
+00:02:04.006 --> 00:02:06.083
+to another member, and the commit fails.
+
+00:02:07.067 --> 00:02:09.457
+And if a consumer crashes suddenly?
+
+00:02:09.497 --> 00:02:13.562
+Each one sends a heartbeat to the
+coordinator, every three seconds.
+
+00:02:13.602 --> 00:02:16.947
+Number two crashes, and its
+heartbeats stop arriving.
+
+00:02:17.933 --> 00:02:20.673
+The coordinator waits for 45 seconds.
+
+00:02:20.713 --> 00:02:22.563
+That is session.timeout.ms.
+
+00:02:22.603 --> 00:02:25.722
+Then it takes it out of the
+group, and its partition goes
+
+00:02:25.762 --> 00:02:28.658
+to another one, which starts
+at the committed offset.
+
+00:02:28.698 --> 00:02:33.243
+Everything that number two had read,
+and had not committed, is read again.
+
+00:02:34.233 --> 00:02:36.787
+There is one more way
+to lose the partitions,
+
+00:02:36.827 --> 00:02:39.783
+and it is misleading, because
+the consumer is alive.
+
+00:02:39.823 --> 00:02:44.933
+If it takes more than five minutes between
+two calls to poll, it leaves the group.
+
+00:02:44.973 --> 00:02:47.958
+The limit is max.poll.interval.ms.
+
+00:02:47.998 --> 00:02:50.643
+The problem is that its work is slow.
+
+00:02:50.683 --> 00:02:53.261
+You can ask for fewer records at a time,
+
+00:02:53.301 --> 00:02:56.663
+with max.poll.records, or
+make that interval longer.
+
+00:02:57.667 --> 00:02:58.742
+For the exam.
+
+00:02:58.782 --> 00:03:03.817
+The committed offset is the next
+record to read, not the last one read.
+
+00:03:03.857 --> 00:03:06.632
+session.timeout.ms finds
+the one that crashed.
+
+00:03:06.672 --> 00:03:09.667
+max.poll.interval.ms, the one that is stuck.
+
+00:03:09.707 --> 00:03:14.016
+And at least once means this:
+commit after processing,
+
+00:03:14.056 --> 00:03:17.077
+and accept that something is repeated.

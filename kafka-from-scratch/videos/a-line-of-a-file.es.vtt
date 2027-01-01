@@ -1,0 +1,164 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.440
+Querés llevar las líneas
+de un archivo a Kafka.
+
+00:00:03.480 --> 00:00:05.235
+Podés escribir un productor.
+
+00:00:05.275 --> 00:00:08.055
+O podés escribir solo una configuración.
+
+00:00:08.095 --> 00:00:10.110
+Eso es Kafka Connect.
+
+00:00:11.100 --> 00:00:13.980
+Esto es un worker: un proceso de Connect.
+
+00:00:14.020 --> 00:00:17.435
+Vos le das la configuración de un connector.
+
+00:00:17.475 --> 00:00:20.630
+Esta dice: leé este archivo,
+y escribilo en este tópico.
+
+00:00:20.670 --> 00:00:23.840
+Es un source, porque trae datos hacia Kafka.
+
+00:00:23.880 --> 00:00:27.060
+El que los lleva de Kafka
+hacia afuera se llama sink.
+
+00:00:28.033 --> 00:00:30.328
+El connector no mueve ni un dato.
+
+00:00:30.368 --> 00:00:33.363
+Lo que hace es repartir
+el trabajo en tareas.
+
+00:00:33.403 --> 00:00:36.133
+Con tasks.max le ponés un máximo.
+
+00:00:36.173 --> 00:00:38.267
+Pero es un techo, no una orden:
+
+00:00:38.307 --> 00:00:42.673
+un solo archivo no se puede dividir,
+así que hay una sola tarea.
+
+00:00:43.667 --> 00:00:45.607
+La que trabaja es la tarea.
+
+00:00:45.647 --> 00:00:47.762
+Alguien agrega una línea al archivo.
+
+00:00:47.802 --> 00:00:49.797
+La tarea la ve, y la lee.
+
+00:00:50.800 --> 00:00:53.725
+En el medio hay dos pasos
+que es fácil confundir.
+
+00:00:53.765 --> 00:00:59.550
+Los transforms cambian el mensaje: le
+agregan un campo, lo renombran, lo tapan.
+
+00:00:59.590 --> 00:01:05.570
+Después viene el converter, que lo pasa a
+bytes: en JSON, en Avro, en lo que elijas.
+
+00:01:05.610 --> 00:01:07.895
+El transform toca el contenido.
+
+00:01:07.935 --> 00:01:10.080
+El converter, el formato.
+
+00:01:10.120 --> 00:01:15.460
+En un sink, el orden es al revés: primero
+el converter, después los transforms.
+
+00:01:16.467 --> 00:01:20.107
+La tarea escribe el mensaje con
+un productor como cualquier otro.
+
+00:01:20.147 --> 00:01:23.907
+Para Kafka es uno más, con
+su partición y su offset.
+
+00:01:24.900 --> 00:01:27.605
+Si reinicia, ¿cómo sabe por dónde iba?
+
+00:01:27.645 --> 00:01:32.075
+El worker guarda el source offset:
+hasta dónde leyó el archivo.
+
+00:01:32.115 --> 00:01:35.845
+No es un offset de Kafka. Es
+una posición en el origen.
+
+00:01:35.885 --> 00:01:40.503
+Un sink, en cambio, sí usa offsets
+de Kafka: los de un consumer group,
+
+00:01:40.543 --> 00:01:43.830
+que se llama «connect-» y
+el nombre del connector.
+
+00:01:44.833 --> 00:01:48.174
+El estado tiene dos partes,
+y acá está la trampa.
+
+00:01:48.214 --> 00:01:51.801
+El connector puede decir
+running, y su tarea, failed.
+
+00:01:51.841 --> 00:01:55.490
+Si mirás solo el connector,
+parece que está todo bien.
+
+00:01:55.530 --> 00:01:57.273
+Y no llega ningún dato.
+
+00:01:57.313 --> 00:02:01.761
+Además, por defecto, reiniciar el
+connector no reinicia sus tareas.
+
+00:02:01.801 --> 00:02:03.113
+Hay que pedirlo.
+
+00:02:04.100 --> 00:02:07.645
+Con varios workers, en modo
+distribuido, si uno se cae,
+
+00:02:07.685 --> 00:02:11.555
+otro toma sus tareas, y sigue
+desde el último source offset.
+
+00:02:11.595 --> 00:02:15.556
+Puede hacerlo porque todo está
+en Kafka: la configuración,
+
+00:02:15.596 --> 00:02:19.005
+los offsets y el estado,
+en tres tópicos internos.
+
+00:02:19.045 --> 00:02:23.430
+En modo standalone hay un solo
+worker, y nadie que tome su lugar.
+
+00:02:24.433 --> 00:02:28.968
+Para el examen. El connector
+reparte, y la tarea copia.
+
+00:02:29.008 --> 00:02:33.408
+El transform cambia el mensaje,
+y el converter lo pasa a bytes.
+
+00:02:33.448 --> 00:02:38.873
+Con errors.tolerance en all, un mensaje malo
+se saltea, en lugar de frenar la tarea.
+
+00:02:38.913 --> 00:02:42.803
+Y el dead letter queue de Connect
+existe solo para los sinks.

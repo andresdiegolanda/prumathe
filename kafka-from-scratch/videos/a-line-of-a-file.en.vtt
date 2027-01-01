@@ -1,0 +1,174 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.440
+You want to take the
+lines of a file to Kafka.
+
+00:00:03.480 --> 00:00:05.235
+You can write a producer.
+
+00:00:05.275 --> 00:00:08.055
+Or you can write only a configuration.
+
+00:00:08.095 --> 00:00:10.110
+That is Kafka Connect.
+
+00:00:11.100 --> 00:00:13.980
+This is a worker: a process of Connect.
+
+00:00:14.020 --> 00:00:17.435
+You give it the configuration
+of a connector.
+
+00:00:17.475 --> 00:00:20.630
+This one says: read this file,
+and write it to this topic.
+
+00:00:20.670 --> 00:00:23.840
+It is a source, because
+it brings data to Kafka.
+
+00:00:23.880 --> 00:00:27.060
+The one that takes it from Kafka
+to the outside is called a sink.
+
+00:00:28.033 --> 00:00:30.328
+The connector does not move
+a single piece of data.
+
+00:00:30.368 --> 00:00:33.363
+What it does is share out the work in tasks.
+
+00:00:33.403 --> 00:00:36.133
+With tasks.max you set a maximum.
+
+00:00:36.173 --> 00:00:38.577
+But it is a ceiling, not an order:
+
+00:00:38.617 --> 00:00:42.673
+a single file cannot be split,
+so there is only one task.
+
+00:00:43.667 --> 00:00:45.607
+The one that works is the task.
+
+00:00:45.647 --> 00:00:47.762
+Someone adds a line to the file.
+
+00:00:47.802 --> 00:00:49.797
+The task sees it, and reads it.
+
+00:00:50.800 --> 00:00:53.725
+In the middle there are two
+steps that are easy to confuse.
+
+00:00:53.765 --> 00:00:59.550
+The transforms change the record:
+they add a field, rename it, mask it.
+
+00:00:59.590 --> 00:01:02.916
+Then comes the converter,
+which turns it into bytes:
+
+00:01:02.956 --> 00:01:05.570
+as JSON, as Avro, as whatever you choose.
+
+00:01:05.610 --> 00:01:07.895
+The transform touches the content.
+
+00:01:07.935 --> 00:01:10.080
+The converter, the format.
+
+00:01:10.120 --> 00:01:12.865
+In a sink, the order is the other way round:
+
+00:01:12.905 --> 00:01:15.460
+first the converter, then the transforms.
+
+00:01:16.467 --> 00:01:20.107
+The task writes the record with
+a producer like any other.
+
+00:01:20.147 --> 00:01:23.907
+For Kafka it is one more, with
+its partition and its offset.
+
+00:01:24.900 --> 00:01:27.605
+If it restarts, how does
+it know where it was?
+
+00:01:27.645 --> 00:01:32.075
+The worker stores the source
+offset: how far it read the file.
+
+00:01:32.115 --> 00:01:33.820
+It is not an offset of Kafka.
+
+00:01:33.860 --> 00:01:35.845
+It is a position in the source.
+
+00:01:35.885 --> 00:01:39.422
+A sink, on the other hand,
+does use Kafka offsets: those
+
+00:01:39.462 --> 00:01:43.830
+of a consumer group called "connect-"
+plus the name of the connector.
+
+00:01:44.833 --> 00:01:48.174
+The state has two parts,
+and here is the trap.
+
+00:01:48.214 --> 00:01:51.801
+The connector can say RUNNING,
+and its task, FAILED.
+
+00:01:51.841 --> 00:01:55.490
+If you look only at the
+connector, everything seems fine.
+
+00:01:55.530 --> 00:01:57.273
+And no data arrives.
+
+00:01:57.313 --> 00:02:01.761
+Besides, by default, restarting the
+connector does not restart its tasks.
+
+00:02:01.801 --> 00:02:03.113
+You have to ask for it.
+
+00:02:04.100 --> 00:02:07.658
+With several workers, in
+distributed mode, if one goes down,
+
+00:02:07.698 --> 00:02:11.555
+another takes its tasks, and goes
+on from the last source offset.
+
+00:02:11.595 --> 00:02:15.601
+It can do so because everything
+is in Kafka: the configuration,
+
+00:02:15.641 --> 00:02:19.005
+the offsets and the status,
+in three internal topics.
+
+00:02:19.045 --> 00:02:23.430
+In standalone mode there is a single
+worker, and nobody to take its place.
+
+00:02:24.433 --> 00:02:28.968
+For the exam. The connector
+shares out, and the task copies.
+
+00:02:29.008 --> 00:02:33.408
+The transform changes the record, and
+the converter turns it into bytes.
+
+00:02:33.448 --> 00:02:38.873
+With errors.tolerance=all, a bad record
+is skipped, instead of stopping the task.
+
+00:02:38.913 --> 00:02:42.803
+And the dead letter queue of
+Connect exists only for sinks.

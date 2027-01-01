@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: seis videos (1/1)**: Kafka 2.42.0, kit sin cambios. Cambio mediano. Un escenario por video, desde la portada, con subtítulos en los dos idiomas, y el Worker que contesta una parte de un archivo ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: dónde están un KStream y una KTable (31/12)**: Kafka 2.41.0, kit sin cambios. Cambio chico. Cómo se crean y dónde están sus datos, en sus fichas del glosario ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: un término resalta su pieza en el panorama, y las funciones de Kafka Streams en el glosario (31/12)**: Kafka 2.40.0, kit sin cambios. Cambio mediano. En los dos panoramas, con un enlace de uno al otro, y veintitrés fichas nuevas ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: qué borra la retention (31/12)**: Kafka 2.39.1, kit sin cambios. Cambio chico. También se va el active segment, cuando vencieron todos sus mensajes ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**

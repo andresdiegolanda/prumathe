@@ -2149,6 +2149,21 @@ html[data-theme='projector'] .glossary-art svg {
     display: none;
   }
 }
+/* In a short window the home page scrolls from its first line, and the drawing leaves its place to the buttons. */
+@media (max-height: 800px) {
+  .home {
+    overflow: auto;
+    scrollbar-width: thin;
+    justify-content: safe center;
+  }
+  .home-intro,
+  .home-curriculum {
+    justify-content: safe center;
+  }
+  .home .hero-art {
+    display: none;
+  }
+}
 @media (max-width: 760px) and (max-height: 630px) {
   .home {
     padding: 15px 23px;
@@ -2995,6 +3010,42 @@ html[data-theme='reading'] .home-footnote {
   flex-wrap: wrap;
   margin-top: 1.25rem;
 }
+.videos .about-inner {
+  max-width: 72rem;
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 2rem;
+  margin: 0 0 1rem;
+}
+.video-grid video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #10201a;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.video-grid h2 {
+  font: 1.375rem/1.25 var(--serif);
+  font-weight: 400;
+  margin: 0.85rem 0 0.35rem;
+}
+.video-grid h2 small {
+  font: 0.75rem var(--sans, inherit);
+  color: var(--muted);
+  white-space: nowrap;
+  margin-left: 0.35rem;
+}
+.video-grid p {
+  line-height: 1.6;
+  margin: 0 0 0.35rem;
+}
+.video-grid .video-see {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
 html[data-theme='reading'] .about {
   overflow: visible;
   height: auto;
@@ -3004,6 +3055,9 @@ html[data-theme='reading'] .about {
 @media (max-width: 760px) {
   .about {
     padding: 22px 23px;
+  }
+  .video-grid {
+    grid-template-columns: 1fr;
   }
   .about-table {
     grid-template-columns: 1fr;

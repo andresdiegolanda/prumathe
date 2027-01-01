@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:02.750
+The lag of a group grows.
+
+00:00:02.790 --> 00:00:05.525
+The first idea is to add consumers.
+
+00:00:05.565 --> 00:00:07.715
+Sometimes it fixes nothing.
+
+00:00:07.755 --> 00:00:09.580
+Let us see what to look at first.
+
+00:00:10.567 --> 00:00:12.297
+Lag is a subtraction.
+
+00:00:12.337 --> 00:00:15.647
+Where the log ends, minus
+where the group is.
+
+00:00:15.687 --> 00:00:19.097
+Log end offset, minus committed offset.
+
+00:00:19.137 --> 00:00:21.897
+It is counted in records, not in seconds.
+
+00:00:21.937 --> 00:00:24.107
+And there is one for each partition.
+
+00:00:25.100 --> 00:00:27.784
+If the producers write
+a thousand per second,
+
+00:00:27.824 --> 00:00:32.325
+and the group reads eight hundred, the
+lag grows by two hundred per second.
+
+00:00:32.365 --> 00:00:36.690
+A single number says little.
+What matters is the slope.
+
+00:00:36.730 --> 00:00:39.035
+A peak that comes down is fine.
+
+00:00:39.075 --> 00:00:41.530
+A line that only goes up is not.
+
+00:00:42.533 --> 00:00:46.288
+In the consumer, the first
+metric is records-lag-max:
+
+00:00:46.328 --> 00:00:49.008
+how far behind its worst partition is.
+
+00:00:49.048 --> 00:00:51.318
+But the consumer itself publishes it.
+
+00:00:51.358 --> 00:00:54.023
+If it goes down, the metric disappears.
+
+00:00:54.063 --> 00:00:58.553
+That is why lag is also watched from
+outside, with the consumer groups tool.
+
+00:00:59.533 --> 00:01:02.508
+Is the slow one the
+consumer, or is it Kafka?
+
+00:01:02.548 --> 00:01:04.468
+Two metrics tell them apart.
+
+00:01:04.508 --> 00:01:07.174
+The first, poll-idle-ratio-avg: the part
+
+00:01:07.214 --> 00:01:10.353
+of the time that it spends
+waiting for records.
+
+00:01:10.393 --> 00:01:13.158
+Close to zero, it is always busy.
+
+00:01:13.198 --> 00:01:16.913
+The slow one is your code, or
+the database that it calls.
+
+00:01:17.900 --> 00:01:22.535
+The second, fetch-latency-avg:
+how long Kafka takes to answer.
+
+00:01:22.575 --> 00:01:27.040
+If the lag grows, and this one is high,
+look at the brokers and the network.
+
+00:01:27.080 --> 00:01:30.630
+But be careful. With a quiet
+topic it also goes up,
+
+00:01:30.670 --> 00:01:34.250
+and nothing is wrong: the
+broker is waiting for data.
+
+00:01:35.233 --> 00:01:39.233
+Now, the cause. It can be a slow dependency.
+
+00:01:39.273 --> 00:01:43.353
+It can be a hot partition,
+which gets most of the keys.
+
+00:01:43.393 --> 00:01:46.428
+Or records that fail again and again.
+
+00:01:46.468 --> 00:01:51.263
+If all the lag is in one partition,
+adding consumers does not help:
+
+00:01:51.303 --> 00:01:53.933
+only one member reads that partition.
+
+00:01:54.933 --> 00:01:58.493
+Another cause: the group does
+not stop sharing itself out.
+
+00:01:58.533 --> 00:02:01.878
+rebalance-rate-per-hour
+counts the rebalances.
+
+00:02:01.918 --> 00:02:06.258
+If it does not come down, a consumer
+keeps coming in and going out.
+
+00:02:06.298 --> 00:02:08.603
+Because it takes too long between two polls,
+
+00:02:08.643 --> 00:02:11.853
+because it restarts, or because
+its heartbeats do not arrive.
+
+00:02:12.833 --> 00:02:16.853
+On the side of the brokers,
+three numbers should be zero.
+
+00:02:16.893 --> 00:02:20.868
+UnderReplicatedPartitions:
+some copies are behind.
+
+00:02:20.908 --> 00:02:27.183
+UnderMinIsrPartitionCount: those partitions
+already refuse the writes with acks=all.
+
+00:02:27.223 --> 00:02:30.438
+And OfflinePartitionsCount:
+they have no leader.
+
+00:02:30.478 --> 00:02:32.908
+Nobody reads or writes there.
+
+00:02:32.948 --> 00:02:34.833
+That is the most urgent one.
+
+00:02:35.833 --> 00:02:39.333
+For the exam. Of the lag, look at the slope.
+
+00:02:39.373 --> 00:02:42.335
+If it is in a single
+partition, think of a key
+
+00:02:42.375 --> 00:02:45.793
+that repeats a lot, or of a
+record that always fails.
+
+00:02:45.833 --> 00:02:50.208
+poll-idle-ratio-avg close to
+zero: the slow one is your code.
+
+00:02:50.248 --> 00:02:53.438
+And more consumers than
+partitions are no use.
+
+00:02:53.478 --> 00:02:55.513
+The extra ones do nothing.

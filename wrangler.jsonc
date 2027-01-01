@@ -1,8 +1,9 @@
 // Cloudflare Workers: the published site is site/dist, built by node site/scripts/build.mjs (the
 // home page at the root and each course under its folder), served by the assets layer, which
-// honours _headers and 404.html inside site/dist. Only /api and /u reach the Worker code in
-// site/worker/index.js: the progress and the history of the learners who sign in with GitHub,
-// kept in the D1 database prumathe (jurisdiction: European Union). The client secret of the GitHub OAuth App is a
+// honours _headers and 404.html inside site/dist. Only /api, /u and the videos reach the Worker code
+// in site/worker/index.js: the progress and the history of the learners who sign in with GitHub,
+// kept in the D1 database prumathe (jurisdiction: European Union), and the videos, so that a browser
+// can ask for a part of one and jump ahead, which the assets layer does not answer. The client secret of the GitHub OAuth App is a
 // secret of the Worker, GITHUB_CLIENT_SECRET, set in the dashboard and never written here.
 {
   "name": "prumathe",
@@ -12,7 +13,7 @@
     "directory": "./site/dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/u/*"]
+    "run_worker_first": ["/api/*", "/u/*", "/kafka-from-scratch/videos/*"]
   },
   "d1_databases": [
     {

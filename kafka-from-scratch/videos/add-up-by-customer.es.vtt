@@ -1,0 +1,161 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.165
+¿Cuánto gastó cada cliente? Parece una suma.
+
+00:00:04.205 --> 00:00:07.846
+Pero los pedidos de un mismo
+cliente están repartidos,
+
+00:00:07.886 --> 00:00:10.640
+y cada parte la lee una máquina distinta.
+
+00:00:10.680 --> 00:00:12.840
+Así lo resuelve Kafka Streams.
+
+00:00:13.833 --> 00:00:16.023
+Hay dos pedidos del cliente uno.
+
+00:00:16.063 --> 00:00:18.948
+Uno de cien, y otro de doscientos.
+
+00:00:18.988 --> 00:00:23.243
+La clave de cada mensaje es
+el pedido, y no el cliente.
+
+00:00:23.283 --> 00:00:25.883
+Por eso cayeron en particiones distintas.
+
+00:00:25.923 --> 00:00:27.143
+Sigamos al primero.
+
+00:00:28.133 --> 00:00:31.278
+Abajo hay dos instancias
+de la misma aplicación.
+
+00:00:31.318 --> 00:00:34.238
+El mismo programa Java, en dos máquinas.
+
+00:00:34.278 --> 00:00:37.268
+La instancia uno lee esta partición.
+
+00:00:37.308 --> 00:00:42.893
+La función stream() abre el tópico como
+un KStream: una secuencia de eventos.
+
+00:00:42.933 --> 00:00:46.363
+No guarda nada. Cada pedido pasa, y sigue.
+
+00:00:47.367 --> 00:00:50.662
+groupBy() le cambia la clave. Era el pedido.
+
+00:00:50.702 --> 00:00:52.457
+Ahora es el cliente.
+
+00:00:53.433 --> 00:00:55.818
+Y acá está el paso que más cuesta ver.
+
+00:00:55.858 --> 00:00:59.793
+Con otra clave, al mensaje le
+puede tocar otra partición.
+
+00:00:59.833 --> 00:01:05.003
+Así que vuelve a Kafka, a un repartition
+topic, que Streams crea solo.
+
+00:01:05.043 --> 00:01:09.163
+Todos los pedidos del cliente
+uno caen en la misma partición.
+
+00:01:10.167 --> 00:01:12.812
+Esa partición la lee la instancia dos.
+
+00:01:12.852 --> 00:01:17.387
+Nunca había visto a este cliente, así
+que arranca en cero, y le suma cien.
+
+00:01:18.367 --> 00:01:19.847
+¿Dónde queda el total?
+
+00:01:19.887 --> 00:01:24.192
+En un state store: una tabla
+en el disco de esa instancia.
+
+00:01:24.232 --> 00:01:27.312
+El resultado de la suma es una KTable.
+
+00:01:27.352 --> 00:01:30.437
+De cada cliente, vale el último valor.
+
+00:01:30.477 --> 00:01:33.147
+Y ninguna instancia tiene la tabla entera.
+
+00:01:33.187 --> 00:01:36.267
+Cada una tiene los clientes
+de sus particiones.
+
+00:01:37.267 --> 00:01:40.147
+Si ese disco se pierde, se pierde el total.
+
+00:01:40.187 --> 00:01:45.152
+Por eso, cada cambio se copia a un
+changelog, otro tópico de Kafka.
+
+00:01:45.192 --> 00:01:49.027
+La instancia que tome su lugar
+lo lee, y rehace la tabla.
+
+00:01:50.000 --> 00:01:52.815
+Llega el segundo pedido, el de doscientos.
+
+00:01:52.855 --> 00:01:56.800
+Está en otra partición, y a
+esa la lee la instancia dos.
+
+00:01:57.800 --> 00:02:00.490
+Es el mismo programa, así que hace lo mismo.
+
+00:02:00.530 --> 00:02:02.750
+La clave pasa a ser el cliente.
+
+00:02:03.733 --> 00:02:06.083
+Misma clave, misma partición.
+
+00:02:06.123 --> 00:02:10.073
+Los dos pedidos del cliente
+uno, por fin, están juntos.
+
+00:02:11.067 --> 00:02:13.367
+Y ahora la instancia dos se acuerda.
+
+00:02:13.407 --> 00:02:15.857
+Tenía cien, y le suma doscientos.
+
+00:02:16.833 --> 00:02:19.533
+Sale el total nuevo: trescientos.
+
+00:02:19.573 --> 00:02:24.648
+El tópico de salida muestra los dos
+cambios, el cien y el trescientos.
+
+00:02:24.688 --> 00:02:26.613
+El que vale es el último.
+
+00:02:27.600 --> 00:02:28.785
+Para el examen.
+
+00:02:28.825 --> 00:02:33.540
+Cambiar la clave, y después
+agrupar, crea un repartition topic.
+
+00:02:33.580 --> 00:02:38.405
+mapValues() y filter() no tocan
+la clave, así que no lo crean.
+
+00:02:38.445 --> 00:02:42.510
+count(), reduce() y aggregate()
+tienen un state store.
+
+00:02:42.550 --> 00:02:45.700
+Y el changelog permite
+rehacerlo en otra máquina.

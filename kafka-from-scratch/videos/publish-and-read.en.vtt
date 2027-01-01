@@ -1,0 +1,209 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.315
+An order comes in over HTTP.
+
+00:00:03.355 --> 00:00:05.396
+When the application says yes,
+
+00:00:05.436 --> 00:00:11.015
+the order is already stored on more than
+one machine, and nobody has read it yet.
+
+00:00:11.055 --> 00:00:13.340
+Let us follow it, step by step.
+
+00:00:14.333 --> 00:00:16.743
+A client sends order 42.
+
+00:00:16.783 --> 00:00:18.853
+It knows nothing about Kafka.
+
+00:00:18.893 --> 00:00:22.673
+To the client, it is an
+HTTP call like any other.
+
+00:00:23.667 --> 00:00:25.892
+The one that does know is the service.
+
+00:00:25.932 --> 00:00:29.142
+It asks Kafka to send a
+record with two parts.
+
+00:00:29.182 --> 00:00:31.377
+The value, which is the order.
+
+00:00:31.417 --> 00:00:33.817
+And the key, which is its ID.
+
+00:00:33.857 --> 00:00:36.177
+The key is going to decide a lot.
+
+00:00:37.167 --> 00:00:39.337
+The topic has three partitions.
+
+00:00:39.377 --> 00:00:40.642
+Which one does it go to?
+
+00:00:40.682 --> 00:00:44.758
+The producer takes the bytes of
+the key, applies a hash function
+
+00:00:44.798 --> 00:00:48.232
+to them, and keeps the
+remainder of dividing by three.
+
+00:00:48.272 --> 00:00:51.442
+This order gets partition 0.
+
+00:00:51.482 --> 00:00:56.032
+And it will always get that one, as long
+as there are still three partitions.
+
+00:00:56.072 --> 00:01:00.127
+That is why the records with
+the same key stay in order.
+
+00:01:00.167 --> 00:01:03.537
+Across partitions, there is no order at all.
+
+00:01:04.533 --> 00:01:06.593
+The record does not leave right away.
+
+00:01:06.633 --> 00:01:09.525
+It waits in the memory of
+the producer, with others
+
+00:01:09.565 --> 00:01:12.973
+for the same partition, and they
+leave together, in a batch.
+
+00:01:13.013 --> 00:01:15.728
+Two settings decide when.
+
+00:01:15.768 --> 00:01:18.208
+batch.size: how much fits.
+
+00:01:18.248 --> 00:01:20.453
+And linger.ms: how long to wait.
+
+00:01:21.433 --> 00:01:25.093
+The batch reaches the broker
+that leads partition 0.
+
+00:01:25.133 --> 00:01:27.990
+The leader appends it at the end of its log,
+
+00:01:28.030 --> 00:01:30.953
+and only then does the
+record get its offset.
+
+00:01:30.993 --> 00:01:34.968
+The offset is a position
+inside that partition.
+
+00:01:35.008 --> 00:01:38.693
+Another partition can have a
+record with the same number.
+
+00:01:39.700 --> 00:01:42.840
+Two other brokers have a
+copy of the partition.
+
+00:01:42.880 --> 00:01:45.546
+They are called followers,
+and they are the ones
+
+00:01:45.586 --> 00:01:47.575
+that ask the leader for what is new.
+
+00:01:47.615 --> 00:01:51.708
+Those that are up to date,
+together with the leader,
+
+00:01:51.748 --> 00:01:54.490
+form the ISR: the in-sync replicas.
+
+00:01:55.467 --> 00:02:01.217
+When every replica in the ISR has the
+record, the high watermark moves forward.
+
+00:02:01.257 --> 00:02:04.012
+It is the mark up to which you can read.
+
+00:02:04.052 --> 00:02:09.097
+A consumer never sees what is above
+it, because it could still be lost.
+
+00:02:10.100 --> 00:02:13.525
+And when does the leader
+answer? It depends on acks.
+
+00:02:13.565 --> 00:02:18.275
+With acks=all, it waits for
+every replica in the ISR.
+
+00:02:18.315 --> 00:02:22.220
+Careful: those in the ISR, not all three.
+
+00:02:22.260 --> 00:02:29.100
+If two went down, the ISR is the leader
+alone, and "all" would be a single copy.
+
+00:02:29.140 --> 00:02:32.405
+That is what min.insync.replicas is for.
+
+00:02:32.445 --> 00:02:35.945
+With a minimum of two, if
+only one replica is left,
+
+00:02:35.985 --> 00:02:38.790
+the write fails, instead of being weaker.
+
+00:02:39.767 --> 00:02:42.252
+The application answers 202: accepted.
+
+00:02:42.292 --> 00:02:47.497
+It means stored. It does not mean processed.
+
+00:02:48.500 --> 00:02:53.665
+The record waits in its partition, and
+a consumer comes to get it, with poll.
+
+00:02:53.705 --> 00:02:57.759
+Kafka never pushes. And
+reading it does not delete it:
+
+00:02:57.799 --> 00:03:01.060
+another group can read the
+same record whenever it wants.
+
+00:03:02.033 --> 00:03:04.618
+When it finishes, the consumer commits.
+
+00:03:04.658 --> 00:03:07.083
+It stores the offset of the next record.
+
+00:03:07.123 --> 00:03:08.718
+It does not say what was processed.
+
+00:03:08.758 --> 00:03:10.543
+It says where to go on from.
+
+00:03:11.533 --> 00:03:14.108
+For the exam, keep four things.
+
+00:03:14.148 --> 00:03:18.733
+Order holds inside one partition,
+and not across partitions.
+
+00:03:18.773 --> 00:03:22.178
+The leader gives the
+offset, not the producer.
+
+00:03:22.218 --> 00:03:27.583
+acks=all waits for the ISR, and
+min.insync.replicas is the floor.
+
+00:03:27.623 --> 00:03:29.893
+And reading a record does not delete it.

@@ -5,7 +5,7 @@
     $ = (s) => document.querySelector(s);
   const id = document.body.dataset.lesson,
     page = document.body.dataset.page,
-    about = page === 'about' || page === 'streams',
+    about = ['about', 'streams', 'videos'].includes(page),
     home = id === undefined && !about,
     prefix = id === undefined ? '' : '../';
   let lang = 'en',
@@ -115,6 +115,9 @@
   function streamsLink() {
     return `${prefix}what-kafka-streams-is.html?lang=${lang}&theme=${theme}`;
   }
+  function videosLink() {
+    return `${prefix}videos.html?lang=${lang}&theme=${theme}`;
+  }
   // The line under the title. In the unit of Kafka Streams it ends with the way to the page that introduces it,
   // and in lesson 00, with the way to the page that says when Kafka is worth it.
   const intro = () => `<p>${gloss(L(lesson.intro))}${lesson.primer ? ` <a class="primer" href="${streamsLink()}">${t('What Kafka Streams is', 'Qué es Kafka Streams')} →</a>` : lesson.id === 0 ? ` <a class="primer" href="${aboutLink()}">${t('Why Kafka and not a database?', '¿Por qué Kafka y no una base de datos?')} →</a>` : ''}</p>`;
@@ -173,7 +176,7 @@
     const next =
       course.lessons.find((l) => !progress[l.slug]?.quiz || !progress[l.slug]?.lab) ||
       course.lessons[0];
-    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM YOUR FIRST EVENT TO A RESILIENT SYSTEM', 'DE TU PRIMER EVENTO A UN SISTEMA RESISTENTE')}</span><h1>${t('Learn Kafka.<br>See every<br><em>moving part.</em>', 'Aprendé Kafka.<br>Entendé cada<br><em>pieza.</em>')}</h1><p class="home-lead">${t('Follow an event. Move a bookmark. Break a broker. Build an intuition you can test in a real Docker lab.', 'Seguí un evento. Mové un señalador. Hacé caer un broker. Construí una intuición que puedas probar en un laboratorio Docker real.')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${score() ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${pictureLink(true)}">${t('Streams picture', 'Panorama de Streams')}</a><a class="btn" href="${patternsLink()}">${t('Patterns', 'Patrones')}</a><a class="btn" href="${postersLink()}" download title="${t('Thirty pages to print, in A2 or A3', 'Treinta hojas para imprimir, en A2 o A3')}">${t('Posters', 'Pósters')} ↓</a><a class="btn" href="${aboutLink()}">${t('What Kafka is', '¿Qué es Kafka?')}</a><a class="btn" href="${prefix}downloads/kafka-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('VISUAL LESSONS', 'LECCIONES VISUALES')}</span><span>${course.lessons.length} ${t('DOCKER LABS', 'LABS DOCKER')}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(course.lessons.at(-1).id).padStart(2, '0')}</span></div>${course.units.map((u, i) => `<a class="unit-row ${i === homeUnit ? 'mobile-active' : ''}" href="${link(course.lessons.find((l) => l.unit === i))}"><span class="num">${String(i).padStart(2, '0')}</span><span><strong>${e(L(u))}</strong><small>${(() => { const group = course.lessons.filter((l) => l.unit === i); return group.length === 1 ? e(L(group[0].intro)) : e(L(group[0].title)) + ' → ' + e(L(group.at(-1).title)); })()}</small></span><span class="unit-arrow" aria-hidden="true">↗</span></a>`).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the visual models.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos.')}</p></section></main>`;
+    return `<main class="home" id="main"><section class="home-intro"><span class="eyebrow">${t('FROM YOUR FIRST EVENT TO A RESILIENT SYSTEM', 'DE TU PRIMER EVENTO A UN SISTEMA RESISTENTE')}</span><h1>${t('Learn Kafka.<br>See every<br><em>moving part.</em>', 'Aprendé Kafka.<br>Entendé cada<br><em>pieza.</em>')}</h1><p class="home-lead">${t('Follow an event. Move a bookmark. Break a broker. Build an intuition you can test in a real Docker lab.', 'Seguí un evento. Mové un señalador. Hacé caer un broker. Construí una intuición que puedas probar en un laboratorio Docker real.')}</p><div class="home-actions"><a class="btn primary" href="${link(next)}">${score() ? t('Continue learning', 'Seguí aprendiendo') : t('Start from zero', 'Empezá desde cero')} <span aria-hidden="true">→</span></a><a class="btn picture" href="${pictureLink()}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.4 6h9.2M6.2 8.1l4.6 7.8M17.8 8.1l-4.6 7.8"/></svg>${t('Big picture', 'Panorama')}</a><a class="btn" href="${pictureLink(true)}">${t('Streams picture', 'Panorama de Streams')}</a><a class="btn" href="${patternsLink()}">${t('Patterns', 'Patrones')}</a><a class="btn" href="${videosLink()}">${t('Videos', 'Videos')}</a><a class="btn" href="${postersLink()}" download title="${t('Thirty pages to print, in A2 or A3', 'Treinta hojas para imprimir, en A2 o A3')}">${t('Posters', 'Pósters')} ↓</a><a class="btn" href="${aboutLink()}">${t('What Kafka is', '¿Qué es Kafka?')}</a><a class="btn" href="${prefix}downloads/kafka-labs.zip" download>${t('Get the lab kit', 'Descargá el kit')} ↓</a></div><div class="home-tag"><span>${course.lessons.length} ${t('VISUAL LESSONS', 'LECCIONES VISUALES')}</span><span>${course.lessons.length} ${t('DOCKER LABS', 'LABS DOCKER')}</span><span>EN / ES</span></div><div class="hero-art" aria-hidden="true">${hero()}</div></section><section class="home-curriculum" aria-label="${t('Course curriculum', 'Programa del curso')}"><div class="eyebrow"><span>${t('THE LEARNING PATH', 'EL RECORRIDO')}</span><span>00 ${t('to', 'a')} ${String(course.lessons.at(-1).id).padStart(2, '0')}</span></div>${course.units.map((u, i) => `<a class="unit-row ${i === homeUnit ? 'mobile-active' : ''}" href="${link(course.lessons.find((l) => l.unit === i))}"><span class="num">${String(i).padStart(2, '0')}</span><span><strong>${e(L(u))}</strong><small>${(() => { const group = course.lessons.filter((l) => l.unit === i); return group.length === 1 ? e(L(group[0].intro)) : e(L(group[0].title)) + ' → ' + e(L(group.at(-1).title)); })()}</small></span><span class="unit-arrow" aria-hidden="true">↗</span></a>`).join('')}<div class="home-mobile-pager"><button class="btn" data-home-prev aria-label="${t('Previous unit', 'Unidad anterior')}">←</button><span>${t('Unit', 'Unidad')} ${String(homeUnit).padStart(2, '0')} / ${String(course.units.length - 1).padStart(2, '0')}</span><button class="btn" data-home-next aria-label="${t('Next unit', 'Siguiente unidad')}">→</button></div><p class="home-footnote">${t('No account. No external scripts, except the discussion of a lesson when you open it. Open locally or host anywhere.<br>Docker is required for the labs, not for exploring the visual models.', 'Sin cuenta ni scripts externos, salvo la discusión de una lección cuando la abrís. Abrilo localmente o publicalo donde quieras.<br>Docker es necesario para los laboratorios, no para explorar los modelos.')}</p></section></main>`;
   }
   /* The "What Kafka is" page: one scrolling document built from assets/about.js, with the log
      model of lesson 02 as its only interactive piece. */
@@ -259,6 +262,14 @@
       'about-sources',
     );
     return `<main class="about" id="main"><div class="about-inner"><span class="eyebrow">${e(L(A.eyebrow))}</span><h1>${e(L(A.title))}</h1><p class="about-lead">${gloss(L(A.lead))}</p>${database}${what}${spaces}${origin}${fits}${misfits}${decide}${sources}</div></main>`;
+  }
+  /* The page of the videos, from assets/videos.js. The voice is in Spanish, so the page in English shows the
+     subtitles from the start; a page opened from a folder cannot load them, and the video goes without. */
+  function videosView() {
+    const V = window.KAFKA_VIDEOS, local = location.protocol === 'file:';
+    const track = (l, name) => (local ? '' : `<track kind="subtitles" srclang="${l}" label="${name}" src="${prefix}videos/@.${l}.vtt"${l === 'en' && lang === 'en' ? ' default' : ''}>`);
+    const card = (v) => `<article id="${v.slug}"><video controls playsinline preload="none" poster="${prefix}videos/${v.slug}.jpg" aria-label="${e(L(v.title))}"><source src="${prefix}videos/${v.slug}.mp4" type="video/mp4">${(track('en', 'English') + track('es', 'Español')).replaceAll('@', v.slug)}</video><h2>${e(L(v.title))} <small>${Math.floor(v.seconds / 60)}:${String(v.seconds % 60).padStart(2, '0')}</small></h2><p>${gloss(L(v.text))}</p><p class="video-see">${e(L(V.lessons))} ${v.see.map((slug) => course.lessons.find((l) => l.slug === slug)).map((l) => `<a href="${link(l)}">${String(l.id).padStart(2, '0')} ${e(L(l.title))}</a>`).join(' · ')}</p></article>`;
+    return `<main class="about videos" id="main"><div class="about-inner"><span class="eyebrow">${e(L(V.eyebrow))}</span><h1>${e(L(V.title))}</h1><p class="about-lead">${e(L(V.lead))} ${e(L(V.voice))}</p><div class="video-grid">${V.items.map(card).join('')}</div><div class="home-actions"><a class="btn" href="${homeLink()}">${t('Course home', 'Inicio del curso')}</a></div></div></main>`;
   }
   /* The "What Kafka Streams is" page, from assets/about-streams.js, with the two drawings of the model
      'streams-about': the same job by hand and with the library. */
@@ -581,14 +592,14 @@
     document.documentElement.lang = lang === 'es' ? 'es-AR' : 'en';
     document.documentElement.dataset.theme = theme;
     document.title = about
-      ? L((page === 'streams' ? window.KAFKA_ABOUT_STREAMS : window.KAFKA_ABOUT).title) + ' · Kafka from scratch'
+      ? L({ about: window.KAFKA_ABOUT, streams: window.KAFKA_ABOUT_STREAMS, videos: window.KAFKA_VIDEOS }[page].title) + ' · Kafka from scratch'
       : home
         ? t('Kafka from scratch. A visual field guide', 'Kafka desde cero. Una guía visual')
         : L(lesson.title) + ' · Kafka from scratch';
     const scrolled = window.scrollY;
     stopAnimation();
     $('#app').innerHTML =
-      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${page === 'streams' ? streamsView() : about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
+      `<a class="skip-link" href="#main">${t('Skip to lesson', 'Ir a la lección')}</a><div class="shell">${header()}${page === 'videos' ? videosView() : page === 'streams' ? streamsView() : about ? aboutView() : home ? homeView() : mainView()}${footer()}</div><dialog class="dialog" id="dialog"></dialog><div class="sr-only" aria-live="polite" id="announce"></div>`;
     bind();
     // On a narrow screen the row of tabs may scroll: the open one stays in view.
     const tabs = $('.tabs');
@@ -625,6 +636,8 @@
         homeUnit = (homeUnit + 1) % course.units.length;
         render();
       };
+    // One video at a time.
+    document.querySelectorAll('.videos video').forEach((el) => (el.onplay = () => document.querySelectorAll('.videos video').forEach((x) => x !== el && x.pause())));
     document
       .querySelectorAll('[data-theme-pick]')
       .forEach((el) => (el.onchange = () => setTheme(el.value)));

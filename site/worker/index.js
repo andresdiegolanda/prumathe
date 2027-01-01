@@ -1,6 +1,8 @@
 /* The Worker of the published site. Every file of site/dist is served by the assets layer; only the
-   addresses under /api and /u reach this code (run_worker_first in wrangler.jsonc). They keep the
-   progress of each course for the learners who sign in with GitHub, and its history:
+   addresses under /api and /u, and the videos of a course, reach this code (run_worker_first in
+   wrangler.jsonc). The videos, to answer a part of a file, which the assets layer does not do: see
+   part(). The others keep the progress of each course for the learners who sign in with GitHub, and
+   its history:
 
      GET    /api/auth/login?return=/path   starts the sign-in at GitHub
      GET    /api/auth/callback             GitHub comes back here; a session cookie is set
@@ -158,9 +160,48 @@ async function callback(env, url, request) {
   return new Response(null, { status: 302, headers });
 }
 
+/* A part of a file. The assets layer answers a Range request with the whole file, and then a browser
+   cannot jump ahead in a video, and Safari does not play it at all. Here the file is read whole, which is
+   cheap for a video of a few megabytes, and the part is cut from it. One range for each request, as
+   players ask for it; several, or one that is not well written, get the whole file, as RFC 9110 allows. */
+async function part(request, env) {
+  const asked = request.headers.get('Range');
+  const plain = new Headers(request.headers);
+  plain.delete('Range');
+  plain.delete('If-Range');
+  if (!asked || request.method !== 'GET') {
+    const whole = await env.ASSETS.fetch(new Request(request.url, { method: request.method, headers: plain }));
+    const headers = new Headers(whole.headers);
+    if (whole.status === 200 || whole.status === 304) headers.set('Accept-Ranges', 'bytes');
+    return new Response(whole.body, { status: whole.status, headers });
+  }
+  // The conditions of a part are in If-Range; the file is always read.
+  for (const h of ['If-None-Match', 'If-Modified-Since']) plain.delete(h);
+  const whole = await env.ASSETS.fetch(new Request(request.url, { headers: plain }));
+  if (whole.status !== 200) return whole;
+  const headers = new Headers(whole.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const weak = (tag) => (tag || '').replace(/^W\//, '');
+  const same = !request.headers.has('If-Range') || weak(request.headers.get('If-Range')) === weak(headers.get('ETag'));
+  const m = asked.match(/^bytes=(\d*)-(\d*)$/);
+  if (!same || !m || (!m[1] && !m[2]) || (m[1] && m[2] && +m[2] < +m[1])) return new Response(whole.body, { status: 200, headers });
+  const bytes = await whole.arrayBuffer();
+  const size = bytes.byteLength;
+  const from = m[1] ? +m[1] : Math.max(0, size - +m[2]);
+  const to = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  headers.delete('Content-Length');
+  if (from >= size) {
+    headers.set('Content-Range', `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${from}-${to}/${size}`);
+  return new Response(bytes.slice(from, to + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (/^\/[a-z0-9-]+\/videos\//.test(url.pathname)) return part(request, env);
     // A public history has an address of its own; its page reads the login from the address.
     if (url.pathname.startsWith('/u/')) return env.ASSETS.fetch(new Request(new URL('/historial', url), request));
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

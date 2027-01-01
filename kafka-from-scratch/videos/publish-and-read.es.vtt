@@ -1,0 +1,200 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.315
+Un pedido entra por HTTP.
+
+00:00:03.355 --> 00:00:07.638
+Cuando la aplicación contesta que
+sí, el pedido ya está guardado
+
+00:00:07.678 --> 00:00:11.015
+en más de una máquina, y
+todavía no lo leyó nadie.
+
+00:00:11.055 --> 00:00:13.340
+Vamos a seguirlo, paso a paso.
+
+00:00:14.333 --> 00:00:16.743
+Un cliente manda el pedido 42.
+
+00:00:16.783 --> 00:00:18.853
+No sabe nada de Kafka.
+
+00:00:18.893 --> 00:00:22.673
+Para él, es una llamada
+HTTP como cualquier otra.
+
+00:00:23.667 --> 00:00:25.892
+El que sí sabe es el servicio.
+
+00:00:25.932 --> 00:00:29.142
+Le pide a Kafka que mande
+un mensaje con dos partes.
+
+00:00:29.182 --> 00:00:31.377
+El valor, que es el pedido.
+
+00:00:31.417 --> 00:00:33.817
+Y la clave, que es su ID.
+
+00:00:33.857 --> 00:00:36.177
+La clave va a decidir mucho.
+
+00:00:37.167 --> 00:00:39.337
+El tópico tiene tres particiones.
+
+00:00:39.377 --> 00:00:40.642
+¿A cuál va?
+
+00:00:40.682 --> 00:00:44.764
+El productor toma los bytes de
+la clave, les aplica una función
+
+00:00:44.804 --> 00:00:48.232
+de hash, y se queda con el
+resto de dividir por tres.
+
+00:00:48.272 --> 00:00:51.442
+A este pedido le toca la partición cero.
+
+00:00:51.482 --> 00:00:56.032
+Y siempre le va a tocar esa, mientras
+las particiones sigan siendo tres.
+
+00:00:56.072 --> 00:01:00.127
+Por eso, los mensajes con la
+misma clave quedan en orden.
+
+00:01:00.167 --> 00:01:03.537
+Entre particiones distintas,
+no hay ningún orden.
+
+00:01:04.533 --> 00:01:06.593
+El mensaje no sale enseguida.
+
+00:01:06.633 --> 00:01:09.584
+Espera en la memoria del
+productor, con otros
+
+00:01:09.624 --> 00:01:12.973
+de la misma partición, y
+salen juntos, en un batch.
+
+00:01:13.013 --> 00:01:15.728
+Dos configuraciones deciden cuándo.
+
+00:01:15.768 --> 00:01:18.208
+batch.size: cuánto entra.
+
+00:01:18.248 --> 00:01:20.453
+Y linger.ms: cuánto se espera.
+
+00:01:21.433 --> 00:01:25.093
+El batch llega al broker que
+es líder de la partición cero.
+
+00:01:25.133 --> 00:01:30.953
+El líder lo agrega al final de su log, y
+recién ahí el mensaje recibe su offset.
+
+00:01:30.993 --> 00:01:34.968
+El offset es una posición
+adentro de esa partición.
+
+00:01:35.008 --> 00:01:38.693
+En otra partición puede haber
+un mensaje con el mismo número.
+
+00:01:39.700 --> 00:01:42.840
+Otros dos brokers tienen
+una copia de la partición.
+
+00:01:42.880 --> 00:01:47.575
+Se llaman followers, y son ellos
+los que le piden al líder lo nuevo.
+
+00:01:47.615 --> 00:01:54.490
+Los que están al día, junto con el líder,
+forman el ISR: las réplicas en sincronía.
+
+00:01:55.467 --> 00:02:01.217
+Cuando todas las réplicas del ISR tienen
+el mensaje, avanza el high watermark.
+
+00:02:01.257 --> 00:02:04.012
+Es la marca hasta donde se puede leer.
+
+00:02:04.052 --> 00:02:09.097
+Un consumidor nunca ve lo que está por
+encima, porque todavía se podría perder.
+
+00:02:10.100 --> 00:02:13.525
+¿Y cuándo contesta el
+líder? Depende de acks.
+
+00:02:13.565 --> 00:02:18.275
+Con acks=all, espera a
+todas las réplicas del ISR.
+
+00:02:18.315 --> 00:02:22.220
+Ojo: a las del ISR, no a las tres.
+
+00:02:22.260 --> 00:02:29.100
+Si dos se cayeron, el ISR es el líder
+solo, y «all» sería una sola copia.
+
+00:02:29.140 --> 00:02:32.405
+Para eso está min.insync.replicas.
+
+00:02:32.445 --> 00:02:35.700
+Con un mínimo de dos, si
+queda una sola réplica,
+
+00:02:35.740 --> 00:02:38.790
+la escritura falla, en
+lugar de quedar débil.
+
+00:02:39.767 --> 00:02:42.252
+La aplicación contesta 202: aceptado.
+
+00:02:42.292 --> 00:02:47.497
+Quiere decir guardado. No
+quiere decir procesado.
+
+00:02:48.500 --> 00:02:53.665
+El mensaje espera en su partición, y un
+consumidor lo viene a buscar, con poll.
+
+00:02:53.705 --> 00:02:55.790
+Kafka nunca empuja.
+
+00:02:55.830 --> 00:03:01.060
+Y leerlo no lo borra: otro grupo puede
+leer el mismo mensaje cuando quiera.
+
+00:03:02.033 --> 00:03:04.618
+Cuando termina, el consumidor confirma.
+
+00:03:04.658 --> 00:03:07.083
+Guarda el offset del próximo mensaje.
+
+00:03:07.123 --> 00:03:10.543
+No dice qué procesó.
+Dice desde dónde seguir.
+
+00:03:11.533 --> 00:03:14.108
+Para el examen, quedate con cuatro cosas.
+
+00:03:14.148 --> 00:03:18.733
+El orden vale adentro de una
+partición, y no entre particiones.
+
+00:03:18.773 --> 00:03:22.178
+El offset lo pone el líder, no el productor.
+
+00:03:22.218 --> 00:03:27.583
+acks=all espera al ISR, y
+min.insync.replicas es el piso.
+
+00:03:27.623 --> 00:03:29.893
+Y leer un mensaje no lo borra.

@@ -1,0 +1,201 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.295
+Un consumidor leyó tres pedidos, y se cayó.
+
+00:00:04.335 --> 00:00:07.560
+Cuando otro toma su
+lugar, ¿los lee de nuevo?
+
+00:00:07.600 --> 00:00:11.950
+Depende de una sola cosa:
+hasta dónde había confirmado.
+
+00:00:12.933 --> 00:00:15.123
+El consumidor lee tres mensajes.
+
+00:00:15.163 --> 00:00:17.678
+Ahora hay dos números distintos.
+
+00:00:17.718 --> 00:00:21.238
+Position es por dónde va él, en su memoria.
+
+00:00:21.278 --> 00:00:22.633
+Ya dice tres.
+
+00:00:22.673 --> 00:00:27.478
+Committed es hasta dónde confirmó
+el grupo, y está guardado en Kafka.
+
+00:00:27.518 --> 00:00:29.233
+Todavía no se movió.
+
+00:00:29.273 --> 00:00:33.933
+Si el consumidor se cae en este
+momento, los tres se leen otra vez.
+
+00:00:34.933 --> 00:00:37.868
+Ahora confirma, y guarda el offset tres.
+
+00:00:37.908 --> 00:00:41.743
+Eso quiere decir: la próxima
+vez, empezá en el tres.
+
+00:00:41.783 --> 00:00:46.133
+Y ese número sobrevive al consumidor,
+porque no está en su disco.
+
+00:00:46.173 --> 00:00:48.373
+Está en un tópico interno de Kafka.
+
+00:00:49.367 --> 00:00:54.607
+El consumidor reinicia, pregunta cuál es
+su committed offset, y sigue desde ahí.
+
+00:00:54.647 --> 00:00:56.952
+¿Y auto.offset.reset?
+
+00:00:56.992 --> 00:00:58.387
+Acá no hace nada.
+
+00:00:58.427 --> 00:01:02.081
+Se usa solamente cuando el grupo
+no tiene un offset válido:
+
+00:01:02.121 --> 00:01:05.212
+porque es nuevo, o porque
+ese mensaje ya se borró.
+
+00:01:05.252 --> 00:01:08.487
+Con earliest, arranca
+en lo primero que haya.
+
+00:01:08.527 --> 00:01:11.882
+Con latest, lee solo lo
+que llegue desde ahora.
+
+00:01:11.922 --> 00:01:14.107
+Y con none, falla con un error.
+
+00:01:15.100 --> 00:01:16.580
+Ahora, el grupo.
+
+00:01:16.620 --> 00:01:20.150
+La cocina tiene dos consumidores
+para tres particiones.
+
+00:01:20.190 --> 00:01:23.170
+Y arranca un tercero, con el mismo group ID.
+
+00:01:24.167 --> 00:01:27.982
+Un broker, el coordinador del
+grupo, empieza un rebalance:
+
+00:01:28.022 --> 00:01:30.442
+las particiones se reparten de nuevo.
+
+00:01:30.482 --> 00:01:32.592
+Queda una para cada uno.
+
+00:01:32.632 --> 00:01:35.631
+Un cuarto consumidor no
+tendría nada que hacer,
+
+00:01:35.671 --> 00:01:39.447
+porque adentro de un grupo,
+cada partición la lee uno solo.
+
+00:01:40.433 --> 00:01:44.348
+El que entrega una partición tiene
+una última oportunidad de confirmar.
+
+00:01:44.388 --> 00:01:47.243
+Es el método onPartitionsRevoked.
+
+00:01:47.283 --> 00:01:50.688
+Corre adentro de poll,
+cuando todavía es el dueño.
+
+00:01:50.728 --> 00:01:53.498
+Si no confirma ahí, el dueño nuevo arranca
+
+00:01:53.538 --> 00:01:57.378
+en el último commit, y repite
+trabajo que ya estaba hecho.
+
+00:01:57.418 --> 00:02:00.578
+Hay otro método, onPartitionsLost.
+
+00:02:00.618 --> 00:02:06.083
+Ese avisa cuando ya es tarde: la partición
+puede ser de otro, y el commit falla.
+
+00:02:07.067 --> 00:02:09.457
+¿Y si un consumidor se cae de golpe?
+
+00:02:09.497 --> 00:02:13.562
+Cada uno le manda un latido al
+coordinador, cada tres segundos.
+
+00:02:13.602 --> 00:02:16.947
+El dos se cae, y sus
+latidos dejan de llegar.
+
+00:02:17.933 --> 00:02:20.673
+El coordinador espera 45 segundos.
+
+00:02:20.713 --> 00:02:22.563
+Es el session.timeout.ms.
+
+00:02:22.603 --> 00:02:26.261
+Después lo saca del grupo,
+y su partición pasa a otro,
+
+00:02:26.301 --> 00:02:28.658
+que arranca en el committed offset.
+
+00:02:28.698 --> 00:02:33.243
+Todo lo que el dos había leído, y no
+había confirmado, se lee de nuevo.
+
+00:02:34.233 --> 00:02:37.118
+Hay una manera más de
+perder las particiones,
+
+00:02:37.158 --> 00:02:39.783
+y engaña, porque el consumidor está vivo.
+
+00:02:39.823 --> 00:02:44.933
+Si tarda más de cinco minutos entre
+dos llamadas a poll, sale del grupo.
+
+00:02:44.973 --> 00:02:47.958
+El límite es max.poll.interval.ms.
+
+00:02:47.998 --> 00:02:50.643
+El problema es que su trabajo es lento.
+
+00:02:50.683 --> 00:02:56.663
+Podés pedir menos mensajes por vez, con
+max.poll.records, o alargar ese intervalo.
+
+00:02:57.667 --> 00:02:58.742
+Para el examen.
+
+00:02:58.782 --> 00:03:03.817
+El committed offset es el próximo
+mensaje a leer, no el último leído.
+
+00:03:03.857 --> 00:03:06.632
+session.timeout.ms detecta al que se cayó.
+
+00:03:06.672 --> 00:03:09.667
+max.poll.interval.ms, al
+que se quedó trabado.
+
+00:03:09.707 --> 00:03:13.766
+Y at least once quiere decir
+esto: confirmar después
+
+00:03:13.806 --> 00:03:17.077
+de procesar, y aceptar que algo se repita.

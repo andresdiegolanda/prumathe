@@ -1,0 +1,165 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.165
+How much did each customer
+spend? It looks like a sum.
+
+00:00:04.205 --> 00:00:07.628
+But the orders of one
+customer are spread out,
+
+00:00:07.668 --> 00:00:10.640
+and a different machine reads each part.
+
+00:00:10.680 --> 00:00:12.840
+This is how Kafka Streams solves it.
+
+00:00:13.833 --> 00:00:16.023
+There are two orders of customer one.
+
+00:00:16.063 --> 00:00:18.948
+One of 100, and another of 200.
+
+00:00:18.988 --> 00:00:23.243
+The key of each record is the
+order, and not the customer.
+
+00:00:23.283 --> 00:00:25.883
+That is why they landed
+in different partitions.
+
+00:00:25.923 --> 00:00:27.143
+Let us follow the first one.
+
+00:00:28.133 --> 00:00:31.278
+Below there are two instances
+of the same application.
+
+00:00:31.318 --> 00:00:34.238
+The same Java program, on two machines.
+
+00:00:34.278 --> 00:00:37.268
+Instance 1 reads this partition.
+
+00:00:37.308 --> 00:00:42.893
+The function stream() opens the topic
+as a KStream: a sequence of events.
+
+00:00:42.933 --> 00:00:46.363
+It keeps nothing. Each order
+goes by, and moves on.
+
+00:00:47.367 --> 00:00:50.662
+groupBy() changes its key. It was the order.
+
+00:00:50.702 --> 00:00:52.457
+Now it is the customer.
+
+00:00:53.433 --> 00:00:55.818
+And here is the step that is hardest to see.
+
+00:00:55.858 --> 00:00:59.793
+With another key, the record may
+belong to another partition.
+
+00:00:59.833 --> 00:01:05.003
+So it goes back to Kafka, to a repartition
+topic, which Streams creates on its own.
+
+00:01:05.043 --> 00:01:09.163
+All the orders of customer one
+land in the same partition.
+
+00:01:10.167 --> 00:01:12.812
+Instance 2 reads that partition.
+
+00:01:12.852 --> 00:01:17.387
+It had never seen this customer, so
+it starts at zero, and adds 100.
+
+00:01:18.367 --> 00:01:19.847
+Where is the total kept?
+
+00:01:19.887 --> 00:01:24.192
+In a state store: a table on
+the disk of that instance.
+
+00:01:24.232 --> 00:01:27.312
+The result of the sum is a KTable.
+
+00:01:27.352 --> 00:01:30.437
+For each customer, the latest
+value is the one that counts.
+
+00:01:30.477 --> 00:01:33.147
+And no instance has the whole table.
+
+00:01:33.187 --> 00:01:36.267
+Each one has the customers
+of its partitions.
+
+00:01:37.267 --> 00:01:40.147
+If that disk is lost, the total is lost.
+
+00:01:40.187 --> 00:01:45.152
+That is why each change is copied to
+a changelog, another topic of Kafka.
+
+00:01:45.192 --> 00:01:49.027
+The instance that takes its place
+reads it, and rebuilds the table.
+
+00:01:50.000 --> 00:01:52.815
+The second order arrives, the one of 200.
+
+00:01:52.855 --> 00:01:56.800
+It is in another partition,
+and instance 2 reads that one.
+
+00:01:57.800 --> 00:02:00.490
+It is the same program, so it does the same.
+
+00:02:00.530 --> 00:02:02.750
+The key becomes the customer.
+
+00:02:03.733 --> 00:02:06.083
+Same key, same partition.
+
+00:02:06.123 --> 00:02:10.073
+The two orders of customer
+one are together at last.
+
+00:02:11.067 --> 00:02:13.367
+And now instance 2 remembers.
+
+00:02:13.407 --> 00:02:15.857
+It had 100, and adds 200.
+
+00:02:16.833 --> 00:02:19.533
+The new total goes out: 300.
+
+00:02:19.573 --> 00:02:24.648
+The output topic shows both
+changes, the 100 and the 300.
+
+00:02:24.688 --> 00:02:26.613
+The last one is the one that counts.
+
+00:02:27.600 --> 00:02:28.785
+For the exam.
+
+00:02:28.825 --> 00:02:33.540
+Changing the key, and then grouping,
+creates a repartition topic.
+
+00:02:33.580 --> 00:02:38.405
+mapValues() and filter() do not touch
+the key, so they do not create one.
+
+00:02:38.445 --> 00:02:42.510
+count(), reduce() and
+aggregate() have a state store.
+
+00:02:42.550 --> 00:02:45.700
+And the changelog lets you
+rebuild it on another machine.

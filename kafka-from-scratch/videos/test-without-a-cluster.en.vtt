@@ -1,0 +1,153 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.085
+The sum by customer works. How do you know?
+
+00:00:04.125 --> 00:00:06.580
+You can start a cluster to test it.
+
+00:00:06.620 --> 00:00:10.260
+Or you can test it in a unit
+test, with no broker at all.
+
+00:00:10.300 --> 00:00:13.200
+Both are useful, but not for the same thing.
+
+00:00:14.200 --> 00:00:18.370
+TopologyTestDriver runs your
+topology inside the test.
+
+00:00:18.410 --> 00:00:21.270
+The same one that goes to
+production, with no cluster.
+
+00:00:21.310 --> 00:00:25.590
+The test pipes the records into
+a TestInputTopic, one at a time.
+
+00:00:25.630 --> 00:00:29.600
+First, the order of 100.
+Then, the one of 200.
+
+00:00:29.640 --> 00:00:32.450
+The serializers have to
+be those of your data.
+
+00:00:33.433 --> 00:00:35.179
+The topology processes them,
+
+00:00:35.219 --> 00:00:38.878
+and the test reads what comes
+out, from a TestOutputTopic.
+
+00:00:38.918 --> 00:00:41.653
+It expects 100, and then 300.
+
+00:00:41.693 --> 00:00:46.503
+It can also open the state store, by its
+name, and look at the total in there.
+
+00:00:47.500 --> 00:00:50.660
+Time does not run on its
+own. The test moves it.
+
+00:00:50.700 --> 00:00:54.670
+So you can test something that happens
+every hour, without waiting an hour.
+
+00:00:54.710 --> 00:00:58.880
+For what goes by the clock, the
+method is advanceWallClockTime().
+
+00:00:59.867 --> 00:01:03.107
+And if you do not use Streams?
+There are two more doubles.
+
+00:01:03.147 --> 00:01:06.092
+MockProducer takes the
+place of the producer.
+
+00:01:06.132 --> 00:01:08.602
+What your code sent stays in history().
+
+00:01:08.642 --> 00:01:12.247
+And the test decides whether
+each send goes well, or fails.
+
+00:01:13.233 --> 00:01:16.003
+MockConsumer does the
+same on the other side.
+
+00:01:16.043 --> 00:01:19.150
+The test assigns partitions
+to it, adds records,
+
+00:01:19.190 --> 00:01:22.953
+and can even take a partition
+away, to test your listener.
+
+00:01:22.993 --> 00:01:27.011
+There is only one condition: your
+code has to ask for the interface,
+
+00:01:27.051 --> 00:01:30.173
+Producer or Consumer, and
+not for the class of Kafka.
+
+00:01:31.167 --> 00:01:32.597
+What does a mock not tell you?
+
+00:01:32.637 --> 00:01:35.962
+A mock answers what you told it to answer.
+
+00:01:36.002 --> 00:01:39.302
+There are no replicas, there is no
+coordinator, there is no network.
+
+00:01:39.342 --> 00:01:42.707
+For a real rebalance, a
+timeout, the permissions,
+
+00:01:42.747 --> 00:01:46.947
+or what happens when something
+fails, you need a real broker.
+
+00:01:47.933 --> 00:01:51.373
+And a case that is misleading:
+testing exactly once.
+
+00:01:51.413 --> 00:01:54.793
+If nothing fails in your
+test, you tested nothing.
+
+00:01:54.833 --> 00:01:57.911
+You have to stop the program
+halfway through a transaction,
+
+00:01:57.951 --> 00:02:00.183
+and look at the output with read_committed.
+
+00:02:01.167 --> 00:02:02.202
+And the schemas?
+
+00:02:02.242 --> 00:02:04.862
+There is no need to start a Schema Registry.
+
+00:02:04.902 --> 00:02:09.407
+With an address that starts with mock://,
+the serializers use one in memory.
+
+00:02:10.400 --> 00:02:15.435
+For the exam. The logic of a
+topology: TopologyTestDriver.
+
+00:02:15.475 --> 00:02:19.595
+Code with a client:
+MockProducer, and MockConsumer.
+
+00:02:19.635 --> 00:02:22.880
+The behavior of Kafka: a real broker.
+
+00:02:22.920 --> 00:02:27.750
+And for the schemas, a mock://
+address in schema.registry.url.

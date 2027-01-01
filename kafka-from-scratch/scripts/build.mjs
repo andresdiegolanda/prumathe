@@ -1,5 +1,5 @@
-/* Generates everything derived from assets/curriculum.js, assets/about.js and assets/about-streams.js:
-   one HTML shell per lesson, the home page, the pages "What Kafka is" and "What Kafka Streams is", the bilingual text notes, the lab ZIP
+/* Generates everything derived from assets/curriculum.js, assets/about.js, assets/about-streams.js and assets/videos.js:
+   one HTML shell per lesson, the home page, the pages "What Kafka is" and "What Kafka Streams is", the page of the videos, the bilingual text notes, the lab ZIP
    and dist/ for static hosting. Run `npm run build`
    after any content change; `npm run check` then verifies the result. */
 import fs from 'node:fs';
@@ -12,12 +12,13 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/curriculum.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/about-streams.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/videos.js'), 'utf8'), context);
 for (const name of ['figures', 'commands']) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), context);
 const course = context.window.KAFKA_COURSE;
 const about = context.window.KAFKA_ABOUT;
 const aboutStreams = context.window.KAFKA_ABOUT_STREAMS;
 /** The reading pages: the text of each one, and the script that has it. */
-const READING = { about: [about, 'about'], streams: [aboutStreams, 'about-streams'] };
+const READING = { about: [about, 'about'], streams: [aboutStreams, 'about-streams'], videos: [context.window.KAFKA_VIDEOS, 'videos'] };
 const esc = (s) =>
   s.replace(
     /[&<>"']/g,
@@ -51,6 +52,7 @@ fs.mkdirSync(path.join(root, 'downloads'), { recursive: true });
 fs.writeFileSync(path.join(root, 'index.html'), html());
 fs.writeFileSync(path.join(root, 'what-kafka-is.html'), html(null, 'about'));
 fs.writeFileSync(path.join(root, 'what-kafka-streams-is.html'), html(null, 'streams'));
+fs.writeFileSync(path.join(root, 'videos.html'), html(null, 'videos'));
 for (const l of course.lessons) {
   fs.writeFileSync(path.join(root, 'lessons', l.slug + '.html'), html(l));
 }
@@ -345,7 +347,7 @@ fs.writeFileSync(
 /** dist/ is the static site as Cloudflare Pages serves it. */
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
-for (const entry of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'big-picture.html', 'streams-picture.html', 'patterns.html', 'assets', 'lessons', 'downloads', 'posters', '_headers', '404.html']) {
+for (const entry of ['index.html', 'what-kafka-is.html', 'what-kafka-streams-is.html', 'videos.html', 'big-picture.html', 'streams-picture.html', 'patterns.html', 'assets', 'lessons', 'downloads', 'posters', 'videos', '_headers', '404.html']) {
   if (fs.existsSync(path.join(root, entry))) {
     fs.cpSync(path.join(root, entry), path.join(dist, entry), { recursive: true });
   }

@@ -2,6 +2,17 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2027-01-01]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.42.0, kit sin cambios: una página con seis videos de unos tres minutos, cada uno un escenario de punta a punta, con voz en español y subtítulos en los dos idiomas. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El Worker del sitio contesta una parte de un video, para que el navegador pueda saltar hacia adelante ([`site/worker/index.js`](site/worker/index.js), [`wrangler.jsonc`](wrangler.jsonc)). Detalle en [`site/README.md`](site/README.md).
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.42.0: en una ventana baja, el encabezado ya no tapa el principio de la portada.
+
 ## [2026-12-31]
 
 ### Agregado
