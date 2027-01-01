@@ -1,0 +1,254 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:02.675
+Ya sabés sumar por cliente.
+
+00:00:02.715 --> 00:00:04.925
+Ahora viene lo que hay alrededor.
+
+00:00:04.965 --> 00:00:08.523
+Dónde corre ese programa,
+cómo se reparte el trabajo,
+
+00:00:08.563 --> 00:00:12.120
+qué ventana elegir, y qué
+pasa el día que lo cambiás.
+
+00:00:13.100 --> 00:00:15.270
+Kafka Streams es una biblioteca.
+
+00:00:15.310 --> 00:00:19.540
+Tu topología corre adentro de tu
+programa Java, en tus máquinas.
+
+00:00:19.580 --> 00:00:22.740
+El broker no ejecuta ninguno de esos pasos.
+
+00:00:22.780 --> 00:00:25.985
+Por eso, para crecer no agregás brokers.
+
+00:00:26.025 --> 00:00:30.810
+Arrancás más instancias del programa, y
+el consumer group les reparte el trabajo.
+
+00:00:31.800 --> 00:00:35.522
+Para Kafka, esa aplicación
+es un consumer group más,
+
+00:00:35.562 --> 00:00:37.910
+y su nombre es el application.id.
+
+00:00:37.950 --> 00:00:41.925
+Los tópicos internos que crea
+empiezan con ese mismo nombre.
+
+00:00:41.965 --> 00:00:46.715
+Si el clúster tiene permisos, no alcanza
+con leer la entrada y escribir la salida.
+
+00:00:46.755 --> 00:00:50.080
+Hacen falta dos más. Leer con ese grupo.
+
+00:00:50.120 --> 00:00:54.420
+Y crear, leer y escribir los tópicos
+que empiezan con ese nombre.
+
+00:00:55.400 --> 00:00:58.385
+¿Cómo se reparte el trabajo? En tareas.
+
+00:00:58.425 --> 00:01:02.190
+Kafka Streams crea una por
+cada partición de la entrada.
+
+00:01:02.230 --> 00:01:06.010
+Cada tarea tiene su partición,
+y su pedazo del estado.
+
+00:01:07.000 --> 00:01:11.810
+¿Y si la topología junta dos tópicos,
+uno de tres particiones y otro de dos?
+
+00:01:11.850 --> 00:01:15.065
+Las tareas siguen siendo
+tres, como el más grande.
+
+00:01:15.105 --> 00:01:19.830
+No se suman. La tarea cero lee
+la partición cero de los dos.
+
+00:01:19.870 --> 00:01:22.720
+Y la última lee solamente el más grande.
+
+00:01:22.760 --> 00:01:24.295
+Eso vale para merge().
+
+00:01:24.335 --> 00:01:28.630
+Para un join de dos streams, los dos
+tienen que tener la misma cantidad.
+
+00:01:29.633 --> 00:01:33.823
+Adentro de la topología hay cuatro
+funciones que se confunden de a pares.
+
+00:01:33.863 --> 00:01:37.213
+peek() mira cada mensaje, y lo deja seguir.
+
+00:01:37.253 --> 00:01:42.488
+foreach() hace algo con cada mensaje,
+y ahí se termina: no devuelve nada.
+
+00:01:42.528 --> 00:01:46.018
+mapValues() cambia el
+valor, y la clave queda.
+
+00:01:46.058 --> 00:01:49.383
+selectKey() cambia la
+clave, y el valor queda.
+
+00:01:50.367 --> 00:01:52.152
+La clave importa para agrupar.
+
+00:01:52.192 --> 00:01:55.042
+Si ya es la que querés, usá groupByKey().
+
+00:01:55.082 --> 00:01:57.892
+No cambia nada, y nada vuelve a Kafka.
+
+00:01:57.932 --> 00:02:01.656
+groupBy(), en cambio, siempre
+pasa por un repartition topic,
+
+00:02:01.696 --> 00:02:03.852
+aunque le devuelvas la misma clave.
+
+00:02:03.892 --> 00:02:06.992
+Kafka Streams no puede
+saber qué hace tu función.
+
+00:02:07.032 --> 00:02:10.167
+Entonces reparte todo de
+nuevo, por las dudas.
+
+00:02:11.167 --> 00:02:14.392
+Después de agrupar, elegís cómo acumular.
+
+00:02:14.432 --> 00:02:16.262
+count() cuenta.
+
+00:02:16.302 --> 00:02:21.967
+reduce() junta dos valores en otro del
+mismo tipo: una suma, o un máximo.
+
+00:02:22.007 --> 00:02:25.032
+aggregate() puede devolver otro tipo.
+
+00:02:25.072 --> 00:02:27.814
+Si de muchas temperaturas querés un objeto
+
+00:02:27.854 --> 00:02:31.457
+con la mínima, la máxima y
+la cantidad, es aggregate().
+
+00:02:32.433 --> 00:02:36.373
+Para contar por hora, o por
+minuto, hace falta una ventana.
+
+00:02:36.413 --> 00:02:39.478
+¿Y qué hora decide a cuál va cada mensaje?
+
+00:02:39.518 --> 00:02:42.388
+La que trae el mensaje, en su timestamp.
+
+00:02:42.428 --> 00:02:44.798
+No la del reloj de la máquina que lo lee.
+
+00:02:44.838 --> 00:02:49.443
+Si la hora buena viene adentro del
+valor, la saca un TimestampExtractor.
+
+00:02:50.433 --> 00:02:52.173
+Hay tres tipos de ventana.
+
+00:02:52.213 --> 00:02:55.375
+Tumbling: todas del mismo tamaño, una detrás
+
+00:02:55.415 --> 00:02:58.503
+de la otra, y cada mensaje cae en una sola.
+
+00:02:58.543 --> 00:03:01.285
+Hopping: también tienen un tamaño fijo,
+
+00:03:01.325 --> 00:03:04.638
+pero se superponen, y un
+mensaje cae en varias.
+
+00:03:04.678 --> 00:03:07.338
+Session: no tiene tamaño fijo.
+
+00:03:07.378 --> 00:03:10.733
+Junta lo que pasa seguido, y se
+cierra después de un silencio.
+
+00:03:11.733 --> 00:03:13.963
+El total ya está en el state store.
+
+00:03:14.003 --> 00:03:16.508
+Tu aplicación lo puede leer ahí mismo,
+
+00:03:16.548 --> 00:03:20.593
+y contestarlo por HTTP, sin
+consumir ningún tópico de salida.
+
+00:03:20.633 --> 00:03:24.378
+Eso es una interactive
+query, y es de solo lectura.
+
+00:03:24.418 --> 00:03:27.028
+¿Y si esa clave la tiene otra instancia?
+
+00:03:27.068 --> 00:03:30.863
+Kafka Streams te dice cuál.
+La llamada la escribís vos.
+
+00:03:31.867 --> 00:03:36.082
+Y un día sale una versión nueva, que
+guarda un objeto con otros campos.
+
+00:03:36.122 --> 00:03:39.967
+El store, y su changelog, siguen
+llenos de valores viejos.
+
+00:03:40.007 --> 00:03:42.487
+Son bytes, y nadie los convierte.
+
+00:03:42.527 --> 00:03:44.092
+Hay tres salidas.
+
+00:03:44.132 --> 00:03:46.967
+Que el serde nuevo también
+sepa leer los viejos.
+
+00:03:47.007 --> 00:03:50.227
+Ponerle otro nombre al store,
+y que se arme de nuevo.
+
+00:03:50.267 --> 00:03:52.517
+O hacer un reset de la aplicación.
+
+00:03:53.500 --> 00:03:56.065
+Para el examen.
+
+00:03:56.105 --> 00:03:58.700
+Corre en tu programa: se
+agregan instancias, no brokers.
+
+00:03:58.740 --> 00:04:02.575
+Hay tantas tareas como particiones
+tiene el tópico más grande.
+
+00:04:02.615 --> 00:04:05.450
+Si la clave ya es la buena, groupByKey().
+
+00:04:05.490 --> 00:04:08.380
+Y la ventana la elige el
+timestamp del mensaje.

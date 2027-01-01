@@ -1,0 +1,206 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:06.300
+Un tópico nace, se copia, se
+llena, y un día se limpia.
+
+00:00:06.340 --> 00:00:09.385
+En cada paso hay algo que sorprende.
+
+00:00:09.425 --> 00:00:11.230
+Vamos de punta a punta.
+
+00:00:12.233 --> 00:00:14.483
+A veces nace sin que nadie lo pida.
+
+00:00:14.523 --> 00:00:17.508
+Un consumidor se suscribe
+a un nombre mal escrito.
+
+00:00:17.548 --> 00:00:20.223
+No lee nada, y no hay ningún error.
+
+00:00:20.263 --> 00:00:23.938
+Es que el broker creó un
+tópico vacío, con ese nombre.
+
+00:00:23.978 --> 00:00:27.963
+Lo decide auto.create.topics.enable,
+que viene activado.
+
+00:00:28.003 --> 00:00:29.903
+En producción se suele apagar.
+
+00:00:30.900 --> 00:00:33.855
+¿Quién anota que existe? Los controllers.
+
+00:00:33.895 --> 00:00:36.620
+Uno está activo, y los otros lo siguen.
+
+00:00:36.660 --> 00:00:41.035
+Guardan la metadata en un log propio,
+que se llama __cluster_metadata.
+
+00:00:41.075 --> 00:00:43.785
+Desde Kafka 4, ya no hay ZooKeeper.
+
+00:00:43.825 --> 00:00:47.743
+El activo es uno solo: si
+sumás ActiveControllerCount
+
+00:00:47.783 --> 00:00:50.580
+en todo el clúster, tiene que dar uno.
+
+00:00:51.567 --> 00:00:55.927
+Con un factor de replicación de tres,
+cada partición tiene tres copias.
+
+00:00:55.967 --> 00:00:57.587
+¿En qué brokers van?
+
+00:00:57.627 --> 00:01:00.902
+Con broker.rack, cada broker
+dice en qué zona está,
+
+00:01:00.942 --> 00:01:04.542
+y Kafka reparte las copias en
+todas las zonas que puede.
+
+00:01:04.582 --> 00:01:07.552
+Si se cae una zona entera,
+quedan dos copias.
+
+00:01:07.592 --> 00:01:10.097
+Sin eso, podrían quedar juntas en la misma.
+
+00:01:11.100 --> 00:01:12.560
+Ahora llega un mensaje.
+
+00:01:12.600 --> 00:01:16.805
+Un sensor midió a las ocho, y el
+mensaje llega a las ocho y veinte.
+
+00:01:16.845 --> 00:01:18.615
+¿Qué hora ve el que lee?
+
+00:01:18.655 --> 00:01:21.935
+Por defecto, las ocho: la
+que puso el productor.
+
+00:01:21.975 --> 00:01:24.442
+Pero si el tópico usa LogAppendTime,
+
+00:01:24.482 --> 00:01:27.855
+el broker la pisa con la
+suya, las ocho y veinte.
+
+00:01:27.895 --> 00:01:31.450
+La otra se pierde, a menos que
+viaje también en el valor.
+
+00:01:32.433 --> 00:01:36.903
+En el disco, la partición son
+muchos archivos: los segmentos.
+
+00:01:36.943 --> 00:01:39.683
+Cada uno se llama como su primer offset.
+
+00:01:39.723 --> 00:01:45.368
+Si alguien pide el offset 5000, el broker
+mira los nombres, y sabe en cuál está.
+
+00:01:45.408 --> 00:01:49.638
+Un índice le dice más o menos
+dónde, adentro de ese archivo.
+
+00:01:49.678 --> 00:01:51.243
+Nunca los lee todos.
+
+00:01:52.233 --> 00:01:53.748
+Una copia se atrasa.
+
+00:01:53.788 --> 00:01:58.438
+El follower está vivo, y sigue
+copiando, pero su disco es lento.
+
+00:01:58.478 --> 00:02:03.048
+Si pasa 30 segundos sin alcanzar
+al líder, sale del ISR.
+
+00:02:03.088 --> 00:02:06.338
+Nadie lo apaga, y nadie frena al productor.
+
+00:02:06.378 --> 00:02:10.473
+Él sigue copiando, y cuando
+alcanza al líder, vuelve a entrar.
+
+00:02:11.467 --> 00:02:15.092
+Eso se ve en tres métricas,
+de menos a más grave.
+
+00:02:15.132 --> 00:02:20.182
+UnderReplicatedPartitions: hay
+copias atrasadas, pero todo anda.
+
+00:02:20.222 --> 00:02:24.001
+UnderMinIsrPartitionCount:
+quedan tan pocas al día,
+
+00:02:24.041 --> 00:02:27.297
+que se rechazan las escrituras con acks=all.
+
+00:02:27.337 --> 00:02:32.432
+Y OfflinePartitionsCount: no hay líder,
+así que no se lee ni se escribe.
+
+00:02:32.472 --> 00:02:34.627
+Las tres tendrían que dar cero.
+
+00:02:35.600 --> 00:02:37.055
+Y llega la limpieza.
+
+00:02:37.095 --> 00:02:42.375
+En un tópico compacto, Kafka guarda al
+menos el último valor de cada clave.
+
+00:02:42.415 --> 00:02:46.425
+Al menos: los valores viejos
+pueden seguir ahí durante horas.
+
+00:02:46.465 --> 00:02:50.780
+Nadie limpia en el momento de escribir,
+y el segmento activo no se toca.
+
+00:02:51.767 --> 00:02:55.457
+¿Por qué tarda? El cleaner
+espera a que valga la pena.
+
+00:02:55.497 --> 00:02:59.057
+Hasta que la mitad del log
+no está sucia, no lo elige.
+
+00:02:59.097 --> 00:03:03.907
+Es min.cleanable.dirty.ratio,
+que por defecto es 0,5.
+
+00:03:03.947 --> 00:03:07.787
+No limpia a una hora fija, ni espera
+a que los grupos lo hayan leído.
+
+00:03:08.767 --> 00:03:09.897
+Para el examen.
+
+00:03:09.937 --> 00:03:13.707
+ActiveControllerCount suma
+uno en todo el clúster.
+
+00:03:13.747 --> 00:03:16.922
+broker.rack reparte las
+copias entre las zonas.
+
+00:03:16.962 --> 00:03:20.067
+LogAppendTime pisa la hora del productor.
+
+00:03:20.107 --> 00:03:24.127
+Y compact guarda al menos el
+último valor de cada clave.

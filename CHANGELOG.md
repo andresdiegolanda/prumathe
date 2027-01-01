@@ -6,6 +6,7 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.43.0, kit sin cambios: seis videos más, para los temas que se confunden, y las cuotas en la lección de la línea de comandos y en el glosario, con un dibujo de a quién frena cada una. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.42.0, kit sin cambios: una página con seis videos de unos tres minutos, cada uno un escenario de punta a punta, con voz en español y subtítulos en los dos idiomas. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - El Worker del sitio contesta una parte de un video, para que el navegador pueda saltar hacia adelante ([`site/worker/index.js`](site/worker/index.js), [`wrangler.jsonc`](wrangler.jsonc)). Detalle en [`site/README.md`](site/README.md).
 

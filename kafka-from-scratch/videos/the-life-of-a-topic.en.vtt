@@ -1,0 +1,215 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:06.300
+A topic is born, it is copied, it
+fills up, and one day it is cleaned.
+
+00:00:06.340 --> 00:00:09.385
+In each step there is
+something that surprises.
+
+00:00:09.425 --> 00:00:11.230
+Let us go from beginning to end.
+
+00:00:12.233 --> 00:00:14.483
+Sometimes it is born without anybody asking.
+
+00:00:14.523 --> 00:00:17.508
+A consumer subscribes to a name with a typo.
+
+00:00:17.548 --> 00:00:20.223
+It reads nothing, and there is no error.
+
+00:00:20.263 --> 00:00:23.938
+The thing is that the broker created
+an empty topic, with that name.
+
+00:00:23.978 --> 00:00:27.963
+auto.create.topics.enable decides
+it, and it is on by default.
+
+00:00:28.003 --> 00:00:29.903
+In production it is usually turned off.
+
+00:00:30.900 --> 00:00:33.855
+Who writes down that it
+exists? The controllers.
+
+00:00:33.895 --> 00:00:36.620
+One is active, and the others follow it.
+
+00:00:36.660 --> 00:00:41.035
+They keep the metadata in a log of
+their own, called __cluster_metadata.
+
+00:00:41.075 --> 00:00:43.785
+Since Kafka four, there is no ZooKeeper.
+
+00:00:43.825 --> 00:00:47.930
+There is only one active: if you
+add up ActiveControllerCount
+
+00:00:47.970 --> 00:00:50.580
+in the whole cluster, it has to be one.
+
+00:00:51.567 --> 00:00:55.927
+With a replication factor of three,
+each partition has three copies.
+
+00:00:55.967 --> 00:00:57.587
+On which brokers do they go?
+
+00:00:57.627 --> 00:01:00.972
+With broker.rack, each broker
+says in which zone it is,
+
+00:01:01.012 --> 00:01:04.542
+and Kafka spreads the copies
+over as many zones as it can.
+
+00:01:04.582 --> 00:01:07.552
+If a whole zone goes
+down, two copies remain.
+
+00:01:07.592 --> 00:01:10.097
+Without that, they could end
+up together in the same one.
+
+00:01:11.100 --> 00:01:12.560
+Now a record arrives.
+
+00:01:12.600 --> 00:01:16.805
+A sensor measured at eight, and the
+record arrives at twenty past eight.
+
+00:01:16.845 --> 00:01:18.615
+Which time does the reader see?
+
+00:01:18.655 --> 00:01:21.935
+By default, eight: the one
+that the producer gave.
+
+00:01:21.975 --> 00:01:24.202
+But if the topic uses LogAppendTime,
+
+00:01:24.242 --> 00:01:27.855
+the broker writes over it with
+its own, twenty past eight.
+
+00:01:27.895 --> 00:01:31.450
+The other one is lost, unless it
+travels in the value as well.
+
+00:01:32.433 --> 00:01:36.903
+On disk, the partition is
+many files: the segments.
+
+00:01:36.943 --> 00:01:39.683
+Each one is called by its first offset.
+
+00:01:39.723 --> 00:01:42.038
+If someone asks for offset five thousand,
+
+00:01:42.078 --> 00:01:45.368
+the broker looks at the names,
+and knows which one has it.
+
+00:01:45.408 --> 00:01:49.638
+An index tells it more or
+less where, inside that file.
+
+00:01:49.678 --> 00:01:51.243
+It never reads them all.
+
+00:01:52.233 --> 00:01:53.748
+A copy falls behind.
+
+00:01:53.788 --> 00:01:58.438
+The follower is alive, and goes
+on copying, but its disk is slow.
+
+00:01:58.478 --> 00:02:03.048
+If it spends thirty seconds without
+reaching the leader, it leaves the ISR.
+
+00:02:03.088 --> 00:02:06.338
+Nobody turns it off, and nobody
+slows the producer down.
+
+00:02:06.378 --> 00:02:10.473
+It goes on copying, and when it
+reaches the leader, it comes back in.
+
+00:02:11.467 --> 00:02:15.092
+That shows in three metrics,
+from less to more serious.
+
+00:02:15.132 --> 00:02:20.182
+UnderReplicatedPartitions: some copies
+are behind, but everything works.
+
+00:02:20.222 --> 00:02:23.491
+UnderMinIsrPartitionCount: so few are up
+
+00:02:23.531 --> 00:02:27.297
+to date that writes with
+acks=all are refused.
+
+00:02:27.337 --> 00:02:32.432
+And OfflinePartitionsCount: there is
+no leader, so nobody reads or writes.
+
+00:02:32.472 --> 00:02:34.627
+The three of them should be zero.
+
+00:02:35.600 --> 00:02:37.055
+And the cleaning comes.
+
+00:02:37.095 --> 00:02:42.375
+In a compacted topic, Kafka keeps at
+least the latest value of each key.
+
+00:02:42.415 --> 00:02:46.425
+At least: the old values can
+still be there for hours.
+
+00:02:46.465 --> 00:02:50.780
+Nobody cleans at the moment of writing,
+and the active segment is not touched.
+
+00:02:51.767 --> 00:02:52.987
+Why does it take so long?
+
+00:02:53.027 --> 00:02:55.457
+The cleaner waits until it is worth it.
+
+00:02:55.497 --> 00:02:59.057
+Until half of the log is
+dirty, it does not choose it.
+
+00:02:59.097 --> 00:03:03.907
+It is min.cleanable.dirty.ratio,
+which is 0.5 by default.
+
+00:03:03.947 --> 00:03:07.787
+It does not clean at a fixed hour, nor does
+it wait for the groups to have read it.
+
+00:03:08.767 --> 00:03:09.897
+For the exam.
+
+00:03:09.937 --> 00:03:13.707
+ActiveControllerCount adds up
+to one in the whole cluster.
+
+00:03:13.747 --> 00:03:16.922
+broker.rack spreads the
+copies over the zones.
+
+00:03:16.962 --> 00:03:20.067
+LogAppendTime writes over
+the time of the producer.
+
+00:03:20.107 --> 00:03:24.127
+And compact keeps at least
+the latest value of each key.

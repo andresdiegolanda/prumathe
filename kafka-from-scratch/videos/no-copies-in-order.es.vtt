@@ -1,0 +1,194 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.760
+Mandás tres pedidos, y la red falla.
+
+00:00:03.800 --> 00:00:07.360
+¿Alguno queda repetido?
+¿Quedan en otro orden?
+
+00:00:07.400 --> 00:00:10.605
+Depende de unas pocas
+configuraciones del productor.
+
+00:00:10.645 --> 00:00:13.430
+Veamos cuáles son, y qué hace cada una.
+
+00:00:14.433 --> 00:00:16.153
+Primero, el objeto.
+
+00:00:16.193 --> 00:00:21.688
+La aplicación crea un solo KafkaProducer,
+y lo comparten todos sus hilos.
+
+00:00:21.728 --> 00:00:25.253
+Es thread safe. El consumidor, no.
+
+00:00:25.293 --> 00:00:28.423
+A un KafkaConsumer lo usa un solo hilo.
+
+00:00:29.400 --> 00:00:31.665
+El método send() vuelve enseguida.
+
+00:00:31.705 --> 00:00:36.010
+El pedido quedó en la memoria del
+productor, en el batch de su partición.
+
+00:00:36.050 --> 00:00:37.370
+Todavía no salió.
+
+00:00:38.367 --> 00:00:40.487
+Dos métricas miden ese camino.
+
+00:00:40.527 --> 00:00:44.512
+record-queue-time-avg: cuánto
+esperó el batch ahí adentro.
+
+00:00:44.552 --> 00:00:48.617
+request-latency-avg: cuánto
+tardó el broker en contestar.
+
+00:00:48.657 --> 00:00:51.507
+Si sube la primera, y
+la segunda sigue igual,
+
+00:00:51.547 --> 00:00:54.527
+la demora está en el
+productor, y no en la red.
+
+00:00:54.567 --> 00:00:57.286
+Puede ser un linger.ms
+muy alto, más mensajes
+
+00:00:57.326 --> 00:00:59.677
+de los que llegan a salir, o una cuota.
+
+00:01:00.667 --> 00:01:04.262
+Antes de mandarlo, el productor
+comprime el batch entero.
+
+00:01:04.302 --> 00:01:06.929
+El broker lo guarda así como llegó, porque
+
+00:01:06.969 --> 00:01:10.042
+en el tópico, el valor por
+defecto es «producer».
+
+00:01:10.082 --> 00:01:12.787
+Y lo descomprime el
+consumidor, cuando lo lee.
+
+00:01:13.767 --> 00:01:15.442
+Ahora, la falla.
+
+00:01:15.482 --> 00:01:19.537
+El líder guardó el batch, pero la
+respuesta se perdió en el camino.
+
+00:01:19.577 --> 00:01:23.687
+El productor no sabe si llegó.
+Entonces, lo manda de nuevo.
+
+00:01:24.667 --> 00:01:27.217
+Con idempotencia, no queda repetido.
+
+00:01:27.257 --> 00:01:31.477
+Cada batch lleva el ID del
+productor, y un número de secuencia.
+
+00:01:31.517 --> 00:01:34.032
+El líder ve que ese número ya lo tiene.
+
+00:01:34.072 --> 00:01:36.667
+Contesta que está bien, y no agrega nada.
+
+00:01:36.707 --> 00:01:38.887
+La idempotencia viene activada.
+
+00:01:39.867 --> 00:01:41.037
+Falta el orden.
+
+00:01:41.077 --> 00:01:45.292
+El productor no espera cada respuesta
+para mandar el batch que sigue.
+
+00:01:45.332 --> 00:01:47.945
+Puede tener varios pedidos en vuelo,
+
+00:01:47.985 --> 00:01:51.852
+y el máximo es
+max.in.flight.requests.per.connection.
+
+00:01:51.892 --> 00:01:55.842
+Con idempotencia, hasta
+cinco, el orden se mantiene.
+
+00:01:55.882 --> 00:02:00.352
+Si falta un número de la secuencia,
+el broker no acepta el siguiente.
+
+00:02:00.392 --> 00:02:03.617
+Cinco es, además, el valor por defecto.
+
+00:02:04.600 --> 00:02:08.080
+¿Y si la idempotencia está
+apagada, y los reintentos no?
+
+00:02:08.120 --> 00:02:11.270
+El primer batch falla. Entra el segundo.
+
+00:02:11.310 --> 00:02:14.325
+Y después entra el primero, reintentado.
+
+00:02:14.365 --> 00:02:15.805
+Quedaron al revés.
+
+00:02:15.845 --> 00:02:20.830
+Ahí hace falta un solo pedido en vuelo:
+max.in.flight.requests.per.connection=1.
+
+00:02:20.870 --> 00:02:24.330
+El cinco es seguro
+solamente con idempotencia.
+
+00:02:25.333 --> 00:02:30.543
+Para escribir en varias particiones,
+todo o nada, hace falta una transacción.
+
+00:02:30.583 --> 00:02:35.818
+El productor lleva un transactional.id,
+y ese ID tiene dos reglas.
+
+00:02:35.858 --> 00:02:39.113
+La primera: cada instancia tiene el suyo.
+
+00:02:39.153 --> 00:02:42.938
+Si dos usan el mismo, una
+deja afuera a la otra.
+
+00:02:42.978 --> 00:02:47.078
+La segunda: después de
+reiniciar, vuelve con el mismo.
+
+00:02:47.118 --> 00:02:51.493
+Así, si la copia vieja sigue
+viva, el broker la deja afuera.
+
+00:02:52.467 --> 00:02:53.557
+Para el examen.
+
+00:02:53.597 --> 00:02:58.532
+Pedidos en vuelo: hasta cinco con
+idempotencia, y uno sin ella.
+
+00:02:58.572 --> 00:03:02.192
+Comprime el productor, y
+descomprime el consumidor.
+
+00:03:02.232 --> 00:03:07.637
+El transactional.id: uno por instancia,
+y el mismo después de reiniciar.
+
+00:03:07.677 --> 00:03:11.427
+Y el productor es thread
+safe, pero el consumidor no.

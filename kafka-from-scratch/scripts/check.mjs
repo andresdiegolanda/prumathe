@@ -448,7 +448,7 @@ assert.ok(fs.readFileSync(path.join(root, 'what-kafka-streams-is.html'), 'utf8')
 // no file over 25 MiB. The subtitles say the same in both languages: they go in order, and end with the video.
 const videos = ctx.window.KAFKA_VIDEOS;
 walkAbout(videos, 'videos');
-assert.equal(new Set(videos.items.map((v) => v.slug)).size, 6, 'videos: six of them');
+assert.equal(new Set(videos.items.map((v) => v.slug)).size, 12, 'videos: twelve of them');
 assert.ok(fs.readFileSync(path.join(root, 'videos.html'), 'utf8').includes('assets/videos.js'));
 for (const v of videos.items) {
   for (const slug of v.see) assert.ok(lessons.some((l) => l.slug === slug), v.slug + ': no lesson ' + slug);

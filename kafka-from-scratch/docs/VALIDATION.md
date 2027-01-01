@@ -4,6 +4,20 @@ Two layers of evidence: what the Docker suites proved on the platform, and what 
 
 Dos capas de evidencia: lo que las suites Docker probaron sobre la plataforma, y lo que las verificaciones estáticas y las pasadas de navegador probaron sobre el sitio. Cada entrada dice cuándo corrió y contra qué versión, y las verificaciones no ejecutadas figuran como tales.
 
+## 2.43.0, 1 January 2027 / 2.43.0, 1 de enero de 2027
+
+**What changes.** Six more videos, one or more for the topics that are easy to confuse: the life of a topic, a producer whose network fails, the four offsets of a consumer, a connector from day to day, a Kafka Streams application from the code to production, and a schema that changes and its tests. And the quotas: the lesson on the command line says whom each one holds back, for a user, for a client.id or for both, and the glossary has the term, with a drawing of the three. The kit does not change.
+
+**Checked.** The order in which the quotas count, in the [design documentation of Kafka 4.4](https://kafka.apache.org/44/design/design/). What each video says, against the lessons, the big pictures and the magnifiers that it shows; its voice, against its text. `npm run check` looks for the four files of each of the twelve videos. In Chrome, each new video plays, jumps to the middle and shows its subtitles. The visual check of the site passes.
+
+**Not run.** The Docker suites, since neither the kit nor any command changed. No quota was set on a cluster. The videos were not played in Safari nor in Firefox.
+
+**Qué cambia.** Seis videos más, para los temas que se confunden: la vida de un tópico, un productor al que le falla la red, los cuatro offsets de un consumidor, un connector día a día, una aplicación de Kafka Streams del código a producción, y un schema que cambia y sus pruebas. Y las cuotas: la lección de la línea de comandos dice a quién frena cada una, para un usuario, para un client.id o para los dos, y el glosario tiene el término, con un dibujo de las tres. El kit no cambia.
+
+**Controlado.** El orden en que valen las cuotas, en la [documentación de diseño de Kafka 4.4](https://kafka.apache.org/44/design/design/). Lo que dice cada video, contra las lecciones, los panoramas y las lupas que muestra; su voz, contra su texto. `npm run check` busca los cuatro archivos de cada uno de los doce videos. En Chrome, cada video nuevo se reproduce, salta a la mitad y muestra sus subtítulos. El control visual del sitio pasa.
+
+**No ejecutado.** Las suites de Docker, porque no cambió ni el kit ni ningún comando. No se puso ninguna cuota en un clúster. Los videos no se reprodujeron en Safari ni en Firefox.
+
 ## 2.42.0, 1 January 2027 / 2.42.0, 1 de enero de 2027
 
 **What changes.** A page of six videos, from the home page, each one a scenario told from beginning to end in about three minutes: a record from the HTTP call to the commit, a consumer group that changes, a line of a file through Kafka Connect, a lag that grows, a sum with Kafka Streams and its tests without a cluster. The voice is in Spanish; the subtitles, in both languages, and in English they show from the start. In a window of up to 800 px of height the home page scrolls from its first line: at 1280 by 720 the header covered the title of the learning path. The Worker of the site answers a part of a video, which the assets layer does not do. The kit does not change.

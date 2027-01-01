@@ -1,0 +1,224 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.490
+A consumer starts. From
+which record does it read?
+
+00:00:04.530 --> 00:00:07.035
+There are four numbers that look alike,
+
+00:00:07.075 --> 00:00:10.820
+and confusing them makes you
+repeat work, or skip records.
+
+00:00:11.800 --> 00:00:13.445
+Two belong to the log.
+
+00:00:13.485 --> 00:00:18.625
+beginningOffsets() says where it begins
+today, because the oldest records go away.
+
+00:00:18.665 --> 00:00:21.490
+endOffsets() says where it ends.
+
+00:00:21.530 --> 00:00:23.895
+The other two belong to whoever reads.
+
+00:00:23.935 --> 00:00:25.790
+position() is the next record
+
+00:00:25.830 --> 00:00:29.515
+that this consumer will read,
+and it lives in its memory.
+
+00:00:29.555 --> 00:00:33.840
+committed() is where the group would
+go on from, if the process goes down.
+
+00:00:34.833 --> 00:00:36.543
+And how far can it read?
+
+00:00:36.583 --> 00:00:39.113
+Not up to the last thing
+that the leader wrote.
+
+00:00:39.153 --> 00:00:43.878
+Up to the high watermark: what every
+replica of the ISR already has.
+
+00:00:43.918 --> 00:00:46.693
+That way it never reads a
+record that could be lost.
+
+00:00:47.667 --> 00:00:49.582
+Where is what was committed stored?
+
+00:00:49.622 --> 00:00:53.917
+In an internal topic of Kafka,
+called __consumer_offsets.
+
+00:00:53.957 --> 00:00:59.577
+It is a compacted topic: for each group and
+each partition, the latest value stays.
+
+00:00:59.617 --> 00:01:03.357
+It is not on the machine of the consumer,
+nor in the metadata of the cluster.
+
+00:01:04.333 --> 00:01:07.838
+With those numbers you get the
+lag, and there are two ways.
+
+00:01:07.878 --> 00:01:12.923
+The consumer groups command takes the end
+of the log, minus what was committed.
+
+00:01:12.963 --> 00:01:16.269
+If the group commits once
+a minute, that lag goes up
+
+00:01:16.309 --> 00:01:19.228
+and down like a saw, even
+if it is up to date.
+
+00:01:19.268 --> 00:01:23.763
+The metric of the client,
+records-lag-max, uses the position.
+
+00:01:23.803 --> 00:01:26.093
+It says how much is really left to read.
+
+00:01:27.067 --> 00:01:30.267
+And if the lag really
+grows, who is the slow one?
+
+00:01:30.307 --> 00:01:32.397
+Look at two signs together.
+
+00:01:32.437 --> 00:01:36.452
+fetch-latency-avg low and
+steady: Kafka answers fast.
+
+00:01:36.492 --> 00:01:40.352
+And nearly all the time between one
+poll and the next goes to processing.
+
+00:01:40.392 --> 00:01:43.827
+Then the slow one is the
+work of the consumer.
+
+00:01:44.800 --> 00:01:47.390
+A new group has nothing committed.
+
+00:01:47.430 --> 00:01:51.185
+In that case auto.offset.reset decides.
+
+00:01:51.225 --> 00:01:54.275
+It also decides if what was
+committed is already gone.
+
+00:01:54.315 --> 00:01:57.135
+earliest starts at the oldest record.
+
+00:01:57.175 --> 00:01:59.820
+latest, at what arrives from now on.
+
+00:01:59.860 --> 00:02:04.700
+And none does not choose: it throws
+an exception, and a person decides.
+
+00:02:04.740 --> 00:02:09.200
+It suits you when starting in the
+wrong place costs more than stopping.
+
+00:02:10.200 --> 00:02:13.425
+Do you want a group that already
+exists to read everything again?
+
+00:02:13.465 --> 00:02:18.120
+Changing that setting does nothing,
+because the group has a valid offset.
+
+00:02:18.160 --> 00:02:21.610
+You have to stop all its
+members, and move the offsets
+
+00:02:21.650 --> 00:02:25.810
+with the consumer groups command:
+--reset-offsets, --to-earliest.
+
+00:02:26.800 --> 00:02:29.525
+For that, the group has to be empty.
+
+00:02:29.565 --> 00:02:31.335
+These are its states.
+
+00:02:31.375 --> 00:02:35.445
+Stable: everyone reads,
+each with its partitions.
+
+00:02:35.485 --> 00:02:39.315
+PreparingRebalance: it waits
+for everyone to join again.
+
+00:02:39.355 --> 00:02:44.110
+Empty: there is no member left,
+but the offsets are still kept.
+
+00:02:44.150 --> 00:02:47.350
+And Dead: no members left, and no offsets.
+
+00:02:48.333 --> 00:02:49.528
+Another trap.
+
+00:02:49.568 --> 00:02:54.518
+A consumer commits every thirty seconds,
+and in the middle there is a rebalance.
+
+00:02:54.558 --> 00:02:58.688
+What it processed after the last
+commit, the new owner repeats.
+
+00:02:58.728 --> 00:03:04.913
+To avoid it, commit once more in
+onPartitionsRevoked, while it is still the owner.
+
+00:03:04.953 --> 00:03:07.603
+In onPartitionsLost, it is already too late.
+
+00:03:08.600 --> 00:03:10.090
+And to shut it down well.
+
+00:03:10.130 --> 00:03:14.430
+The consumer is waiting in poll(), and
+the notice arrives in another thread.
+
+00:03:14.470 --> 00:03:18.125
+That thread can call only
+one method: wakeup().
+
+00:03:18.165 --> 00:03:21.137
+Then poll() throws an
+exception, the loop ends,
+
+00:03:21.177 --> 00:03:24.020
+and the thread of the
+consumer calls close().
+
+00:03:25.000 --> 00:03:26.135
+For the exam.
+
+00:03:26.175 --> 00:03:30.565
+position() is of this consumer,
+and committed() is of the group.
+
+00:03:30.605 --> 00:03:35.180
+auto.offset.reset counts only
+if there is no valid offset.
+
+00:03:35.220 --> 00:03:39.330
+To read again, you stop the
+group, and reset its offsets.
+
+00:03:39.370 --> 00:03:42.180
+And from another thread, only wakeup().

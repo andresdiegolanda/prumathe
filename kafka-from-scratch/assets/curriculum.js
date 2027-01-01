@@ -5194,8 +5194,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['c1', 'r1'], at: 'r1' },
           ),
           M(
-            'The same script sets a quota, such as producer_byte_rate, for a user, for a client.id or for both. When it goes over, the client gets no error: the broker makes it wait, and its throttle time goes up.',
-            'El mismo script fija una cuota, como producer_byte_rate, para un usuario, para un client.id o para los dos. Cuando se pasa, el cliente no recibe un error: el broker lo hace esperar, y sube su throttle time.',
+            'The same script sets a quota, such as producer_byte_rate. For a user, it holds back every application that comes in with that user. For a client.id, only that application, as here. For both, that application with that user. Whoever goes over gets no error: the broker makes it wait, and its throttle time goes up.',
+            'El mismo script fija una cuota, como producer_byte_rate. Para un usuario, frena a todas las aplicaciones que entran con ese usuario. Para un client.id, solo a esa aplicación, como acá. Para los dos, a esa aplicación con ese usuario. El que se pasa no recibe un error: el broker lo hace esperar, y sube su throttle time.',
             { mark: ['c2', 'r2'], at: 'r2' },
           ),
           M(
@@ -7660,5 +7660,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.42.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.43.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

@@ -1,0 +1,197 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:03.760
+You send three orders,
+and the network fails.
+
+00:00:03.800 --> 00:00:07.360
+Is any of them repeated? Do
+they end up in another order?
+
+00:00:07.400 --> 00:00:10.605
+It depends on a few
+settings of the producer.
+
+00:00:10.645 --> 00:00:13.430
+Let us see which ones,
+and what each one does.
+
+00:00:14.433 --> 00:00:16.153
+First, the object.
+
+00:00:16.193 --> 00:00:21.688
+The application creates a single
+KafkaProducer, and all its threads share it.
+
+00:00:21.728 --> 00:00:25.253
+It is thread-safe. The consumer is not.
+
+00:00:25.293 --> 00:00:28.423
+A KafkaConsumer is used by a single thread.
+
+00:00:29.400 --> 00:00:31.665
+The send() method returns at once.
+
+00:00:31.705 --> 00:00:36.010
+The order is in the memory of the
+producer, in the batch of its partition.
+
+00:00:36.050 --> 00:00:37.370
+It has not left yet.
+
+00:00:38.367 --> 00:00:40.487
+Two metrics measure that way.
+
+00:00:40.527 --> 00:00:44.512
+record-queue-time-avg: how long
+the batch waited in there.
+
+00:00:44.552 --> 00:00:48.617
+request-latency-avg: how long
+the broker took to answer.
+
+00:00:48.657 --> 00:00:51.653
+If the first one goes up, and
+the second stays the same,
+
+00:00:51.693 --> 00:00:54.527
+the delay is in the producer,
+and not in the network.
+
+00:00:54.567 --> 00:00:59.677
+It can be a very high linger.ms, more
+records than manage to leave, or a quota.
+
+00:01:00.667 --> 00:01:04.262
+Before sending it, the producer
+compresses the whole batch.
+
+00:01:04.302 --> 00:01:07.014
+The broker stores it as it came, because
+
+00:01:07.054 --> 00:01:10.042
+in the topic, the default value is producer.
+
+00:01:10.082 --> 00:01:12.787
+And the consumer decompresses
+it, when it reads it.
+
+00:01:13.767 --> 00:01:15.442
+Now, the failure.
+
+00:01:15.482 --> 00:01:19.537
+The leader stored the batch, but
+the answer was lost on the way.
+
+00:01:19.577 --> 00:01:21.607
+The producer does not
+know whether it arrived.
+
+00:01:21.647 --> 00:01:23.687
+So it sends it again.
+
+00:01:24.667 --> 00:01:27.217
+With idempotence, it is not repeated.
+
+00:01:27.257 --> 00:01:31.477
+Each batch carries the ID of the
+producer, and a sequence number.
+
+00:01:31.517 --> 00:01:34.032
+The leader sees that it
+already has that number.
+
+00:01:34.072 --> 00:01:36.667
+It answers that all is
+well, and appends nothing.
+
+00:01:36.707 --> 00:01:38.887
+Idempotence is on by default.
+
+00:01:39.867 --> 00:01:41.037
+Order is still missing.
+
+00:01:41.077 --> 00:01:45.292
+The producer does not wait for each
+answer to send the next batch.
+
+00:01:45.332 --> 00:01:47.957
+It can have several requests in flight,
+
+00:01:47.997 --> 00:01:51.852
+and the maximum is
+max.in.flight.requests.per.connection.
+
+00:01:51.892 --> 00:01:55.842
+With idempotence, up to
+five, the order holds.
+
+00:01:55.882 --> 00:02:00.352
+If a number of the sequence is missing,
+the broker does not accept the next one.
+
+00:02:00.392 --> 00:02:03.617
+Five is also the default value.
+
+00:02:04.600 --> 00:02:08.080
+And if idempotence is off,
+and the retries are not?
+
+00:02:08.120 --> 00:02:11.270
+The first batch fails.
+The second one gets in.
+
+00:02:11.310 --> 00:02:14.325
+And then the first one gets in, retried.
+
+00:02:14.365 --> 00:02:15.805
+They are the wrong way round.
+
+00:02:15.845 --> 00:02:20.830
+There you need a single request in flight:
+max.in.flight.requests.per.connection=1.
+
+00:02:20.870 --> 00:02:24.330
+The five is safe only with idempotence.
+
+00:02:25.333 --> 00:02:30.543
+To write to several partitions, all
+or nothing, you need a transaction.
+
+00:02:30.583 --> 00:02:35.818
+The producer carries a transactional.id,
+and that ID has two rules.
+
+00:02:35.858 --> 00:02:39.113
+The first: each instance has its own.
+
+00:02:39.153 --> 00:02:42.938
+If two use the same one,
+one fences the other.
+
+00:02:42.978 --> 00:02:47.078
+The second: after a restart, it
+comes back with the same one.
+
+00:02:47.118 --> 00:02:51.493
+So, if the old copy is still
+alive, the broker fences it.
+
+00:02:52.467 --> 00:02:53.557
+For the exam.
+
+00:02:53.597 --> 00:02:58.532
+Requests in flight: up to five with
+idempotence, and one without it.
+
+00:02:58.572 --> 00:03:02.192
+The producer compresses, and
+the consumer decompresses.
+
+00:03:02.232 --> 00:03:07.637
+The transactional.id: one for each
+instance, and the same one after a restart.
+
+00:03:07.677 --> 00:03:11.427
+And the producer is thread-safe,
+but the consumer is not.

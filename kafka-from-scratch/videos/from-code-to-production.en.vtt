@@ -1,0 +1,266 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:02.675
+You already know how to add up by customer.
+
+00:00:02.715 --> 00:00:04.925
+Now, what is around it.
+
+00:00:04.965 --> 00:00:08.178
+Where that program runs,
+how the work is shared out,
+
+00:00:08.218 --> 00:00:12.120
+which window to choose, and what
+happens the day you change it.
+
+00:00:13.100 --> 00:00:15.270
+Kafka Streams is a library.
+
+00:00:15.310 --> 00:00:19.540
+Your topology runs inside your
+Java program, on your machines.
+
+00:00:19.580 --> 00:00:22.740
+The broker runs none of those steps.
+
+00:00:22.780 --> 00:00:25.985
+That is why, to grow,
+you do not add brokers.
+
+00:00:26.025 --> 00:00:30.810
+You start more instances of the program,
+and the consumer group shares out the work.
+
+00:00:31.800 --> 00:00:35.491
+To Kafka, that application
+is one more consumer group,
+
+00:00:35.531 --> 00:00:37.910
+and its name is the application ID.
+
+00:00:37.950 --> 00:00:41.925
+The internal topics that it
+creates start with that same name.
+
+00:00:41.965 --> 00:00:46.715
+If the cluster has ACLs, it is not enough
+to read the input and write the output.
+
+00:00:46.755 --> 00:00:50.080
+Two more are needed. To
+read with that group.
+
+00:00:50.120 --> 00:00:54.420
+And to create, read and write the
+topics that start with that name.
+
+00:00:55.400 --> 00:00:58.385
+How is the work shared out? In tasks.
+
+00:00:58.425 --> 00:01:02.190
+Kafka Streams creates one for
+each partition of the input.
+
+00:01:02.230 --> 00:01:06.010
+Each task has its partition,
+and its piece of the state.
+
+00:01:07.000 --> 00:01:09.332
+And if the topology puts
+two topics together,
+
+00:01:09.372 --> 00:01:11.810
+one with three partitions
+and another with two?
+
+00:01:11.850 --> 00:01:15.065
+The tasks are still three,
+like the larger one.
+
+00:01:15.105 --> 00:01:19.830
+They do not add up. Task zero
+reads partition zero of both.
+
+00:01:19.870 --> 00:01:22.720
+And the last one reads only the larger one.
+
+00:01:22.760 --> 00:01:24.295
+That is for merge().
+
+00:01:24.335 --> 00:01:28.630
+For a join of two streams, both
+must have the same number.
+
+00:01:29.633 --> 00:01:33.823
+Inside the topology there are four functions
+that are easy to confuse, in pairs.
+
+00:01:33.863 --> 00:01:37.213
+peek() looks at each
+record, and lets it go on.
+
+00:01:37.253 --> 00:01:42.488
+foreach() does something with each record,
+and it ends there: it returns nothing.
+
+00:01:42.528 --> 00:01:46.018
+mapValues() changes the
+value, and the key stays.
+
+00:01:46.058 --> 00:01:49.383
+selectKey() changes the
+key, and the value stays.
+
+00:01:50.367 --> 00:01:52.152
+The key matters for grouping.
+
+00:01:52.192 --> 00:01:55.042
+If it is already the one
+you want, use groupByKey().
+
+00:01:55.082 --> 00:01:57.892
+Nothing changes, and
+nothing goes back to Kafka.
+
+00:01:57.932 --> 00:02:01.779
+groupBy(), instead, always goes
+through a repartition topic,
+
+00:02:01.819 --> 00:02:03.852
+even if you return the same key.
+
+00:02:03.892 --> 00:02:06.992
+Kafka Streams cannot know
+what your function does.
+
+00:02:07.032 --> 00:02:10.167
+So it shares everything
+out again, just in case.
+
+00:02:11.167 --> 00:02:14.392
+After grouping, you
+choose how to accumulate.
+
+00:02:14.432 --> 00:02:16.262
+count() counts.
+
+00:02:16.302 --> 00:02:21.967
+reduce() joins two values into another
+of the same type: a sum, or a maximum.
+
+00:02:22.007 --> 00:02:25.032
+aggregate() can return another type.
+
+00:02:25.072 --> 00:02:28.764
+If from many temperatures you
+want an object with the lowest,
+
+00:02:28.804 --> 00:02:31.457
+the highest and how many, it is aggregate().
+
+00:02:32.433 --> 00:02:36.373
+To count by hour, or by
+minute, you need a window.
+
+00:02:36.413 --> 00:02:39.478
+And which time decides
+where each record goes?
+
+00:02:39.518 --> 00:02:42.388
+The one that the record
+brings, in its timestamp.
+
+00:02:42.428 --> 00:02:44.798
+Not the clock of the machine that reads it.
+
+00:02:44.838 --> 00:02:49.443
+If the good time comes inside the value,
+a TimestampExtractor takes it out.
+
+00:02:50.433 --> 00:02:52.173
+There are three types of window.
+
+00:02:52.213 --> 00:02:58.503
+Tumbling: all the same size, one after the
+other, and each record falls in only one.
+
+00:02:58.543 --> 00:03:01.174
+Hopping: they also have a fixed size,
+
+00:03:01.214 --> 00:03:04.638
+but they overlap, and a
+record falls in several.
+
+00:03:04.678 --> 00:03:07.338
+Session: it has no fixed size.
+
+00:03:07.378 --> 00:03:10.733
+It gathers what happens close
+together, and closes after a silence.
+
+00:03:11.733 --> 00:03:13.963
+The total is already in the state store.
+
+00:03:14.003 --> 00:03:16.655
+Your application can read it right there,
+
+00:03:16.695 --> 00:03:20.593
+and answer it over HTTP, without
+consuming any output topic.
+
+00:03:20.633 --> 00:03:24.378
+That is an interactive
+query, and it is read only.
+
+00:03:24.418 --> 00:03:27.028
+And if another instance has that key?
+
+00:03:27.068 --> 00:03:29.063
+Kafka Streams tells you which one.
+
+00:03:29.103 --> 00:03:30.863
+The call, you write it yourself.
+
+00:03:31.867 --> 00:03:36.082
+And one day a new version comes out,
+which stores an object with other fields.
+
+00:03:36.122 --> 00:03:39.967
+The store, and its changelog,
+are still full of old values.
+
+00:03:40.007 --> 00:03:42.487
+They are bytes, and nobody converts them.
+
+00:03:42.527 --> 00:03:44.092
+There are three ways out.
+
+00:03:44.132 --> 00:03:46.967
+The new serde can read the old ones too.
+
+00:03:47.007 --> 00:03:50.227
+The store gets another
+name, and is built again.
+
+00:03:50.267 --> 00:03:52.517
+Or you do a reset of the application.
+
+00:03:53.500 --> 00:03:56.065
+For the exam.
+
+00:03:56.105 --> 00:03:58.700
+It runs in your program: you
+add instances, not brokers.
+
+00:03:58.740 --> 00:04:02.575
+There are as many tasks as
+partitions in the larger topic.
+
+00:04:02.615 --> 00:04:05.450
+If the key is already the
+good one, groupByKey().
+
+00:04:05.490 --> 00:04:08.380
+And the timestamp of the
+record chooses the window.

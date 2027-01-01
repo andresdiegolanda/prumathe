@@ -1,0 +1,223 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:04.490
+Arranca un consumidor.
+¿Desde qué mensaje lee?
+
+00:00:04.530 --> 00:00:06.829
+Hay cuatro números que se parecen,
+
+00:00:06.869 --> 00:00:10.820
+y confundirlos hace repetir
+trabajo, o saltearse mensajes.
+
+00:00:11.800 --> 00:00:13.445
+Dos son del log.
+
+00:00:13.485 --> 00:00:18.625
+beginningOffsets() dice dónde empieza
+hoy, porque lo más viejo se va borrando.
+
+00:00:18.665 --> 00:00:21.490
+endOffsets() dice dónde termina.
+
+00:00:21.530 --> 00:00:23.895
+Los otros dos son de quien lee.
+
+00:00:23.935 --> 00:00:26.036
+position() es el próximo mensaje
+
+00:00:26.076 --> 00:00:29.515
+que va a leer este consumidor,
+y vive en su memoria.
+
+00:00:29.555 --> 00:00:33.840
+committed() es desde dónde seguiría
+el grupo, si el proceso se cae.
+
+00:00:34.833 --> 00:00:36.543
+¿Y hasta dónde puede leer?
+
+00:00:36.583 --> 00:00:39.113
+No hasta lo último que escribió el líder.
+
+00:00:39.153 --> 00:00:43.878
+Hasta el high watermark: lo que ya
+tienen todas las réplicas del ISR.
+
+00:00:43.918 --> 00:00:46.693
+Así nunca lee un mensaje
+que se podría perder.
+
+00:00:47.667 --> 00:00:49.582
+¿Dónde se guarda lo confirmado?
+
+00:00:49.622 --> 00:00:53.917
+En un tópico interno de Kafka,
+que se llama __consumer_offsets.
+
+00:00:53.957 --> 00:00:59.577
+Es un tópico compacto: de cada grupo y
+cada partición, queda el último valor.
+
+00:00:59.617 --> 00:01:03.357
+No está en la máquina del consumidor,
+ni en la metadata del clúster.
+
+00:01:04.333 --> 00:01:07.838
+Con esos números se calcula
+el lag, y hay dos maneras.
+
+00:01:07.878 --> 00:01:12.923
+El comando de consumer groups resta el
+final del log, menos lo confirmado.
+
+00:01:12.963 --> 00:01:16.368
+Si el grupo confirma una vez
+por minuto, ese lag sube
+
+00:01:16.408 --> 00:01:19.228
+y baja como un serrucho, aunque esté al día.
+
+00:01:19.268 --> 00:01:23.763
+La métrica del cliente,
+records-lag-max, usa position().
+
+00:01:23.803 --> 00:01:26.093
+Dice cuánto le falta leer de verdad.
+
+00:01:27.067 --> 00:01:30.267
+Y si el lag crece en
+serio, ¿quién es el lento?
+
+00:01:30.307 --> 00:01:32.397
+Mirá dos señales juntas.
+
+00:01:32.437 --> 00:01:36.452
+fetch-latency-avg baja y
+estable: Kafka contesta rápido.
+
+00:01:36.492 --> 00:01:40.352
+Y casi todo el tiempo entre un
+poll y el otro se va en procesar.
+
+00:01:40.392 --> 00:01:43.827
+Entonces, el lento es el
+trabajo del consumidor.
+
+00:01:44.800 --> 00:01:47.390
+Un grupo nuevo no tiene nada confirmado.
+
+00:01:47.430 --> 00:01:51.185
+En ese caso decide auto.offset.reset.
+
+00:01:51.225 --> 00:01:54.275
+También decide si lo confirmado ya se borró.
+
+00:01:54.315 --> 00:01:57.135
+earliest arranca en lo más viejo.
+
+00:01:57.175 --> 00:01:59.820
+latest, en lo que llegue desde ahora.
+
+00:01:59.860 --> 00:02:04.700
+Y none no elige: tira una
+excepción, y decide una persona.
+
+00:02:04.740 --> 00:02:09.200
+Conviene cuando arrancar en el lugar
+equivocado sale más caro que frenar.
+
+00:02:10.200 --> 00:02:13.425
+¿Querés que un grupo que ya
+existe lea todo de nuevo?
+
+00:02:13.465 --> 00:02:18.120
+Cambiar esa configuración no hace nada,
+porque el grupo tiene un offset válido.
+
+00:02:18.160 --> 00:02:21.650
+Hay que frenar a todos sus
+miembros, y mover los offsets
+
+00:02:21.690 --> 00:02:25.810
+con el comando de consumer groups:
+--reset-offsets, --to-earliest.
+
+00:02:26.800 --> 00:02:29.525
+Para eso, el grupo tiene que estar vacío.
+
+00:02:29.565 --> 00:02:31.335
+Estos son sus estados.
+
+00:02:31.375 --> 00:02:35.445
+Stable: todos leen, cada
+uno con sus particiones.
+
+00:02:35.485 --> 00:02:39.315
+PreparingRebalance: espera
+que vuelvan a entrar todos.
+
+00:02:39.355 --> 00:02:44.110
+Empty: no queda ningún miembro,
+pero los offsets siguen guardados.
+
+00:02:44.150 --> 00:02:47.350
+Y Dead: no quedan miembros, ni offsets.
+
+00:02:48.333 --> 00:02:49.528
+Otra trampa.
+
+00:02:49.568 --> 00:02:54.518
+Un consumidor confirma cada 30 segundos,
+y en el medio hay un rebalance.
+
+00:02:54.558 --> 00:02:58.688
+Lo que procesó después del último
+commit, lo repite el dueño nuevo.
+
+00:02:58.728 --> 00:03:01.222
+Para evitarlo, confirmá una vez más
+
+00:03:01.262 --> 00:03:04.913
+en onPartitionsRevoked,
+cuando todavía es el dueño.
+
+00:03:04.953 --> 00:03:07.603
+En onPartitionsLost, ya es tarde.
+
+00:03:08.600 --> 00:03:10.090
+Y para apagarlo bien.
+
+00:03:10.130 --> 00:03:14.430
+El consumidor está esperando en
+poll(), y el aviso llega en otro hilo.
+
+00:03:14.470 --> 00:03:18.125
+Ese hilo puede llamar a
+un solo método: wakeup().
+
+00:03:18.165 --> 00:03:21.449
+Entonces poll() tira una
+excepción, el ciclo termina,
+
+00:03:21.489 --> 00:03:24.020
+y el hilo del consumidor llama a close().
+
+00:03:25.000 --> 00:03:26.135
+Para el examen.
+
+00:03:26.175 --> 00:03:30.565
+position() es de este consumidor,
+y committed() es del grupo.
+
+00:03:30.605 --> 00:03:35.180
+auto.offset.reset cuenta solamente
+si no hay un offset válido.
+
+00:03:35.220 --> 00:03:39.330
+Para leer de nuevo, se frena el
+grupo, y se mueven sus offsets.
+
+00:03:39.370 --> 00:03:42.180
+Y desde otro hilo, solamente wakeup().

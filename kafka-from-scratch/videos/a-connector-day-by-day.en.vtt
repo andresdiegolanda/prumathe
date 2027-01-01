@@ -1,0 +1,149 @@
+WEBVTT
+
+00:00:00.900 --> 00:00:02.250
+The connector already works.
+
+00:00:02.290 --> 00:00:04.211
+Now you have to change it, move it
+
+00:00:04.251 --> 00:00:07.210
+to another machine, and
+bring it back when it fails.
+
+00:00:07.250 --> 00:00:10.300
+Nearly everything is done
+with an HTTP request.
+
+00:00:11.300 --> 00:00:14.195
+A source has to remember how far it read.
+
+00:00:14.235 --> 00:00:19.075
+In standalone mode there is a single
+worker, and it keeps it in a local file.
+
+00:00:19.115 --> 00:00:22.200
+If that machine is lost, the place is lost.
+
+00:00:22.240 --> 00:00:25.510
+In distributed mode it keeps
+it in a topic of Kafka.
+
+00:00:26.500 --> 00:00:31.895
+In distributed mode, the configuration goes
+to the REST API of Connect, with a PUT.
+
+00:00:31.935 --> 00:00:35.430
+The same request creates the
+connector, or changes it.
+
+00:00:35.470 --> 00:00:39.940
+If it changes it, its tasks restart on
+their own, with the new configuration.
+
+00:00:39.980 --> 00:00:41.960
+And they go on from the last commit,
+
+00:00:42.000 --> 00:00:44.765
+because the name is the
+same, and so is the group.
+
+00:00:44.805 --> 00:00:47.250
+What was already written stays as it was.
+
+00:00:48.233 --> 00:00:52.978
+In that configuration go the transforms:
+small changes, one record at a time.
+
+00:00:53.018 --> 00:00:57.573
+There are four not to confuse.
+InsertField adds a field.
+
+00:00:57.613 --> 00:00:59.858
+MaskField hides a value.
+
+00:00:59.898 --> 00:01:03.553
+ValueToKey makes the key,
+with fields of the value.
+
+00:01:03.593 --> 00:01:06.112
+And RegexRouter does not touch the content:
+
+00:01:06.152 --> 00:01:09.623
+it changes the topic it goes
+to, with a regular expression.
+
+00:01:10.600 --> 00:01:12.645
+One day a worker stops.
+
+00:01:12.685 --> 00:01:15.570
+Its tasks do not go to
+the others right away.
+
+00:01:15.610 --> 00:01:18.342
+The others wait, in case it comes back:
+
+00:01:18.382 --> 00:01:22.890
+it is scheduled.rebalance.max.delay.ms,
+five minutes by default.
+
+00:01:22.930 --> 00:01:26.775
+Meanwhile, those tasks run nowhere.
+
+00:01:26.815 --> 00:01:29.280
+The ones of the other workers go on running.
+
+00:01:30.267 --> 00:01:34.277
+Another day a task fails, because
+the destination database went down.
+
+00:01:34.317 --> 00:01:37.807
+The database comes back, but
+the task is still FAILED.
+
+00:01:37.847 --> 00:01:40.032
+Connect does not bring it back on its own.
+
+00:01:40.072 --> 00:01:43.677
+You have to restart it, with
+a POST in the same API.
+
+00:01:44.667 --> 00:01:48.212
+And if a sink has to load
+the whole topic again?
+
+00:01:48.252 --> 00:01:52.812
+First, stop: it stops the
+connector, and lets its tasks go.
+
+00:01:52.852 --> 00:01:58.352
+pause is not enough. Then,
+DELETE, to remove its offsets.
+
+00:01:58.392 --> 00:02:00.692
+GET, to see that they are gone.
+
+00:02:00.732 --> 00:02:01.897
+And resume.
+
+00:02:01.937 --> 00:02:05.477
+Since it has no offsets, the
+sink starts from the beginning.
+
+00:02:06.467 --> 00:02:07.597
+For the exam.
+
+00:02:07.637 --> 00:02:11.987
+In standalone, the offsets of
+the source stay in a local file.
+
+00:02:12.027 --> 00:02:16.932
+A new configuration restarts the tasks,
+but they go on in the same place.
+
+00:02:16.972 --> 00:02:20.587
+A failed task waits until
+someone restarts it.
+
+00:02:20.627 --> 00:02:24.497
+And the offsets change only
+with the connector stopped.

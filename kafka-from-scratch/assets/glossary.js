@@ -40,6 +40,14 @@ window.KAFKA_GLOSSARY = (() => {
       row(38, 3, ['order-2', 'order-1', ''], 78, 6) +
       row(90, 4, ['', '', 'order-1', 'order-2'], 58, 5));
   }, B('The same hash, another remainder: with four partitions order-1 moves from P1 to P2 and order-2 from P0 to P3. The records already written stay where they were.', 'El mismo hash, otro resto: con cuatro particiones order-1 pasa de P1 a P2 y order-2 de P0 a P3. Los mensajes ya escritos se quedan donde estaban.'));
+  // Three clients, and which of them each quota holds back.
+  F.quota = fig((t) => {
+    const x = [108, 192, 276], who = [['reports', 'shop'], ['billing', 'shop'], ['reports', 'lab']];
+    const row = (y, name, value, held) => label(8, y + 12, name, 'gl-s gl-b') + label(8, y + 24, value, 'gl-s gl-m') + x.map((v, i) => box(v, y, 76, 28, [[held[i] ? t('waits', 'espera') : t('goes on', 'sigue'), 'gl-s']], held[i] ? 'gl-warn' : 'gl-dim')).join('');
+    return svg(360, 158,
+      label(8, 14, 'client.id', 'gl-s gl-b') + label(8, 28, t('user', 'usuario'), 'gl-s gl-b') + who.map(([c, u], i) => label(x[i] + 38, 14, c, 'gl-s gl-m', 'middle') + label(x[i] + 38, 28, u, 'gl-s gl-m', 'middle')).join('') +
+      row(42, t('for a user', 'para un usuario'), 'shop', [1, 1, 0]) + row(80, t('for a client.id', 'para un client.id'), 'reports', [1, 0, 1]) + row(118, t('for both', 'para los dos'), 'shop, reports', [1, 0, 0]));
+  }, B('Three clients, all of them over the limit. Which ones each quota holds back.', 'Tres clientes, todos por encima del límite. A cuáles frena cada cuota.'));
   // One partition: offsets, the record the followers do not have yet, and the three marks.
   F.log = fig((t) => {
     let s = over(10, 224, 22) + label(117, 15, t('readers see these', 'quien lee ve estos'), 'gl-s', 'middle') + label(250, 15, t('not yet', 'todavía no'), 'gl-s gl-t-warn', 'middle');
@@ -574,7 +582,7 @@ window.KAFKA_GLOSSARY = (() => {
   at('partition', lanes, ['orders.p0', 'orders.p1', 'orders.p2', 'repart.p0', 'repart.p1', 'repart.p2']);
   at('offset log', lanes);
   at('broker', ['orders', 'followers', 'groupcoord', 'txcoord']);
-  at('cluster advertised-listener acl', ['area:cluster']);
+  at('cluster advertised-listener acl quota', ['area:cluster']);
   at('producer serializer partitioner murmur2 hash modulo batch linger-ms batch-size acks delivery-timeout-ms retriable-error enable-idempotence metric-record-queue-time-avg metric-batch-size-avg metric-records-per-request-avg metric-bufferpool-wait-ratio metric-buffer-available-bytes metric-record-error-rate metric-record-retry-rate metric-produce-throttle-time-avg', ['producer']);
   at('acknowledgment idempotence producer-id sequence-number metric-request-latency-avg', ['producer', 'orders']);
   at('consumer deserializer max-poll-interval-ms poll seek auto-offset-reset auto-commit consumer-record metric-records-lag-max metric-records-consumed-rate metric-fetch-latency-avg metric-fetch-rate metric-fetch-throttle-time-avg metric-poll-idle-ratio-avg metric-time-between-poll-avg', clients);
@@ -1342,6 +1350,11 @@ KTable<String, Long> counts =
       B('A rule that allows or denies a principal an operation on a resource, such as reading a topic or writing to it. With authentication, ACLs are what protect the cluster.', 'Una regla que permite o rechaza una operación de un principal sobre un recurso, como leer un tópico o escribir en él. Junto con la autenticación, las ACLs son lo que protege el clúster.'),
       null, same('ACL', 'ACLs'),
       { see: ['cluster'], lessons: ['security'] }),
+    T('quota', B('Quota', 'Cuota'),
+      B('A limit that the brokers put on a client, such as producer_byte_rate: how many bytes per second it may write to each broker. Whoever goes over gets no error: the broker makes it wait.', 'Un límite que los brokers le ponen a un cliente, como producer_byte_rate: cuántos bytes por segundo puede escribir en cada broker. El que se pasa no recibe un error: el broker lo hace esperar.'),
+      B('For a user, it holds back every application that comes in with that user. For a client.id, only the one that uses that name. For both, that application with that user. If several match, the one for both counts; if there is none, that of the user, and last, that of the client.id. The application chooses its own client.id: for a limit that nobody gets around, give each one its own user.', 'Para un usuario, frena a todas las aplicaciones que entran con ese usuario. Para un client.id, solo a la que usa ese nombre. Para los dos, a esa aplicación con ese usuario. Si hay varias que coinciden, vale la de los dos; si no hay, la del usuario, y al final, la del client.id. El client.id lo elige la aplicación: para un límite que nadie esquive, dale un usuario propio a cada una.'),
+      { en: ['quota', 'quotas'], es: ['cuota', 'cuotas', 'quota', 'quotas'] },
+      { figure: F.quota, see: ['metric-produce-throttle-time-avg', 'metric-fetch-throttle-time-avg', 'acl'], lessons: ['admin-cli'] }),
     T('processor-api', B('Processor API', 'Processor API'),
       B('The lower level of Kafka Streams: you write the code that handles each record, with its timestamp, its headers, the state stores and actions that run from time to time.', 'El nivel más bajo de Kafka Streams: escribís vos el código que atiende cada mensaje, con su timestamp, sus headers, los state stores y acciones que se ejecutan cada tanto.'),
       B('process() puts it into a topology and may change the key. processValues() cannot, so there is no repartition topic after it.', 'process() la mete en una topología y puede cambiar la clave. processValues() no puede, así que después no hay repartition topic.'),
