@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { journeysFile } from './journeys.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = { window: {} };
@@ -40,12 +41,14 @@ const html = (lesson, page = null) => {
       ? `${READING[page][0].lead.en} English and Rioplatense Spanish.`
       : `Learn Apache Kafka from zero through ${course.lessons.length} interactive visual lessons and Docker activities. English and Rioplatense Spanish. Works offline.`;
   const bodyAttr = lesson ? ` data-lesson="${lesson.id}"` : page ? ` data-page="${page}"` : '';
-  const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/scripts.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script>` : '';
+  const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/scripts.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script><script src="${p}assets/journeys.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
 <body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script><script src="${p}assets/scene-focus.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
 `;
 };
+
+fs.writeFileSync(path.join(root, 'assets', 'journeys.js'), journeysFile(root));
 
 fs.mkdirSync(path.join(root, 'lessons'), { recursive: true });
 fs.mkdirSync(path.join(root, 'downloads'), { recursive: true });

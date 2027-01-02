@@ -1,6 +1,6 @@
 {
   "name": "kafka-from-scratch",
-  "version": "2.44.0",
+  "version": "2.45.0",
   "private": true,
   "description": "A visual, bilingual, offline-first Kafka course with Docker labs",
   "scripts": {

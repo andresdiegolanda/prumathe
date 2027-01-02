@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: cómo se relacionan los términos, y de la lección al recorrido (2/1)**: Kafka 2.45.0, kit sin cambios. Cambio mediano. El glosario dice si un término es un tipo, una parte o una alternativa de otro, con cinco términos más; cada lección y su laboratorio enlazan a sus recorridos; y seis escenas dicen lo que faltaba ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: cada escena nombra lo que explica (1/1)**: Kafka 2.44.0, kit sin cambios. Cambio mediano. La configuración, el método o el estado, por su nombre; quién reparte las particiones; tres términos en el glosario; y enlaces a un segundo de un video ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis videos más y las cuotas (1/1)**: Kafka 2.43.0, kit sin cambios. Cambio mediano. Un video para cada tema que se confunde, y a quién frena una cuota ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis videos (1/1)**: Kafka 2.42.0, kit sin cambios. Cambio mediano. Un escenario por video, desde la portada, con subtítulos en los dos idiomas, y el Worker que contesta una parte de un archivo ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**

@@ -1792,13 +1792,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('How they are dealt, and how they move', 'Cómo se reparten, y cómo se mueven'),
         [
           M(
-            'A group of three reads four topics of one partition each. RangeAssignor deals topic by topic, and in each one it starts with the same member: the first has all four, and the other two have none.',
-            'Un grupo de tres lee cuatro tópicos de una partición cada uno. RangeAssignor reparte tópico por tópico, y en cada uno empieza por el mismo miembro: el primero se queda con las cuatro, y los otros dos con ninguna.',
+            'RangeAssignor, the first of the default list, deals each topic apart: it divides its partitions among the members, and what is left over goes to the first ones. It does not remember what it dealt before. With three members and four topics of one partition each, the first has all four, and the other two have none.',
+            'RangeAssignor, el primero de la lista por defecto, reparte cada tópico por separado: divide sus particiones entre los miembros, y lo que sobra va a los primeros. No se acuerda de lo que ya repartió. Con tres miembros y cuatro tópicos de una partición cada uno, el primero se queda con las cuatro, y los otros dos con ninguna.',
             { mark: ['range'], at: 'range' },
           ),
           M(
-            'RoundRobinAssignor and the sticky ones look at all the partitions together, so each member has something to do.',
-            'RoundRobinAssignor y los sticky miran todas las particiones juntas, así que cada miembro tiene algo que hacer.',
+            'RoundRobinAssignor and the sticky ones look at all the partitions together, so each member has something to do. With other numbers, two topics of three partitions and two members: Range gives 4 and 2, and the others 3 and 3.',
+            'RoundRobinAssignor y los sticky miran todas las particiones juntas, así que cada miembro tiene algo que hacer. Con otros números, dos tópicos de tres particiones y dos miembros: Range da 4 y 2, y los demás 3 y 3.',
             { mark: ['robin'], at: 'robin' },
           ),
           M(
@@ -2981,8 +2981,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['next = 1', 'tx', 'offsets', 'green'] },
           ),
           M(
-            'commitTransaction() makes the output and the bookmark visible together; an abort discards both. That whole read, process and write protocol is what makes the processing exactly once. Kafka Streams does it for you with processing.guarantee=exactly_once_v2; the older value, exactly_once, no longer exists in Kafka 4.',
-            'commitTransaction() hace visibles juntos la salida y el señalador; un abort descarta los dos. Todo ese protocolo de leer, procesar y escribir es lo que hace que el procesamiento sea exactly-once. Kafka Streams lo hace por vos con processing.guarantee=exactly_once_v2; el valor viejo, exactly_once, ya no existe en Kafka 4.',
+            'commitTransaction() makes the output and the bookmark visible together; an abort discards both. That whole read, process and write protocol is what makes the processing exactly once. Kafka Streams does it for you with processing.guarantee=exactly_once_v2; the default is at_least_once. The older value, exactly_once, was removed in Kafka 4: an application that still has it does not start.',
+            'commitTransaction() hace visibles juntos la salida y el señalador; un abort descarta los dos. Todo ese protocolo de leer, procesar y escribir es lo que hace que el procesamiento sea exactly-once. Kafka Streams lo hace por vos con processing.guarantee=exactly_once_v2; por defecto es at_least_once. El valor viejo, exactly_once, se sacó en Kafka 4: una aplicación que todavía lo tiene no arranca.',
             { go: ['commit', 'tx', 'coordinator', 'blue'], mark: ['output', 'offsets'] },
           ),
         ],
@@ -3153,8 +3153,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: [B('schema ID + value', 'schema ID + valor'), 'writer', 'reader'], mark: ['wire'] },
           ),
           M(
-            'A compatible change can still change what the data means. If amount goes from euros to cents, every check passes and every total is wrong.',
-            'Un cambio compatible igual puede cambiar lo que significan los datos. Si amount pasa de euros a centavos, todas las verificaciones pasan y todos los totales están mal.',
+            'In Protobuf the bytes carry the number of each field, and not its name. In string discount = 4; the 4 is no value: it is which field that is. If someone deletes it and gives the 4 to coupon, an old record with a discount is read as a coupon, with no error. So a number that was used is never given to another field: it is marked with reserved 4;',
+            'En Protobuf los bytes llevan el número de cada campo, y no su nombre. En string discount = 4; el 4 no es un valor: es cuál campo es. Si alguien lo borra y le da el 4 a coupon, un mensaje viejo con un descuento se lee como un cupón, y sin ningún error. Por eso un número que se usó no se le da nunca a otro campo: se marca con reserved 4;',
+            { mark: ['writer', 'reader'], at: 'reader' },
+          ),
+          M(
+            'A compatible change can still change what the data means. If amount goes from euros to cents, every check passes and every total is wrong. The check compares schemas, and does not run your consumer: for that, a test reads saved bytes of each old version.',
+            'Un cambio compatible igual puede cambiar lo que significan los datos. Si amount pasa de euros a centavos, todas las verificaciones pasan y todos los totales están mal. La verificación compara schemas, y no corre tu consumidor: para eso, una prueba lee bytes guardados de cada versión vieja.',
             { mark: ['reader'], at: 'reader' },
           ),
         ],
@@ -3169,8 +3174,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['sreg', 'rest'], at: 'sreg' },
           ),
           M(
-            'By default a producer registers the schema that it brings. With auto.register.schemas=false it only looks for it, and the pipeline registers it after the review. Before that, POST /compatibility tries it out and stores nothing. That check covers every case of the format, but it does not run your consumer: for that, a test reads saved bytes of each old version.',
-            'Por defecto un productor registra el schema que trae. Con auto.register.schemas=false solo lo busca, y lo registra el pipeline después de la revisión. Antes de eso, POST /compatibility lo prueba y no guarda nada. Esa revisión cubre todos los casos del formato, pero no corre tu consumidor: para eso, una prueba lee bytes guardados de cada versión vieja.',
+            'By default a producer registers the schema that it brings, so the first deploy changes the contract and nobody reviews it. With auto.register.schemas=false it only looks for it, and if it is not there, the send fails. The deployment pipeline registers it, the CI/CD process that builds and deploys, such as Jenkins. After the review, POST /compatibility tries it out and stores nothing; then POST /subjects/orders-value/versions registers it, and only then is the application deployed.',
+            'Por defecto un productor registra el schema que trae, así que el primer deploy cambia el contrato sin que nadie lo revise. Con auto.register.schemas=false solo lo busca, y si no está, el envío falla. Lo registra el pipeline de despliegue, el proceso de CI/CD que compila y despliega, como Jenkins. Después de la revisión, POST /compatibility lo prueba y no guarda nada; después POST /subjects/orders-value/versions lo registra, y recién ahí se despliega la aplicación.',
             { mark: ['sauto', 'rest'], at: 'sauto' },
           ),
           M(
@@ -3189,7 +3194,7 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['sspec'], at: 'sspec' },
           ),
         ],
-        B('Let the pipeline register the schemas, and not the first deploy.', 'Que los schemas los registre el pipeline, y no el primer deploy.'),
+        B('Let the deployment pipeline register the schemas, and not the first producer that brings them.', 'Que los schemas los registre el pipeline de despliegue, y no el primer productor que los trae.'),
       ),
     ],
     B('From scene 2 on, choose the change of v2 and the compatibility rule, and say why before you look. Currency with a default passes all three. Without the default it passes only FORWARD: a new reader has nothing to put in the old records. Removing amount passes only BACKWARD: the new reader ignores it, but the old one needs it, and v1 gives it no default. From string to int passes none.', 'Desde la escena 2, elegí el cambio de v2 y la regla de compatibilidad, y decí por qué antes de mirar. Currency con valor por defecto pasa las tres. Sin ese valor pasa solo FORWARD: un lector nuevo no tiene qué poner en los mensajes viejos. Quitar amount pasa solo BACKWARD: el lector nuevo lo ignora, pero el viejo lo necesita, y la v1 no le da un valor por defecto. De string a int no pasa ninguna.'),
@@ -4540,6 +4545,11 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             'Con num.standby.replicas=1, B ya tenía una copia al día de ese store, un standby, así que el cambio es rápido: Streams prefiere la instancia que tiene el standby.',
             { mark: ['store2'], at: 'store2' },
           ),
+          M(
+            'And what had been read since the last commit? With processing.guarantee=at_least_once, the default, it is read again, and it can count twice. With exactly_once_v2, the offset, the state and the output are committed in one transaction, so it counts once. Those are the only two values: an application that still has exactly_once, from before Kafka 4, does not start.',
+            '¿Y lo que se había leído desde el último commit? Con processing.guarantee=at_least_once, el valor por defecto, se lee otra vez, y puede contar dos veces. Con exactly_once_v2, el offset, el estado y la salida se confirman en una sola transacción, así que cuenta una vez. Son los dos únicos valores: una aplicación que todavía tiene exactly_once, de antes de Kafka 4, no arranca.',
+            { mark: ['store2'], at: 'store2' },
+          ),
         ],
         B('A copy kept ready uses disk and network, and in return you recover faster.', 'Una copia siempre lista ocupa disco y red, y a cambio te recuperás más rápido.'),
       ),
@@ -5358,8 +5368,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Mock the clients', 'Simulá los clientes'),
         [
           M(
-            'A unit test adds a third place to check an idea: your own code, with no cluster at all.',
-            'Un test unitario suma un tercer lugar para probar una idea: tu propio código, sin ningún clúster.',
+            'A unit test adds a third place to check an idea: your own code, with no cluster at all. A mock takes the place of what your code depends on, and never of what you want to test.',
+            'Un test unitario suma un tercer lugar para probar una idea: tu propio código, sin ningún clúster. Un mock reemplaza lo que tu código necesita, y nunca lo que querés probar.',
             { mark: ['code'], at: 'code' },
           ),
           M(
@@ -5405,8 +5415,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['docker'], at: 'docker' },
           ),
           M(
-            'So use the lightest one that can show it: MockProducer for what you send, MockConsumer for your poll() loop, TopologyTestDriver for a topology. Rebalances, timeouts, authorization and delivery under failure need a real broker, for example with Testcontainers.',
-            'Así que usá lo más liviano que lo pueda mostrar: MockProducer para lo que mandás, MockConsumer para tu bucle de poll(), TopologyTestDriver para una topología. Los rebalances, los timeouts, la autorización y la entrega cuando algo falla necesitan un broker real, por ejemplo con Testcontainers.',
+            'So use the lightest one that can show it: MockProducer to see what your code sends, MockConsumer to test your poll() loop, and TopologyTestDriver to run your topology, which is the real one and not a mock. Rebalances, timeouts, authorization and delivery under failure need a real broker, for example with Testcontainers.',
+            'Así que usá lo más liviano que lo pueda mostrar: MockProducer para ver qué manda tu código, MockConsumer para probar tu bucle de poll(), y TopologyTestDriver para correr tu topología, que es la de verdad y no un mock. Los rebalances, los timeouts, la autorización y la entrega cuando algo falla necesitan un broker real, por ejemplo con Testcontainers.',
             { mark: ['coord', 'net'], at: 'net' },
           ),
           M(
@@ -7710,5 +7720,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.44.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.45.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

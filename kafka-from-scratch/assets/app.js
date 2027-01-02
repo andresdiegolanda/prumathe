@@ -369,7 +369,7 @@
   }
   function frameView() {
     const f = lesson.frames[frame];
-    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / ${lesson.frames.length}</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div>${frame === 0 ? purpose('inside') : ''}<h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div><div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === lesson.frames.length - 1 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
+    return `<div class="frame-label"><span>${t('SCENE', 'ESCENA')} ${frame + 1} / ${lesson.frames.length}</span><div class="steps">${lesson.frames.map((_, i) => `<button class="step-dot ${i === frame ? 'active' : ''}" data-frame="${i}" aria-label="${t('Scene', 'Escena')} ${i + 1}" aria-pressed="${i === frame}"></button>`).join('')}</div></div>${frame === 0 ? purpose('inside') : ''}<h2>${e(L(f.title))}</h2>${story(f, frame)}<div class="principle"><span class="eyebrow">${t('TAKE THIS WITH YOU', 'QUEDATE CON ESTO')}</span>${gloss(L(f.rule))}</div><div class="experiment-tip"><strong>${t('Try the model.', 'Probá el modelo.')}</strong> ${gloss(L(lesson.experiment))}</div>${inPicture(false)}<div class="scene-navigation"><button class="btn" data-action="prev" ${frame === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${frame === lesson.frames.length - 1 ? t('Open Docker lab', 'Abrí el laboratorio') : t('Next scene', 'Siguiente escena')} →</button></div>`;
   }
   function labContext() {
     const viewerLesson = String(course.lessons.find((l) => l.slug === 'start').id).padStart(2, '0');
@@ -381,9 +381,16 @@
       : t('Run one step at a time in your terminal, from the extracted <strong>labs</strong> folder. Commands work in PowerShell, bash and zsh.', 'Ejecutá un paso por vez en tu terminal, desde la carpeta <strong>labs</strong> descomprimida. Los comandos funcionan en PowerShell, bash y zsh.') +
         (practiceTopic() ? t(` The live viewer starts in lesson ${viewerLesson}.`, ` El visor en vivo se levanta en la lección ${viewerLesson}.`) : '');
   }
+  // Where the whole scenario is told: the journeys of the big pictures that go through this lesson. They open from
+  // their first stop, since a stop in the middle does not say what came before. In a lab, only those with a command of it.
+  function inPicture(lab) {
+    const l = (window.KAFKA_JOURNEYS?.[lesson.slug] || []).filter((j) => !lab || j.labs).slice(0, 3);
+    const one = (j) => `<a href="${prefix}${j.page}.html?lang=${lang}&amp;j=${j.id}&amp;s=1">${t('journey', 'recorrido')} ${j.id}, <em>${e(L(j.title))}</em></a>${j.page === 'streams-picture' ? ' (Kafka Streams)' : ''}`;
+    return l.length ? `<p class="in-picture">${t('This is seen in the big picture:', 'Esto se ve en el panorama:')} ${one(l[0])}${l.length > 1 ? `<small>${t('Also in', 'También en')} ${l.slice(1).map(one).join(t(' and ', ' y '))}</small>` : ''}</p>` : '';
+  }
   function labView() {
     const s = lesson.lab[labStep];
-    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}<h2>${e(L(s.title))}</h2><p>${labText(s)}</p>${stepAsks(s)}${stepWhy(s)}${kitFile(s)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${commandLines(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}${labStep === lesson.lab.length - 1 ? takeaway() : ''}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
+    return `<div class="frame-label"><span>${t('STEP', 'PASO')} ${labStep + 1} / ${lesson.lab.length}</span>${visorLink() || '<span>DOCKER / CLI</span>'}</div>${visorHint()}${inPicture(true)}<h2>${e(L(s.title))}</h2><p>${labText(s)}</p>${stepAsks(s)}${stepWhy(s)}${kitFile(s)}<div class="lab-command"><div class="command-title"><span>TERMINAL</span><button data-action="copy">${t('Copy', 'Copiar')} ⧉</button></div><pre><code>${commandLines(s.command)}</code></pre></div>${observeBlock(s)}${commandParts(s)}${labStep === lesson.lab.length - 1 ? takeaway() : ''}<div class="scene-navigation"><button class="btn" data-action="prev" ${labStep === 0 ? 'disabled' : ''}>← ${t('Back', 'Atrás')}</button><button class="btn primary" data-action="next">${labStep === lesson.lab.length - 1 ? t('Go to the checkpoint', 'Pasá al control') : t('Next step', 'Siguiente paso')} →</button></div>${labStep === lesson.lab.length - 1 ? labMark() + askLab() : ''}`;
   }
   // The lesson in plain words, closing its lab.
   // The last lesson before Kafka Streams says that the subject changes (lesson.bridge).
@@ -1313,6 +1320,11 @@
      figure of its own shows it; the others show the model of the lesson that teaches them. The
      search ignores accents and looks at both names and the definition; a term whose name matches
      comes first. */
+  // How a term relates to the others, by name. A long row shows its first eight, and the rest on a click.
+  function relations(g) {
+    const names = window.KAFKA_GLOSSARY.relations, one = (id) => `<button type="button" class="btn" data-related="${id}">${e(L(window.KAFKA_GLOSSARY.find((x) => x.id === id).term))}</button>`;
+    return `<dl class="glossary-rel">${Object.entries(g.rel).map(([k, l]) => `<div><dt>${e(L(names[k]))}</dt><dd>${l.slice(0, 8).map(one).join('')}${l.length > 8 ? `<details><summary>${l.length - 8} ${t('more', 'más')}</summary>${l.slice(8).map(one).join('')}</details>` : ''}</dd></div>`).join('')}</dl>`;
+  }
   function openGlossary() {
     const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(),
       q = fold(glossarySearch),
@@ -1326,7 +1338,7 @@
       model = g && !g.figure ? KafkaVisuals.render(lesson.visual, 0, {}, lang, theme) : null;
     dialog(
       t('Visual glossary', 'Glosario visual'),
-      `<label class="sr-only" for="glossary-search">${t('Search glossary', 'Buscá en el glosario')}</label><input type="search" id="glossary-search" placeholder="${t('Find a concept…', 'Buscá un concepto…')}" value="${e(glossarySearch)}">${g ? `<span class="eyebrow">${glossaryIndex + 1} / ${entries.length}</span><h3 class="glossary-term">${e(L(g.term))}${alsoCalled(g)}</h3><p>${e(L(g.short))}</p>${g.more ? `<p>${e(L(g.more))}</p>` : ''}<div class="glossary-art${g.figure ? ' glossary-figure' : ''}">${g.figure ? L(g.figure.svg) : model.svg}</div>${g.notes ? `<dl class="glossary-notes">${g.notes.map(([k, v, code]) => `<dt>${e(L(k))}</dt><dd>${e(L(v))}${code ? `<pre><code>${e(code)}</code></pre>` : ''}</dd>`).join('')}</dl>` : ''}<a href="${link(lesson)}">${t('See it in lesson', 'Miralo en la lección')} ${String(lesson.id).padStart(2, '0')}: ${e(L(lesson.title))} →</a><div class="dialog-footer"><button class="btn" id="gloss-prev" ${glossaryIndex === 0 ? 'disabled' : ''}>← ${t('Previous', 'Anterior')}</button><button class="btn" id="gloss-next" ${glossaryIndex === entries.length - 1 ? 'disabled' : ''}>${t('Next', 'Siguiente')} →</button></div>` : `<p>${t('No matching concept. Try another term.', 'No hay coincidencias. Probá con otro término.')}</p>`}`,
+      `<label class="sr-only" for="glossary-search">${t('Search glossary', 'Buscá en el glosario')}</label><input type="search" id="glossary-search" placeholder="${t('Find a concept…', 'Buscá un concepto…')}" value="${e(glossarySearch)}">${g ? `<span class="eyebrow">${glossaryIndex + 1} / ${entries.length}</span><h3 class="glossary-term">${e(L(g.term))}${alsoCalled(g)}</h3><p>${e(L(g.short))}</p>${g.more ? `<p>${e(L(g.more))}</p>` : ''}<div class="glossary-art${g.figure ? ' glossary-figure' : ''}">${g.figure ? L(g.figure.svg) : model.svg}</div>${g.notes ? `<dl class="glossary-notes">${g.notes.map(([k, v, code]) => `<dt>${e(L(k))}</dt><dd>${e(L(v))}${code ? `<pre><code>${e(code)}</code></pre>` : ''}</dd>`).join('')}</dl>` : ''}${relations(g)}<a href="${link(lesson)}">${t('See it in lesson', 'Miralo en la lección')} ${String(lesson.id).padStart(2, '0')}: ${e(L(lesson.title))} →</a><div class="dialog-footer"><button class="btn" id="gloss-prev" ${glossaryIndex === 0 ? 'disabled' : ''}>← ${t('Previous', 'Anterior')}</button><button class="btn" id="gloss-next" ${glossaryIndex === entries.length - 1 ? 'disabled' : ''}>${t('Next', 'Siguiente')} →</button></div>` : `<p>${t('No matching concept. Try another term.', 'No hay coincidencias. Probá con otro término.')}</p>`}`,
     );
     $('#dialog').classList.add('glossary-dialog');
     if (model) bindObjects(model, $('.glossary-art'));
@@ -1341,6 +1353,11 @@
         $('#glossary-search').setSelectionRange(pos, pos);
       } catch {}
     };
+    document.querySelectorAll('[data-related]').forEach((el) => (el.onclick = () => {
+      glossarySearch = '';
+      glossaryIndex = window.KAFKA_GLOSSARY.findIndex((x) => x.id === el.dataset.related);
+      openGlossary();
+    }));
     if ($('#gloss-prev'))
       $('#gloss-prev').onclick = () => {
         glossaryIndex--;

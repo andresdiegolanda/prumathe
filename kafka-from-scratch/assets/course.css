@@ -565,6 +565,16 @@ header {
 }
 /* Beside the viewer link once it is used: where the viewer runs and which step starts it. It warns,
    so it wears the colors of an error, with a sign and a title so that color is not the only cue. */
+.in-picture {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.in-picture small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+}
 .visor-hint {
   margin: 8px 0 0;
   padding: 9px 12px;
@@ -1399,6 +1409,44 @@ html[data-theme='reading'] .glossary-art svg {
 }
 html[data-theme='projector'] .glossary-art svg {
   max-height: clamp(240px, calc(100dvh - 530px), 460px);
+}
+.glossary-rel {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.glossary-rel > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.glossary-rel dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.glossary-rel dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0;
+}
+.glossary-rel .btn {
+  padding: 3px 10px;
+  font-size: 0.8125rem;
+}
+.glossary-rel details {
+  flex-basis: 100%;
+}
+.glossary-rel summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.glossary-rel details .btn {
+  margin: 6px 6px 0 0;
 }
 .glossary-term {
   font: 1.875rem var(--serif);

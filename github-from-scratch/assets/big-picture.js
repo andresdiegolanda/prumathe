@@ -41,7 +41,7 @@
       stampText: 'A stamp marks a decision at a piece: green lets it pass, orange stops it, grey only notes.',
       allStops: 'All stops of this journey', journey: 'Journey', textIntro: 'The same picture as text: every journey, stop by stop, and every piece.',
       keys: 'Keyboard', mouse: 'Mouse and touch', current: 'Current stop', visited: 'visited',
-      glossary: 'Glossary', term: 'Term', drawn: 'In the picture', notDrawn: 'No piece of this picture shows it.', related: 'Related', appears: 'Where it appears', appearsNone: 'No stop of a journey names it.',
+      glossary: 'Glossary', term: 'Term', drawn: 'In the picture', notDrawn: 'No piece of this picture shows it.', related: 'Related', more: 'more', appears: 'Where it appears', appearsNone: 'No stop of a journey names it.',
       find: 'Find a term', noTerm: 'No term matches.', openCard: 'Its card', termHint: 'Click the word for its card',
       termIntro: 'Every concept that the picture names, with what it means. In the texts of the picture, a word with a dotted underline is here: point at it for a summary, click it for its card.',
       howTerms: 'A word with a dotted underline is in the glossary: point at it, or reach it with Tab, for a summary, and click it for its card. G opens the whole glossary.',
@@ -87,7 +87,7 @@
       stampText: 'Un sello marca una decisión en una pieza: verde deja pasar, naranja frena, gris solo anota.',
       allStops: 'Todas las paradas del recorrido', journey: 'Recorrido', textIntro: 'El mismo panorama en texto: cada recorrido, parada por parada, y cada pieza.',
       keys: 'Teclado', mouse: 'Mouse y pantalla táctil', current: 'Parada actual', visited: 'visitada',
-      glossary: 'Glosario', term: 'Término', drawn: 'En el dibujo', notDrawn: 'Ninguna pieza de este dibujo lo muestra.', related: 'Relacionados', appears: 'Dónde aparece', appearsNone: 'Ninguna parada de un recorrido lo nombra.',
+      glossary: 'Glosario', term: 'Término', drawn: 'En el dibujo', notDrawn: 'Ninguna pieza de este dibujo lo muestra.', related: 'Relacionados', more: 'más', appears: 'Dónde aparece', appearsNone: 'Ninguna parada de un recorrido lo nombra.',
       find: 'Buscá un término', noTerm: 'Ningún término coincide.', openCard: 'Su ficha', termHint: 'Hacé clic en la palabra para ver su ficha',
       termIntro: 'Cada concepto que nombra el panorama, con lo que significa. En los textos del panorama, una palabra subrayada con puntos está acá: pasá el mouse por encima para ver un resumen, o hacé clic para ver su ficha.',
       howTerms: 'Una palabra subrayada con puntos está en el glosario: pasá el mouse por encima, o llegá con Tab, para ver un resumen, y hacé clic para ver su ficha. G abre el glosario entero.',
@@ -480,7 +480,8 @@
           }
         }
       }
-      for (const g of D.glossary) for (const r of g.see || []) if (!seen.has(r) || r === g.id) fail(`term ${g.id}: unknown related term ${r}`);
+      for (const g of D.glossary) for (const r of [...(g.see || []), ...Object.values(g.rel || {}).flat()]) if (!seen.has(r) || r === g.id) fail(`term ${g.id}: unknown related term ${r}`);
+      for (const g of D.glossary) for (const k of Object.keys(g.rel || {})) for (const l of langs) if (!D.glossary.relations?.[k]?.[l]) fail(`term ${g.id}: unknown relation ${k}`);
     }
     for (const [k, t] of Object.entries(D.tags || {})) { text(t.label, 'tag ' + k); text(t.text, 'tag text ' + k); }
     for (const id of ids) if (!D.journeys.some((j) => j.stops.some((s) => s.node === id)) && !nodes[id].quiet) fail(`node ${id}: no journey stops there`);
@@ -1566,6 +1567,14 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
     return `<h4>${U.drawn}</h4>${chips ? `<div class="bp-chips">${chips}</div>` : `<p class="bp-muted">${U.notDrawn}</p>`}${best && best !== D.config.scene ? linkView({ ...D.config.scenes[best], query: 'term=' + g.id }) : ''}`;
   }
 
+  // The terms around a term. `rel` says how each one relates, with the names of `glossary.relations`, in its order; `see` is a plain
+  // list. A long row shows its first eight, and the rest on a click.
+  function related(g, chip) {
+    const U = u(), one = (r) => `<button type="button" class="${chip ? 'bp-chip' : 'bp-term'}" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`, join = (l) => l.map(one).join(chip || g.rel ? '' : ', ');
+    if (g.rel && Object.keys(g.rel).length) return `<dl class="bp-rel">${Object.entries(g.rel).map(([k, l]) => `<div><dt>${esc(T(D.glossary.relations[k]))}</dt><dd>${join(l.slice(0, 8))}${l.length > 8 ? `<details><summary>${l.length - 8} ${U.more}</summary>${join(l.slice(8))}</details>` : ''}</dd></div>`).join('')}</dl>`;
+    return g.see?.length ? (chip ? `<h4>${U.related}</h4><div class="bp-chips">${join(g.see)}</div>` : `<span>${U.related}: ${join(g.see)}</span>`) : '';
+  }
+
   // A term: what it means, where it is drawn, its figure, the terms around it, the lesson that teaches it and the
   // stops that name it, by journey.
   function termView(id) {
@@ -1575,7 +1584,7 @@ ${z.lessons?.length ? `<h4>${U.deeper}</h4>${z.lessons.map(lessonLink).join('')}
 <div class="bp-card-title"><svg class="bp-card-icon bp-tone-plain" viewBox="0 0 24 24" aria-hidden="true"><use href="#bp-i-doc"/></svg><div><h3>${esc(T(g.term))}</h3>${other ? `<p lang="${D.config.langs.find((l) => l !== lang)}">${esc(other)}</p>` : ''}<button type="button" class="bp-zone-link" data-act="glossary">${U.glossary}</button></div></div>
 <p class="bp-term-short">${termed(g.short, id)}</p>${g.more ? `<p>${termed(g.more, id)}</p>` : ''}
 ${drawnIn(g)}${figure(g)}${notes(g)}
-${g.see?.length ? `<h4>${U.related}</h4><div class="bp-chips">${g.see.map((r) => `<button type="button" class="bp-chip" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join('')}</div>` : ''}
+${related(g, true)}
 ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}` : ''}
 <h4>${U.appears}</h4>${where.length ? `<ul class="bp-term-where">${where.map(({ j, ji, ks }) => `<li><span><b>${esc(j.id)}</b> ${esc(T(j.title))}</span><span class="bp-term-stops">${ks.map((k) => `<button type="button" class="bp-stopchip" data-goto="${ji}:${k}" aria-label="${esc(j.id)} · ${U.stop} ${k + 1}">${k + 1}</button>`).join('')}</span></li>`).join('')}</ul>` : `<p class="bp-muted">${U.appearsNone}</p>`}</div>`;
   }
@@ -1589,7 +1598,7 @@ ${g.lessons?.length ? `<h4>${U.deeper}</h4>${g.lessons.map(lessonLink).join('')}
     return `<p class="bp-muted">${U.termIntro}</p><div class="bp-gloss-tools"><input type="search" class="bp-gloss-find" placeholder="${U.find}" aria-label="${U.find}" autocomplete="off"><nav class="bp-gloss-letters" aria-label="${U.glossary}">${letters.map((c) => `<button type="button" class="btn bp-small" data-gloss-letter="${c}">${c}</button>`).join('')}</nav></div><p class="bp-muted bp-gloss-none" hidden>${U.noTerm}</p>
 <div class="bp-gloss">${list.map((g) => {
       const other = aka(g), find = fold(D.config.langs.flatMap((l) => [L(g.term, l), ...(g.match?.[l] || [])]).join(' '));
-      return `<article class="bp-gloss-entry" data-gloss="${esc(g.id)}" data-letter="${initial(g)}" data-find="${esc(find)}"><h3>${esc(T(g.term))}${other ? ` <small>${esc(other)}</small>` : ''}</h3><p>${termed(g.short, g.id)}</p>${g.more ? `<p>${termed(g.more, g.id)}</p>` : ''}${figure(g)}${notes(g)}<div class="bp-gloss-foot">${g.see?.length ? `<span>${U.related}: ${g.see.map((r) => `<button type="button" class="bp-term" data-term="${esc(r)}">${esc(T(GLOSS[r].term))}</button>`).join(', ')}</span>` : ''}${(g.lessons || []).map(lessonLink).join('')}<button type="button" class="btn bp-small" data-term-card="${esc(g.id)}">${U.openCard} →</button></div></article>`;
+      return `<article class="bp-gloss-entry" data-gloss="${esc(g.id)}" data-letter="${initial(g)}" data-find="${esc(find)}"><h3>${esc(T(g.term))}${other ? ` <small>${esc(other)}</small>` : ''}</h3><p>${termed(g.short, g.id)}</p>${g.more ? `<p>${termed(g.more, g.id)}</p>` : ''}${figure(g)}${notes(g)}${related(g, false)}<div class="bp-gloss-foot">${(g.lessons || []).map(lessonLink).join('')}<button type="button" class="btn bp-small" data-term-card="${esc(g.id)}">${U.openCard} →</button></div></article>`;
     }).join('')}</div>`;
   }
   function findTerms(q) {

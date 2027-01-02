@@ -2,6 +2,18 @@
 
 Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); fechas en ISO 8601. Cada entrada nueva va arriba y es corta, de hasta tres oraciones: qué cambió, dónde, y el enlace al documento que tiene el detalle y el porqué (regla 5 del README).
 
+## [2027-01-02]
+
+### Agregado
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.45.0, kit sin cambios: el glosario dice cómo se relaciona cada término con los otros (tipos, partes, alternativas, lo que se confunde) y suma cinco términos. Cada lección y su laboratorio enlazan a los recorridos del panorama que pasan por ellos, desde el principio. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma, todo opcional, las relaciones entre términos; en los otros siete cursos no cambia nada a la vista.
+- [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): una ficha dice cómo se relaciona su término con cada otro, y de una lección se va al recorrido entero, no a una parada.
+
+### Corregido
+
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.45.0: el panorama dice productores y consumidores; antes, los consumidores de un grupo figuraban solo como miembros.
+
 ## [2027-01-01]
 
 ### Agregado

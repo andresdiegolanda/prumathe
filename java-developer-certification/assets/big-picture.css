@@ -1867,6 +1867,47 @@ noscript .bp-noscript {
 .bp-figure-small {
   margin: 8px 0 2px;
 }
+.bp-rel {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+.bp-rel > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.bp-rel dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.bp-rel dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  align-items: baseline;
+  margin: 0;
+}
+.bp-rel .bp-chip {
+  max-width: 100%;
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+.bp-rel details {
+  flex-basis: 100%;
+}
+.bp-rel details[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+}
+.bp-rel summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 .bp-term-notes {
   margin: 12px 0;
 }

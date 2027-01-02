@@ -26,6 +26,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - **Los términos que se rinden o se buscan en inglés quedan en inglés en el texto en español.** Su traducción aparece una sola vez, al final de su resumen en el glosario: «En español, «...».» Conservan el género de su español: "la property", "el profile".
 - Las palabras de todos los días del tema quedan en español, en una lista corta y cerrada que está en el `docs/TEACHING.md` del curso; su nota y su ficha muestran el nombre en inglés al lado.
 - Todo término que el curso usa está en el glosario, también los que parecen obvios. Una palabra que no es un término no está.
+- **Una ficha dice cómo se relaciona su término con cada uno de los otros**: un tipo, una parte, una alternativa, algo que se confunde con él. Una lista de relacionados sola no lo dice, y se olvida del lado de vuelta. Cada par se escribe una vez, y las dos fichas salen de ahí.
 - La nota aparece al pasar el puntero o al llegar con Tab en cualquier texto, y la ficha, con un clic ([interfaz](aprendizaje/interfaz.md)).
 - Después de escribir un término se mira cada enlace en su oración: una palabra común puede ser otra cosa.
 
@@ -81,6 +82,7 @@ Cómo se ve, cómo habla y cómo se comporta un curso de Prumathe. Un curso nuev
 - Cómo funciona una pieza por dentro va en una lupa. Si por ahí pasa un recorrido, el recorrido abre la lupa y las dos cuentan lo mismo.
 - **Se abre desde cualquier página del curso.** El botón está en el encabezado, abre otra pestaña y llega al recorrido que explica esa lección, en su primera parada. En una ventana angosta está adentro de "Curso". Ese lugar lo calcula el build con los datos del panorama.
 - **Una unidad con piezas que el panorama general no dibuja puede tener el suyo**, con el mismo motor: `streams-picture.html` en Kafka. Las lecciones de esa unidad abren ese, y los dos se enlazan.
+- **De una lección o su laboratorio se va al recorrido entero, no a una parada.** El enlace lo abre desde el principio, porque una parada sola no dice qué pasó antes.
 - **Un término del glosario dice dónde está dibujado.** Al abrir su ficha se resaltan sus piezas, y si otro panorama lo dibuja mejor, la ficha lleva hasta él. Los que no están en ningún dibujo quedan en una lista del control. En los datos: `at` en el glosario, `scene` y `scenes` en el panorama.
 - **Lo que guardan las piezas cambia mientras se avanza**, si el tema es un proceso: una tabla que se llena se entiende antes que un texto que lo cuenta. En los datos: `state` en una parada.
 - **Cada función muestra su código en un bloque**, tomado del kit, corto, con una oración por cada parte que importa. En los datos: `code` en una pieza o en una parada.

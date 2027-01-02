@@ -7,6 +7,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { journeysFile } from './journeys.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
@@ -333,7 +334,12 @@ const glossary = ctx.window.KAFKA_GLOSSARY;
 for (const g of glossary)
   assert.ok(g.lessons?.length && g.lessons.every((s) => lessons.some((l) => l.slug === s)), `glossary ${g.id}: unknown lesson`);
 // Every term says where the big pictures draw it, or is one of the few that none of them draws.
-const NOT_DRAWN = ['jmx', 'schema-registry', 'subject', 'backward-compatibility', 'forward-compatibility', 'full-compatibility', 'transitive-compatibility'];
+const NOT_DRAWN = ['jmx', 'deployment-pipeline', 'schema-registry', 'subject', 'backward-compatibility', 'forward-compatibility', 'full-compatibility', 'transitive-compatibility'];
+// Every term relates to at least two others, and the card of each one says how: the relations are written once,
+// in the glossary, and a pair that is there twice stops it from loading.
+for (const g of glossary) assert.ok(Object.values(g.rel || {}).flat().length >= 2, `glossary ${g.id}: it relates to fewer than two terms`);
+// The link from a lesson and its lab to their journeys, and the commands that the journeys name, which some lab has.
+assert.equal(fs.readFileSync(path.join(root, 'assets', 'journeys.js'), 'utf8'), journeysFile(root), 'assets/journeys.js is not the one of the journeys: run npm run build');
 assert.deepEqual([...glossary.filter((g) => !g.at).map((g) => g.id)].sort(), [...NOT_DRAWN].sort(), 'the terms that no big picture draws');
 // The takeaway of a lesson is short, says more than one of its rules, and has words of the glossary to follow.
 for (const l of lessons)
