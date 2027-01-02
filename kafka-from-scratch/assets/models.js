@@ -1095,7 +1095,19 @@ window.KAFKA_MODELS = (() => {
       ['A changelog makes local state recoverable.', 'Un changelog hace recuperable el estado local.'],
       ['', ''],
       ['One record at a time, and a clock.', 'Un mensaje por vez, y un reloj.'],
+      ['Each crossing needs a Serde.', 'Cada cruce necesita un Serde.'],
     ]);
+    if (step === 4) {
+      s += area(k, 196, 96, 368, 262, t('YOUR PROGRAM · OBJECTS', 'TU PROGRAMA · OBJETOS'), 'sprog', t('In memory there are objects: a text, a Double. No Serde is needed from one step to the next.', 'En la memoria hay objetos: un texto, un Double. De un paso al siguiente no hace falta ningún Serde.'));
+      s += k.box(16, 140, 130, 62, t('sales', 'ventas'), 'bytes · "20.5"', C.orange, 'sbytes', t('The topic keeps bytes. These are the ones of a text.', 'El tópico guarda bytes. Estos son los de un texto.')) + k.box(614, 140, 130, 62, t('totals', 'totales'), 'bytes · 30.5', C.orange, 'stotal', t('The output topic, also in bytes.', 'El tópico de salida, también en bytes.'));
+      s += k.box(216, 140, 150, 62, 'mapValues()', t('"20.5" → 20.5 · a Double', '"20.5" → 20.5 · un Double'), C.blue, 'smap', t('It parses the text. The result is a Double, in memory.', 'Convierte el texto. El resultado es un Double, en la memoria.')) + k.box(394, 140, 150, 62, 'reduce()', t('adds up the Doubles', 'suma los Double'), C.blue, 'sreduce', t('It has to keep the sum: it saves it in the store.', 'Tiene que guardar la suma: la escribe en el store.'));
+      s += k.line(146, 171, 213, 171, C.purple) + k.line(366, 171, 391, 171, C.purple) + k.line(544, 171, 611, 171, C.purple) + k.line(469, 204, 469, 274, C.green);
+      s += k.cyl(394, 276, 150, 66, 'state store', 'bytes', C.green, 'sstore', t('On the disk of the instance, in bytes: this crossing needs a Serde too.', 'En el disco de la instancia, en bytes: este cruce también necesita un Serde.'));
+      s += k.chip(148, 212, 'Consumed', C.amber) + k.chip(570, 212, 'Produced', C.amber) + k.chip(480, 222, 'Grouped', C.amber) + k.chip(480, 246, 'Materialized', C.amber);
+      s += note(k, 214, 234, 158, 104, 'Serde', [t('serializer:', 'serializer:'), t('   object → bytes', '   objeto → bytes'), 'deserializer:', t('   bytes → object', '   bytes → objeto')], C.purple, 'serde', t('One class with the two: Serdes.String(), Serdes.Double(), or one of your own for an object.', 'Una clase con los dos: Serdes.String(), Serdes.Double(), o una tuya para un objeto.'));
+      s += note(k, 16, 372, 728, 78, t('The line that was missing', 'La línea que faltaba'), ['.groupByKey(Grouped.with(Serdes.String(), Serdes.Double()))', t('default.value.serde is String: without that line, reduce() fails with a ClassCastException', 'default.value.serde es String: sin esa línea, reduce() falla con una ClassCastException')], C.ink, 'sfix', t('reduce() and its store take the Serde of the group.', 'reduce() y su store toman el Serde del grupo.'));
+      return s;
+    }
     if (step === 3) {
       s += k.box(20, 116, 110, 56, 'o1', t('one record', 'un mensaje'), C.purple, 'pin', t('Each record of the input, one at a time.', 'Cada mensaje de la entrada, de a uno.'));
       s += k.line(130, 144, 167, 144, C.purple);
@@ -1106,7 +1118,7 @@ window.KAFKA_MODELS = (() => {
       s += k.cyl(170, 212, 200, 74, 'state store', t('it reads and saves', 'lee y guarda'), C.green, 'pstore', t('With the same changelog as those of the DSL.', 'Con el mismo changelog que los del DSL.'));
       s += note(k, 440, 212, 300, 82, 'Punctuator', [t('STREAM_TIME: only if records come in', 'STREAM_TIME: solo si entran mensajes'), t('WALL_CLOCK_TIME: by the clock', 'WALL_CLOCK_TIME: por el reloj')], C.blue, 'pclock', t('context.schedule() sets how often, and which of the two times.', 'context.schedule() fija cada cuánto, y con cuál de los dos tiempos.'));
       s += note(k, 20, 316, 330, 100, t('A prefix for each client inside', 'Un prefijo para cada cliente de adentro'), ['consumer.max.poll.records=100', 'producer.linger.ms=20', 'main.consumer. · restore.consumer.'], C.ink, 'pprefix', t('In the configuration of Kafka Streams. There is also admin.', 'En la configuración de Kafka Streams. También está admin.'));
-      s += note(k, 366, 316, 374, 100, t('To process it all again', 'Para procesar todo otra vez'), [t('1. stop every instance', '1. detener todas las instancias'), '2. kafka-streams-application-reset.sh', t('3. cleanUp() in each instance, and start', '3. cleanUp() en cada instancia, y levantar')], C.red, 'preset', t('With an instance alive, the result would be wrong.', 'Con una instancia viva, el resultado saldría mal.'));
+      s += note(k, 366, 316, 374, 100, t('To process it all again', 'Para procesar todo otra vez'), [t('1. stop every instance', '1. detener todas las instancias'), t('2. kafka-streams-application-reset.sh', '2. kafka-streams-application-reset.sh'), t('3. start, with cleanUp() before start()', '3. levantar, con cleanUp() antes de start()')], C.red, 'preset', t('With an instance alive, the result would be wrong.', 'Con una instancia viva, el resultado saldría mal.'));
       return s;
     }
     s += k.log(20, 112, 355, t('orders · input topic', 'orders · tópico de entrada'), events.map((label, i) => ({ label, id: 's' + i, info: t(`An event with key ${label}.`, `Un evento con clave ${label}.`) })), 'stream', t('The input topic: one event after another. In your code it is a KStream.', 'El tópico de entrada: un evento tras otro. En tu código es un KStream.'));
@@ -1290,6 +1302,7 @@ window.KAFKA_MODELS = (() => {
       ['One order in which things happen, another in which they arrive.', 'Un orden en que las cosas pasan, y otro en que llegan.'],
       ['A window closes at its end plus the grace period.', 'Una ventana cierra en su final más el grace period.'],
       ['Choose the window by the question.', 'Elegí la ventana por la pregunta.'],
+      ['Two failures, 10 seconds apart at most.', 'Dos fallas, a 10 segundos como mucho.'],
     ]);
     const shape = (x, y, w, h, id, info, fill, stroke, inside = '') => {
       k.details(id, info);
@@ -1357,6 +1370,22 @@ window.KAFKA_MODELS = (() => {
       s += k.txt(380, 442, t('All five have the key A. Another key would have its own counts.', 'Los cinco tienen la clave A. Otra clave tendría sus propios conteos.'), 12, C.muted, 'middle');
       k.toggle('grace', 'Grace period', 'Grace period', [[0, '0 s', '0 s'], [5, '5 s', '5 s'], [25, '25 s', '25 s']], grace);
       if (grace !== 5) k.story(five.story(grace));
+      return s;
+    }
+    if (step === 4) {
+      // Four strips of 20 seconds, 25 to a second.
+      const x = (v) => 232 + 25 * v;
+      const strip = (i, id, name, text, info) => shape(12, 84 + 92 * i, 736, 84, id, info, C.glass, C.line) + k.txt(26, 110 + 92 * i, name, 15, C.green, 'start', 'font-weight="650"') + text.map((line, j) => k.txt(26, 130 + 92 * i + 15 * j, line, 11, C.muted)).join('');
+      const bar = (id, from, to, y, h, info, warn) => shape(x(from) + 1, y, 25 * (to - from) - 2, h, id, info, warn ? C.white : C.mint, warn ? C.red : C.green);
+      const at = (v, y, name, left) => dot(x(v), y, C.red) + k.txt(x(v) + (left ? -11 : 11), y + 4, name || String(v), 11, C.ink, left ? 'end' : 'start', 'font-weight="650"');
+      s += strip(0, 'cuts', 'Tumbling', [t('the clock cuts at 10:', 'el reloj corta en 10:'), t('5 s apart, and separated', 'a 5 s, y separadas')], t('The failures at 8 and 13 are in two windows.', 'Las fallas de 8 y 13 están en dos ventanas.'));
+      s += bar('k0', 0, 10, 100, 52, t('From second 0 to 10: it has the one at 8.', 'Del segundo 0 al 10: tiene la de 8.'), true) + bar('k1', 10, 20, 100, 52, t('From second 10 to 20: it has the one at 13.', 'Del segundo 10 al 20: tiene la de 13.'), true) + at(8, 126, '8', true) + at(13, 126);
+      s += strip(1, 'hops', 'Hopping', [t('one each second: 9.6 s', 'una por segundo: a 9,6 s,'), t('apart, and in no window', 'y en ninguna ventana')], t('Between the window that starts at 0 and the one that starts at 1 there is no other.', 'Entre la ventana que arranca en 0 y la que arranca en 1 no hay otra.'));
+      s += bar('h0', 0, 10, 202, 24, t('From 0 to 10: it has the one at 0.9.', 'De 0 a 10: tiene la de 0,9.'), true) + bar('h1', 1, 11, 230, 24, t('From 1 to 11: it has the one at 10.5.', 'De 1 a 11: tiene la de 10,5.'), true) + at(0.9, 214, t('0.9', '0,9')) + at(10.5, 242, t('10.5', '10,5'), true);
+      s += strip(2, 'chain', t('Session', 'Sesión'), [t('no silence of 10: one', 'sin un silencio de 10:'), t('session, 16 s long', 'una sesión de 16 s')], t('Each failure keeps the session open.', 'Cada falla mantiene abierta la sesión.'));
+      s += bar('c0', 0, 16, 284, 52, t('From the first failure to the last one: 16 seconds.', 'De la primera falla a la última: 16 segundos.'), true) + at(0.5, 310, '0') + at(8, 310) + at(15.5, 310, '16', true);
+      s += strip(3, 'slides', 'Sliding', [t('each failure looks at the', 'cada falla mira los 10'), t('10 seconds before it', 'segundos de antes')], t('SlidingWindows with the most time that can go between two records, both ends included.', 'SlidingWindows con el tiempo máximo que puede haber entre dos mensajes, con los dos bordes incluidos.'));
+      s += bar('l0', 0.5, 10.5, 367, 32, t('It ends at the failure of 10.5, and has the one at 0.9: 9.6 seconds.', 'Termina en la falla de 10,5, y tiene la de 0,9: 9,6 segundos.')) + bar('l1', 3, 13, 405, 32, t('It ends at the failure of 13, and has the one at 8: 5 seconds.', 'Termina en la falla de 13, y tiene la de 8: 5 segundos.')) + at(0.9, 383, t('0.9', '0,9')) + at(10.1, 383, t('10.5', '10,5'), true) + at(8, 421, '8', true) + at(12.6, 421, '13', true);
       return s;
     }
     // Four strips of 40 minutes, 12 to a minute.

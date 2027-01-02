@@ -3927,12 +3927,43 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['pprefix'], at: 'pprefix' },
           ),
           M(
-            'To process the input again from the beginning, stop every instance. kafka-streams-application-reset.sh takes the offsets back and deletes the internal topics, but it does not touch the disk of each instance: cleanUp() does that. Then start them.',
-            'Para procesar la entrada otra vez desde el principio, detené todas las instancias. kafka-streams-application-reset.sh lleva los offsets al comienzo y borra los tópicos internos, pero no toca el disco de cada instancia: de eso se ocupa cleanUp(). Después levantalas.',
+            'To process the input again from the beginning, stop every instance. Two things go back to zero, in any order. In the cluster, kafka-streams-application-reset.sh takes the offsets back and deletes the internal topics. On the disk of each instance, cleanUp(), which your code calls before start(). If the old state stays, the new counts are added on top of it. With group.protocol=streams, it is kafka-streams-groups.sh that resets the group.',
+            'Para procesar la entrada otra vez desde el principio, detené todas las instancias. Dos cosas vuelven a cero, en cualquier orden. En el clúster, kafka-streams-application-reset.sh lleva los offsets al comienzo y borra los tópicos internos. En el disco de cada instancia, cleanUp(), que tu código llama antes de start(). Si el estado viejo queda, las cuentas nuevas se suman encima. Con group.protocol=streams, el grupo se resetea con kafka-streams-groups.sh.',
             { mark: ['preset'], at: 'preset' },
           ),
         ],
         B('Go down to the Processor API only in the step that needs it.', 'Bajá a la Processor API solo en el paso que la necesita.'),
+      ),
+      F(
+        B('Objects inside, bytes outside', 'Adentro objetos, afuera bytes'),
+        [
+          M(
+            'Your code works with objects, and topics and state stores keep bytes. A Serde translates both ways: its serializer turns an object into bytes, and its deserializer, bytes into an object. The name is made of those two words.',
+            'Tu código trabaja con objetos, y los tópicos y los state stores guardan bytes. Un Serde traduce para los dos lados: su serializer pasa un objeto a bytes, y su deserializer, los bytes a un objeto. El nombre sale de esas dos palabras.',
+            { mark: ['serde'], at: 'serde' },
+          ),
+          M(
+            'It works each time a record crosses the edge of your program: when it reads a topic, when it saves in a store or goes through a repartition topic, and when it writes. If you do not say which one, it uses the default: default.key.serde and default.value.serde.',
+            'Trabaja cada vez que un mensaje cruza el borde de tu programa: cuando lee un tópico, cuando guarda en un store o pasa por un repartition topic, y cuando escribe. Si no decís cuál, usa el de por defecto: default.key.serde y default.value.serde.',
+            { go: ['20.5', 'sbytes', 'smap', 'purple'], mark: ['sbytes', 'sstore', 'stotal'], at: 'smap' },
+          ),
+          M(
+            'Here the sales are text, and the default is String. mapValues() turns each text into a Double. Nothing fails yet: the number is still in memory, and no Serde was needed.',
+            'Acá las ventas son texto, y el de por defecto es String. mapValues() convierte cada texto en un Double. Todavía no falla nada: el número sigue en la memoria, y no hizo falta ningún Serde.',
+            { mark: ['smap'], at: 'smap' },
+          ),
+          M(
+            'Then reduce() has to save the sum in its store. Nobody told it that the type changed, so it takes the default: a String serializer that gets a Double. There it fails, with a ClassCastException.',
+            'Después reduce() tiene que guardar la suma en su store. Nadie le dijo que el tipo cambió, así que toma el de por defecto: un serializer de String que recibe un Double. Ahí falla, con una ClassCastException.',
+            { go: ['20.5', 'sreduce', 'sstore', 'red'], show: [['cross', 380, 262]], mark: ['sreduce', 'sstore'], at: 'sreduce' },
+          ),
+          M(
+            'Say the Serde where the new type crosses: Consumed to read, Grouped to group, Materialized for the store and Produced to write. With Grouped.with(Serdes.String(), Serdes.Double()), the sales of 20.5 and 10 give 30.5.',
+            'Decí el Serde donde cruza el tipo nuevo: Consumed para leer, Grouped para agrupar, Materialized para el store y Produced para escribir. Con Grouped.with(Serdes.String(), Serdes.Double()), las ventas de 20.5 y 10 dan 30.5.',
+            { go: ['20.5', 'sreduce', 'sstore', 'green'], mark: ['sfix', 'sstore'], at: 'sfix' },
+          ),
+        ],
+        B('If a step changes the type, tell the next one that saves it which Serde to use.', 'Si un paso cambia el tipo, decile al próximo que lo guarda qué Serde usar.'),
       ),
     ],
     B('Apply events to a keyed count and rebuild the state from its changelog.', 'Aplicá eventos a un conteo por clave y reconstruí el estado desde su changelog.'),
@@ -4046,8 +4077,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['100', 'store', 'agg', 'purple'], also: [['c1 → 300', 'agg', 'store', 'green', 1], ['c1 → 300', 'store', 'changelog', 'green', 2]], mark: ['store'] },
           ),
           M(
-            'count and reduce are shorter versions: count only counts, and reduce gives back the type it receives. Here text comes in and a number goes out, so it takes aggregate.',
-            'count y reduce son versiones más cortas: count solo cuenta, y reduce devuelve el tipo que recibe. Acá entra texto y sale un número, así que hace falta aggregate.',
+            'count and reduce are shorter versions: count only counts, and reduce gives back the type it receives. Here text comes in and a number goes out, so it takes aggregate, and the Serde of that number.',
+            'count y reduce son versiones más cortas: count solo cuenta, y reduce devuelve el tipo que recibe. Acá entra texto y sale un número, así que hace falta aggregate, y el Serde de ese número.',
             { go: ['c1:200', 're2', 'agg', 'purple'], also: [['300', 'agg', 'totals', 'orange', 1]], mark: ['agg'] },
           ),
         ],
@@ -4072,13 +4103,13 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { go: ['c1 · Anita', 'customers2', 'table2', 'purple'], show: [['patch', 430, 262, 122, 17, 'KTable: c1 → Anita', 'green'], ['patch', 226, 262, 126, 17, B('nothing comes out', 'no sale nada'), 'ink']], mark: ['table2'], look: ['table2', 'join2'] },
           ),
           M(
-            'With a GlobalKTable, each instance keeps the whole table. It needs no co-partitioning, but it takes more disk. It is the one of the lab. Two tables can also join by a field of the value, with a foreign-key join: it needs no co-partitioning either.',
-            'Con una GlobalKTable, cada instancia guarda la tabla entera. No necesita co-partitioning, pero ocupa más disco. Es la del laboratorio. Dos tablas también se pueden unir por un campo del valor, con un foreign-key join: tampoco necesita co-partitioning.',
+            'With a GlobalKTable, each instance keeps the whole table, which fills itself from its topic. It is for small data that hardly changes, like the names of the countries: the join says which key to look up, and needs no co-partitioning. It takes more disk. It is the one of the lab. Two tables can also join by a field of the value, with a foreign-key join.',
+            'Con una GlobalKTable, cada instancia guarda la tabla entera, que se llena sola desde su tópico. Es para datos chicos que casi no cambian, como los nombres de los países: el join dice qué clave buscar, y no necesita co-partitioning. Ocupa más disco. Es la del laboratorio. Dos tablas también se pueden unir por un campo del valor, con un foreign-key join.',
             { go: ['c1 · c2', 'allCustomers', 'globalA', 'purple'], also: [['c1 · c2', 'allCustomers', 'globalB', 'purple']], mark: ['globalA', 'globalB'], at: 'byGlobal' },
           ),
           M(
-            'An order and its payment are two streams. Neither waits forever, so they join only inside a window of time. They need co-partitioning too.',
-            'Un pedido y su pago son dos streams. Ninguno espera para siempre, así que se unen solo adentro de una ventana de tiempo. También necesitan co-partitioning.',
+            'An order and its payment are two streams. A stream does not remember, so they join only inside a window of time, and they need co-partitioning. That is why the countries are not a stream: a country is written once, and a visit three days later would find nothing.',
+            'Un pedido y su pago son dos streams. Un stream no se acuerda, así que se unen solo adentro de una ventana de tiempo, y necesitan co-partitioning. Por eso los países no son un stream: un país se escribe una vez, y una visita de tres días después no encontraría nada.',
             { mark: ['order1', 'pay1'], look: ['order1', 'pay1', 'pay2'], show: [['arrow', 474, 366, 525, 366, 'purple'], ['cross', 697, 366]], at: 'byWindow' },
           ),
         ],
@@ -4416,6 +4447,32 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
           ),
         ],
         B('Choose the window by the question: a period, the last few minutes, a visit, or two events that go together.', 'Elegí la ventana por la pregunta: un período, los últimos minutos, una visita o dos eventos que van juntos.'),
+      ),
+      F(
+        B('Two failures close together', 'Dos fallas que pasan cerca'),
+        [
+          M(
+            'You want an alert when two failures are 10 seconds apart or less. A tumbling window cuts by the clock. One failure at second 8 and another at 13 are 5 seconds apart, but the cut at 10 leaves one on each side.',
+            'Querés un aviso cuando dos fallas están a 10 segundos o menos. Una ventana tumbling corta según el reloj. Una falla en el segundo 8 y otra en el 13 están a 5 segundos, pero el corte del 10 deja una de cada lado.',
+            { mark: ['cuts'], look: ['k0', 'k1'], at: 'cuts' },
+          ),
+          M(
+            'With hopping windows of 10 seconds, a new one each second, those two are found, and others are not. The ones at 0.9 and 10.5 are 9.6 apart, and no window has both. They are only sure up to the size less the advance: 9 seconds. With an advance of one millisecond none is lost, but each failure falls in 10,000 windows.',
+            'Con ventanas hopping de 10 segundos, una nueva cada segundo, esas dos aparecen, y otras no. Las de 0,9 y 10,5 están a 9,6, y ninguna ventana tiene a las dos. Son seguras solo hasta el tamaño menos el avance: 9 segundos. Con un avance de un milisegundo no se pierde ninguna, pero cada falla cae en 10.000 ventanas.',
+            { mark: ['hops'], look: ['h0', 'h1'], at: 'hops' },
+          ),
+          M(
+            'A session joins too much. Failures at 0, 8 and 16 make a single session, because no silence reaches 10 seconds, and the first and the last are 16 apart.',
+            'Una sesión junta de más. Las fallas en 0, 8 y 16 son una sola sesión, porque ningún silencio llega a 10 segundos, y la primera y la última están a 16.',
+            { mark: ['chain'], look: ['c0'], at: 'chain' },
+          ),
+          M(
+            'A sliding window comes out of the records, and not out of the clock. With SlidingWindows.ofTimeDifferenceWithNoGrace() and 10 seconds, two failures are in the same window if at most 10 seconds go between them, both ends included. A new window appears only when a record comes in or goes out.',
+            'Una ventana sliding sale de los mensajes, y no del reloj. Con SlidingWindows.ofTimeDifferenceWithNoGrace() y 10 segundos, dos fallas están en la misma ventana si entre ellas hay 10 segundos como mucho, con los dos bordes incluidos. Una ventana nueva aparece solo cuando un mensaje entra o sale.',
+            { mark: ['slides'], look: ['l0', 'l1'], at: 'slides' },
+          ),
+        ],
+        B('"Every 5 minutes" asks for hopping windows; "at most 10 seconds apart", for sliding ones.', '"Cada 5 minutos" pide ventanas hopping; "a 10 segundos como mucho", ventanas sliding.'),
       ),
     ],
     B('In scene 3, change the grace period to 0 and to 25 seconds. Which orders are lost, and which ones get in?', 'En la escena 3, cambiá el grace period a 0 y a 25 segundos. ¿Qué pedidos se pierden, y cuáles entran?'),
@@ -4887,19 +4944,19 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
         B('Diagnose before scaling', 'Diagnosticá antes de escalar'),
         [
           M(
-            'The lag keeps growing. Adding consumers is the first idea, but first find what is slow.',
-            'El lag sigue creciendo. Sumar consumidores es la primera idea, pero primero buscá qué está lento.',
-            { mark: ['topic'], at: [380, 410] },
-          ),
-          M(
-            'It can be a slow dependency, like the database of the kitchen; a hot partition that gets most of the keys; or records that keep failing.',
-            'Puede ser una dependencia lenta, como la base de la cocina; una partición caliente que recibe la mayoría de las claves; o mensajes que fallan una y otra vez.',
+            'The lag keeps growing. Adding consumers is the first idea, but first find what is slow. It can be a slow dependency, like the database of the kitchen; a hot partition that gets most of the keys; or records that keep failing.',
+            'El lag sigue creciendo. Sumar consumidores es la primera idea, pero primero buscá qué está lento. Puede ser una dependencia lenta, como la base de la cocina; una partición caliente que recibe la mayoría de las claves; o mensajes que fallan una y otra vez.',
             { mark: ['dep', 'hot', 'fail'], at: 'hot' },
           ),
           M(
-            'Two metrics of the consumer say whether the slow one is it or Kafka. fetch-latency-avg is how long Kafka takes to answer. poll-idle-ratio-avg is the part of the time that poll() spends waiting: near 0, nearly all of it goes to its own work. And records-lag-max counts from what it has read, not from its last commit, as the command does.',
-            'Dos métricas del consumidor dicen si el lento es él o es Kafka. fetch-latency-avg es cuánto tarda Kafka en contestar. poll-idle-ratio-avg es la parte del tiempo que poll() pasa esperando: cerca de 0, casi todo se va en su propio trabajo. Y records-lag-max cuenta desde lo que leyó, no desde su último commit, como hace el comando.',
+            'Two metrics of the consumer say whether the slow one is it or Kafka. fetch-latency-avg is how long Kafka takes to answer. poll-idle-ratio-avg is the part of the time that poll() spends waiting: near 0, nearly all of it goes to its own work.',
+            'Dos métricas del consumidor dicen si el lento es él o es Kafka. fetch-latency-avg es cuánto tarda Kafka en contestar. poll-idle-ratio-avg es la parte del tiempo que poll() pasa esperando: cerca de 0, casi todo se va en su propio trabajo.',
             { mark: ['consumer'], at: 'consumer' },
+          ),
+          M(
+            'There are two lags. The LAG of the command counts from the last commit; records-lag-max, from what the consumer has read. With 100 orders a second, a kitchen that reads them at once and commits once a minute shows a LAG that climbs to 6000 and drops to 0, over and over, and a records-lag-max near 0. The first says what a crash would repeat; the second, what is left to read.',
+            'Hay dos lags. El LAG del comando cuenta desde el último commit; records-lag-max, desde lo que el consumidor leyó. Con 100 pedidos por segundo, una cocina que los lee al instante y confirma una vez por minuto muestra un LAG que sube a 6000 y cae a 0, una y otra vez, y un records-lag-max cerca de 0. El primero dice qué se repetiría en una caída; el segundo, qué falta leer.',
+            { show: [['card', 20, 100, 150, 56, 'LAG 3000', B('from the last commit', 'desde el último commit'), 'red'], ['card', 590, 100, 150, 56, B('left to read: 0', 'falta leer: 0'), 'records-lag-max', 'green']], mark: ['topic', 'consumer'], at: 'consumer' },
           ),
           M(
             'More consumers do not fix one hot partition or a failing database: find the constrained resource before adding consumers.',
@@ -4938,8 +4995,8 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
             { mark: ['mcommit', 'mdebug'], at: 'mcommit' },
           ),
           M(
-            'If the data arrives an hour late, look at the lag of each group along the way, one after the other: the work piles up in front of the slow one. If nobody has lag, the delay is in the source.',
-            'Si los datos llegan una hora tarde, mirá el lag de cada grupo del camino, uno atrás del otro: el trabajo se junta delante del lento. Si nadie tiene lag, la demora está en el source.',
+            'A lag always belongs to a group that reads a topic: two groups have two lags in the same topic, and "the lag of the topic" is a short way to say it when only one reads it. If the data arrives an hour late, two groups read along the way: that of Kafka Streams, named by its application.id, in the first topic, and that of the sink, connect- plus its name, in the second one. The slow one has the lag. The source reads nothing from Kafka: if nobody has lag, the delay is there.',
+            'Un lag es siempre de un grupo que lee un tópico: dos grupos tienen dos lags en el mismo tópico, y "el lag del tópico" es una forma corta de decirlo cuando lo lee uno solo. Si los datos llegan una hora tarde, en el camino leen dos grupos: el de Kafka Streams, que se llama como su application.id, en el primer tópico, y el del sink, connect- más su nombre, en el segundo. El lento es el que tiene el lag. El source no lee nada de Kafka: si nadie tiene lag, la demora está ahí.',
             { mark: ['chsource', 'chstreams', 'chsink'], at: 'chstreams' },
           ),
         ],
@@ -7720,5 +7777,5 @@ const Q = (question, options, correct, explanation, why) => ({ question, options
   );
 
   // version is the course; kit is the lab kit, and it rises only when something under labs/ changes.
-  return { version: '2.45.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
+  return { version: '2.46.0', kit: '3.6.0', kafka: '4.4.0', date: '2026-12-21', units, lessons, faq, five: FIVE, B };
 })();

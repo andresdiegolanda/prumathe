@@ -1410,6 +1410,43 @@ html[data-theme='reading'] .glossary-art svg {
 html[data-theme='projector'] .glossary-art svg {
   max-height: clamp(240px, calc(100dvh - 530px), 460px);
 }
+.glossary-example {
+  margin: 14px 0;
+}
+.glossary-example pre {
+  margin: 6px 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: #17332f;
+  color: #f3f6ee;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.glossary-example code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+.glossary-example dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.glossary-example dl > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 8px;
+}
+.glossary-example dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.glossary-example dd {
+  display: grid;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
 .glossary-rel {
   display: grid;
   gap: 8px;
@@ -1570,6 +1607,9 @@ html[data-theme='projector'] .glossary-art svg {
   fill: none;
   stroke: var(--line);
   stroke-dasharray: 3 3;
+}
+.gl-dot {
+  fill: var(--orange, #c2601c);
 }
 .gl-tick {
   stroke: var(--green);

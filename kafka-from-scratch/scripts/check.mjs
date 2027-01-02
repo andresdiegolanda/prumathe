@@ -11,7 +11,7 @@ import { journeysFile } from './journeys.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, TextEncoder };
-for (const name of ['curriculum', 'scripts', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary', 'about', 'about-streams', 'videos', 'forum']) {
+for (const name of ['curriculum', 'scripts', 'models', 'visuals', 'reference', 'figures', 'commands', 'glossary-code', 'glossary', 'about', 'about-streams', 'videos', 'forum']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
 }
 const course = ctx.window.KAFKA_COURSE;
@@ -94,7 +94,7 @@ for (const l of lessons) {
   // What it is for stands beside the title, in the room of four lines.
   bilingual(l.purpose, l.slug + ' purpose');
   for (const lang of ['en', 'es']) assert.ok(l.purpose[lang].length >= 80 && l.purpose[lang].length <= 230, `${l.slug}: what it is for takes ${l.purpose[lang].length} characters (${lang})`);
-  assert.ok(l.frames.length === 3 || l.frames.length === 4, l.slug + ' has three or four scenes');
+  assert.ok(l.frames.length >= 3 && l.frames.length <= 5, l.slug + ' has three to five scenes');
   assert.ok(l.lab.length >= 4);
   assert.ok(ctx.window.KAFKA_REFERENCE.sources[l.source]);
   for (const f of l.frames) {
@@ -279,7 +279,7 @@ for (const l of lessons) {
 assert.equal(lessons[1].slug, 'start');
 assert.equal(lessons[30].slug, 'admin-console');
 assert.equal(lessons[35].slug, 'spring-java');
-assert.equal(frames, 125);
+assert.equal(frames, 127);
 // The scene of the five orders can be told with each grace period of its control.
 for (const grace of [0, 5, 25])
   for (const lang of ['en', 'es']) {
@@ -338,6 +338,18 @@ const NOT_DRAWN = ['jmx', 'deployment-pipeline', 'schema-registry', 'subject', '
 // Every term relates to at least two others, and the card of each one says how: the relations are written once,
 // in the glossary, and a pair that is there twice stops it from loading.
 for (const g of glossary) assert.ok(Object.values(g.rel || {}).flat().length >= 2, `glossary ${g.id}: it relates to fewer than two terms`);
+// Each function of Kafka Streams has its example, and the code of the card is the one that scripts/glossary-examples ran.
+{
+  const marks = [...fs.readFileSync(path.join(root, 'scripts', 'glossary-examples', 'GlossaryExamples.java'), 'utf8').matchAll(/^ *\/\/ \[(\S+)\n([\s\S]*?)\n *\/\/ \]$/gm)];
+  const plain = (s) => s.split('\n').map((l) => l.trim()).join('\n');
+  for (const [, id, code] of marks) {
+    const g = glossary.find((x) => x.id === id);
+    assert.ok(g?.example, `glossary ${id}: no example in assets/glossary-code.js`);
+    assert.equal(plain(g.example.code), plain(code), `glossary ${id}: the example is not the one of GlossaryExamples.java: run it again`);
+    assert.ok(g.example.code.split('\n').every((l) => l.length <= 46), `glossary ${id}: a line of its example is longer than the card`);
+  }
+  for (const g of glossary) assert.ok(!(/^fn-/.test(g.id) || ['join', 'reduce', 'aggregate'].includes(g.id)) || g.example, `glossary ${g.id}: a function with no example of use`);
+}
 // The link from a lesson and its lab to their journeys, and the commands that the journeys name, which some lab has.
 assert.equal(fs.readFileSync(path.join(root, 'assets', 'journeys.js'), 'utf8'), journeysFile(root), 'assets/journeys.js is not the one of the journeys: run npm run build');
 assert.deepEqual([...glossary.filter((g) => !g.at).map((g) => g.id)].sort(), [...NOT_DRAWN].sort(), 'the terms that no big picture draws');
@@ -536,7 +548,7 @@ for (const artifact of ['kafka-clients', 'kafka-streams'])
   );
 
 // The no-dash rule also covers the interface strings, the reference data and the big picture.
-for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'scripts.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'videos.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
+for (const name of ['app.js', 'models.js', 'visuals.js', 'scene-focus.js', 'reference.js', 'figures.js', 'commands.js', 'scripts.js', 'glossary-code.js', 'glossary.js', 'lupas.js', 'theme.js', 'about.js', 'about-streams.js', 'videos.js', 'forum.js', 'tips.js', 'tips-data.js', 'big-picture-data.js', 'streams-code.js', 'streams-picture-data.js', 'patterns-data.js', 'big-picture.js']) {
   const text = fs.readFileSync(path.join(root, 'assets', name), 'utf8');
   assert.ok(!DASHES.test(text), name + ' contains an en or em dash');
 }
@@ -619,7 +631,7 @@ assert.ok(!DASHES.test(kitchenJava), 'KitchenApi.java contains an en or em dash'
 // that move only along lines), every lab command it shows is one the lessons give, and the
 // partitions it names for its example keys are the standard partitioner's.
 const bp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'lupas', 'big-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'lupas', 'big-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
 }
 const picture = bp.window.BIG_PICTURE;
@@ -710,7 +722,7 @@ assert.ok(/big'}-picture\.html/.test(fs.readFileSync(path.join(root, 'assets/app
 
 // The big picture of Kafka Streams: the same rules, and what it says of the kit and of the partitioner.
 const sp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'streams-code', 'streams-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'streams-code', 'streams-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), sp);
 }
 const streamsPicture = sp.window.BIG_PICTURE;
@@ -736,7 +748,7 @@ for (const l of lessons.filter((x) => x.primer)) assert.ok(streamsPicture.journe
 // The patterns: each scene follows the rules of the big picture, has its card, and its first journey shows
 // what goes wrong without the pattern before the one that shows how it works.
 const pt = { window: {}, Object };
-for (const name of ['curriculum', 'figures', 'glossary', 'patterns-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'patterns-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), pt);
 }
 const patterns = pt.window.KAFKA_PATTERNS;

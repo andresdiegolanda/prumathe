@@ -1908,6 +1908,43 @@ noscript .bp-noscript {
   color: var(--muted);
   font-size: 0.8125rem;
 }
+.bp-example {
+  margin: 14px 0;
+}
+.bp-example pre {
+  margin: 6px 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: #17332f;
+  color: #f3f6ee;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.bp-example code {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+.bp-example dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.bp-example dl > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 8px;
+}
+.bp-example dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.bp-example dd {
+  display: grid;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
 .bp-term-notes {
   margin: 12px 0;
 }

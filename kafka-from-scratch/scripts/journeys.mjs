@@ -9,7 +9,7 @@ const journeysByLesson = (root) => {
   const by = {};
   for (const [page, names] of [['big-picture', ['lupas', 'big-picture-data']], ['streams-picture', ['streams-code', 'streams-picture-data']]]) {
     const ctx = { window: {} };
-    for (const name of ['curriculum', 'figures', 'glossary', ...names]) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
+    for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', ...names]) vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), ctx);
     for (const j of ctx.window.BIG_PICTURE.journeys)
       for (const s of j.stops) {
         if (!s.lesson) continue;

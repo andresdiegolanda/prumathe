@@ -44,7 +44,7 @@ const html = (lesson, page = null) => {
   const extraScript = page ? `<script src="${p}assets/${READING[page][1]}.js"></script>` : lesson ? `<script src="${p}assets/code.js"></script><script src="${p}assets/scripts.js"></script><script src="${p}assets/tips.js"></script><script src="${p}assets/tips-data.js"></script><script src="${p}assets/journeys.js"></script>` : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml"><script src="${p}assets/theme.js"></script><link rel="stylesheet" href="${p}assets/course.css"></head>
-<body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script><script src="${p}assets/scene-focus.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
+<body${bodyAttr}><div id="app"></div><noscript><main class="noscript"><h1>${esc(title)}</h1><p>This interactive course needs JavaScript. All scripts are included locally. Read the complete course notes instead.</p><p>Este curso interactivo necesita JavaScript. Todos los scripts están incluidos localmente. También podés leer los apuntes completos.</p><p><a href="${p}downloads/course-notes-en.txt">English notes</a> · <a href="${p}downloads/course-notes-es.txt">Apuntes en español</a></p></main></noscript><script src="${p}assets/curriculum.js"></script><script src="${p}assets/reference.js"></script><script src="${p}assets/figures.js"></script><script src="${p}assets/commands.js"></script><script src="${p}assets/glossary-code.js"></script><script src="${p}assets/glossary.js"></script><script src="${p}assets/models.js"></script><script src="${p}assets/visuals.js"></script><script src="${p}assets/scene-focus.js"></script>${extraScript}<script src="${p}assets/forum.js"></script><script src="${p}assets/app.js"></script></body></html>
 `;
 };
 
@@ -63,7 +63,7 @@ for (const l of course.lessons) {
 /** The big picture: one page drawn by assets/big-picture.js. For readers without JavaScript, the
     same picture as text, in both languages. The data and the engine are checked by check.mjs. */
 const bp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'lupas', 'big-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'lupas', 'big-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), bp);
 }
 const picture = bp.window.BIG_PICTURE;
@@ -72,7 +72,7 @@ fs.writeFileSync(
   path.join(root, 'big-picture.html'),
   `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(picture.title.en)} · Kafka from scratch</title><meta name="description" content="${esc(picture.subtitle.en)}: every piece of the course on one scene, and journeys that follow an order stop by stop. English and Rioplatense Spanish."><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/big-picture.css"></head>
-<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${pictureText('en')}<hr>${pictureText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary.js"></script><script src="assets/lupas.js"></script><script src="assets/big-picture-data.js"></script><script src="assets/big-picture.js"></script></body></html>
+<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${pictureText('en')}<hr>${pictureText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary-code.js"></script><script src="assets/glossary.js"></script><script src="assets/lupas.js"></script><script src="assets/big-picture-data.js"></script><script src="assets/big-picture.js"></script></body></html>
 `,
 );
 
@@ -103,7 +103,7 @@ fs.writeFileSync(
   `/* Generated by scripts/build.mjs from the kit: the code of each function of the big picture of Kafka\n   Streams. Do not edit it here; edit the kit and build again. */\nwindow.KAFKA_STREAMS_CODE = ${JSON.stringify(streamsCode, null, 1)};\n`,
 );
 const sp = { window: {} };
-for (const name of ['curriculum', 'figures', 'glossary', 'streams-code', 'streams-picture-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'streams-code', 'streams-picture-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), sp);
 }
 const streamsPicture = sp.window.BIG_PICTURE;
@@ -112,7 +112,7 @@ fs.writeFileSync(
   path.join(root, 'streams-picture.html'),
   `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>${esc(streamsPicture.title.en)} · Kafka from scratch</title><meta name="description" content="${esc(streamsPicture.subtitle.en)}: the topics, two instances of an application and the code of each function, with journeys that follow a record stop by stop. English and Rioplatense Spanish."><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/big-picture.css"></head>
-<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${streamsPictureText('en')}<hr>${streamsPictureText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary.js"></script><script src="assets/streams-code.js"></script><script src="assets/streams-picture-data.js"></script><script src="assets/big-picture.js"></script></body></html>
+<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${streamsPictureText('en')}<hr>${streamsPictureText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary-code.js"></script><script src="assets/glossary.js"></script><script src="assets/streams-code.js"></script><script src="assets/streams-picture-data.js"></script><script src="assets/big-picture.js"></script></body></html>
 `,
 );
 
@@ -325,7 +325,7 @@ const journeysOf = (picture) => {
 };
 /** The patterns: one page with a scene for each one, drawn by the engine of the big picture. */
 const pt = { window: {}, Object };
-for (const name of ['curriculum', 'figures', 'glossary', 'patterns-data', 'big-picture']) {
+for (const name of ['curriculum', 'figures', 'glossary-code', 'glossary', 'patterns-data', 'big-picture']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets', name + '.js'), 'utf8'), pt);
 }
 const patterns = pt.window.KAFKA_PATTERNS;
@@ -334,7 +334,7 @@ fs.writeFileSync(
   path.join(root, 'patterns.html'),
   `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#21664e"><title>Patterns · Kafka from scratch</title><meta name="description" content="How the pieces of Kafka are put together to solve a problem: when to use each pattern, when not, and what it costs. English and Rioplatense Spanish."><link rel="icon" href="assets/favicon.svg"><script src="assets/theme.js"></script><link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/big-picture.css"></head>
-<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${patternsText('en')}<hr>${patternsText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary.js"></script><script src="assets/patterns-data.js"></script><script src="assets/big-picture.js"></script></body></html>
+<body class="bp-page"><div id="bp"></div><noscript><main class="bp-noscript">${patternsText('en')}<hr>${patternsText('es')}</main></noscript><script src="assets/curriculum.js"></script><script src="assets/figures.js"></script><script src="assets/glossary-code.js"></script><script src="assets/glossary.js"></script><script src="assets/patterns-data.js"></script><script src="assets/big-picture.js"></script></body></html>
 `,
 );
 

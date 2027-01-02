@@ -6,12 +6,15 @@ Registro de todos los cambios del repositorio. Formato inspirado en [Keep a Chan
 
 ### Agregado
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.46.0, kit sin cambios: una escena sobre el Serde y otra sobre las ventanas sliding, cinco términos más en el glosario, y un ejemplo de uso, corrido, en la ficha de cada función de Kafka Streams. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
+- El motor del panorama suma, todo opcional, el ejemplo de una ficha; en los otros siete cursos no cambia nada a la vista.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.45.0, kit sin cambios: el glosario dice cómo se relaciona cada término con los otros (tipos, partes, alternativas, lo que se confunde) y suma cinco términos. Cada lección y su laboratorio enlazan a los recorridos del panorama que pasan por ellos, desde el principio. Detalle en [`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md).
 - El motor del panorama suma, todo opcional, las relaciones entre términos; en los otros siete cursos no cambia nada a la vista.
 - [`metodo/guia-de-estilo.md`](metodo/guia-de-estilo.md): una ficha dice cómo se relaciona su término con cada otro, y de una lección se va al recorrido entero, no a una parada.
 
 ### Corregido
 
+- [`kafka-from-scratch/`](kafka-from-scratch/) 2.46.0: el reset del clúster y la limpieza del disco de una aplicación de Kafka Streams pueden ir en cualquier orden; antes, la lección daba uno solo.
 - [`kafka-from-scratch/`](kafka-from-scratch/) 2.45.0: el panorama dice productores y consumidores; antes, los consumidores de un grupo figuraban solo como miembros.
 
 ## [2027-01-01]

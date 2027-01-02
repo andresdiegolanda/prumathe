@@ -4,10 +4,11 @@
    An entry: id; term, the name in each language; short, what it is in one or two sentences, the
    summary of the big picture; more, what follows from it; match, the words that name it in each
    language, its own name among them (a word with a capital letter matches only as written); skip,
-   phrases that contain one of those words and mean something else; see, related terms; lessons,
+   phrases that contain one of those words and mean something else; lessons,
    the lesson that teaches it, by slug; figure, a drawing for the concepts that need one; notes,
    more paragraphs with a title each, such as where a metric is read, and its lines of code if it has any; at, where each big picture
-   draws it, from the list AT.
+   draws it, from the list AT; rel, how it relates to the others, from RELATIONS; example, for a
+   function of Kafka Streams, its code with what goes in and what comes out, from glossary-code.js.
    Figures are drawn with the helpers of assets/figures.js, shared with the magnifiers of the big
    picture. Their numbers come from the real partitioner: check.mjs compares them with murmur2.
    Defaults are those of Apache Kafka 4.4 and Spring for Apache Kafka, from their reference
@@ -190,6 +191,29 @@ window.KAFKA_GLOSSARY = (() => {
     label(8, 80, t('a schema that uses the 4 again', 'un schema que vuelve a usar el 4'), 'gl-s gl-b') + box(8, 86, 150, 28, [['string coupon = 4;', 'gl-s gl-m']], 'gl-warn') + box(212, 86, 140, 28, [['coupon = "10%"', 'gl-s gl-m']], 'gl-warn') + arrow(160, 100, 210, 100) + arrow(282, 48, 282, 84) +
     label(8, 138, t('the right way: reserved 4; and the new field gets the 5', 'lo correcto: reserved 4; y el campo nuevo lleva el 5'), 'gl-s')),
   B('The 4 is not a value: it says which field it is. The name is not in the bytes, so the old discount is read as a coupon, with no error.', 'El 4 no es un valor: dice cuál campo es. El nombre no está en los bytes, así que el descuento viejo se lee como un cupón, sin ningún error.'));
+  // A Serde: an object on one side, its bytes on the other, and the four places where it is said.
+  F.serde = fig((t) => svg(360, 152,
+    label(8, 12, t('in your code: an object', 'en tu código: un objeto'), 'gl-s gl-b') + box(8, 20, 104, 54, [['20.5'], ['Double', 'gl-s']]) +
+    label(352, 12, t('in Kafka and on disk: bytes', 'en Kafka y en el disco: bytes'), 'gl-s gl-b', 'end') + box(238, 20, 114, 54, [['40 34 80 00', 'gl-s gl-m'], ['00 00 00 00', 'gl-s gl-m']], 'gl-key') +
+    arrow(116, 36, 234, 36) + label(175, 31, 'serializer', 'gl-s', 'middle') + arrow(234, 60, 116, 60) + label(175, 72, 'deserializer', 'gl-s', 'middle') +
+    label(8, 98, t('where you say which one:', 'dónde decís cuál:'), 'gl-s gl-b') +
+    [['Consumed', t('to read', 'al leer')], ['Grouped', t('to group', 'al agrupar')], ['Materialized', t('for the store', 'en el store')], ['Produced', t('to write', 'al escribir')]].map(([a, b], i) => box(8 + 88 * i, 104, 80, 38, [[a, 'gl-s gl-m'], [b, 'gl-s']])).join('')),
+  B('The eight bytes are those of the number 20.5 as a Double. A Serde of String would not know what to do with that number: it expects a text.', 'Los ocho bytes son los del número 20.5 como Double. Un Serde de String no sabría qué hacer con ese número: espera un texto.'));
+  // The four kinds of window, each with the records that it puts together. Bars: [from, to, row, class]; dots: [when, row]. 0 to 24, 14 units each.
+  const wins = (rows, bars, dots, ticks, c) => fig((t) => {
+    const x = (v) => 12 + 14 * v, y = (r) => 8 + 32 * r;
+    return svg(360, 30 + 32 * rows, bars.map(([a, b, r, cls]) => box(x(a), y(r), x(b) - x(a) - 2, 26, [], cls || '')).join('') +
+      dots.map(([v, r, cls]) => `<circle class="gl-dot ${cls || ''}" cx="${x(v)}" cy="${y(r) + 13}" r="4"/>`).join('') +
+      line(12, 12 + 32 * rows, 348, 12 + 32 * rows) + ticks.map(([v, name]) => line(x(v), 12 + 32 * rows, x(v), 16 + 32 * rows) + label(x(v), 27 + 32 * rows, Array.isArray(name) ? t(...name) : name, 'gl-s', v === 0 ? 'start' : v === 24 ? 'end' : 'middle')).join(''));
+  }, c);
+  F.tumbling = wins(1, [[0, 8, 0], [8, 16, 0, 'gl-hot'], [16, 24, 0]], [[2, 0], [6, 0], [10, 0], [13, 0], [21, 0]], [[0, '10:00'], [8, '11:00'], [16, '12:00'], [24, '13:00']],
+    B('One hour each, one after the other. Each sale falls in one window, and is counted once.', 'De una hora cada una, una atrás de la otra. Cada venta cae en una sola ventana, y se cuenta una vez.'));
+  F.hopping = wins(3, [[0, 12, 0], [12, 24, 0], [4, 16, 1, 'gl-hot'], [8, 20, 2, 'gl-hot']], [[10, 0], [10, 1], [10, 2]], [[0, '10:00'], [4, '10:20'], [8, '10:40'], [12, '11:00'], [24, '12:00']],
+    B('One hour each, and a new one every 20 minutes. The sale of 10:50 falls in three windows.', 'De una hora cada una, y una nueva cada 20 minutos. La venta de las 10:50 cae en tres ventanas.'));
+  F.session = wins(1, [[1, 7, 0, 'gl-hot'], [16, 20, 0, 'gl-hot']], [[1.6, 0], [3, 0], [6.2, 0], [16.6, 0], [19.2, 0]], [[1, '10:00'], [7, '10:20'], [11.5, ['silence', 'silencio']], [16, '11:10'], [20, '11:25']],
+    B('The clicks of one user. Each click keeps the window open; a silence longer than the one you chose closes it, and the next click opens another.', 'Los clics de un usuario. Cada clic mantiene abierta la ventana; un silencio más largo que el que elegiste la cierra, y el clic siguiente abre otra.'));
+  F.sliding = wins(2, [[1, 11, 0], [9, 19, 1, 'gl-hot']], [[10.4, 0], [10.4, 1], [18.4, 1]], [[1, '0 s'], [11, '10 s'], [19, '18 s']],
+    B('The window of each failure is the 10 seconds before it. That of second 18 also has the one of second 10: they are 8 seconds apart.', 'La ventana de cada falla son los 10 segundos anteriores. La del segundo 18 tiene también la del segundo 10: están a 8 segundos.'));
   // Two instances of one application, with their threads and their tasks.
   F.inst = fig((t) => {
     const one = (x, n, threads) => box(x, 6, 166, 104, [], 'gl-frame') + label(x + 8, 20, t(`instance ${n}: a process`, `instancia ${n}: un proceso`), 'gl-s gl-b') +
@@ -367,16 +391,19 @@ window.KAFKA_GLOSSARY = (() => {
      the others. A metric is read by JMX: that is not written. */
   const RELATIONS = {
     kind: [
+      'window tumbling-window hopping-window session-window sliding-window',
       'schema avro protobuf json-schema', 'connector source sink', 'replica leader follower', 'cleanup-policy retention compaction',
       'partition-assignment-strategy range-assignor round-robin-assignor sticky-assignor cooperative-rebalance', 'processing-guarantee at-least-once exactly-once',
       'segment active-segment', 'log partition', 'record consumer-record', 'hash murmur2', 'consumer group-leader partition-owner', 'join fn-left-join', 'value tombstone', 'offset high-watermark last-stable-offset log-start-offset',
     ],
     part: [
+      'serde serializer deserializer',
       'cluster broker kraft topic', 'broker replica group-coordinator transaction-coordinator', 'topic partition', 'log segment offset', 'record key value header timestamp', 'batch record',
       'consumer-group consumer', 'kraft metadata', 'transaction transaction-marker', 'transaction-coordinator transaction-state', 'kafka-connect connect-worker connector', 'connector connect-task smt',
       'kafka-streams topology', 'topology fn-stream fn-to processor-api', 'schema-registry subject', 'subject schema', 'schema schema-id', 'instance state-store', 'aggregate initializer',
     ],
     alt: [
+      'tumbling-window hopping-window session-window sliding-window',
       'avro protobuf json-schema', 'source sink', 'leader follower', 'at-most-once at-least-once exactly-once', 'retention compaction', 'range-assignor round-robin-assignor sticky-assignor cooperative-rebalance',
       'kstream ktable globalktable', 'backward-compatibility forward-compatibility full-compatibility', 'auto-commit ackmode', 'dead-letter-topic seek', 'aggregate reduce fn-count',
       'fn-stream fn-table fn-global-table', 'fn-map fn-map-values fn-flat-map fn-select-key', 'fn-group-by-key fn-group-by', 'fn-peek fn-foreach', 'fn-filter fn-split', 'processor-api kstream',
@@ -392,6 +419,7 @@ window.KAFKA_GLOSSARY = (() => {
       'metric-heartbeat-rate metric-time-between-poll-avg', 'metric-commit-latency-avg metric-commit-rate', 'metric-rebalance-rate-per-hour metric-rebalance-latency-avg', 'metric-alive-stream-threads metric-process-rate', 'metric-put-batch-avg-time-ms metric-records-lag-max',
     ],
     need: [
+      'state-store serde', 'reduce serde', 'aggregate serde', 'repartition-topic serde', 'kstream serde',
       'producer serializer partitioner metadata', 'consumer deserializer', 'kafkatemplate producer', 'kafka-listener consumer', 'partitioner key murmur2', 'murmur2 modulo', 'acks isr', 'acknowledgment acks', 'idempotence producer-id sequence-number acks',
       'compaction key tombstone', 'consumer-group group-coordinator', 'group-coordinator consumer-offsets heartbeat', 'group-leader partition-assignment-strategy', 'committed-offset consumer-offsets', 'consumer-offsets compaction', 'lag committed-offset log-end-offset',
       'exactly-once transaction', 'transaction transaction-coordinator idempotence', 'read-committed last-stable-offset', 'interactive-query state-store', 'ktable state-store', 'globalktable state-store', 'state-store changelog', 'changelog compaction', 'aggregate state-store', 'reduce state-store', 'fn-count state-store',
@@ -409,6 +437,7 @@ window.KAFKA_GLOSSARY = (() => {
       'rebalance metric-rebalance-rate-per-hour metric-rebalance-latency-avg', 'isr metric-underreplicatedpartitions metric-underminisrpartitioncount', 'leader metric-offlinepartitionscount', 'kraft metric-activecontrollercount', 'kafka-streams metric-alive-stream-threads metric-process-rate', 'grace metric-dropped-records-total', 'sink metric-put-batch-avg-time-ms',
     ],
     with: [
+      'serde schema', 'serde fn-map-values', 'serde fn-group-by-key', 'sliding-window timestamp', 'session-window key', 'hopping-window fn-windowed-by', 'tumbling-window fn-windowed-by', 'sliding-window fn-windowed-by', 'session-window fn-windowed-by', 'lag consumer-group', 'lag topic',
       'event event-id', 'event topic', 'hash partitioner', 'sequence-number producer-id', 'segment-bytes segment-ms', 'retention-ms retention-bytes', 'transaction-state transaction-marker', 'interactive-query kafka-streams', 'compaction active-segment', 'retention log', 'seek deserializer', 'seek committed-offset', 'serializer deserializer', 'partition key', 'partition partitioner', 'partition partition-owner', 'log-start-offset retention', 'auto-offset-reset committed-offset', 'auto-offset-reset log-start-offset', 'rebalance committed-offset', 'rebalance consumer-group', 'rebalance group-leader', 'rebalance cooperative-rebalance', 'rebalance group-coordinator', 'rebalance max-poll-interval-ms', 'rebalance session-timeout-ms',
       'consumer-group committed-offset', 'consumer-group partition-owner', 'auto-commit committed-offset', 'ackmode committed-offset', 'classic-protocol rebalance', 'classic-protocol group-leader', 'classic-protocol partition-assignment-strategy', 'classic-protocol heartbeat', 'at-most-once committed-offset', 'at-least-once committed-offset', 'at-least-once event-id', 'idempotence event-id', 'acknowledgment retriable-error', 'idempotence retriable-error', 'follower isr', 'leader isr', 'high-watermark isr',
       'last-stable-offset transaction', 'read-committed transaction', 'fencing transactional-id', 'fencing transaction-coordinator', 'transaction-marker last-stable-offset', 'transactional-id transaction-coordinator', 'processing-guarantee transaction', 'outbox cdc', 'cdc kafka-connect', 'sink dead-letter-topic', 'kafka-connect dead-letter-topic', 'deserializer dead-letter-topic', 'kafka-listener dead-letter-topic', 'metadata bootstrap-servers', 'metadata advertised-listener', 'metadata leader',
@@ -445,6 +474,7 @@ window.KAFKA_GLOSSARY = (() => {
     for (const g of terms) if (g.id.startsWith('metric-')) put('need', g.id, 'jmx');
     for (const g of terms) g.rel = Object.fromEntries(Object.keys(SAYS).filter((k) => by[g.id][k]).map((k) => [k, by[g.id][k]]));
     terms.relations = SAYS;
+    for (const g of terms) if (window.KAFKA_GLOSSARY_CODE?.[g.id]) g.example = window.KAFKA_GLOSSARY_CODE[g.id];
     return terms;
   }
   const T = (id, term, short, more, match, rest = {}) => ({ id, term, short, ...(more ? { more } : {}), match, ...rest });
@@ -746,8 +776,9 @@ window.KAFKA_GLOSSARY = (() => {
   at('repartition-topic', ['output'], ['repart'], 'streams');
   at('changelog', ['output'], ['changelog'], 'streams');
   at('aggregate initializer reduce grace stream-time', ['processor'], ['sum1', 'sum2'], 'streams');
-  at('window', ['processor', 'store'], ['sum1', 'store1', 'sum2', 'store2'], 'streams');
+  at('window tumbling-window hopping-window session-window sliding-window', ['processor', 'store'], ['sum1', 'store1', 'sum2', 'store2'], 'streams');
   at('join', ['processor'], ['join1', 'join2'], 'streams');
+  at('serde', ['processor', 'store'], ['read1', 'store1', 'read2', 'store2'], 'streams');
   at('co-partitioning', ['processor']);
   at('globalktable', ['store'], ['names1', 'names2'], 'streams');
   at('interactive-query', ['store'], ['api1', 'store1', 'api2', 'store2'], 'streams');
@@ -955,6 +986,10 @@ window.KAFKA_GLOSSARY = (() => {
       B('Every later poll() fails the same way until the application decides: stop, or seek past the record, usually after copying it to a dead letter topic.', 'Cada poll() siguiente falla igual hasta que la aplicación decide: parar, o hacer seek más allá del mensaje, en general después de copiarlo a un dead letter topic.'),
       { en: ['deserializer', 'deserializers', 'key.deserializer', 'value.deserializer', 'deserialization', 'deserialized', 'RecordDeserializationException'], es: ['deserializer', 'deserializers', 'key.deserializer', 'value.deserializer', 'deserialización', 'deserializar', 'RecordDeserializationException'] },
       { figure: F.dlt, lessons: ['errors-retries'] }),
+    T('serde', B('Serde', 'Serde'),
+      B('A serializer and its deserializer together: what Kafka Streams uses to turn a key or a value into bytes, and back. Serdes.String() and Serdes.Double() come with Kafka.', 'Un serializer y su deserializer juntos: lo que usa Kafka Streams para pasar una clave o un valor a bytes, y de vuelta. Serdes.String() y Serdes.Double() vienen con Kafka.'),
+      B('It is needed each time a record crosses the edge of the program: to read a topic, to save in a state store or a repartition topic, and to write. If you do not say which one, default.key.serde and default.value.serde are used. When a step changes the type, say the new one with Consumed, Grouped, Materialized or Produced: without it, saving fails with a ClassCastException.', 'Hace falta cada vez que un mensaje cruza el borde del programa: para leer un tópico, para guardar en un state store o en un repartition topic, y para escribir. Si no decís cuál, se usan default.key.serde y default.value.serde. Cuando un paso cambia el tipo, decí el nuevo con Consumed, Grouped, Materialized o Produced: sin eso, al guardar falla con una ClassCastException.'),
+      same('serde', 'serdes', 'default.key.serde', 'default.value.serde'), { figure: F.serde, lessons: ['streams', 'streams-state'] }),
     T('partitioner', B('Partitioner', 'Partitioner'),
       B('The part of the producer that picks the partition of each record. With a key: murmur2 of the key\'s bytes, made positive, modulo the number of partitions. The same key lands in the same partition while that number holds.', 'La parte del productor que elige la partición de cada mensaje. Con clave: murmur2 de los bytes de la clave, hecho positivo, módulo la cantidad de particiones. La misma clave cae en la misma partición mientras esa cantidad no cambie. En español, «particionador».'),
       B('Without a key, the producer fills a batch for one partition and then moves to another. A record can also name its partition, and then nothing is computed.', 'Sin clave, el productor llena un batch para una partición y después pasa a otra. Un mensaje también puede nombrar su partición, y entonces no se calcula nada.'),
@@ -1213,8 +1248,8 @@ window.KAFKA_GLOSSARY = (() => {
       null, same('__consumer_offsets'),
       { lessons: ['offsets'] }),
     T('lag', B('Lag', 'Lag'),
-      B('How far a group is behind in a partition: the log end offset minus its committed offset. A distance in offsets, not in seconds or in business work.', 'Cuánto está atrasado un grupo en una partición: el log end offset menos su committed offset. Una distancia en offsets, no en segundos ni en trabajo de negocio.'),
-      B('Gaps left by compaction or by transaction markers make it differ from a count of records.', 'Los huecos que dejan la compaction o los transaction markers hacen que no coincida con una cantidad de mensajes.'),
+      B('How far a group is behind in a partition of a topic: the log end offset minus its committed offset. A distance in offsets, not in seconds or in business work.', 'Cuánto está atrasado un grupo en una partición de un tópico: el log end offset menos su committed offset. Una distancia en offsets, no en segundos ni en trabajo de negocio.'),
+      B('It is always of a group: two groups that read the same topic have two lags, and a topic on its own has none. "The lag of the topic" is a short way to say it when only one reads it. The metric records-lag-max counts from what the consumer has read, and not from its last commit. Gaps left by compaction or by transaction markers make it differ from a count of records.', 'Es siempre de un grupo: dos grupos que leen el mismo tópico tienen dos lags, y un tópico solo no tiene ninguno. «El lag del tópico» es una forma corta de decirlo cuando lo lee uno solo. La métrica records-lag-max cuenta desde lo que el consumidor leyó, y no desde su último commit. Los huecos que dejan la compaction o los transaction markers hacen que no coincida con una cantidad de mensajes.'),
       same('lag'),
       { figure: F.commit, lessons: ['operations'] }),
     T('auto-offset-reset', B('auto.offset.reset', 'auto.offset.reset'),
@@ -1387,6 +1422,22 @@ KTable<String, Long> counts =
       B('A time bucket for an aggregation, such as a count every 10 seconds. Kafka Streams puts each record in a window by its timestamp, and closes the window by stream time plus grace.', 'Un tramo de tiempo para una agregación, como un conteo cada 10 segundos. Kafka Streams pone cada mensaje en una ventana según su timestamp, y cierra la ventana según el stream time más el grace period.'),
       null, { en: ['window', 'windows'], es: ['ventana', 'ventanas'] },
       { skip: { en: ['crash window'], es: ['ventana de falla', 'ventana de caída'] }, figure: F.window, lessons: ['time-windows'] }),
+    T('tumbling-window', B('Tumbling window', 'Ventana tumbling'),
+      B('Windows of a fixed size, one after the other, that do not overlap: each record falls in only one. For a total of each period, such as the sales of each hour.', 'Ventanas de un tamaño fijo, una atrás de la otra, que no se superponen: cada mensaje cae en una sola. Para el total de cada período, como las ventas de cada hora.'),
+      B('TimeWindows with a size and nothing else.', 'TimeWindows con un tamaño y nada más.'),
+      { en: ['tumbling window', 'tumbling windows', 'tumbling'], es: ['ventana tumbling', 'ventanas tumbling', 'tumbling'] }, { figure: F.tumbling, lessons: ['time-windows'] }),
+    T('hopping-window', B('Hopping window', 'Ventana hopping'),
+      B('Windows of a fixed size that start one every so often, before the last one ends. They overlap, so a record falls in several. For the last hour, looked at every 5 minutes.', 'Ventanas de un tamaño fijo que arrancan una cada tanto, antes de que termine la anterior. Se superponen, así que un mensaje cae en varias. Para la última hora, mirada cada 5 minutos.'),
+      B('TimeWindows with advanceBy() and less than the size. Each record falls in as many windows as times the advance fits in the size: 12, for one hour every 5 minutes.', 'TimeWindows con advanceBy() y menos que el tamaño. Cada mensaje cae en tantas ventanas como veces entra el avance en el tamaño: 12, para una hora cada 5 minutos.'),
+      { en: ['hopping window', 'hopping windows', 'hopping'], es: ['ventana hopping', 'ventanas hopping', 'hopping'] }, { figure: F.hopping, lessons: ['time-windows'] }),
+    T('session-window', B('Session window', 'Ventana de sesión'),
+      B('A window with no fixed size: it lasts while records of its key keep coming, and closes after a silence. For a visit to a web page.', 'Una ventana sin tamaño fijo: dura mientras siguen llegando mensajes de su clave, y cierra después de un silencio. Para una visita a una página web.'),
+      B('SessionWindows, with the length of that silence. Each key has its own sessions. A record that arrives between two of them can turn them into one.', 'SessionWindows, con el largo de ese silencio. Cada clave tiene sus propias sesiones. Un mensaje que llega entre dos de ellas las puede unir en una.'),
+      { en: ['session window', 'session windows', 'SessionWindows'], es: ['ventana de sesión', 'ventanas de sesión', 'SessionWindows'] }, { figure: F.session, lessons: ['time-windows'] }),
+    T('sliding-window', B('Sliding window', 'Ventana sliding'),
+      B('A window that comes out of the records and not out of the clock: two records are in the same one when at most a given time goes between them. For two failures less than 10 seconds apart.', 'Una ventana que sale de los mensajes y no del reloj: dos mensajes están en la misma cuando entre ellos pasa, como mucho, un tiempo dado. Para dos fallas a menos de 10 segundos.'),
+      B('SlidingWindows, with that time, both ends included. A new window appears only when a record comes in or goes out of it.', 'SlidingWindows, con ese tiempo, con los dos bordes incluidos. Una ventana nueva aparece solo cuando un mensaje entra o sale.'),
+      { en: ['sliding window', 'sliding windows', 'SlidingWindows', 'sliding'], es: ['ventana sliding', 'ventanas sliding', 'SlidingWindows', 'sliding'] }, { figure: F.sliding, lessons: ['time-windows'] }),
     T('grace', B('Grace', 'Grace period'),
       B('How late a record may arrive after its window ends, measured in stream time, and still count. After the grace period the window closes and later records are dropped.', 'Cuánto puede llegar tarde un mensaje después del final de su ventana, medido en stream time, y todavía contar. Pasado el grace period, la ventana se cierra y los mensajes más tardíos se descartan. En español, «período de gracia».'),
       null, { en: ['grace'], es: ['grace period'] },

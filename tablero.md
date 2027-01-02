@@ -82,6 +82,7 @@ Las columnas:
 
 ## Hecho
 
+- [x] **Kafka: Serde, ventanas sliding y ejemplos de cada función (2/1)**: Kafka 2.46.0, kit sin cambios. Cambio mediano. Dos escenas que faltaban en Kafka Streams, cinco términos más, y un ejemplo corrido en la ficha de cada una de las 25 funciones ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: cómo se relacionan los términos, y de la lección al recorrido (2/1)**: Kafka 2.45.0, kit sin cambios. Cambio mediano. El glosario dice si un término es un tipo, una parte o una alternativa de otro, con cinco términos más; cada lección y su laboratorio enlazan a sus recorridos; y seis escenas dicen lo que faltaba ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: cada escena nombra lo que explica (1/1)**: Kafka 2.44.0, kit sin cambios. Cambio mediano. La configuración, el método o el estado, por su nombre; quién reparte las particiones; tres términos en el glosario; y enlaces a un segundo de un video ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
 - [x] **Kafka: seis videos más y las cuotas (1/1)**: Kafka 2.43.0, kit sin cambios. Cambio mediano. Un video para cada tema que se confunde, y a quién frena una cuota ([`docs/VALIDATION.md`](kafka-from-scratch/docs/VALIDATION.md)). **Andrés**
